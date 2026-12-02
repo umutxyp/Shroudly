@@ -5630,7 +5630,7 @@ static void handle(sock_t client) {
   char dial_host[256];
   int dial_doh = g_cfg.use_doh;
   int nd = 0;   /* connected where the network's own DNS says (see netdns) */
-  int near = 0; /* ... to a CDN's copy it gives (see "a CDN's nearest copy") */
+  int cdn_near = 0; /* ... to a CDN's copy it gives (see "a CDN's nearest copy"); not "near": a macro on Windows */
   dial_info di;
   uint64_t waiting = 0;   /* the first payload went out and is still unanswered */
 
@@ -5727,7 +5727,7 @@ static void handle(sock_t client) {
         memset(&di2, 0, sizeof(di2));
         up = dial(alt, rq.port, g_cfg.prefer_ipv6, 0, 0, &fam, &di2);
         if (up != SOCK_INVALID) {
-          near = 1; nd = 1; dial_doh = 0; di = di2;
+          cdn_near = 1; nd = 1; dial_doh = 0; di = di2;
           snprintf(dial_host, sizeof(dial_host), "%s", alt);
         } else near_failed(rq.host);
       }
@@ -6281,7 +6281,7 @@ static void handle(sock_t client) {
   }
 
   /* The CDN's copy the network's DNS gave got nowhere: not again for a while. */
-  if (near && (up == SOCK_INVALID || gave_up)) near_failed(rq.host);
+  if (cdn_near && (up == SOCK_INVALID || gave_up)) near_failed(rq.host);
   if (up == SOCK_INVALID) goto done;
   /* How it went out, for the Connections list (Tor is said where it is used). */
   if (used_cand != ATT_PLAIN && used_cand >= 0) conns_route(t_conn, CONN_TECHNIQUE);
