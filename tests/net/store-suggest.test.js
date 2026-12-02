@@ -64,8 +64,11 @@ t.ok(!due({ shown: 2, at: 1 }, 10 * GAP_MS) && !due({ shown: 1, at: 1, done: tru
   const stores = JSON.parse(fs.readFileSync(path.join(ROOT, 'stores.json'), 'utf8'));
   t.ok(/ipcMain\.handle\('app:storeSuggest'/.test(main) && /app\.getLocaleCountryCode\(\)/.test(main) && /storeSuggestAnswer/.test(notice)
     && notice.indexOf("t('masTitle')") > notice.indexOf("t('cutTitle'"), 'wired in, and shown only when no other notice is');
-  t.ok(stores.macAppStore && stores.macAppStore.live === false && Array.isArray(stores.macAppStore.exclude),
-    'stores.json: the Mac App Store copy not live yet, with its country lists');
+  t.ok(stores.macAppStore && typeof stores.macAppStore.live === 'boolean' && Array.isArray(stores.macAppStore.exclude)
+    && (stores.macAppStore.live === false || /^https:\/\/apps\.apple\.com\//.test(stores.macAppStore.url)),
+    'stores.json: the Mac App Store copy, with its country lists, and an App Store address once it is live');
+  const S = require(path.join(ROOT, 'electron', 'store-suggest.js'));
+  if (stores.macAppStore.live && S.availableIn) t.ok(S.availableIn(stores.macAppStore, 'TR') && !S.availableIn(stores.macAppStore, 'CN'), 'live: offered in Turkey, not in China');
   console.log(`store-suggest: ${t.count} passed`);
   process.exit(0);
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });

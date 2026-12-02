@@ -14,7 +14,7 @@
  * (electron/doh-forwarder.js, android DohForwarder.kt), updates and the list
  * download (GitHub), the live count (codeshare.me), and every domain of the
  * services the autopilot looks after, with the captchas their logins show
- * (electron/families.js, discord-relay.js). */
+ * (electron/families.js, discord-relay.js), and the stops share links make. */
 static const char *const KEPT[] = {
   /* Shroudly: the live count, the downloads page */
   "codeshare.me",
@@ -33,6 +33,11 @@ static const char *const KEPT[] = {
   /* Roblox */
   "roblox.com", "rbxcdn.com", "rbxinfra.net", "rbx.com", "rblx.org", "blox.com", "rbxcdn.net",
   "robloxcdn.com", "simulprod.com", "withpersona.com", "rbxtrk.com", "robloxlabs.com", "guilded.gg",
+  /* Share links: the stop a tapped link makes on its way to a shop's or an
+   * app's page (Trendyol's ty.gl goes through Adjust's adj.st, issue #101).
+   * Blocked, the link only fails; the trackers that count in the
+   * background (analytics.adjust.com, api.branch.io...) stay blocked. */
+  "adj.st", "go.link", "app.link", "bnc.lt", "onelink.me", "page.link", "sng.link", "app.adjust.com",
   /* captchas */
   "hcaptcha.com", "arkoselabs.com", "funcaptcha.com", "recaptcha.net", "challenges.cloudflare.com",
   "px-cloud.net", "captcha-delivery.com", "datadome.co", "awswaf.com",

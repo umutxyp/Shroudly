@@ -161,6 +161,15 @@ static void test_kept(void) {
   CHECK(adb_kept("cloudflare-dns.com"));
   CHECK(adb_kept("dns.google"));
   CHECK(!adb_kept("google.com"));
+  /* share links reach their page; the background trackers stay blocked */
+  CHECK(adb_kept("p8zh.adj.st"));
+  CHECK(adb_kept("trendyol.go.link"));
+  CHECK(adb_kept("shop.app.link"));
+  CHECK(adb_kept("x.onelink.me"));
+  CHECK(adb_kept("app.adjust.com"));
+  CHECK(!adb_kept("analytics.adjust.com"));
+  CHECK(!adb_kept("api.branch.io"));
+  CHECK(!adb_kept("adjust.com"));
   CHECK(!adb_kept("doubleclick.net"));
   CHECK(!adb_kept("notdiscord.com"));
 }

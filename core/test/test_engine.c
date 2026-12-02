@@ -768,19 +768,19 @@ int main(void) {
     const char *in = "GET http://Example.com:8080/a/b?c=1#top HTTP/1.1\r\nHost: wrong\r\n"
                      "Proxy-Connection: keep-alive\r\nUser-Agent: x\r\n  folded\r\nConnection: keep-alive\r\n"
                      "Proxy-Authorization: Basic eDp5\r\nAccept: */*\r\n\r\n";
-    int n = http_forward_head(in, (int)strlen(in), out, sizeof(out), host, sizeof(host), &port);
+    int n = http_forward_head(in, (int)strlen(in), out, sizeof(out), host, sizeof(host), &port, NULL);
     CHECK(n > 0 && n == (int)strlen(out));
     CHECK(strcmp(out, "GET /a/b?c=1 HTTP/1.1\r\nHost: Example.com:8080\r\nUser-Agent: x\r\n  folded\r\n"
                       "Accept: */*\r\nConnection: close\r\n\r\n") == 0);
     CHECK(strcmp(host, "Example.com") == 0 && port == 8080);
     /* no path: "/"; a query alone: "/?q"; port 80 when none */
     in = "HEAD http://example.org HTTP/1.0\r\n\r\n";
-    CHECK(http_forward_head(in, (int)strlen(in), out, sizeof(out), host, sizeof(host), &port) > 0);
+    CHECK(http_forward_head(in, (int)strlen(in), out, sizeof(out), host, sizeof(host), &port, NULL) > 0);
     CHECK(strcmp(out, "HEAD / HTTP/1.0\r\nHost: example.org\r\nConnection: close\r\n\r\n") == 0 && port == 80);
     in = "GET http://example.org?q HTTP/1.1\r\n\r\n";
-    CHECK(http_forward_head(in, (int)strlen(in), out, sizeof(out), host, sizeof(host), &port) > 0 && strncmp(out, "GET /?q HTTP/1.1\r\n", 18) == 0);
+    CHECK(http_forward_head(in, (int)strlen(in), out, sizeof(out), host, sizeof(host), &port, NULL) > 0 && strncmp(out, "GET /?q HTTP/1.1\r\n", 18) == 0);
     in = "POST http://[2001:db8::1]:81/x HTTP/1.1\r\nContent-Length: 2\r\n\r\n";
-    CHECK(http_forward_head(in, (int)strlen(in), out, sizeof(out), host, sizeof(host), &port) > 0);
+    CHECK(http_forward_head(in, (int)strlen(in), out, sizeof(out), host, sizeof(host), &port, NULL) > 0);
     CHECK(strcmp(host, "2001:db8::1") == 0 && port == 81 && strstr(out, "Host: [2001:db8::1]:81\r\n") && strstr(out, "Content-Length: 2\r\n"));
     /* refused: what a web page sends to the port itself, another scheme, a
      * password in the URL, a bad port or host, an unfinished head */
@@ -800,15 +800,57 @@ int main(void) {
       "GET http://[::1/ HTTP/1.1\r\n\r\n",
     };
     for (size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); i++)
-      CHECK(http_forward_head(bad[i], (int)strlen(bad[i]), out, sizeof(out), host, sizeof(host), &port) == -1);
+      CHECK(http_forward_head(bad[i], (int)strlen(bad[i]), out, sizeof(out), host, sizeof(host), &port, NULL) == -1);
     /* a head that does not fit is refused, never cut */
     char big[3000];
     int bl = snprintf(big, sizeof(big), "GET http://example.com/ HTTP/1.1\r\nCookie: ");
     memset(big + bl, 'a', 2500); bl += 2500;
     memcpy(big + bl, "\r\n\r\n", 5); bl += 4;
-    CHECK(http_forward_head(big, bl, out, sizeof(out), host, sizeof(host), &port) == -1);
+    CHECK(http_forward_head(big, bl, out, sizeof(out), host, sizeof(host), &port, NULL) == -1);
   }
   printf("  plain http:// through the HTTP proxy port: rewritten, or refused: OK\n");
+
+  /* Kept open (http_keepalive) only for HTTP/1.1 without a body or anything
+   * that changes the connection. */
+  {
+    char out[2048], host[256];
+    uint16_t port = 0;
+    int ka = -1;
+    struct { const char *in; int ka; } cases[] = {
+      { "GET http://a.com/ HTTP/1.1\r\nUser-Agent: x\r\n\r\n", 1 },
+      { "GET http://a.com/ HTTP/1.1\r\nProxy-Connection: keep-alive\r\nContent-Length: 0\r\n\r\n", 1 },
+      { "HEAD http://a.com/ HTTP/1.1\r\n\r\n", 1 },
+      { "GET http://a.com/ HTTP/1.0\r\n\r\n", 0 },
+      { "POST http://a.com/ HTTP/1.1\r\nContent-Length: 5\r\n\r\n", 0 },
+      { "POST http://a.com/ HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\n", 0 },
+      { "PUT http://a.com/ HTTP/1.1\r\nExpect: 100-continue\r\nContent-Length: 0\r\n\r\n", 0 },
+      { "GET http://a.com/ws HTTP/1.1\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\r\n", 0 },
+      { "GET http://a.com/ HTTP/1.1\r\nConnection: Close\r\n\r\n", 0 },
+      { "GET http://a.com/ HTTP/1.1\r\nProxy-Connection: close\r\n\r\n", 0 },
+      { "GET http://a.com/ HTTP/1.1\r\nX: a\r\n  b\r\n\r\n", 0 },
+    };
+    for (size_t i = 0; i < sizeof(cases) / sizeof(cases[0]); i++) {
+      ka = -1;
+      CHECK(http_forward_head(cases[i].in, (int)strlen(cases[i].in), out, sizeof(out), host, sizeof(host), &port, &ka) > 0);
+      CHECK(ka == cases[i].ka);
+      /* The head itself says close either way: only the main path takes it off. */
+      CHECK(strstr(out, "Connection: close\r\n\r\n") != NULL);
+    }
+  }
+  printf("  plain http:// kept open only without a body or a connection change: OK\n");
+
+  /* A CDN's own domain, which its aliases end in (see "a CDN's nearest copy"). */
+  CHECK(cdn_domain("a1859.dscw27.akamai.net"));
+  CHECK(cdn_domain("D2UMFHU96SOW5G.cloudfront.net."));
+  CHECK(cdn_domain("epicgames.map.fastly.net"));
+  CHECK(cdn_domain("e1234.a.akamaiedge.net"));
+  CHECK(cdn_domain("akamai.net"));
+  CHECK(!cdn_domain("notakamai.net"));
+  CHECK(!cdn_domain("akamai.net.evil.com"));
+  CHECK(!cdn_domain("download.epicgames.com"));
+  CHECK(!cdn_domain("cachefly.cachefly.net"));
+  CHECK(!cdn_domain(""));
+  printf("  CDN domains by their aliases: OK\n");
 
   if (fails == 0) { printf("ENGINE MEMORY TESTS PASSED\n"); return 0; }
   printf("%d FAILED\n", fails);

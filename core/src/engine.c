@@ -1296,6 +1296,10 @@ typedef struct {
   /* The client has been told yes already (standin_name): nothing more is
    * said to it in its protocol, whatever comes of the connection. */
   int      answered;
+  /* ver 2: the request can share its server connection with the client's
+   * next ones (http_keepalive): HTTP/1.1, no body, nothing that changes the
+   * connection (Expect, Upgrade, a client's own "close"). */
+  int      ka;
 } socks_req;
 
 static int recv_exact(sock_t c, uint8_t *b, int n) {
@@ -1712,9 +1716,12 @@ static int http_connect_accept(sock_t c, socks_req *rq) {
  * answer: http-only sites, a captive portal's page, apps' plain-HTTP APIs.
  * Taken here: dialled at the URL's host and port like a CONNECT, the server
  * given the request as a browser sends it straight ("GET /page", the Host
- * from the URL), techniques and all. With "Connection: close", so that the
- * next request on the client's connection, which may be for another site,
- * comes on a new one. Only an absolute http:// URL is served: a web page
+ * from the URL), techniques and all. The head says "Connection: close", so
+ * that the next request on the client's connection, which may be for another
+ * site, comes on a new one; a request without a body is then kept open after
+ * all where the engine reads the answers itself (http_keepalive: the next
+ * request for the same site goes on the same server connection, one for
+ * another site through a new one). Only an absolute http:// URL is served: a web page
  * fetching this port itself sends "GET /page" and is refused, as it cannot
  * send a CONNECT either. Never with --auth-file. */
 #define HTTP_HEAD_MAX 16384
@@ -1735,7 +1742,26 @@ static int is_hop_header(const char *name, size_t n) {
  * is to get to out (at most cap bytes) and the URL's host and port. Returns
  * its length, or -1 for anything but "METHOD http://host[:port][/...]
  * HTTP/1.x". */
-static int http_forward_head(const char *in, int n, char *out, int cap, char *host, size_t hostcap, uint16_t *port) {
+/* A header's value, from just after its colon to the end of its line, holds
+ * word (any case)? */
+static int hdr_has(const char *v, const char *ve, const char *word) {
+  size_t wl = strlen(word);
+  for (const char *q = v; q + wl <= ve; q++) {
+    size_t k = 0;
+    while (k < wl && tolower((unsigned char)q[k]) == word[k]) k++;
+    if (k == wl) return 1;
+  }
+  return 0;
+}
+
+static int hdr_is(const char *name, size_t n, const char *want) {
+  size_t l = strlen(want);
+  if (n != l) return 0;
+  for (size_t k = 0; k < l; k++) if (tolower((unsigned char)name[k]) != want[k]) return 0;
+  return 1;
+}
+
+static int http_forward_head(const char *in, int n, char *out, int cap, char *host, size_t hostcap, uint16_t *port, int *ka) {
   const char *end = in + n;
   const char *eol = NULL;
   for (const char *q = in; q + 1 < end; q++) if (q[0] == '\r' && q[1] == '\n') { eol = q; break; }
@@ -1788,16 +1814,29 @@ static int http_forward_head(const char *in, int n, char *out, int cap, char *ho
   /* The headers, but those that were for the proxy or this one hop. */
   const char *line = eol + 2;
   int skipping = 0;
+  /* Kept open (http_keepalive) only for HTTP/1.1 with nothing that makes
+   * the connection's next bytes anything but the next request. */
+  int keep = sp2[8] == '1';
   while (line + 1 < end && !(line[0] == '\r' && line[1] == '\n')) {
     const char *le = line;
     while (le + 1 < end && !(le[0] == '\r' && le[1] == '\n')) le++;
     if (le + 1 >= end) return -1;
     if (*line == ' ' || *line == '\t') {
       /* folded onto the line before: goes where that one went */
+      keep = 0;
     } else {
       const char *colon = memchr(line, ':', (size_t)(le - line));
       if (!colon) return -1;
-      skipping = is_hop_header(line, (size_t)(colon - line));
+      size_t nl = (size_t)(colon - line);
+      skipping = is_hop_header(line, nl);
+      if (hdr_is(line, nl, "transfer-encoding") || hdr_is(line, nl, "expect") || hdr_is(line, nl, "upgrade")) keep = 0;
+      else if (hdr_is(line, nl, "content-length")) {
+        const char *v = colon + 1;
+        while (v < le && (*v == ' ' || *v == '\t')) v++;
+        while (v < le && *v == '0') v++;
+        while (v < le && (*v == ' ' || *v == '\t')) v++;
+        if (v != le) keep = 0;   /* a body: the old way */
+      } else if ((hdr_is(line, nl, "connection") || hdr_is(line, nl, "proxy-connection")) && hdr_has(colon + 1, le, "close")) keep = 0;
     }
     if (!skipping) {
       int l = (int)(le - line) + 2;
@@ -1813,6 +1852,7 @@ static int http_forward_head(const char *in, int n, char *out, int cap, char *ho
   w += (int)sizeof(close_) - 1;
   snprintf(host, hostcap, "%s", h);
   *port = (uint16_t)pt;
+  if (ka) *ka = keep;
   return w;
 }
 
@@ -1833,7 +1873,7 @@ static int http_forward_accept(sock_t c, socks_req *rq, const uint8_t *b2) {
   }
   h[n] = 0;
   int len = n >= 4 && memcmp(h + n - 4, "\r\n\r\n", 4) == 0
-    ? http_forward_head(h, n, out, HTTP_HEAD_MAX + 512, rq->host, sizeof(rq->host), &rq->port) : -1;
+    ? http_forward_head(h, n, out, HTTP_HEAD_MAX + 512, rq->host, sizeof(rq->host), &rq->port, &rq->ka) : -1;
   free(h);
   if (len < 0) { free(out); send_str(c, bad); return -1; }
   rq->ver = 2;
@@ -4536,6 +4576,160 @@ static int nd_lookup(const char *host, char *out, size_t cap, int wait_ms) {
   return r;
 }
 
+/* ── plain http:// downloads from a CDN's nearest copy ───────────────────
+ * The big CDNs (Akamai, CloudFront, Fastly, Lumen...) answer a name with
+ * the servers nearest to whoever asks, and many have copies inside the
+ * user's own network that only its DNS gives out: Akamai's servers in a
+ * Vietnamese ISP connected in 15 ms where the ones encrypted DNS gave took
+ * 48; CloudFront 20 ms against 47. Game launchers, updaters and stores
+ * download over plain HTTP from exactly those CDNs (issue #100: Epic Games
+ * downloads crawled through Shroudly), and from farther away, often abroad,
+ * a download is slower and goes over the links a network throttles first.
+ *
+ * So a connection to port 80, whose request names its site in plain text
+ * anyway (the network's DNS learns nothing it would not see), goes where
+ * the network's DNS says when that answer is a CDN's: reached through an
+ * alias (a CNAME) ending in a CDN's own domain, a public address, and no
+ * answer of it a known block page. A censor's forged answer is the name's
+ * own address, not an alias into a CDN. Not with "Only this server"
+ * (doh_strict). If that address does not connect, or every technique fails
+ * on it, encrypted DNS's addresses are used, and for NEAR_TTL_MS after a
+ * failure. The answer is kept for NEAR_TTL_MS. */
+#define NEAR_SLOTS   128
+#define NEAR_TTL_MS  (10 * 60 * 1000)
+#define NEAR_WAIT_MS 400
+enum { NEAR_NONE = 0, NEAR_ASKING, NEAR_ADDR, NEAR_NO, NEAR_BAD };
+static struct { char host[256]; int state; char addr[64]; uint64_t t; } g_near[NEAR_SLOTS];
+static mutex_t g_near_mx;
+
+/* A CDN's own domain, which its aliases end in. */
+static int cdn_domain(const char *name) {
+  static const char *const cdn[] = {
+    "akamai.net", "akamaiedge.net", "akamaized.net", "akamaihd.net", "edgesuite.net", "edgekey.net",
+    "akamaitechnologies.com", "cloudfront.net", "fastly.net", "fastlylb.net", "footprint.net",
+    "llnwd.net", "llnwi.net", "edgecastcdn.net", "systemcdn.net", "cdn77.org", "azureedge.net",
+    "msecnd.net", "cdngc.net", "gcdn.co", "b-cdn.net", "kxcdn.com", "cdnetworks.net", "chinacache.net",
+    NULL };
+  size_t n = strlen(name);
+  while (n > 0 && name[n - 1] == '.') n--;
+  for (int i = 0; cdn[i]; i++) {
+    size_t l = strlen(cdn[i]);
+    if (n < l || (n > l && name[n - l - 1] != '.')) continue;
+    size_t k = 0;
+    while (k < l && tolower((unsigned char)name[n - l + k]) == cdn[i][k]) k++;
+    if (k == l) return 1;
+  }
+  return 0;
+}
+
+/* host's slot (made when make), under g_near_mx; -1 none. */
+static int near_slot(const char *host, int make) {
+  int oldest = 0;
+  for (int i = 0; i < NEAR_SLOTS; i++) {
+    if (g_near[i].host[0] && strcmp(g_near[i].host, host) == 0) return i;
+    if (g_near[i].t < g_near[oldest].t) oldest = i;
+  }
+  if (!make) return -1;
+  memset(&g_near[oldest], 0, sizeof(g_near[oldest]));
+  snprintf(g_near[oldest].host, sizeof(g_near[oldest].host), "%s", host);
+  return oldest;
+}
+
+static void near_set(const char *host, int st, const char *addr) {
+  mutex_lock(&g_near_mx);
+  int i = near_slot(host, 1);
+  g_near[i].state = st;
+  snprintf(g_near[i].addr, sizeof(g_near[i].addr), "%s", addr ? addr : "");
+  g_near[i].t = now_ms();
+  mutex_unlock(&g_near_mx);
+}
+
+/* The network's DNS for one name: its CDN address, or none. */
+static void *near_thread(void *p) {
+  char *host = (char *)p;
+  char addr[64]; addr[0] = 0;
+  struct addrinfo hints, *res = NULL;
+  memset(&hints, 0, sizeof(hints));
+  hints.ai_family = g_cfg.ipv4_only ? AF_INET : AF_UNSPEC; hints.ai_socktype = SOCK_STREAM;
+  hints.ai_flags = AI_ADDRCONFIG | AI_CANONNAME;
+  if (getaddrinfo(host, NULL, &hints, &res) == 0 && res) {
+    const char *canon = res->ai_canonname;
+    int alias = canon && canon[0] && cdn_domain(canon);
+    /* An alias: the name itself is not a CDN's (whose own name is no alias). */
+    if (alias && cdn_domain(host)) {
+      size_t a = strlen(canon), b = strlen(host);
+      while (a > 0 && canon[a - 1] == '.') a--;
+      while (b > 0 && host[b - 1] == '.') b--;
+      if (a == b) { size_t k = 0; while (k < a && tolower((unsigned char)canon[k]) == tolower((unsigned char)host[k])) k++; if (k == a) alias = 0; }
+    }
+    int forged = 0;
+    for (struct addrinfo *ai = res; ai && alias && !forged; ai = ai->ai_next) {
+      if (ai->ai_family == AF_INET && (size_t)ai->ai_addrlen >= sizeof(struct sockaddr_in))
+        forged = doh_ipv4_is_blockpage(ntohl(((const struct sockaddr_in *)ai->ai_addr)->sin_addr.s_addr));
+      else if (ai->ai_family == AF_INET6 && (size_t)ai->ai_addrlen >= sizeof(struct sockaddr_in6))
+        forged = doh_ipv6_is_blockpage((const uint8_t *)&((const struct sockaddr_in6 *)ai->ai_addr)->sin6_addr);
+    }
+    /* IPv4 first: the family nearly every such copy has. */
+    for (int pass = 0; pass < 2 && alias && !forged && !addr[0]; pass++) {
+      for (struct addrinfo *ai = res; ai && !addr[0]; ai = ai->ai_next) {
+        if ((ai->ai_family == AF_INET) != (pass == 0) || (ai->ai_family != AF_INET && ai->ai_family != AF_INET6)) continue;
+        if ((size_t)ai->ai_addrlen > sizeof(struct sockaddr_storage)) continue;
+        struct sockaddr_storage ss; memset(&ss, 0, sizeof(ss));
+        memcpy(&ss, ai->ai_addr, ai->ai_addrlen);
+        if (!nd_usable(&ss)) continue;
+        const void *src = ss.ss_family == AF_INET ? (const void *)&((struct sockaddr_in *)&ss)->sin_addr
+                                                  : (const void *)&((struct sockaddr_in6 *)&ss)->sin6_addr;
+        if (!inet_ntop(ss.ss_family, src, addr, sizeof(addr))) addr[0] = 0;
+        /* A phone tunnel's stand-in address: not a server. */
+        if (addr[0] && host_in_fake_net(addr)) addr[0] = 0;
+      }
+    }
+  }
+  if (res) freeaddrinfo(res);
+  near_set(host, addr[0] ? NEAR_ADDR : NEAR_NO, addr);
+  free(host);
+  return NULL;
+}
+
+/* Where the network's DNS sends a plain http:// connection to host: 1 an
+ * address of a CDN's, in out; 0 none (or not known yet: asked meanwhile,
+ * waited for up to NEAR_WAIT_MS). */
+static int near_lookup(const char *host, char *out, size_t cap) {
+  out[0] = 0;
+  if (!g_cfg.use_doh || doh_strict() || !host[0] || ip_literal(host) || doh_local_name(host)
+      || strlen(host) >= sizeof(g_near[0].host)) return 0;
+  int ask = 0;
+  mutex_lock(&g_near_mx);
+  int i = near_slot(host, 0);
+  if (i < 0 || (g_near[i].state != NEAR_ASKING && age_ms(now_ms(), g_near[i].t) >= NEAR_TTL_MS)) {
+    i = near_slot(host, 1);
+    g_near[i].state = NEAR_ASKING; g_near[i].addr[0] = 0; g_near[i].t = now_ms();
+    ask = 1;
+  } else if (g_near[i].state == NEAR_ASKING && age_ms(now_ms(), g_near[i].t) >= 10000) {
+    g_near[i].t = now_ms();   /* a resolver that never answered: asked again */
+    ask = 1;
+  }
+  mutex_unlock(&g_near_mx);
+  if (ask) {
+    char *h = strdup(host);
+    if (!h || thread_spawn(near_thread, h, 256 * 1024) != 0) { free(h); near_set(host, NEAR_NO, NULL); return 0; }
+  }
+  uint64_t end = now_ms() + NEAR_WAIT_MS;
+  for (;;) {
+    int st = NEAR_NONE;
+    mutex_lock(&g_near_mx);
+    i = near_slot(host, 0);
+    if (i >= 0) { st = g_near[i].state; if (st == NEAR_ADDR) snprintf(out, cap, "%s", g_near[i].addr); }
+    mutex_unlock(&g_near_mx);
+    if (st != NEAR_ASKING) return st == NEAR_ADDR;
+    if (now_ms() >= end) return 0;
+    sleep_ms(5);
+  }
+}
+
+/* That address got nowhere: encrypted DNS's for NEAR_TTL_MS. */
+static void near_failed(const char *host) { near_set(host, NEAR_BAD, NULL); }
+
 /* ── names on the ad and tracker list (adblock.h) ────────────────────────
  * A connection to a listed name is accepted and then ended inside it, never
  * refused at the proxy step. A browser takes a refusal there for a broken
@@ -5151,6 +5345,279 @@ static int via_fallback(sock_t client, socks_req *rq, const char *again) {
   return 0;
 }
 
+/* ── plain http:// requests on one server connection ─────────────────────
+ * A plain http:// request used to go out with "Connection: close": the
+ * server ended the connection after every answer, and the next request,
+ * even for the same site, waited for a new one (its DNS answer, TCP
+ * handshake, slow start, and the techniques' first exchange). Programs that
+ * download in many small pieces over plain HTTP spend most of their time
+ * there: a game launcher took ten times as long (issue #100); ten requests
+ * of 1 MB took half as long again as without the engine, with not one
+ * connection reused.
+ *
+ * Now a request without a body keeps its server connection: the engine reads
+ * each answer to its end (Content-Length, chunks, or nothing at all for HEAD,
+ * 204 and 304) and hands the client's next request for the same site to the
+ * same connection, with the technique the first one went out with. Anything
+ * it cannot follow like that (a request with a body, one for another site,
+ * the server closing in between) is handed back to the engine as a new
+ * connection of its own (http_ka_handoff), so nothing changes for it. */
+#define KA_IDLE_MS   120000   /* the client's next request, at most this long */
+#define KA_REPLY_MS  300000   /* a server that says nothing for this long is gone */
+
+/* watch: the other side, which leaving ends the wait (a download the user
+ * cancelled, while the server is still thinking). */
+typedef struct { sock_t s; uint8_t *b; int len, off, cap; sock_t watch; } kbuf;
+
+/* More bytes into k (moved to its start first); 1 got some, 0 the other
+ * side closed, -1 error or nothing in ms. */
+static int kb_fill(kbuf *k, int ms) {
+  if (k->off > 0) {
+    memmove(k->b, k->b + k->off, (size_t)(k->len - k->off));
+    k->len -= k->off; k->off = 0;
+  }
+  if (k->len >= k->cap) return -1;
+  for (;;) {
+    int slice = ms < 1000 ? ms : 1000;
+    int w = sock_wait_readable(k->s, slice);
+    if (w < 0) return -1;
+    if (w == 1) break;
+    ms -= slice;
+    if (ms <= 0) return -1;
+    if (k->watch != SOCK_INVALID && sock_wait_readable(k->watch, 0) == 1) {
+      char c;
+      if (recv(k->watch, &c, 1, MSG_PEEK) <= 0) return -1;
+    }
+  }
+  int n = recv(k->s, (char *)k->b + k->len, k->cap - k->len, 0);
+  if (n < 0) return -1;
+  if (n == 0) return 0;
+  k->len += n;
+  return 1;
+}
+
+/* The head at k's start, to its blank line: its length, or 0 for not yet. */
+static int kb_head_len(const kbuf *k) {
+  const uint8_t *p = k->b + k->off;
+  int n = k->len - k->off;
+  for (int i = 3; i < n; i++)
+    if (p[i] == '\n' && p[i - 1] == '\r' && p[i - 2] == '\n' && p[i - 3] == '\r') return i + 1;
+  return 0;
+}
+
+static int ka_send_down(sock_t client, const uint8_t *b, int n) {
+  if (n <= 0) return 0;
+  if (sock_send_all(client, b, (size_t)n, 0) != 0) return -1;
+  atomic_fetch_add(&g_stats.bytes_down, (uint64_t)n);
+  conns_bytes(t_conn, 0, (uint64_t)n);
+  return 0;
+}
+
+/* n bytes of S on to the client: 0 done, -1 not. */
+static int ka_copy(kbuf *S, sock_t client, uint64_t n) {
+  while (n > 0) {
+    if (S->off == S->len && kb_fill(S, KA_REPLY_MS) != 1) return -1;
+    int have = S->len - S->off;
+    int m = (uint64_t)have < n ? have : (int)n;
+    if (ka_send_down(client, S->b + S->off, m) != 0) return -1;
+    S->off += m; n -= (uint64_t)m;
+  }
+  return 0;
+}
+
+/* One line of S (to its CRLF) on to the client, and into line: 0, or -1. */
+static int ka_line(kbuf *S, sock_t client, char *line, int cap) {
+  for (;;) {
+    const uint8_t *p = S->b + S->off;
+    int n = S->len - S->off;
+    for (int i = 1; i < n; i++) if (p[i] == '\n' && p[i - 1] == '\r') {
+      int l = i + 1 < cap ? i + 1 : cap - 1;
+      memcpy(line, p, (size_t)l); line[l] = 0;
+      if (ka_send_down(client, p, i + 1) != 0) return -1;
+      S->off += i + 1;
+      return 0;
+    }
+    if (n >= 4096 || kb_fill(S, KA_REPLY_MS) != 1) return -1;
+  }
+}
+
+/* A header's value in a head (any case), from after its colon to the end of
+ * its line, or NULL. */
+static const char *ka_header(const char *h, int n, const char *name, const char **ve) {
+  size_t nl = strlen(name);
+  const char *end = h + n;
+  for (const char *line = memchr(h, '\n', (size_t)n); line && line < end; line = memchr(line, '\n', (size_t)(end - line))) {
+    line++;
+    const char *le = line;
+    while (le < end && *le != '\r' && *le != '\n') le++;
+    if ((size_t)(le - line) > nl && line[nl] == ':' && hdr_is(line, nl, name)) {
+      *ve = le;
+      return line + nl + 1;
+    }
+  }
+  return NULL;
+}
+
+/* The server's answer to one request, on to the client: 0 it ended and the
+ * connection goes on, 1 it ended and the connection with it (or ends with the
+ * connection: copied till then), 2 the connection is now something else
+ * (101), -1 broken, -2 the server closed before a byte of it. */
+static int ka_reply(kbuf *S, sock_t client, int head_req) {
+  int first = 1;
+  for (;;) {
+    int hl;
+    while ((hl = kb_head_len(S)) == 0) {
+      int r = kb_fill(S, KA_REPLY_MS);
+      if (r != 1) return (r == 0 && first && S->len == S->off) ? -2 : -1;
+    }
+    first = 0;
+    const char *h = (const char *)S->b + S->off;
+    if (hl < 12 || memcmp(h, "HTTP/1.", 7) != 0) return -1;
+    int code = atoi(h + 9);
+    int keep = h[7] == '1';
+    const char *ve, *v;
+    if ((v = ka_header(h, hl, "connection", &ve))) {
+      if (hdr_has(v, ve, "close")) keep = 0;
+      else if (hdr_has(v, ve, "keep-alive")) keep = 1;
+    }
+    int chunked = 0, has_len = 0, other_te = 0;
+    uint64_t clen = 0;
+    if ((v = ka_header(h, hl, "transfer-encoding", &ve))) {
+      if (hdr_has(v, ve, "chunked")) chunked = 1; else other_te = 1;
+    }
+    if (!chunked && (v = ka_header(h, hl, "content-length", &ve))) {
+      while (v < ve && (*v == ' ' || *v == '\t')) v++;
+      if (v < ve && *v >= '0' && *v <= '9') {
+        has_len = 1;
+        while (v < ve && *v >= '0' && *v <= '9') { clen = clen * 10 + (uint64_t)(*v - '0'); v++; }
+      }
+    }
+    if (ka_send_down(client, S->b + S->off, hl) != 0) return -1;
+    S->off += hl;
+    if (code == 101) return 2;
+    if (code >= 100 && code < 200) continue;   /* 100 Continue, 103: the answer follows */
+    if (head_req || code == 204 || code == 304) return keep ? 0 : 1;
+    if (chunked) {
+      char line[256];
+      for (;;) {
+        if (ka_line(S, client, line, sizeof(line)) != 0) return -1;
+        char *e;
+        unsigned long long sz = strtoull(line, &e, 16);
+        if (e == line) return -1;
+        if (sz == 0) break;
+        if (ka_copy(S, client, (uint64_t)sz + 2) != 0) return -1;
+      }
+      /* Trailers, to the blank line. */
+      for (;;) {
+        if (ka_line(S, client, line, sizeof(line)) != 0) return -1;
+        if (line[0] == '\r') break;
+      }
+      return keep ? 0 : 1;
+    }
+    if (has_len && !other_te) {
+      if (ka_copy(S, client, clen) != 0) return -1;
+      return keep ? 0 : 1;
+    }
+    /* To the end of the connection. */
+    for (;;) {
+      if (S->off < S->len && ka_send_down(client, S->b + S->off, S->len - S->off) != 0) return -1;
+      S->off = S->len = 0;
+      int r = kb_fill(S, KA_REPLY_MS);
+      if (r != 1) return 1;
+    }
+  }
+}
+
+/* A request this connection cannot carry: the engine takes it as a new
+ * connection of its own, through its own port, and this one only passes the
+ * bytes on from here. */
+static void http_ka_handoff(sock_t client, const uint8_t *a, int an, const uint8_t *b, int bn) {
+  struct sockaddr_in sa; socklen_t sl = sizeof(sa);
+  memset(&sa, 0, sizeof(sa));
+  if (g_listener == SOCK_INVALID || getsockname(g_listener, (struct sockaddr *)&sa, &sl) != 0 || sa.sin_family != AF_INET) return;
+  if (sa.sin_addr.s_addr == htonl(INADDR_ANY)) sa.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+  sock_t lb = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+  if (lb == SOCK_INVALID) return;
+  if (sock_connect_timeout(lb, (struct sockaddr *)&sa, (int)sizeof(sa), 3000) == 0 &&
+      sock_send_all(lb, a, (size_t)an, 0) == 0 && (bn <= 0 || sock_send_all(lb, b, (size_t)bn, 0) == 0))
+    relay(client, lb, NULL);
+  sock_close(lb);
+}
+
+/* After the first answer (whose start, rlen bytes, is in rbuf): the client's
+ * next requests on the same connection (see "plain http:// requests on one
+ * server connection"). first is the request that went out, for whether it
+ * was a HEAD. */
+static void http_keepalive(sock_t client, sock_t up, int fam, int cand, const uint8_t *first, int flen,
+                           uint8_t *rbuf, int rlen, const char *host, uint16_t port) {
+  kbuf S = { up, (uint8_t *)malloc(RELAY_BUF), 0, 0, RELAY_BUF, client };
+  kbuf C = { client, (uint8_t *)malloc(HTTP_HEAD_MAX + 1), 0, 0, HTTP_HEAD_MAX, SOCK_INVALID };
+  char *out = (char *)malloc(HTTP_HEAD_MAX + 512);
+  if (!S.b || !C.b || !out) goto end;
+  if (rlen > 0) { memcpy(S.b, rbuf, (size_t)rlen); S.len = rlen; }
+  int head_req = flen >= 5 && memcmp(first, "HEAD ", 5) == 0;
+  conns_sockets(t_conn, client, up);
+  for (;;) {
+    int r = ka_reply(&S, client, head_req);
+    if (r == 2) {
+      /* Something else from here on (a WebSocket): both ways as they are. */
+      if (S.off < S.len && ka_send_down(client, S.b + S.off, S.len - S.off) != 0) break;
+      relay(client, up, NULL);
+      break;
+    }
+    if (r != 0) break;
+    /* The client's next request. */
+    int hl;
+    while ((hl = kb_head_len(&C)) == 0) {
+      if (C.len - C.off >= C.cap || kb_fill(&C, KA_IDLE_MS) != 1) goto end;
+    }
+    const char *raw = (const char *)C.b + C.off;
+    char h2[sizeof(((socks_req *)0)->host)];
+    uint16_t p2 = 0;
+    int ka2 = 0;
+    int len = http_forward_head(raw, hl, out, HTTP_HEAD_MAX + 512, h2, sizeof(h2), &p2, &ka2);
+    int same = len > 0 && ka2 && p2 == port && strlen(h2) == strlen(host);
+    for (size_t i = 0; same && host[i]; i++) if (tolower((unsigned char)h2[i]) != tolower((unsigned char)host[i])) same = 0;
+    if (same) {
+      /* "Connection: close" off again: this connection goes on. */
+      static const char cl[] = "Connection: close\r\n\r\n";
+      if (len >= (int)sizeof(cl) - 1 && memcmp(out + len - (sizeof(cl) - 1), cl, sizeof(cl) - 1) == 0) {
+        len -= (int)sizeof(cl) - 1;
+        memcpy(out + len, "\r\n", 2); len += 2;
+      }
+      proto_info pi;
+      proto_inspect((const uint8_t *)out, (size_t)len, &pi);
+      if (attempt_send(up, fam, (uint8_t *)out, HTTP_HEAD_MAX + 512, len, &pi, cand) == 0) {
+        conns_bytes(t_conn, (uint64_t)len, 0);
+        int hr = len >= 5 && memcmp(out, "HEAD ", 5) == 0;
+        /* Kept until the answer starts, for a server that closed meanwhile. */
+        uint8_t *keep = (uint8_t *)malloc((size_t)hl);
+        if (keep) memcpy(keep, raw, (size_t)hl);
+        C.off += hl;
+        int kl = hl;
+        head_req = hr;
+        /* The answer's first bytes, or the server gone: then the request
+         * goes the other way, as nothing of it was answered. */
+        if (S.off == S.len) {
+          int fr = kb_fill(&S, KA_REPLY_MS);
+          if (fr != 1) {
+            if (fr == 0 && keep) http_ka_handoff(client, keep, kl, C.b + C.off, C.len - C.off);
+            free(keep);
+            goto end;
+          }
+        }
+        free(keep);
+        continue;
+      }
+    }
+    /* Another site, a body, or not sent: the engine takes it from here. */
+    http_ka_handoff(client, C.b + C.off, C.len - C.off, NULL, 0);
+    goto end;
+  }
+end:
+  free(S.b); free(C.b); free(out);
+}
+
 static void handle(sock_t client) {
   atomic_fetch_add(&g_stats.conns_total, 1);
   atomic_fetch_add(&g_stats.conns_active, 1);
@@ -5163,6 +5630,7 @@ static void handle(sock_t client) {
   char dial_host[256];
   int dial_doh = g_cfg.use_doh;
   int nd = 0;   /* connected where the network's own DNS says (see netdns) */
+  int near = 0; /* ... to a CDN's copy it gives (see "a CDN's nearest copy") */
   dial_info di;
   uint64_t waiting = 0;   /* the first payload went out and is still unanswered */
 
@@ -5252,6 +5720,18 @@ static void handle(sock_t client) {
         }
       }
     }
+    if (!nd && dial_doh && rq.port == 80) {
+      char alt[64];
+      if (near_lookup(rq.host, alt, sizeof(alt))) {
+        dial_info di2;
+        memset(&di2, 0, sizeof(di2));
+        up = dial(alt, rq.port, g_cfg.prefer_ipv6, 0, 0, &fam, &di2);
+        if (up != SOCK_INVALID) {
+          near = 1; nd = 1; dial_doh = 0; di = di2;
+          snprintf(dial_host, sizeof(dial_host), "%s", alt);
+        } else near_failed(rq.host);
+      }
+    }
     if (!nd) up = dial(rq.host, rq.port, g_cfg.prefer_ipv6, dial_doh, 0, &fam, &di);
     /* A name our resolver has no address for, which only this computer's DNS
      * knows (an intranet, a VPN's split DNS, a hosts file): where the system
@@ -5304,6 +5784,15 @@ static void handle(sock_t client) {
     }
     if (socks_reply(client, &rq, 1) != 0) goto done;
     flen = first_payload(client, up, &rq, first, RELAY_BUF);
+    /* Kept open (see "plain http:// requests on one server connection"):
+     * "Connection: close" off the head again. */
+    if (rq.ver == 2 && rq.ka) {
+      static const char cl[] = "Connection: close\r\n\r\n";
+      if (flen >= (int)sizeof(cl) - 1 && memcmp(first + flen - (sizeof(cl) - 1), cl, sizeof(cl) - 1) == 0) {
+        flen -= (int)sizeof(cl) - 1;
+        memcpy(first + flen, "\r\n", 2); flen += 2;
+      } else rq.ka = 0;
+    }
   }
 
   int watch_tls = 0;
@@ -5791,9 +6280,15 @@ static void handle(sock_t client) {
     }
   }
 
+  /* The CDN's copy the network's DNS gave got nowhere: not again for a while. */
+  if (near && (up == SOCK_INVALID || gave_up)) near_failed(rq.host);
   if (up == SOCK_INVALID) goto done;
   /* How it went out, for the Connections list (Tor is said where it is used). */
   if (used_cand != ATT_PLAIN && used_cand >= 0) conns_route(t_conn, CONN_TECHNIQUE);
+  if (rq.ver == 2 && rq.ka && !(watch_tls && cut_key[0]) && raw_done) {
+    http_keepalive(client, up, fam, used_cand, first, flen, rbuf, rlen, rq.host, rq.port);
+    goto done;
+  }
   if (rlen > 0) {
     if (sock_send_all(client, rbuf, (size_t)rlen, 0) != 0) goto done;
     atomic_fetch_add(&g_stats.bytes_down, (uint64_t)rlen);
@@ -5916,6 +6411,7 @@ static void engine_init_once(void) {
   mutex_init(&g_raw_mx);
   mutex_init(&g_osdns_mx);
   mutex_init(&g_nd_mx);
+  mutex_init(&g_near_mx);
   strategy_raw_count();   /* the raw list built before any thread reads it */
   mutex_init(&g_out_mx);
   g_out_mx_ready = 1;
@@ -6040,6 +6536,9 @@ static void engine_forget(void) {
   mutex_lock(&g_nd_mx);
   memset(g_nd, 0, sizeof(g_nd));
   mutex_unlock(&g_nd_mx);
+  mutex_lock(&g_near_mx);
+  memset(g_near, 0, sizeof(g_near));
+  mutex_unlock(&g_near_mx);
   doh_clear_cache();   /* the answers, and which resolvers were found dead */
 }
 

@@ -15,6 +15,7 @@
   [![Android](https://img.shields.io/badge/Android-3DDC84?logo=android&logoColor=white)](#android)
   [![Android TV](https://img.shields.io/badge/Android%20TV-3DDC84?logo=android&logoColor=white)](#android-tv-and-google-tv)
   [![Google Play](https://img.shields.io/badge/Google%20Play-Get%20it-414141?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=me.codeshare.shroudly)
+  [![App Store](https://img.shields.io/badge/App%20Store-iPhone%20%C2%B7%20iPad%20%C2%B7%20Mac-0D96F6?logo=appstore&logoColor=white)](https://apps.apple.com/app/id6830329471)
   [![iOS](https://img.shields.io/badge/iPhone%20%26%20iPad-000000?logo=apple)](#iphone-ipad-mac-and-apple-tv)
   [![Apple TV](https://img.shields.io/badge/Apple%20TV-000000?logo=apple)](#iphone-ipad-mac-and-apple-tv)
   [![Donate](https://img.shields.io/badge/Donate-PayPal-00457C?logo=paypal&logoColor=white)](https://www.paypal.com/donate?campaign_id=BV7WTVT9VJQQ6)
@@ -248,8 +249,9 @@ since a TV has no such panel.
 The same engine and encrypted DNS as the desktop and Android, as a VPN on the
 device (a packet tunnel): iPhone and iPad on iOS 16 or newer, the Mac from
 the same build (macOS 13 or newer), and Apple TV on tvOS 17 or newer. On the
-**App Store** (in review); until it is there, each release also carries
-`Shroudly-…-iOS.ipa` for TrollStore.
+**[App Store](https://apps.apple.com/app/id6830329471)** for iPhone, iPad and Mac (one listing; the App Store
+keeps it updated). Apple TV is on TestFlight only. Each release also carries
+`Shroudly-…-iOS.ipa` for TrollStore, for devices without the App Store.
 
 - **The `.ipa`** is signed ad hoc with its entitlements (the VPN extension,
   its app group), so it installs two ways:
@@ -787,7 +789,7 @@ directly. That list maintains itself:
 | Windows 7, 8 and 8.1 | **Windows 7 SP1** (64- or 32-bit, one installer for both) | The same app and engine on Electron 22, the last that runs there, with Windows' Universal C runtime beside the engine; it updates from its own feed. Not there: the last way out through Tor (the Tor Project's Tor needs Windows 10) and Advanced mode on 32-bit Windows. |
 | macOS | **macOS 12 Monterey** (Intel or Apple Silicon) | Older versions are told so by macOS itself rather than failing to launch. |
 | Linux | **glibc 2.28+** — Debian 10, Ubuntu 20.04, Fedora 29 or newer (Ubuntu 18.04 has glibc 2.27: Shroudly starts there, but Advanced mode does not) | AppImage (x64, ARM64, 32-bit ARM), plus native packages: .deb for Debian/Ubuntu (x64 and 32-bit ARM, armhf), .pacman for Arch/Manjaro, .rpm for Fedora/openSUSE/RHEL. 32-bit ARM (Raspberry Pi OS 32-bit) has everything but Advanced mode and Tor. The bypass engine itself only needs glibc 2.17, so it is never the limiting part. |
-| iPhone, iPad, Mac, Apple TV | **iOS 16**, **macOS 13**, **tvOS 17** or newer | The App Store (in review); an `.ipa` on the releases page for TrollStore or a paid developer account (not a free Apple ID) meanwhile ([details](#iphone-ipad-mac-and-apple-tv)). |
+| iPhone, iPad, Mac, Apple TV | **iOS 16**, **macOS 13**, **tvOS 17** or newer | The [App Store](https://apps.apple.com/app/id6830329471) (iPhone, iPad and Mac); an `.ipa` on the releases page for TrollStore or a paid developer account (not a free Apple ID) where the App Store is not an option ([details](#iphone-ipad-mac-and-apple-tv)). |
 | Android | **Android 8** or newer (phones, tablets, Android TV and Google TV; ARM 64/32-bit, x86_64) | [Google Play](https://play.google.com/store/apps/details?id=me.codeshare.shroudly), or an APK from the releases page: the main APK runs on every device, 32-bit ARM phones included; the smaller *arm64* APK on 64-bit ARM phones only. It works as a VPN on the phone, so every app goes through Shroudly; no root needed. To keep another VPN app connected, Settings → Advanced → Mode → Proxy only. |
 
 Advanced mode needs administrator rights, and is available on Windows and Linux only.
@@ -810,16 +812,19 @@ These links always download the newest version (see [Releases](https://github.co
 | **Windows 10 / 11** | [Installer (.exe)](https://shroudly.codeshare.me/dl/windows-x64) · 32-bit: [Installer (.exe)](https://shroudly.codeshare.me/dl/windows-ia32) | [Installer (.exe)](https://shroudly.codeshare.me/dl/windows-arm64) |
 | **Windows 7 / 8 / 8.1** | [Installer for 32- and 64-bit (.exe)](https://shroudly.codeshare.me/dl/windows7) | |
 | **macOS 12+** | [Intel Macs (.dmg)](https://shroudly.codeshare.me/dl/macos-x64) | [Apple Silicon, M1 or newer (.dmg)](https://shroudly.codeshare.me/dl/macos-arm64) |
+| **macOS 13+, Mac App Store** | **[Mac App Store](https://apps.apple.com/app/id6830329471)** | **[Mac App Store](https://apps.apple.com/app/id6830329471)** |
 | **Debian / Ubuntu / Mint** | [.deb](https://shroudly.codeshare.me/dl/linux-deb) | [AppImage](https://shroudly.codeshare.me/dl/linux-arm64) |
 | **Arch / Manjaro / EndeavourOS** | [.pacman](https://shroudly.codeshare.me/dl/linux-pacman) | [AppImage](https://shroudly.codeshare.me/dl/linux-arm64) |
 | **Fedora / openSUSE / RHEL** | [.rpm](https://shroudly.codeshare.me/dl/linux-rpm) | [AppImage](https://shroudly.codeshare.me/dl/linux-arm64) |
 | **Any Linux** | [AppImage](https://shroudly.codeshare.me/dl/linux-x64) | [AppImage](https://shroudly.codeshare.me/dl/linux-arm64) |
 | **32-bit ARM Linux** (Raspberry Pi OS 32-bit, armhf) | | [AppImage](https://shroudly.codeshare.me/dl/linux-armv7l) · [.deb](https://shroudly.codeshare.me/dl/linux-armhf-deb) |
 | **Android 8+, Android TV, Google TV** | **[Google Play](https://play.google.com/store/apps/details?id=me.codeshare.shroudly)** · [APK](https://shroudly.codeshare.me/dl/android) | **[Google Play](https://play.google.com/store/apps/details?id=me.codeshare.shroudly)** · [APK](https://shroudly.codeshare.me/dl/android) (one APK for every phone, tablet and TV) |
-| **iPhone / iPad (iOS 16+)** | | [.ipa on the releases page](https://github.com/umutxyp/Shroudly/releases/latest) (TrollStore, or a paid developer account; App Store soon) |
+| **iPhone / iPad (iOS 16+)** | | **[App Store](https://apps.apple.com/app/id6830329471)** · [.ipa on the releases page](https://github.com/umutxyp/Shroudly/releases/latest) (TrollStore, or a paid developer account) |
 
 - **Windows** — run the installer. On Windows 7, 8 or 8.1, use the Windows 7 and 8 installer (the Windows 10 one offers to download it).
-- **macOS** — open the `.dmg` and drag `Shroudly.app` into Applications.
+- **macOS** — open the `.dmg` and drag `Shroudly.app` into Applications, or
+  get it on the [Mac App Store](https://apps.apple.com/app/id6830329471) (macOS 13 or newer; a VPN on the Mac,
+  updated by the App Store).
 - **Debian / Ubuntu** — `sudo apt install ./Shroudly-*-Linux-amd64.deb`
 - **Arch** — `sudo pacman -U Shroudly-*-Linux-x64.pacman`
 - **Fedora / RHEL** — `sudo dnf install ./Shroudly-*-Linux-x86_64.rpm`
@@ -831,7 +836,8 @@ These links always download the newest version (see [Releases](https://github.co
   button and allow the VPN request. Every app on the phone, Discord and games
   included, then goes through Shroudly. The app tells you when a newer version
   is out.
-- **iPhone / iPad** — until the App Store has it: install
+- **iPhone / iPad** — get it on the [App Store](https://apps.apple.com/app/id6830329471) (updates come from
+  the App Store). Without the App Store: install
   `Shroudly-…-iOS.ipa` with TrollStore (iOS 16.0–16.6.1, 16.7 RC, 17.0), or
   sign it with a paid Apple developer account. A free Apple ID's signing
   (AltStore, SideStore, Sideloadly) removes the VPN permission, and the app
@@ -1164,7 +1170,11 @@ Shroudly does not collect personal data; the only personal data that ever reache
   about a site whose addresses from encrypted DNS got nowhere at all (every
   technique failed, or none of them answered): where the network's DNS gives
   another public address, such as a CDN's cache inside the country, that one
-  is tried, and kept while it works. Never with **Only this server**. In
+  is tried, and kept while it works. It is also asked about the name of a
+  plain `http://` request (port 80), which names its site in plain text
+  anyway: where its answer is a big CDN's copy (an alias into Akamai,
+  CloudFront, Fastly and the like), the download goes to that copy, often
+  inside your provider's network. Never with **Only this server**. In
   Advanced mode, the plain DNS questions of programs that ignore the proxy
   are answered the same way (see [Advanced mode](#advanced-mode-stateful-dpi)).
 - **Discord's update servers**, only with Discord app mode on: the relay asks

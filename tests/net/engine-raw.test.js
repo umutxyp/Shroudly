@@ -240,7 +240,8 @@ async function retry(P, port, timeoutMs) { await sleep(1100); return attempt(P, 
     /* 7b. a plain http:// request through the same port, as Android's Wi-Fi
      * proxy (Proxy only) sends it: the server gets it as a browser sends it
      * straight, the client the server's answer; what was for the proxy stays
-     * here, and the next request comes on a new connection */
+     * here; a request without a body keeps its server connection (see
+     * engine-http-keepalive), so the answer is taken once it is whole */
     const seen = [];
     const web = require('http').createServer((req, res) => {
       let body = '';
@@ -257,7 +258,12 @@ async function retry(P, port, timeoutMs) { await sleep(1100); return attempt(P, 
       const s = net.connect(P, '127.0.0.1');
       let b = '';
       s.on('connect', () => s.write(head));
-      s.on('data', (d) => { b += d; });
+      s.on('data', (d) => {
+        b += d;
+        const end = b.indexOf('\r\n\r\n');
+        const len = /\r\ncontent-length: *(\d+)/i.exec(b.slice(0, end));
+        if (end >= 0 && len && b.length >= end + 4 + Number(len[1])) { s.destroy(); resolve(b); }
+      });
       s.on('error', () => {});
       s.on('close', () => resolve(b));
       setTimeout(() => s.destroy(), 8000);
@@ -267,7 +273,7 @@ async function retry(P, port, timeoutMs) { await sleep(1100); return attempt(P, 
     const r0 = seen[0] || { headers: {} };
     t.ok(r0.url === '/page?x=1' && r0.headers.host === `127.0.0.1:${webPort}` && r0.headers['user-agent'] === 'Chrome',
       'the server gets the path, and the Host from the URL');
-    t.ok(r0.headers.connection === 'close' && !('proxy-connection' in r0.headers), 'with Connection: close, and nothing that was for the proxy');
+    t.ok(r0.headers.connection !== 'close' && !('proxy-connection' in r0.headers), 'kept open (no body), and nothing that was for the proxy');
     const posted = await plain(`POST http://localhost:${webPort}/form HTTP/1.1\r\nContent-Length: 5\r\n\r\nabcde`);
     t.ok(/^HTTP\/1\.1 200/.test(posted) && seen[1] && seen[1].method === 'POST' && seen[1].body === 'abcde', 'POST by name, its body after the head');
     t.ok(/^HTTP\/1\.1 502/.test(await plain(`GET http://127.0.0.1:${closed}/ HTTP/1.1\r\n\r\n`)), 'GET http:// to nothing: 502');
