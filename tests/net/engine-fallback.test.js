@@ -111,10 +111,16 @@ async function get(P, host, port, timeoutMs = 40000) {
     eng.proc.stdin.write('FALLBACK-FORGET\n');
     await H.sleep(100);
     const blockedBefore = (eng.out.match(/"type":"blocked","host":"dropped\.example"/g) || []).length;
+    const aBefore = dns.asked['dropped.example/A'] || 0;
     const e2 = await get(P, 'dropped.example', silentPort, 60000);
     const blockedAfter = (eng.out.match(/"type":"blocked","host":"dropped\.example"/g) || []).length;
     t.ok(e2 === 'HTTP/1.1 200 OK' && tor.asked.length === 4 && blockedAfter === blockedBefore + 1,
-      `after FALLBACK-FORGET the techniques are tried again first, Tor only after them (${blockedBefore} -> ${blockedAfter} ladders)`);
+      `after FALLBACK-FORGET the techniques are tried again first, Tor only after them (${e2}, ${tor.asked.length - 3} through Tor, ${blockedBefore} -> ${blockedAfter} ladders)`);
+    // Every technique failed on IPv6, the only family it has: its tries do not
+    // each ask for an IPv4 address first (an empty answer is not kept; on a
+    // slow resolver that made the ladder outlast the visit, Windows on ARM).
+    const aAsked = (dns.asked['dropped.example/A'] || 0) - aBefore;
+    t.ok(aAsked <= 2, `a name with addresses on one family only is not looked up on the other at each try (${aAsked} IPv4 lookups in a ladder)`);
 
     // This computer: never through it.
     const dead = await H.freePort();

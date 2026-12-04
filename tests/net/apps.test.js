@@ -352,8 +352,11 @@ async function robloxInstaller(proxy, socksPort) {
     const saved = process.env.LOCALAPPDATA;
     process.env.LOCALAPPDATA = la;
     try {
-      const players = RobloxApp.installs('win32').map((p) => path.relative(la, p).split(path.sep).join('/')).sort();
-      const studios = RobloxApp.installs('win32', 'studio').map((p) => path.relative(la, p).split(path.sep).join('/'));
+      // Only what this test put there: the installer started above may have
+      // put the real Roblox in Program Files on this machine.
+      const ours = (p) => !path.relative(la, p).startsWith('..');
+      const players = RobloxApp.installs('win32').filter(ours).map((p) => path.relative(la, p).split(path.sep).join('/')).sort();
+      const studios = RobloxApp.installs('win32', 'studio').filter(ours).map((p) => path.relative(la, p).split(path.sep).join('/'));
       t.ok(JSON.stringify(players) === '["Roblox/Versions/version-a/RobloxPlayerBeta.exe","Voidstrap/Versions/version-b/RobloxPlayerBeta.exe"]',
         `Windows: Roblox's own player and a bootstrapper's, whatever its name (${players.join(', ')})`);
       t.ok(JSON.stringify(studios) === '["Roblox/Versions/version-s/RobloxStudioBeta.exe"]', 'Windows: Studio found apart from the player');

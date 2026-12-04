@@ -2238,6 +2238,9 @@ static sock_t dial(const char *host, uint16_t port, int prefer6, int use_doh,
 
   if (use_doh) {
     cnt[0] = resolve_family(host, port, prefer6, ad[0]);
+    /* The name has nothing on the other family: going there first only costs
+     * a lookup per connection (an empty answer is not kept), so it ends. */
+    if (bad && cnt[0] == 0) fambad_clear(host, bad);
     /* An address literal is all there is; IPv4 only: no other family. */
     other = ip_literal(host) || g_cfg.ipv4_only ? 2 : 0;
   } else {
@@ -2258,6 +2261,7 @@ static sock_t dial(const char *host, uint16_t port, int prefer6, int use_doh,
       cnt[k]++;
     }
     freeaddrinfo(res);
+    if (bad && cnt[0] == 0) fambad_clear(host, bad);
   }
   di->resolved = cnt[0] + cnt[1];
   if (has_hint) hint_first(ad[0], cnt[0], &hint);
