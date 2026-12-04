@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">Жүктеп алып, орнату үшін түртіңіз.</string>
     <string name="androidUseProxyOnly">«Тек прокси» қолдану</string>
     <string name="androidUseVpnMode">VPN режимін қолдану</string>
+    <string name="androidVpnBindRefused">Android Shroudly VPN-ін іске қоспады. Телефонды қайта іске қосып, қайталап көріңіз. Xiaomi, Redmi және POCO-да Shroudly үшін «Автоіске қосу» параметрін де қосыңыз (Параметрлер → Қолданбалар → Shroudly).</string>
     <string name="androidVpnBlocked">Android VPN рұқсатын сұрамады: басқа VPN қолданбасы әрдайым қосулы VPN ретінде орнатылған немесе бұл телефон VPN өзгертуге рұқсат бермейді. Android-тың VPN баптауларында сол қолданба үшін «Әрдайым қосулы» дегенді өшіріңіз немесе басқа VPN-ді сақтайтын «Тек прокси» режимін қолданыңыз.</string>
     <string name="androidVpnDenied">Қолданбаларыңыздың қосылымдарын өткізу үшін Shroudly-ге VPN рұқсаты керек.</string>
     <string name="androidVpnDeniedHere">Қолданбаларыңыздың қосылымдарын өткізу үшін Shroudly-ге VPN рұқсаты керек. Шеңберді түртіп, Android сұрағанда «OK» таңдаңыз.</string>
@@ -341,7 +342,7 @@
     <string name="upload">Жүктеп салу</string>
     <string name="uptime">Жұмыс уақыты</string>
     <string name="versionLabel">Нұсқа {version}</string>
-    <string name="whatsNewAndroid">Қарапайым HTTP арқылы жүктеу жылдамырақ (Epic Games және басқа ойын іске қосқыштары, жаңартқыштар): бір серверге сұраулар енді бір қосылымды бөліседі.\nAkamai мен CloudFront сияқты ірі CDN-дерге сізге ең жақын көшірмесі арқылы, көбіне өз провайдеріңіздің желісі ішінен қол жеткізіледі.</string>
+    <string name="whatsNewAndroid">IPv4 арқылы бұғатталған, бірақ IPv6 арқылы ашық сайттар (Ирандағы X суреттері мен бейнелері) енді IPv4 арқылы әр тәсілді қайта көрмей, бірден IPv6 арқылы ашылады.\nAndroid VPN-ді іске қосудан бас тартса, Shroudly енді қате көрсетудің орнына не істеу керегін айтады (телефонды қайта іске қосыңыз; Xiaomi-де «Автоіске қосуды» қосыңыз).</string>
     <string name="whatsNewOk">Түсінікті</string>
     <string name="whatsNewTitle">{version} нұсқасындағы жаңалықтар</string>
 </resources>

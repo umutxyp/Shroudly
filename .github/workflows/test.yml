@@ -188,6 +188,18 @@ jobs:
           NET_RETRY: '1'
         run: npm run test:net
 
+      # The 32-bit Windows engine (zig, x86-windows.win7-gnu), which release
+      # builds ship for 32-bit Windows 10 and 11, started, used and stopped
+      # again and again on the x64 runner: an Iranian report on 32-bit
+      # Windows had the engine fail to start and end with 0xC0000005.
+      - name: Engine tests on the 32-bit Windows engine
+        if: matrix.part == '1' && matrix.os == 'windows-latest'
+        shell: bash
+        run: |
+          node scripts/build-core.js --target win32-ia32
+          SHROUDLY_ENGINE="$PWD/electron/tools/core/win32-ia32/shroudly-core.exe" NET_RETRY=1 \
+            node tests/net/run.js engine-manager engine-dial engine-family engine-storm engine-resume engine-wake engine-fallback
+
       # Shadowsocks, sharing and the user's own server again under Electron's
       # own runtime, the one the app runs on: its crypto is BoringSSL, not
       # OpenSSL, and has no ChaCha20-Poly1305 (chacha20poly1305.js stands in).

@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">Toca para descargarla e instalarla.</string>
     <string name="androidUseProxyOnly">Usar Solo proxy</string>
     <string name="androidUseVpnMode">Usar el modo VPN</string>
+    <string name="androidVpnBindRefused">Android no inició la VPN de Shroudly. Reinicia el teléfono y vuelve a intentarlo. En Xiaomi, Redmi y POCO, activa también el Inicio automático de Shroudly (Ajustes → Aplicaciones → Shroudly).</string>
     <string name="androidVpnBlocked">Android no pidió el permiso de VPN: otra app de VPN está configurada como VPN siempre activa, o este teléfono no permite cambiar la VPN. Desactiva «siempre activa» para esa app en los ajustes de VPN de Android, o usa Solo proxy, que mantiene tu otra VPN.</string>
     <string name="androidVpnDenied">Shroudly necesita el permiso de VPN para llevar las conexiones de tus apps.</string>
     <string name="androidVpnDeniedHere">Shroudly necesita el permiso de VPN para llevar las conexiones de tus apps. Toca el círculo y elige Aceptar cuando Android lo pregunte.</string>
@@ -341,7 +342,7 @@
     <string name="upload">Subida</string>
     <string name="uptime">Tiempo activo</string>
     <string name="versionLabel">Versión {version}</string>
-    <string name="whatsNewAndroid">Las descargas por HTTP simple son más rápidas (Epic Games y otros lanzadores de juegos, actualizadores): las peticiones a un mismo servidor ahora comparten conexión.\nLas grandes CDN como Akamai y CloudFront se alcanzan en su copia más cercana a ti, a menudo dentro de la red de tu propio proveedor.</string>
+    <string name="whatsNewAndroid">Los sitios bloqueados por IPv4 pero abiertos por IPv6 (imágenes y vídeos de X en Irán) ahora abren por IPv6 al instante, en vez de volver a probar todas las técnicas por IPv4.\nCuando Android se niega a iniciar la VPN, Shroudly ahora dice qué hacer (reinicia el teléfono; en Xiaomi, activa el Inicio automático) en vez de mostrar un error.</string>
     <string name="whatsNewOk">Entendido</string>
     <string name="whatsNewTitle">Novedades de la {version}</string>
 </resources>

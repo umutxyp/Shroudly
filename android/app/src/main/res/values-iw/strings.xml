@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">הקישו כדי להוריד ולהתקין.</string>
     <string name="androidUseProxyOnly">שימוש ב\'פרוקסי בלבד\'</string>
     <string name="androidUseVpnMode">שימוש במצב VPN</string>
+    <string name="androidVpnBindRefused">Android לא הפעיל את ה-VPN של Shroudly. הפעילו מחדש את הטלפון ונסו שוב. ב-Xiaomi, Redmi ו-POCO הפעילו גם «הפעלה אוטומטית» עבור Shroudly (הגדרות ← אפליקציות ← Shroudly).</string>
     <string name="androidVpnBlocked">Android לא ביקש את הרשאת ה-VPN: אפליקציית VPN אחרת מוגדרת כ-VPN שפועל תמיד, או שהטלפון לא מאפשר שינויים ב-VPN. כבו את \'פועל תמיד\' לאותה אפליקציה בהגדרות ה-VPN של Android, או השתמשו ב\'פרוקסי בלבד\', ששומר על ה-VPN האחר.</string>
     <string name="androidVpnDenied">Shroudly צריך הרשאת VPN כדי להעביר את החיבורים של האפליקציות שלך.</string>
     <string name="androidVpnDeniedHere">Shroudly צריך הרשאת VPN כדי להעביר את החיבורים של האפליקציות שלך. הקישו על העיגול ובחרו \'אישור\' כש-Android שואל.</string>
@@ -341,7 +342,7 @@
     <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
-    <string name="whatsNewAndroid">הורדות ב-HTTP רגיל מהירות יותר (Epic Games ומשגרי משחקים אחרים, תוכנות עדכון): בקשות לאותו שרת חולקות עכשיו חיבור אחד.\nרשתות CDN גדולות כמו Akamai ו-CloudFront מושגות דרך העותק הקרוב אליכם ביותר, לרוב בתוך הרשת של הספק שלכם.</string>
+    <string name="whatsNewAndroid">אתרים שחסומים ב-IPv4 אך פתוחים ב-IPv6 (תמונות וסרטונים של X באיראן) נפתחים עכשיו מיד ב-IPv6, במקום לעבור שוב על כל טכניקה ב-IPv4.\nכש-Android מסרב להפעיל את ה-VPN, Shroudly אומרת עכשיו מה לעשות (הפעילו מחדש את הטלפון; ב-Xiaomi הפעילו «הפעלה אוטומטית») במקום להציג שגיאה.</string>
     <string name="whatsNewOk">הבנתי</string>
     <string name="whatsNewTitle">מה חדש בגרסה {version}</string>
 </resources>

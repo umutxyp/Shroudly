@@ -51,6 +51,12 @@ const UNKNOWN_MS = 2 * 60 * 1000;
 // Just after a wake the network is still coming back: a check then would
 // see a direct connection fail for that alone, and call a service blocked.
 const WAKE_QUIET_MS = 30 * 1000;
+// A service that went around Shroudly on the last network keeps doing so
+// this long after a network change, or until it is checked on the new one:
+// moving a game's connections in and out of the proxy cuts them (a League of
+// Legends report: Vanguard error 293 at each of a dozen changes in half an
+// hour).
+const HOLD_CLEAR_MS = 2 * 60 * 1000;
 
 /* The services' own names: what the engine reports about them is worth a
  * check. Not the third parties they embed (GIFs, captchas, identity checks),
@@ -122,9 +128,14 @@ function ipv6Groups(addr) {
   const fill = tail !== undefined ? Array(Math.max(0, 8 - a.length - b.length)).fill('0') : [];
   return [...a, ...fill, ...b].map((g) => (parseInt(g, 16) || 0).toString(16));
 }
+/* Adapters of virtual machines, containers and Bluetooth: they come and go
+ * on the same network (WSL and Hyper-V's switch at each start, a phone
+ * paired by Bluetooth), and are never the way out. */
+const VIRTUAL_IF = /vethernet|hyper-v|virtualbox|vboxnet|vmware|vmnet|\bwsl\b|docker|\bveth|virbr|^br-|bluetooth|^bnep|npcap|loopback/i;
 function networkFingerprint(ifaces) {
   const nets = new Set();
   for (const [name, list] of Object.entries(ifaces || {})) {
+    if (VIRTUAL_IF.test(name)) continue;
     for (const a of list || []) {
       if (!a || a.internal || /^fe80:/i.test(a.address) || /^169\.254\./.test(a.address)) continue;
       if (a.family === 'IPv4' || a.family === 4) nets.add(`${name} ${a.address}/${a.netmask}`);
@@ -171,6 +182,7 @@ class Autopilot {
     this.later = opts.later || ((fn, ms) => { const t = setTimeout(fn, ms); if (t.unref) t.unref(); return t; });
     this.blocked = new Map();      // service id -> { how, host, at }
     this.clear = new Map();        // service id -> when it was last found not blocked
+    this.held = new Map();         // service id -> until when last network's "clear" still routes (networkChanged)
     this.unknownAt = new Map();    // service id -> when a check last learnt nothing (offline)
     this.checking = new Map();     // service id -> the check under way
     this.gen = 0;                  // network generation: a check from an older one is dropped
@@ -187,6 +199,15 @@ class Autopilot {
   }
 
   isBlocked(id) { return this.blocked.has(id); }
+
+  /* Whether service `id` may go around Shroudly: found clear on this network,
+   * or on the last one and not checked here yet (held). */
+  goesAround(id) {
+    if (this.blocked.has(id)) return false;
+    if (this.clear.has(id)) return true;
+    const t = this.held.get(id);
+    return t != null && t > this.now();
+  }
 
   /* The user turned a switch on or off by hand. */
   userSet(mode, on) {
@@ -227,9 +248,22 @@ class Autopilot {
     // network says nothing about this one.
     for (const [id, sign] of this.signs) if (!sign.voice) this.signs.delete(id);
     if (!this.blocked.size && !this.clear.size && !this.unknownAt.size) return;
+    // What went around Shroudly keeps going around it until the new network
+    // is checked (or HOLD_CLEAR_MS): routing it through the proxy for the few
+    // seconds before the check says "clear" again would cut a game.
+    const until = this.now() + HOLD_CLEAR_MS;
+    for (const id of this.clear.keys()) this.held.set(id, until);
+    const hadBlocked = this.blocked.size > 0;
     this.blocked.clear();
     this.clear.clear();
-    try { this.onRouting(); } catch {}
+    if (hadBlocked) { try { this.onRouting(); } catch {} }
+    if (this.held.size) {
+      this.later(() => {
+        let gone = false;
+        for (const [id, t] of this.held) if (t <= this.now()) { this.held.delete(id); gone = true; }
+        if (gone) { try { this.onRouting(); } catch {} }
+      }, HOLD_CLEAR_MS + 1000);
+    }
     this.unknownAt.clear();
     this.failed.clear();
     this.log('info', 'Autopilot: the network changed; services will be checked again');
@@ -311,6 +345,7 @@ class Autopilot {
       if (r.blocked) {
         this.blocked.set(id, { how: r.how, host, at: this.now() });
         this.clear.delete(id);
+        this.held.delete(id);
         try { this.onRouting(); } catch {}
         this.log('info', `Autopilot: ${id} is blocked on this network (${host}: ${r.how}, ${r.detail}${why ? `; after ${why}` : ''})`);
         await this.consider(id);
@@ -322,6 +357,7 @@ class Autopilot {
       }
       this.blocked.delete(id);
       this.clear.set(id, this.now());
+      this.held.delete(id);
       try { this.onRouting(); } catch {}
       this.log('info', `Autopilot: ${host} works without Shroudly on this network (${r.detail})`);
       return false;
@@ -732,4 +768,5 @@ module.exports.ipv6Groups = ipv6Groups;
 module.exports.OWN = OWN;
 module.exports.RESPECT_OFF_MS = RESPECT_OFF_MS;
 module.exports.CHECK_AGAIN_MS = CHECK_AGAIN_MS;
+module.exports.HOLD_CLEAR_MS = HOLD_CLEAR_MS;
 module.exports.SOON_MS = SOON_MS;

@@ -86,8 +86,8 @@ const spec = T.DESKTOP[target];
   const said = [];
   const got3 = await TD.ensure(dir3, { ...opts(['https://tor.example/cut/', 'https://tor.example/b/']), log: (l, m) => said.push(m) });
   t.ok(got3 === dir3 && said.some((m) => /cut before any answer/.test(m)) && !said.some((m) => /ENOENT/.test(m)), `a source cut before any answer is said as such, and the next one used (${said.join(' | ')})`);
-  t.ok(T.SOURCES.some((u) => u.startsWith('https://github.com/umutxyp/Shroudly/releases/download/tor-')) && T.SOURCES[0].includes('torproject.org'),
-    'the Tor Project first, then the same files on Shroudly\'s GitHub (checked by the same SHA-256)');
+  t.ok(T.SOURCES[0].startsWith('https://github.com/umutxyp/Shroudly/releases/download/tor-') && T.SOURCES[1].includes('archive.torproject.org') && T.SOURCES.some((u) => u.includes('dist.torproject.org')),
+    'Shroudly\'s own copy first (dist.torproject.org drops old versions), then the Tor Project\'s archive, then dist (all checked by the same SHA-256)');
 
   site.close(); socks.close();
   fs.rmSync(root, { recursive: true, force: true });

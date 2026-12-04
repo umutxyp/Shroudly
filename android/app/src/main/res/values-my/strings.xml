@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">ဒေါင်းလုဒ်လုပ်ပြီး ထည့်သွင်းရန် တို့ပါ။</string>
     <string name="androidUseProxyOnly">ပရောက်စီသာ သုံးရန်</string>
     <string name="androidUseVpnMode">VPN မုဒ်ကို သုံးရန်</string>
+    <string name="androidVpnBindRefused">Android က Shroudly ၏ VPN ကို မစတင်ပါ။ ဖုန်းကို ပြန်စတင်ပြီး ထပ်ကြိုးစားပါ။ Xiaomi၊ Redmi နှင့် POCO တွင် Shroudly အတွက် «အလိုအလျောက်စတင်ခြင်း» ကိုလည်း ဖွင့်ပါ (ဆက်တင်များ → အက်ပ်များ → Shroudly)။</string>
     <string name="androidVpnBlocked">Android သည် VPN ခွင့်ပြုချက်ကို မမေးခဲ့ပါ- အခြား VPN အက်ပ်တစ်ခုကို အမြဲဖွင့် VPN အဖြစ် သတ်မှတ်ထားသည်၊ သို့မဟုတ် ဤဖုန်းက VPN ပြောင်းလဲခြင်းကို ခွင့်မပြုပါ။ Android ၏ VPN ဆက်တင်များတွင် ထိုအက်ပ်အတွက် အမြဲဖွင့်ကို ပိတ်ပါ၊ သို့မဟုတ် အခြား VPN ကို ဆက်ထားပေးသော ပရောက်စီသာကို သုံးပါ။</string>
     <string name="androidVpnDenied">သင့်အက်ပ်များ၏ ချိတ်ဆက်မှုများကို သယ်ဆောင်ရန် Shroudly သည် VPN ခွင့်ပြုချက် လိုအပ်သည်။</string>
     <string name="androidVpnDeniedHere">သင့်အက်ပ်များ၏ ချိတ်ဆက်မှုများကို သယ်ဆောင်ရန် Shroudly သည် VPN ခွင့်ပြုချက် လိုအပ်သည်။ စက်ဝိုင်းကို တို့ပြီး Android က မေးသောအခါ OK ကို ရွေးပါ။</string>
@@ -341,7 +342,7 @@
     <string name="upload">အပ်လုဒ်</string>
     <string name="uptime">လုပ်ဆောင်ချိန်</string>
     <string name="versionLabel">ဗားရှင်း {version}</string>
-    <string name="whatsNewAndroid">ရိုးရိုး HTTP ဖြင့် ဒေါင်းလုဒ်များ ပိုမြန်လာသည် (Epic Games နှင့် အခြား ဂိမ်းလောင်ချာများ၊ အပ်ဒိတ်လုပ်သူများ)- ဆာဗာတစ်ခုတည်းသို့ တောင်းဆိုမှုများသည် ယခု ချိတ်ဆက်မှုတစ်ခုကို မျှသုံးသည်။\nAkamai နှင့် CloudFront ကဲ့သို့ CDN ကြီးများကို သင်နှင့် အနီးဆုံး မိတ္တူမှ၊ မကြာခဏ သင့်ကိုယ်ပိုင် အင်တာနက်ဝန်ဆောင်မှုပေးသူ၏ ကွန်ရက်အတွင်းမှ ရောက်ရှိသည်။</string>
+    <string name="whatsNewAndroid">IPv4 တွင် ပိတ်ထားသော်လည်း IPv6 တွင် ဖွင့်ရသော ဆိုက်များ (အီရန်ရှိ X ၏ ပုံနှင့် ဗီဒီယိုများ) ကို IPv4 တွင် နည်းလမ်းတိုင်း ထပ်မစမ်းတော့ဘဲ IPv6 ဖြင့် ချက်ချင်းဖွင့်ပါပြီ။\nAndroid က VPN စတင်ရန် ငြင်းသည့်အခါ Shroudly သည် အမှားပြမည့်အစား ဘာလုပ်ရမည်ကို ပြောပါပြီ (ဖုန်းကို ပြန်စတင်ပါ၊ Xiaomi တွင် «အလိုအလျောက်စတင်ခြင်း» ကိုဖွင့်ပါ)။</string>
     <string name="whatsNewOk">နားလည်ပါပြီ</string>
     <string name="whatsNewTitle">{version} တွင် အသစ်များ</string>
 </resources>

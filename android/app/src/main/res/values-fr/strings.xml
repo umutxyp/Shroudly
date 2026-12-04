@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">Touchez pour la télécharger et l’installer.</string>
     <string name="androidUseProxyOnly">Utiliser Proxy seul</string>
     <string name="androidUseVpnMode">Utiliser le mode VPN</string>
+    <string name="androidVpnBindRefused">Android n\'a pas démarré le VPN de Shroudly. Redémarrez le téléphone et réessayez. Sur Xiaomi, Redmi et POCO, activez aussi le Démarrage automatique de Shroudly (Paramètres → Applications → Shroudly).</string>
     <string name="androidVpnBlocked">Android n’a pas demandé l’autorisation VPN : une autre appli VPN est définie comme VPN permanent, ou ce téléphone n’autorise pas les changements de VPN. Désactivez le VPN permanent pour cette appli dans les réglages VPN d’Android, ou utilisez Proxy seul, qui garde votre autre VPN.</string>
     <string name="androidVpnDenied">Shroudly a besoin de l’autorisation VPN pour faire passer les connexions de vos applis.</string>
     <string name="androidVpnDeniedHere">Shroudly a besoin de l’autorisation VPN pour faire passer les connexions de vos applis. Touchez le cercle et choisissez OK quand Android le demande.</string>
@@ -341,7 +342,7 @@
     <string name="upload">Envoi</string>
     <string name="uptime">Durée d’activité</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Les téléchargements en HTTP simple sont plus rapides (Epic Games et autres lanceurs de jeux, outils de mise à jour) : les requêtes vers un même serveur partagent désormais une connexion.\nLes grands CDN comme Akamai et CloudFront sont joints par leur copie la plus proche de vous, souvent dans le réseau de votre propre fournisseur.</string>
+    <string name="whatsNewAndroid">Les sites bloqués en IPv4 mais ouverts en IPv6 (images et vidéos de X en Iran) s\'ouvrent désormais tout de suite en IPv6, au lieu de repasser par chaque technique en IPv4.\nQuand Android refuse de démarrer le VPN, Shroudly dit maintenant quoi faire (redémarrez le téléphone ; sur Xiaomi, activez le Démarrage automatique) au lieu d\'afficher une erreur.</string>
     <string name="whatsNewOk">Compris</string>
     <string name="whatsNewTitle">Nouveautés de la {version}</string>
 </resources>

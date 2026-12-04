@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">Toque para baixar e instalar.</string>
     <string name="androidUseProxyOnly">Usar Só proxy</string>
     <string name="androidUseVpnMode">Usar o modo VPN</string>
+    <string name="androidVpnBindRefused">O Android não iniciou a VPN do Shroudly. Reinicie o telefone e tente de novo. Em Xiaomi, Redmi e POCO, ative também a Inicialização automática do Shroudly (Configurações → Apps → Shroudly).</string>
     <string name="androidVpnBlocked">O Android não pediu a permissão de VPN: outro app de VPN está definido como VPN sempre ativa, ou este telefone não permite mudar a VPN. Desligue o sempre ativo desse app nas configurações de VPN do Android, ou use o Só proxy, que mantém sua outra VPN.</string>
     <string name="androidVpnDenied">O Shroudly precisa da permissão de VPN para levar as conexões dos seus apps.</string>
     <string name="androidVpnDeniedHere">O Shroudly precisa da permissão de VPN para levar as conexões dos seus apps. Toque no círculo e escolha OK quando o Android perguntar.</string>
@@ -341,7 +342,7 @@
     <string name="upload">Enviado</string>
     <string name="uptime">Tempo ativo</string>
     <string name="versionLabel">Versão {version}</string>
-    <string name="whatsNewAndroid">Downloads por HTTP simples estão mais rápidos (Epic Games e outros launchers de jogos, atualizadores): pedidos para o mesmo servidor agora partilham uma conexão.\nGrandes CDNs como Akamai e CloudFront são alcançadas pela cópia mais próxima de você, muitas vezes dentro da rede do seu próprio provedor.</string>
+    <string name="whatsNewAndroid">Sites bloqueados por IPv4 mas abertos por IPv6 (imagens e vídeos do X no Irã) agora abrem na hora por IPv6, em vez de passar de novo por todas as técnicas em IPv4.\nQuando o Android se recusa a iniciar a VPN, o Shroudly agora diz o que fazer (reinicie o telefone; no Xiaomi, ative a Inicialização automática) em vez de mostrar um erro.</string>
     <string name="whatsNewOk">Entendi</string>
     <string name="whatsNewTitle">Novidades da {version}</string>
 </resources>

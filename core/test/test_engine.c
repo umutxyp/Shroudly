@@ -576,6 +576,40 @@ int main(void) {
   }
   printf("  a new start forgets what the last one learned: OK\n");
 
+  /* 14b. A name every technique failed on over IPv4 is dialled on IPv6 first
+   * for a while (Iran: pbs.twimg.com blocked on IPv4, open on IPv6); a
+   * technique getting through on IPv4 ends it; a new start forgets it; with
+   * IPv4 only it is never kept. */
+  {
+    engine_init_once();
+    engine_forget();
+    memset(&g_cfg, 0, sizeof(g_cfg));
+    CHECK(fambad_get("v4bad.example") == 0);
+    fambad_put("v4bad.example", AF_INET);
+    CHECK(fambad_get("v4bad.example") == AF_INET);
+    CHECK(fambad_get("V4BAD.example") == AF_INET);
+    fambad_clear("v4bad.example", AF_INET6);                      /* the other family: kept */
+    CHECK(fambad_get("v4bad.example") == AF_INET);
+    fambad_clear("v4bad.example", AF_INET);
+    CHECK(fambad_get("v4bad.example") == 0);
+    fambad_put("v4bad.example", AF_INET);
+    mutex_lock(&g_fambad_mx); g_fambad[fambad_find("v4bad.example")].t -= FAMBAD_TTL_MS + 1; mutex_unlock(&g_fambad_mx);
+    CHECK(fambad_get("v4bad.example") == 0);                      /* expired */
+    for (int i = 0; i < FAMBAD_SLOTS + 5; i++) {                  /* bounded */
+      char h[64]; snprintf(h, sizeof(h), "f%d.example", i);
+      fambad_put(h, AF_INET);
+    }
+    CHECK(fambad_get("f68.example") == AF_INET);           /* the newest is kept */
+    fambad_put("forget6.example", AF_INET);
+    engine_forget();
+    CHECK(fambad_get("forget6.example") == 0);
+    g_cfg.ipv4_only = 1;
+    fambad_put("v4only.example", AF_INET);
+    CHECK(fambad_get("v4only.example") == 0);
+    memset(&g_cfg, 0, sizeof(g_cfg));
+  }
+  printf("  a family every technique failed on is dialled last: OK\n");
+
   /* Two untouched failures of k, the second RAW_SECOND_FAIL_MS after the
    * first (what starts a search). */
   /* (defined as a macro so it can use the test's locals) */

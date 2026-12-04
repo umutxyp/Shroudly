@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">Tippe, um es herunterzuladen und zu installieren.</string>
     <string name="androidUseProxyOnly">Nur Proxy nutzen</string>
     <string name="androidUseVpnMode">VPN-Modus nutzen</string>
+    <string name="androidVpnBindRefused">Android hat das VPN von Shroudly nicht gestartet. Starten Sie das Telefon neu und versuchen Sie es noch einmal. Auf Xiaomi, Redmi und POCO schalten Sie außerdem Autostart für Shroudly ein (Einstellungen → Apps → Shroudly).</string>
     <string name="androidVpnBlocked">Android hat nicht nach der VPN-Berechtigung gefragt: Eine andere VPN-App ist als durchgehend aktives VPN eingestellt, oder dieses Telefon erlaubt keine VPN-Änderungen. Schalte „Durchgehend aktiv“ für diese App in den VPN-Einstellungen von Android aus, oder nutze „Nur Proxy“, das dein anderes VPN behält.</string>
     <string name="androidVpnDenied">Shroudly braucht die VPN-Berechtigung, um die Verbindungen deiner Apps zu übernehmen.</string>
     <string name="androidVpnDeniedHere">Shroudly braucht die VPN-Berechtigung, um die Verbindungen deiner Apps zu übernehmen. Tippe auf den Kreis und wähle OK, wenn Android fragt.</string>
@@ -341,7 +342,7 @@
     <string name="upload">Gesendet</string>
     <string name="uptime">Laufzeit</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Downloads über einfaches HTTP sind schneller (Epic Games und andere Spiele-Launcher, Updater): Anfragen an denselben Server teilen sich jetzt eine Verbindung.\nGroße CDNs wie Akamai und CloudFront werden über ihre nächstgelegene Kopie erreicht, oft im Netz deines eigenen Anbieters.</string>
+    <string name="whatsNewAndroid">Seiten, die über IPv4 gesperrt, über IPv6 aber offen sind (Bilder und Videos von X im Iran), öffnen jetzt sofort über IPv6, statt erneut jede Technik über IPv4 zu probieren.\nWenn Android das VPN nicht starten will, sagt Shroudly jetzt, was zu tun ist (Telefon neu starten; auf Xiaomi Autostart einschalten), statt einen Fehler zu zeigen.</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
 </resources>

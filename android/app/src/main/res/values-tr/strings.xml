@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">İndirip yüklemek için dokun.</string>
     <string name="androidUseProxyOnly">Yalnızca proxy kullan</string>
     <string name="androidUseVpnMode">VPN modunu kullan</string>
+    <string name="androidVpnBindRefused">Android, Shroudly\'nin VPN\'ini başlatmadı. Telefonu yeniden başlatıp tekrar deneyin. Xiaomi, Redmi ve POCO\'da Shroudly için Otomatik başlatma\'yı da açın (Ayarlar → Uygulamalar → Shroudly).</string>
     <string name="androidVpnBlocked">Android VPN izni istemedi: başka bir VPN uygulaması her zaman açık VPN olarak ayarlı ya da bu telefon VPN değişikliklerine izin vermiyor. Android\'in VPN ayarlarında o uygulama için her zaman açık seçeneğini kapat ya da diğer VPN\'i açık tutan Yalnızca proxy\'yi kullan.</string>
     <string name="androidVpnDenied">Shroudly, telefonundaki uygulamaların bağlantılarını taşımak için VPN iznine ihtiyaç duyar.</string>
     <string name="androidVpnDeniedHere">Shroudly, telefonundaki uygulamaların bağlantılarını taşımak için VPN iznine ihtiyaç duyar. Daireye dokun ve Android sorduğunda Tamam\'ı seç.</string>
@@ -341,7 +342,7 @@
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Düz HTTP üzerinden indirmeler daha hızlı (Epic Games ve diğer oyun başlatıcıları, güncelleyiciler): aynı sunucuya giden istekler artık tek bağlantıyı paylaşıyor.\nAkamai ve CloudFront gibi büyük CDN\'lere sana en yakın kopyalarından, çoğu zaman kendi internet sağlayıcının ağı içinden ulaşılıyor.</string>
+    <string name="whatsNewAndroid">IPv4\'te engelli ama IPv6\'da açık siteler (İran\'da X\'in resim ve videoları) artık her tekniği IPv4\'te baştan denemek yerine hemen IPv6 üzerinden açılıyor.\nAndroid VPN\'i başlatmayı reddettiğinde Shroudly artık hata göstermek yerine ne yapılacağını söylüyor (telefonu yeniden başlatın; Xiaomi\'de Otomatik başlatma\'yı açın).</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
 </resources>

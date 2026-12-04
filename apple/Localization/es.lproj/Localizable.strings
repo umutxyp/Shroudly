@@ -233,7 +233,7 @@
 "upload" = "Subida";
 "uptime" = "Tiempo activo";
 "versionLabel" = "Versión {version}";
-"whatsNewApple" = "Las descargas por HTTP simple son más rápidas (Epic Games y otros lanzadores de juegos, actualizadores): las peticiones a un mismo servidor ahora comparten conexión.\nLas grandes CDN como Akamai y CloudFront se alcanzan en su copia más cercana a ti, a menudo dentro de la red de tu propio proveedor.\nLos enlaces compartidos que pasan por un servicio de enlaces en el camino (los enlaces cortos ty.gl de Trendyol, Adjust, Branch, AppsFlyer) vuelven a abrirse con «Bloquear anuncios y rastreadores» activado.";
-"whatsNewMac" = "Las descargas por HTTP simple son más rápidas (Epic Games y otros lanzadores de juegos, actualizadores): las peticiones a un mismo servidor ahora comparten conexión.\nLas grandes CDN como Akamai y CloudFront se alcanzan en su copia más cercana a ti, a menudo dentro de la red de tu propio proveedor.\nLos enlaces compartidos que pasan por un servicio de enlaces en el camino (los enlaces cortos ty.gl de Trendyol, Adjust, Branch, AppsFlyer) vuelven a abrirse con «Bloquear anuncios y rastreadores» activado.";
+"whatsNewApple" = "Los sitios bloqueados por IPv4 pero abiertos por IPv6 (imágenes y vídeos de X en Irán) ahora abren por IPv6 al instante, en vez de volver a probar todas las técnicas por IPv4.\nLa protección ya no se apaga sola cuando el dispositivo sale del reposo.";
+"whatsNewMac" = "Los sitios bloqueados por IPv4 pero abiertos por IPv6 (imágenes y vídeos de X en Irán) ahora abren por IPv6 al instante, en vez de volver a probar todas las técnicas por IPv4.\nLa protección ya no se apaga sola cuando el dispositivo sale del reposo.";
 "whatsNewOk" = "Entendido";
 "whatsNewTitle" = "Novedades de la {version}";

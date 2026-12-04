@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">Барои боргирӣ ва насб пахш кунед.</string>
     <string name="androidUseProxyOnly">«Танҳо прокси»-ро истифода баред</string>
     <string name="androidUseVpnMode">Реҷаи VPN-ро истифода баред</string>
+    <string name="androidVpnBindRefused">Android VPN-и Shroudly-ро оғоз накард. Телефонро аз нав оғоз кунед ва боз кӯшиш кунед. Дар Xiaomi, Redmi ва POCO барои Shroudly «Оғози худкор»-ро низ фаъол кунед (Танзимот → Барномаҳо → Shroudly).</string>
     <string name="androidVpnBlocked">Android иҷозати VPN-ро напурсид: барномаи дигари VPN ҳамчун VPN-и ҳамешагӣ танзим шудааст, ё ин телефон тағйири VPN-ро иҷозат намедиҳад. Дар танзимоти VPN-и Android барои он барнома «ҳамеша фаъол»-ро хомӯш кунед, ё «Танҳо прокси»-ро истифода баред, ки VPN-и дигаратонро нигоҳ медорад.</string>
     <string name="androidVpnDenied">Shroudly барои гузаронидани пайвастҳои барномаҳоятон иҷозати VPN лозим дорад.</string>
     <string name="androidVpnDeniedHere">Shroudly барои гузаронидани пайвастҳои барномаҳоятон иҷозати VPN лозим дорад. Доираро пахш кунед ва вақте Android пурсид, «OK»-ро интихоб кунед.</string>
@@ -341,7 +342,7 @@
     <string name="upload">Ирсол</string>
     <string name="uptime">Вақти кор</string>
     <string name="versionLabel">Версияи {version}</string>
-    <string name="whatsNewAndroid">Боргириҳо тавассути HTTP-и оддӣ тезтаранд (Epic Games ва дигар оғозкунандаҳои бозӣ, навсозҳо): дархостҳо ба як сервер акнун як пайвастро тақсим мекунанд.\nCDN-ҳои калон ба монанди Akamai ва CloudFront тавассути нусхаи наздиктарини худ ба шумо, аксар вақт дар дохили шабакаи провайдери худатон, дастрас мешаванд.</string>
+    <string name="whatsNewAndroid">Сайтҳое, ки дар IPv4 баста, вале дар IPv6 кушодаанд (расмҳо ва видеоҳои X дар Эрон), акнун ба ҷои аз нав санҷидани ҳар усул дар IPv4 фавран тавассути IPv6 кушода мешаванд.\nВақте ки Android аз оғози VPN саркашӣ мекунад, Shroudly акнун ба ҷои нишон додани хато мегӯяд, ки чӣ кор кунед (телефонро аз нав оғоз кунед; дар Xiaomi «Оғози худкор»-ро фаъол кунед).</string>
     <string name="whatsNewOk">Фаҳмо</string>
     <string name="whatsNewTitle">Навигариҳои {version}</string>
 </resources>

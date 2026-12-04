@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">Chạm để tải xuống và cài đặt.</string>
     <string name="androidUseProxyOnly">Dùng Chỉ proxy</string>
     <string name="androidUseVpnMode">Dùng chế độ VPN</string>
+    <string name="androidVpnBindRefused">Android không khởi động VPN của Shroudly. Hãy khởi động lại điện thoại và thử lại. Trên Xiaomi, Redmi và POCO, hãy bật thêm Tự khởi động cho Shroudly (Cài đặt → Ứng dụng → Shroudly).</string>
     <string name="androidVpnBlocked">Android không hỏi quyền VPN: một ứng dụng VPN khác đang được đặt làm VPN luôn bật, hoặc điện thoại này không cho phép thay đổi VPN. Hãy tắt chế độ luôn bật cho ứng dụng đó trong cài đặt VPN của Android, hoặc dùng Chỉ proxy để giữ VPN khác của bạn.</string>
     <string name="androidVpnDenied">Shroudly cần quyền VPN để chuyển tải kết nối của các ứng dụng.</string>
     <string name="androidVpnDeniedHere">Shroudly cần quyền VPN để chuyển tải kết nối của các ứng dụng. Chạm vào vòng tròn và chọn OK khi Android hỏi.</string>
@@ -341,7 +342,7 @@
     <string name="upload">Tải lên</string>
     <string name="uptime">Thời gian chạy</string>
     <string name="versionLabel">Phiên bản {version}</string>
-    <string name="whatsNewAndroid">Tải xuống qua HTTP thường nhanh hơn (Epic Games và các trình khởi chạy game khác, trình cập nhật): các yêu cầu tới cùng một máy chủ giờ dùng chung một kết nối.\nCác CDN lớn như Akamai và CloudFront được kết nối qua bản sao gần bạn nhất, thường nằm ngay trong mạng của nhà mạng bạn.</string>
+    <string name="whatsNewAndroid">Các trang bị chặn qua IPv4 nhưng mở qua IPv6 (ảnh và video của X ở Iran) giờ mở ngay qua IPv6, thay vì thử lại mọi kỹ thuật qua IPv4.\nKhi Android từ chối khởi động VPN, Shroudly giờ cho biết cần làm gì (khởi động lại điện thoại; trên Xiaomi, bật Tự khởi động) thay vì hiện lỗi.</string>
     <string name="whatsNewOk">Đã hiểu</string>
     <string name="whatsNewTitle">Có gì mới trong {version}</string>
 </resources>

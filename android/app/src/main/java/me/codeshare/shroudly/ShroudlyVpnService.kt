@@ -571,7 +571,14 @@ class ShroudlyVpnService : VpnService() {
             underlyingNet = under?.first
             // No network yet: said in the window until one is there.
             if (under == null) Protection.trouble(R.string.androidNoNetwork)
-            val pfd = establish(v6Routed) ?: throw StartError("VPN permission is missing", R.string.androidVpnDenied)
+            // Android saying it cannot bind the VPN service (allowed, yet
+            // refused): after another VPN app, on Xiaomi with Autostart off,
+            // until a restart. An Iran report failed so at every start for a
+            // day with only the exception's text in the window.
+            val pfd = try { establish(v6Routed) } catch (e: IllegalStateException) {
+                if (e.message?.startsWith("Cannot bind") == true) throw StartError(e.toString(), R.string.androidVpnBindRefused)
+                throw e
+            } ?: throw StartError("VPN permission is missing", R.string.androidVpnDenied)
             tun = pfd
             startTunnel()
             watchNetwork(cm)

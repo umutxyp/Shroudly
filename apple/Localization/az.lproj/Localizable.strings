@@ -233,7 +233,7 @@
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Sadə HTTP üzərindən yükləmələr daha sürətlidir (Epic Games və digər oyun başladıcıları, yeniləyicilər): eyni serverə sorğular indi bir bağlantını paylaşır.\nAkamai və CloudFront kimi böyük CDN-lərə sizə ən yaxın nüsxələri ilə, çox vaxt öz provayderinizin şəbəkəsi daxilindən çatılır.\nYolda link xidmətindən keçən paylaşım linkləri (Trendyol-un ty.gl qısa linkləri, Adjust, Branch, AppsFlyer) “Reklamları və izləyiciləri blokla” açıq olanda yenidən açılır.";
-"whatsNewMac" = "Sadə HTTP üzərindən yükləmələr daha sürətlidir (Epic Games və digər oyun başladıcıları, yeniləyicilər): eyni serverə sorğular indi bir bağlantını paylaşır.\nAkamai və CloudFront kimi böyük CDN-lərə sizə ən yaxın nüsxələri ilə, çox vaxt öz provayderinizin şəbəkəsi daxilindən çatılır.\nYolda link xidmətindən keçən paylaşım linkləri (Trendyol-un ty.gl qısa linkləri, Adjust, Branch, AppsFlyer) “Reklamları və izləyiciləri blokla” açıq olanda yenidən açılır.";
+"whatsNewApple" = "IPv4-də bloklanan, amma IPv6-da açıq olan saytlar (İranda X-in şəkil və videoları) indi IPv4-də hər texnikanı yenidən sınamaq əvəzinə dərhal IPv6 ilə açılır.\nQoruma artıq cihaz yuxudan oyandıqdan sonra özbaşına sönmür.";
+"whatsNewMac" = "IPv4-də bloklanan, amma IPv6-da açıq olan saytlar (İranda X-in şəkil və videoları) indi IPv4-də hər texnikanı yenidən sınamaq əvəzinə dərhal IPv6 ilə açılır.\nQoruma artıq cihaz yuxudan oyandıqdan sonra özbaşına sönmür.";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";

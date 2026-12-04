@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">Ýükläp, gurnamak üçin basyň.</string>
     <string name="androidUseProxyOnly">Diňe proksi ulan</string>
     <string name="androidUseVpnMode">VPN tertibini ulan</string>
+    <string name="androidVpnBindRefused">Android Shroudly-niň VPN-ini işletmedi. Telefony täzeden açyň we gaýtadan synanyşyň. Xiaomi, Redmi we POCO-da Shroudly üçin «Awtomatik başlatma»ny hem açyň (Sazlamalar → Programmalar → Shroudly).</string>
     <string name="androidVpnBlocked">Android VPN rugsadyny soramady: başga bir VPN programmasy hemişe açyk VPN hökmünde sazlanypdyr ýa-da bu telefon VPN üýtgetmäge rugsat bermeýär. Android-iň VPN sazlamalarynda şol programma üçin hemişe açyk ýagdaýyny öçüriň ýa-da beýleki VPN-i saklaýan «Diňe proksi» düzgünini ulanyň.</string>
     <string name="androidVpnDenied">Programmalaryňyzyň baglanyşyklaryny geçirmek üçin Shroudly-a VPN rugsady gerek.</string>
     <string name="androidVpnDeniedHere">Programmalaryňyzyň baglanyşyklaryny geçirmek üçin Shroudly-a VPN rugsady gerek. Tegelege basyň we Android soranda OK saýlaň.</string>
@@ -341,7 +342,7 @@
     <string name="upload">Iberiş</string>
     <string name="uptime">Işlän wagty</string>
     <string name="versionLabel">Wersiýa {version}</string>
-    <string name="whatsNewAndroid">Ýönekeý HTTP arkaly ýüklemeler has çalt (Epic Games we beýleki oýun başladyjylary, täzeleýjiler): bir serwere edilýän haýyşlar indi bir birikmäni paýlaşýar.\nAkamai we CloudFront ýaly uly CDN-lere size iň ýakyn nusgasy arkaly, köplenç öz üpjün edijiňiziň tory içinden ýetilýär.</string>
+    <string name="whatsNewAndroid">IPv4-de petiklenen, emma IPv6-da açyk saýtlar (Eýranda X-iň suratlary we wideolary) indi IPv4-de her usuly täzeden synamagyň ýerine derrew IPv6 arkaly açylýar.\nAndroid VPN-i işletmekden ýüz öwürende, Shroudly indi ýalňyşlyk görkezmegiň ýerine näme etmelidigini aýdýar (telefony täzeden açyň; Xiaomi-de «Awtomatik başlatma»ny açyň).</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
 </resources>

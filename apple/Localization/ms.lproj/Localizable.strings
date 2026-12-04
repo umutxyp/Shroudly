@@ -233,7 +233,7 @@
 "upload" = "Muat naik";
 "uptime" = "Masa aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Muat turun melalui HTTP biasa lebih pantas (Epic Games dan pelancar permainan lain, pengemas kini): permintaan ke pelayan yang sama kini berkongsi satu sambungan.\nCDN besar seperti Akamai dan CloudFront dicapai melalui salinan terdekat dengan anda, selalunya di dalam rangkaian penyedia anda sendiri.\nPautan kongsi yang melalui perkhidmatan pautan dalam perjalanan (pautan pendek ty.gl Trendyol, Adjust, Branch, AppsFlyer) dibuka semula ketika “Sekat iklan dan penjejak” dihidupkan.";
-"whatsNewMac" = "Muat turun melalui HTTP biasa lebih pantas (Epic Games dan pelancar permainan lain, pengemas kini): permintaan ke pelayan yang sama kini berkongsi satu sambungan.\nCDN besar seperti Akamai dan CloudFront dicapai melalui salinan terdekat dengan anda, selalunya di dalam rangkaian penyedia anda sendiri.\nPautan kongsi yang melalui perkhidmatan pautan dalam perjalanan (pautan pendek ty.gl Trendyol, Adjust, Branch, AppsFlyer) dibuka semula ketika “Sekat iklan dan penjejak” dihidupkan.";
+"whatsNewApple" = "Laman yang disekat melalui IPv4 tetapi terbuka melalui IPv6 (gambar dan video X di Iran) kini terus dibuka melalui IPv6, bukan mencuba semula setiap teknik melalui IPv4.\nPerlindungan tidak lagi mati sendiri selepas peranti bangun daripada tidur.";
+"whatsNewMac" = "Laman yang disekat melalui IPv4 tetapi terbuka melalui IPv6 (gambar dan video X di Iran) kini terus dibuka melalui IPv6, bukan mencuba semula setiap teknik melalui IPv4.\nPerlindungan tidak lagi mati sendiri selepas peranti bangun daripada tidur.";
 "whatsNewOk" = "Faham";
 "whatsNewTitle" = "Apa yang baharu dalam {version}";

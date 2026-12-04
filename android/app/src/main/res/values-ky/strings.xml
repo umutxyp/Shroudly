@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">Жүктөп алып, орнотуу үчүн басыңыз.</string>
     <string name="androidUseProxyOnly">«Прокси гана» колдонуу</string>
     <string name="androidUseVpnMode">VPN режимин колдонуу</string>
+    <string name="androidVpnBindRefused">Android Shroudly\'нин VPN\'ин иштеткен жок. Телефонду өчүрүп-күйгүзүп, кайра аракет кылыңыз. Xiaomi, Redmi жана POCO\'до Shroudly үчүн «Автоматтык иштетүүнү» да күйгүзүңүз (Жөндөөлөр → Колдонмолор → Shroudly).</string>
     <string name="androidVpnBlocked">Android VPN уруксатын сураган жок: башка VPN колдонмосу дайыма күйүк VPN катары коюлган, же бул телефон VPN өзгөртүүгө уруксат бербейт. Android\'дин VPN жөндөөлөрүндө ал колдонмо үчүн «Дайыма күйүк» дегенди өчүрүңүз, же башка VPN\'ди калтырган «Прокси гана» режимин колдонуңуз.</string>
     <string name="androidVpnDenied">Колдонмолоруңуздун туташууларын өткөрүү үчүн Shroudly\'ге VPN уруксаты керек.</string>
     <string name="androidVpnDeniedHere">Колдонмолоруңуздун туташууларын өткөрүү үчүн Shroudly\'ге VPN уруксаты керек. Тегеректи басып, Android сураганда «OK» тандаңыз.</string>
@@ -341,7 +342,7 @@
     <string name="upload">Жөнөтүү</string>
     <string name="uptime">Иштөө убактысы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="whatsNewAndroid">Жөнөкөй HTTP аркылуу жүктөөлөр тезирээк (Epic Games жана башка оюн ишке киргизгичтер, жаңырткычтар): бир серверге суроо-талаптар эми бир туташууну бөлүшөт.\nAkamai жана CloudFront сыяктуу чоң CDN\'дерге сизге эң жакын көчүрмөсү аркылуу, көбүнчө өз провайдериңиздин тармагынын ичинен жетилет.</string>
+    <string name="whatsNewAndroid">IPv4 аркылуу бөгөттөлгөн, бирок IPv6 аркылуу ачык сайттар (Ирандагы X\'тин сүрөттөрү жана видеолору) эми IPv4\'тө ар бир ыкманы кайра сынабай, дароо IPv6 аркылуу ачылат.\nAndroid VPN\'ди иштетүүдөн баш тартканда, Shroudly эми ката көрсөтүүнүн ордуна эмне кылуу керектигин айтат (телефонду өчүрүп-күйгүзүңүз; Xiaomi\'де «Автоматтык иштетүүнү» күйгүзүңүз).</string>
     <string name="whatsNewOk">Түшүнүктүү</string>
     <string name="whatsNewTitle">{version} версиясындагы жаңылыктар</string>
 </resources>

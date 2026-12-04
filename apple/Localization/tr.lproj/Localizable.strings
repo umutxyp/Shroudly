@@ -233,7 +233,7 @@
 "upload" = "Yükleme";
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
-"whatsNewApple" = "Düz HTTP üzerinden indirmeler daha hızlı (Epic Games ve diğer oyun başlatıcıları, güncelleyiciler): aynı sunucuya giden istekler artık tek bağlantıyı paylaşıyor.\nAkamai ve CloudFront gibi büyük CDN'lere sana en yakın kopyalarından, çoğu zaman kendi internet sağlayıcının ağı içinden ulaşılıyor.\nYolda bir link servisinden geçen paylaşım linkleri (Trendyol'un ty.gl kısa linkleri, Adjust, Branch, AppsFlyer) “Reklamları ve izleyicileri engelle” açıkken yeniden açılıyor.";
-"whatsNewMac" = "Düz HTTP üzerinden indirmeler daha hızlı (Epic Games ve diğer oyun başlatıcıları, güncelleyiciler): aynı sunucuya giden istekler artık tek bağlantıyı paylaşıyor.\nAkamai ve CloudFront gibi büyük CDN'lere sana en yakın kopyalarından, çoğu zaman kendi internet sağlayıcının ağı içinden ulaşılıyor.\nYolda bir link servisinden geçen paylaşım linkleri (Trendyol'un ty.gl kısa linkleri, Adjust, Branch, AppsFlyer) “Reklamları ve izleyicileri engelle” açıkken yeniden açılıyor.";
+"whatsNewApple" = "IPv4'te engelli ama IPv6'da açık siteler (İran'da X'in resim ve videoları) artık her tekniği IPv4'te baştan denemek yerine hemen IPv6 üzerinden açılıyor.\nKoruma, cihaz uykudan uyandıktan sonra kendi kendine kapanmıyor.";
+"whatsNewMac" = "IPv4'te engelli ama IPv6'da açık siteler (İran'da X'in resim ve videoları) artık her tekniği IPv4'te baştan denemek yerine hemen IPv6 üzerinden açılıyor.\nKoruma, cihaz uykudan uyandıktan sonra kendi kendine kapanmıyor.";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";

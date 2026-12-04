@@ -233,7 +233,7 @@
 "upload" = "上传";
 "uptime" = "运行时长";
 "versionLabel" = "版本 {version}";
-"whatsNewApple" = "通过普通 HTTP 的下载更快了(Epic Games 等游戏启动器、更新程序):发往同一服务器的请求现在共用一个连接。\nAkamai、CloudFront 等大型 CDN 会通过离你最近的副本访问,通常就在你自己运营商的网络内。\n途中经过链接服务的分享链接(Trendyol 的 ty.gl 短链接、Adjust、Branch、AppsFlyer)在开启“拦截广告和跟踪器”时也能再次打开。";
-"whatsNewMac" = "通过普通 HTTP 的下载更快了(Epic Games 等游戏启动器、更新程序):发往同一服务器的请求现在共用一个连接。\nAkamai、CloudFront 等大型 CDN 会通过离你最近的副本访问,通常就在你自己运营商的网络内。\n途中经过链接服务的分享链接(Trendyol 的 ty.gl 短链接、Adjust、Branch、AppsFlyer)在开启“拦截广告和跟踪器”时也能再次打开。";
+"whatsNewApple" = "在 IPv4 上被封锁但在 IPv6 上开放的网站（伊朗的 X 图片和视频）现在会立即通过 IPv6 打开，而不是在 IPv4 上把每种技术重新试一遍。\n设备从睡眠中唤醒后，保护不再自行关闭。";
+"whatsNewMac" = "在 IPv4 上被封锁但在 IPv6 上开放的网站（伊朗的 X 图片和视频）现在会立即通过 IPv6 打开，而不是在 IPv4 上把每种技术重新试一遍。\n设备从睡眠中唤醒后，保护不再自行关闭。";
 "whatsNewOk" = "知道了";
 "whatsNewTitle" = "{version} 的新内容";

@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">タップしてダウンロードとインストールを行います。</string>
     <string name="androidUseProxyOnly">プロキシのみを使う</string>
     <string name="androidUseVpnMode">VPN モードを使う</string>
+    <string name="androidVpnBindRefused">Android が Shroudly の VPN を開始しませんでした。スマートフォンを再起動して、もう一度お試しください。Xiaomi、Redmi、POCO では Shroudly の「自動起動」もオンにしてください（設定 → アプリ → Shroudly）。</string>
     <string name="androidVpnBlocked">Android が VPN の許可を求めませんでした。ほかの VPN アプリが常時接続 VPN に設定されているか、このスマホでは VPN の変更が許可されていません。Android の VPN 設定でそのアプリの常時接続をオフにするか、ほかの VPN をそのまま使える「プロキシのみ」を使ってください。</string>
     <string name="androidVpnDenied">アプリの通信を中継するには、Shroudly に VPN の許可が必要です。</string>
     <string name="androidVpnDeniedHere">アプリの通信を中継するには、Shroudly に VPN の許可が必要です。円をタップし、Android に確認されたら［OK］を選んでください。</string>
@@ -341,7 +342,7 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">プレーン HTTP でのダウンロードが速くなりました(Epic Games などのゲームランチャー、アップデーター):同じサーバーへのリクエストが 1 つの接続を共有します。\nAkamai や CloudFront などの大手 CDN には、あなたに最も近いコピー、多くの場合ご自身のプロバイダーのネットワーク内から接続します。</string>
+    <string name="whatsNewAndroid">IPv4 ではブロックされ IPv6 では開くサイト（イランでの X の画像や動画）は、IPv4 ですべての手法を試し直さず、すぐに IPv6 で開くようになりました。\nAndroid が VPN の開始を拒んだとき、Shroudly はエラーを表示する代わりに対処法（スマートフォンを再起動、Xiaomi では「自動起動」をオン）を伝えるようになりました。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
 </resources>

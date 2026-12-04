@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">Ketik untuk memuat turun dan memasangnya.</string>
     <string name="androidUseProxyOnly">Guna Proksi sahaja</string>
     <string name="androidUseVpnMode">Gunakan mod VPN</string>
+    <string name="androidVpnBindRefused">Android tidak memulakan VPN Shroudly. Mulakan semula telefon dan cuba lagi. Pada Xiaomi, Redmi dan POCO, hidupkan juga Mula automatik untuk Shroudly (Tetapan → Apl → Shroudly).</string>
     <string name="androidVpnBlocked">Android tidak meminta kebenaran VPN: aplikasi VPN lain ditetapkan sebagai VPN sentiasa hidup, atau telefon ini tidak membenarkan perubahan VPN. Matikan sentiasa hidup untuk aplikasi itu dalam tetapan VPN Android, atau gunakan Proksi sahaja, yang mengekalkan VPN anda yang lain.</string>
     <string name="androidVpnDenied">Shroudly memerlukan kebenaran VPN untuk membawa sambungan aplikasi anda.</string>
     <string name="androidVpnDeniedHere">Shroudly memerlukan kebenaran VPN untuk membawa sambungan aplikasi anda. Ketik bulatan dan pilih OK apabila Android bertanya.</string>
@@ -341,7 +342,7 @@
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Muat turun melalui HTTP biasa lebih pantas (Epic Games dan pelancar permainan lain, pengemas kini): permintaan ke pelayan yang sama kini berkongsi satu sambungan.\nCDN besar seperti Akamai dan CloudFront dicapai melalui salinan terdekat dengan anda, selalunya di dalam rangkaian penyedia anda sendiri.</string>
+    <string name="whatsNewAndroid">Laman yang disekat melalui IPv4 tetapi terbuka melalui IPv6 (gambar dan video X di Iran) kini terus dibuka melalui IPv6, bukan mencuba semula setiap teknik melalui IPv4.\nApabila Android enggan memulakan VPN, Shroudly kini memberitahu apa yang perlu dibuat (mulakan semula telefon; pada Xiaomi, hidupkan Mula automatik), bukan menunjukkan ralat.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
 </resources>

@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">برای دانلود و نصب آن بزنید.</string>
     <string name="androidUseProxyOnly">استفاده از «فقط پراکسی»</string>
     <string name="androidUseVpnMode">استفاده از حالت VPN</string>
+    <string name="androidVpnBindRefused">Android وی‌پی‌ان Shroudly را راه‌اندازی نکرد. گوشی را دوباره راه‌اندازی کنید و دوباره امتحان کنید. در Xiaomi، Redmi و POCO، «شروع خودکار» را هم برای Shroudly روشن کنید (تنظیمات ← برنامه‌ها ← Shroudly).</string>
     <string name="androidVpnBlocked">Android مجوز VPN را درخواست نکرد: یک برنامهٔ VPN دیگر به‌عنوان VPN همیشه روشن تنظیم شده، یا این گوشی اجازهٔ تغییر VPN را نمی‌دهد. در تنظیمات VPN اندروید، «همیشه روشن» را برای آن برنامه خاموش کنید، یا از «فقط پراکسی» استفاده کنید که VPN دیگرتان را نگه می‌دارد.</string>
     <string name="androidVpnDenied">Shroudly برای عبور دادن اتصال‌های برنامه‌هایتان به مجوز VPN نیاز دارد.</string>
     <string name="androidVpnDeniedHere">Shroudly برای عبور دادن اتصال‌های برنامه‌هایتان به مجوز VPN نیاز دارد. روی دایره بزنید و وقتی Android پرسید، «تأیید» را انتخاب کنید.</string>
@@ -341,7 +342,7 @@
     <string name="upload">آپلود</string>
     <string name="uptime">مدت فعالیت</string>
     <string name="versionLabel">نسخهٔ {version}</string>
-    <string name="whatsNewAndroid">دانلودها روی HTTP ساده سریع‌تر شده‌اند (Epic Games و لانچرهای دیگر بازی، به‌روزرسان‌ها): درخواست‌ها به یک سرور حالا یک اتصال را با هم شریک می‌شوند.\nCDNهای بزرگ مثل Akamai و CloudFront از نزدیک‌ترین نسخه به شما، اغلب داخل شبکهٔ خود اینترنت‌دهنده‌تان، در دسترس قرار می‌گیرند.</string>
+    <string name="whatsNewAndroid">سایت‌هایی که روی IPv4 مسدودند ولی روی IPv6 باز (عکس‌ها و ویدیوهای X در ایران) اکنون فوراً از IPv6 باز می‌شوند، به‌جای امتحان دوبارهٔ همهٔ روش‌ها روی IPv4.\nوقتی Android راه‌اندازی VPN را رد کند، Shroudly اکنون به‌جای نشان دادن خطا می‌گوید چه کنید (گوشی را دوباره راه‌اندازی کنید؛ در Xiaomi «شروع خودکار» را روشن کنید).</string>
     <string name="whatsNewOk">متوجه شدم</string>
     <string name="whatsNewTitle">تازه‌های نسخهٔ {version}</string>
 </resources>

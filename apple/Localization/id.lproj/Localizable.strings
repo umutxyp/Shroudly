@@ -233,7 +233,7 @@
 "upload" = "Unggah";
 "uptime" = "Waktu aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Unduhan lewat HTTP biasa lebih cepat (Epic Games dan peluncur game lain, pembaru): permintaan ke satu server kini berbagi satu koneksi.\nCDN besar seperti Akamai dan CloudFront dijangkau lewat salinan terdekat dari Anda, sering kali di dalam jaringan penyedia Anda sendiri.\nTautan berbagi yang melewati layanan tautan di tengah jalan (tautan pendek ty.gl Trendyol, Adjust, Branch, AppsFlyer) kembali terbuka saat “Blokir iklan dan pelacak” aktif.";
-"whatsNewMac" = "Unduhan lewat HTTP biasa lebih cepat (Epic Games dan peluncur game lain, pembaru): permintaan ke satu server kini berbagi satu koneksi.\nCDN besar seperti Akamai dan CloudFront dijangkau lewat salinan terdekat dari Anda, sering kali di dalam jaringan penyedia Anda sendiri.\nTautan berbagi yang melewati layanan tautan di tengah jalan (tautan pendek ty.gl Trendyol, Adjust, Branch, AppsFlyer) kembali terbuka saat “Blokir iklan dan pelacak” aktif.";
+"whatsNewApple" = "Situs yang diblokir lewat IPv4 tetapi terbuka lewat IPv6 (gambar dan video X di Iran) kini langsung terbuka lewat IPv6, bukan mencoba ulang setiap teknik lewat IPv4.\nPerlindungan tidak lagi mati sendiri setelah perangkat bangun dari tidur.";
+"whatsNewMac" = "Situs yang diblokir lewat IPv4 tetapi terbuka lewat IPv6 (gambar dan video X di Iran) kini langsung terbuka lewat IPv6, bukan mencoba ulang setiap teknik lewat IPv4.\nPerlindungan tidak lagi mati sendiri setelah perangkat bangun dari tidur.";
 "whatsNewOk" = "Mengerti";
 "whatsNewTitle" = "Yang baru di {version}";

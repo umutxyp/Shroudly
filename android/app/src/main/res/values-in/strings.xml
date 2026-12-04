@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">Ketuk untuk mengunduh dan menginstalnya.</string>
     <string name="androidUseProxyOnly">Pakai Hanya proxy</string>
     <string name="androidUseVpnMode">Pakai mode VPN</string>
+    <string name="androidVpnBindRefused">Android tidak memulai VPN Shroudly. Mulai ulang ponsel lalu coba lagi. Di Xiaomi, Redmi, dan POCO, aktifkan juga Mulai otomatis untuk Shroudly (Setelan → Aplikasi → Shroudly).</string>
     <string name="androidVpnBlocked">Android tidak meminta izin VPN: aplikasi VPN lain diatur sebagai VPN selalu aktif, atau ponsel ini tidak mengizinkan perubahan VPN. Matikan selalu aktif untuk aplikasi itu di setelan VPN Android, atau gunakan Hanya proxy, yang mempertahankan VPN lain Anda.</string>
     <string name="androidVpnDenied">Shroudly memerlukan izin VPN untuk membawa koneksi aplikasi Anda.</string>
     <string name="androidVpnDeniedHere">Shroudly memerlukan izin VPN untuk membawa koneksi aplikasi Anda. Ketuk lingkaran dan pilih OK saat Android bertanya.</string>
@@ -341,7 +342,7 @@
     <string name="upload">Unggah</string>
     <string name="uptime">Waktu aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Unduhan lewat HTTP biasa lebih cepat (Epic Games dan peluncur game lain, pembaru): permintaan ke satu server kini berbagi satu koneksi.\nCDN besar seperti Akamai dan CloudFront dijangkau lewat salinan terdekat dari Anda, sering kali di dalam jaringan penyedia Anda sendiri.</string>
+    <string name="whatsNewAndroid">Situs yang diblokir lewat IPv4 tetapi terbuka lewat IPv6 (gambar dan video X di Iran) kini langsung terbuka lewat IPv6, bukan mencoba ulang setiap teknik lewat IPv4.\nSaat Android menolak memulai VPN, Shroudly kini memberi tahu apa yang harus dilakukan (mulai ulang ponsel; di Xiaomi, aktifkan Mulai otomatis), bukan menampilkan galat.</string>
     <string name="whatsNewOk">Mengerti</string>
     <string name="whatsNewTitle">Yang baru di {version}</string>
 </resources>

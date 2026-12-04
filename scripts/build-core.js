@@ -100,6 +100,17 @@ function buildNative() {
 }
 
 function main() {
+  // One target with zig: CI tests the 32-bit Windows engine on its x64
+  // Windows runner (node scripts/build-core.js --target win32-ia32).
+  const ti = process.argv.indexOf('--target');
+  if (ti >= 0) {
+    const key = process.argv[ti + 1];
+    const zig = zigPath();
+    if (!TARGETS[key]) { console.error(`[core] unknown target: ${key} (${Object.keys(TARGETS).join(', ')})`); process.exit(1); }
+    if (!zig) { console.error('[core] --target needs zig (npm i -g zig OR pip install ziglang)'); process.exit(1); }
+    console.log(`[core] built ${buildWithZig(zig, key)}`);
+    return;
+  }
   const cross = process.argv.includes('--cross');
   if (cross) {
     const zig = zigPath();

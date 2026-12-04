@@ -233,7 +233,7 @@
 "upload" = "Iberiş";
 "uptime" = "Işlän wagty";
 "versionLabel" = "Wersiýa {version}";
-"whatsNewApple" = "Ýönekeý HTTP arkaly ýüklemeler has çalt (Epic Games we beýleki oýun başladyjylary, täzeleýjiler): bir serwere edilýän haýyşlar indi bir birikmäni paýlaşýar.\nAkamai we CloudFront ýaly uly CDN-lere size iň ýakyn nusgasy arkaly, köplenç öz üpjün edijiňiziň tory içinden ýetilýär.\nÝolda baglanyşyk hyzmatyndan geçýän paýlaşma baglanyşyklary (Trendyol-yň ty.gl gysga baglanyşyklary, Adjust, Branch, AppsFlyer) «Mahabatlary we yzarlaýjylary blokla» açyk wagty ýene açylýar.";
-"whatsNewMac" = "Ýönekeý HTTP arkaly ýüklemeler has çalt (Epic Games we beýleki oýun başladyjylary, täzeleýjiler): bir serwere edilýän haýyşlar indi bir birikmäni paýlaşýar.\nAkamai we CloudFront ýaly uly CDN-lere size iň ýakyn nusgasy arkaly, köplenç öz üpjün edijiňiziň tory içinden ýetilýär.\nÝolda baglanyşyk hyzmatyndan geçýän paýlaşma baglanyşyklary (Trendyol-yň ty.gl gysga baglanyşyklary, Adjust, Branch, AppsFlyer) «Mahabatlary we yzarlaýjylary blokla» açyk wagty ýene açylýar.";
+"whatsNewApple" = "IPv4-de petiklenen, emma IPv6-da açyk saýtlar (Eýranda X-iň suratlary we wideolary) indi IPv4-de her usuly täzeden synamagyň ýerine derrew IPv6 arkaly açylýar.\nGorag indi enjam ukudan oýanandan soň öz-özünden öçmeýär.";
+"whatsNewMac" = "IPv4-de petiklenen, emma IPv6-da açyk saýtlar (Eýranda X-iň suratlary we wideolary) indi IPv4-de her usuly täzeden synamagyň ýerine derrew IPv6 arkaly açylýar.\nGorag indi enjam ukudan oýanandan soň öz-özünden öçmeýär.";
 "whatsNewOk" = "Düşnükli";
 "whatsNewTitle" = "{version} wersiýasynda täzelikler";

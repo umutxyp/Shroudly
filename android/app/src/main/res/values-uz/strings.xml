@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">Yuklab olib, oʻrnatish uchun bosing.</string>
     <string name="androidUseProxyOnly">Faqat proksi ishlatish</string>
     <string name="androidUseVpnMode">VPN rejimidan foydalanish</string>
+    <string name="androidVpnBindRefused">Android Shroudly VPN\'ini ishga tushirmadi. Telefonni qayta ishga tushiring va yana urinib ko\'ring. Xiaomi, Redmi va POCO\'da Shroudly uchun «Avtoishga tushirish»ni ham yoqing (Sozlamalar → Ilovalar → Shroudly).</string>
     <string name="androidVpnBlocked">Android VPN ruxsatini soʻramadi: boshqa VPN ilovasi doimiy VPN qilib sozlangan yoki bu telefon VPN oʻzgartirishga ruxsat bermaydi. Android VPN sozlamalarida oʻsha ilova uchun doimiy rejimni oʻchiring yoki boshqa VPNʼni saqlab qoladigan «Faqat proksi»dan foydalaning.</string>
     <string name="androidVpnDenied">Ilovalaringiz ulanishlarini oʻtkazish uchun Shroudlyʼga VPN ruxsati kerak.</string>
     <string name="androidVpnDeniedHere">Ilovalaringiz ulanishlarini oʻtkazish uchun Shroudlyʼga VPN ruxsati kerak. Doirani bosing va Android soʻraganda OKʼni tanlang.</string>
@@ -341,7 +342,7 @@
     <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Oddiy HTTP orqali yuklab olishlar tezroq (Epic Games va boshqa o\'yin ishga tushirgichlari, yangilagichlar): bitta serverga so\'rovlar endi bitta ulanishni bo\'lishadi.\nAkamai va CloudFront kabi yirik CDN\'larga sizga eng yaqin nusxasi orqali, ko\'pincha o\'z provayderingiz tarmog\'i ichidan ulaniladi.</string>
+    <string name="whatsNewAndroid">IPv4 orqali bloklangan, lekin IPv6 orqali ochiq saytlar (Eronda X rasm va videolari) endi IPv4 da har bir usulni qayta sinash o\'rniga darhol IPv6 orqali ochiladi.\nAndroid VPN\'ni ishga tushirishni rad etsa, Shroudly endi xato ko\'rsatish o\'rniga nima qilishni aytadi (telefonni qayta ishga tushiring; Xiaomi\'da «Avtoishga tushirish»ni yoqing).</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
 </resources>

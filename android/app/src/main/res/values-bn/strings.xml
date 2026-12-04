@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">ডাউনলোড করে ইনস্টল করতে ট্যাপ করুন।</string>
     <string name="androidUseProxyOnly">শুধু প্রক্সি ব্যবহার করুন</string>
     <string name="androidUseVpnMode">VPN মোড ব্যবহার করুন</string>
+    <string name="androidVpnBindRefused">Android Shroudly-র VPN চালু করেনি। ফোন রিস্টার্ট করে আবার চেষ্টা করুন। Xiaomi, Redmi ও POCO-তে Shroudly-র জন্য «অটোস্টার্ট»-ও চালু করুন (সেটিংস → অ্যাপস → Shroudly)।</string>
     <string name="androidVpnBlocked">Android VPN-এর অনুমতি চায়নি: অন্য একটি VPN অ্যাপ সর্বদা-চালু VPN হিসেবে সেট আছে, অথবা এই ফোন VPN পরিবর্তনের অনুমতি দেয় না। Android-এর VPN সেটিংসে ওই অ্যাপের সর্বদা-চালু বন্ধ করুন, অথবা শুধু প্রক্সি ব্যবহার করুন, যা অন্য VPN চালু রাখে।</string>
     <string name="androidVpnDenied">আপনার অ্যাপগুলোর সংযোগ বহন করতে Shroudly-এর VPN অনুমতি দরকার।</string>
     <string name="androidVpnDeniedHere">আপনার অ্যাপগুলোর সংযোগ বহন করতে Shroudly-এর VPN অনুমতি দরকার। বৃত্তে ট্যাপ করুন এবং Android জিজ্ঞেস করলে ঠিক আছে বেছে নিন।</string>
@@ -341,7 +342,7 @@
     <string name="upload">আপলোড</string>
     <string name="uptime">চালু থাকার সময়</string>
     <string name="versionLabel">সংস্করণ {version}</string>
-    <string name="whatsNewAndroid">সাধারণ HTTP-তে ডাউনলোড দ্রুততর হয়েছে (Epic Games ও অন্যান্য গেম লঞ্চার, আপডেটার): একই সার্ভারে অনুরোধগুলো এখন একটি সংযোগ ভাগ করে।\nAkamai ও CloudFront-এর মতো বড় CDN-এ আপনার সবচেয়ে কাছের কপি দিয়ে, প্রায়ই আপনার নিজের ইন্টারনেট সরবরাহকারীর নেটওয়ার্কের ভেতর থেকে, পৌঁছানো হয়।</string>
+    <string name="whatsNewAndroid">IPv4-এ ব্লক কিন্তু IPv6-এ খোলা সাইট (ইরানে X-এর ছবি ও ভিডিও) এখন IPv4-এ সব কৌশল আবার না চালিয়ে সঙ্গে সঙ্গে IPv6 দিয়ে খোলে।\nAndroid VPN চালু করতে না দিলে Shroudly এখন ত্রুটি দেখানোর বদলে কী করতে হবে বলে (ফোন রিস্টার্ট করুন; Xiaomi-তে «অটোস্টার্ট» চালু করুন)।</string>
     <string name="whatsNewOk">বুঝেছি</string>
     <string name="whatsNewTitle">{version}-এ নতুন যা আছে</string>
 </resources>

@@ -2136,6 +2136,65 @@ static void winner_drop(const char *host, const struct sockaddr_storage *sa) {
   mutex_unlock(&g_win_mx);
 }
 
+/* ── a family a name is blocked on ────────────────────────────────────────
+ * A name every technique failed on over one family (IPv4, say) may open over
+ * the other: in Iran pbs.twimg.com and video.twimg.com were blocked on IPv4
+ * after all 24 techniques, and opened over IPv6 in 3 to 13 tries. The address
+ * that connects first stays the IPv4 one (the connect itself works), so every
+ * new connection went through the whole IPv4 ladder again first, and X was
+ * slow or did not load. For FAMBAD_TTL_MS after such a ladder, the name is
+ * dialled on the other family first (dial falls back to the first family by
+ * itself where the other has no address or does not connect); a technique
+ * getting through on the blocked family ends it. */
+#define FAMBAD_SLOTS   64
+#define FAMBAD_TTL_MS  (10 * 60 * 1000)
+static struct { char host[256]; int fam; uint64_t t; int used; } g_fambad[FAMBAD_SLOTS];
+static mutex_t g_fambad_mx;
+
+static int fambad_find(const char *host) {
+  for (int i = 0; i < FAMBAD_SLOTS; i++)
+    if (g_fambad[i].used && !strcasecmp(g_fambad[i].host, host)) return i;
+  return -1;
+}
+
+static void fambad_put(const char *host, int fam) {
+  if (!host || !*host || g_cfg.ipv4_only) return;
+  mutex_lock(&g_fambad_mx);
+  int slot = fambad_find(host);
+  uint64_t old = (uint64_t)-1;
+  for (int i = 0; slot < 0 && i < FAMBAD_SLOTS; i++) {
+    if (!g_fambad[i].used) { slot = i; break; }
+    if (g_fambad[i].t < old) { old = g_fambad[i].t; slot = i; }
+  }
+  if (slot < 0) slot = 0;
+  snprintf(g_fambad[slot].host, sizeof(g_fambad[slot].host), "%s", host);
+  g_fambad[slot].fam = fam; g_fambad[slot].t = now_ms(); g_fambad[slot].used = 1;
+  mutex_unlock(&g_fambad_mx);
+}
+
+/* The family host is blocked on, or 0. */
+static int fambad_get(const char *host) {
+  if (!host || !*host) return 0;
+  int fam = 0;
+  mutex_lock(&g_fambad_mx);
+  int i = fambad_find(host);
+  if (i >= 0) {
+    if (age_ms(now_ms(), g_fambad[i].t) < FAMBAD_TTL_MS) fam = g_fambad[i].fam;
+    else g_fambad[i].used = 0;
+  }
+  mutex_unlock(&g_fambad_mx);
+  return fam;
+}
+
+/* A technique got through on fam: the name is not blocked on it after all. */
+static void fambad_clear(const char *host, int fam) {
+  if (!host || !*host) return;
+  mutex_lock(&g_fambad_mx);
+  int i = fambad_find(host);
+  if (i >= 0 && g_fambad[i].fam == fam) g_fambad[i].used = 0;
+  mutex_unlock(&g_fambad_mx);
+}
+
 /* Move the address equal to hint, if list has it, to the front. */
 static void hint_first(dial_addr *list, int n, const struct sockaddr_storage *hint) {
   for (int i = 1; i < n; i++) {
@@ -2165,7 +2224,12 @@ static sock_t dial(const char *host, uint16_t port, int prefer6, int use_doh,
   struct sockaddr_storage hint;
   int has_hint = winner_get(host, &hint);
   if (has_hint && g_cfg.ipv4_only && hint.ss_family == AF_INET6) has_hint = 0;
+  /* A family every technique failed on for this name lately: the other first,
+   * and the address that connected on it is no hint. */
+  int bad = g_cfg.ipv4_only ? 0 : fambad_get(host);
+  if (bad && has_hint && hint.ss_family == bad) has_hint = 0;
   if (has_hint) prefer6 = hint.ss_family == AF_INET6;   /* the family that worked last */
+  if (bad) prefer6 = bad == AF_INET;
   if (g_cfg.ipv4_only) prefer6 = 0;
   dial_addr ad[2][DOH_MAX_ADDRS];   /* [0] the preferred family, [1] the other */
   int cnt[2] = { 0, 0 }, nxt[2] = { 0, 0 };
@@ -3018,6 +3082,7 @@ static int race_legs(ladder_st *st, sock_t client, uint8_t *rbuf, int rcap, int 
  * at once, or the untouched request answering, however late. */
 static int ladder_won(ladder_st *st, const leg *w) {
   atomic_fetch_add(&g_stats.probe_success, 1);
+  fambad_clear(st->key, w->fam);
   cool_drop(st->key);   /* it answers: whatever came to nothing before is over */
   if (w->cand == ATT_PLAIN) {
     /* The untouched request got through: whatever technique this ladder had
@@ -3108,6 +3173,7 @@ static int race_head_ms(int rtt_ms) {
  *             itself (a client it does not accept, a name it does not serve). */
 static void report_gave_up(const ladder_st *st, int local_fails, int fam) {
   if (st->made > 0 && local_fails == st->made) { report("send_failed", st->key, "", st->made, fam, NULL); return; }
+  fambad_put(st->key, fam);
   char h[256];
   json_host(h, sizeof(h), st->key);
   int alert = st->plain_alert && st->hard_refusals == 0;
@@ -6401,6 +6467,7 @@ static void engine_init_once(void) {
   mutex_init(&g_unreach_mx);
   mutex_init(&g_ok_mx);
   mutex_init(&g_win_mx);
+  mutex_init(&g_fambad_mx);
   mutex_init(&g_cool_mx);
   mutex_init(&g_fb_mx);
   mutex_init(&g_cuts_mx);
@@ -6517,6 +6584,9 @@ static void engine_forget(void) {
   mutex_lock(&g_win_mx);
   memset(g_win, 0, sizeof(g_win));
   mutex_unlock(&g_win_mx);
+  mutex_lock(&g_fambad_mx);
+  memset(g_fambad, 0, sizeof(g_fambad));
+  mutex_unlock(&g_fambad_mx);
   mutex_lock(&g_unreach_mx);
   memset(g_unreach, 0, sizeof(g_unreach));
   mutex_unlock(&g_unreach_mx);

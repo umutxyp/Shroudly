@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">แตะเพื่อดาวน์โหลดและติดตั้ง</string>
     <string name="androidUseProxyOnly">ใช้พร็อกซีเท่านั้น</string>
     <string name="androidUseVpnMode">ใช้โหมด VPN</string>
+    <string name="androidVpnBindRefused">Android ไม่ได้เริ่ม VPN ของ Shroudly รีสตาร์ทโทรศัพท์แล้วลองอีกครั้ง บน Xiaomi, Redmi และ POCO ให้เปิด «เริ่มอัตโนมัติ» สำหรับ Shroudly ด้วย (การตั้งค่า → แอป → Shroudly)</string>
     <string name="androidVpnBlocked">Android ไม่ได้ขอสิทธิ์ VPN: มีแอป VPN อื่นตั้งเป็น VPN แบบเปิดตลอดเวลา หรือโทรศัพท์นี้ไม่อนุญาตให้เปลี่ยน VPN ปิดเปิดตลอดเวลาของแอปนั้นในการตั้งค่า VPN ของ Android หรือใช้พร็อกซีเท่านั้น ซึ่งจะคง VPN อื่นไว้</string>
     <string name="androidVpnDenied">Shroudly ต้องได้รับสิทธิ์ VPN เพื่อส่งผ่านการเชื่อมต่อของแอปต่างๆ ของคุณ</string>
     <string name="androidVpnDeniedHere">Shroudly ต้องได้รับสิทธิ์ VPN เพื่อส่งผ่านการเชื่อมต่อของแอปต่างๆ ของคุณ แตะวงกลม แล้วเลือกตกลงเมื่อ Android ถาม</string>
@@ -341,7 +342,7 @@
     <string name="upload">อัปโหลด</string>
     <string name="uptime">เวลาทำงาน</string>
     <string name="versionLabel">เวอร์ชัน {version}</string>
-    <string name="whatsNewAndroid">การดาวน์โหลดผ่าน HTTP ธรรมดาเร็วขึ้น (Epic Games และตัวเปิดเกมอื่น ๆ, ตัวอัปเดต): คำขอไปยังเซิร์ฟเวอร์เดียวกันใช้การเชื่อมต่อร่วมกันแล้ว\nCDN ใหญ่อย่าง Akamai และ CloudFront จะเข้าถึงผ่านสำเนาที่ใกล้คุณที่สุด ซึ่งมักอยู่ในเครือข่ายของผู้ให้บริการของคุณเอง</string>
+    <string name="whatsNewAndroid">เว็บที่ถูกบล็อกบน IPv4 แต่เปิดได้บน IPv6 (รูปและวิดีโอของ X ในอิหร่าน) ตอนนี้เปิดผ่าน IPv6 ได้ทันที แทนที่จะลองทุกเทคนิคบน IPv4 ใหม่อีกรอบ\nเมื่อ Android ไม่ยอมเริ่ม VPN ตอนนี้ Shroudly จะบอกว่าต้องทำอะไร (รีสตาร์ทโทรศัพท์; บน Xiaomi ให้เปิด «เริ่มอัตโนมัติ») แทนการแสดงข้อผิดพลาด</string>
     <string name="whatsNewOk">เข้าใจแล้ว</string>
     <string name="whatsNewTitle">มีอะไรใหม่ใน {version}</string>
 </resources>

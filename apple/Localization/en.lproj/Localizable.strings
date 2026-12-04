@@ -233,7 +233,7 @@
 "upload" = "Upload";
 "uptime" = "Uptime";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Downloads over plain HTTP are faster (Epic Games and other game launchers, updaters): requests to one server now share a connection.\nBig CDNs such as Akamai and CloudFront are reached at their copy nearest to you, often inside your own provider's network.\nShare links that pass through a link service on their way (Trendyol's ty.gl short links, Adjust, Branch, AppsFlyer) open again with “Block ads and trackers” on.";
-"whatsNewMac" = "Downloads over plain HTTP are faster (Epic Games and other game launchers, updaters): requests to one server now share a connection.\nBig CDNs such as Akamai and CloudFront are reached at their copy nearest to you, often inside your own provider's network.\nShare links that pass through a link service on their way (Trendyol's ty.gl short links, Adjust, Branch, AppsFlyer) open again with “Block ads and trackers” on.";
+"whatsNewApple" = "Sites blocked over IPv4 but open over IPv6 (X's images and videos in Iran) now open over IPv6 at once, instead of going through every technique on IPv4 again.\nProtection no longer turns itself off after the device wakes from sleep.";
+"whatsNewMac" = "Sites blocked over IPv4 but open over IPv6 (X's images and videos in Iran) now open over IPv6 at once, instead of going through every technique on IPv4 again.\nProtection no longer turns itself off after the device wakes from sleep.";
 "whatsNewOk" = "Got it";
 "whatsNewTitle" = "What's new in {version}";

@@ -2631,7 +2631,7 @@ const DIRECT_WHEN_CLEAR = ['riot'];
 let directSaid = '';
 function applyDirectRoutes() {
   if (!engine || !engine.proxy || !autopilot) return;
-  const open = DIRECT_WHEN_CLEAR.filter((id) => autopilot.clear.has(id) && !autopilot.blocked.has(id));
+  const open = DIRECT_WHEN_CLEAR.filter((id) => autopilot.goesAround(id));
   const names = open.flatMap((id) => Autopilot.OWN[id] || []);
   if (!engine.proxy.setDirect(names)) return;
   const said = open.join();
@@ -3102,8 +3102,21 @@ setInterval(() => { watchBrowsers().catch(() => {}); }, 60000).unref();
  * autopilot.stillBlocked, which checks again before anything is restarted. */
 const networkFingerprint = () => Autopilot.networkFingerprint(os.networkInterfaces());
 let networkPrint = networkFingerprint();
+// A change counts once it is seen twice in a row (a minute): an adapter that
+// is there for one look only (a hotspot client, a VPN reconnecting) is not a
+// new network. A League of Legends report had a "network change" every few
+// minutes, each one moving Riot's connections into Shroudly and out again.
+let networkSeen = networkPrint;
+const ifNames = (print) => new Set(String(print).split(',').filter(Boolean).map((n) => n.slice(0, n.lastIndexOf(' '))));
 setInterval(() => {
-  const now = networkFingerprint();
+  const look = networkFingerprint();
+  if (look !== networkSeen) { networkSeen = look; return; }
+  const now = look;
+  if (now !== networkPrint) {
+    const was = ifNames(networkPrint), is = ifNames(now);
+    const added = [...is].filter((n) => !was.has(n)), gone = [...was].filter((n) => !is.has(n));
+    addLog('info', `Network changed${added.length ? `; now on ${added.join(', ')}` : ''}${gone.length ? `; left ${gone.join(', ')}` : ''}${!added.length && !gone.length ? ' (a new address on the same adapter)' : ''}`);
+  }
   // Encrypted DNS: connections and rests from the old network say nothing
   // about the new one (doh-forwarder.js).
   if (now !== networkPrint && engine && engine.doh) engine.doh.networkChanged();

@@ -74,6 +74,10 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     private var dohPort = 0
     private var v6 = false
     private var engineRestarts = 0
+    /* The oldest STATS not answered yet: when (the clock, for comparing with
+     * the engine's output) and how long the device had been awake then
+     * (systemUptime stops while the device sleeps). */
+    private var probeAt: (date: Date, up: TimeInterval)?
     private var hevRestarts = 0
     private var watch: DispatchSourceTimer?
     private var paths: NWPathMonitor?
@@ -599,7 +603,17 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     private func check() {
         guard !stopping, let e = engine else { return }
         if e.running {
-            if Date().timeIntervalSince(e.lastOutputAt) > Self.hungAfter { return fail("the engine stopped answering") }
+            // Hung: a STATS asked hungAfter of awake time ago and nothing
+            // written since. Not the time since its last output: the phone
+            // sleeping, the checks wait too, and the first one after waking
+            // took a silent engine for a hung one and ended protection (a
+            // Russia report: three times in two hours).
+            let up = ProcessInfo.processInfo.systemUptime
+            if let p = probeAt, e.lastOutputAt < p.date {
+                if up - p.up > Self.hungAfter { return fail("the engine stopped answering") }
+            } else {
+                probeAt = (Date(), up)
+            }
             e.send("STATS")
             // Up for a whole check: a later end starts the count anew.
             engineRestarts = 0

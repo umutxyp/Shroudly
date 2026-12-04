@@ -343,6 +343,39 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise((r) =
     t.ok(NF(day1) === NF(day2) && NF(day1) !== NF(other), 'the same network after a daily privacy-address change is the same network (fd00:: prefixes too); another network is not');
   }
   {
+    // Adapters of virtual machines, containers and Bluetooth are not the network.
+    const NF = Autopilot.networkFingerprint;
+    const lan = { Ethernet: [{ family: 'IPv4', address: '192.168.1.20', netmask: '255.255.255.0' }] };
+    const more = { ...lan, 'vEthernet (WSL)': [{ family: 'IPv4', address: '172.29.16.1', netmask: '255.255.240.0' }],
+      'Bluetooth Network Connection': [{ family: 'IPv4', address: '192.168.44.2', netmask: '255.255.255.0' }],
+      'VirtualBox Host-Only Network': [{ family: 'IPv4', address: '192.168.56.1', netmask: '255.255.255.0' }], docker0: [{ family: 'IPv4', address: '172.17.0.1', netmask: '255.255.0.0' }] };
+    const wifi = { ...lan, 'Wi-Fi': [{ family: 'IPv4', address: '10.0.0.5', netmask: '255.255.255.0' }] };
+    t.ok(NF(lan) === NF(more) && NF(lan) !== NF(wifi), 'WSL, Bluetooth, VirtualBox and Docker adapters coming and going are not a network change; a Wi-Fi joining is');
+  }
+  {
+    // A network change keeps what went around Shroudly going around it until checked again (League of Legends, Vanguard 293).
+    const r = rig();
+    let routed = 0;
+    r.ap.onRouting = () => { routed++; };
+    await r.ap.survey();
+    t.ok(r.ap.goesAround('discord') && r.ap.goesAround('roblox'), 'found clear: may go around Shroudly');
+    const before = routed;
+    r.ap.networkChanged();
+    t.ok(r.ap.goesAround('discord') && routed === before, 'just after a network change: still around, routing not touched');
+    r.tick(Autopilot.HOLD_CLEAR_MS + 1001);
+    t.ok(!r.ap.goesAround('discord') && routed === before + 1, 'not checked on the new network within the hold: through Shroudly again, one routing change');
+    const r2 = rig({ blocked: ['discord.com'] });
+    let routed2 = 0;
+    r2.ap.onRouting = () => { routed2++; };
+    await r2.ap.survey();
+    await settle();
+    r2.ap.networkChanged();
+    t.ok(r2.ap.goesAround('roblox') && !r2.ap.goesAround('discord'), 'a blocked one never goes around; a clear one is held');
+    await r2.ap.survey();
+    await settle();
+    t.ok(!r2.ap.goesAround('discord') && r2.ap.goesAround('roblox') && !r2.ap.held.size, 'checked on the new network: the verdicts decide, nothing held');
+  }
+  {
     // Before a program is restarted, an old verdict is checked again.
     let blockedNow = true;
     const r = rig({ blocked: (h) => blockedNow && h === 'discord.com' });

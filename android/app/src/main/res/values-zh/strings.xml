@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">轻触即可下载并安装。</string>
     <string name="androidUseProxyOnly">使用仅代理</string>
     <string name="androidUseVpnMode">使用 VPN 模式</string>
+    <string name="androidVpnBindRefused">Android 没有启动 Shroudly 的 VPN。请重启手机后再试。在小米、红米和 POCO 上，还请为 Shroudly 打开“自启动”（设置 → 应用 → Shroudly）。</string>
     <string name="androidVpnBlocked">Android 没有请求 VPN 权限：另一个 VPN 应用被设为始终开启的 VPN，或者这部手机不允许更改 VPN。请在 Android 的 VPN 设置中为该应用关闭“始终开启”，或使用会保留其他 VPN 的“仅代理”。</string>
     <string name="androidVpnDenied">Shroudly 需要 VPN 权限才能承载你的应用的连接。</string>
     <string name="androidVpnDeniedHere">Shroudly 需要 VPN 权限才能承载你的应用的连接。轻触圆圈，在 Android 询问时选择“确定”。</string>
@@ -341,7 +342,7 @@
     <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">通过普通 HTTP 的下载更快了(Epic Games 等游戏启动器、更新程序):发往同一服务器的请求现在共用一个连接。\nAkamai、CloudFront 等大型 CDN 会通过离你最近的副本访问,通常就在你自己运营商的网络内。</string>
+    <string name="whatsNewAndroid">在 IPv4 上被封锁但在 IPv6 上开放的网站（伊朗的 X 图片和视频）现在会立即通过 IPv6 打开，而不是在 IPv4 上把每种技术重新试一遍。\n当 Android 拒绝启动 VPN 时，Shroudly 现在会告诉你该怎么做（重启手机；在小米上打开“自启动”），而不是显示错误。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
 </resources>

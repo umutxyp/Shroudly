@@ -95,6 +95,7 @@
     <string name="androidUpdateTap">ለማውረድና ለመጫን ይንኩ።</string>
     <string name="androidUseProxyOnly">ፕሮክሲ ብቻ ተጠቀም</string>
     <string name="androidUseVpnMode">የVPN ሁነታን ይጠቀሙ</string>
+    <string name="androidVpnBindRefused">Android የShroudlyን VPN አላስጀመረም። ስልኩን እንደገና ያስጀምሩና እንደገና ይሞክሩ። በXiaomi፣ Redmi እና POCO ላይ ለShroudly «ራስ-ሰር ጅምር»ንም ያብሩ (ቅንብሮች → መተግበሪያዎች → Shroudly)።</string>
     <string name="androidVpnBlocked">Android የVPN ፈቃድ አልጠየቀም፦ ሌላ የVPN መተግበሪያ ሁልጊዜ የበራ VPN ሆኖ ተቀናብሯል፣ ወይም ይህ ስልክ የVPN ለውጦችን አይፈቅድም። በAndroid የVPN ቅንብሮች ውስጥ ለዚያ መተግበሪያ ሁልጊዜ-በርቷልን ያጥፉ፣ ወይም ሌላውን VPN የሚያቆየውን ፕሮክሲ ብቻ ይጠቀሙ።</string>
     <string name="androidVpnDenied">Shroudly የመተግበሪያዎችዎን ግንኙነቶች ለማሳለፍ የVPN ፈቃድ ያስፈልገዋል።</string>
     <string name="androidVpnDeniedHere">Shroudly የመተግበሪያዎችዎን ግንኙነቶች ለማሳለፍ የVPN ፈቃድ ያስፈልገዋል። ክቡን ይንኩና Android ሲጠይቅ «እሺ»ን ይምረጡ።</string>
@@ -341,7 +342,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">በቀላል HTTP የሚደረጉ ማውረዶች ፈጣን ሆነዋል (Epic Games እና ሌሎች የጨዋታ ማስጀመሪያዎች፣ አዘማኞች)፦ ወደ አንድ አገልጋይ የሚሄዱ ጥያቄዎች አሁን አንድ ግንኙነት ይጋራሉ።\nእንደ Akamai እና CloudFront ያሉ ትልልቅ CDNዎች ለእርስዎ በጣም ቅርብ በሆነው ቅጂ፣ ብዙ ጊዜ በራስዎ አቅራቢ አውታረ መረብ ውስጥ፣ ይደረሳሉ።</string>
+    <string name="whatsNewAndroid">በIPv4 የታገዱ ነገር ግን በIPv6 ክፍት የሆኑ ጣቢያዎች (በኢራን የX ምስሎችና ቪዲዮዎች) አሁን በIPv4 እያንዳንዱን ዘዴ እንደገና ከመሞከር ይልቅ ወዲያውኑ በIPv6 ይከፈታሉ።\nAndroid VPNን ለማስጀመር እምቢ ሲል Shroudly አሁን ስህተት ከማሳየት ይልቅ ምን ማድረግ እንዳለብዎ ይነግራል (ስልኩን እንደገና ያስጀምሩ፤ በXiaomi ላይ «ራስ-ሰር ጅምር»ን ያብሩ)።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
 </resources>

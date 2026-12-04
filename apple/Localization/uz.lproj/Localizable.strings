@@ -233,7 +233,7 @@
 "upload" = "Yuklash";
 "uptime" = "Ish vaqti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Oddiy HTTP orqali yuklab olishlar tezroq (Epic Games va boshqa o'yin ishga tushirgichlari, yangilagichlar): bitta serverga so'rovlar endi bitta ulanishni bo'lishadi.\nAkamai va CloudFront kabi yirik CDN'larga sizga eng yaqin nusxasi orqali, ko'pincha o'z provayderingiz tarmog'i ichidan ulaniladi.\nYo'lda havola xizmatidan o'tadigan ulashish havolalari (Trendyol'ning ty.gl qisqa havolalari, Adjust, Branch, AppsFlyer) «Reklama va kuzatuvchilarni bloklash» yoqilganda yana ochiladi.";
-"whatsNewMac" = "Oddiy HTTP orqali yuklab olishlar tezroq (Epic Games va boshqa o'yin ishga tushirgichlari, yangilagichlar): bitta serverga so'rovlar endi bitta ulanishni bo'lishadi.\nAkamai va CloudFront kabi yirik CDN'larga sizga eng yaqin nusxasi orqali, ko'pincha o'z provayderingiz tarmog'i ichidan ulaniladi.\nYo'lda havola xizmatidan o'tadigan ulashish havolalari (Trendyol'ning ty.gl qisqa havolalari, Adjust, Branch, AppsFlyer) «Reklama va kuzatuvchilarni bloklash» yoqilganda yana ochiladi.";
+"whatsNewApple" = "IPv4 orqali bloklangan, lekin IPv6 orqali ochiq saytlar (Eronda X rasm va videolari) endi IPv4 da har bir usulni qayta sinash o'rniga darhol IPv6 orqali ochiladi.\nHimoya endi qurilma uyqudan uyg'ongach o'z-o'zidan o'chmaydi.";
+"whatsNewMac" = "IPv4 orqali bloklangan, lekin IPv6 orqali ochiq saytlar (Eronda X rasm va videolari) endi IPv4 da har bir usulni qayta sinash o'rniga darhol IPv6 orqali ochiladi.\nHimoya endi qurilma uyqudan uyg'ongach o'z-o'zidan o'chmaydi.";
 "whatsNewOk" = "Tushunarli";
 "whatsNewTitle" = "{version} versiyasida yangiliklar";

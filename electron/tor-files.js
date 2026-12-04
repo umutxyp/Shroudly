@@ -16,14 +16,18 @@ const VERSION = '16.0.1';
 const ANDROID_VERSION = '16.0';
 const versionOf = (bundle) => (String(bundle).startsWith('android-') ? ANDROID_VERSION : VERSION);
 const sourcesFor = (version) => [
-  `https://dist.torproject.org/torbrowser/${version}/`,
-  // The same files on Shroudly's GitHub, for a network that cuts
-  // torproject.org (Russia: both names below cut, Tor never fetched, the
-  // last way out never there). Checked against the same pinned SHA-256, so
-  // only the Tor Project's own file is ever used. One release per version:
-  // tor-<version>, made when a version is pinned.
+  // Shroudly's own copy first: one release per pinned version (tor-<version>),
+  // made when the version is pinned, and never taken down. dist.torproject.org
+  // keeps only the newest Tor Browser, so a pinned version vanishes from it
+  // the day the next one comes out (16.0.1 answered 404 there from early
+  // December 2026: an Iranian report, Tor never fetched). The GitHub copy is
+  // also there on networks that cut torproject.org (Russia). Every source is
+  // checked against the same pinned SHA-256, so only the Tor Project's own
+  // file is ever used.
   `https://github.com/umutxyp/Shroudly/releases/download/tor-${version}/`,
+  // The Tor Project's archive keeps every version.
   `https://archive.torproject.org/tor-package-archive/torbrowser/${version}/`,
+  `https://dist.torproject.org/torbrowser/${version}/`,
 ];
 const SOURCES = sourcesFor(VERSION);
 const SHA256 = {

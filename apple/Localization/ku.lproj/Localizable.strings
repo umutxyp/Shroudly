@@ -233,7 +233,7 @@
 "upload" = "Barkirin";
 "uptime" = "Dema xebatê";
 "versionLabel" = "Guherto {version}";
-"whatsNewApple" = "Daxistinên bi HTTP-ya sade zûtir in (Epic Games û destpêkerên din ên lîstikan, nûkeran): daxwazên ji bo heman serverê niha yek girêdanê parve dikin.\nCDN-ên mezin wek Akamai û CloudFront bi kopiya herî nêzî te, gelek caran di nav tora pêşkêşkarê te bi xwe de, têne gihîştin.\nGirêdanên parvekirinê yên ku di rê de di xizmeteke girêdanan re derbas dibin (girêdanên kurt ên ty.gl ên Trendyol, Adjust, Branch, AppsFlyer) dema “Reklam û şopîneran asteng bike” vekirî be dîsa vedibin.";
-"whatsNewMac" = "Daxistinên bi HTTP-ya sade zûtir in (Epic Games û destpêkerên din ên lîstikan, nûkeran): daxwazên ji bo heman serverê niha yek girêdanê parve dikin.\nCDN-ên mezin wek Akamai û CloudFront bi kopiya herî nêzî te, gelek caran di nav tora pêşkêşkarê te bi xwe de, têne gihîştin.\nGirêdanên parvekirinê yên ku di rê de di xizmeteke girêdanan re derbas dibin (girêdanên kurt ên ty.gl ên Trendyol, Adjust, Branch, AppsFlyer) dema “Reklam û şopîneran asteng bike” vekirî be dîsa vedibin.";
+"whatsNewApple" = "Malperên ku li ser IPv4 hatine astengkirin lê li ser IPv6 vekirî ne (wêne û vîdyoyên X li Îranê) êdî yekser bi IPv6 vedibin, li şûna ku her teknîk dîsa li ser IPv4 were ceribandin.\nParastin êdî piştî ku amûr ji xewê şiyar dibe bi serê xwe naqete.";
+"whatsNewMac" = "Malperên ku li ser IPv4 hatine astengkirin lê li ser IPv6 vekirî ne (wêne û vîdyoyên X li Îranê) êdî yekser bi IPv6 vedibin, li şûna ku her teknîk dîsa li ser IPv4 were ceribandin.\nParastin êdî piştî ku amûr ji xewê şiyar dibe bi serê xwe naqete.";
 "whatsNewOk" = "Baş e";
 "whatsNewTitle" = "Tiştên nû di {version} de";
