@@ -951,7 +951,7 @@
   "whatsNewTitle": "{version} の新機能",
   "whatsNewOk": "OK",
   "whatsNewDesktop": "IPv4 ではブロックされ IPv6 では開くサイト（イランでの X の画像や動画）は、IPv4 ですべての手法を試し直さず、すぐに IPv6 で開くようになりました。\n仮想ネットワークアダプター（Hyper-V、WSL、VirtualBox）のある PC で、League of Legends と Valorant が数分ごとに切れなくなりました。これらはネットワークの変更として扱われません。\nサイトが初めて必要としたときに Tor が再びダウンロードされます。Tor Project がこのバージョンをメインサーバーから外したため、Shroudly 自身のコピーを先に試します。",
-  "whatsNewAndroid": "IPv4 ではブロックされ IPv6 では開くサイト（イランでの X の画像や動画）は、IPv4 ですべての手法を試し直さず、すぐに IPv6 で開くようになりました。\nAndroid が VPN の開始を拒んだとき、Shroudly はエラーを表示する代わりに対処法（スマートフォンを再起動、Xiaomi では「自動起動」をオン）を伝えるようになりました。",
+  "whatsNewAndroid": "Android が保護を止めたときに Shroudly が突然終了することはなくなりました。アプリが多いスマホでも、設定のアプリ一覧が固まらずに開きます。\nIPv4 ではブロックされ IPv6 では開くサイト（イランでの X の画像や動画）は、IPv4 ですべての手法を試し直さず、すぐに IPv6 で開くようになりました。\nAndroid が VPN の開始を拒んだとき、Shroudly はエラーを表示する代わりに対処法（スマートフォンを再起動、Xiaomi では「自動起動」をオン）を伝えるようになりました。",
   "whatsNewApple": "IPv4 ではブロックされ IPv6 では開くサイト（イランでの X の画像や動画）は、IPv4 ですべての手法を試し直さず、すぐに IPv6 で開くようになりました。\nデバイスがスリープから復帰した後に、保護が勝手にオフになることはなくなりました。",
   "whatsNewMac": "IPv4 ではブロックされ IPv6 では開くサイト（イランでの X の画像や動画）は、IPv4 ですべての手法を試し直さず、すぐに IPv6 で開くようになりました。\nデバイスがスリープから復帰した後に、保護が勝手にオフになることはなくなりました。",
   "appleVpnNotSigned": "この Shroudly のコピーは Apple の VPN 権限なしで署名されているため、iOS は VPN の開始を許可せず、確認もしません。無料の Apple ID で署名したコピー（AltStore、SideStore、Sideloadly など）にはこの権限が付きません。TrollStore でインストールするか、有料の Apple デベロッパーアカウントで署名してください。",
