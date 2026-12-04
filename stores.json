@@ -1,5 +1,5 @@
 {
   "play": { "live": true, "countries": ["*"], "exclude": ["IR", "CN", "CU", "SY", "KP"] },
-  "appStore": { "live": true, "countries": ["*"], "exclude": ["CN"], "url": "https://apps.apple.com/app/id6830329471" },
-  "macAppStore": { "live": true, "countries": ["*"], "exclude": ["CN"], "url": "https://apps.apple.com/app/id6830329471" }
+  "appStore": { "live": true, "countries": ["*"], "exclude": ["CN", "RU"], "url": "https://apps.apple.com/app/id6830329471" },
+  "macAppStore": { "live": true, "countries": ["*"], "exclude": ["CN", "RU"], "url": "https://apps.apple.com/app/id6830329471" }
 }

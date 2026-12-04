@@ -1,4 +1,5 @@
 import Foundation
+import StoreKit
 
 /*
  * Asks for a rating with Apple's own prompt (SwiftUI's requestReview, which
@@ -64,6 +65,16 @@ enum StoreUpdateCheck {
                                   receiptExists: url.map { FileManager.default.fileExists(atPath: $0.path) } ?? false)
     }
 
+    /* This user's store, two letters ("ru"); nil when StoreKit does not say. */
+    static func storeCountry() async -> String? {
+        StoreUpdate.country(storefront: await Storefront.current?.countryCode)
+    }
+
+    /* The lookup in this user's store; nil when it failed. */
+    static func lookup() async -> Data? {
+        try? await StoreFlagCache.download(StoreUpdate.lookupURL(country: await storeCountry()), 8)
+    }
+
     static func next(now: Date = Date()) async -> Ask? {
         #if os(tvOS)
         return nil
@@ -75,7 +86,7 @@ enum StoreUpdateCheck {
             guard StoreUpdate.due(d.object(forKey: Key.askedAt) as? Date, now: now, every: StoreUpdate.askEvery),
                   await StoreFlagCache().isLive() else { return nil }
             if StoreUpdate.due(d.object(forKey: Key.checkedAt) as? Date, now: now, every: StoreUpdate.checkEvery),
-               let data = try? await StoreFlagCache.download(StoreUpdate.lookupURL, 8) {
+               let data = await lookup() {
                 d.set(now, forKey: Key.checkedAt)
                 d.set(StoreUpdate.version(inLookup: data), forKey: Key.version)
             }
@@ -88,6 +99,9 @@ enum StoreUpdateCheck {
             guard !d.bool(forKey: Key.moveDone),
                   now >= (d.object(forKey: Key.moveNextAt) as? Date ?? .distantPast),
                   await StoreFlagCache().isLive() else { return nil }
+            // Not where the App Store does not have it (taken down there):
+            // offering that page would only show "not available".
+            guard let data = await lookup(), StoreUpdate.version(inLookup: data) != nil else { return nil }
             // Shown counts as a "not now" until its button is tapped.
             let n = d.integer(forKey: Key.moveNoes) + 1
             d.set(n, forKey: Key.moveNoes)

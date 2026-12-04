@@ -68,7 +68,8 @@ t.ok(!due({ shown: 2, at: 1 }, 10 * GAP_MS) && !due({ shown: 1, at: 1, done: tru
     && (stores.macAppStore.live === false || /^https:\/\/apps\.apple\.com\//.test(stores.macAppStore.url)),
     'stores.json: the Mac App Store copy, with its country lists, and an App Store address once it is live');
   const S = require(path.join(ROOT, 'electron', 'store-suggest.js'));
-  if (stores.macAppStore.live && S.availableIn) t.ok(S.availableIn(stores.macAppStore, 'TR') && !S.availableIn(stores.macAppStore, 'CN'), 'live: offered in Turkey, not in China');
+  if (stores.macAppStore.live && S.availableIn) t.ok(S.availableIn(stores.macAppStore, 'TR') && !S.availableIn(stores.macAppStore, 'CN') && !S.availableIn(stores.macAppStore, 'RU'),
+    'live: offered in Turkey, not in China nor Russia (taken down there 2026-12-04)');
   console.log(`store-suggest: ${t.count} passed`);
   process.exit(0);
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });

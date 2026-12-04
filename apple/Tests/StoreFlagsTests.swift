@@ -122,4 +122,18 @@ final class StoreFlagsTests: XCTestCase {
         XCTAssertEqual([1, 2, 3].map { StoreUpdate.moveWaitDays(afterNoes: $0) }, [14, 28, 56])
         XCTAssertEqual(StoreUpdate.moveWaitDays(afterNoes: 0), 0)
     }
+
+    // In the user's own store: none where the app was taken down (Russia), so nothing is asked there.
+    func testStoreUpdateLooksInTheUsersOwnStore() {
+        XCTAssertEqual(StoreUpdate.country(storefront: "RUS"), "RU")
+        XCTAssertEqual(StoreUpdate.country(storefront: "tur"), "TR")
+        XCTAssertEqual(StoreUpdate.country(storefront: "USA"), "US")
+        XCTAssertNil(StoreUpdate.country(storefront: nil))
+        XCTAssertNil(StoreUpdate.country(storefront: "RU"))
+        XCTAssertNil(StoreUpdate.country(storefront: "R&S"))
+        XCTAssertTrue(StoreUpdate.lookupURL(country: "RU").absoluteString.hasSuffix("&country=ru"))
+        XCTAssertTrue(StoreUpdate.lookupURL(country: "RU").absoluteString.hasPrefix(StoreUpdate.lookupURL.absoluteString))
+        XCTAssertEqual(StoreUpdate.lookupURL(country: nil), StoreUpdate.lookupURL)
+        XCTAssertEqual(StoreUpdate.lookupURL(country: "x&y"), StoreUpdate.lookupURL)
+    }
 }

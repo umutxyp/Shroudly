@@ -250,7 +250,8 @@ The same engine and encrypted DNS as the desktop and Android, as a VPN on the
 device (a packet tunnel): iPhone and iPad on iOS 16 or newer, the Mac from
 the same build (macOS 13 or newer), and Apple TV on tvOS 17 or newer. On the
 **[App Store](https://apps.apple.com/app/id6830329471)** for iPhone, iPad and Mac (one listing; the App Store
-keeps it updated). Apple TV is on TestFlight only. Each release also carries
+keeps it updated; not in China, and taken off the Russian App Store on
+Roskomnadzor's demand). Apple TV is on TestFlight only. Each release also carries
 `Shroudly-…-iOS.ipa` for TrollStore, for devices without the App Store.
 
 - **The `.ipa`** is signed ad hoc with its entitlements (the VPN extension,
@@ -824,7 +825,7 @@ These links always download the newest version (see [Releases](https://github.co
 - **Windows** — run the installer. On Windows 7, 8 or 8.1, use the Windows 7 and 8 installer (the Windows 10 one offers to download it).
 - **macOS** — open the `.dmg` and drag `Shroudly.app` into Applications, or
   get it on the [Mac App Store](https://apps.apple.com/app/id6830329471) (macOS 13 or newer; a VPN on the Mac,
-  updated by the App Store).
+  updated by the App Store; not in China or Russia, where the `.dmg` is the way).
 - **Debian / Ubuntu** — `sudo apt install ./Shroudly-*-Linux-amd64.deb`
 - **Arch** — `sudo pacman -U Shroudly-*-Linux-x64.pacman`
 - **Fedora / RHEL** — `sudo dnf install ./Shroudly-*-Linux-x86_64.rpm`
@@ -837,7 +838,7 @@ These links always download the newest version (see [Releases](https://github.co
   included, then goes through Shroudly. The app tells you when a newer version
   is out.
 - **iPhone / iPad** — get it on the [App Store](https://apps.apple.com/app/id6830329471) (updates come from
-  the App Store). Without the App Store: install
+  the App Store; not in China or Russia). Without the App Store: install
   `Shroudly-…-iOS.ipa` with TrollStore (iOS 16.0–16.6.1, 16.7 RC, 17.0), or
   sign it with a paid Apple developer account. A free Apple ID's signing
   (AltStore, SideStore, Sideloadly) removes the VPN permission, and the app

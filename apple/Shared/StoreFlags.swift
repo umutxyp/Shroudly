@@ -103,6 +103,25 @@ enum StoreUpdate {
     #else
     static let lookupURL = URL(string: "https://itunes.apple.com/lookup?bundleId=me.codeshare.shroudly")!
     #endif
+
+    /* The lookup in this user's own store: a country where the app was taken
+     * down (Russia, 2026-12-04, by Roskomnadzor's demand) answers with no
+     * results, so its users are never asked for an update or offered a store
+     * page they cannot get. Without the country Apple answers for the US
+     * store. nil country: as before. */
+    static func lookupURL(country: String?) -> URL {
+        guard let c = country, c.count == 2, c.allSatisfy({ $0.isASCII && $0.isLetter }) else { return lookupURL }
+        return URL(string: lookupURL.absoluteString + "&country=" + c.lowercased())!
+    }
+
+    /* StoreKit gives the store's country in three letters ("RUS"); the lookup
+     * takes two ("ru"). nil for anything else. */
+    static func country(storefront code: String?) -> String? {
+        guard let code, code.count == 3, code.allSatisfy({ $0.isASCII && $0.isLetter }) else { return nil }
+        guard let r = Locale(identifier: "und_" + code.uppercased()).region?.identifier,
+              r.count == 2, r.allSatisfy({ $0.isASCII && $0.isLetter }) else { return nil }
+        return r
+    }
     static let askEvery: TimeInterval = 120
     static let checkEvery: TimeInterval = 3600
     static let moveFirstWaitDays = 14
