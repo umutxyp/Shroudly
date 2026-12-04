@@ -1087,7 +1087,24 @@ class SettingsActivity : Activity() {
      * search field; the ones checked skip Shroudly, or (#60) are the only ones
      * that go through it. Each way keeps its own list. */
     @android.annotation.SuppressLint("SetTextI18n")
+    /* The apps' names and icons are read off the main thread: with a few
+     * hundred apps that took seconds, and up to 2.6.93 the tap on the row was
+     * answered with "Shroudly isn't responding" (an ANR in Android vitals). */
+    private var loadingApps = false
+
     private fun pickApps() {
+        if (loadingApps) return
+        loadingApps = true
+        Thread({
+            val all = try { installedApps() } catch (_: Exception) { emptyList() }
+            runOnUiThread {
+                loadingApps = false
+                if (!isFinishing && !isDestroyed) appsDialog(all)
+            }
+        }, "pick-apps").apply { isDaemon = true }.start()
+    }
+
+    private fun installedApps(): List<App> {
         val pm = packageManager
         // A TV's apps are in its own launcher (LEANBACK_LAUNCHER); some have no other entry.
         val infos = listOf(Intent.CATEGORY_LAUNCHER, Intent.CATEGORY_LEANBACK_LAUNCHER).flatMap { category ->
@@ -1095,10 +1112,13 @@ class SettingsActivity : Activity() {
             if (Build.VERSION.SDK_INT >= 33) pm.queryIntentActivities(launcher, PackageManager.ResolveInfoFlags.of(0))
             else @Suppress("DEPRECATION") pm.queryIntentActivities(launcher, 0)
         }
-        val all = infos.map { it.activityInfo.packageName }.distinct().filter { it != packageName }.map { pkg ->
+        return infos.map { it.activityInfo.packageName }.distinct().filter { it != packageName }.map { pkg ->
             val ai = try { pm.getApplicationInfo(pkg, 0) } catch (_: PackageManager.NameNotFoundException) { null }
             App(pkg, ai?.let { pm.getApplicationLabel(it).toString() } ?: pkg, ai?.let { pm.getApplicationIcon(it) })
         }.sortedBy { it.label.lowercase() }
+    }
+
+    private fun appsDialog(all: List<App>) {
         var only = AppSettings.appsOnly(this)
         val skip = AppSettings.excluded(this).toMutableSet()
         val through = AppSettings.included(this).toMutableSet()

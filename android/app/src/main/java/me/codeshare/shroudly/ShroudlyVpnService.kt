@@ -202,8 +202,26 @@ class ShroudlyVpnService : VpnService() {
         try { work.execute(block) } catch (_: RejectedExecutionException) {}
     }
 
-    private fun check(block: () -> Unit) {
-        try { checks.execute(block) } catch (_: RejectedExecutionException) {}
+    /* A check never takes the app down. onDestroy interrupts the one that is
+     * waiting on its sockets (checks.shutdownNow): up to 2.6.93 the
+     * InterruptedException from that wait was not caught, and the app crashed
+     * each time the service went away in the middle of a check, most of
+     * Android vitals' crashes. A check cut off like that has nothing to say;
+     * anything else it throws is written down and the check counts as
+     * abandoned (dropped, on `work`), so that the next one is still made. */
+    private fun check(dropped: () -> Unit, block: () -> Unit) {
+        try {
+            checks.execute {
+                try {
+                    block()
+                } catch (_: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                } catch (e: Exception) {
+                    log("Health check failed: ${e.javaClass.simpleName}: ${e.message}")
+                    later(dropped)
+                }
+            }
+        } catch (_: RejectedExecutionException) {}
     }
 
     private var poll: ScheduledFuture<*>? = null
@@ -849,7 +867,7 @@ class ShroudlyVpnService : VpnService() {
         val a = auth
         if (liveness.due(now)) {
             liveness.started(now)
-            check {
+            check({ liveness.abandoned() }) {
                 val real0 = SystemClock.elapsedRealtime()
                 val up0 = SystemClock.uptimeMillis()
                 val ok = EngineProbe.answers(p, a)
@@ -883,7 +901,7 @@ class ShroudlyVpnService : VpnService() {
             // one asked for after a new engine, tunnel or network has a reason.
             val why = if (pathWatch.stalled(now)) "apps get nothing back" else if (pathWatch.askedNow(now)) "asked" else "routine"
             pathWatch.started(now)
-            check {
+            check({ pathWatch.abandoned(SystemClock.uptimeMillis()) }) {
                 val t0 = SystemClock.uptimeMillis()
                 val real0 = SystemClock.elapsedRealtime()
                 // Through the engine; only when nothing got through, is the

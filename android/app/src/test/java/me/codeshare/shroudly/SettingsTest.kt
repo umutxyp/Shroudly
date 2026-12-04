@@ -49,11 +49,18 @@ class SettingsTest {
 
     @Test
     fun theAppsListFitsAnyScreen() {
-        val pick = settings.substringAfter("private fun pickApps()").substringBefore("\n    }\n")
+        val pick = settings.substringAfter("private fun appsDialog(").substringBefore("\n    }\n")
         assertTrue(pick.contains("list.addHeaderView("))
         assertTrue(pick.contains("addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))"))
         assertFalse(pick.contains("heightPixels"))
         assertTrue(pick.contains("shown.getOrNull(position - list.headerViewsCount)"))
+        // The apps are read off the main thread (an ANR up to 2.6.93), the
+        // list shown once they are there, and only while the window is.
+        val tap = settings.substringAfter("private fun pickApps()").substringBefore("\n    }\n")
+        assertTrue(tap.contains("Thread({"))
+        assertTrue(tap.contains("installedApps()"))
+        assertTrue(tap.contains("if (!isFinishing && !isDestroyed) appsDialog(all)"))
+        assertFalse(tap.contains("queryIntentActivities"))
     }
 
     /* The swatches: in rows (none hidden off screen), each said as which of

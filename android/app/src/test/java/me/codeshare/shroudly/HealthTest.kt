@@ -654,3 +654,36 @@ class LockdownHoldTest {
         assertFalse(w.askedNow(now))
     }
 }
+
+/* Up to 2.6.93 most of Android vitals' crashes: onDestroy stops the checks
+ * (shutdownNow), the one waiting in firstOf is interrupted, and nothing
+ * caught the InterruptedException. */
+class CheckInterruptTest {
+    @Test
+    fun anInterruptedWaitThrowsAndTheServiceCatchesIt() {
+        var thrown: Throwable? = null
+        val t = Thread {
+            try {
+                EngineProbe.firstOf(listOf("a" to 1), 60_000) { _, _ -> Thread.sleep(60_000); false }
+            } catch (e: Throwable) {
+                thrown = e
+            }
+        }
+        t.start()
+        Thread.sleep(200)
+        t.interrupt()
+        t.join(5_000)
+        assertFalse(t.isAlive)
+        assertTrue(thrown is InterruptedException)
+
+        val vpn = java.io.File("src/main/java/me/codeshare/shroudly/ShroudlyVpnService.kt").readText()
+        val check = vpn.substringAfter("private fun check(").substringBefore("\n    }\n")
+        assertTrue(check.contains("catch (_: InterruptedException)"))
+        assertTrue(check.contains("catch (e: Exception)"))
+        // A check dropped on an error counts as abandoned, so the next is still made.
+        assertTrue(check.contains("later(dropped)"))
+        assertTrue(vpn.contains("check({ liveness.abandoned() }) {"))
+        assertTrue(vpn.contains("check({ pathWatch.abandoned(SystemClock.uptimeMillis()) }) {"))
+        assertFalse(Regex("""\bcheck \{""").containsMatchIn(vpn))
+    }
+}
