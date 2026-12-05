@@ -904,6 +904,16 @@ setup:
   Threat Defense → Open → Settings → Manage exceptions*): the setup file,
   `Shroudly.exe` in that folder, and `shroudly-core.exe` and
   `shroudly-core-adv.exe` in its `resources\app.asar.unpacked\electron\tools\core\win32-x64`.
+- **Kaspersky:** *Settings (the gear at the bottom) → Security settings →
+  Exclusions and actions on object detection* (*Threats and exclusions* in older
+  versions) *→ Manage exclusions → Add*. Browse to the folder, leave every
+  protection component selected, set the rule to **Active** and add it; then the
+  same for the setup file. Kaspersky has called Shroudly a "Generic" or "Greedy"
+  Trojan: these are names its heuristics give programs that change network
+  settings, not a known piece of malware. We send each such detection to
+  Kaspersky's analysts as a false positive; you can help by opening the flagged
+  file on the [Kaspersky Threat Intelligence Portal](https://opentip.kaspersky.com/)
+  and choosing **Submit to reanalyze**.
 - **Windows Security (Microsoft Defender):** *Virus & threat protection →
   Manage settings → Exclusions → Add or remove exclusions → Add an exclusion →
   Folder*, and *File* for the setup.
