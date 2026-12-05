@@ -342,7 +342,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">Android ጥበቃን ሲያቆም Shroudly ከእንግዲህ ሳይታሰብ አይዘጋም፤ ብዙ መተግበሪያዎች ባሏቸው ስልኮች ላይ በቅንብሮች ውስጥ ያለው የመተግበሪያዎች ዝርዝር ሳይቀዘቅዝ ይከፈታል።\nበIPv4 የታገዱ ነገር ግን በIPv6 ክፍት የሆኑ ጣቢያዎች (በኢራን የX ምስሎችና ቪዲዮዎች) አሁን በIPv4 እያንዳንዱን ዘዴ እንደገና ከመሞከር ይልቅ ወዲያውኑ በIPv6 ይከፈታሉ።\nAndroid VPNን ለማስጀመር እምቢ ሲል Shroudly አሁን ስህተት ከማሳየት ይልቅ ምን ማድረግ እንዳለብዎ ይነግራል (ስልኩን እንደገና ያስጀምሩ፤ በXiaomi ላይ «ራስ-ሰር ጅምር»ን ያብሩ)።</string>
+    <string name="whatsNewAndroid">የTor webtunnel ድልድዮች አሁን DNS ስማቸውን ወደ ማገጃ ገጽ በሚልክባቸው አውታረ መረቦች (ኢራን) ላይም ይገናኛሉ፤ Shroudly በራሱ የተመሰጠረ DNS ያገኛቸዋል።\nAndroid ጥበቃን ሲያቆም Shroudly ከእንግዲህ ሳይታሰብ አይዘጋም፤ ብዙ መተግበሪያዎች ባሏቸው ስልኮች ላይ በቅንብሮች ውስጥ ያለው የመተግበሪያዎች ዝርዝር ሳይቀዘቅዝ ይከፈታል።\nበIPv4 የታገዱ ነገር ግን በIPv6 ክፍት የሆኑ ጣቢያዎች (በኢራን የX ምስሎችና ቪዲዮዎች) አሁን በIPv4 እያንዳንዱን ዘዴ እንደገና ከመሞከር ይልቅ ወዲያውኑ በIPv6 ይከፈታሉ።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
 </resources>

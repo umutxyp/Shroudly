@@ -234,6 +234,6 @@
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
 "whatsNewApple" = "IPv4'te engelli ama IPv6'da açık siteler (İran'da X'in resim ve videoları) artık her tekniği IPv4'te baştan denemek yerine hemen IPv6 üzerinden açılıyor.\nKoruma, cihaz uykudan uyandıktan sonra kendi kendine kapanmıyor.";
-"whatsNewMac" = "IPv4'te engelli ama IPv6'da açık siteler (İran'da X'in resim ve videoları) artık her tekniği IPv4'te baştan denemek yerine hemen IPv6 üzerinden açılıyor.\nKoruma, cihaz uykudan uyandıktan sonra kendi kendine kapanmıyor.";
+"whatsNewMac" = "Tor'un webtunnel köprüleri artık DNS'i adlarını engelleme sayfasına yönlendiren ağlarda da (İran) bağlanıyor: Shroudly onları kendi şifreli DNS'iyle buluyor.\nIPv4'te engelli ama IPv6'da açık siteler (İran'da X'in resim ve videoları) artık her tekniği IPv4'te baştan denemek yerine hemen IPv6 üzerinden açılıyor.\nKoruma, cihaz uykudan uyandıktan sonra kendi kendine kapanmıyor.";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";

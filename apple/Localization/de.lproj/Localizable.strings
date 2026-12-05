@@ -234,6 +234,6 @@
 "uptime" = "Laufzeit";
 "versionLabel" = "Version {version}";
 "whatsNewApple" = "Seiten, die über IPv4 gesperrt, über IPv6 aber offen sind (Bilder und Videos von X im Iran), öffnen jetzt sofort über IPv6, statt erneut jede Technik über IPv4 zu probieren.\nDer Schutz schaltet sich nicht mehr von selbst aus, wenn das Gerät aus dem Ruhezustand aufwacht.";
-"whatsNewMac" = "Seiten, die über IPv4 gesperrt, über IPv6 aber offen sind (Bilder und Videos von X im Iran), öffnen jetzt sofort über IPv6, statt erneut jede Technik über IPv4 zu probieren.\nDer Schutz schaltet sich nicht mehr von selbst aus, wenn das Gerät aus dem Ruhezustand aufwacht.";
+"whatsNewMac" = "Die webtunnel-Brücken von Tor verbinden sich jetzt auch in Netzen, deren DNS ihre Namen auf eine Sperrseite umleitet (Iran): Shroudly löst sie über sein eigenes verschlüsseltes DNS auf.\nSeiten, die über IPv4 gesperrt, über IPv6 aber offen sind (Bilder und Videos von X im Iran), öffnen jetzt sofort über IPv6, statt erneut jede Technik über IPv4 zu probieren.\nDer Schutz schaltet sich nicht mehr von selbst aus, wenn das Gerät aus dem Ruhezustand aufwacht.";
 "whatsNewOk" = "Verstanden";
 "whatsNewTitle" = "Neu in {version}";

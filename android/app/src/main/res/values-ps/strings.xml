@@ -342,7 +342,7 @@
     <string name="upload">اپلوډ</string>
     <string name="uptime">د کار موده</string>
     <string name="versionLabel">نسخه {version}</string>
-    <string name="whatsNewAndroid">کله چې Android ساتنه ودروي، Shroudly نور ناڅاپه نه بندېږي، او په هغو ټیلیفونونو کې چې ډېر اپونه لري د امستنو د اپونو لړلیک پرته له ځنډه پرانیستل کېږي.\nهغه سایټونه چې په IPv4 بند خو په IPv6 خلاص دي (په ایران کې د X انځورونه او ویډیوګانې) اوس سمدستي له IPv6 خلاصېږي، پر IPv4 د ټولو تخنیکونو د بیا هڅې پر ځای.\nکله چې Android د VPN له پیلولو انکار وکړي، Shroudly اوس د تېروتنې ښودلو پر ځای وايي چې څه وکړئ (تلیفون بیا پیل کړئ؛ په Xiaomi کې «اتومات پیل» فعال کړئ).</string>
+    <string name="whatsNewAndroid">د Tor webtunnel پلونه اوس په هغو شبکو کې هم وصلېږي چې DNS یې د دوی نومونه د بندیز پاڼې ته لېږي (ایران): Shroudly یې د خپل کوډ شوي DNS له لارې پیدا کوي.\nکله چې Android ساتنه ودروي، Shroudly نور ناڅاپه نه بندېږي، او په هغو ټیلیفونونو کې چې ډېر اپونه لري د امستنو د اپونو لړلیک پرته له ځنډه پرانیستل کېږي.\nهغه سایټونه چې په IPv4 بند خو په IPv6 خلاص دي (په ایران کې د X انځورونه او ویډیوګانې) اوس سمدستي له IPv6 خلاصېږي، پر IPv4 د ټولو تخنیکونو د بیا هڅې پر ځای.</string>
     <string name="whatsNewOk">پوه شوم</string>
     <string name="whatsNewTitle">په {version} کې نوي څه</string>
 </resources>

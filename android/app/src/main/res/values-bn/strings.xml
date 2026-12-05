@@ -342,7 +342,7 @@
     <string name="upload">আপলোড</string>
     <string name="uptime">চালু থাকার সময়</string>
     <string name="versionLabel">সংস্করণ {version}</string>
-    <string name="whatsNewAndroid">Android সুরক্ষা বন্ধ করলে Shroudly আর হঠাৎ বন্ধ হয়ে যায় না, আর অনেক অ্যাপ থাকা ফোনে সেটিংসের অ্যাপের তালিকা আটকে না গিয়ে খোলে।\nIPv4-এ ব্লক কিন্তু IPv6-এ খোলা সাইট (ইরানে X-এর ছবি ও ভিডিও) এখন IPv4-এ সব কৌশল আবার না চালিয়ে সঙ্গে সঙ্গে IPv6 দিয়ে খোলে।\nAndroid VPN চালু করতে না দিলে Shroudly এখন ত্রুটি দেখানোর বদলে কী করতে হবে বলে (ফোন রিস্টার্ট করুন; Xiaomi-তে «অটোস্টার্ট» চালু করুন)।</string>
+    <string name="whatsNewAndroid">যেসব নেটওয়ার্কের DNS Tor-এর webtunnel ব্রিজের নাম ব্লক পেজে পাঠায় (ইরান), সেখানে এখন এগুলো সংযুক্ত হয়: Shroudly নিজের এনক্রিপ্টেড DNS দিয়ে এগুলো খুঁজে নেয়।\nAndroid সুরক্ষা বন্ধ করলে Shroudly আর হঠাৎ বন্ধ হয়ে যায় না, আর অনেক অ্যাপ থাকা ফোনে সেটিংসের অ্যাপের তালিকা আটকে না গিয়ে খোলে।\nIPv4-এ ব্লক কিন্তু IPv6-এ খোলা সাইট (ইরানে X-এর ছবি ও ভিডিও) এখন IPv4-এ সব কৌশল আবার না চালিয়ে সঙ্গে সঙ্গে IPv6 দিয়ে খোলে।</string>
     <string name="whatsNewOk">বুঝেছি</string>
     <string name="whatsNewTitle">{version}-এ নতুন যা আছে</string>
 </resources>

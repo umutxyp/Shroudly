@@ -342,7 +342,7 @@
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Shroudly tidak lagi tertutup secara tiba-tiba apabila Android menghentikan perlindungan, dan senarai aplikasi dalam Tetapan dibuka tanpa tersekat pada telefon yang mempunyai banyak aplikasi.\nLaman yang disekat melalui IPv4 tetapi terbuka melalui IPv6 (gambar dan video X di Iran) kini terus dibuka melalui IPv6, bukan mencuba semula setiap teknik melalui IPv4.\nApabila Android enggan memulakan VPN, Shroudly kini memberitahu apa yang perlu dibuat (mulakan semula telefon; pada Xiaomi, hidupkan Mula automatik), bukan menunjukkan ralat.</string>
+    <string name="whatsNewAndroid">Jambatan webtunnel Tor kini bersambung pada rangkaian yang DNSnya menghantar nama jambatan itu ke halaman sekatan (Iran): Shroudly mencarinya melalui DNS tersulitnya sendiri.\nShroudly tidak lagi tertutup secara tiba-tiba apabila Android menghentikan perlindungan, dan senarai aplikasi dalam Tetapan dibuka tanpa tersekat pada telefon yang mempunyai banyak aplikasi.\nLaman yang disekat melalui IPv4 tetapi terbuka melalui IPv6 (gambar dan video X di Iran) kini terus dibuka melalui IPv6, bukan mencuba semula setiap teknik melalui IPv4.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
 </resources>

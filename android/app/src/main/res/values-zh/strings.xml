@@ -342,7 +342,7 @@
     <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">Android 停止保护时，Shroudly 不再意外关闭；在装有大量应用的手机上，设置中的应用列表也能顺畅打开，不再卡住。\n在 IPv4 上被封锁但在 IPv6 上开放的网站（伊朗的 X 图片和视频）现在会立即通过 IPv6 打开，而不是在 IPv4 上把每种技术重新试一遍。\n当 Android 拒绝启动 VPN 时，Shroudly 现在会告诉你该怎么做（重启手机；在小米上打开“自启动”），而不是显示错误。</string>
+    <string name="whatsNewAndroid">在 DNS 把 Tor webtunnel 网桥的名称指向拦截页面的网络上（伊朗），这些网桥现在也能连接了：Shroudly 用自己的加密 DNS 解析它们。\nAndroid 停止保护时，Shroudly 不再意外关闭；在装有大量应用的手机上，设置中的应用列表也能顺畅打开，不再卡住。\n在 IPv4 上被封锁但在 IPv6 上开放的网站（伊朗的 X 图片和视频）现在会立即通过 IPv6 打开，而不是在 IPv4 上把每种技术重新试一遍。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
 </resources>

@@ -342,7 +342,7 @@
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Android korumayı durdurduğunda Shroudly artık beklenmedik şekilde kapanmıyor; Ayarlar\'daki uygulama listesi, çok uygulaması olan telefonlarda donmadan açılıyor.\nIPv4\'te engelli ama IPv6\'da açık siteler (İran\'da X\'in resim ve videoları) artık her tekniği IPv4\'te baştan denemek yerine hemen IPv6 üzerinden açılıyor.\nAndroid VPN\'i başlatmayı reddettiğinde Shroudly artık hata göstermek yerine ne yapılacağını söylüyor (telefonu yeniden başlatın; Xiaomi\'de Otomatik başlatma\'yı açın).</string>
+    <string name="whatsNewAndroid">Tor\'un webtunnel köprüleri artık DNS\'i adlarını engelleme sayfasına yönlendiren ağlarda da (İran) bağlanıyor: Shroudly onları kendi şifreli DNS\'iyle buluyor.\nAndroid korumayı durdurduğunda Shroudly artık beklenmedik şekilde kapanmıyor; Ayarlar\'daki uygulama listesi, çok uygulaması olan telefonlarda donmadan açılıyor.\nIPv4\'te engelli ama IPv6\'da açık siteler (İran\'da X\'in resim ve videoları) artık her tekniği IPv4\'te baştan denemek yerine hemen IPv6 üzerinden açılıyor.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
 </resources>

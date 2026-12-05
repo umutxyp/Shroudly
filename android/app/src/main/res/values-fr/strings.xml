@@ -342,7 +342,7 @@
     <string name="upload">Envoi</string>
     <string name="uptime">Durée d’activité</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Shroudly ne se ferme plus de façon inattendue quand Android arrête la protection, et la liste des applis dans les Réglages s\'ouvre sans bloquer sur les téléphones qui en ont beaucoup.\nLes sites bloqués en IPv4 mais ouverts en IPv6 (images et vidéos de X en Iran) s\'ouvrent désormais tout de suite en IPv6, au lieu de repasser par chaque technique en IPv4.\nQuand Android refuse de démarrer le VPN, Shroudly dit maintenant quoi faire (redémarrez le téléphone ; sur Xiaomi, activez le Démarrage automatique) au lieu d\'afficher une erreur.</string>
+    <string name="whatsNewAndroid">Les ponts webtunnel de Tor se connectent désormais sur les réseaux dont le DNS renvoie leurs noms vers une page de blocage (Iran) : Shroudly les résout avec son propre DNS chiffré.\nShroudly ne se ferme plus de façon inattendue quand Android arrête la protection, et la liste des applis dans les Réglages s\'ouvre sans bloquer sur les téléphones qui en ont beaucoup.\nLes sites bloqués en IPv4 mais ouverts en IPv6 (images et vidéos de X en Iran) s\'ouvrent désormais tout de suite en IPv6, au lieu de repasser par chaque technique en IPv4.</string>
     <string name="whatsNewOk">Compris</string>
     <string name="whatsNewTitle">Nouveautés de la {version}</string>
 </resources>

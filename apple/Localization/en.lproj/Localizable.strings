@@ -234,6 +234,6 @@
 "uptime" = "Uptime";
 "versionLabel" = "Version {version}";
 "whatsNewApple" = "Sites blocked over IPv4 but open over IPv6 (X's images and videos in Iran) now open over IPv6 at once, instead of going through every technique on IPv4 again.\nProtection no longer turns itself off after the device wakes from sleep.";
-"whatsNewMac" = "Sites blocked over IPv4 but open over IPv6 (X's images and videos in Iran) now open over IPv6 at once, instead of going through every technique on IPv4 again.\nProtection no longer turns itself off after the device wakes from sleep.";
+"whatsNewMac" = "Tor's webtunnel bridges now connect on networks whose DNS sends their names to a block page (Iran): Shroudly looks them up over its own encrypted DNS.\nSites blocked over IPv4 but open over IPv6 (X's images and videos in Iran) now open over IPv6 at once, instead of going through every technique on IPv4 again.\nProtection no longer turns itself off after the device wakes from sleep.";
 "whatsNewOk" = "Got it";
 "whatsNewTitle" = "What's new in {version}";

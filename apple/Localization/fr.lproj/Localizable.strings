@@ -234,6 +234,6 @@
 "uptime" = "Durée d’activité";
 "versionLabel" = "Version {version}";
 "whatsNewApple" = "Les sites bloqués en IPv4 mais ouverts en IPv6 (images et vidéos de X en Iran) s'ouvrent désormais tout de suite en IPv6, au lieu de repasser par chaque technique en IPv4.\nLa protection ne se coupe plus d'elle-même quand l'appareil sort de veille.";
-"whatsNewMac" = "Les sites bloqués en IPv4 mais ouverts en IPv6 (images et vidéos de X en Iran) s'ouvrent désormais tout de suite en IPv6, au lieu de repasser par chaque technique en IPv4.\nLa protection ne se coupe plus d'elle-même quand l'appareil sort de veille.";
+"whatsNewMac" = "Les ponts webtunnel de Tor se connectent désormais sur les réseaux dont le DNS renvoie leurs noms vers une page de blocage (Iran) : Shroudly les résout avec son propre DNS chiffré.\nLes sites bloqués en IPv4 mais ouverts en IPv6 (images et vidéos de X en Iran) s'ouvrent désormais tout de suite en IPv6, au lieu de repasser par chaque technique en IPv4.\nLa protection ne se coupe plus d'elle-même quand l'appareil sort de veille.";
 "whatsNewOk" = "Compris";
 "whatsNewTitle" = "Nouveautés de la {version}";
