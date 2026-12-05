@@ -117,4 +117,39 @@ final class TorRouteTests: XCTestCase {
         XCTAssertNil(TorNotice.appOf("nottelegram.org"))
         XCTAssertEqual(TorNotice.label(had: nil, hadRank: -1, host: "").0, "")
     }
+
+    // Webtunnel bridges dialled at the address encrypted DNS gave (Iran's DNS
+    // answered their names with the block page, 10.10.34.35).
+    func testWebtunnelHost() {
+        let l = "webtunnel [2001:db8::1]:443 ABCD url=https://Bridge.Example.com/path ver=0.0.1"
+        XCTAssertEqual(TorRoute.webtunnelHost(l)?.host, "bridge.example.com")
+        XCTAssertEqual(TorRoute.webtunnelHost(l)?.port, 443)
+        XCTAssertEqual(TorRoute.webtunnelHost("webtunnel 192.0.2.1:80 AB url=https://b.example:8443/x")?.port, 8443)
+        XCTAssertEqual(TorRoute.webtunnelHost("webtunnel 192.0.2.1:80 AB url=http://b.example/x")?.port, 80)
+        XCTAssertNil(TorRoute.webtunnelHost(l + " addr=203.0.113.5:443"), "a line with its own addr= stays")
+        XCTAssertNil(TorRoute.webtunnelHost("webtunnel 192.0.2.1:80 AB url=https://203.0.113.5/x"), "an address needs no lookup")
+        XCTAssertNil(TorRoute.webtunnelHost("webtunnel 192.0.2.1:80 AB url=https://[2001:db8::5]/x"))
+        XCTAssertNil(TorRoute.webtunnelHost("obfs4 192.0.2.1:80 AB url=https://b.example/"))
+        XCTAssertNil(TorRoute.webtunnelHost("webtunnel 192.0.2.1:80 AB"))
+    }
+
+    func testPublicAddr() {
+        for a in ["203.0.113.5", "8.8.8.8", "2606:4700::1111"] { XCTAssertTrue(TorRoute.publicAddr(a), a) }
+        for a in ["10.10.34.35", "127.0.0.1", "192.168.1.1", "172.16.0.1", "100.64.0.1", "169.254.1.1", "0.0.0.0", "224.0.0.1",
+                  "198.18.0.1", "::1", "::", "fd00::1", "fe80::1", "ff02::1", "2001:db8::1", "bridge.example", ""] {
+            XCTAssertFalse(TorRoute.publicAddr(a), a)
+        }
+        XCTAssertEqual(TorRoute.pick(["10.10.34.35", "2606:4700::1", "203.0.113.5"]), "203.0.113.5", "IPv4 first, never the block page")
+        XCTAssertEqual(TorRoute.pick(["2606:4700::1"]), "2606:4700::1")
+        XCTAssertNil(TorRoute.pick(["10.10.34.35"]))
+    }
+
+    func testPinWebtunnel() {
+        let l = "webtunnel [2001:db8::1]:443 ABCD url=https://bridge.example.com/p ver=0.0.1"
+        XCTAssertEqual(TorRoute.pinWebtunnel(l, ["bridge.example.com": "203.0.113.5"]), l + " addr=203.0.113.5:443")
+        XCTAssertEqual(TorRoute.pinWebtunnel(l, ["bridge.example.com": "2606:4700::1"]), l + " addr=[2606:4700::1]:443")
+        XCTAssertEqual(TorRoute.pinWebtunnel(l, [:]), l, "a name not looked up: dialled as before")
+        let o = "obfs4 192.0.2.1:80 AB cert=x iat-mode=0"
+        XCTAssertEqual(TorRoute.pinWebtunnel(o, ["bridge.example.com": "203.0.113.5"]), o)
+    }
 }

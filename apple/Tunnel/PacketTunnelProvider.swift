@@ -49,6 +49,12 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         let t = TorRoute(log: { [weak self] in self?.log($0) })
         t.usedCount = { [weak self] in ((self?.engine?.lastStats?["fallback"]) as? NSNumber)?.int64Value ?? 0 }
         t.countryBridges = { [weak self] in await TorRoute.fetchCountry(via: self?.enginePath) }
+        // Webtunnel bridges' names over encrypted DNS, never the network's
+        // (TorRoute.pinWebtunnel): the same forwarder the engine asks.
+        t.resolve = { [weak self] name in
+            guard let d = self?.doh else { return [] }
+            return Dns.addressesV4(await d.resolve(Dns.query(name, type: 1, id: UInt16.random(in: 1...0xfffe))))
+        }
         // What the user sends through Tor (sites, apps) and opened while it
         // started: given again, which ends those connections, so the apps
         // connect again through Tor (a browser keeps one for minutes).

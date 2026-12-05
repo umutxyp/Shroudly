@@ -225,6 +225,12 @@ final class TorRoute: @unchecked Sendable {  // its state is touched on `queue` 
     /* Tor has just become ready (the tunnel gives the Tor list again). */
     var onReady: () -> Void = {}
     private var country: (at: Date, bridges: [String: [String]])?
+    /* A name's addresses over encrypted DNS (the tunnel's DohForwarder):
+     * where webtunnel bridges are dialled (pinWebtunnel). */
+    var resolve: (String) async -> [String] = { _ in [] }
+    private var pins: [String: (ip: String, at: Date)] = [:]
+    static let pinWait: TimeInterval = 5
+    static let pinKeep: TimeInterval = 30 * 60
     /* This country's bridges got Tor through: kept in the app group, so the
      * next start goes to them first (as on the desktop and Android). */
     static let countryKey = "torCountryWorked"
@@ -326,6 +332,105 @@ final class TorRoute: @unchecked Sendable {  // its state is touched on `queue` 
         line.split(separator: " ").first { $0.hasPrefix("\(key)=") }.map { String($0.dropFirst(key.count + 1)) }
     }
 
+    /* A webtunnel bridge is reached by the name in its url=, and lyrebird
+     * looks that name up itself, with the network's own DNS: in Iran that
+     * answered with the block page's address (10.10.34.35), so no webtunnel
+     * bridge was ever reached (a December 2026 report). Its addr= option
+     * names the address to dial instead, the TLS name staying the url's:
+     * the name is looked up over encrypted DNS first (pin) and given as
+     * addr=. Lines that already have one, and names not looked up, stay as
+     * they are. As electron/tor-route.js and TorRoute.kt. Pure. */
+    static func webtunnelHost(_ line: String) -> (host: String, port: Int)? {
+        guard line.hasPrefix("webtunnel "), !line.contains(" addr="), let u = param(line, "url") else { return nil }
+        let scheme: String, rest: Substring
+        if u.hasPrefix("https://") { scheme = "https"; rest = u.dropFirst(8) }
+        else if u.hasPrefix("http://") { scheme = "http"; rest = u.dropFirst(7) }
+        else { return nil }
+        let authority = rest.prefix { $0 != "/" && $0 != "?" && $0 != "#" }
+        guard !authority.isEmpty, !authority.hasPrefix("["), !authority.contains("@") else { return nil }
+        let parts = authority.split(separator: ":", omittingEmptySubsequences: false)
+        guard parts.count <= 2, !parts[0].isEmpty else { return nil }
+        let host = parts[0].lowercased()
+        if TorNotice.addrBytes(host) != nil { return nil }
+        var port = scheme == "https" ? 443 : 80
+        if parts.count == 2 {
+            guard let p = Int(parts[1]), (1...65535).contains(p) else { return nil }
+            port = p
+        }
+        return (host, port)
+    }
+
+    /* Only an address on the internet is dialled: never a private, loopback
+     * or block-page range (10.10.34.35 is one). */
+    static func publicAddr(_ a: String) -> Bool {
+        guard let b = TorNotice.addrBytes(a) else { return false }
+        if b.count == 4 {
+            let x = b[0], y = b[1]
+            return !(x == 0 || x == 10 || x == 127 || x >= 224 || (x == 100 && y >= 64 && y < 128) || (x == 169 && y == 254)
+                     || (x == 172 && y >= 16 && y < 32) || (x == 192 && y == 168) || (x == 198 && (y == 18 || y == 19)))
+        }
+        if b.allSatisfy({ $0 == 0 }) || b == [UInt8](repeating: 0, count: 15) + [1] { return false }
+        if b[0] & 0xfe == 0xfc || (b[0] == 0xfe && b[1] & 0xc0 == 0x80) || b[0] == 0xff { return false }
+        if b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x0d && b[3] == 0xb8 { return false }
+        return true
+    }
+
+    static func pinWebtunnel(_ line: String, _ pins: [String: String]) -> String {
+        guard let w = webtunnelHost(line), let ip = pins[w.host] else { return line }
+        return "\(line) addr=\(ip.contains(":") ? "[\(ip)]" : ip):\(w.port)"
+    }
+
+    /* The first public address of those given, IPv4 first. */
+    static func pick(_ addrs: [String]) -> String? {
+        let ok = addrs.filter(publicAddr)
+        return ok.first { !$0.contains(":") } ?? ok.first
+    }
+
+    /* The webtunnel names among `b` not looked up in the last pinKeep. */
+    private func unpinned(_ b: [String: [String]]) -> [String] {
+        let now = Date()
+        var seen = Set<String>()
+        return (b["webtunnel"] ?? []).compactMap { Self.webtunnelHost($0)?.host }
+            .filter { seen.insert($0).inserted && !(pins[$0].map { now.timeIntervalSince($0.at) < Self.pinKeep } ?? false) }
+    }
+
+    private func pinned(_ lines: [String]) -> [String] {
+        let p = pins.mapValues { $0.ip }
+        return lines.map { Self.pinWebtunnel($0, p) }
+    }
+
+    /* The webtunnel bridges' names in `b`, looked up over encrypted DNS;
+     * `done` on `queue` once all answered or after pinWait, whichever is
+     * first (a name not answered by then is dialled as before). On `queue`. */
+    private func pin(_ b: [String: [String]], done: @escaping () -> Void = {}) {
+        let hosts = unpinned(b)
+        guard !hosts.isEmpty else { done(); return }
+        final class Run: @unchecked Sendable { var left = 0, got = 0, over = false }  // touched on `queue` only
+        let run = Run()
+        run.left = hosts.count
+        let finish = { [weak self] in
+            guard !run.over else { return }
+            run.over = true
+            if run.got > 0 {
+                self?.log("The last way out: \(run.got) webtunnel bridge address\(run.got == 1 ? "" : "es") looked up over encrypted DNS, not the network's")
+            }
+            done()
+        }
+        let resolve = self.resolve
+        for h in hosts {
+            Task { [weak self] in
+                let ip = Self.pick(await resolve(h))
+                self?.queue.async { [weak self] in
+                    guard let self, !run.over else { return }
+                    if let ip { self.pins[h] = (ip, Date()); run.got += 1 }
+                    run.left -= 1
+                    if run.left == 0 { finish() }
+                }
+            }
+        }
+        queue.asyncAfter(deadline: .now() + Self.pinWait) { finish() }
+    }
+
     /* Before each engine start: the line naming Tor's port to the engine,
      * written to `file`; Tor starts later, when first needed. */
     func prepare(file: String) -> Bool {
@@ -351,9 +456,20 @@ final class TorRoute: @unchecked Sendable {  // its state is touched on `queue` 
     #if SHROUDLY_TOR
     private var pt: IPtProxyController?
 
-    private func start() {
+    private func start(pinTried: Bool = false) {
         guard let url = Bundle.main.url(forResource: "tor-bridges", withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return }
+        // This country's bridges first (below): their webtunnel names looked
+        // up over encrypted DNS before Tor dials them (pinWebtunnel).
+        if !pinTried, let known = Self.remembered(), !unpinned(Self.mergeBridges(known, [:])).isEmpty {
+            state = .starting; progress = 0
+            pin(Self.mergeBridges(known, [:])) { [weak self] in
+                // Not when the tunnel stopped meanwhile (stop: state off).
+                guard let self, self.state == .starting, !self.started else { return }
+                self.start(pinTried: true)
+            }
+            return
+        }
         // Bridges the remote settings name come first (RemoteConfig).
         bridges = Self.mergeBridges(RemoteConfig.torBridges(RemoteConfig.settings()), Self.bridgesOf(data))
         let dir = AppGroup.folder.appendingPathComponent("tor", isDirectory: true)
@@ -386,8 +502,11 @@ final class TorRoute: @unchecked Sendable {  // its state is touched on `queue` 
         var args = ["--SocksPort", "127.0.0.1:\(port)", "--DataDirectory", dir.path, "--ClientOnly", "1", "--AvoidDiskWrites", "1",
                     "--UseBridges", "1", "--Log", "err stderr", "--GeoIPFile", "", "--GeoIPv6File", "", "--DisableNetwork", "0"]
         args += plugins
-        for l in (lines.isEmpty ? allLines() : lines) { args += ["--Bridge", l] }
+        for l in pinned(lines.isEmpty ? allLines() : lines) { args += ["--Bridge", l] }
         stage = known != nil ? "country" : lines.isEmpty ? "all" : "snowflake"
+        // While Snowflake is tried, the names of the bridges tried after it
+        // are looked up, so the next stage has their addresses.
+        if stage == "snowflake" { pin(bridges) }
         let fd = args.withCStrings { shroudly_tor_start($0, Int32(args.count)) }
         guard fd >= 0 else { fail("Tor could not start (\(fd))"); return }
         started = true
@@ -400,7 +519,7 @@ final class TorRoute: @unchecked Sendable {  // its state is touched on `queue` 
         armStall()
     }
     #else
-    private func start() {}
+    private func start(pinTried: Bool = false) {}
     #endif
 
     private func allLines() -> [String] {
@@ -467,7 +586,7 @@ final class TorRoute: @unchecked Sendable {  // its state is touched on `queue` 
     }
 
     private func setBridges(_ lines: [String]) {
-        send("SETCONF " + lines.map { "Bridge=\"\($0.replacingOccurrences(of: "\"", with: ""))\"" }.joined(separator: " "))
+        send("SETCONF " + pinned(lines).map { "Bridge=\"\($0.replacingOccurrences(of: "\"", with: ""))\"" }.joined(separator: " "))
     }
 
     /* The bundle's bridges got nowhere either (the Tor Project's own list is
@@ -486,10 +605,14 @@ final class TorRoute: @unchecked Sendable {  // its state is touched on `queue` 
                 let extra = Self.mergeBridges(c, [:])
                 guard !extra.isEmpty else { self.fail("Tor did not get through (\(pct)%)"); return }
                 self.stage = "country"
-                self.log("The last way out: Tor's own bridges did not get through either; trying the bridges the Tor Project gives for this country (" +
-                         Self.countryOrder.filter { extra[$0] != nil }.joined(separator: ", ") + ")")
-                self.setBridges(Self.countryLines(Self.mergeBridges(c, self.bridges)))
-                self.armStall()
+                self.stallTimer?.cancel()
+                self.pin(extra) { [weak self] in
+                    guard let self, self.state == .starting, self.stage == "country" else { return }
+                    self.log("The last way out: Tor's own bridges did not get through either; trying the bridges the Tor Project gives for this country (" +
+                             Self.countryOrder.filter { extra[$0] != nil }.joined(separator: ", ") + ")")
+                    self.setBridges(Self.countryLines(Self.mergeBridges(c, self.bridges)))
+                    self.armStall()
+                }
             }
         }
     }
@@ -535,7 +658,11 @@ final class TorRoute: @unchecked Sendable {  // its state is touched on `queue` 
 
     /* With the tunnel: Tor's network off (Tor itself ends with the process). */
     func stop() {
-        queue.sync { if state != .off && state != .failed { network(on: false) } }
+        queue.sync {
+            // Names still being looked up before Tor's first start (start).
+            if !started && state == .starting { state = .off; progress = 0; return }
+            if state != .off && state != .failed { network(on: false) }
+        }
     }
 
     /* What the window shows: { state, progress } while it is not off. */
