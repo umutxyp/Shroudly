@@ -199,6 +199,39 @@ function fakeSpawn(runs) {
     cr.stop();
   }
 
+  {
+    // Webtunnel bridges are dialled at the address encrypted DNS gives, not
+    // the one lyrebird's own lookup gets from the network (Iran answered
+    // with its block page, 10.10.34.35): addr= on the line, the TLS name
+    // staying the url's.
+    const P = TorRoute.pinWebtunnel;
+    const pins = new Map([['w.example', '198.51.100.9'], ['v6.example', '2001:4860::1']]);
+    t.ok(P('webtunnel [2001:db8::1]:443 FFFF url=https://w.example/x ver=0.0.1', pins) === 'webtunnel [2001:db8::1]:443 FFFF url=https://w.example/x ver=0.0.1 addr=198.51.100.9:443', 'webtunnel: addr= from the looked-up address');
+    t.ok(P('webtunnel [2001:db8::1]:443 FFFF url=https://v6.example:8443/x ver=0.0.1', pins).endsWith(' addr=[2001:4860::1]:8443'), 'IPv6 in brackets, the url\'s own port');
+    t.ok(P('webtunnel [2001:db8::1]:443 FFFF url=https://w.example/x addr=192.0.2.1:443', pins).split('addr=').length === 2, 'a line with its own addr= stays as it is');
+    t.ok(P('webtunnel [2001:db8::1]:443 FFFF url=https://other.example/x', pins) === 'webtunnel [2001:db8::1]:443 FFFF url=https://other.example/x', 'a name not looked up: as before');
+    t.ok(P('obfs4 203.0.113.1:443 AAAA cert=x', pins) === 'obfs4 203.0.113.1:443 AAAA cert=x' && P('webtunnel [2001:db8::1]:443 F url=https://198.51.100.1/x', pins).indexOf('addr=') < 0, 'other transports, and a url by address: untouched');
+    const A = TorRoute.publicAddr;
+    t.ok(!A('10.10.34.35') && !A('127.0.0.1') && !A('192.168.1.1') && !A('198.18.0.2') && !A('2001:db8::1') && !A('fe80::1') && A('198.51.100.9') && A('2001:4860::1'), 'only addresses on the internet are dialled');
+
+    // In the route: looked up while Snowflake is tried, given to the next stage.
+    const pruns = []; const plogs = []; const asked = [];
+    const pr = new TorRoute({
+      dataDir: data, dir: bin, platform: 'darwin', spawn: fakeSpawn(pruns), ownerPid: 11, stallMs: 300, idleMs: 60000, retryMs: 500,
+      log: (l, m) => plogs.push(`${l} ${m}`),
+      resolve: async (n) => { asked.push(n); return n === 'w.example' ? ['10.10.34.35', '198.51.100.9', '2001:4860::1'] : []; },
+      countryBridges: async () => ({ webtunnel: ['webtunnel [2001:db8::1]:443 FFFF url=https://w.example/x ver=0.0.1', 'webtunnel [2001:db8::2]:443 EEEE url=https://none.example/y ver=0.0.1'] }),
+    });
+    await pr.prepare();
+    pr.need();
+    await H.sleep(350); await H.sleep(350); await H.sleep(150);
+    const q = pruns[2];
+    t.ok(q && /Bridge webtunnel \S+ FFFF url=https:\/\/w\.example\/x ver=0\.0\.1 addr=198\.51\.100\.9:443/.test(q.torrc), 'the country\'s webtunnel bridge dialled at the encrypted-DNS address (IPv4 first, the block page skipped)');
+    t.ok(q && /Bridge webtunnel \S+ EEEE url=https:\/\/none\.example\/y ver=0\.0\.1\n/.test(q.torrc), 'a name with no answer: its line as before');
+    t.ok(asked.includes('w.example') && plogs.some((l) => /1 webtunnel bridge address looked up over encrypted DNS/.test(l)), 'looked up, and said once');
+    pr.stop();
+  }
+
   fs.rmSync(dir, { recursive: true, force: true });
 
   console.log(`tor-route: ${t.count} passed`);

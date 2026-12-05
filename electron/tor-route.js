@@ -45,6 +45,7 @@ const IDLE_MS = 15 * 60 * 1000;      // nothing carried this long: stopped
 // restart put it back at 10%). TorRoute.kt the same.
 const LINGER_MS = 5 * 60 * 1000;
 const RETRY_MS = 10 * 60 * 1000;     // after it failed: not tried again before this
+const PIN_WAIT_MS = 5000;           // webtunnel names looked up over encrypted DNS: at most this long
 
 /* Where Tor's files are: next to the app's code when run from source, in
  * app.asar.unpacked once packaged (as core-path.js). */
@@ -89,6 +90,38 @@ function withPeers(line) {
   return /^snowflake /.test(line) && !/ max=\d+/.test(line) ? `${line} max=${SNOWFLAKE_PEERS}` : line;
 }
 
+/* A webtunnel bridge is reached by the name in its url=, and lyrebird looks
+ * that name up itself, with the network's own DNS: in Iran that answered
+ * with the block page's address (10.10.34.35), so no webtunnel bridge was
+ * ever reached (a December 2026 report: 36 "no such host" and every dial to
+ * 10.10.34.35). Its addr= option names the address to dial instead, the TLS
+ * name staying the url's: the name is looked up over encrypted DNS first
+ * (TorRoute._pin) and given as addr=. Lines that already have one, and
+ * names not looked up, stay as they are. Pure. */
+function webtunnelHost(line) {
+  if (!/^webtunnel /.test(line) || / addr=/.test(line)) return null;
+  const m = line.match(/ url=(https?):\/\/(\[[^\]]+\]|[^/:\s]+)(?::(\d+))?/);
+  if (!m || m[2].startsWith('[') || net.isIP(m[2])) return null;
+  return { host: m[2].toLowerCase(), port: Number(m[3]) || (m[1] === 'https' ? 443 : 80) };
+}
+/* Only an address on the internet is dialled: never a private, loopback or
+ * block-page range (10.10.34.35 is one). */
+function publicAddr(a) {
+  if (net.isIPv4(a)) {
+    const [x, y] = a.split('.').map(Number);
+    return !(x === 0 || x === 10 || x === 127 || x >= 224 || (x === 100 && y >= 64 && y < 128) || (x === 169 && y === 254)
+      || (x === 172 && y >= 16 && y < 32) || (x === 192 && y === 168) || (x === 198 && (y === 18 || y === 19)));
+  }
+  if (net.isIPv6(a)) { const l = a.toLowerCase(); return !(l === '::' || l === '::1' || /^f[cd]/.test(l) || /^fe[89ab]/.test(l) || /^ff/.test(l) || l.startsWith('2001:db8')); }
+  return false;
+}
+function pinWebtunnel(line, pins) {
+  const w = webtunnelHost(line);
+  const ip = w && pins && pins.get(w.host);
+  if (!ip) return line;
+  return `${line} addr=${net.isIPv6(ip) ? `[${ip}]` : ip}:${w.port}`;
+}
+
 /* Windows: Tor reads its torrc's path and the paths written in it with the
  * system's ANSI code page, so a user folder named in another alphabet
  * (C:\Users\Владимир, or ç/ş/ı in Turkish names) made it end at once, at
@@ -121,9 +154,9 @@ function mergeBridges(country, bundled) {
   return out;
 }
 
-function torrc({ port, dataDir, lyrebird, bridges, stage, ownerPid }) {
+function torrc({ port, dataDir, lyrebird, bridges, stage, ownerPid, pins = null }) {
   const kinds = stage === 'snowflake' ? ['snowflake'] : stage === 'country' ? ['webtunnel', 'obfs4', 'snowflake', 'meek'] : ['snowflake', 'meek', 'obfs4', 'webtunnel'];
-  const lines = bridges ? kinds.flatMap((k) => bridges[k] || []).map(withPeers) : [];
+  const lines = bridges ? kinds.flatMap((k) => bridges[k] || []).map(withPeers).map((l) => pinWebtunnel(l, pins)) : [];
   const transports = [...new Set(lines.map((l) => l.split(' ')[0]))];
   const q = (p) => `"${String(p).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
   const out = [
@@ -166,7 +199,7 @@ class TorRoute {
    *                without it, only a Tor already in place is used
    */
   constructor({ dataDir, log, onChange, dir = null, platform = process.platform, spawn: sp = spawn, ownerPid = process.pid,
-    stallMs = STALL_MS, idleMs = IDLE_MS, retryMs = RETRY_MS, fetch = null, countryBridges = null, remote = null } = {}) {
+    stallMs = STALL_MS, idleMs = IDLE_MS, retryMs = RETRY_MS, fetch = null, countryBridges = null, remote = null, resolve = null } = {}) {
     this.dataDir = dataDir;
     // The remote settings (remote-config.js): torAllowed, torBridges.
     this.remote = remote || (() => ({}));
@@ -185,6 +218,11 @@ class TorRoute {
      * these there. Asked once the bundle's did not get through; once they
      * have, the next start goes to them at once. */
     this.countryBridges = countryBridges;
+    // async (name) => [addresses], over encrypted DNS (the engine's); the
+    // addresses webtunnel bridges are dialled at (pinWebtunnel).
+    this.resolve = resolve;
+    this._pins = new Map();     // name -> address
+    this._pinnedAt = new Map(); // name -> when looked up
     this._country = null;          // { at, bridges }
     this._countryWorked = false;
     this.spawn = sp;
@@ -263,6 +301,10 @@ class TorRoute {
     this._remoteOffSaid = false;
     if (this.state === 'failed' && Date.now() - this.failedAt < this.retryMs) return;
     const first = this._countryWorked && this._country ? 'country' : 'snowflake';
+    if (first === 'country' && this.present() && this._unpinned(mergeBridges(this._country.bridges, {})).length) {
+      this._pin(mergeBridges(this._country.bridges, {})).then(() => { if (!this.proc && this.port && !this._fetching) this._start(first); });
+      return;
+    }
     if (this.present()) { this._start(first); return; }
     this.getReady().then((ok) => { if (ok && !this.proc && this.port) this._start(first); });
   }
@@ -277,6 +319,9 @@ class TorRoute {
     // Bridges the remote settings name come first (remote-config.js).
     try { bridges = mergeBridges(require('./remote-config').torBridges(this.remote() || {}), bridges); } catch {}
     if (!bridges.snowflake && stage === 'snowflake') stage = 'all';
+    // While Snowflake is tried, the names of the bridges tried after it are
+    // looked up, so the next stage has their addresses (pinWebtunnel).
+    if (stage === 'snowflake') this._pin(bridges).catch(() => {});
     // Where Tor can read every path (asciiDir); found once.
     if (this._base === undefined) {
       this._base = asciiDir(this.dataDir, this.platform);
@@ -287,7 +332,7 @@ class TorRoute {
     try { fs.mkdirSync(data, { recursive: true, mode: 0o700 }); fs.chmodSync(data, 0o700); } catch {}
     const rc = path.join(base, 'torrc');
     const pt = this.platform === 'win32' ? path.basename(f.lyrebird) : `./${path.basename(f.lyrebird)}`;
-    fs.writeFileSync(rc, torrc({ port: this.port, dataDir: data, lyrebird: pt, bridges, stage, ownerPid: this.ownerPid }), { mode: 0o600 });
+    fs.writeFileSync(rc, torrc({ port: this.port, dataDir: data, lyrebird: pt, bridges, stage, ownerPid: this.ownerPid, pins: this._pins }), { mode: 0o600 });
     // An empty defaults file: nothing of a Tor installed on this computer.
     fs.writeFileSync(path.join(base, 'torrc-defaults-none'), '', { mode: 0o600 });
     const env = { ...process.env };
@@ -386,7 +431,34 @@ class TorRoute {
     if (gen !== this._gen || this.state !== 'starting') return;
     const extra = mergeBridges(c, {});
     if (!Object.keys(extra).length) { this._fail(`Tor did not get through (${pct}%)`); return; }
+    await this._pin(extra);
+    if (gen !== this._gen || this.state !== 'starting') return;
     this._start('country');
+  }
+
+  /* The webtunnel bridges' names, looked up over encrypted DNS (kept half an
+   * hour): an IPv4 address first. At most PIN_WAIT_MS for all of them; a name
+   * not answered in time is dialled as before, by lyrebird's own lookup. */
+  _unpinned(bridges) {
+    if (!this.resolve || !bridges) return [];
+    const now = Date.now();
+    return [...new Set((bridges.webtunnel || []).map(webtunnelHost).filter(Boolean).map((w) => w.host))]
+      .filter((h) => !(this._pins.has(h) && now - (this._pinnedAt.get(h) || 0) < 30 * 60 * 1000));
+  }
+
+  async _pin(bridges) {
+    const hosts = this._unpinned(bridges);
+    if (!hosts.length) return;
+    let got = 0;
+    const one = async (h) => {
+      let addrs = [];
+      try { addrs = await this.resolve(h); } catch {}
+      const list = (Array.isArray(addrs) ? addrs : []).filter(publicAddr);
+      const ip = list.find((a) => net.isIPv4(a)) || list[0];
+      if (ip) { this._pins.set(h, ip); this._pinnedAt.set(h, Date.now()); got++; }
+    };
+    await Promise.race([Promise.all(hosts.map(one)), new Promise((r) => { const t = setTimeout(r, PIN_WAIT_MS); if (t.unref) t.unref(); })]);
+    if (got) this.log('info', `The last way out: ${got} webtunnel bridge address${got === 1 ? '' : 'es'} looked up over encrypted DNS, not the network's`);
   }
 
   /* The engine's count of connections it carried (its STATS line). */
@@ -472,3 +544,6 @@ module.exports.asciiDir = asciiDir;
 module.exports.withPeers = withPeers;
 module.exports.SNOWFLAKE_PEERS = SNOWFLAKE_PEERS;
 module.exports.mergeBridges = mergeBridges;
+module.exports.pinWebtunnel = pinWebtunnel;
+module.exports.webtunnelHost = webtunnelHost;
+module.exports.publicAddr = publicAddr;

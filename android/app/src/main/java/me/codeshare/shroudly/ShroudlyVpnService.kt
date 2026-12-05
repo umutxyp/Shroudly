@@ -575,6 +575,9 @@ class ShroudlyVpnService : VpnService() {
             AppSettings.applyDns(this, d)
             dohPort = try { d.start() } catch (e: Exception) { log("Encrypted DNS unavailable: ${e.message}"); 0 }
             doh = if (dohPort > 0) d else null
+            // Tor's webtunnel bridges are looked up here, never with the
+            // network's DNS (TorRoute.pin).
+            torRoute.resolver = if (dohPort > 0) { name -> Dns.firstA(d.resolve(Dns.buildQuery(name, 1, (Math.random() * 65535).toInt()), System.nanoTime() / 1_000_000 + 4_000)) } else null
 
             port = spawnEngine()
 

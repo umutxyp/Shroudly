@@ -40,6 +40,7 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
             one ?: TorRoute(ctx.applicationContext, { ShroudlyVpnService.log(it) }) { Protection.changed() }.also { one = it }
         }
         private const val RETRY_MS = 10 * 60_000L
+        private const val PIN_WAIT_MS = 5_000L
         private const val FILE = "tor-route.txt"
         private val TRANSPORTS = listOf("snowflake", "meek", "obfs4", "webtunnel")
         private val LINE = Regex("^[a-z_0-9]+ [^\\r\\n]+$")
@@ -87,9 +88,37 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
             out
         } catch (_: Exception) { emptyMap() }
 
-        fun torrc(port: Int, dataDir: String, lyrebird: String, bridges: Map<String, List<String>>, stage: String, ownerPid: Int): String {
+        /* A webtunnel bridge is reached by the name in its url=, which
+         * lyrebird looks up with the network's own DNS: in Iran that gave
+         * the block page's address (10.10.34.35), so no webtunnel bridge was
+         * reached (a December 2026 report). addr= names the address to dial
+         * instead, the TLS name staying the url's: looked up over encrypted
+         * DNS first (pin). As the desktop (tor-route.js pinWebtunnel). Pure. */
+        fun webtunnelHost(line: String): Pair<String, Int>? {
+            if (!line.startsWith("webtunnel ") || line.contains(" addr=")) return null
+            val m = Regex(" url=(https?)://(\\[[^\\]]+\\]|[^/:\\s]+)(?::(\\d+))?").find(line) ?: return null
+            val host = m.groupValues[2]
+            if (host.startsWith("[") || Regex("^[0-9.]+$").matches(host)) return null
+            return host.lowercase() to (m.groupValues[3].toIntOrNull() ?: if (m.groupValues[1] == "https") 443 else 80)
+        }
+        fun pinWebtunnel(line: String, pins: Map<String, String>): String {
+            val w = webtunnelHost(line) ?: return line
+            val ip = pins[w.first] ?: return line
+            return "$line addr=${if (ip.contains(':')) "[$ip]" else ip}:${w.second}"
+        }
+        /* Only an address on the internet: never a private, loopback or
+         * block-page range. IPv4 (what the lookup asks for). */
+        fun publicAddr(a: String): Boolean {
+            val p = a.split('.').mapNotNull { it.toIntOrNull() }
+            if (p.size != 4 || p.any { it !in 0..255 }) return false
+            val (x, y) = p
+            return !(x == 0 || x == 10 || x == 127 || x >= 224 || (x == 100 && y in 64..127) || (x == 169 && y == 254) ||
+                (x == 172 && y in 16..31) || (x == 192 && y == 168) || (x == 198 && (y == 18 || y == 19)))
+        }
+
+        fun torrc(port: Int, dataDir: String, lyrebird: String, bridges: Map<String, List<String>>, stage: String, ownerPid: Int, pins: Map<String, String> = emptyMap()): String {
             val kinds = when (stage) { "snowflake" -> listOf("snowflake"); "country" -> COUNTRY_ORDER; else -> TRANSPORTS }
-            val lines = kinds.flatMap { bridges[it] ?: emptyList() }.map(::withPeers)
+            val lines = kinds.flatMap { bridges[it] ?: emptyList() }.map(::withPeers).map { pinWebtunnel(it, pins) }
             val transports = lines.map { it.substringBefore(' ') }.distinct()
             return (listOf(
                 "SocksPort 127.0.0.1:$port",
@@ -155,6 +184,30 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
 
     fun available() = tor.exists() && lyrebird.exists()
 
+    /* A name's IPv4 address over encrypted DNS (the service's forwarder),
+     * or null; set while protection runs. */
+    @Volatile var resolver: ((String) -> String?)? = null
+    private val pins = java.util.concurrent.ConcurrentHashMap<String, Pair<String, Long>>()
+    private fun pinMap(): Map<String, String> = pins.mapValues { it.value.first }
+    private fun unpinned(bridges: Map<String, List<String>>): List<String> {
+        if (resolver == null) return emptyList()
+        val now = System.currentTimeMillis()
+        return (bridges["webtunnel"] ?: emptyList()).mapNotNull { webtunnelHost(it)?.first }.distinct()
+            .filter { h -> pins[h]?.let { now - it.second < 30 * 60 * 1000L } != true }
+    }
+    /* The webtunnel bridges' names looked up (kept half an hour), at most
+     * PIN_WAIT_MS for all; off the lock, it waits on the network. */
+    private fun pin(bridges: Map<String, List<String>>) {
+        val r = resolver ?: return
+        val hosts = unpinned(bridges)
+        if (hosts.isEmpty()) return
+        val got = java.util.concurrent.atomic.AtomicInteger()
+        val ts = hosts.map { h -> Thread({ try { r(h)?.takeIf(::publicAddr)?.let { pins[h] = it to System.currentTimeMillis(); got.incrementAndGet() } } catch (_: Exception) {} }, "tor-pin").apply { isDaemon = true; start() } }
+        val end = System.currentTimeMillis() + PIN_WAIT_MS
+        for (t in ts) { val left = end - System.currentTimeMillis(); if (left > 0) try { t.join(left) } catch (_: InterruptedException) { break } }
+        if (got.get() > 0) log("The last way out: ${got.get()} webtunnel bridge address${if (got.get() == 1) "" else "es"} looked up over encrypted DNS, not the network's")
+    }
+
     /* Before each engine start: the file naming Tor's port to the engine;
      * Tor starts later, when first needed. null where this build has none. */
     fun portFile(): File? {
@@ -174,7 +227,13 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
         }
         remoteOffSaid = false
         if (state == "failed" && System.currentTimeMillis() - failedAt < RETRY_MS) return@synchronized
-        start(if (countryWorked && country != null) "country" else "snowflake")
+        val first = if (countryWorked && country != null) "country" else "snowflake"
+        val theirs = mergeBridges(country, emptyMap())
+        if (first == "country" && unpinned(theirs).isNotEmpty()) {
+            Thread({ pin(theirs); synchronized(lock) { if (proc == null && port != 0) start(first) } }, "tor-pin").apply { isDaemon = true }.start()
+            return@synchronized
+        }
+        start(first)
     }
 
     private fun start(s: String) {
@@ -185,8 +244,11 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
         // Bridges the remote settings name come first (RemoteConfig).
         val bridges = mergeBridges(RemoteConfig.torBridges(RemoteConfig.settings(ctx)), base)
         stage = if (s == "snowflake" && bridges["snowflake"] == null) "all" else s
+        // While Snowflake is tried, the names of the bridges tried after it
+        // are looked up, so the next stage has their addresses.
+        if (stage == "snowflake" && unpinned(bridges).isNotEmpty()) Thread({ pin(bridges) }, "tor-pin").apply { isDaemon = true }.start()
         val data = File(ctx.filesDir, "tor").apply { mkdirs(); setReadable(false, false); setReadable(true, true); setExecutable(false, false); setExecutable(true, true); setWritable(false, false); setWritable(true, true) }
-        val rc = File(ctx.filesDir, "torrc").apply { writeText(torrc(port, data.path, lyrebird.path, bridges, stage, android.os.Process.myPid())) }
+        val rc = File(ctx.filesDir, "torrc").apply { writeText(torrc(port, data.path, lyrebird.path, bridges, stage, android.os.Process.myPid(), pinMap())) }
         val none = File(ctx.filesDir, "torrc-defaults-none").apply { writeText("") }
         val p = try {
             ProcessBuilder(tor.path, "-f", rc.path, "--defaults-torrc", none.path)
@@ -277,6 +339,7 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
                 } catch (_: Exception) { null }
                 synchronized(lock) { if (got != null && got.isNotEmpty()) { country = got; countryAt = System.currentTimeMillis() } }
             }
+            pin(mergeBridges(synchronized(lock) { country }, emptyMap()))
             synchronized(lock) {
                 if (g != gen || state != "starting") return@synchronized
                 if (mergeBridges(country, emptyMap()).isEmpty()) fail("Tor did not get through ($pct%)") else start("country")

@@ -1596,6 +1596,9 @@ app.whenReady().then(async () => {
   let torWasReady = false;
   const torRoute = new TorRoute({
     dataDir: app.getPath('userData'), log: addLog, remote: remoteSettings,
+    // Webtunnel bridges' names over encrypted DNS, never the network's
+    // (tor-route.js pinWebtunnel).
+    resolve: (name) => (engine && engine.dohPort ? AroundWatch.addrsVia(engine.dohPort)(name) : Promise.resolve([])),
     // The bridges the Tor Project gives out for this country, asked through
     // Shroudly's own server (bridges.torproject.org is blocked where they
     // are needed), through the engine while it runs (tor-route.js).
