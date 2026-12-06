@@ -18,16 +18,20 @@ echo "== the old Linux build on $PRETTY_NAME (glibc $(ldd --version | head -n 1 
 case "$ID:$VERSION_ID" in
   centos:7)
     sed -i -e 's/^mirrorlist=/#mirrorlist=/' -e 's|^#\?baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|' /etc/yum.repos.d/CentOS-*.repo
-    yum -q -y install xorg-x11-server-Xvfb xorg-x11-xauth which >/dev/null
+    yum -q -y install xorg-x11-server-Xvfb xorg-x11-xauth which procps-ng >/dev/null
     ;;
   debian:9)
-    printf 'deb http://archive.debian.org/debian stretch main\ndeb http://archive.debian.org/debian-security stretch/updates main\n' > /etc/apt/sources.list
+    # Its own libgbm1 is too old for Electron 22 (the package asks for
+    # libgbm1 >= 17): from stretch-backports, as README tells users.
+    printf 'deb http://archive.debian.org/debian stretch main\ndeb http://archive.debian.org/debian-security stretch/updates main\ndeb http://archive.debian.org/debian stretch-backports main\n' > /etc/apt/sources.list
     printf 'Acquire::Check-Valid-Until "false";\n' > /etc/apt/apt.conf.d/99archive
+    apt-get update -qq
+    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq -t stretch-backports libgbm1 >/dev/null
     ;;
 esac
 if command -v apt-get >/dev/null; then
   apt-get update -qq
-  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends xvfb xauth >/dev/null
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends xvfb xauth procps >/dev/null
 fi
 
 # Install it and check it as the package test does on today's systems:
@@ -38,7 +42,9 @@ case "$PKG" in
   *.deb) DEBIAN_FRONTEND=noninteractive apt-get install -y "./$PKG" ;;
   *) fail "unknown package type: $PKG" ;;
 esac
-SHROUDLY_PKG_INSTALLED=1 sh "$HERE/ci-linux-package-test.sh" "$PKG"
+# --help-others on a virtual display, as the server set-up runs this build
+# (install-helper.sh): its headless mode does not work.
+SHROUDLY_PKG_INSTALLED=1 SHROUDLY_HELPER_XVFB=1 sh "$HERE/ci-linux-package-test.sh" "$PKG"
 
 # The app with a window, on a virtual display: --restore-proxy loads every
 # module of the app, finds no system proxy left to put back and exits 0

@@ -16,6 +16,9 @@
 #   --update          only if a newer release is out (what the timer runs)
 # Debian, Ubuntu, Fedora, RHEL and openSUSE on x86_64 get the release's own
 # package (its dependencies come with it); arm64 gets the AppImage, unpacked.
+# Systems older than the Linux build runs on (glibc before 2.25: CentOS/RHEL
+# 7, Debian 9, Ubuntu 16.04) get the old Linux build, on a virtual display
+# (Xvfb), since its headless mode does not work.
 set -eu
 
 REPO=umutxyp/Shroudly
@@ -54,7 +57,8 @@ if [ "$MODE" = remove ]; then
   case "$how" in
     deb) apt-get remove -y shroudly >/dev/null 2>&1 || true ;;
     rpm) if command -v dnf >/dev/null 2>&1; then dnf remove -y shroudly >/dev/null 2>&1 || true
-         elif command -v zypper >/dev/null 2>&1; then zypper --non-interactive remove shroudly >/dev/null 2>&1 || true; fi ;;
+         elif command -v zypper >/dev/null 2>&1; then zypper --non-interactive remove shroudly >/dev/null 2>&1 || true
+         elif command -v yum >/dev/null 2>&1; then yum remove -y shroudly >/dev/null 2>&1 || true; fi ;;
   esac
   rm -rf "$UNPACKED"
   # Its user, once nothing runs as it any more: Chromium's helpers can
@@ -81,9 +85,21 @@ case "$(uname -m)" in
   aarch64|arm64) ARCH=arm64 ;;
   *) die "no Shroudly build for $(uname -m)" ;;
 esac
-if [ "$ARCH" = x64 ] && command -v apt-get >/dev/null 2>&1; then KIND=deb; SUFFIX=Linux-amd64.deb
-elif [ "$ARCH" = x64 ] && { command -v dnf >/dev/null 2>&1 || command -v zypper >/dev/null 2>&1; }; then KIND=rpm; SUFFIX=Linux-x86_64.rpm
-elif [ "$ARCH" = x64 ]; then KIND=appimage; SUFFIX=Linux-x86_64.AppImage
+# The old Linux build where the C library is older than the Linux build's.
+# (SHROUDLY_HELPER_OLD=1: the old build's set-up on any system, for the
+# release checks.)
+OLD=no
+[ "${SHROUDLY_HELPER_OLD:-}" = 1 ] && OLD=yes
+if [ "$ARCH" = x64 ] && [ "$OLD" = no ]; then
+  glibc=$(getconf GNU_LIBC_VERSION 2>/dev/null | awk '{print $2}')
+  if [ -n "$glibc" ] && [ "$(printf '%s\n2.25\n' "$glibc" | sort -V | head -n 1)" != 2.25 ]; then OLD=yes; fi
+fi
+L=Linux
+[ "$OLD" = yes ] && L=OldLinux
+if [ "$ARCH" = x64 ] && command -v apt-get >/dev/null 2>&1; then KIND=deb; SUFFIX=$L-amd64.deb
+elif [ "$ARCH" = x64 ] && { command -v dnf >/dev/null 2>&1 || command -v zypper >/dev/null 2>&1; }; then KIND=rpm; SUFFIX=$L-x86_64.rpm
+elif [ "$ARCH" = x64 ] && [ "$OLD" = yes ] && command -v yum >/dev/null 2>&1; then KIND=rpm; SUFFIX=$L-x86_64.rpm
+elif [ "$ARCH" = x64 ]; then KIND=appimage; SUFFIX=$L-x86_64.AppImage
 else KIND=appimage; SUFFIX=Linux-arm64.AppImage
 fi
 
@@ -135,7 +151,8 @@ case "$KIND" in
     APP=/opt/Shroudly/shroudly ;;
   rpm)
     if command -v dnf >/dev/null 2>&1; then dnf install -y -q "$FILE" >/dev/null
-    else zypper --non-interactive --no-gpg-checks install "$FILE" >/dev/null; fi
+    elif command -v zypper >/dev/null 2>&1; then zypper --non-interactive --no-gpg-checks install "$FILE" >/dev/null
+    else yum install -y -q "$FILE" >/dev/null; fi
     APP=/opt/Shroudly/shroudly ;;
   appimage)
     chmod +x "$FILE"
@@ -154,6 +171,17 @@ case "$KIND" in
     APP=$UNPACKED/shroudly ;;
 esac
 [ -x "$APP" ] || die "Shroudly is not where it should be ($APP)"
+
+# The old Linux build's display: a virtual one, started with it.
+RUN="$APP --help-others --ozone-platform=headless"
+if [ "$OLD" = yes ]; then
+  if ! command -v xvfb-run >/dev/null 2>&1; then
+    if command -v apt-get >/dev/null 2>&1; then DEBIAN_FRONTEND=noninteractive apt-get install -y -qq xvfb xauth >/dev/null
+    elif command -v yum >/dev/null 2>&1; then yum install -y -q xorg-x11-server-Xvfb xorg-x11-xauth which >/dev/null; fi
+  fi
+  XVFB_RUN=$(command -v xvfb-run) || die "the old Linux build needs Xvfb (xvfb-run), and it could not be installed"
+  RUN="$XVFB_RUN -a -s '-screen 0 640x480x24 -nolisten tcp' $APP --help-others"
+fi
 
 # Its own user, which can log in nowhere.
 if ! id "$NAME" >/dev/null 2>&1; then
@@ -178,7 +206,7 @@ User=$NAME
 Group=$NAME
 Environment=HOME=$HOME_DIR
 WorkingDirectory=$HOME_DIR
-ExecStart=$APP --help-others --ozone-platform=headless --data-dir=$HOME_DIR/data
+ExecStart=$RUN --data-dir=$HOME_DIR/data
 Restart=always
 RestartSec=30
 Nice=10

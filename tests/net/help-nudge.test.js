@@ -169,9 +169,11 @@ function load(rel) {
     t.ok(at > 0 && at < main.indexOf('const settingsOpened = SettingsFile.open') && at < main.indexOf('requestSingleInstanceLock'),
       'it is decided before the desktop app opens its settings or takes its single-instance lock');
     const sh = src('scripts/server/install-helper.sh');
-    t.ok(/ExecStart=\$APP --help-others --ozone-platform=headless --data-dir=\$HOME_DIR\/data/.test(sh) && /^User=\$NAME$/m.test(sh)
+    t.ok(/RUN="\$APP --help-others --ozone-platform=headless"/.test(sh) && /ExecStart=\$RUN --data-dir=\$HOME_DIR\/data/.test(sh) && /^User=\$NAME$/m.test(sh)
       && /useradd --system/.test(sh) && /sha256sum/.test(sh) && /OnCalendar=weekly/.test(sh) && /--remove\)/.test(sh) && !/--no-sandbox/.test(sh),
     'the service: its own user, no display, its own folder, checksum checked, updated weekly, removable, Chromium\'s sandbox kept');
+    t.ok(/GNU_LIBC_VERSION/.test(sh) && /L=OldLinux/.test(sh) && /RUN="\$XVFB_RUN -a -s '-screen 0 640x480x24 -nolisten tcp' \$APP --help-others"/.test(sh) && /yum install -y -q "\$FILE"/.test(sh),
+      'an old system (glibc before 2.25) gets the old Linux build, on a virtual display, through yum on CentOS 7');
     let shOk = true;
     try { execFileSync('sh', ['-n', path.join(ROOT, 'scripts', 'server', 'install-helper.sh')]); } catch { shOk = false; }
     t.ok(shOk, 'the script parses');

@@ -305,6 +305,34 @@ jobs:
       - name: Install and start the old Linux build (${{ matrix.image }})
         run: docker run --rm -v "$PWD:/w" -w /w ${{ matrix.image }} sh scripts/ci-old-linux-test.sh '${{ matrix.pkg }}'
 
+  # The server set-up of the old Linux build on a real machine with systemd:
+  # the service on a virtual display (Xvfb), as install-helper.sh writes it
+  # where glibc is older than 2.25, then removed.
+  old-linux-server:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist-linux
+          path: dist
+      - name: Set up the server helper from the old Linux .deb, then remove it
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo SHROUDLY_HELPER_OLD=1 sh scripts/server/install-helper.sh --package "$(ls dist/*-OldLinux-amd64.deb)"
+          grep -q 'xvfb-run' /etc/systemd/system/shroudly-helper.service
+          for i in $(seq 1 30); do sudo journalctl -u shroudly-helper --no-pager | grep -q "helping people in censored countries" && break; sleep 2; done
+          systemctl is-active shroudly-helper
+          sudo journalctl -u shroudly-helper -n 30 --no-pager | tee /tmp/helper.log
+          grep -q "helping people in censored countries" /tmp/helper.log
+          sudo /usr/local/sbin/shroudly-helper-install --remove
+          if id shroudly-helper 2>/dev/null || [ -e /opt/Shroudly ] || [ -e /etc/systemd/system/shroudly-helper.service ]; then
+            echo "FAIL: --remove left something"; exit 1
+          fi
+          echo "ok  the old Linux build's server helper set up on a virtual display, running, and removed"
+
   appimage:
     needs: build
     strategy:
@@ -726,7 +754,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [build, sign-windows, linux-packages, old-linux, appimage, appimage-armv7l, windows-install, macos-dmg, android, ios-ipa]
+    needs: [build, sign-windows, linux-packages, old-linux, old-linux-server, appimage, appimage-armv7l, windows-install, macos-dmg, android, ios-ipa]
     runs-on: ubuntu-latest
     # sign-windows is skipped while signing is off; anything failed stops it.
     if: ${{ startsWith(github.ref, 'refs/tags/') && !cancelled() && !failure() }}

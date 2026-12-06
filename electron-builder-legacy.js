@@ -51,5 +51,13 @@ module.exports = {
       { target: 'rpm', arch: ['x64'] },
     ],
   },
+  // Debian 9's own libgbm1 (Mesa 13) lacks what Electron 22 asks of it
+  // (gbm_bo_get_modifier, Mesa 17): said by the package, instead of an app
+  // that cannot start; stretch-backports has Mesa 18 (README).
+  deb: { ...base.deb, depends: base.deb.depends.map((d) => (d === 'libgbm1' ? 'libgbm1 (>= 17)' : d)) },
+  // rpm 6, which builds today's packages, writes its own format by default,
+  // which CentOS/RHEL 7's rpm 4.11 cannot read (rpmlib(LargeFiles)): the
+  // classic format there.
+  rpm: { ...base.rpm, fpm: [...base.rpm.fpm, '--rpm-rpmbuild-define', '_rpmformat 4'] },
   publish: base.publish.map((p) => ({ ...p, channel: 'legacy' })),
 };
