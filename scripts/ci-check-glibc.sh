@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # No Linux engine may need a newer glibc than the app promises to run on:
-# 2.17 for the default engine, 2.28 for the Advanced mode engine. A native
+# 2.17, for the engine and the Advanced mode engine alike (the old Linux
+# build, electron-builder-legacy.js, runs on glibc 2.17 itself). A native
 # build on a new CI runner silently raises it; this stops the build instead.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -18,6 +19,6 @@ check() {  # file limit
 for a in x64 arm64 armv7l; do
   d="$ROOT/electron/tools/core/linux-$a"
   [ -f "$d/shroudly-core" ] && check "$d/shroudly-core" 2.17
-  [ -f "$d/shroudly-core-adv" ] && check "$d/shroudly-core-adv" 2.28
+  [ -f "$d/shroudly-core-adv" ] && check "$d/shroudly-core-adv" 2.17
 done
 exit $fail

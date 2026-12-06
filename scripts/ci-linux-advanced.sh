@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Builds the Linux Advanced mode engine for one architecture with zig, against
-# glibc 2.28, the oldest the app supports. Built natively it would link against
-# the CI runner's much newer glibc and refuse to start on Ubuntu 22.04, Debian
-# 12 and older ("GLIBC_2.38 not found").
+# glibc 2.17, the oldest the app supports (its old Linux build, CentOS 7).
+# Built natively it would link against the CI runner's much newer glibc and
+# refuse to start on Ubuntu 22.04, Debian 12 and older ("GLIBC_2.38 not
+# found").
 #
 # Nothing else is linked: the packet queue is spoken over netlink with the
 # kernel's own headers (core/src/nfq.c), which zig carries.
@@ -17,4 +18,4 @@ esac
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 node "$ROOT/scripts/build-core-advanced.js" --target "$KEY"
-echo "$KEY advanced engine built against glibc 2.28"
+echo "$KEY advanced engine built against glibc 2.17"

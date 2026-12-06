@@ -24,12 +24,16 @@ zypper_refresh() {
   zypper --non-interactive refresh >/dev/null
 }
 
+# Installed already by the caller (ci-old-linux-test.sh, on systems whose
+# archives have moved): only checked here.
+if [ -n "${SHROUDLY_PKG_INSTALLED:-}" ]; then :; else
 case "$PKG" in
   *.pacman) pacman -Syu --noconfirm >/dev/null && pacman -U --noconfirm "$PKG" ;;
   *.rpm)    if command -v zypper >/dev/null; then zypper_refresh && zypper --non-interactive --no-gpg-checks install "$PKG"; else dnf install -y "$PKG"; fi ;;
   *.deb)    apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y "./$PKG" ;;
   *) echo "unknown package type: $PKG"; exit 2 ;;
 esac
+fi
 
 APP=/opt/Shroudly
 CORE="$APP/resources/app.asar.unpacked/electron/tools/core/linux-x64"
