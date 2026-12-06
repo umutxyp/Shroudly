@@ -3799,6 +3799,7 @@ static int udp_dst_lan(const sudp_dst *d) {
 static int udp_up_ready(udp_assoc *u);
 static void udp_up_close(udp_assoc *u);
 static void udp_up_note(int heard);
+static int up_relay_is(const sudp_dst *d);
 
 /* A datagram's destination or source as text (a name as it is). */
 static int sudp_text(const sudp_dst *d, char *out, size_t n) {
@@ -3919,6 +3920,10 @@ static void udp_from_client(udp_assoc *u) {
      * through it, as it came, header and all: calls and games leave from
      * the server, and no STUN answer can tell this device's own address.
      * One the server's relay cannot take now is dropped, as UDP would. */
+    /* A datagram of the gate's to the server's own relay is this engine's
+     * own, taken on its way out before the app left that address out: never
+     * carried again (it would go round and round). */
+    if (u->gate && up_relay_is(&d)) continue;
     if (g_cfg.upstream_kind == 1 && d.port != 53 && !udp_dst_lan(&d) && udp_up_ready(u)) {
       u->other = 1;
       u->buf[0] = u->buf[1] = 0;
@@ -5172,6 +5177,47 @@ static void udp_up_note(int heard) {
     engine_printf("{\"type\":\"upstream_udp\",\"ok\":0,\"why\":\"silent\"}\n");
 }
 
+/* The relays the server named, but for this computer's own (Shroudly's
+ * local client): each said once ("upstream_relay", its address), so Advanced
+ * mode's UDP gate leaves the engine's own datagrams to it alone. */
+#define UP_RELAYS 8
+static struct { int v6; uint8_t a[16]; } g_up_relays[UP_RELAYS];
+static int g_up_nrelays = 0;
+static mutex_t g_up_relay_mx;
+
+static void up_relay_seen(const struct sockaddr_storage *to) {
+  int v6 = to->ss_family == AF_INET6;
+  const uint8_t *a = v6 ? (const uint8_t *)&((const struct sockaddr_in6 *)to)->sin6_addr
+                        : (const uint8_t *)&((const struct sockaddr_in *)to)->sin_addr;
+  if (v6 ? (a[0] == 0 && memcmp(a, "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\1", 16) == 0) : a[0] == 127) return;
+  int fresh = 1;
+  mutex_lock(&g_up_relay_mx);
+  for (int i = 0; i < g_up_nrelays && fresh; i++)
+    if (g_up_relays[i].v6 == v6 && memcmp(g_up_relays[i].a, a, v6 ? 16 : 4) == 0) fresh = 0;
+  if (fresh) {
+    int k = g_up_nrelays < UP_RELAYS ? g_up_nrelays++ : UP_RELAYS - 1;
+    g_up_relays[k].v6 = v6;
+    memset(g_up_relays[k].a, 0, 16);
+    memcpy(g_up_relays[k].a, a, v6 ? 16 : 4);
+  }
+  mutex_unlock(&g_up_relay_mx);
+  if (fresh) {
+    char t[64];
+    if (inet_ntop(v6 ? AF_INET6 : AF_INET, a, t, sizeof t))
+      engine_printf("{\"type\":\"upstream_relay\",\"addr\":\"%s\"}\n", t);
+  }
+}
+
+static int up_relay_is(const sudp_dst *d) {
+  if (d->atyp == 3) return 0;
+  int v6 = d->atyp == 4, hit = 0;
+  mutex_lock(&g_up_relay_mx);
+  for (int i = 0; i < g_up_nrelays && !hit; i++)
+    if (g_up_relays[i].v6 == v6 && memcmp(g_up_relays[i].a, d->addr, v6 ? 16 : 4) == 0) hit = 1;
+  mutex_unlock(&g_up_relay_mx);
+  return hit;
+}
+
 /* An association there: its control connection (it lives as long as that
  * does), the relay in *to. SOCK_INVALID when none; *refused when the server
  * answered that it does not take the command. */
@@ -5262,6 +5308,7 @@ static int udp_up_ready(udp_assoc *u) {
     return 0;
   }
   u->up_ctl = c; u->up_udp = d;
+  up_relay_seen(&to);
   if (atomic_exchange(&g_up_udp_told, 1) == 0) engine_printf("{\"type\":\"upstream_udp\",\"ok\":1}\n");
   return 1;
 }
@@ -6730,6 +6777,7 @@ static void engine_init_once(void) {
   mutex_init(&g_ok_mx);
   mutex_init(&g_win_mx);
   mutex_init(&g_fambad_mx);
+  mutex_init(&g_up_relay_mx);
   mutex_init(&g_cool_mx);
   mutex_init(&g_fb_mx);
   mutex_init(&g_cuts_mx);

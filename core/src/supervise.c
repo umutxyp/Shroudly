@@ -149,6 +149,13 @@ static void udpgate_poll(void) {
   }
 }
 
+void sup_remove_control(void) {
+  if (g_ctl_keep) return;
+  if (g_stop_path[0]) remove_utf8(g_stop_path);
+  if (g_standby_path[0]) remove_utf8(g_standby_path);
+  if (g_ugate_path[0]) remove_utf8(g_ugate_path);
+}
+
 #ifndef _WIN32
 static void on_signal(int sig) { (void)sig; g_signalled = 1; }
 #endif
@@ -171,11 +178,7 @@ static void *watchdog(void *arg) {
   }
   if (g_teardown) g_teardown();
   if (g_report) g_report();
-  if (!g_ctl_keep) {
-    if (g_stop_path[0]) remove_utf8(g_stop_path);
-    if (g_standby_path[0]) remove_utf8(g_standby_path);
-    if (g_ugate_path[0]) remove_utf8(g_ugate_path);
-  }
+  sup_remove_control();
   printf("{\"type\":\"stopped\"}\n");
   fflush(stdout);
 #ifdef _WIN32

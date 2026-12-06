@@ -69,10 +69,29 @@ function socksMethodWithout(port) {
     && logs.some((l) => l.includes(`--upstream-file ${file}`)),
   `the link reaches the engine as its file, readable by this user alone (mode ${mode.toString(8)})`);
   t.ok(!logs.some((l) => l.includes('p@ss')), 'the password is in no log line');
+  // Advanced mode's UDP gate: the engine knows its user and password; what
+  // the gate is told names this engine's port and leaves the server alone.
+  {
+    const gateFile = path.join(dir, 'udp-gate.txt');
+    const g = em.udpGate();
+    t.ok(fs.existsSync(gateFile) && logs.some((l) => l.includes(`--gate-auth-file ${gateFile}`))
+      && fs.readFileSync(gateFile, 'utf8') === `${g.user}:${g.pass}\n` && /^[0-9a-f]{16}$/.test(g.user) && /^[0-9a-f]{32}$/.test(g.pass)
+      && g.port === P && g.exclude.includes('127.0.0.1'),
+    `a SOCKS5 server: the engine takes the gate's user and password from its own file, and the gate is told the port (${JSON.stringify({ ...g, pass: '…' })})`);
+    let told = 0;
+    em.onUdpGate = () => { told++; };
+    em._onLine('{"type":"upstream_relay","addr":"203.0.113.9"}');
+    t.ok(told === 1 && em.udpGate().exclude.includes('203.0.113.9'), 'a relay the server names elsewhere: told, and left out too');
+    em._onLine('{"type":"upstream_udp","ok":0}');
+    t.ok(told === 2 && em.udpGate() === null && logs.some((l) => /it does not carry UDP; calls and games go straight/.test(l)),
+      'a server that takes no datagrams: told, the gate let go, and said in the log');
+    em.onUdpGate = () => {};
+  }
   const first = await fetchVia(P, 'blocked.example', 443);
   t.ok(first === 'HTTP/1.1 200 OK' && up.asked.some((a) => a.host === 'blocked.example' && a.atyp === 3), `a site goes through the server, asked by name (${first})`);
   await em.stop();
   t.ok(!fs.existsSync(file), 'stopped: the file is gone');
+  t.ok(!fs.existsSync(path.join(dir, 'udp-gate.txt')) && em.udpGate() === null, 'and the gate\'s file too; nothing for the gate');
 
   // Shadowsocks: Shroudly's own client in between.
   const ss = await SS.startServer({ host: '127.0.0.1', method: 'chacha20-ietf-poly1305', password: 'friends', dial: (h, p) => new Promise((res, rej) => { const s = net.connect(sitePort, '127.0.0.1', () => res(s)); s.once('error', rej); }) });
@@ -84,6 +103,8 @@ function socksMethodWithout(port) {
     'a Shadowsocks link: the engine is pointed at Shroudly\'s client on this computer, with a password only it was given');
   t.ok(await socksMethodWithout(local) === 0xff, 'another program without that password cannot use the server through the client');
   t.ok(await fetchVia(P, 'any.example', 443) === 'HTTP/1.1 200 OK' && ss.stats().total >= 1, 'a site goes through the Shadowsocks server');
+  t.ok(em._ssClient.udpTo === '127.0.0.1' && em.udpGate() && em.udpGate().exclude.includes('127.0.0.1'),
+    'its datagrams go to the address looked up once, which the gate leaves alone');
   // The same link kept through a restart, another one replaces the client.
   await em.restart();
   const kept = em._ssClient && em._ssClient.port === local;
@@ -106,6 +127,13 @@ function socksMethodWithout(port) {
   `a server that does not answer: told in the window and the log (${JSON.stringify(down)})`);
   await em.stop();
   t.ok(em.advice.ownServerDown === null, 'and no longer once protection stops');
+
+  // An HTTP server carries no datagrams: nothing for the gate (every one it
+  // took would be lost).
+  mem.ownServer = `http://127.0.0.1:${dead}`;
+  await em.start();
+  t.ok(em.udpGate() === null, 'an HTTP server: nothing for the gate');
+  await em.stop();
 
   // None: no file, no flag.
   delete mem.ownServer;

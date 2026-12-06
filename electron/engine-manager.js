@@ -34,6 +34,21 @@ const LogGate = require('./log-gate');
 const { cleanAllow } = require('./adblock');
 const SecurityBlock = require('./security-block');
 const OwnServer = require('./own-server');
+
+/* A server's addresses (both families, at most 8): the name looked up, or
+ * the address itself; none when it cannot be looked up within two seconds
+ * (a start never waits longer for it). */
+function serverAddresses(host) {
+  const h = String(host || '').replace(/^\[|\]$/g, '');
+  if (require('net').isIP(h)) return Promise.resolve([h]);
+  return new Promise((resolve) => {
+    const t = setTimeout(() => resolve([]), 2000);
+    require('dns').lookup(h, { all: true }, (err, list) => {
+      clearTimeout(t);
+      resolve(err || !Array.isArray(list) ? [] : [...new Set(list.map((x) => x.address))].slice(0, 8));
+    });
+  });
+}
 const net = require('net');
 const crypto = require('crypto');
 
@@ -249,6 +264,9 @@ class EngineManager {
     // (engine.c, report_cut_addr): Advanced mode sends that server's next
     // connections the stronger way (advanced-mode.js, escalate).
     this.onCutAddr = hooks.onCutAddr || (() => {});
+    // Advanced mode's UDP gate (core/src/udpgate.h): what it is to be told
+    // changed (udpGate()); main.js passes it on.
+    this.onUdpGate = hooks.onUdpGate || (() => {});
     // Domains the engine tells about each time a program connects to one
     // (once per name in a while; nothing about the connection changes).
     this.watch = Array.isArray(hooks.watch) ? hooks.watch : [];
@@ -264,6 +282,15 @@ class EngineManager {
     this.dataDir = hooks.dataDir || require('os').tmpdir();
     this._ssClient = null;      // { key, port, close }: the local client for a Shadowsocks, VLESS or Trojan server
     this._upstreamFile = null;
+    // Advanced mode's UDP gate: its user and password on the engine's port
+    // (--gate-auth-file), made fresh for each run of the app; the server's
+    // addresses it must leave alone; whether the server carries datagrams.
+    this._gate = { user: crypto.randomBytes(8).toString('hex'), pass: crypto.randomBytes(16).toString('hex') };
+    this._gateFile = null;
+    this._gateExclude = [];
+    this._gateKindOk = false;
+    this._relays = [];
+    this._udpNo = false;
     // The last way out (tor-route.js): Tor, for a connection nothing else
     // got through; main.js brings it (none in the tests unless they do).
     this.tor = hooks.torRoute || null;
@@ -479,6 +506,7 @@ class EngineManager {
     // at one is forged, so the engine refuses it and keeps looking.
     for (const ip of fingerprints.ALL) a.push('--block-ip', ip);
     if (this._upstreamFile) a.push('--upstream-file', this._upstreamFile);
+    if (this._upstreamFile && this._gateFile) a.push('--gate-auth-file', this._gateFile);
     if (this._torFile) a.push('--fallback-file', this._torFile);
     // Decoys (where this engine sends them) carry the names of large sites in
     // the user's country, which a network that lets only allowed sites
@@ -562,11 +590,28 @@ class EngineManager {
     const key = OwnServer.localClient(p) ? String(this.store.get('ownServer')).trim() : null;
     if (this._ssClient && this._ssClient.key !== key) { this._ssClient.close(); this._ssClient = null; }
     if (!p) { this._removeUpstream(); return; }
+    // The server's addresses, looked up once: Advanced mode's UDP gate
+    // leaves them alone (the engine's and the client's own datagrams go
+    // there), and a Shadowsocks client sends its datagrams to the first.
+    const addrs = await serverAddresses(p.host);
     if (key && !this._ssClient) {
       const auth = { user: crypto.randomBytes(8).toString('hex'), pass: crypto.randomBytes(16).toString('hex') };
-      const c = await OwnServer.startLocalClient(p, { ...auth, onDown: (why) => this._onOwnServerDown(why) });
-      this._ssClient = { key, auth, ...c };
+      const udpTo = p.kind === 'ss' ? (addrs[0] || null) : null;
+      const c = await OwnServer.startLocalClient(p, { ...auth, udpTo, onDown: (why) => this._onOwnServerDown(why) });
+      this._ssClient = { key, auth, udpTo, ...c };
     }
+    this._gateExclude = [...new Set([...addrs, ...(this._ssClient && this._ssClient.udpTo ? [this._ssClient.udpTo] : [])])];
+    // Only a server that can carry datagrams (SOCKS5, or Shroudly's own
+    // client in front of one): with an HTTP one every datagram the gate took
+    // would be lost. A Shadowsocks server whose address could not be looked
+    // up neither: its packets could not be left out of the gate.
+    this._gateKindOk = (p.kind === 'socks5' || !!OwnServer.localClient(p)) && !(p.kind === 'ss' && !(this._ssClient && this._ssClient.udpTo));
+    const gateFile = path.join(this.dataDir, 'udp-gate.txt');
+    try {
+      fs.writeFileSync(gateFile, `${this._gate.user}:${this._gate.pass}\n`, { mode: 0o600 });
+      try { fs.chmodSync(gateFile, 0o600); } catch {}
+      this._gateFile = gateFile;
+    } catch { this._gateFile = null; }
     const file = path.join(this.dataDir, 'own-server.txt');
     const line = OwnServer.engineLine(p, this._ssClient ? this._ssClient.port : 0, this._ssClient ? this._ssClient.auth : null);
     fs.writeFileSync(file, `${line}\n`, { mode: 0o600 });
@@ -602,6 +647,10 @@ class EngineManager {
   _removeUpstream() {
     if (this._upstreamFile) { try { fs.unlinkSync(this._upstreamFile); } catch {} }
     this._upstreamFile = null;
+    if (this._gateFile) { try { fs.unlinkSync(this._gateFile); } catch {} }
+    this._gateFile = null;
+    this._gateExclude = [];
+    this._gateKindOk = false;
     this._setAdvice({ ownServerOn: null });
   }
 
@@ -653,6 +702,19 @@ class EngineManager {
     this._ownDownTimer = setTimeout(() => this._setAdvice({ ownServerDown: null }), 90000);
     if (this._ownDownTimer.unref) this._ownDownTimer.unref();
   }
+
+  /* What Advanced mode's UDP gate is to be told (advanced-mode.js
+   * setUdpGate): this engine's port, the gate's user and password, the
+   * addresses it must leave alone; or null while there is no engine, no
+   * server of the user's own, or a server that carries no datagrams. Calls
+   * and games then go through the server on a computer too, as on a phone. */
+  udpGate() {
+    if (!this.proc || !this._upstreamFile || !this._gateFile || !this._gateKindOk || this._udpNo) return null;
+    const exclude = [...new Set([...this._gateExclude, ...this._relays])].slice(0, 16);
+    return { port: this.port, user: this._gate.user, pass: this._gate.pass, exclude };
+  }
+
+  _udpGateChanged() { try { this.onUdpGate(); } catch {} }
 
   /* Does this link's server carry a site (Settings, before it is used)?
    * { ok, ms } or { ok: false, why }, or { ok: false, invalid } for a link
@@ -1289,6 +1351,11 @@ class EngineManager {
         this._applyTorSites();
         // Advanced mode beside it (setAdvanced): told again to a new engine.
         if (this._advancedOn) this._command('ADVANCED 1');
+        // A new engine asks the server about datagrams afresh; Advanced
+        // mode's UDP gate is told its port.
+        this._udpNo = false;
+        this._relays = [];
+        this._udpGateChanged();
         // Encrypted DNS routes that go through the engine can start now.
         this.doh.setSocksPort(msg.port);
         clearTimeout(this._dohReport);
@@ -1554,6 +1621,24 @@ class EngineManager {
       }
       case 'upstream':
         if (!msg.ok) this._onOwnServerDown(OwnServer.whyCode(msg.why));
+        break;
+      case 'upstream_udp':
+        // Whether the user's own server carries datagrams (calls, games):
+        // said once a run. Not: Advanced mode's UDP gate is let go.
+        if (this.logGate.allow('upstream-udp', `${msg.ok} ${msg.why || ''}`)) {
+          this.log('info', msg.ok ? 'Your own server: calls and games (UDP) go through it too'
+            : msg.why === 'silent' ? 'Your own server: it took UDP but never answered; calls and games go straight, as before'
+              : 'Your own server: it does not carry UDP; calls and games go straight, as before');
+        }
+        if (!msg.ok && !this._udpNo) { this._udpNo = true; this._udpGateChanged(); }
+        break;
+      case 'upstream_relay':
+        // The server's relay for datagrams, where it is not the server's own
+        // address: Advanced mode's UDP gate leaves it alone too.
+        if (typeof msg.addr === 'string' && require('net').isIP(msg.addr) && !this._relays.includes(msg.addr) && this._relays.length < 8) {
+          this._relays.push(msg.addr);
+          this._udpGateChanged();
+        }
         break;
       case 'fallback':
         // Nothing was listening: Tor is started for the next connection,
@@ -1911,6 +1996,7 @@ class EngineManager {
     const wasActive = this.active;
     this.proc = null;
     this._exitCode = code;
+    this._udpGateChanged();
     // Ended by us: no sign of anything.
     if (this.expectingStop) { this._quickExits = 0; return; }
     // Ended right after it started, by itself and without a word: two of

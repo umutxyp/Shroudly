@@ -136,11 +136,12 @@ function ssLink({ method, password, host, port, name = 'Shroudly' }) {
  * translates. */
 /* The client of Shroudly's own for a server that needs one (localClient):
  * a SOCKS5 server on 127.0.0.1, { port, close() }. onDown(why): the server
- * could not be used, with one of the codes below. */
-function startLocalClient(p, { user = '', pass = '', onDown = () => {}, ca = null } = {}) {
+ * could not be used, with one of the codes below. udpTo: a Shadowsocks
+ * server's address for datagrams, looked up once by the caller. */
+function startLocalClient(p, { user = '', pass = '', onDown = () => {}, ca = null, udpTo = null } = {}) {
   if (p.kind === 'ss') {
     return SS.startClient({
-      server: p.host, port: p.port, method: p.method, password: p.password, user, pass,
+      server: p.host, port: p.port, method: p.method, password: p.password, user, pass, udpTo,
       onError: (e) => onDown(/authenticate/.test(e.message) ? 'protocol' : 'noAnswer'),
     });
   }

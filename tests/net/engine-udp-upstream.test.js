@@ -53,7 +53,7 @@ function parse(m) {
 /* A SOCKS5 server of the user's own. udp: whether it takes UDP ASSOCIATE
  * (its relay answers each datagram with "echo:" and the payload, headed as
  * it came); auth: [user, pass] it asks for. Records what reached the relay. */
-function ownServer({ udp = true, auth = null, silent = false } = {}) {
+function ownServer({ udp = true, auth = null, silent = false, relayAt = null } = {}) {
   const got = []; const asked = [];
   const srv = net.createServer((c) => {
     let b = Buffer.alloc(0); let st = 0; let relay = null;
@@ -95,10 +95,12 @@ function ownServer({ udp = true, auth = null, silent = false } = {}) {
             const hl = m.length - h.data.length;
             relay.send(Buffer.concat([m.subarray(0, hl), Buffer.from('echo:'), h.data]), from.port, from.address);
           });
-          relay.bind(0, '127.0.0.1', () => {
+          relay.bind(0, relayAt || '127.0.0.1', () => {
             const port = relay.address().port;
-            // 0.0.0.0, as most servers say: "my own address".
-            c.write(Buffer.from([5, 0, 0, 1, 0, 0, 0, 0, port >> 8, port & 255]));
+            // 0.0.0.0, as most servers say: "my own address"; or the
+            // address named (a relay elsewhere than the control connection).
+            const a = relayAt ? relayAt.split('.').map(Number) : [0, 0, 0, 0];
+            c.write(Buffer.from([5, 0, 0, 1, ...a, port >> 8, port & 255]));
           });
         } else return;
       }
@@ -295,6 +297,26 @@ const stun = () => {
       'the gate\'s datagrams go through a server that carries UDP');
     c.close(); g.ctl.destroy(); eng.stop(); own.close();
   }
+  // A relay elsewhere than the server's own address (not this computer's):
+  // said once, so the app has Advanced mode's gate leave it alone.
+  if (LAN4) {
+    const own = await ownServer({ relayAt: LAN4 });
+    const P = await H.freePort();
+    const eng = await H.startEngine(P, ['--upstream-file', file('gate-up3.txt', `socks5://127.0.0.1:${own.port}\n`),
+      '--gate-auth-file', file('gate3.txt', 'gate:s3cret\n')]);
+    const pa = await associate(P);
+    const c = await client();
+    const r = await roundTrip(c, pa.port, '198.51.100.7', 3478, Buffer.from('first'));
+    t.ok(r && r.data.toString() === 'echo:first', 'a relay elsewhere carries the datagrams');
+    const relayLines = eng.out.match(/"type":"upstream_relay","addr":"[^"]*"/g) || [];
+    t.ok(relayLines.length === 1 && relayLines[0].includes(`"addr":"${LAN4}"`), `the relay's address is said once (${relayLines.join(' ')})`);
+    // (That the gate's datagrams to it are never carried again is tried in
+    // tests/lab/advanced-lab.sh, where the relay is on the internet: here
+    // it is on the local network, whose datagrams the gate never sends.)
+    const r2 = await roundTrip(c, pa.port, '198.51.100.8', 3478, Buffer.from('again'));
+    t.ok(r2 && r2.data.toString() === 'echo:again' && (eng.out.match(/"type":"upstream_relay"/g) || []).length === 1, 'and the relay is not said again');
+    c.close(); pa.ctl.destroy(); eng.stop(); own.close();
+  } else console.log('  --  no LAN IPv4 address here: the relay-elsewhere check is skipped');
   {
     const P = await H.freePort();
     let exited = null;

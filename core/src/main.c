@@ -388,6 +388,7 @@ int engine_main(int argc, char **argv, FILE *in, FILE *out, int embedded) {
     fflush(stdout);
   #endif
     if (rr == 0) adv_report(); /* the loop ended without a stop request */
+    sup_remove_control();
     plat_cleanup();
     printf("{\"type\":\"stopped\"}\n"); fflush(stdout);
     return rr;

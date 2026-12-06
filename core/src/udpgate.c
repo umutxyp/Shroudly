@@ -265,6 +265,7 @@ static char g_user[256], g_pass[256];
 static int g_meta_len = 0;
 static udpgate_send_fn g_send = NULL;
 static _Atomic int g_running = 0;
+static _Atomic int g_ever = 0;          /* started at least once in this process */
 static _Atomic unsigned long g_carried = 0, g_replies = 0, g_passed = 0;
 
 int udpgate_start(int socks_port, const char *user, const char *pass, udpgate_send_fn send_fn, int meta_len) {
@@ -287,6 +288,7 @@ int udpgate_start(int socks_port, const char *user, const char *pass, udpgate_se
   }
   mutex_unlock(&g_mx);
   /* The counts go on over a stop and start (standby): the engine's own. */
+  atomic_store(&g_ever, 1);
   atomic_store(&g_running, 1);
   return 0;
 }
@@ -299,7 +301,7 @@ unsigned long udpgate_replies(void) { return atomic_load(&g_replies); }
 unsigned long udpgate_passed(void) { return atomic_load(&g_passed); }
 
 void udpgate_stats_print(void) {
-  if (!atomic_load(&g_running)) return;
+  if (!atomic_load(&g_ever)) return;
   printf("{\"type\":\"udpgate_stats\",\"carried\":%lu,\"replies\":%lu,\"passed\":%lu,\"flows\":%d}\n",
          udpgate_carried(), udpgate_replies(), udpgate_passed(), udpgate_flows());
   fflush(stdout);

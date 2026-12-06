@@ -54,6 +54,9 @@
 #     answered, as if from the service itself; in standby it is not, back
 #     from standby it is again; the file read before the packet loop runs
 #     still turns the gate on; with the file removed, the gate is off again;
+#     with the server's address not left out, the engine's own datagrams to
+#     it are taken by the gate and dropped, never carried round again (the
+#     app's engine names the relay: upstream_relay);
 #   - when the engine stops, none of its firewall rules are left.
 #
 #   sudo env "PATH=$PATH" bash tests/lab/advanced-lab.sh <shroudly-core-adv>
@@ -465,7 +468,7 @@ exec 7> "$WORK/main.in"
 for _ in $(seq 50); do grep -q '"ready"' "$WORK/main.log" 2>/dev/null && break; sleep 0.1; done
 if grep -q '"ready"' "$WORK/main.log"; then ok "UDP gate: the app's engine is up with the server and the gate's password"; else bad "UDP gate: the app's engine did not start ($(tail -3 "$WORK/main.log"))"; fi
 gate_file() {
-  printf 'port=%s\nuser=gate\npass=%s\nexclude=%s\n' $MAIN_PORT "$GATE_PW" $OWN > "$WORK/udpgate.tmp"
+  printf 'port=%s\nuser=gate\npass=%s\nexclude=%s\n' $MAIN_PORT "$GATE_PW" "${1-$OWN}" > "$WORK/udpgate.tmp"
   mv "$WORK/udpgate.tmp" "$WORK/status.log.udpgate"
 }
 wait_line() { for _ in $(seq 50); do grep -q "$1" "$WORK/status.log" 2>/dev/null && return 0; sleep 0.1; done; return 1; }
@@ -502,7 +505,21 @@ a=$(ask_voice)
 if [ "$a" = "no answer" ]; then ok "UDP gate off: the datagrams go as without it again"; else bad "UDP gate off: '$a'"; fi
 printf 'port=%s\nuser=gate\nfile=/etc/shadow\n' $MAIN_PORT > "$WORK/status.log.udpgate"
 if wait_line '"type":"udpgate","on":0,"asked":1,"bad":1'; then ok "UDP gate: a file that is not its four lines is refused"; else bad "UDP gate: a bad file was not refused"; fi
+if grep -q "\"type\":\"upstream_relay\",\"addr\":\"$OWN\"" "$WORK/main.log"; then ok "UDP gate: the app's engine named the server's relay ($OWN)"; else bad "UDP gate: no upstream_relay line ($(grep upstream "$WORK/main.log" | tail -2))"; fi
+# The server's address not left out: what the app's engine sends there is
+# taken by the gate too; it must be dropped, never carried round again.
+o0=$(grep -c '^out ' "$WORK/own.log")
+n_on=$(grep -c '"type":"udpgate","on":1' "$WORK/status.log")
+gate_file ""
+for _ in $(seq 50); do [ "$(grep -c '"type":"udpgate","on":1' "$WORK/status.log")" -gt "$n_on" ] && break; sleep 0.1; done
+node "$HERE/lab-udp.js" ask $VOICE $ECHO_PORT stun > /dev/null
+sleep 2
+o1=$(grep -c '^out ' "$WORK/own.log")
+if [ $((o1 - o0)) -le 2 ]; then ok "UDP gate, server not left out: nothing goes round (the server saw $((o1 - o0)) more)"; else bad "UDP gate, server not left out: the server saw $((o1 - o0)) more datagrams (going round)"; fi
 stop_engine
+gs=$(grep '"type":"udpgate_stats"' "$WORK/status.log" | tail -1)
+gc=$(echo "$gs" | sed -n 's/.*"carried":\([0-9]*\).*/\1/p')
+if [ "${gc:-0}" -le 20 ]; then ok "UDP gate, server not left out: the gate carried ${gc:-0} (no storm)"; else bad "UDP gate, server not left out: the gate carried $gc (going round)"; fi
 exec 7>&-
 kill "$MAIN_PID" 2>/dev/null; wait "$MAIN_PID" 2>/dev/null; MAIN_PID=""
 kill "$OWN_PID" "$ECHO_PID" 2>/dev/null; OWN_PID=""; ECHO_PID=""

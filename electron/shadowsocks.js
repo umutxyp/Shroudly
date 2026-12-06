@@ -190,7 +190,7 @@ function openPacket(method, key, pkt) {
  * datagrams (only the first sender's: the engine's, after its control
  * connection gave the user and password), each sent on to the server's UDP
  * port, and its answers back; it all ends with the control connection. */
-function associate(c, { server, port, method, key }) {
+function associate(c, { server, port, method, key, udpTo }) {
   const relay = dgram.createSocket('udp4');
   let out = null;
   let to = null;      // the server's address, once looked up
@@ -210,7 +210,11 @@ function associate(c, { server, port, method, key }) {
     if (m.length < 4 || m[2] !== 0 || !out || !to) return;   // fragments are not carried
     out.send(sealPacket(method, key, m.subarray(3)), port, to);
   });
-  dns.lookup(server, (err, address, family) => {
+  // The address the app looked up once and leaves out of Advanced mode's
+  // UDP gate (engine-manager.js): the same one every time, so the gate never
+  // takes these packets back in.
+  const look = udpTo ? (cb) => cb(null, udpTo, net.isIPv6(udpTo) ? 6 : 4) : (cb) => dns.lookup(server, cb);
+  look((err, address, family) => {
     if (done) return;
     if (err) { c.destroy(); return; }
     to = address;
@@ -307,8 +311,9 @@ function connect({ server, port, method, password, host, targetPort, timeout = 1
  * server (--upstream-file), with `user` and `pass`, made fresh for each
  * client: another program or user of this computer cannot use the user's
  * server through it. Without them (the test in Settings), none is asked.
+ * udpTo: the server's address for datagrams (looked up each time without).
  * Resolves { port, close() }. */
-function startClient({ server, port, method, password, user = '', pass = '', onError = () => {} }) {
+function startClient({ server, port, method, password, user = '', pass = '', onError = () => {}, udpTo = null }) {
   const key = masterKey(password, METHODS[method].key);
   const srv = net.createServer((c) => {
     c.on('error', () => {});
@@ -343,7 +348,7 @@ function startClient({ server, port, method, password, user = '', pass = '', onE
         if (b[1] === 3) {
           st = 2;
           c.removeListener('data', onData);
-          associate(c, { server, port, method, key });
+          associate(c, { server, port, method, key, udpTo });
           return;
         }
         st = 2;

@@ -60,4 +60,9 @@ void sup_set_udpgate(sup_text_fn fn);
  * are in a folder of the user's, and this process is an administrator's). */
 void sup_set_control(const char *base, int keep);
 
+/* The control files removed (unless kept, sup_set_control), as the watchdog
+ * does when it ends the engine; also for the engine's own end, which may
+ * come first (Windows: closing the hook ends the packet loop). */
+void sup_remove_control(void);
+
 #endif

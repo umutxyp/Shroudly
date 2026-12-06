@@ -64,7 +64,7 @@ unsigned long udpgate_replies(void);
 unsigned long udpgate_passed(void);
 int udpgate_flows(void);
 
-/* A udpgate_stats line on stdout, when the gate is on. */
+/* A udpgate_stats line on stdout, once the gate has been on. */
 void udpgate_stats_print(void);
 
 /* ── how the app turns it on ───────────────────────────────────────────────
