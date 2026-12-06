@@ -109,6 +109,7 @@ static int parse_split_mode(const char *s) {
 
 #ifndef _WIN32
 static void on_signal(int sig) { (void)sig; engine_stop(); }
+#endif
 
 #if defined(SHROUDLY_RAW)
 /* What the Advanced-mode engine did: raw_stats, and udpgate_stats while the
@@ -117,7 +118,6 @@ static void adv_report(void) {
   rawscope_stats_print();
   udpgate_stats_print();
 }
-#endif
 #endif
 
 /* Every option at its default, as in a process that has just started: a run

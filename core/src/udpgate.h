@@ -58,7 +58,7 @@ int  udpgate_exclude(const char *list);
  * out); 0: send it on now, unchanged. */
 int  udpgate_take(const uint8_t *pkt, int len, const void *meta);
 
-/* What the gate did, for the raw_stats line. */
+/* What the gate did since the engine started, for its stats line. */
 unsigned long udpgate_carried(void);
 unsigned long udpgate_replies(void);
 unsigned long udpgate_passed(void);

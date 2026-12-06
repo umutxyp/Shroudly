@@ -18,6 +18,12 @@
  * bytes of plaintext are the target, as in SOCKS5 (type, address, port).
  * The master key comes from the password as OpenSSL's EVP_BytesToKey (MD5).
  *
+ * Datagrams (the engine's UDP ASSOCIATE, for calls and games through the
+ * user's own server): each one a packet of its own to the server's UDP
+ * port, [salt][the target + payload, sealed with the salt's subkey and a
+ * nonce of zero]; the answers come back the same way, headed with where they
+ * came from (an address, never a name).
+ *
  * The server keeps the salts it has seen for a while and turns a repeated one
  * away (a recorded connection played back by someone probing it), and one
  * that fails to authenticate is held open in silence until it gives up,
@@ -26,6 +32,8 @@
 
 const crypto = require('crypto');
 const net = require('net');
+const dgram = require('dgram');
+const dns = require('dns');
 const ChaCha = require('./chacha20poly1305');
 
 // Electron's crypto (BoringSSL) has no chacha20-poly1305; plain Node's
@@ -164,6 +172,67 @@ class Decoder {
   }
 }
 
+/* One datagram for the server's UDP port: a salt of its own, then the
+ * plaintext (target + payload) sealed with nonce zero. `salt` only for the
+ * tests. */
+function sealPacket(method, key, plain, salt = crypto.randomBytes(METHODS[method].key)) {
+  return Buffer.concat([salt, new Sealer(method, key, salt).seal(plain)]);
+}
+
+/* The plaintext of one, or null when it does not authenticate. */
+function openPacket(method, key, pkt) {
+  const n = METHODS[method].key;
+  if (pkt.length < n + TAG) return null;
+  return new Sealer(method, key, pkt.subarray(0, n)).open(pkt.subarray(n));
+}
+
+/* UDP ASSOCIATE on the client: a relay on 127.0.0.1 for the engine's
+ * datagrams (only the first sender's: the engine's, after its control
+ * connection gave the user and password), each sent on to the server's UDP
+ * port, and its answers back; it all ends with the control connection. */
+function associate(c, { server, port, method, key }) {
+  const relay = dgram.createSocket('udp4');
+  let out = null;
+  let to = null;      // the server's address, once looked up
+  let app = null;
+  let done = false;
+  const end = () => {
+    if (done) return;
+    done = true;
+    try { relay.close(); } catch {}
+    try { if (out) out.close(); } catch {}
+  };
+  relay.on('error', end);
+  relay.on('message', (m, from) => {
+    if (done || from.address !== '127.0.0.1') return;
+    if (!app) app = { address: from.address, port: from.port };
+    else if (app.port !== from.port) return;
+    if (m.length < 4 || m[2] !== 0 || !out || !to) return;   // fragments are not carried
+    out.send(sealPacket(method, key, m.subarray(3)), port, to);
+  });
+  dns.lookup(server, (err, address, family) => {
+    if (done) return;
+    if (err) { c.destroy(); return; }
+    to = address;
+    out = dgram.createSocket(family === 6 ? 'udp6' : 'udp4');
+    out.on('error', () => {});
+    out.on('message', (m, from) => {
+      if (done || !app || from.address !== to || from.port !== port) return;
+      const plain = openPacket(method, key, m);
+      if (!plain || !decodeTarget(plain)) return;
+      relay.send(Buffer.concat([Buffer.from([0, 0, 0]), plain]), app.port, app.address);
+    });
+    relay.bind(0, '127.0.0.1', () => {
+      if (done) return;
+      const p = relay.address().port;
+      c.write(Buffer.from([5, 0, 0, 1, 127, 0, 0, 1, p >> 8, p & 0xff]));
+    });
+  });
+  c.on('data', () => {});
+  c.on('close', end);
+  c.on('end', end);
+}
+
 /* The target in SOCKS5 form: type, address, port. */
 function encodeTarget(host, port) {
   const p = Buffer.alloc(2);
@@ -267,10 +336,16 @@ function startClient({ server, port, method, password, user = '', pass = '', onE
       }
       if (st === 1) {
         if (b.length < 4) return;
-        if (b[0] !== 5 || b[1] !== 1) { c.end(Buffer.from([5, 7, 0, 1, 0, 0, 0, 0, 0, 0])); return; }
+        if (b[0] !== 5 || (b[1] !== 1 && b[1] !== 3)) { c.end(Buffer.from([5, 7, 0, 1, 0, 0, 0, 0, 0, 0])); return; }
         const tgt = decodeTarget(b.subarray(3));
         if (tgt === null) return;
         if (tgt === false) { c.end(Buffer.from([5, 8, 0, 1, 0, 0, 0, 0, 0, 0])); return; }
+        if (b[1] === 3) {
+          st = 2;
+          c.removeListener('data', onData);
+          associate(c, { server, port, method, key });
+          return;
+        }
         st = 2;
         c.removeListener('data', onData);
         c.pause();
@@ -393,4 +468,4 @@ function startServer({ host = '0.0.0.0', port = 0, method, password, dial, maxCo
 /* The tests: the same checks with the ChaCha20-Poly1305 Electron uses. */
 function _nativeChaCha(on) { nativeChaCha = on && crypto.getCiphers().includes('chacha20-poly1305'); }
 
-module.exports = { METHODS, masterKey, Encoder, Decoder, encodeTarget, decodeTarget, connect, startClient, startServer, SaltLog, _nativeChaCha };
+module.exports = { METHODS, masterKey, Encoder, Decoder, encodeTarget, decodeTarget, sealPacket, openPacket, connect, startClient, startServer, SaltLog, _nativeChaCha };

@@ -286,9 +286,7 @@ int udpgate_start(int socks_port, const char *user, const char *pass, udpgate_se
     f->used = 0;
   }
   mutex_unlock(&g_mx);
-  atomic_store(&g_carried, 0);
-  atomic_store(&g_replies, 0);
-  atomic_store(&g_passed, 0);
+  /* The counts go on over a stop and start (standby): the engine's own. */
   atomic_store(&g_running, 1);
   return 0;
 }
