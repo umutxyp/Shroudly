@@ -24,6 +24,9 @@ pub struct Shell {
     /// Per window: was it minimized when last looked at (for 'minimize' and
     /// 'restore', which Tauri does not report itself).
     minimized: Mutex<std::collections::HashMap<String, bool>>,
+    /// macOS: where each window's traffic lights go (Electron's
+    /// trafficLightPosition), put back whenever AppKit moves them.
+    lights: Mutex<std::collections::HashMap<String, (f64, f64)>>,
 }
 
 fn s<'a>(m: &'a Value, k: &str) -> Option<&'a str> { m.get(k).and_then(Value::as_str) }
@@ -93,7 +96,9 @@ fn run(app: &AppHandle, bridge: &Arc<Bridge>, op: &str, m: &Value) -> Result<Val
         "win.call" => {
             let label = s(m, "label").ok_or("no window")?;
             let w = app.get_webview_window(label).ok_or("no such window")?;
-            win_call(&w, s(m, "m").unwrap_or(""), m)
+            let r = win_call(&w, s(m, "m").unwrap_or(""), m);
+            lights(app, &w);
+            r
         }
         "win.state" => {
             let label = s(m, "label").ok_or("no window")?;
@@ -219,7 +224,7 @@ fn create_window(app: &AppHandle, bridge: &Arc<Bridge>, m: &Value) -> Result<Val
         {
             wb = wb.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true);
             if let (Some(x), Some(y)) = (f(&o, "trafficX"), f(&o, "trafficY")) {
-                wb = wb.traffic_light_position(LogicalPosition::new(x, y));
+                app.state::<Shell>().lights.lock().unwrap().insert(label.clone(), (x, y));
             }
         }
         #[cfg(not(target_os = "macos"))]
@@ -244,6 +249,7 @@ fn create_window(app: &AppHandle, bridge: &Arc<Bridge>, m: &Value) -> Result<Val
         }
     });
     let w = wb.build().map_err(|e| e.to_string())?;
+    lights(app, &w);
     let b2 = bridge.clone();
     let l2 = label.clone();
     let app2 = app.clone();
@@ -256,16 +262,21 @@ fn create_window(app: &AppHandle, bridge: &Arc<Bridge>, m: &Value) -> Result<Val
             WindowEvent::Destroyed => {
                 tell("closed");
                 app2.state::<Shell>().minimized.lock().unwrap().remove(&l2);
+                app2.state::<Shell>().lights.lock().unwrap().remove(&l2);
                 // What the page and its engine held is freed by now, but the
                 // allocator keeps the pages: given back once things settle.
                 std::thread::spawn(|| { std::thread::sleep(std::time::Duration::from_secs(3)); crate::trim::memory(); });
             }
-            WindowEvent::Focused(true) => tell("focus"),
+            WindowEvent::Focused(true) => {
+                tell("focus");
+                if let Some(w) = app2.get_webview_window(&l2) { lights(&app2, &w); }
+            }
             WindowEvent::Focused(false) => tell("blur"),
             WindowEvent::Moved(_) => tell("moved"),
             WindowEvent::Resized(_) => {
                 tell("resize");
                 if let Some(w) = app2.get_webview_window(&l2) {
+                    lights(&app2, &w);
                     let now = w.is_minimized().unwrap_or(false);
                     let st = app2.state::<Shell>();
                     let mut g = st.minimized.lock().unwrap();
@@ -280,6 +291,47 @@ fn create_window(app: &AppHandle, bridge: &Arc<Bridge>, m: &Value) -> Result<Val
         }
     });
     Ok(json!({ "label": w.label() }))
+}
+
+/// macOS: the traffic lights where the app put them (x from the left, y
+/// from the top, as Electron's trafficLightPosition): the title bar's
+/// container made as tall as a button with y above and below it, the
+/// buttons moved along it (AppKit keeps them 9 pt up inside it on macOS 26
+/// and later, so a container of button + y alone pushed them up instead). AppKit puts them back at its own place when the
+/// window is shown, resized, goes full screen or changes its look, so this
+/// runs again after each of those. Elsewhere: nothing.
+fn lights(app: &AppHandle, w: &WebviewWindow) {
+    #[cfg(target_os = "macos")]
+    {
+        let Some(&(x, y)) = app.state::<Shell>().lights.lock().unwrap().get(w.label()) else { return };
+        let Ok(ptr) = w.ns_window() else { return };
+        let ptr = ptr as usize;
+        let _ = w.run_on_main_thread(move || unsafe {
+            use objc2_app_kit::{NSWindow, NSWindowButton};
+            let win: &NSWindow = &*(ptr as *const NSWindow);
+            let Some(close) = win.standardWindowButton(NSWindowButton::CloseButton) else { return };
+            let Some(mini) = win.standardWindowButton(NSWindowButton::MiniaturizeButton) else { return };
+            let zoom = win.standardWindowButton(NSWindowButton::ZoomButton);
+            let Some(container) = close.superview().and_then(|v| v.superview()) else { return };
+            let cr = close.frame();
+            // A bar as tall as a button with y above and below it, so the
+            // button sits y from the top however AppKit counts inside it.
+            let height = cr.size.height + 2.0 * y;
+            let mut r = container.frame();
+            r.size.height = height;
+            r.origin.y = win.frame().size.height - height;
+            container.setFrame(r);
+            let gap = mini.frame().origin.x - cr.origin.x;
+            for (i, btn) in [Some(close), Some(mini), zoom].into_iter().flatten().enumerate() {
+                let mut o = btn.frame().origin;
+                o.x = x + i as f64 * gap;
+                o.y = y;
+                btn.setFrameOrigin(o);
+            }
+        });
+    }
+    #[cfg(not(target_os = "macos"))]
+    { let _ = (app, w); }
 }
 
 fn win_call(w: &WebviewWindow, method: &str, m: &Value) -> Result<Value, String> {

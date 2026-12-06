@@ -55,11 +55,21 @@ function tree(root) {
   return out;
 }
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
-function memory(label, root) {
-  const t = tree(root);
-  const total = t.reduce((s, p) => s + p.mb, 0);
-  console.log(`  ·   ${label}: ${total.toFixed(1)} MB (${t.map((p) => `${path.basename(p.name)} ${p.mb.toFixed(1)}`).join(', ')})`);
-  return { total, t };
+/* The memory of the shell, its Node part and the web view's own processes,
+ * by the measure the Electron build's test uses (memory.js: macOS's
+ * footprint, Windows's private working set, Linux's own PSS). macOS starts
+ * WebKit's processes for the app itself (not as its children): those that
+ * appeared since the test began are counted too. */
+const { measure, describe } = require('./memory');
+const WEBVIEW = /com\.apple\.WebKit|WebKitWebProcess|WebKitNetworkProcess|msedgewebview2/i;
+let webviewBefore = new Set();
+const webviewNow = () => processes().filter((p) => WEBVIEW.test(p.name) && !webviewBefore.has(p.pid));
+async function memory(label, root) {
+  const inTree = new Set(tree(root).map((p) => p.pid));
+  const extra = webviewNow().filter((p) => !inTree.has(p.pid)).map((p) => ({ pid: p.pid, kind: path.basename(p.name) }));
+  const m = await measure(root, [], extra);
+  console.log(`  ·   ${describe(label, m)}`);
+  return m;
 }
 
 (async () => {
@@ -69,6 +79,7 @@ function memory(label, root) {
   }));
   const env = { ...process.env, SHROUDLY_LINK_TRACE: '1', SHROUDLY_E2E: '1', SHROUDLY_TRAY: 'present', SHROUDLY_IDLE_RELEASE_MS: String(IDLE_MS) };
   delete env.ELECTRON_RUN_AS_NODE;
+  webviewBefore = new Set(processes().filter((p) => WEBVIEW.test(p.name)).map((p) => p.pid));
   const before = new Set(fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('shroudly-') && n !== path.basename(ud)));
 
   let log = '';
@@ -93,7 +104,7 @@ function memory(label, root) {
     const kids = tree(app.pid).filter((p) => p.pid !== app.pid && /node/i.test(path.basename(p.name)));
     node = kids.length ? kids[0].pid : 0;
     ok(node > 0, `the Node part runs under the shell (pid ${node})`);
-    const atLogin = memory('tray only', app.pid);
+    const atLogin = await memory('tray only', app.pid);
 
     // ── 2. a second start opens the window ──
     const second = spawn(BIN, [`--user-data-dir=${ud}`], { env: { ...env, SHROUDLY_LINK_TRACE: '' }, stdio: 'ignore' });
@@ -106,14 +117,14 @@ function memory(label, root) {
     ok(await until(() => ins(/"ev":"ipc"/) >= 3, 30000), `the page talks to the app (${ins(/"ev":"ipc"/)} calls so far)`);
     await sleep(3000);
     ok(!ended && !/\[link down\]/.test(log), 'everything still up with the window open');
-    memory('window open', app.pid);
+    await memory('window open', app.pid);
 
     // ── 3. left alone: the window closes by itself (main.js's idle release) ──
     const t0 = Date.now();
     ok(await until(() => ins(/"ev":"win".*"type":"closed"/) > 0, IDLE_MS + 30000), `left unused: the window closed by itself after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
     await sleep(5000);   // the shell gives memory back 3 s after a window is gone (trim.rs)
     ok(!ended && !/\[link down\]/.test(log), 'back in the tray, still running');
-    const after = memory('after the window closed', app.pid);
+    const after = await memory('after the window closed', app.pid);
     ok(after.total < atLogin.total + 60, `the memory after the window is near the tray-only one (${after.total.toFixed(0)} MB, ${atLogin.total.toFixed(0)} MB at login)`);
 
     // ── 4. the shell killed: the Node part follows ──

@@ -36,8 +36,8 @@ fn resources_dir() -> PathBuf {
         description: env!("CARGO_PKG_DESCRIPTION"),
         crate_name: env!("CARGO_PKG_NAME"),
     };
-    let own = std::env::current_exe().ok().and_then(|e| e.parent().map(Path::to_path_buf)).unwrap_or_default();
-    let tauri = tauri::utils::platform::resource_dir(&info, &tauri::Env::default()).ok();
+    let own = exe().and_then(|e| e.parent().map(Path::to_path_buf)).unwrap_or_default();
+    let tauri = tauri::utils::platform::resource_dir(&info, &tauri::Env::default()).ok().map(plain);
     let has_node = |d: &Path| d.join("node").join(NODE_EXE).is_file();
     match tauri {
         Some(t) if has_node(&t) || !has_node(&own) => t,
@@ -45,13 +45,31 @@ fn resources_dir() -> PathBuf {
     }
 }
 
+/// Windows gives paths as \\?\D:\... (its "verbatim" form), which Node.js
+/// cannot start a script from (it looks up "D:" on its own); the usual form
+/// is the same place. Paths of other forms (\\?\UNC\...) are left alone.
+pub fn plain(p: PathBuf) -> PathBuf {
+    #[cfg(windows)]
+    {
+        let s = p.to_string_lossy();
+        if let Some(rest) = s.strip_prefix(r"\\?\") {
+            let b = rest.as_bytes();
+            if b.len() >= 3 && b[0].is_ascii_alphabetic() && b[1] == b':' && b[2] == b'\\' { return PathBuf::from(rest); }
+        }
+    }
+    p
+}
+
+/// This program's own path, in the usual form.
+pub fn exe() -> Option<PathBuf> { std::env::current_exe().ok().map(plain) }
+
 const NODE_EXE: &str = if cfg!(windows) { "node.exe" } else { "node" };
 
 pub fn paths() -> Paths {
     let resources = resources_dir();
-    let node = std::env::var_os("SHROUDLY_NODE").map(PathBuf::from)
+    let node = std::env::var_os("SHROUDLY_NODE").map(PathBuf::from).map(plain)
         .unwrap_or_else(|| resources.join("node").join(NODE_EXE));
-    let app = std::env::var_os("SHROUDLY_APP_DIR").map(PathBuf::from).unwrap_or_else(|| resources.join("app.asar.unpacked"));
+    let app = std::env::var_os("SHROUDLY_APP_DIR").map(PathBuf::from).map(plain).unwrap_or_else(|| resources.join("app.asar.unpacked"));
     Paths { node, app, resources }
 }
 
@@ -70,7 +88,7 @@ fn command(p: &Paths, args: &[String]) -> Command {
     c.env("SHROUDLY_SHELL", "tauri");
     c.env("SHROUDLY_RESOURCES", &p.resources);
     c.env("SHROUDLY_APP_DIR", &p.app);
-    if let Ok(exe) = std::env::current_exe() { c.env("SHROUDLY_EXEC", exe); }
+    if let Some(exe) = exe() { c.env("SHROUDLY_EXEC", exe); }
     c.stdin(Stdio::null());
     #[cfg(windows)]
     {
@@ -119,7 +137,7 @@ pub fn spawn(handle: &AppHandle, port: u16, key: &str, pipes: &crate::bridge::Pi
 /// app.relaunch: a new start with these arguments, which waits for this
 /// one to be gone first (it holds the one-copy lock until then).
 fn relaunch(args: &[String]) {
-    if let Ok(exe) = std::env::current_exe() {
+    if let Some(exe) = exe() {
         let mut c = Command::new(exe);
         c.args(args).env("SHROUDLY_WAIT_FOR", std::process::id().to_string());
         for k in ["SHROUDLY_BRIDGE_PORT", "SHROUDLY_BRIDGE_KEY", "SHROUDLY_BRIDGE_REQUESTS", "SHROUDLY_BRIDGE_ANSWERS"] { c.env_remove(k); }
