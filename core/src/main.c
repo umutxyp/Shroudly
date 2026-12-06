@@ -364,6 +364,7 @@ int engine_main(int argc, char **argv, FILE *in, FILE *out, int embedded) {
     sup_set_udpgate(raw_linux_udpgate);
   #elif defined(_WIN32)
     sup_set_standby(raw_windows_pause, raw_windows_resume);
+    sup_set_udpgate(raw_windows_udpgate);
   #endif
   #if defined(__linux__)
     sup_start(g_status_file, g_parent_pid, raw_linux_teardown);

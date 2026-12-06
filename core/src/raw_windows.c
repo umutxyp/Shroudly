@@ -70,6 +70,7 @@
 #include "tcpdpi.h"
 #include "rawscope.h"
 #include "dnsgate.h"
+#include "udpgate.h"
 
 /* ── Minimal WinDivert 2.2 declarations (avoid needing the SDK header) ───────
  * Must match include/windivert.h of the bundled release byte for byte. */
@@ -126,6 +127,17 @@ static int g_alert_watch = 0;     /* 1: inbound plaintext TLS alerts are capture
 static int g_udp_match = 0;       /* 1: the kernel tests UDP payloads (udpdpi.h) */
 static uint16_t g_ipid = 0x1000; /* rolling IP id for our crafted segments */
 static int g_gate = 0;            /* 1: DNS questions go to the gate (dnsgate.h) */
+/* The UDP gate (udpgate.h): a handle of its own, below the main one, so what
+ * the main one passes on comes to it next and the main filter never changes. */
+#define UGATE_PRIORITY (-1)
+static HANDLE g_ugate_handle = INVALID_HANDLE_VALUE;
+static HANDLE g_ugate_done = NULL;             /* set as its loop ends */
+static SRWLOCK g_ugate_lock = SRWLOCK_INIT;   /* shared: a send; exclusive: the close */
+static CRITICAL_SECTION g_ugate_cs;           /* turning it on and off, from two threads */
+static INIT_ONCE g_ugate_once = INIT_ONCE_STATIC_INIT;
+static int g_ugate = 0;                       /* 1: on */
+static int g_ugate_want = 0;                  /* 1: F.udpgate asks for it (kept over a standby) */
+static udpgate_conf g_ugate_conf;
 
 static uint32_t rd32be(const uint8_t *p) {
   return ((uint32_t)p[0]<<24)|((uint32_t)p[1]<<16)|((uint32_t)p[2]<<8)|p[3];
@@ -555,6 +567,180 @@ static void gate_send(const uint8_t *pkt, int len, const void *meta, int inbound
   p_Send(g_handle, buf, (UINT)len, &s, &a);
 }
 
+/* ── the UDP gate ────────────────────────────────────────────────────────── */
+
+static BOOL CALLBACK ugate_init(PINIT_ONCE o, PVOID p, PVOID *c) {
+  (void)o; (void)p; (void)c;
+  InitializeCriticalSection(&g_ugate_cs);
+  return TRUE;
+}
+
+/* What the UDP gate sends, from its own threads: a reply in to the program,
+ * on the interface its datagram left by, or one of its own out as it came.
+ * Through the gate's handle (below the main one, so the main one never sees
+ * them again). */
+static void ugate_send(const uint8_t *pkt, int len, const void *meta, int inbound) {
+  if (len <= 0 || len > 65535) return;
+  WINDIVERT_ADDRESS a;
+  memcpy(&a, meta, sizeof(a));
+  uint8_t *buf = NULL;
+  if (inbound) {
+    buf = (uint8_t *)malloc((size_t)len);
+    if (!buf) return;
+    memcpy(buf, pkt, (size_t)len);
+    a.Outbound = 0;
+    a.Loopback = 0;
+    a.Impostor = 0;
+    a.IPv6 = (buf[0] >> 4) == 6;
+    p_CalcCsum(buf, (UINT)len, &a, 0);
+  }
+  AcquireSRWLockShared(&g_ugate_lock);
+  if (g_ugate_handle != INVALID_HANDLE_VALUE) {
+    UINT s = 0;
+    p_Send(g_ugate_handle, buf ? buf : pkt, (UINT)len, &s, &a);
+  }
+  ReleaseSRWLockShared(&g_ugate_lock);
+  free(buf);
+}
+
+/* The gate's handle: every program's datagram but the ones the system needs
+ * here (DNS has its own gate; DHCP, the local network's names) and the ones
+ * to the addresses the app names (its server: the engine's own datagrams
+ * must never come back here). udpgate_wanted leaves the rest it does not
+ * want (the local network) to go on unchanged. */
+static int ugate_filter(char *f, size_t cap, const char *exclude) {
+  int n = snprintf(f, cap,
+    "outbound and !loopback and udp and udp.DstPort != 53 and udp.DstPort != 67 and udp.DstPort != 68"
+    " and udp.DstPort != 137 and udp.DstPort != 138 and udp.DstPort != 1900 and udp.DstPort != 5353"
+    " and udp.DstPort != 5355 and udp.SrcPort != 68");
+  const char *s = exclude;
+  while (s && *s && n > 0 && (size_t)n < cap) {
+    const char *e = strchr(s, ',');
+    size_t l = e ? (size_t)(e - s) : strlen(s);
+    char one[64];
+    if (l > 0 && l < sizeof one) {
+      memcpy(one, s, l); one[l] = 0;
+      uint8_t a[16];
+      /* A test on a header the packet has not is false: each one for its own family. */
+      if (inet_pton(AF_INET, one, a) == 1)
+        n += snprintf(f + n, cap - (size_t)n, " and (ipv6 or ip.DstAddr != %s)", one);
+      else if (inet_pton(AF_INET6, one, a) == 1)
+        n += snprintf(f + n, cap - (size_t)n, " and (ip or ipv6.DstAddr != %s)", one);
+    }
+    if (!e) break;
+    s = e + 1;
+  }
+  return n > 0 && (size_t)n < cap ? 0 : -1;
+}
+
+typedef struct { HANDLE h, done; } ugate_ref;
+
+/* The gate's handle read until it is shut down; closed only after this ends
+ * (ugate_down waits), so no other handle could ever be read here. */
+static void *ugate_loop(void *arg) {
+  ugate_ref r = *(ugate_ref *)arg;
+  free(arg);
+  uint8_t *pkt = (uint8_t *)malloc(65535);
+  WINDIVERT_ADDRESS addr;
+  while (pkt) {
+    UINT len = 0;
+    if (!p_Recv(r.h, pkt, 65535, &len, &addr)) {
+      DWORD e = GetLastError();
+      if (e == ERROR_NO_DATA || e == ERROR_INVALID_HANDLE || e == ERROR_OPERATION_ABORTED) break;
+      continue;
+    }
+    if (udpgate_take(pkt, (int)len, &addr)) continue;
+    UINT s = 0;
+    p_Send(r.h, pkt, len, &s, &addr);   /* not the gate's: on unchanged */
+  }
+  free(pkt);
+  SetEvent(r.done);
+  return NULL;
+}
+
+/* On with g_ugate_conf, the handle last (nothing is taken for a gate not yet
+ * there); off, the handle first. Under g_ugate_cs. */
+static void ugate_up(void) {
+  if (g_ugate || !g_ugate_want || !g_run || g_standby || g_handle == INVALID_HANDLE_VALUE) return;
+  char filter[2048];
+  if (ugate_filter(filter, sizeof filter, g_ugate_conf.exclude) != 0) return;
+  if (udpgate_start(g_ugate_conf.port, g_ugate_conf.user, g_ugate_conf.pass, ugate_send, (int)sizeof(WINDIVERT_ADDRESS)) != 0) return;
+  udpgate_exclude(g_ugate_conf.exclude);
+  HANDLE done = CreateEventW(NULL, TRUE, FALSE, NULL);
+  ugate_ref *r = (ugate_ref *)malloc(sizeof(ugate_ref));
+  HANDLE h = done && r ? p_Open(filter, WINDIVERT_LAYER_NETWORK, UGATE_PRIORITY, 0) : INVALID_HANDLE_VALUE;
+  if (h == INVALID_HANDLE_VALUE) {
+    printf("{\"type\":\"udpgate_open\",\"err\":%lu}\n", (unsigned long)GetLastError());
+    fflush(stdout);
+    if (done) CloseHandle(done);
+    free(r);
+    udpgate_stop();
+    return;
+  }
+  r->h = h;
+  r->done = done;
+  if (thread_spawn(ugate_loop, r, 64 * 1024) != 0) {
+    free(r);
+    p_Close(h);
+    CloseHandle(done);
+    udpgate_stop();
+    return;
+  }
+  AcquireSRWLockExclusive(&g_ugate_lock);
+  g_ugate_handle = h;
+  ReleaseSRWLockExclusive(&g_ugate_lock);
+  g_ugate_done = done;
+  g_ugate = 1;
+}
+
+static void ugate_down(void) {
+  /* No gate thread sends on it once this is through (they send holding the
+   * lock shared). */
+  AcquireSRWLockExclusive(&g_ugate_lock);
+  HANDLE h = g_ugate_handle;
+  g_ugate_handle = INVALID_HANDLE_VALUE;
+  ReleaseSRWLockExclusive(&g_ugate_lock);
+  if (h != INVALID_HANDLE_VALUE) {
+    /* Shut down, its loop gone, then closed. Without WinDivertShutdown
+     * (2.2 has it) the close itself ends the read. */
+    if (p_Shutdown) {
+      p_Shutdown(h, 0x3 /*WINDIVERT_SHUTDOWN_BOTH*/);
+      if (g_ugate_done) WaitForSingleObject(g_ugate_done, 3000);
+      p_Close(h);
+    } else {
+      p_Close(h);
+      if (g_ugate_done) WaitForSingleObject(g_ugate_done, 3000);
+    }
+  }
+  if (g_ugate_done) { CloseHandle(g_ugate_done); g_ugate_done = NULL; }
+  if (g_ugate) { udpgate_stop(); g_ugate = 0; }
+}
+
+/* F.udpgate (supervise.h): its text, or NULL once it is gone. 0 before the
+ * packet loop runs (asked again at the next look). */
+int raw_windows_udpgate(const char *text, int len) {
+  if (!g_run) return 0;
+  InitOnceExecuteOnce(&g_ugate_once, ugate_init, NULL, NULL);
+  udpgate_conf c;
+  int ok = text && udpgate_conf_parse(text, len, &c) == 0;
+  EnterCriticalSection(&g_ugate_cs);
+  ugate_down();
+  g_ugate_want = ok;
+  if (ok) { g_ugate_conf = c; ugate_up(); }
+  int on = g_ugate;
+  LeaveCriticalSection(&g_ugate_cs);
+  printf("{\"type\":\"udpgate\",\"on\":%d,\"asked\":%d,\"bad\":%d}\n", on, text != NULL, text && !ok);
+  fflush(stdout);
+  return 1;
+}
+
+static void ugate_locked(int up) {
+  InitOnceExecuteOnce(&g_ugate_once, ugate_init, NULL, NULL);
+  EnterCriticalSection(&g_ugate_cs);
+  if (up) ugate_up(); else ugate_down();
+  LeaveCriticalSection(&g_ugate_cs);
+}
+
 /* Opens the packet hook (WinDivert loads its driver for it): the filter for
  * what the loop acts on, simpler ones should the driver refuse a payload
  * test, and the repairs for a driver that would not load. 0 when open, -1
@@ -682,7 +868,8 @@ int raw_windows_start(const raw_config *cfg) {
         continue;
       }
       g_gate = g_cfg.dns_gate > 0 && dnsgate_start(g_cfg.dns_gate, gate_send, (int)sizeof(WINDIVERT_ADDRESS)) == 0;
-      printf("{\"type\":\"raw_resumed\",\"n\":%ld,\"dns_gate\":%d}\n", (long)InterlockedIncrement(&g_resumes), g_gate);
+      ugate_locked(1);
+      printf("{\"type\":\"raw_resumed\",\"n\":%ld,\"dns_gate\":%d,\"udpgate\":%d}\n", (long)InterlockedIncrement(&g_resumes), g_gate, g_ugate);
       fflush(stdout);
       continue;
     }
@@ -912,6 +1099,7 @@ static void unload_driver(void) {
 void raw_windows_pause(void) {
   if (InterlockedCompareExchange(&g_standby, 1, 0) != 0) return;
   if (g_gate) { dnsgate_stop(); g_gate = 0; }
+  ugate_locked(0);
   HANDLE h = (HANDLE)InterlockedExchangePointer((PVOID volatile *)&g_handle, INVALID_HANDLE_VALUE);
   if (h != INVALID_HANDLE_VALUE) {
     if (p_Shutdown) p_Shutdown(h, 0x1 /*WINDIVERT_SHUTDOWN_RECV*/);
@@ -930,6 +1118,7 @@ void raw_windows_resume(void) { InterlockedExchange(&g_standby, 0); }
 void raw_windows_stop(void) {
   g_run = 0;
   if (g_gate) { dnsgate_stop(); g_gate = 0; }
+  ugate_locked(0);
   HANDLE h = (HANDLE)InterlockedExchangePointer((PVOID volatile *)&g_handle, INVALID_HANDLE_VALUE);
   if (h != INVALID_HANDLE_VALUE) {
     if (p_Shutdown) p_Shutdown(h, 0x1 /*WINDIVERT_SHUTDOWN_RECV*/);

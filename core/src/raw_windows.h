@@ -13,5 +13,7 @@ void raw_windows_stop(void);
  * resume opens it again (raw_windows.c). From the watchdog thread. */
 void raw_windows_pause(void);
 void raw_windows_resume(void);
+/* F.udpgate's text, or NULL (supervise.h sup_set_udpgate; udpgate.h). */
+int  raw_windows_udpgate(const char *text, int len);
 
 #endif

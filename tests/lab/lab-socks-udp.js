@@ -4,14 +4,17 @@
  * server that takes UDP ASSOCIATE only, and relays each datagram to where its
  * header says, and the answers back, headed with where they came from.
  *
- *   node tests/lab/lab-socks-udp.js <address> <port>
+ *   node tests/lab/lab-socks-udp.js <address> <port> [echo]
  *     prints "lab socks on <address>:<port>", then one line per datagram
- *     relayed: "out <host>:<port> <length>" / "in <host>:<port> <length>" */
+ *     relayed: "out <host>:<port> <length>" / "in <host>:<port> <length>".
+ *     With echo, it answers each datagram itself, with "echo:" and what it
+ *     carried, headed as from where it went (advanced-windows.js: no machine
+ *     there to answer, nothing to filter). */
 
 const net = require('net');
 const dgram = require('dgram');
 
-const [address, portArg] = process.argv.slice(2);
+const [address, portArg, mode] = process.argv.slice(2);
 
 function parse(m) {
   if (m.length < 10 || m[2] !== 0 || m[3] !== 1) return null;   /* IPv4 only, whole */
@@ -44,7 +47,8 @@ const srv = net.createServer((c) => {
           if (!h) return;
           client = { address: from.address, port: from.port };
           console.log(`out ${h.host}:${h.port} ${h.data.length}`);
-          relay.send(h.data, h.port, h.host);
+          if (mode === 'echo') relay.send(Buffer.concat([m.subarray(0, 10), Buffer.from('echo:'), h.data]), from.port, from.address);
+          else relay.send(h.data, h.port, h.host);
           return;
         }
         console.log(`in ${from.address}:${from.port} ${m.length}`);
@@ -59,4 +63,4 @@ const srv = net.createServer((c) => {
     }
   });
 });
-srv.listen(Number(portArg), address, () => console.log(`lab socks on ${address}:${portArg}`));
+srv.listen(Number(portArg), address, () => console.log(`lab socks on ${address}:${srv.address().port}`));
