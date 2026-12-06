@@ -521,18 +521,15 @@ Bu Shroudly Windows 10 ve 11 içindir. Windows 7 ve 8 için olanı şimdi indirm
   ReadEnvStr $1 LOCALAPPDATA
   ${If} $1 != ""
     RMDir /r "$1\shroudly-updater"
+    ; The Tauri build's window data (WebView2's folder); what it keeps of
+    ; the window's own settings is in the settings file as well.
+    RMDir /r "$1\me.codeshare.shroudly"
   ${EndIf}
   ReadEnvStr $1 APPDATA
   ${If} $1 != ""
     Delete "$1\${PRODUCT_NAME}\adblock-list.*"
     RMDir /r "$1\${PRODUCT_NAME}\roblox"
     RMDir /r "$1\${PRODUCT_NAME}\update"
-  ${EndIf}
-  ; The Tauri build's window data (WebView2's folder); the settings it
-  ; keeps are in the settings file as well.
-  ReadEnvStr $1 LOCALAPPDATA
-  ${If} $1 != ""
-    RMDir /r "$1\me.codeshare.shroudly"
   ${EndIf}
 !macroend
 

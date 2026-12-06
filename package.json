@@ -57,6 +57,7 @@
       "locales/*.json",
       "!electron/tools/core/**",
       "!electron/tools/tor/**",
+    "!electron/tools/snowflake/**",
       "package.json",
       "!**/*.map",
       "!**/*.pdb",
@@ -195,7 +196,7 @@
       "files": [
         "electron/tools/core/linux-${arch}/**"
       ],
-      "artifactName": "${productName}-${version}-Linux-${arch}.${ext}"
+      "artifactName": "${productName}-${version}-Linux-Compat-${arch}.${ext}"
     },
     "deb": {
       "depends": [

@@ -36,7 +36,12 @@ esac
 fi
 
 APP=/opt/Shroudly
-CORE="$APP/resources/app.asar.unpacked/electron/tools/core/linux-x64"
+case "$(uname -m)" in
+  aarch64|arm64) CARCH=arm64 ;;
+  armv7l|armhf)  CARCH=armv7l ;;
+  *)             CARCH=x64 ;;
+esac
+CORE="$APP/resources/app.asar.unpacked/electron/tools/core/linux-$CARCH"
 fail() { echo "FAIL: $*"; exit 1; }
 
 [ -x "$APP/shroudly" ] || fail "app binary missing at $APP/shroudly"
@@ -45,6 +50,22 @@ echo "ok  app installed at $APP"
 missing=$(ldd "$APP/shroudly" | grep 'not found' || true)
 [ -z "$missing" ] || fail "libraries the app needs are not installed: $missing"
 echo "ok  every library the app links against is present"
+
+# The Tauri build (electron-builder-tauri.js): its window shell beside the
+# Node.js that runs the app, and the Snowflake proxy as a program.
+if [ -d "$APP/resources/node" ]; then
+  NODE="$APP/resources/node/shroudly-node"
+  [ -x "$NODE" ] || fail "Node.js missing at $NODE"
+  missing=$(ldd "$NODE" | grep 'not found' || true)
+  [ -z "$missing" ] || fail "libraries Node.js needs are not installed: $missing"
+  v=$("$NODE" -e 'process.stdout.write(process.version)') || fail "Node.js does not start"
+  echo "ok  the Tauri build: Node.js $v starts"
+  SF="$APP/resources/app.asar.unpacked/electron/tools/snowflake/linux-$CARCH/shroudly-snowflake"
+  [ -x "$SF" ] || fail "Snowflake proxy missing at $SF"
+  [ -e "$APP/resources/app.asar" ] && fail "an Electron app archive in the Tauri build"
+  [ -e "$APP/libffmpeg.so" ] && fail "Electron's files in the Tauri build"
+  echo "ok  the Snowflake proxy in place, none of Electron's files"
+fi
 
 [ -x "$CORE/shroudly-core" ] || fail "engine missing at $CORE"
 missing=$(ldd "$CORE/shroudly-core" | grep 'not found' || true)

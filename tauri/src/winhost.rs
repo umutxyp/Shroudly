@@ -109,6 +109,11 @@ fn host(label: &str) -> Option<Arc<Host>> { hosts().by_label.lock().unwrap().get
 pub fn create(bridge: &Arc<Bridge>, m: &Value) -> Result<Value, String> {
     let label = m.get("label").and_then(Value::as_str).ok_or("no label")?.to_string();
     if host(&label).is_some() { return Err("a window of that name is open".into()); }
+    #[cfg(windows)]
+    if tauri::webview_version().is_err() {
+        webview2_missing();
+        return Err("Microsoft Edge WebView2 is not installed".into());
+    }
     let exe = crate::host::exe().ok_or("cannot find this program")?;
     let mut c = Command::new(exe);
     c.arg(ARG).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::inherit());
@@ -261,4 +266,24 @@ pub fn run_child(context: tauri::Context<tauri::Wry>) -> ! {
         _ => { let _ = handle; }
     });
     std::process::exit(0)
+}
+
+/// Windows without Microsoft Edge WebView2, which draws the window (the
+/// installer puts it on, scripts/installer.nsh; it can be removed, or fail
+/// to install offline): say so, and offer Microsoft's installer, instead of
+/// a window that never comes. Protection goes on without it. Once per run.
+#[cfg(windows)]
+fn webview2_missing() {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    static SAID: AtomicBool = AtomicBool::new(false);
+    if SAID.swap(true, Ordering::SeqCst) { return; }
+    std::thread::spawn(|| {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, IDYES, MB_ICONINFORMATION, MB_SETFOREGROUND, MB_YESNO};
+        let w = |s: &str| s.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
+        let text = w("Shroudly needs Microsoft Edge WebView2 to show its window, and it is not installed on this computer. Shroudly keeps protecting you without it.\n\nDownload WebView2 from Microsoft now?");
+        let title = w("Shroudly");
+        let r = unsafe { MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), MB_YESNO | MB_ICONINFORMATION | MB_SETFOREGROUND) };
+        if r == IDYES { let _ = open::that_detached("https://go.microsoft.com/fwlink/p/?LinkId=2124703"); }
+        SAID.store(false, Ordering::SeqCst);
+    });
 }

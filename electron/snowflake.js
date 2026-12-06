@@ -17,6 +17,7 @@
  * it was turned on.
  */
 
+const fs = require('fs');
 const path = require('path');
 
 const BROKER = 'https://snowflake-broker.torproject.net/';
@@ -62,6 +63,27 @@ function allowedUrl(url, cfg) {
   return false;
 }
 
+/* The Tauri build runs the Tor Project's own proxy instead of the hidden
+ * page (snowflake-proxy/, built by scripts/build-snowflake.js beside the
+ * engines): its web views do not all speak WebRTC (WebKitGTK does not), and
+ * a hidden page costs far more memory. The same settings, as its flags. */
+function proxyBinary({ dir = __dirname, platform = process.platform, arch = process.arch, exists = fs.existsSync } = {}) {
+  const f = path.join(dir.replace(/app\.asar([\\/]|$)/, 'app.asar.unpacked$1'), 'tools', 'snowflake', `${platform}-${arch}`, platform === 'win32' ? 'shroudly-snowflake.exe' : 'shroudly-snowflake');
+  return exists(f) ? f : null;
+}
+function proxyArgs(cfg) {
+  // Tor's rule for a relay name ends with "$" ("^" in front: that name only).
+  const pattern = String(cfg.relayPattern || '');
+  const stun = (cfg.iceServers || []).flatMap((s) => [].concat(s && s.urls || [])).filter((u) => /^stun:/.test(u));
+  const a = ['-broker', cfg.broker, '-relay', cfg.defaultRelay, '-relay-pattern', pattern.endsWith('$') ? pattern : `${pattern}$`,
+    // None given (the test): one where nothing answers, so nothing leaves this computer.
+    '-stun', stun.length ? stun.join(',') : 'stun:127.0.0.1:9',
+    '-probe', cfg.probe || 'http://127.0.0.1:9/probe',
+    '-poll', `${Math.max(2000, Number(cfg.pollMs) || POLL_MS)}ms`];
+  if (cfg.insecureRelay) a.push('-allow-non-tls-relay', '-allow-private-relay');
+  return a;
+}
+
 class Snowflake {
   /*
    * opts.store   electron-store: where the NAT type found is kept two days
@@ -75,6 +97,7 @@ class Snowflake {
     this.test = test;
     this.electron = electron;
     this.win = null;
+    this.child = null;
     this.on = false;
     this.stats = { state: 'off', now: 0, total: 0, nat: null };
     this._handlers = false;
@@ -99,19 +122,76 @@ class Snowflake {
     });
     ipcMain.on('snowflake:report', (e, s) => {
       if (!this.win || e.sender !== this.win.webContents || !s || typeof s !== 'object') return;
-      const st = ['starting', 'waiting', 'serving', 'unreachable'].includes(s.state) ? s.state : 'starting';
-      const prev = this.stats;
-      this.stats = { state: st, now: Math.max(0, Math.floor(Number(s.now) || 0)), total: Math.max(0, Math.floor(Number(s.total) || 0)), nat: s.nat === 'unrestricted' || s.nat === 'restricted' ? s.nat : null };
-      if (this.stats.nat && Number(s.natAt) > 0 && !this.test) {
-        try { this.store.set('snowflakeNat', { type: this.stats.nat, at: Number(s.natAt) }); } catch {}
-      }
-      if (prev.state !== 'unreachable' && st === 'unreachable') this.log('warning', 'Helping people in censored countries: Tor\'s Snowflake broker does not answer from this network');
-      if (this.stats.total > prev.total) this.log('info', `Helping people in censored countries: someone reached Tor through this computer (${this.stats.total} since it was turned on)`);
+      this._report(s);
+    });
+  }
+
+  /* What the page (or the proxy, _onProxyLine) says: its state and counts. */
+  _report(s) {
+    const st = ['starting', 'waiting', 'serving', 'unreachable'].includes(s.state) ? s.state : 'starting';
+    const prev = this.stats;
+    this.stats = { state: st, now: Math.max(0, Math.floor(Number(s.now) || 0)), total: Math.max(0, Math.floor(Number(s.total) || 0)), nat: s.nat === 'unrestricted' || s.nat === 'restricted' ? s.nat : null };
+    if (this.stats.nat && Number(s.natAt) > 0 && !this.test) {
+      try { this.store.set('snowflakeNat', { type: this.stats.nat, at: Number(s.natAt) }); } catch {}
+    }
+    if (prev.state !== 'unreachable' && st === 'unreachable') this.log('warning', 'Helping people in censored countries: Tor\'s Snowflake broker does not answer from this network');
+    if (this.stats.total > prev.total) this.log('info', `Helping people in censored countries: someone reached Tor through this computer (${this.stats.total} since it was turned on)`);
+  }
+
+  /* The Tauri build's proxy: one JSON object a line (snowflake-proxy/main.go). */
+  _onProxyLine(line) {
+    let m;
+    try { m = JSON.parse(line); } catch { return; }
+    if (!m || typeof m !== 'object') return;
+    const s = { ...this.stats, natAt: 0 };
+    const settle = () => (s.now > 0 ? 'serving' : 'waiting');
+    if (m.ev === 'nat') {
+      if (m.type === 'unrestricted' || m.type === 'restricted') { s.nat = m.type; s.natAt = Date.now(); }
+    } else if (m.ev === 'broker') s.state = m.ok ? settle() : 'unreachable';
+    else if (m.ev === 'relay') { if (!m.ok) s.state = 'unreachable'; }
+    else if (m.ev === 'client') { s.now += 1; s.total += 1; s.state = 'serving'; }
+    else if (m.ev === 'over') { s.now = Math.max(0, s.now - 1); s.state = settle(); }
+    else if (m.ev === 'error') { this.log('warning', `Helping people in censored countries could not start: ${String(m.message || '').slice(0, 200)}`); return; }
+    else return;
+    this._report(s);
+  }
+
+  _startProxy(bin, cfg) {
+    const { spawn } = require('child_process');
+    const p = spawn(bin, proxyArgs(cfg), { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+    this.child = p;
+    let buf = '';
+    p.stdout.setEncoding('utf8');
+    p.stdout.on('data', (d) => {
+      buf += d;
+      for (let i = buf.indexOf('\n'); i >= 0; i = buf.indexOf('\n')) { this._onProxyLine(buf.slice(0, i)); buf = buf.slice(i + 1); }
+      if (buf.length > 65536) buf = '';
+    });
+    p.stdin.on('error', () => {});
+    p.on('error', (e) => this.log('warning', `Helping people in censored countries could not start: ${e.message}`));
+    // Gone while on (a crash, killed): back after a while, as the page is.
+    p.on('exit', () => {
+      if (this.child !== p) return;
+      this.child = null;
+      if (!this.on) return;
+      clearTimeout(this._restartTimer);
+      this._restartTimer = setTimeout(() => { if (this.on) this.start().catch(() => {}); }, 30000);
+      if (this._restartTimer.unref) this._restartTimer.unref();
     });
   }
 
   async start() {
     if (this.on && this.win && !this.win.isDestroyed()) return this.status();
+    if (this.on && this.child) return this.status();
+    const bin = process.env.SHROUDLY_SHELL === 'tauri' ? (this.proxyBinary || proxyBinary)() : null;
+    if (bin) {
+      const cfg = this._config();
+      this.on = true;
+      this.stats = { state: 'starting', now: 0, total: 0, nat: cfg.nat };
+      this._startProxy(bin, cfg);
+      this.log('info', 'Helping people in censored countries: on (a Snowflake proxy for Tor)');
+      return this.status();
+    }
     this._wire();
     const { BrowserWindow, session } = this._el();
     const cfg = this._config();
@@ -148,6 +228,14 @@ class Snowflake {
   }
 
   _close() {
+    const c = this.child;
+    this.child = null;
+    if (c) {
+      try { c.stdin.end('STOP\n'); } catch {}
+      const k = setTimeout(() => { try { c.kill(); } catch {} }, 3000);
+      if (k.unref) k.unref();
+      c.once('exit', () => clearTimeout(k));
+    }
     const w = this.win;
     this.win = null;
     if (w && !w.isDestroyed()) {
@@ -174,5 +262,7 @@ class Snowflake {
 module.exports = Snowflake;
 module.exports.pageConfig = pageConfig;
 module.exports.allowedUrl = allowedUrl;
+module.exports.proxyBinary = proxyBinary;
+module.exports.proxyArgs = proxyArgs;
 module.exports.BROKER = BROKER;
 module.exports.RELAY_PATTERN = RELAY_PATTERN;

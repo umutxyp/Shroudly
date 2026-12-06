@@ -3,5 +3,7 @@
 ; is missing (installer.nsh, customInstall). SHROUDLY_WV2_SETUP, Microsoft's
 ; installer for it, is fetched and checked by scripts/fetch-webview2.js.
 !define SHROUDLY_TAURI
-!define SHROUDLY_WV2_SETUP "${__FILEDIR__}\..\tauri\webview2\MicrosoftEdgeWebview2Setup.exe"
+!ifndef SHROUDLY_WV2_SETUP
+  !define SHROUDLY_WV2_SETUP "${__FILEDIR__}\..\tauri\webview2\MicrosoftEdgeWebview2Setup.exe"
+!endif
 !include "${__FILEDIR__}\installer.nsh"

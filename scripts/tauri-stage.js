@@ -126,6 +126,11 @@ function productionModules() {
   if (!fs.existsSync(path.join(ROOT, 'out', 'index.html'))) throw new Error('out/ is not built: npm run build first');
   const core = path.join(ROOT, 'electron', 'tools', 'core', `${PLATFORM}-${ARCH}`);
   if (!fs.existsSync(core)) throw new Error(`no engine for ${PLATFORM}-${ARCH} in electron/tools/core (npm run build:core)`);
+  const snow = path.join(ROOT, 'electron', 'tools', 'snowflake', `${PLATFORM}-${ARCH}`);
+  if (!fs.existsSync(snow)) {
+    if (process.env.CI) throw new Error(`no Snowflake proxy for ${PLATFORM}-${ARCH} (node scripts/build-snowflake.js --target ${PLATFORM}-${ARCH})`);
+    console.warn(`tauri-stage: no Snowflake proxy for ${PLATFORM}-${ARCH}: "Help people in censored countries" will not start in this build`);
+  }
   if (APP_OUT) fs.rmSync(path.resolve(APP_OUT), { recursive: true, force: true });
   fs.rmSync(STAGE, { recursive: true, force: true });
   const app = path.join(STAGE, 'app.asar.unpacked');
@@ -133,7 +138,8 @@ function productionModules() {
 
   copy(path.join(ROOT, 'out'), path.join(app, 'out'));
   copy(path.join(ROOT, 'electron'), path.join(app, 'electron'), {
-    filter: (rel) => !rel.startsWith('electron/tools/tor') && (!rel.startsWith('electron/tools/core/') || rel === `electron/tools/core/${PLATFORM}-${ARCH}` || rel.startsWith(`electron/tools/core/${PLATFORM}-${ARCH}/`)),
+    // The engines and the Snowflake proxy of this platform only.
+    filter: (rel) => !rel.startsWith('electron/tools/tor') && ['core', 'snowflake'].every((k) => !rel.startsWith(`electron/tools/${k}/`) || rel === `electron/tools/${k}/${PLATFORM}-${ARCH}` || rel.startsWith(`electron/tools/${k}/${PLATFORM}-${ARCH}/`)),
   });
   copy(path.join(ROOT, 'locales'), path.join(app, 'locales'), { filter: (rel) => rel === 'locales' || rel.endsWith('.json') });
   fs.copyFileSync(path.join(ROOT, 'package.json'), path.join(app, 'package.json'));

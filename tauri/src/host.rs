@@ -92,6 +92,10 @@ fn command(p: &Paths, args: &[String]) -> Command {
     c.env("SHROUDLY_RESOURCES", &p.resources);
     c.env("SHROUDLY_APP_DIR", &p.app);
     if let Some(exe) = exe() { c.env("SHROUDLY_EXEC", exe); }
+    // Whom to wait for: an update the Node part starts (an AppImage put in
+    // place, macOS's swapped bundle) waits for this shell to be gone, which
+    // holds the one-copy lock until then (wait_for_previous).
+    c.env("SHROUDLY_SHELL_PID", std::process::id().to_string());
     c.stdin(Stdio::null());
     #[cfg(windows)]
     {
@@ -148,12 +152,24 @@ fn relaunch(args: &[String]) {
     }
 }
 
-/// The start a relaunch made: once the one before it is gone (10 s at most).
+/// The start a relaunch made, or one the Node part started (an AppImage
+/// electron-updater put in place starts the new file while this one is
+/// still quitting, the installer's own start after an update): once the
+/// shell before it is gone (10 s at most), or the new one would find it
+/// still holding the one-copy lock, hand it its command line and end, and
+/// nothing would be running a moment later. Neither is passed on further.
 pub fn wait_for_previous() {
-    let Some(pid) = std::env::var("SHROUDLY_WAIT_FOR").ok().and_then(|p| p.parse::<u32>().ok()) else { return };
-    std::env::remove_var("SHROUDLY_WAIT_FOR");
-    for _ in 0..100 {
-        if !crate::ops::alive(pid) { return; }
-        std::thread::sleep(std::time::Duration::from_millis(100));
+    let mut pids = Vec::new();
+    for k in ["SHROUDLY_WAIT_FOR", "SHROUDLY_SHELL_PID"] {
+        if let Some(pid) = std::env::var(k).ok().and_then(|p| p.parse::<u32>().ok()) {
+            if pid != std::process::id() { pids.push(pid); }
+        }
+        std::env::remove_var(k);
+    }
+    for pid in pids {
+        for _ in 0..100 {
+            if !crate::ops::alive(pid) { break; }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
     }
 }

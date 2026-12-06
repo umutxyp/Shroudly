@@ -95,16 +95,26 @@ const DL_FILES = {
   'macos-x64':       (v) => `Shroudly-${v}-macOS-x64.dmg`,
   'macos-arm64-zip': (v) => `Shroudly-${v}-macOS-arm64.zip`,
   'macos-x64-zip':   (v) => `Shroudly-${v}-macOS-x64.zip`,
+  // Linux, the Tauri build (glibc 2.35, WebKitGTK 4.1: Ubuntu 22.04,
+  // Debian 12, Fedora 36 and later).
   'linux-x64':       (v) => `Shroudly-${v}-Linux-x86_64.AppImage`,
   'linux-arm64':     (v) => `Shroudly-${v}-Linux-arm64.AppImage`,
-  // 32-bit ARM (armhf): Raspberry Pi OS 32-bit and the like.
-  'linux-armv7l':    (v) => `Shroudly-${v}-Linux-armv7l.AppImage`,
-  'linux-armhf-deb': (v) => `Shroudly-${v}-Linux-armv7l.deb`,
   'linux-deb':       (v) => `Shroudly-${v}-Linux-amd64.deb`,
+  'linux-arm64-deb': (v) => `Shroudly-${v}-Linux-arm64.deb`,
   // electron-builder names these two differently from each other: x64 for the
   // Arch package, x86_64 for the RPM. Copied from what it actually produces.
   'linux-pacman':    (v) => `Shroudly-${v}-Linux-x64.pacman`,
   'linux-rpm':       (v) => `Shroudly-${v}-Linux-x86_64.rpm`,
+  // Linux, the Electron build, for the systems the Tauri one does not run on
+  // (Ubuntu 20.04, Debian 11, RHEL 8/9, no WebKitGTK 4.1) and 32-bit ARM.
+  'linux-compat':        (v) => `Shroudly-${v}-Linux-Compat-x86_64.AppImage`,
+  'linux-compat-arm64':  (v) => `Shroudly-${v}-Linux-Compat-arm64.AppImage`,
+  'linux-compat-deb':    (v) => `Shroudly-${v}-Linux-Compat-amd64.deb`,
+  'linux-compat-rpm':    (v) => `Shroudly-${v}-Linux-Compat-x86_64.rpm`,
+  'linux-compat-pacman': (v) => `Shroudly-${v}-Linux-Compat-x64.pacman`,
+  // 32-bit ARM (armhf): Raspberry Pi OS 32-bit and the like.
+  'linux-armv7l':    (v) => `Shroudly-${v}-Linux-Compat-armv7l.AppImage`,
+  'linux-armhf-deb': (v) => `Shroudly-${v}-Linux-Compat-armv7l.deb`,
   // One APK for every Android phone (ARM 64/32-bit, x86_64).
   'android':         (v) => `Shroudly-${v}-Android.apk`,
   // 64-bit ARM phones only, and without Tor (issue #75).
@@ -223,7 +233,7 @@ async function download(pathname, own = false) {
  * feeds and the installers from one release, and the URL is built from this
  * list, never from what was asked. Cloudflare may keep the installers (a
  * versioned file never changes); the feeds are never kept. */
-const FEEDS = ['latest.yml', 'legacy.yml', 'legacy-linux.yml', 'latest-linux.yml', 'latest-linux-arm64.yml', 'latest-linux-arm.yml', 'latest-mac.yml'];
+const FEEDS = ['latest.yml', 'legacy.yml', 'legacy-linux.yml', 'latest-linux.yml', 'latest-linux-arm64.yml', 'latest-linux-arm.yml', 'tauri-linux.yml', 'tauri-linux-arm64.yml', 'latest-mac.yml'];
 
 async function mirrorUrl(pathname) {
   const name = pathname.replace(/^\/dl\//, '');

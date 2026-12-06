@@ -68,6 +68,52 @@ const MIRROR_URL = 'https://shroudly.codeshare.me/dl';
  * electron-builder-legacy.js) read their own feeds, legacy.yml and
  * legacy-linux.yml: the usual build would not start there. */
 const CHANNEL = Number(String(process.versions.electron || '99').split('.')[0]) < 23 ? 'legacy' : 'latest';
+/* This copy is the Tauri build (tauri/src/host.rs says so to the Node part). */
+const TAURI = process.env.SHROUDLY_SHELL === 'tauri';
+
+/* Linux: which build's feed. Since 2.6.96 the Linux build is the Tauri one
+ * (electron-builder-tauri.js), which needs WebKitGTK 4.1 and glibc 2.35 or
+ * later, and has its own feeds (tauri-linux.yml, tauri-linux-arm64.yml);
+ * the Electron build stays for the systems it cannot run on, under its old
+ * feeds (latest-linux*.yml), which copies before 2.6.96 read whatever they
+ * name. A copy reads the Tauri feed when the system can run that build:
+ * glibc 2.35 or later, an architecture it is made for, and for an AppImage,
+ * which brings none of them, the libraries already there (a package's
+ * manager brings its own). `env` is for the tests. */
+const TAURI_LINUX_GLIBC = [2, 35];
+const TAURI_LINUX_LIBS = [['libwebkit2gtk-4.1.so.0'], ['libayatana-appindicator3.so.1', 'libappindicator3.so.1']];
+function glibcVersion() {
+  try {
+    const v = process.report && process.report.getReport().header.glibcVersionRuntime;
+    if (v) return String(v);
+  } catch {}
+  try { return String(require('child_process').execFileSync('getconf', ['GNU_LIBC_VERSION'], { encoding: 'utf8', timeout: 3000 })).trim().split(/\s+/).pop(); } catch { return null; }
+}
+let ldCache = null;
+function hasLibrary(name) {
+  if (ldCache == null) {
+    ldCache = '';
+    for (const ld of ['/sbin/ldconfig', '/usr/sbin/ldconfig', '/usr/bin/ldconfig']) {
+      try { ldCache = String(require('child_process').execFileSync(ld, ['-p'], { encoding: 'utf8', timeout: 5000, maxBuffer: 8 << 20 })); break; } catch {}
+    }
+  }
+  if (ldCache.includes(`${name} (`)) return true;
+  const dirs = ['/usr/lib', '/usr/lib64', '/lib', '/lib64', `/usr/lib/${process.arch === 'arm64' ? 'aarch64' : 'x86_64'}-linux-gnu`];
+  return dirs.some((d) => { try { return fs.existsSync(path.join(d, name)); } catch { return false; } });
+}
+function tauriLinuxFits({ arch = process.arch, packageType = null, appImage = null, glibc = glibcVersion(), hasLib = hasLibrary } = {}) {
+  if (arch !== 'x64' && arch !== 'arm64') return false;
+  // Built for arm64: the AppImage and the .deb.
+  if (arch === 'arm64' && packageType && packageType !== 'deb') return false;
+  const v = String(glibc || '').split('.').map((n) => parseInt(n, 10) || 0);
+  if ((v[0] || 0) < TAURI_LINUX_GLIBC[0] || ((v[0] || 0) === TAURI_LINUX_GLIBC[0] && (v[1] || 0) < TAURI_LINUX_GLIBC[1])) return false;
+  if (packageType && !appImage) return true;
+  return TAURI_LINUX_LIBS.every((names) => names.some((n) => hasLib(n)));
+}
+function linuxChannel(opts = {}) {
+  const tauri = opts.tauri != null ? opts.tauri : TAURI;
+  return tauri || tauriLinuxFits(opts) ? 'tauri' : 'latest';
+}
 /* The mirror's copy of a github.com/<owner>/<repo>/releases/... URL. Both
  * .../releases/download/<tag>/<file> and .../releases/latest/download/<file>
  * map to a flat <MIRROR>/<file> — the layout electron-updater's generic
@@ -173,6 +219,18 @@ function installDirFor(execPath, { platform = process.platform, canWrite = canWr
 function downloadName(version, { platform = process.platform, arch = process.arch, packageType = null, channel = CHANNEL } = {}) {
   if (!version) return null;
   const arm = arch === 'arm64';
+  // Linux: the Tauri build has the usual names (channel 'tauri'); the
+  // Electron build, for the systems the Tauri one does not run on, is
+  // "...-Linux-Compat-...".
+  if (platform === 'linux' && channel !== 'legacy') {
+    const kind = channel === 'tauri' ? 'Linux' : 'Linux-Compat';
+    // 32-bit ARM (process.arch 'arm'): the Electron build only.
+    if (arch === 'arm') return `Shroudly-${version}-Linux-Compat-armv7l.${packageType === 'deb' ? 'deb' : 'AppImage'}`;
+    if (packageType === 'deb') return `Shroudly-${version}-${kind}-${arm ? 'arm64' : 'amd64'}.deb`;
+    if (packageType === 'rpm') return `Shroudly-${version}-${kind}-x86_64.rpm`;
+    if (packageType === 'pacman') return `Shroudly-${version}-${kind}-x64.pacman`;
+    return `Shroudly-${version}-${kind}-${arm ? 'arm64' : 'x86_64'}.AppImage`;
+  }
   if (channel === 'legacy') {
     if (platform === 'win32') return `Shroudly-${version}-Windows7-8-Setup.exe`;
     if (platform !== 'linux') return null;
@@ -512,12 +570,25 @@ class Updater {
     this.appImage = process.platform === 'linux' ? process.env.APPIMAGE || null : null;
     // deb, rpm or pacman (electron-builder writes it into those packages).
     try { this.packageType = fs.readFileSync(path.join(process.resourcesPath, 'package-type'), 'utf8').trim() || null; } catch {}
+    // The feed this copy reads (linuxChannel): an Electron copy on a system
+    // the Tauri build runs on moves to it, its own version included, once.
+    this.channel = CHANNEL;
+    if (process.platform === 'linux' && CHANNEL !== 'legacy') {
+      this.channel = linuxChannel({ packageType: this.packageType, appImage: this.appImage });
+      this.crossBuild = this.channel === 'tauri' && !TAURI;
+    }
     this._set({ permission: this.permission });
     this._wire(require('electron-updater').autoUpdater);
   }
 
   _wire(autoUpdater) {
     this.eu = autoUpdater;
+    // The move from the Electron build to the Tauri one is offered at this
+    // copy's own version too (electron-updater offers only a newer one).
+    if (this.crossBuild && typeof autoUpdater.isUpdateAvailable === 'function') {
+      const own = autoUpdater.isUpdateAvailable.bind(autoUpdater);
+      autoUpdater.isUpdateAvailable = async (info) => (info && info.version === app.getVersion() ? true : own(info));
+    }
     autoUpdater.autoDownload = false;          // we decide, based on the setting
     // A downloaded update installs on quit, except where that asks for
     // permission.
@@ -712,8 +783,9 @@ class Updater {
     // Direct and through-the-engine read the GitHub release feed; the mirror
     // reads the same feed files served on our own host (generic provider).
     try {
-      if (route === 'mirror') this.eu.setFeedURL({ provider: 'generic', url: MIRROR_URL, channel: CHANNEL });
-      else this.eu.setFeedURL({ provider: 'github', owner: OWNER, repo: REPO, ...(CHANNEL === 'legacy' ? { channel: CHANNEL } : {}) });
+      const channel = this.channel || CHANNEL;
+      if (route === 'mirror') this.eu.setFeedURL({ provider: 'generic', url: MIRROR_URL, channel });
+      else this.eu.setFeedURL({ provider: 'github', owner: OWNER, repo: REPO, ...(channel !== 'latest' ? { channel } : {}) });
     } catch {}
   }
 
@@ -839,7 +911,7 @@ class Updater {
   _downloadUrl(version) {
     let arch = process.arch;
     if (this.mac) { try { if (app.runningUnderARM64Translation === true) arch = 'arm64'; } catch {} }
-    const name = downloadName(version, { arch, packageType: this.packageType });
+    const name = downloadName(version, { arch, packageType: this.packageType, channel: this.channel || CHANNEL });
     return name ? `${MIRROR_URL}/${name}` : null;
   }
 
@@ -1292,7 +1364,10 @@ class Updater {
     fs.writeFileSync(script, macSwapScript());
     let uid = '';
     try { uid = String(process.getuid()); } catch {}
-    return [script, String(process.pid), zip, dir, this._macBundle(), relaunch ? '1' : '0', path.join(this.dir, 'failed'), version, uid];
+    // The program to wait for: the Tauri build's shell (whose pid it gives
+    // the Node part), which holds the one-copy lock until it is gone.
+    const pid = Number(process.env.SHROUDLY_SHELL_PID) || process.pid;
+    return [script, String(pid), zip, dir, this._macBundle(), relaunch ? '1' : '0', path.join(this.dir, 'failed'), version, uid];
   }
 
   _macSwapOnExit(relaunch = true) {
@@ -1360,6 +1435,8 @@ module.exports.MIRROR_URL = MIRROR_URL;
 module.exports.mirrorOf = mirrorOf;
 module.exports.installDirFor = installDirFor;
 module.exports.downloadName = downloadName;
+module.exports.linuxChannel = linuxChannel;
+module.exports.tauriLinuxFits = tauriLinuxFits;
 module.exports.filesForThisPc = filesForThisPc;
 module.exports.wrongWindowsBuild = wrongWindowsBuild;
 module.exports.ROUTES = ROUTES;
