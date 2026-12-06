@@ -17,7 +17,11 @@
  *    and datagrams go as before (a LAN one still arrives);
  *  - user name and password are given for the association as for streams;
  *  - a server that takes it and never answers one datagram (20 over 10 s):
- *    said once (ok 0, "silent"), and datagrams go as before. */
+ *    said once (ok 0, "silent"), and datagrams go as before;
+ *  - Advanced mode's UDP gate (--gate-auth-file): known by its own user and
+ *    password, offered alone; its datagrams go through the server or
+ *    nowhere (never straight out, where the gate would take them again);
+ *    a plain client offering both methods is taken as before. */
 
 const net = require('net');
 const os = require('os');
@@ -103,16 +107,26 @@ function ownServer({ udp = true, auth = null, silent = false } = {}) {
   return new Promise((resolve) => srv.listen(0, '127.0.0.1', () => resolve({ srv, got, asked, port: srv.address().port, close: () => srv.close() })));
 }
 
-function associate(P) {
+/* gate: [user, pass] offered as Advanced mode's UDP gate does (method 2
+ * alone); methods: what a plain client offers. */
+function associate(P, { gate = null, methods = [0] } = {}) {
   return new Promise((resolve, reject) => {
     const ctl = net.connect(P, '127.0.0.1');
     let st = 0; let b = Buffer.alloc(0);
     ctl.once('error', reject);
-    ctl.on('connect', () => ctl.write(Buffer.from([5, 1, 0])));
+    ctl.on('close', () => { if (st < 3) resolve({ ctl, rep: -1, port: 0, method: b[1] }); });
+    ctl.on('connect', () => ctl.write(gate ? Buffer.from([5, 1, 2]) : Buffer.from([5, methods.length, ...methods])));
     ctl.on('data', (d) => {
       b = Buffer.concat([b, d]);
-      if (st === 0 && b.length >= 2) { b = b.subarray(2); st = 1; ctl.write(Buffer.from([5, 3, 0, 1, 0, 0, 0, 0, 0, 0])); }
-      if (st === 1 && b.length >= 10) { st = 2; resolve({ ctl, rep: b[1], port: b.readUInt16BE(8) }); }
+      if (st === 0 && b.length >= 2) {
+        const m = b[1];
+        b = b.subarray(2);
+        if (m === 2 && gate) { st = 1; ctl.write(Buffer.concat([Buffer.from([1, gate[0].length]), Buffer.from(gate[0]), Buffer.from([gate[1].length]), Buffer.from(gate[1])])); }
+        else if (m === 0) { st = 2; ctl.write(Buffer.from([5, 3, 0, 1, 0, 0, 0, 0, 0, 0])); }
+        else { st = 3; resolve({ ctl, rep: -1, port: 0, method: m }); }
+      }
+      if (st === 1 && b.length >= 2) { const ok = b[1] === 0; b = b.subarray(2); if (!ok) { st = 3; resolve({ ctl, rep: -2, port: 0 }); return; } st = 2; ctl.write(Buffer.from([5, 3, 0, 1, 0, 0, 0, 0, 0, 0])); }
+      if (st === 2 && b.length >= 10) { st = 3; resolve({ ctl, rep: b[1], port: b.readUInt16BE(8) }); }
     });
   });
 }
@@ -239,6 +253,53 @@ const stun = () => {
     await H.sleep(300);
     t.ok(own.got.length === n, 'and none after');
     c.close(); a.ctl.destroy(); eng.stop(); own.close();
+  }
+
+  // Advanced mode's UDP gate.
+  {
+    const own = await ownServer({ udp: false });
+    const P = await H.freePort();
+    const eng = await H.startEngine(P, ['--upstream-file', file('gate-up.txt', `socks5://127.0.0.1:${own.port}\n`),
+      '--gate-auth-file', file('gate.txt', 'gate:s3cret\n')]);
+    const bad = await associate(P, { gate: ['gate', 'wrong'] });
+    t.ok(bad.rep === -2, 'the gate with a wrong password is refused');
+    bad.ctl.destroy();
+    const plain = await associate(P, { methods: [0, 2] });
+    t.ok(plain.rep === 0, 'a plain client offering both methods is taken without a password, as before');
+    plain.ctl.destroy();
+    const g = await associate(P, { gate: ['gate', 's3cret'] });
+    t.ok(g.rep === 0, 'the gate, with its own user and password, has its association');
+    const lan = await lanEcho();
+    if (lan) {
+      const c = await client();
+      await roundTrip(c, g.port, LAN4, lan.port, Buffer.from('never-direct'), 800);
+      await roundTrip(c, g.port, 'voice.example', 3478, Buffer.from('no-server'), 800);
+      t.ok(lan.got === 0 && own.got.length === 0, 'the gate\'s datagrams never go straight out (a server without UDP: dropped)');
+      // A plain client's still go straight, as before.
+      const pa = await associate(P);
+      const r = await roundTrip(c, pa.port, LAN4, lan.port, Buffer.from('plain'));
+      t.ok(r && r.data.toString() === 'plain', 'a plain client\'s LAN datagram still goes straight');
+      pa.ctl.destroy(); c.close(); lan.close();
+    }
+    g.ctl.destroy(); eng.stop(); own.close();
+  }
+  {
+    const own = await ownServer();
+    const P = await H.freePort();
+    const eng = await H.startEngine(P, ['--upstream-file', file('gate-up2.txt', `socks5://127.0.0.1:${own.port}\n`),
+      '--gate-auth-file', file('gate2.txt', 'gate:s3cret\n')]);
+    const g = await associate(P, { gate: ['gate', 's3cret'] });
+    const c = await client();
+    const r = await roundTrip(c, g.port, '198.51.100.7', 3478, Buffer.from('via'));
+    t.ok(own.got.length === 1 && own.got[0].host === '198.51.100.7' && r && r.data.toString() === 'echo:via',
+      'the gate\'s datagrams go through a server that carries UDP');
+    c.close(); g.ctl.destroy(); eng.stop(); own.close();
+  }
+  {
+    const P = await H.freePort();
+    let exited = null;
+    try { await H.startEngine(P, ['--gate-auth-file', file('gate-bad.txt', 'no colon here\n')]); } catch (e) { exited = e.message; }
+    t.ok(exited && /exited/.test(exited), 'an unusable gate file stops the engine');
   }
 
   console.log(`engine-udp-upstream: ${t.count} passed`);
