@@ -13,9 +13,13 @@
  *     method; with a user name and password on the client, a program
  *     without them is refused; the server never answers a wrong password or a replayed
  *     connection, it only holds it in silence
+ *   - datagrams (the engine's UDP ASSOCIATE): a packet sealed by one side
+ *     opens on the other, a changed byte or another password does not; the
+ *     client carries them to a server's UDP port and back, each answer
+ *     headed as from where it went
  *   - with the reference implementation (shadowsocks-libev's ss-server and
- *     ss-local, installed in CI): its server takes Shroudly's client, and its
- *     client goes through Shroudly's server
+ *     ss-local, installed in CI): its server takes Shroudly's client (its
+ *     datagrams too), and its client goes through Shroudly's server
  *   - links: socks5, http, host:port, ss:// (SIP002 and the older form),
  *     user names with ":" refused, unknown methods named; no password in
  *     what is shown
@@ -65,6 +69,59 @@ function socksMethodWithout(port) {
     s.on('close', () => resolve(-1));
     setTimeout(() => { s.destroy(); resolve(-1); }, 3000);
   });
+}
+
+/* UDP ASSOCIATE with the client, as the engine asks it: { send(host, port,
+ * text) -> the answer { host, port, data } or null, close() }. */
+function udpAssociate(port) {
+  const dgram = require('dgram');
+  return new Promise((resolve, reject) => {
+    const c = net.connect(port, '127.0.0.1');
+    let b = Buffer.alloc(0); let st = 0;
+    c.once('error', reject);
+    c.on('connect', () => c.write(Buffer.from([5, 1, 0])));
+    c.on('data', (d) => {
+      b = Buffer.concat([b, d]);
+      if (st === 0 && b.length >= 2) { b = b.subarray(2); st = 2; c.write(Buffer.from([5, 3, 0, 1, 0, 0, 0, 0, 0, 0])); }
+      if (st === 2 && b.length >= 10) {
+        st = 3;
+        if (b[1] !== 0) { reject(new Error(`socks ${b[1]}`)); return; }
+        const relay = b.readUInt16BE(8);
+        const u = dgram.createSocket('udp4');
+        const got = [];
+        u.on('message', (m) => got.push(m));
+        u.bind(0, '127.0.0.1', () => resolve({
+          async send(host, dport, text) {
+            const n = got.length;
+            u.send(Buffer.concat([Buffer.from([0, 0, 0, 1, ...host.split('.').map(Number), dport >> 8, dport & 0xff]), Buffer.from(text)]), relay, '127.0.0.1');
+            for (let w = 0; w < 5000 && got.length === n; w += 20) await H.sleep(20);
+            const m = got[n];
+            if (!m || m[3] !== 1) return null;
+            return { host: [...m.subarray(4, 8)].join('.'), port: m.readUInt16BE(8), data: m.subarray(10).toString() };
+          },
+          close() { try { u.close(); } catch {} c.destroy(); },
+        }));
+      }
+    });
+  });
+}
+
+/* A Shadowsocks server's UDP port, for the tests: each datagram answered by
+ * the server itself, "echo:" and what it carried, as from where it went. */
+function ssUdpEcho(method, password) {
+  const dgram = require('dgram');
+  const key = SS.masterKey(password, SS.METHODS[method].key);
+  const s = dgram.createSocket('udp4');
+  const seen = [];
+  s.on('message', (m, from) => {
+    const plain = SS.openPacket(method, key, m);
+    if (!plain) { seen.push(null); return; }
+    const tgt = SS.decodeTarget(plain);
+    if (!tgt) return;
+    seen.push({ host: tgt.host, port: tgt.port });
+    s.send(SS.sealPacket(method, key, Buffer.concat([plain.subarray(0, tgt.used), Buffer.from('echo:'), plain.subarray(tgt.used)])), from.port, from.address);
+  });
+  return new Promise((resolve) => s.bind(0, '127.0.0.1', () => resolve({ port: s.address().port, seen, close: () => s.close() })));
 }
 
 (async () => {
@@ -203,17 +260,55 @@ function socksMethodWithout(port) {
     await server.close();
   }
 
+  // Datagrams: one packet each, sealed on its own.
+  for (const method of Object.keys(SS.METHODS)) {
+    for (const native of [true, false]) {
+      SS._nativeChaCha(native);
+      const key = SS.masterKey('dgram', SS.METHODS[method].key);
+      const plain = Buffer.concat([SS.encodeTarget('192.0.2.1', 3478), crypto.randomBytes(300)]);
+      const pkt = SS.sealPacket(method, key, plain);
+      const again = SS.sealPacket(method, key, plain);
+      const changed = Buffer.from(pkt); changed[changed.length - 20] ^= 1;
+      t.ok(SS.openPacket(method, key, pkt).equals(plain) && !pkt.equals(again) && SS.openPacket(method, key, changed) === null
+        && SS.openPacket(method, SS.masterKey('other', SS.METHODS[method].key), pkt) === null && SS.openPacket(method, key, pkt.subarray(0, 20)) === null,
+      `${method}${native ? '' : ' (Electron\'s ChaCha)'}: a datagram opens on the other side, a salt of its own each time; a changed byte or another password does not open`);
+    }
+  }
+  SS._nativeChaCha(true);
+  for (const method of ['chacha20-ietf-poly1305', 'aes-256-gcm']) {
+    const echoSrv = await ssUdpEcho(method, 'udp-pass');
+    const client = await SS.startClient({ server: '127.0.0.1', port: echoSrv.port, method, password: 'udp-pass' });
+    const u = await udpAssociate(client.port);
+    const r1 = await u.send('192.0.2.1', 5000, 'one');
+    const r2 = await u.send('198.51.100.9', 6000, 'two');
+    t.ok(r1 && r1.host === '192.0.2.1' && r1.port === 5000 && r1.data === 'echo:one' && r2 && r2.host === '198.51.100.9' && r2.data === 'echo:two'
+      && echoSrv.seen.length === 2 && echoSrv.seen[1].port === 6000,
+    `${method}: the client carries datagrams to the server's UDP port and back, each answer from where it went`);
+    u.close(); client.close(); echoSrv.close();
+  }
+
   // The reference implementation, where it is installed (CI installs it).
   const have = (cmd) => spawnSync('sh', ['-c', `command -v ${cmd}`]).status === 0;
   if (have('ss-server') && have('ss-local')) {
     for (const method of ['chacha20-ietf-poly1305', 'aes-256-gcm']) {
       // Its server, Shroudly's client.
       const sp = await H.freePort();
-      const ref = spawn('ss-server', ['-s', '127.0.0.1', '-p', String(sp), '-k', 'interop', '-m', method], { stdio: 'ignore' });
+      const ref = spawn('ss-server', ['-s', '127.0.0.1', '-p', String(sp), '-k', 'interop', '-m', method, '-u'], { stdio: 'ignore' });
       ref.on('error', () => {});
       await H.sleep(800);
       const client = await SS.startClient({ server: '127.0.0.1', port: sp, method, password: 'interop' });
       const out = await viaSocks(client.port, '127.0.0.1', webPort, 'GET /ref HTTP/1.1\r\nHost: r\r\n\r\n');
+      // Its UDP relay (-u): a datagram to a UDP echo here and back.
+      {
+        const dgram = require('dgram');
+        const echo = dgram.createSocket('udp4');
+        echo.on('message', (m, from) => echo.send(Buffer.concat([Buffer.from('echo:'), m]), from.port, from.address));
+        await new Promise((r) => echo.bind(0, '127.0.0.1', r));
+        const u = await udpAssociate(client.port);
+        const r = await u.send('127.0.0.1', echo.address().port, 'interop');
+        t.ok(r && r.port === echo.address().port && r.data === 'echo:interop', `${method}: shadowsocks-libev's ss-server carries Shroudly's client's datagrams (${r ? r.data : 'no answer'})`);
+        u.close(); echo.close();
+      }
       t.ok(/^HTTP\/1\.1 200 OK/.test(out), `${method}: shadowsocks-libev's ss-server takes Shroudly's client`);
       client.close();
       ref.kill();

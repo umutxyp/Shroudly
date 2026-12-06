@@ -45,11 +45,24 @@ void sup_set_escalate(sup_lines_fn fn);
  * no new permission prompt. */
 void sup_set_standby(sup_teardown_fn pause, sup_teardown_fn resume);
 
+/* Optional, before sup_start: F.udpgate (udpgate.h). Its text (at most
+ * SUP_TEXT_MAX bytes) is handed to fn when the file appears and whenever it
+ * changes, and fn(NULL, 0) once it is gone; in the watchdog's thread. fn
+ * returns 0 when it cannot take it yet (handed over again at the next look). */
+#define SUP_TEXT_MAX 4096
+typedef int (*sup_text_fn)(const char *text, int len);
+void sup_set_udpgate(sup_text_fn fn);
+
 /* Optional, before sup_start: the files the app controls the engine by
- * (F.stop, F.escalate, F.standby) named after `base` instead of the status
+ * (F.stop, F.escalate, F.standby, F.udpgate) named after `base` instead of the status
  * file, for an engine whose status is written where the app cannot write
  * (advtask.h). keep: they are only looked at and read, never removed (they
  * are in a folder of the user's, and this process is an administrator's). */
 void sup_set_control(const char *base, int keep);
+
+/* The control files removed (unless kept, sup_set_control), as the watchdog
+ * does when it ends the engine; also for the engine's own end, which may
+ * come first (Windows: closing the hook ends the packet loop). */
+void sup_remove_control(void);
 
 #endif

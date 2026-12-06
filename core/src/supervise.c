@@ -28,6 +28,10 @@ static long g_esc_off = 0;
 static char g_standby_path[1100];
 static sup_teardown_fn g_pause = NULL, g_resume = NULL;
 static int g_in_standby = 0;
+static char g_ugate_path[1100];
+static sup_text_fn g_ugate_fn = NULL;
+static char g_ugate_last[SUP_TEXT_MAX];
+static int g_ugate_len = -1;          /* -1: no file */
 static char g_ctl_base[1024];
 static int g_ctl_keep = 0;
 
@@ -73,6 +77,8 @@ static int parent_alive(long pid) {
 
 void sup_set_escalate(sup_lines_fn fn) { g_esc_fn = fn; }
 
+void sup_set_udpgate(sup_text_fn fn) { g_ugate_fn = fn; }
+
 void sup_set_standby(sup_teardown_fn pause, sup_teardown_fn resume) { g_pause = pause; g_resume = resume; }
 
 void sup_set_control(const char *base, int keep) {
@@ -111,6 +117,45 @@ static void escalate_poll(void) {
   fclose(f);
 }
 
+/* F.udpgate: handed over when it appears or changes, NULL once gone. Read
+ * whole or not at all: a file longer than SUP_TEXT_MAX is none. */
+static void udpgate_poll(void) {
+  if (!g_ugate_fn || !g_ugate_path[0]) return;
+  char buf[SUP_TEXT_MAX + 1];
+  int n = -1;
+#ifdef _WIN32
+  FILE *f = fopen_utf8(g_ugate_path, "rb");
+#else
+  int fd = open(g_ugate_path, O_RDONLY | O_NOFOLLOW);
+  FILE *f = fd >= 0 ? fdopen(fd, "rb") : NULL;
+  if (fd >= 0 && !f) close(fd);
+#endif
+  if (f) {
+    size_t r = fread(buf, 1, sizeof(buf), f);
+    fclose(f);
+    if (r > 0 && r <= SUP_TEXT_MAX) n = (int)r;
+    else if (r == 0) n = 0;
+  }
+  if (n < 0 || n == 0) {
+    /* Gone, or being written (empty) or too long: off. An empty file seen
+     * mid-write turns it on again at the next look. */
+    if (g_ugate_len >= 0 && g_ugate_fn(NULL, 0)) g_ugate_len = -1;
+    return;
+  }
+  if (n == g_ugate_len && memcmp(buf, g_ugate_last, (size_t)n) == 0) return;
+  if (g_ugate_fn(buf, n)) {
+    memcpy(g_ugate_last, buf, (size_t)n);
+    g_ugate_len = n;
+  }
+}
+
+void sup_remove_control(void) {
+  if (g_ctl_keep) return;
+  if (g_stop_path[0]) remove_utf8(g_stop_path);
+  if (g_standby_path[0]) remove_utf8(g_standby_path);
+  if (g_ugate_path[0]) remove_utf8(g_ugate_path);
+}
+
 #ifndef _WIN32
 static void on_signal(int sig) { (void)sig; g_signalled = 1; }
 #endif
@@ -125,6 +170,7 @@ static void *watchdog(void *arg) {
     if (g_stop_path[0] && file_exists(g_stop_path)) break;
     escalate_poll();
     standby_poll();
+    udpgate_poll();
     if (g_report && g_report_every > 0 && now_ms() - last >= (uint64_t)g_report_every) {
       last = now_ms();
       g_report();
@@ -132,10 +178,7 @@ static void *watchdog(void *arg) {
   }
   if (g_teardown) g_teardown();
   if (g_report) g_report();
-  if (!g_ctl_keep) {
-    if (g_stop_path[0]) remove_utf8(g_stop_path);
-    if (g_standby_path[0]) remove_utf8(g_standby_path);
-  }
+  sup_remove_control();
   printf("{\"type\":\"stopped\"}\n");
   fflush(stdout);
 #ifdef _WIN32
@@ -157,6 +200,8 @@ int sup_start(const char *status_file, long parent_pid, sup_teardown_fn teardown
   g_stop_path[0] = '\0';
   g_esc_path[0] = '\0';
   g_standby_path[0] = '\0';
+  g_ugate_path[0] = '\0';
+  g_ugate_len = -1;
   g_in_standby = 0;
   g_esc_off = 0;
   const char *base = g_ctl_base[0] ? g_ctl_base : status_file;
@@ -164,6 +209,7 @@ int sup_start(const char *status_file, long parent_pid, sup_teardown_fn teardown
     snprintf(g_stop_path, sizeof(g_stop_path), "%s.stop", base);
     snprintf(g_esc_path, sizeof(g_esc_path), "%s.escalate", base);
     snprintf(g_standby_path, sizeof(g_standby_path), "%s.standby", base);
+    snprintf(g_ugate_path, sizeof(g_ugate_path), "%s.udpgate", base);
   }
 #ifndef _WIN32
   struct sigaction sa;

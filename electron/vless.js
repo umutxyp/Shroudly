@@ -30,17 +30,28 @@
  * own encryption. Those need a TLS of their own making; a link that asks
  * for one is told so (parse: 'unsupported'), never tried another way.
  *
- * Only TCP connections are carried (as with Shadowsocks here).
+ * Datagrams (the engine's UDP ASSOCIATE, for calls and games):
+ *   VLESS   the same header with 0x02 (UDP), one connection for each
+ *           destination, each datagram [length (2 bytes)][payload] both ways;
+ *   Trojan  the header with 0x03, one connection for all of them, each
+ *           datagram [address as SOCKS5 writes it][port][length] CRLF
+ *           [payload] both ways.
+ * (The same as the phone apps' Vless.kt and VlessClient.swift.)
  */
 
 const crypto = require('crypto');
 const net = require('net');
 const tls = require('tls');
+const dgram = require('dgram');
 
 const NETS = ['tcp', 'ws', 'httpupgrade'];
 // After the program closed its side, the server's last bytes are waited for
 // this long (Xray itself gives a connection two seconds then).
 const LINGER_MS = 10000;
+// Datagrams: VLESS's connections, one for each destination, at most this
+// many (the one used longest ago closed for a new one); a quiet one closed.
+const UDP_LINES = 32;
+const UDP_IDLE_MS = 120000;
 
 function uuidBytes(text) {
   const hex = String(text || '').replace(/-/g, '');
@@ -144,8 +155,9 @@ function ipv6Bytes(host) {
   return out;
 }
 
-/* VLESS: what goes first on the connection, for a TCP connection to host:port. */
-function vlessHeader(idHex, host, port) {
+/* VLESS: what goes first on the connection, for a TCP connection to
+ * host:port (cmd 1) or its datagrams (cmd 2). */
+function vlessHeader(idHex, host, port, cmd = 1) {
   const id = Buffer.from(idHex, 'hex');
   let addr;
   if (net.isIPv4(host)) addr = Buffer.concat([Buffer.from([1]), Buffer.from(host.split('.').map(Number))]);
@@ -155,10 +167,11 @@ function vlessHeader(idHex, host, port) {
     if (!name.length || name.length > 255) throw new Error('a name too long for VLESS');
     addr = Buffer.concat([Buffer.from([2, name.length]), name]);
   }
-  return Buffer.concat([Buffer.from([0]), id, Buffer.from([0, 1, port >> 8, port & 0xff]), addr]);
+  return Buffer.concat([Buffer.from([0]), id, Buffer.from([0, cmd, port >> 8, port & 0xff]), addr]);
 }
 
-function trojanHeader(password, host, port) {
+/* Trojan: the same, cmd 1 a connection, 3 datagrams. */
+function trojanHeader(password, host, port, cmd = 1) {
   const hash = Buffer.from(crypto.createHash('sha224').update(password, 'utf8').digest('hex'), 'latin1');
   let addr;
   if (net.isIPv4(host)) addr = Buffer.concat([Buffer.from([1]), Buffer.from(host.split('.').map(Number))]);
@@ -169,7 +182,84 @@ function trojanHeader(password, host, port) {
     addr = Buffer.concat([Buffer.from([3, name.length]), name]);
   }
   const crlf = Buffer.from('\r\n', 'latin1');
-  return Buffer.concat([hash, crlf, Buffer.from([1]), addr, Buffer.from([port >> 8, port & 0xff]), crlf]);
+  return Buffer.concat([hash, crlf, Buffer.from([cmd]), addr, Buffer.from([port >> 8, port & 0xff]), crlf]);
+}
+
+/* ── datagrams ──────────────────────────────────────────────────────────── */
+
+/* The address in a SOCKS5 datagram header from `off` (its type byte):
+ * { end (where the payload starts), host, port }, or null. */
+function socksAddr(b, off = 0) {
+  const left = b.length - off;
+  if (left < 1) return null;
+  let hostEnd; let host;
+  if (b[off] === 1) {
+    hostEnd = off + 5;
+    if (hostEnd > b.length) return null;
+    host = [...b.subarray(off + 1, off + 5)].join('.');
+  } else if (b[off] === 3) {
+    if (left < 2) return null;
+    const n = b[off + 1];
+    hostEnd = off + 2 + n;
+    if (!n || hostEnd > b.length) return null;
+    host = b.subarray(off + 2, hostEnd).toString('utf8');
+  } else if (b[off] === 4) {
+    hostEnd = off + 17;
+    if (hostEnd > b.length) return null;
+    const g = [];
+    for (let i = 0; i < 8; i++) g.push(b.readUInt16BE(off + 1 + i * 2).toString(16));
+    host = g.join(':');
+  } else return null;
+  if (hostEnd + 2 > b.length) return null;
+  return { end: hostEnd + 2, host, port: b.readUInt16BE(hostEnd) };
+}
+
+/* One datagram as it goes up the connection; `d` is a SOCKS5 datagram
+ * header from its type byte on, then the payload. */
+function udpFrame(kind, d, a) {
+  const n = d.length - a.end;
+  const len = Buffer.from([n >> 8, n & 0xff]);
+  return kind === 'vless' ? Buffer.concat([len, d.subarray(a.end)])
+    : Buffer.concat([d.subarray(0, a.end), len, Buffer.from([13, 10]), d.subarray(a.end)]);
+}
+
+/* The datagrams coming down one connection (VLESS's answer header already
+ * taken off), each as a SOCKS5 datagram header from its type byte and the
+ * payload; VLESS's headed with `head`, their connection's one destination. */
+class UdpReader {
+  constructor(kind, head) { this.kind = kind; this.head = head; this.buf = Buffer.alloc(0); this.bad = false; }
+
+  push(data) {
+    if (this.bad || !data.length) return [];
+    this.buf = this.buf.length ? Buffer.concat([this.buf, data]) : data;
+    const out = [];
+    let at = 0;
+    const b = this.buf;
+    for (;;) {
+      if (this.kind === 'vless') {
+        if (b.length - at < 2) break;
+        const n = b.readUInt16BE(at);
+        if (b.length - at < 2 + n) break;
+        out.push(Buffer.concat([this.head, b.subarray(at + 2, at + 2 + n)]));
+        at += 2 + n;
+      } else {
+        const left = b.length - at;
+        if (left < 2) break;
+        const need = b[at] === 1 ? 7 : b[at] === 4 ? 19 : b[at] === 3 ? 4 + b[at + 1] : -1;
+        if (need < 0) { this.bad = true; break; }
+        if (left < need + 4) break;
+        const a = socksAddr(b.subarray(0, at + need), at);
+        if (!a) { this.bad = true; break; }
+        const n = b.readUInt16BE(a.end);
+        if (b[a.end + 2] !== 13 || b[a.end + 3] !== 10) { this.bad = true; break; }
+        if (b.length < a.end + 4 + n) break;
+        out.push(Buffer.concat([b.subarray(at, a.end), b.subarray(a.end + 4, a.end + 4 + n)]));
+        at = a.end + 4 + n;
+      }
+    }
+    this.buf = at >= b.length ? Buffer.alloc(0) : Buffer.from(b.subarray(at));
+    return out;
+  }
 }
 
 /* ── WebSocket, the little of it a tunnel needs ─────────────────────────── */
@@ -324,15 +414,17 @@ async function connect(p, host, port, opts = {}) {
     s.destroy();
     throw Object.assign(e, { why: e.why || 'protocol' });
   }
-  return new Tunnel(s, p, host, port, rest);
+  return new Tunnel(s, p, host, port, rest, opts.cmd);
 }
 
 class Tunnel extends require('events') {
-  constructor(s, p, host, port, rest) {
+  /* cmd: undefined for a connection, 'udp' for datagrams. */
+  constructor(s, p, host, port, rest, cmd) {
     super();
     this.s = s;
     this.ws = p.net === 'ws';
-    this.header = p.kind === 'vless' ? vlessHeader(p.id, host, port) : trojanHeader(p.password, host, port);
+    this.header = p.kind === 'vless' ? vlessHeader(p.id, host, port, cmd === 'udp' ? 2 : 1)
+      : trojanHeader(p.password, host, port, cmd === 'udp' ? 3 : 1);
     // VLESS's answer starts with two bytes and its additions: taken off.
     this.skip = p.kind === 'vless' ? -1 : 0;   // -1: the two bytes not read yet
     this.pre = Buffer.alloc(0);
@@ -412,6 +504,106 @@ class Tunnel extends require('events') {
   }
 }
 
+/* One connection carrying datagrams, dialled when made (the first ones wait
+ * in a short queue meanwhile; past it they are dropped, as UDP would), its
+ * header going out with the first one. What comes down goes to toApp as a
+ * SOCKS5 datagram header from its type byte and the payload. */
+class UdpLine {
+  constructor(p, head, host, port, toApp, opts, onError) {
+    this.last = Date.now();
+    this.dead = false;
+    this.queue = [];
+    this.t = null;
+    const reader = new UdpReader(p.kind, head);
+    connect(p, host, port, { ...opts, cmd: 'udp' }).then((t) => {
+      if (this.dead) { t.destroy(); return; }
+      this.t = t;
+      t.on('data', (d) => {
+        for (const m of reader.push(d)) { this.last = Date.now(); toApp(m); }
+        if (reader.bad) this.close();
+      });
+      t.on('error', () => {});
+      t.on('close', () => this.close());
+      for (const f of this.queue) t.write(f);
+      this.queue = [];
+    }).catch((e) => { try { onError(e); } catch {} this.close(); });
+  }
+
+  offer(frame) {
+    if (this.dead) return;
+    this.last = Date.now();
+    if (this.t) this.t.write(frame);
+    else if (this.queue.length < 64) this.queue.push(frame);
+  }
+
+  close() {
+    if (this.dead) return;
+    this.dead = true;
+    this.queue = [];
+    if (this.t) this.t.destroy();
+  }
+}
+
+/* UDP ASSOCIATE: a relay on 127.0.0.1 for the engine's datagrams. VLESS
+ * takes one connection for each destination, Trojan one for all; only the
+ * first sender's datagrams are taken (the engine's, after its control
+ * connection gave the user and password); it all ends with the control
+ * connection. */
+function associate(c, p, opts, onError) {
+  const relay = dgram.createSocket('udp4');
+  const lines = new Map();
+  let app = null;
+  let done = false;
+  const toApp = (m) => {
+    if (done || !app) return;
+    relay.send(Buffer.concat([Buffer.from([0, 0, 0]), m]), app.port, app.address);
+  };
+  const sweep = setInterval(() => {
+    const now = Date.now();
+    for (const [k, v] of lines) if (v.dead || now - v.last > UDP_IDLE_MS) { v.close(); lines.delete(k); }
+  }, 5000);
+  if (sweep.unref) sweep.unref();
+  const end = () => {
+    if (done) return;
+    done = true;
+    clearInterval(sweep);
+    try { relay.close(); } catch {}
+    for (const v of lines.values()) v.close();
+    lines.clear();
+  };
+  relay.on('error', end);
+  relay.on('message', (m, from) => {
+    if (done || from.address !== '127.0.0.1') return;
+    if (!app) app = { address: from.address, port: from.port };
+    else if (app.port !== from.port) return;
+    if (m.length < 4 || m[2] !== 0) return;          // fragments are not carried
+    const d = m.subarray(3);
+    const a = socksAddr(d, 0);
+    if (!a) return;
+    const key = p.kind === 'vless' ? d.subarray(0, a.end).toString('hex') : '';
+    let line = lines.get(key);
+    if (!line || line.dead) {
+      if (line) lines.delete(key);
+      if (lines.size >= UDP_LINES) {
+        let oldK = null; let oldV = null;
+        for (const [k, v] of lines) if (!oldV || v.last < oldV.last) { oldK = k; oldV = v; }
+        if (oldV) { oldV.close(); lines.delete(oldK); }
+      }
+      line = new UdpLine(p, Buffer.from(d.subarray(0, a.end)), a.host, a.port, toApp, opts, onError);
+      lines.set(key, line);
+    }
+    line.offer(udpFrame(p.kind, d, a));
+  });
+  relay.bind(0, '127.0.0.1', () => {
+    if (done) return;
+    const port = relay.address().port;
+    c.write(Buffer.from([5, 0, 0, 1, 127, 0, 0, 1, port >> 8, port & 0xff]));
+  });
+  c.on('data', () => {});
+  c.on('close', end);
+  c.on('end', end);
+}
+
 /* ── the local client ───────────────────────────────────────────────────── */
 
 /* A SOCKS5 server on 127.0.0.1 that sends every connection through the
@@ -449,7 +641,7 @@ function startClient(p, { user = '', pass = '', onError = () => {}, ca = null, c
       }
       if (st === 1) {
         if (b.length < 5) return;
-        if (b[0] !== 5 || b[1] !== 1) { c.end(Buffer.from([5, 7, 0, 1, 0, 0, 0, 0, 0, 0])); return; }
+        if (b[0] !== 5 || (b[1] !== 1 && b[1] !== 3)) { c.end(Buffer.from([5, 7, 0, 1, 0, 0, 0, 0, 0, 0])); return; }
         let host; let at;
         if (b[3] === 1) { if (b.length < 10) return; host = [...b.subarray(4, 8)].join('.'); at = 8; } else if (b[3] === 3) {
           if (b.length < 7 + b[4]) return;
@@ -464,6 +656,7 @@ function startClient(p, { user = '', pass = '', onError = () => {}, ca = null, c
         const early = b.subarray(at + 2);
         st = 2;
         c.removeListener('data', onData);
+        if (b[1] === 3) { associate(c, p, { ca, connectTo }, onError); return; }
         c.pause();
         connect(p, host, port, { ca, connectTo }).then((t) => {
           if (c.destroyed) { t.destroy(); return; }
@@ -507,4 +700,4 @@ function startClient(p, { user = '', pass = '', onError = () => {}, ca = null, c
   });
 }
 
-module.exports = { NETS, parseLink, describe, uuidBytes, vlessHeader, trojanHeader, wsFrame, WsReader, dial, connect, startClient, Tunnel };
+module.exports = { NETS, parseLink, describe, uuidBytes, vlessHeader, trojanHeader, socksAddr, udpFrame, UdpReader, wsFrame, WsReader, dial, connect, startClient, Tunnel };

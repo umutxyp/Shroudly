@@ -206,6 +206,33 @@ function windowsArgv(line) {
     t.ok(ae.escalate('1.1.1.1') === false && ae.stats() === null, 'no status file: nothing');
     fs.rmSync(d, { recursive: true, force: true });
   }
+  // The UDP gate's file (core/src/udpgate.h, supervise.h F.udpgate).
+  {
+    const { udpGateText } = require(path.join(ROOT, 'electron', 'advanced-mode.js'));
+    const g = { port: 41234, user: 'ab12', pass: 'cd34ef', exclude: ['198.51.100.6', '2001:db8::1', 'x.com', '1.2.3.4\nport=9'] };
+    t.ok(udpGateText(g) === 'port=41234\nuser=ab12\npass=cd34ef\nexclude=198.51.100.6,2001:db8::1\n',
+      'the gate\'s file: four lines, only addresses left out');
+    t.ok([null, { ...g, port: 0 }, { ...g, port: 70000 }, { ...g, port: '41234' }, { ...g, user: '' }, { ...g, user: 'a b' }, { ...g, pass: 'x\ny' }]
+      .every((x) => udpGateText(x) === null), 'no port, a bad port, an empty or spaced user, a line break: no file');
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-ugate-'));
+    const said = [];
+    const am = new AdvancedMode((l, m) => said.push(m));
+    const file = path.join(d, 'status.log.udpgate');
+    const read = () => { try { return fs.readFileSync(file, 'utf8'); } catch { return null; } };
+    am.setUdpGate(g);
+    t.ok(read() === null, 'Advanced mode off: kept, not written');
+    am.statusFile = path.join(d, 'status.log'); am.ctl = am.statusFile; am.active = true;
+    am._writeUdpGate();
+    t.ok(read() === udpGateText(g), 'at a start: written');
+    am.setUdpGate({ ...g, exclude: ['198.51.100.6', '203.0.113.9'] });
+    t.ok(read().includes('exclude=198.51.100.6,203.0.113.9') && !fs.existsSync(`${file}.tmp`), 'changed: written again, whole');
+    am.setUdpGate(null);
+    t.ok(read() === null, 'off: the file removed');
+    am.setUdpGate(g);
+    t.ok(read() === udpGateText(g) && said.filter((m) => /calls and games of programs that ignore the proxy/.test(m)).length === 1,
+      `on again: written, and said once (${said.join(' | ')})`);
+    fs.rmSync(d, { recursive: true, force: true });
+  }
   // Standby (pause / start from standby): an engine stand-in that answers the
   // standby file as supervise.c does.
   {

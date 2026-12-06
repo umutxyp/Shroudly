@@ -46,6 +46,13 @@ typedef struct {
    * be SOCKS5 and give exactly these. */
   char     auth_user[256];
   char     auth_pass[256];
+  /* --gate-auth-file: Advanced mode's UDP gate (udpgate.h) asks for its
+   * associations with these (offering only username/password): their
+   * datagrams go through the user's own server or nowhere, never straight
+   * out, where the gate would take them again. Other clients are taken as
+   * before. Empty: no gate. */
+  char     gate_user[256];
+  char     gate_pass[256];
   /* --upstream-file: the user's own server (a SOCKS5 or HTTP proxy) that
    * every connection to a name goes through; it looks the name up and
    * connects. 0: none, 1: SOCKS5, 2: HTTP CONNECT. User and password are
@@ -101,6 +108,7 @@ int  engine_add_watch(engine_config *cfg, const char *domain);
  * cfg. Each part 1..255 bytes. 0 on success, -1 when the file cannot be read
  * or does not hold that. */
 int  engine_load_auth(engine_config *cfg, const char *path);
+int  engine_load_gate_auth(engine_config *cfg, const char *path);
 
 typedef struct {
   _Atomic uint64_t conns_total;

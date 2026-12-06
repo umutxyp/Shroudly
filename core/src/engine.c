@@ -1300,6 +1300,8 @@ typedef struct {
    * next ones (http_keepalive): HTTP/1.1, no body, nothing that changes the
    * connection (Expect, Upgrade, a client's own "close"). */
   int      ka;
+  /* Advanced mode's UDP gate (socks_accept, --gate-auth-file). */
+  int      gate;
 } socks_req;
 
 static int recv_exact(sock_t c, uint8_t *b, int n) {
@@ -1384,7 +1386,7 @@ static int socks4_accept(sock_t c, int cmd, socks_req *rq) {
  * SOCKS5 client must offer username/password (method 0x02, RFC 1929) and
  * give the ones in the file; SOCKS4, which has no password, is refused.
  * Without it nothing changes. */
-int engine_load_auth(engine_config *cfg, const char *path) {
+static int load_user_pass(const char *path, char *user, char *pass) {
   FILE *f = fopen_utf8(path, "rb");
   if (!f) return -1;
   char line[600];
@@ -1398,11 +1400,14 @@ int engine_load_auth(engine_config *cfg, const char *path) {
   if (!colon) return -1;
   size_t ul = (size_t)(colon - line), pl = n - ul - 1;
   if (ul < 1 || ul > 255 || pl < 1 || pl > 255) return -1;
-  memcpy(cfg->auth_user, line, ul); cfg->auth_user[ul] = 0;
-  memcpy(cfg->auth_pass, colon + 1, pl); cfg->auth_pass[pl] = 0;
+  memcpy(user, line, ul); user[ul] = 0;
+  memcpy(pass, colon + 1, pl); pass[pl] = 0;
   memset(line, 0, sizeof(line));
   return 0;
 }
+
+int engine_load_auth(engine_config *cfg, const char *path) { return load_user_pass(path, cfg->auth_user, cfg->auth_pass); }
+int engine_load_gate_auth(engine_config *cfg, const char *path) { return load_user_pass(path, cfg->gate_user, cfg->gate_pass); }
 
 /* --upstream-file: "socks5://[user:pass@]host:port" or "http://..." on one
  * line. The user name and password may hold any character but "@" and a
@@ -1638,18 +1643,19 @@ static int same_secret(const uint8_t *a, size_t al, const char *b) {
 }
 
 /* RFC 1929: VER(1) ULEN(1) UNAME PLEN(1) PASSWD, answered 01 00 or 01 01. */
-static int socks5_auth(sock_t c) {
+static int socks5_auth_as(sock_t c, const char *user, const char *pass) {
   uint8_t h[2], u[255], p[255], pl;
   if (recv_exact(c, h, 2) != 0 || h[0] != 0x01 || h[1] == 0) return -1;
   if (recv_exact(c, u, h[1]) != 0) return -1;
   if (recv_exact(c, &pl, 1) != 0 || pl == 0) return -1;
   if (recv_exact(c, p, pl) != 0) return -1;
   /* Both are checked whatever the first gives. */
-  int ok = same_secret(u, h[1], g_cfg.auth_user) & same_secret(p, pl, g_cfg.auth_pass);
+  int ok = same_secret(u, h[1], user) & same_secret(p, pl, pass);
   uint8_t rep[2] = { 0x01, ok ? 0x00 : 0x01 };
   sock_send_all(c, rep, 2, 0);
   return ok ? 0 : -1;
 }
+static int socks5_auth(sock_t c) { return socks5_auth_as(c, g_cfg.auth_user, g_cfg.auth_pass); }
 
 /* HTTP CONNECT, for the programs that can be given only an HTTP proxy.
  * Windows' WinHTTP drops a PAC's SOCKS entries (it answers "no proxy"), so a
@@ -1968,12 +1974,17 @@ static int socks_accept(sock_t c, socks_req *rq) {
   rq->ver = 5;
   int nm = b[1];
   if (nm > 0) { if (recv_exact(c, b, nm) != 0) return -1; }
-  uint8_t want = auth ? 0x02 : 0x00;
+  /* Advanced mode's UDP gate offers username/password alone, and gives its
+   * own (--gate-auth-file): known as the gate from then on. */
+  int gate = !auth && g_cfg.gate_user[0] && nm == 1 && b[0] == 0x02;
+  uint8_t want = auth || gate ? 0x02 : 0x00;
   int offered = !auth;   /* without authentication every client is taken, as always */
   for (int i = 0; i < nm; i++) if (b[i] == want) offered = 1;
   uint8_t rep[2] = { 0x05, offered ? want : 0xFF };
   if (sock_send_all(c, rep, 2, 0) != 0 || !offered) return -1;
   if (auth && socks5_auth(c) != 0) return -1;
+  if (gate && socks5_auth_as(c, g_cfg.gate_user, g_cfg.gate_pass) != 0) return -1;
+  rq->gate = gate;
 
   if (recv_exact(c, b, 4) != 0) return -1;
   if (b[0] != 0x05 || (b[1] != 0x01 && b[1] != 0x03)) {   /* CONNECT, UDP ASSOCIATE */
@@ -3405,6 +3416,8 @@ typedef struct {
    * one was last asked for (0: never). */
   sock_t up_ctl, up_udp;
   uint64_t up_t;
+  /* Advanced mode's UDP gate: through the user's own server or dropped. */
+  int gate;
 } udp_assoc;
 
 /* Private and link-local ranges (a LAN's own resolver lives there): IPv4
@@ -3786,6 +3799,7 @@ static int udp_dst_lan(const sudp_dst *d) {
 static int udp_up_ready(udp_assoc *u);
 static void udp_up_close(udp_assoc *u);
 static void udp_up_note(int heard);
+static int up_relay_is(const sudp_dst *d);
 
 /* A datagram's destination or source as text (a name as it is). */
 static int sudp_text(const sudp_dst *d, char *out, size_t n) {
@@ -3906,6 +3920,10 @@ static void udp_from_client(udp_assoc *u) {
      * through it, as it came, header and all: calls and games leave from
      * the server, and no STUN answer can tell this device's own address.
      * One the server's relay cannot take now is dropped, as UDP would. */
+    /* A datagram of the gate's to the server's own relay is this engine's
+     * own, taken on its way out before the app left that address out: never
+     * carried again (it would go round and round). */
+    if (u->gate && up_relay_is(&d)) continue;
     if (g_cfg.upstream_kind == 1 && d.port != 53 && !udp_dst_lan(&d) && udp_up_ready(u)) {
       u->other = 1;
       u->buf[0] = u->buf[1] = 0;
@@ -3917,6 +3935,10 @@ static void udp_from_client(udp_assoc *u) {
       }
       continue;
     }
+    /* The gate's datagrams went past the system proxy to begin with: sent
+     * straight from here they would only be taken by it again. Without the
+     * server they are dropped (the app then stops the gate: upstream_udp). */
+    if (u->gate) continue;
     /* With the user's own server, a STUN binding request to the internet:
      * dropped. Its answer says the address it came from, and a web page
      * reads that through WebRTC: this device's own address, beside the
@@ -3982,6 +4004,7 @@ static void udp_associate(sock_t client, const socks_req *rq) {
   udp_assoc u;
   memset(&u, 0, sizeof(u));
   u.relay = u.out4 = u.out6 = u.dns = u.up_ctl = u.up_udp = SOCK_INVALID;
+  u.gate = rq->gate;
   socklen_t pl = sizeof(u.peer);
   if (getpeername(client, (struct sockaddr *)&u.peer, &pl) != 0 || !is_loopback4(&u.peer)) {
     socks5_reply(client, 0x02);   /* not allowed: datagrams are for this machine only */
@@ -5154,6 +5177,47 @@ static void udp_up_note(int heard) {
     engine_printf("{\"type\":\"upstream_udp\",\"ok\":0,\"why\":\"silent\"}\n");
 }
 
+/* The relays the server named, but for this computer's own (Shroudly's
+ * local client): each said once ("upstream_relay", its address), so Advanced
+ * mode's UDP gate leaves the engine's own datagrams to it alone. */
+#define UP_RELAYS 8
+static struct { int v6; uint8_t a[16]; } g_up_relays[UP_RELAYS];
+static int g_up_nrelays = 0;
+static mutex_t g_up_relay_mx;
+
+static void up_relay_seen(const struct sockaddr_storage *to) {
+  int v6 = to->ss_family == AF_INET6;
+  const uint8_t *a = v6 ? (const uint8_t *)&((const struct sockaddr_in6 *)to)->sin6_addr
+                        : (const uint8_t *)&((const struct sockaddr_in *)to)->sin_addr;
+  if (v6 ? (a[0] == 0 && memcmp(a, "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\1", 16) == 0) : a[0] == 127) return;
+  int fresh = 1;
+  mutex_lock(&g_up_relay_mx);
+  for (int i = 0; i < g_up_nrelays && fresh; i++)
+    if (g_up_relays[i].v6 == v6 && memcmp(g_up_relays[i].a, a, v6 ? 16 : 4) == 0) fresh = 0;
+  if (fresh) {
+    int k = g_up_nrelays < UP_RELAYS ? g_up_nrelays++ : UP_RELAYS - 1;
+    g_up_relays[k].v6 = v6;
+    memset(g_up_relays[k].a, 0, 16);
+    memcpy(g_up_relays[k].a, a, v6 ? 16 : 4);
+  }
+  mutex_unlock(&g_up_relay_mx);
+  if (fresh) {
+    char t[64];
+    if (inet_ntop(v6 ? AF_INET6 : AF_INET, a, t, sizeof t))
+      engine_printf("{\"type\":\"upstream_relay\",\"addr\":\"%s\"}\n", t);
+  }
+}
+
+static int up_relay_is(const sudp_dst *d) {
+  if (d->atyp == 3) return 0;
+  int v6 = d->atyp == 4, hit = 0;
+  mutex_lock(&g_up_relay_mx);
+  for (int i = 0; i < g_up_nrelays && !hit; i++)
+    if (g_up_relays[i].v6 == v6 && memcmp(g_up_relays[i].a, d->addr, v6 ? 16 : 4) == 0) hit = 1;
+  mutex_unlock(&g_up_relay_mx);
+  return hit;
+}
+
 /* An association there: its control connection (it lives as long as that
  * does), the relay in *to. SOCK_INVALID when none; *refused when the server
  * answered that it does not take the command. */
@@ -5244,6 +5308,7 @@ static int udp_up_ready(udp_assoc *u) {
     return 0;
   }
   u->up_ctl = c; u->up_udp = d;
+  up_relay_seen(&to);
   if (atomic_exchange(&g_up_udp_told, 1) == 0) engine_printf("{\"type\":\"upstream_udp\",\"ok\":1}\n");
   return 1;
 }
@@ -6712,6 +6777,7 @@ static void engine_init_once(void) {
   mutex_init(&g_ok_mx);
   mutex_init(&g_win_mx);
   mutex_init(&g_fambad_mx);
+  mutex_init(&g_up_relay_mx);
   mutex_init(&g_cool_mx);
   mutex_init(&g_fb_mx);
   mutex_init(&g_cuts_mx);

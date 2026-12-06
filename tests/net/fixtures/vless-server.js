@@ -58,9 +58,11 @@ class ClientFrames {
  *   split (send answers in pieces of this many bytes), addons (bytes of
  *   additions in the VLESS answer) }
  * -> { port, close(), seen: { requests: [{ host, port }], badAuth, hostHeaders: [],
- *      paths: [], sni: [], unmasked, pongs } } */
+ *      paths: [], sni: [], unmasked, pongs, udpConns, datagrams: [{ host, port, data }] } }
+ * Datagrams (VLESS 0x02, Trojan 0x03) are answered by the server itself:
+ * each with "echo:" and what it carried, as from where it went. */
 function start(o) {
-  const seen = { requests: [], badAuth: 0, hostHeaders: [], paths: [], sni: [], unmasked: 0, pongs: 0, userAgents: [] };
+  const seen = { requests: [], badAuth: 0, hostHeaders: [], paths: [], sni: [], unmasked: 0, pongs: 0, userAgents: [], udpConns: 0, datagrams: [] };
   const open = new Set();
   const onConn = (s) => {
     open.add(s);
@@ -79,8 +81,43 @@ function start(o) {
         s.write(o.net === 'ws' ? serverFrame(part) : part);
       }
     };
+    let udp = null;   // VLESS: { host, port } of the connection; Trojan: {}
+    let first = Buffer.alloc(0);
+    const sendOnce = (d) => { if (first.length) { send(Buffer.concat([first, d])); first = Buffer.alloc(0); } else send(d); };
+    const udpFeed = () => {
+      for (;;) {
+        if (o.kind === 'vless') {
+          if (buf.length < 2) return;
+          const n = buf.readUInt16BE(0);
+          if (buf.length < 2 + n) return;
+          const data = buf.subarray(2, 2 + n);
+          buf = buf.subarray(2 + n);
+          seen.datagrams.push({ host: udp.host, port: udp.port, data: data.toString('latin1') });
+          const back = Buffer.concat([Buffer.from('echo:'), data]);
+          sendOnce(Buffer.concat([Buffer.from([back.length >> 8, back.length & 0xff]), back]));
+        } else {
+          if (buf.length < 2) return;
+          const t = buf[0];
+          const alen = t === 1 ? 4 : t === 4 ? 16 : t === 3 ? 1 + buf[1] : -1;
+          if (alen < 0) { s.destroy(); return; }
+          const hl = 1 + alen + 2;
+          if (buf.length < hl + 4) return;
+          const n = buf.readUInt16BE(hl);
+          if (buf[hl + 2] !== 13 || buf[hl + 3] !== 10) { s.destroy(); return; }
+          if (buf.length < hl + 4 + n) return;
+          const host = t === 1 ? [...buf.subarray(1, 5)].join('.') : t === 3 ? buf.subarray(2, 2 + buf[1]).toString() : 'v6';
+          const head = Buffer.from(buf.subarray(0, hl));
+          const data = buf.subarray(hl + 4, hl + 4 + n);
+          buf = buf.subarray(hl + 4 + n);
+          seen.datagrams.push({ host, port: head.readUInt16BE(hl - 2), data: data.toString('latin1') });
+          const back = Buffer.concat([Buffer.from('echo:'), data]);
+          send(Buffer.concat([head, Buffer.from([back.length >> 8, back.length & 0xff, 13, 10]), back]));
+        }
+      }
+    };
     const feed = (data) => {
       if (stage === 'relay') { up.write(data); return; }
+      if (stage === 'udp') { buf = Buffer.concat([buf, data]); udpFeed(); return; }
       buf = Buffer.concat([buf, data]);
       let host; let port; let at;
       if (o.kind === 'vless') {
@@ -89,7 +126,8 @@ function start(o) {
         const addons = buf[17];
         if (buf.length < 18 + addons + 4) return;
         at = 18 + addons;
-        if (buf[at] !== 1) { s.destroy(); return; }
+        if (buf[at] !== 1 && buf[at] !== 2) { s.destroy(); return; }
+        if (buf[at] === 2) udp = {};
         port = buf.readUInt16BE(at + 1);
         const atyp = buf[at + 3];
         at += 4;
@@ -107,7 +145,8 @@ function start(o) {
         if (buf.subarray(0, 56).toString('latin1') !== want || buf.subarray(56, 58).toString('latin1') !== '\r\n') { seen.badAuth++; s.destroy(); return; }
         at = 58;
         if (buf.length < at + 2) return;
-        if (buf[at] !== 1) { s.destroy(); return; }
+        if (buf[at] !== 1 && buf[at] !== 3) { s.destroy(); return; }
+        if (buf[at] === 3) udp = {};
         const atyp = buf[at + 1];
         at += 2;
         if (atyp === 1) { if (buf.length < at + 4) return; host = [...buf.subarray(at, at + 4)].join('.'); at += 4; } else if (atyp === 3) {
@@ -123,6 +162,15 @@ function start(o) {
         at += 4;
       }
       const rest = buf.subarray(at);
+      if (udp) {
+        seen.udpConns++;
+        udp.host = host; udp.port = port;
+        stage = 'udp';
+        first = o.kind === 'vless' ? Buffer.concat([Buffer.from([0, (o.addons || Buffer.alloc(0)).length]), o.addons || Buffer.alloc(0)]) : Buffer.alloc(0);
+        buf = Buffer.from(rest);
+        udpFeed();
+        return;
+      }
       seen.requests.push({ host, port });
       stage = 'relay';
       up = o.dial(host, port);
@@ -133,8 +181,8 @@ function start(o) {
       up.on('close', () => { if (!s.destroyed) s.end(); });
       s.on('close', () => up.destroy());
       // VLESS answers with its version, a length, and that many bytes of additions.
-      let first = o.kind === 'vless' ? Buffer.concat([Buffer.from([0, (o.addons || Buffer.alloc(0)).length]), o.addons || Buffer.alloc(0)]) : Buffer.alloc(0);
-      up.on('data', (d) => { if (first.length) { send(Buffer.concat([first, d])); first = Buffer.alloc(0); } else send(d); });
+      first = o.kind === 'vless' ? Buffer.concat([Buffer.from([0, (o.addons || Buffer.alloc(0)).length]), o.addons || Buffer.alloc(0)]) : Buffer.alloc(0);
+      up.on('data', (d) => sendOnce(d));
       if (rest.length) up.write(rest);
     };
     s.on('data', (d) => {
