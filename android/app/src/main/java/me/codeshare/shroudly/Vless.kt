@@ -4,16 +4,23 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.net.DatagramPacket
+import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketAddress
 import java.net.SocketTimeoutException
 import java.net.URLDecoder
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLSession
 import javax.net.ssl.SSLSocket
@@ -31,6 +38,12 @@ import javax.net.ssl.SSLSocketFactory
  *           bytes, then data.
  *   Trojan  the SHA-224 of the password in hex, CRLF, 0x01, the address as
  *           SOCKS5 writes it, the port, CRLF; only data comes back.
+ * Datagrams (the engine's UDP ASSOCIATE):
+ *   VLESS   the same header with 0x02 (UDP), one connection for each
+ *           destination, each datagram [length (2 bytes)][payload] both ways;
+ *   Trojan  the header with 0x03, one connection for all of them, each
+ *           datagram [address as SOCKS5 writes it][port][length] CRLF
+ *           [payload] both ways.
  * carried over plain TCP, a WebSocket (binary messages, masked on the way
  * up) or HTTPUpgrade (the WebSocket's opening request and answer, then the
  * bytes as they are), each with the system's TLS or without.
@@ -44,6 +57,8 @@ import javax.net.ssl.SSLSocketFactory
 object Vless {
     val NETS = listOf("tcp", "ws", "httpupgrade")
     private const val LINGER_MS = 10_000L
+    private const val UDP_LINES = 32
+    private const val UDP_IDLE_MS = 120_000L
     private const val WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
     private const val WS_MAX_FRAME = 16 * 1024 * 1024
 
@@ -172,12 +187,13 @@ object Vless {
 
     private fun hexBytes(hex: String) = ByteArray(hex.length / 2) { hex.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
 
-    /* VLESS: what goes first on the connection, for a TCP connection to host:port. */
-    fun vlessHeader(idHex: String, host: String, port: Int): ByteArray {
+    /* VLESS: what goes first on the connection, for a TCP connection to
+     * host:port (cmd 2: datagrams to it). */
+    fun vlessHeader(idHex: String, host: String, port: Int, cmd: Int = 1): ByteArray {
         val o = ByteArrayOutputStream()
         o.write(0)
         o.write(hexBytes(idHex))
-        o.write(byteArrayOf(0, 1, (port shr 8).toByte(), port.toByte()))
+        o.write(byteArrayOf(0, cmd.toByte(), (port shr 8).toByte(), port.toByte()))
         val v4 = ipv4Bytes(host)
         val v6 = if (v4 == null) ipv6Bytes(host) else null
         when {
@@ -192,11 +208,12 @@ object Vless {
         return o.toByteArray()
     }
 
-    fun trojanHeader(password: String, host: String, port: Int): ByteArray {
+    /* Trojan: the same (cmd 3: datagrams, to host:port first). */
+    fun trojanHeader(password: String, host: String, port: Int, cmd: Int = 1): ByteArray {
         val o = ByteArrayOutputStream()
         val hash = MessageDigest.getInstance("SHA-224").digest(password.toByteArray(Charsets.UTF_8))
         o.write(hash.joinToString("") { "%02x".format(it.toInt() and 0xff) }.toByteArray(Charsets.ISO_8859_1))
-        o.write(byteArrayOf(13, 10, 1))
+        o.write(byteArrayOf(13, 10, cmd.toByte()))
         val v4 = ipv4Bytes(host)
         val v6 = if (v4 == null) ipv6Bytes(host) else null
         when {
@@ -210,6 +227,81 @@ object Vless {
         }
         o.write(byteArrayOf((port shr 8).toByte(), port.toByte(), 13, 10))
         return o.toByteArray()
+    }
+
+    // ── datagrams ──
+
+    /* The address in a SOCKS5 datagram header from `off` (its type byte):
+     * where the payload starts, the host as text and the port; null when it
+     * is not one. */
+    class Addr(val end: Int, val host: String, val port: Int)
+
+    fun socksAddr(b: ByteArray, off: Int, len: Int): Addr? {
+        val lim = off + len
+        if (len < 1) return null
+        val (hostEnd, host) = when (b[off].toInt()) {
+            1 -> (off + 5).let { e -> if (e > lim) return null; e to (1..4).joinToString(".") { (b[off + it].toInt() and 0xff).toString() } }
+            3 -> {
+                if (len < 2) return null
+                val n = b[off + 1].toInt() and 0xff
+                val e = off + 2 + n
+                if (n == 0 || e > lim) return null
+                e to String(b, off + 2, n, Charsets.UTF_8)
+            }
+            4 -> (off + 17).let { e -> if (e > lim) return null; e to (0 until 8).joinToString(":") { g -> (((b[off + 1 + g * 2].toInt() and 0xff) shl 8) or (b[off + 2 + g * 2].toInt() and 0xff)).toString(16) } }
+            else -> return null
+        }
+        if (hostEnd + 2 > lim) return null
+        return Addr(hostEnd + 2, host, ((b[hostEnd].toInt() and 0xff) shl 8) or (b[hostEnd + 1].toInt() and 0xff))
+    }
+
+    /* One datagram as it goes up the connection; `d` is a SOCKS5 datagram
+     * header from its type byte on, then the payload. */
+    fun udpFrame(kind: String, d: ByteArray, a: Addr): ByteArray {
+        val n = d.size - a.end
+        val len = byteArrayOf((n shr 8).toByte(), n.toByte())
+        return if (kind == "vless") len + d.copyOfRange(a.end, d.size)
+        else d.copyOfRange(0, a.end) + len + byteArrayOf(13, 10) + d.copyOfRange(a.end, d.size)
+    }
+
+    /* The datagrams coming down one connection (VLESS's answer header
+     * already taken off), each as a SOCKS5 datagram header from its type
+     * byte and the payload; VLESS's are headed with `head`, the one
+     * destination of their connection. */
+    class UdpReader(private val kind: String, private val head: ByteArray) {
+        private var buf = ByteArray(0)
+        var bad = false
+            private set
+
+        fun push(data: ByteArray): List<ByteArray> {
+            if (bad || data.isEmpty()) return emptyList()
+            buf += data
+            val out = ArrayList<ByteArray>()
+            var at = 0
+            while (true) {
+                if (kind == "vless") {
+                    if (buf.size - at < 2) break
+                    val n = ((buf[at].toInt() and 0xff) shl 8) or (buf[at + 1].toInt() and 0xff)
+                    if (buf.size - at < 2 + n) break
+                    out.add(head + buf.copyOfRange(at + 2, at + 2 + n))
+                    at += 2 + n
+                } else {
+                    // The address: wait for all of it, then the length and CRLF.
+                    val left = buf.size - at
+                    if (left < 2) break
+                    val need = when (buf[at].toInt()) { 1 -> 7; 4 -> 19; 3 -> 4 + (buf[at + 1].toInt() and 0xff); else -> { bad = true; break } }
+                    if (left < need + 4) break
+                    val a = socksAddr(buf, at, need) ?: run { bad = true; null } ?: break
+                    val n = ((buf[a.end].toInt() and 0xff) shl 8) or (buf[a.end + 1].toInt() and 0xff)
+                    if (buf[a.end + 2].toInt() != 13 || buf[a.end + 3].toInt() != 10) { bad = true; break }
+                    if (buf.size < a.end + 4 + n) break
+                    out.add(buf.copyOfRange(at, a.end) + buf.copyOfRange(a.end + 4, a.end + 4 + n))
+                    at = a.end + 4 + n
+                }
+            }
+            buf = if (at >= buf.size) ByteArray(0) else buf.copyOfRange(at, buf.size)
+            return out
+        }
     }
 
     // ── WebSocket, the little of it a tunnel needs ──
@@ -428,7 +520,8 @@ object Vless {
                     co.write(byteArrayOf(1, 0))
                 }
                 val req = readN(ci, 4)
-                if (req[1].toInt() != 1) { co.write(byteArrayOf(5, 7, 0, 1, 0, 0, 0, 0, 0, 0)); return }
+                val cmd = req[1].toInt()
+                if (cmd != 1 && cmd != 3) { co.write(byteArrayOf(5, 7, 0, 1, 0, 0, 0, 0, 0, 0)); return }
                 val host = when (req[3].toInt()) {
                     1 -> readN(ci, 4).joinToString(".") { (it.toInt() and 0xff).toString() }
                     3 -> String(readN(ci, readN(ci, 1)[0].toInt() and 0xff), Charsets.UTF_8)
@@ -437,6 +530,7 @@ object Vless {
                 }
                 val pb = readN(ci, 2)
                 val port = ((pb[0].toInt() and 0xff) shl 8) or (pb[1].toInt() and 0xff)
+                if (cmd == 3) { associate(c, ci, co); return }
                 val s: Socket
                 val rest: ByteArray
                 try {
@@ -482,6 +576,157 @@ object Vless {
             } finally {
                 try { up?.close() } catch (_: IOException) {}
                 try { c.close() } catch (_: IOException) {}
+            }
+        }
+
+        /*
+         * One connection carrying datagrams: dialled on its own thread (the
+         * first datagrams wait in a short queue meanwhile; past it they are
+         * dropped, as UDP would), its header going out with the first one.
+         * What comes down goes to toApp as a SOCKS5 datagram header from
+         * its type byte and the payload.
+         */
+        private inner class UdpLine(private val head: ByteArray, private val host: String, private val port: Int, private val toApp: (ByteArray) -> Unit) {
+            @Volatile var last = System.currentTimeMillis()
+            @Volatile var dead = false
+                private set
+            private val queue = LinkedBlockingQueue<ByteArray>(64)
+            @Volatile private var sock: Socket? = null
+
+            init { Thread({ run() }, "vless-udp").apply { isDaemon = true }.start() }
+
+            fun offer(frame: ByteArray) {
+                last = System.currentTimeMillis()
+                queue.offer(frame)
+            }
+
+            fun close() {
+                dead = true
+                queue.offer(ByteArray(0))
+                try { sock?.close() } catch (_: IOException) {}
+            }
+
+            private fun run() {
+                try {
+                    val s = dial()
+                    sock = s
+                    if (dead) return
+                    val rest = if (l.net != "tcp") upgrade(s) else ByteArray(0)
+                    val ws = l.net == "ws"
+                    val so = s.getOutputStream()
+                    val lock = Any()
+                    fun send(b: ByteArray) { synchronized(lock) { if (ws) so.write(wsFrame(b)) else so.write(b); so.flush() } }
+                    Thread({
+                        try {
+                            var first = true
+                            while (!dead) {
+                                val f = queue.poll(60, TimeUnit.SECONDS) ?: continue
+                                if (f.isEmpty()) break
+                                if (first) {
+                                    first = false
+                                    send((if (l.kind == "vless") vlessHeader(l.id, host, port, 2) else trojanHeader(l.password, host, port, 3)) + f)
+                                } else send(f)
+                            }
+                        } catch (_: Exception) {}
+                        close()
+                    }, "vless-udp-up").apply { isDaemon = true }.start()
+                    val reader = if (ws) WsReader { d -> try { synchronized(lock) { so.write(wsFrame(d, 0, d.size, 10)); so.flush() } } catch (_: IOException) {} } else null
+                    val udp = UdpReader(l.kind, head)
+                    var skip = if (l.kind == "vless") -1 else 0
+                    var pre = ByteArray(0)
+                    fun hand(d0: ByteArray): Boolean {
+                        var d = d0
+                        if (skip != 0) {
+                            pre += d
+                            if (skip < 0) {
+                                if (pre.size < 2) return true
+                                if (pre[0].toInt() != 0) return false
+                                skip = 2 + (pre[1].toInt() and 0xff)
+                            }
+                            if (pre.size < skip) return true
+                            d = pre.copyOfRange(skip, pre.size)
+                            pre = ByteArray(0)
+                            skip = 0
+                        }
+                        for (m in udp.push(d)) { last = System.currentTimeMillis(); toApp(m) }
+                        return !udp.bad
+                    }
+                    if (rest.isNotEmpty() && !hand(reader?.push(rest) ?: rest)) return
+                    val i = s.getInputStream()
+                    val b = ByteArray(32 * 1024)
+                    while (!dead && reader?.closed != true) {
+                        val n = i.read(b)
+                        if (n < 0) break
+                        if (!hand(if (reader != null) reader.push(b, 0, n) else b.copyOfRange(0, n))) break
+                    }
+                } catch (e: Refused) {
+                    onError(e.why)
+                } catch (_: Exception) {
+                } finally {
+                    close()
+                }
+            }
+        }
+
+        /*
+         * UDP ASSOCIATE: a relay on 127.0.0.1 for the engine's datagrams.
+         * VLESS takes one connection for each destination (at most
+         * UDP_LINES, the one used longest ago closed for a new one), Trojan
+         * one for all; a connection quiet for UDP_IDLE_MS is closed. Only
+         * the first sender's datagrams are taken (the engine's, after its
+         * control connection gave the user and password); it all ends with
+         * the control connection.
+         */
+        private fun associate(c: Socket, ci: InputStream, co: OutputStream) {
+            val relay = DatagramSocket(InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0))
+            val lines = ConcurrentHashMap<String, UdpLine>()
+            val app = AtomicReference<SocketAddress?>(null)
+            val done = AtomicBoolean(false)
+            val toApp: (ByteArray) -> Unit = { m ->
+                app.get()?.let { to ->
+                    val msg = byteArrayOf(0, 0, 0) + m
+                    try { relay.send(DatagramPacket(msg, msg.size, to)) } catch (_: IOException) {}
+                }
+            }
+            try {
+                val p = relay.localPort
+                co.write(byteArrayOf(5, 0, 0, 1, 127, 0, 0, 1, (p shr 8).toByte(), p.toByte()))
+                co.flush()
+                Thread({
+                    val b = ByteArray(65536)
+                    relay.soTimeout = 5_000
+                    while (!done.get()) {
+                        val pk = DatagramPacket(b, b.size)
+                        try {
+                            relay.receive(pk)
+                        } catch (_: SocketTimeoutException) {
+                            val now = System.currentTimeMillis()
+                            for ((k, v) in lines) if (v.dead || now - v.last > UDP_IDLE_MS) { v.close(); lines.remove(k, v) }
+                            continue
+                        } catch (_: IOException) { break }
+                        if (!pk.address.isLoopbackAddress) continue
+                        if (!app.compareAndSet(null, pk.socketAddress) && app.get() != pk.socketAddress) continue
+                        if (pk.length < 4 || b[2].toInt() != 0) continue   // fragments are not carried
+                        val d = b.copyOfRange(3, pk.length)
+                        val a = socksAddr(d, 0, d.size) ?: continue
+                        val key = if (l.kind == "vless") d.copyOfRange(0, a.end).joinToString(",") else ""
+                        var line = lines[key]
+                        if (line == null || line.dead) {
+                            if (line != null) lines.remove(key, line)
+                            if (lines.size >= UDP_LINES) lines.entries.minByOrNull { it.value.last }?.let { it.value.close(); lines.remove(it.key, it.value) }
+                            line = UdpLine(d.copyOfRange(0, a.end), a.host, a.port, toApp)
+                            lines[key] = line
+                        }
+                        line.offer(udpFrame(l.kind, d, a))
+                    }
+                }, "vless-udp-relay").apply { isDaemon = true }.start()
+                c.soTimeout = 0
+                val b = ByteArray(512)
+                try { while (ci.read(b) >= 0) {} } catch (_: IOException) {}
+            } finally {
+                done.set(true)
+                relay.close()
+                for (v in lines.values) v.close()
             }
         }
 

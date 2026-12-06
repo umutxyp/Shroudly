@@ -1372,6 +1372,7 @@ class ShroudlyVpnService : VpnService() {
                 getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("learned", learned.encode()).apply()
             }
             is EngineEvent.UdpFull -> log(ev.line)
+            is EngineEvent.UpstreamUdp -> log(ev.line)
             is EngineEvent.Error -> log("engine: ${ev.message}")
             is EngineEvent.Upstream -> if (!ev.ok) ownServer.down(OwnServer.localIf(OwnServer.whyCode(ev.why), AppSettings.ownServer(this)?.host))
             // Nothing was listening: Tor is started for the next connection.

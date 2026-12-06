@@ -48,6 +48,53 @@ enum TestNet {
         return out
     }
 
+    /* A SOCKS5 UDP ASSOCIATE with the user name and password: the control
+     * connection and the relay's port (-1: refused). */
+    static func associate(_ port: Int, user: String, pass: String) -> (fd: Int32, port: Int) {
+        let fd = connect(port)
+        guard fd >= 0 else { return (-1, -1) }
+        send(fd, [5, 1, 2])
+        guard recv(fd, 2) == [5, 2] else { return (fd, -1) }
+        send(fd, [1, UInt8(user.utf8.count)] + Array(user.utf8) + [UInt8(pass.utf8.count)] + Array(pass.utf8))
+        guard recv(fd, 2) == [1, 0] else { return (fd, -1) }
+        send(fd, [5, 3, 0, 1, 0, 0, 0, 0, 0, 0])
+        let r = recv(fd, 10)
+        guard r.count == 10, r[1] == 0 else { return (fd, -1) }
+        return (fd, (Int(r[8]) << 8) | Int(r[9]))
+    }
+
+    /* A UDP socket on 127.0.0.1, reads timing out after `timeout`. */
+    static func udp(timeout: TimeInterval = 5) -> Int32 {
+        let fd = socket(AF_INET, SOCK_DGRAM, 0)
+        var tv = timeval(tv_sec: Int(timeout), tv_usec: 0)
+        setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, socklen_t(MemoryLayout<timeval>.size))
+        var a = sockaddrV4("127.0.0.1", 0)
+        _ = withUnsafePointer(to: &a) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+            bind(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size)) } }
+        return fd
+    }
+
+    static func sendTo(_ fd: Int32, _ port: Int, _ bytes: [UInt8]) {
+        var a = sockaddrV4("127.0.0.1", port)
+        _ = withUnsafePointer(to: &a) { p in p.withMemoryRebound(to: sockaddr.self, capacity: 1) { sa in
+            bytes.withUnsafeBufferPointer { Darwin.sendto(fd, $0.baseAddress, $0.count, 0, sa, socklen_t(MemoryLayout<sockaddr_in>.size)) } } }
+    }
+
+    /* One datagram, or nil once the read timed out. */
+    static func recvFrom(_ fd: Int32) -> [UInt8]? {
+        var buf = [UInt8](repeating: 0, count: 65536)
+        let n = Darwin.recv(fd, &buf, buf.count, 0)
+        return n < 0 ? nil : Array(buf[0..<n])
+    }
+
+    /* A SOCKS5 datagram header for host (an IPv4 address or a name) and port. */
+    static func udpHead(_ host: String, _ port: Int) -> [UInt8] {
+        let parts = host.split(separator: ".")
+        let a: [UInt8] = parts.count == 4 && parts.allSatisfy({ UInt8($0) != nil })
+            ? [1] + parts.map { UInt8($0)! } : [3, UInt8(host.utf8.count)] + Array(host.utf8)
+        return [0, 0, 0] + a + [UInt8(port >> 8), UInt8(port & 0xff)]
+    }
+
     enum Target {
         case ipv4(String)
         case name(String)

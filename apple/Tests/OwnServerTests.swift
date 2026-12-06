@@ -10,7 +10,8 @@ import XCTest
  *     against shadowsocks-libev with), and reads them back cut anywhere
  *   - the tunnel's client: a SOCKS5 server on 127.0.0.1 that only this
  *     session's user and password may use, carrying a connection through a
- *     Shadowsocks server and back */
+ *     Shadowsocks server and back, and datagrams through its UDP port, each
+ *     sealed on its own */
 final class OwnServerTests: XCTestCase {
     func testLinks() {
         let s = OwnServer.parse("socks5://alice:p%40ss@10.0.0.2:1080")
@@ -188,6 +189,50 @@ final class OwnServerTests: XCTestCase {
             let bad = TestNet.socks(port, user: auth.user, pass: "wrong", to: .name("example.com"), 443)
             XCTAssertLessThan(bad.code, 0, method)
             if bad.fd >= 0 { close(bad.fd) }
+        }
+    }
+
+    func testTheClientCarriesDatagrams() throws {
+        for method in ["chacha20-ietf-poly1305", "aes-256-gcm", "aes-128-gcm"] {
+            let key = Shadowsocks.masterKey("pw", OwnServer.methods[method]!)
+            // The server's UDP side: answers "echo:" and the payload, from the same target.
+            let ss = TestNet.udp(timeout: 10)
+            var a = TestNet.sockaddrV4("127.0.0.1", 0)
+            var len = socklen_t(MemoryLayout<sockaddr_in>.size)
+            _ = withUnsafeMutablePointer(to: &a) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(ss, $0, &len) } }
+            let ssPort = Int(UInt16(bigEndian: a.sin_port))
+            let lock = NSLock()
+            var got: [String] = []
+            Thread {
+                var buf = [UInt8](repeating: 0, count: 65536)
+                var from = sockaddr_storage()
+                var fl = socklen_t(MemoryLayout<sockaddr_storage>.size)
+                while true {
+                    let n = withUnsafeMutablePointer(to: &from) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { Darwin.recvfrom(ss, &buf, buf.count, 0, $0, &fl) } }
+                    if n < 0 { return }
+                    guard let plain = Shadowsocks.openPacket(method: method, key: key, Array(buf[0..<n])),
+                          let at = Vless.socksAddr(plain[...]) else { continue }
+                    lock.lock(); got.append("\(at.host):\(at.port) " + String(decoding: plain[at.end...], as: UTF8.self)); lock.unlock()
+                    let back = Shadowsocks.sealPacket(method: method, key: key, (Array(plain[..<at.end]) + Array("echo:".utf8) + plain[at.end...])[...])
+                    _ = withUnsafePointer(to: &from) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { sa in
+                        back.withUnsafeBufferPointer { Darwin.sendto(ss, $0.baseAddress, $0.count, 0, sa, fl) } } }
+                }
+            }.start()
+            defer { close(ss) }
+            let auth = SocksAuth.random()
+            let client = ShadowsocksClient(link: OwnServerLink(kind: "ss", host: "127.0.0.1", port: ssPort, method: method, password: "pw"), auth: auth)
+            let port = try client.start()
+            defer { client.stop() }
+            let s = TestNet.associate(port, user: auth.user, pass: auth.pass)
+            XCTAssertGreaterThan(s.port, 0, method)
+            defer { close(s.fd) }
+            let u = TestNet.udp()
+            defer { close(u) }
+            let h = TestNet.udpHead("voice.example", 3478)
+            TestNet.sendTo(u, s.port, h + Array("hello".utf8))
+            let m = TestNet.recvFrom(u)
+            XCTAssertEqual(m, h + Array("echo:hello".utf8), method)
+            lock.lock(); XCTAssertEqual(got, ["voice.example:3478 hello"], method); lock.unlock()
         }
     }
 

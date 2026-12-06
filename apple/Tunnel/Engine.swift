@@ -221,6 +221,9 @@ final class Engine {
             let why = obj["why"] as? String
             log("engine: own server: \(why ?? "?")")
             onUpstreamDown?(why)
+        case "upstream_udp":
+            // Whether the user's own server carries calls and games (UDP) too.
+            log("engine: \(line)")
         case "dns_around":
             log("engine: \(line)")
             onDnsAround?(obj["host"] as? String ?? "")

@@ -43,6 +43,7 @@
 "engine-storm.test.js": 34,
 "engine-tor-only.test.js": 19,
 "engine-udp.test.js": 43,
+"engine-udp-upstream.test.js": 25,
 "engine-upstream.test.js": 3,
 "engine-wake.test.js": 23,
 "engine-watch.test.js": 10,

@@ -13,6 +13,10 @@ import Network
  * salt, "ss-subkey") and a nonce counting up from zero (12 bytes,
  * little-endian). The master key comes from the password as OpenSSL's
  * EVP_BytesToKey (MD5). The client's first bytes are the target, as in SOCKS5.
+ *
+ * A datagram (SIP004's UDP): a salt of its own, then [target + payload]
+ * sealed once, nonce zero; the server's answers the same, the target there
+ * being where they come from.
  */
 enum Shadowsocks {
     static let tagLen = 16
@@ -162,6 +166,24 @@ enum Shadowsocks {
         }
     }
 
+    /* One datagram: salt, then the sealed [target + payload]. `salt` only
+     * for the tests. */
+    static func sealPacket(method: String, key: [UInt8], _ plain: ArraySlice<UInt8>, salt: [UInt8]? = nil) -> [UInt8] {
+        let len = OwnServer.methods[method] ?? 32
+        var s = salt ?? [UInt8](repeating: 0, count: len)
+        if salt == nil, SecRandomCopyBytes(kSecRandomDefault, len, &s) != errSecSuccess {
+            for i in 0..<len { s[i] = UInt8.random(in: 0...255) }
+        }
+        return s + Sealer(method: method, key: key, salt: s).seal(plain)
+    }
+
+    /* Its [target + payload]; nil when it does not authenticate. */
+    static func openPacket(method: String, key: [UInt8], _ packet: [UInt8]) -> [UInt8]? {
+        let len = OwnServer.methods[method] ?? 32
+        guard packet.count >= len + tagLen else { return nil }
+        return Sealer(method: method, key: key, salt: Array(packet[..<len])).open(packet[len...])
+    }
+
     /* The target in SOCKS5 form: type, address, port. */
     static func encodeTarget(host: String, port: Int) -> [UInt8]? {
         let p: [UInt8] = [UInt8((port >> 8) & 0xff), UInt8(port & 0xff)]
@@ -261,7 +283,9 @@ final class ShadowsocksClient {
                     return
                 }
                 c.send(content: Data([1, 0]), completion: .idempotent)
-                self.read(c, rest2, Self.requestLength) { req, rest3 in self.connect(c, req, rest3) }
+                self.read(c, rest2, Self.requestLength) { req, rest3 in
+                    if req[1] == 3 { self.associate(c) } else { self.connect(c, req, rest3) }
+                }
             }
         }
     }
@@ -274,10 +298,10 @@ final class ShadowsocksClient {
         return d == 0
     }
 
-    /* A CONNECT request's length, as SOCKS5 lays it out. */
+    /* A CONNECT (or UDP ASSOCIATE) request's length, as SOCKS5 lays it out. */
     static func requestLength(_ b: [UInt8]) -> Int {
         guard b.count >= 5 else { return 0 }
-        if b[0] != 5 || b[1] != 1 { return -1 }
+        if b[0] != 5 || (b[1] != 1 && b[1] != 3) { return -1 }
         let len: Int
         switch b[3] {
         case 1: len = 10
@@ -319,6 +343,28 @@ final class ShadowsocksClient {
             if case .failed = state { up.cancel() }
         }
         up.start(queue: queue)
+    }
+
+    /* UDP ASSOCIATE: each of the engine's datagrams sealed on its own to the
+     * server's UDP port (the same port), its answers opened and handed back
+     * headed with where they come from; it all ends with the control
+     * connection. */
+    private func associate(_ c: NWConnection) {
+        let method = link.method
+        let key = self.key
+        let up = NWConnection(host: NWEndpoint.Host(link.host), port: NWEndpoint.Port(rawValue: UInt16(link.port)) ?? 1, using: .udp)
+        let relay = SocksUdpRelay(queue: queue) { d in
+            up.send(content: Data(Shadowsocks.sealPacket(method: method, key: key, d[...])), completion: .idempotent)
+        }
+        func down() {
+            up.receiveMessage { data, _, _, error in
+                if let data, let plain = Shadowsocks.openPacket(method: method, key: key, Array(data)) { relay.toApp(plain) }
+                if error == nil { down() }
+            }
+        }
+        up.start(queue: queue)
+        down()
+        relay.start(control: c) { up.cancel() }
     }
 
     /* Everything from `a` to `b`, changed by `transform`, until either ends. */

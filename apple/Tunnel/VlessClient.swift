@@ -100,7 +100,9 @@ final class VlessClient {
                     return
                 }
                 c.send(content: Data([1, 0]), completion: .idempotent)
-                self.read(c, rest2, ShadowsocksClient.requestLength) { req, rest3 in self.connect(c, req, rest3) }
+                self.read(c, rest2, ShadowsocksClient.requestLength) { req, rest3 in
+                    if req[1] == 3 { self.associate(c) } else { self.connect(c, req, rest3) }
+                }
             }
         }
     }
@@ -199,6 +201,168 @@ final class VlessClient {
             if case .failed = state { up.cancel() }
         }
         up.start(queue: queue)
+    }
+
+    // MARK: datagrams
+
+    private static let udpLines = 32
+    private static let udpIdleSeconds = 120.0
+
+    /*
+     * One connection carrying datagrams: its header goes out with the first
+     * one; datagrams wait in a short queue until it is ready (past it they
+     * are dropped, as UDP would). What comes down goes to toApp as a SOCKS5
+     * datagram header from its type byte and the payload. All on `queue`.
+     */
+    private final class UdpLine {
+        var last = Date()
+        private(set) var dead = false
+        private var waiting: [[UInt8]] = []
+        private var header: [UInt8]?
+        private var ready = false
+        private let up: NWConnection
+        private let ws: Bool
+
+        init(client: VlessClient, head: [UInt8], header: [UInt8], toApp: @escaping ([UInt8]) -> Void) {
+            let link = client.link
+            ws = link.net == "ws"
+            self.header = header
+            up = NWConnection(host: NWEndpoint.Host(link.host), port: NWEndpoint.Port(rawValue: UInt16(link.port)) ?? 1, using: client.parameters())
+            let udp = Vless.UdpReader(kind: link.kind, head: head)
+            var skip = link.kind == "vless" ? -1 : 0
+            var pre: [UInt8] = []
+            var reader: Vless.WsReader?
+            if ws { reader = Vless.WsReader(onPing: { [weak self] d in self?.up.send(content: Data(Vless.wsFrame(d, opcode: 10)), completion: .idempotent) }) }
+            func hand(_ bytes: [UInt8]) -> Bool {
+                var data: [UInt8]
+                if let reader {
+                    guard let d = try? reader.push(bytes) else { return false }
+                    data = d
+                } else { data = bytes }
+                if skip != 0 {
+                    pre += data
+                    if skip < 0 {
+                        if pre.count < 2 { return true }
+                        if pre[0] != 0 { return false }
+                        skip = 2 + Int(pre[1])
+                    }
+                    if pre.count < skip { return true }
+                    data = Array(pre[skip...])
+                    pre = []
+                    skip = 0
+                }
+                for m in udp.push(data) { last = Date(); toApp(m) }
+                return !udp.bad
+            }
+            func down() {
+                up.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [weak self] data, _, complete, error in
+                    guard let self else { return }
+                    var ok = true
+                    if let data, !data.isEmpty { ok = hand(Array(data)) }
+                    if !ok || complete || error != nil || reader?.closed == true { self.close(); return }
+                    down()
+                }
+            }
+            up.stateUpdateHandler = { [weak self, weak client] state in
+                guard let self, let client else { return }
+                switch state {
+                case .ready:
+                    guard !self.ready, !self.dead else { return }
+                    let go: ([UInt8]) -> Void = { rest in
+                        self.ready = true
+                        if !rest.isEmpty, !hand(rest) { self.close(); return }
+                        down()
+                        let w = self.waiting
+                        self.waiting = []
+                        for f in w { self.send(f) }
+                    }
+                    if link.net == "tcp" { go([]); return }
+                    client.upgrade(self.up) { rest in
+                        if let rest { go(rest) } else { client.onError("protocol"); self.close() }
+                    }
+                case .waiting(let e):
+                    if !self.ready { client.onError(VlessClient.isTls(e) ? "tls" : "noAnswer") }
+                    self.close()
+                case .failed(let e):
+                    if !self.ready { client.onError(VlessClient.isTls(e) ? "tls" : "noAnswer") }
+                    self.close()
+                case .cancelled:
+                    self.dead = true
+                default:
+                    break
+                }
+            }
+            up.start(queue: client.queue)
+        }
+
+        func offer(_ frame: [UInt8]) {
+            guard !dead else { return }
+            last = Date()
+            if ready { send(frame) } else if waiting.count < 64 { waiting.append(frame) }
+        }
+
+        private func send(_ frame: [UInt8]) {
+            var out = frame
+            if let h = header { out = h + frame; header = nil }
+            up.send(content: Data(ws ? Vless.wsFrame(out) : out), completion: .idempotent)
+        }
+
+        func close() {
+            guard !dead else { return }
+            dead = true
+            waiting = []
+            up.cancel()
+        }
+    }
+
+    /*
+     * UDP ASSOCIATE: VLESS takes one connection for each destination (at
+     * most udpLines, the one used longest ago closed for a new one), Trojan
+     * one for all; a connection quiet for udpIdleSeconds is closed. It all
+     * ends with the control connection.
+     */
+    private func associate(_ c: NWConnection) {
+        var lines: [String: UdpLine] = [:]
+        var over = false
+        var relay: SocksUdpRelay?
+        let toApp: ([UInt8]) -> Void = { m in relay?.toApp(m) }
+        let r = SocksUdpRelay(queue: queue) { [weak self] d in
+            guard let self, !over, let a = Vless.socksAddr(d[...]) else { return }
+            let key = self.link.kind == "vless" ? d[..<a.end].map { String($0) }.joined(separator: ",") : ""
+            var line = lines[key]
+            if line == nil || line!.dead {
+                if lines.count >= Self.udpLines, let old = lines.min(by: { $0.value.last < $1.value.last }) {
+                    old.value.close()
+                    lines[old.key] = nil
+                }
+                let header = self.link.kind == "vless"
+                    ? Vless.vlessHeader(idHex: self.link.id, host: a.host, port: a.port, cmd: 2)
+                    : Vless.trojanHeader(password: self.link.password, host: a.host, port: a.port, cmd: 3)
+                guard let header else { return }
+                line = UdpLine(client: self, head: Array(d[..<a.end]), header: header, toApp: toApp)
+                lines[key] = line
+            }
+            line?.offer(Vless.udpFrame(kind: self.link.kind, d, end: a.end))
+        }
+        relay = r
+        // Quiet connections closed now and then.
+        let timer = DispatchSource.makeTimerSource(queue: queue)
+        timer.schedule(deadline: .now() + 5, repeating: 5)
+        timer.setEventHandler {
+            let now = Date()
+            for (k, v) in lines where v.dead || now.timeIntervalSince(v.last) > Self.udpIdleSeconds {
+                v.close()
+                lines[k] = nil
+            }
+        }
+        timer.resume()
+        r.start(control: c) {
+            over = true
+            timer.cancel()
+            for v in lines.values { v.close() }
+            lines = [:]
+            relay = nil
+        }
     }
 
     private static func isTls(_ e: NWError) -> Bool {

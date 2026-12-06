@@ -8,6 +8,8 @@ import org.junit.Test
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.net.DatagramPacket
+import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
@@ -22,6 +24,9 @@ import java.util.Base64
  *     the same Shadowsocks
  *   - the client through a Shadowsocks server reaches a site; without its
  *     password another app is refused
+ *   - datagrams (the engine's UDP ASSOCIATE) go to the server's UDP port,
+ *     each sealed on its own, its answers come back headed with their
+ *     source; the target is the server's to look up
  *   - the test of Settings says why a server does not work
  *   - the engine's flag and its "upstream" line */
 class OwnServerTest {
@@ -193,6 +198,63 @@ class OwnServerTest {
     }
 
     @Test
+    fun theClientsDatagrams() {
+        for (method in Shadowsocks.METHODS.keys) {
+            val key = Shadowsocks.masterKey("friends", Shadowsocks.METHODS.getValue(method).keyLen)
+            // The server's UDP side: answers "echo:" and the payload, from the same target.
+            val ss = DatagramSocket(0, InetAddress.getByName("127.0.0.1"))
+            val got = ArrayList<String>()
+            Thread {
+                val b = ByteArray(65536)
+                try {
+                    while (true) {
+                        val pk = DatagramPacket(b, b.size)
+                        ss.receive(pk)
+                        val plain = Shadowsocks.openPacket(method, key, b, 0, pk.length) ?: continue
+                        val a = Vless.socksAddr(plain, 0, plain.size)!!
+                        synchronized(got) { got.add("${a.host}:${a.port}:" + String(plain, a.end, plain.size - a.end)) }
+                        val back = Shadowsocks.sealPacket(method, key, plain.copyOfRange(0, a.end) + "echo:".toByteArray() + plain.copyOfRange(a.end, plain.size))
+                        ss.send(DatagramPacket(back, back.size, pk.socketAddress))
+                    }
+                } catch (_: IOException) {}
+            }.start()
+            val client = Shadowsocks.Client("127.0.0.1", ss.localPort, method, "friends", "e1e1e1e1", "f2f2f2f2")
+            Socket("127.0.0.1", client.port).use { s ->
+                s.soTimeout = 5000
+                val o = s.getOutputStream()
+                val i = s.getInputStream()
+                o.write(byteArrayOf(5, 1, 2))
+                assertEquals(2, readN(i, 2)[1].toInt())
+                o.write(byteArrayOf(1, 8) + "e1e1e1e1".toByteArray() + byteArrayOf(8) + "f2f2f2f2".toByteArray())
+                assertEquals(0, readN(i, 2)[1].toInt())
+                o.write(byteArrayOf(5, 3, 0, 1, 0, 0, 0, 0, 0, 0))
+                val r = readN(i, 10)
+                assertEquals(0, r[1].toInt())
+                val relayPort = ((r[8].toInt() and 0xff) shl 8) or (r[9].toInt() and 0xff)
+                DatagramSocket(0, InetAddress.getByName("127.0.0.1")).use { u ->
+                    u.soTimeout = 5000
+                    val name = "voice.example".toByteArray()
+                    val head = byteArrayOf(0, 0, 0, 3, name.size.toByte()) + name + byteArrayOf(0x0d, 0x96.toByte())
+                    val msg = head + "hello".toByteArray()
+                    u.send(DatagramPacket(msg, msg.size, InetAddress.getByName("127.0.0.1"), relayPort))
+                    val b = ByteArray(2048)
+                    val pk = DatagramPacket(b, b.size)
+                    u.receive(pk)
+                    assertEquals(String(head, Charsets.ISO_8859_1) + "echo:hello", String(b, 0, pk.length, Charsets.ISO_8859_1))
+                    synchronized(got) { assertEquals(listOf("voice.example:3478:hello"), got) }
+                    // A fragment is not carried.
+                    val frag = byteArrayOf(0, 0, 1) + msg.copyOfRange(3, msg.size)
+                    u.send(DatagramPacket(frag, frag.size, InetAddress.getByName("127.0.0.1"), relayPort))
+                    Thread.sleep(200)
+                    synchronized(got) { assertEquals(1, got.size) }
+                }
+            }
+            client.close()
+            ss.close()
+        }
+    }
+
+    @Test
     fun whyNot() {
         // Nothing listening there.
         val dead = ServerSocket(0).let { val p = it.localPort; it.close(); p }
@@ -227,6 +289,8 @@ class OwnServerTest {
         assertEquals("/data/own-server", a[a.indexOf("--upstream-file") + 1])
         assertFalse(Engine.args(1080, 0, emptyList()).contains("--upstream-file"))
         assertEquals(EngineEvent.Upstream(false, "does not answer"), EngineEvent.parse("{\"type\":\"upstream\",\"ok\":0,\"why\":\"does not answer\"}"))
+        assertEquals(EngineEvent.UpstreamUdp(true, ""), EngineEvent.parse("{\"type\":\"upstream_udp\",\"ok\":1}"))
+        assertEquals(EngineEvent.UpstreamUdp(false, "silent"), EngineEvent.parse("{\"type\":\"upstream_udp\",\"ok\":0,\"why\":\"silent\"}"))
     }
 
     /* A link to a home network's address, used from elsewhere (Vietnam and

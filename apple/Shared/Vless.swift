@@ -201,9 +201,10 @@ enum Vless {
     }
 
     /* VLESS: what goes first on the connection, for a TCP connection to
-     * host:port; nil for a name that cannot be written. */
-    static func vlessHeader(idHex: String, host: String, port: Int) -> [UInt8]? {
-        var o: [UInt8] = [0] + hexBytes(idHex) + [0, 1, UInt8((port >> 8) & 0xff), UInt8(port & 0xff)]
+     * host:port (cmd 2: datagrams to it); nil for a name that cannot be
+     * written. */
+    static func vlessHeader(idHex: String, host: String, port: Int, cmd: UInt8 = 1) -> [UInt8]? {
+        var o: [UInt8] = [0] + hexBytes(idHex) + [0, cmd, UInt8((port >> 8) & 0xff), UInt8(port & 0xff)]
         if let v4 = ipv4Bytes(host) { o += [1] + v4 } else if let v6 = ipv6Bytes(host) { o += [3] + v6 } else {
             let n = Array(host.utf8)
             guard !n.isEmpty, n.count <= 255 else { return nil }
@@ -219,14 +220,107 @@ enum Vless {
         return digest.map { String(format: "%02x", $0) }.joined()
     }
 
-    static func trojanHeader(password: String, host: String, port: Int) -> [UInt8]? {
-        var o: [UInt8] = Array(sha224Hex(password).utf8) + [13, 10, 1]
+    /* Trojan: the same (cmd 3: datagrams, to host:port first). */
+    static func trojanHeader(password: String, host: String, port: Int, cmd: UInt8 = 1) -> [UInt8]? {
+        var o: [UInt8] = Array(sha224Hex(password).utf8) + [13, 10, cmd]
         if let v4 = ipv4Bytes(host) { o += [1] + v4 } else if let v6 = ipv6Bytes(host) { o += [4] + v6 } else {
             let n = Array(host.utf8)
             guard !n.isEmpty, n.count <= 255 else { return nil }
             o += [3, UInt8(n.count)] + n
         }
         return o + [UInt8((port >> 8) & 0xff), UInt8(port & 0xff), 13, 10]
+    }
+
+    // MARK: datagrams
+
+    /* The address in a SOCKS5 datagram header from its type byte (b's
+     * first): where the payload starts, the host as text and the port; nil
+     * when it is not one. */
+    static func socksAddr(_ b: ArraySlice<UInt8>) -> (end: Int, host: String, port: Int)? {
+        let o = b.startIndex
+        guard b.count >= 1 else { return nil }
+        let hostEnd: Int
+        let host: String
+        switch b[o] {
+        case 1:
+            hostEnd = o + 5
+            guard hostEnd <= b.endIndex else { return nil }
+            host = b[(o + 1)..<hostEnd].map { String($0) }.joined(separator: ".")
+        case 3:
+            guard b.count >= 2 else { return nil }
+            let n = Int(b[o + 1])
+            hostEnd = o + 2 + n
+            guard n > 0, hostEnd <= b.endIndex else { return nil }
+            host = String(decoding: b[(o + 2)..<hostEnd], as: UTF8.self)
+        case 4:
+            hostEnd = o + 17
+            guard hostEnd <= b.endIndex else { return nil }
+            host = stride(from: o + 1, to: hostEnd, by: 2).map { String((Int(b[$0]) << 8) | Int(b[$0 + 1]), radix: 16) }.joined(separator: ":")
+        default:
+            return nil
+        }
+        guard hostEnd + 2 <= b.endIndex else { return nil }
+        return (hostEnd + 2 - o, host, (Int(b[hostEnd]) << 8) | Int(b[hostEnd + 1]))
+    }
+
+    /* One datagram as it goes up the connection; `d` is a SOCKS5 datagram
+     * header from its type byte on, then the payload; `end` where that is. */
+    static func udpFrame(kind: String, _ d: [UInt8], end: Int) -> [UInt8] {
+        let n = d.count - end
+        let len: [UInt8] = [UInt8((n >> 8) & 0xff), UInt8(n & 0xff)]
+        return kind == "vless" ? len + d[end...] : Array(d[..<end]) + len + [13, 10] + d[end...]
+    }
+
+    /* The datagrams coming down one connection (VLESS's answer header
+     * already taken off), each as a SOCKS5 datagram header from its type
+     * byte and the payload; VLESS's headed with `head`, the one destination
+     * of their connection. */
+    final class UdpReader {
+        private let kind: String
+        private let head: [UInt8]
+        private var buf: [UInt8] = []
+        private(set) var bad = false
+
+        init(kind: String, head: [UInt8]) {
+            self.kind = kind
+            self.head = head
+        }
+
+        func push(_ data: [UInt8]) -> [[UInt8]] {
+            if bad || data.isEmpty { return [] }
+            buf += data
+            var out: [[UInt8]] = []
+            var at = 0
+            while true {
+                if kind == "vless" {
+                    guard buf.count - at >= 2 else { break }
+                    let n = (Int(buf[at]) << 8) | Int(buf[at + 1])
+                    guard buf.count - at >= 2 + n else { break }
+                    out.append(head + buf[(at + 2)..<(at + 2 + n)])
+                    at += 2 + n
+                } else {
+                    let left = buf.count - at
+                    guard left >= 2 else { break }
+                    let need: Int
+                    switch buf[at] {
+                    case 1: need = 7
+                    case 4: need = 19
+                    case 3: need = 4 + Int(buf[at + 1])
+                    default: bad = true; need = 0
+                    }
+                    if bad || left < need + 4 { break }
+                    guard let a = Vless.socksAddr(buf[at..<(at + need)]) else { bad = true; break }
+                    let e = at + a.end
+                    let n = (Int(buf[e]) << 8) | Int(buf[e + 1])
+                    guard buf[e + 2] == 13, buf[e + 3] == 10 else { bad = true; break }
+                    guard buf.count >= e + 4 + n else { break }
+                    out.append(Array(buf[at..<e]) + buf[(e + 4)..<(e + 4 + n)])
+                    at = e + 4 + n
+                }
+            }
+            buf.removeFirst(min(at, buf.count))
+            return out
+        }
     }
 
     // MARK: WebSocket, the little of it a tunnel needs

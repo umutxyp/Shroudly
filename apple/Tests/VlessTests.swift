@@ -192,6 +192,8 @@ final class VlessTests: XCTestCase {
         private let lock = NSLock()
         private var seenRequests: [String] = []
         private var seenHeads: [String] = []
+        private var seenDatagrams: [String] = []
+        var datagrams: [String] { lock.lock(); defer { lock.unlock() }; return seenDatagrams }
         private var bad = 0
         private var unmaskedFrames = 0
         var requests: [String] { lock.lock(); defer { lock.unlock() }; return seenRequests }
@@ -280,10 +282,12 @@ final class VlessTests: XCTestCase {
             }
             var host = ""
             var port = 0
+            var udp = false
             if kind == "vless" {
                 guard let h = exactly(18) else { return }
                 guard h[0] == 0, h[1..<17].map({ String(format: "%02x", $0) }).joined() == idHex else { note { bad += 1 }; return }
-                guard exactly(Int(h[17])) != nil, let cmd = exactly(4), cmd[0] == 1 else { return }
+                guard exactly(Int(h[17])) != nil, let cmd = exactly(4), cmd[0] == 1 || cmd[0] == 2 else { return }
+                udp = cmd[0] == 2
                 port = (Int(cmd[1]) << 8) | Int(cmd[2])
                 switch cmd[3] {
                 case 1: host = (exactly(4) ?? []).map { String($0) }.joined(separator: ".")
@@ -293,7 +297,8 @@ final class VlessTests: XCTestCase {
             } else {
                 guard let h = exactly(58) else { return }
                 guard String(decoding: h[0..<56], as: UTF8.self) == Vless.sha224Hex("the pass word"), h[56] == 13, h[57] == 10 else { note { bad += 1 }; return }
-                guard let cmd = exactly(2), cmd[0] == 1 else { return }
+                guard let cmd = exactly(2), cmd[0] == 1 || cmd[0] == 3 else { return }
+                udp = cmd[0] == 3
                 switch cmd[1] {
                 case 1: host = (exactly(4) ?? []).map { String($0) }.joined(separator: ".")
                 case 3: guard let n = exactly(1), let name = exactly(Int(n[0])) else { return }; host = String(decoding: name, as: UTF8.self)
@@ -301,6 +306,35 @@ final class VlessTests: XCTestCase {
                 }
                 guard let pb = exactly(4) else { return }
                 port = (Int(pb[0]) << 8) | Int(pb[1])
+            }
+            if udp {
+                // Datagrams: each answered "echo:" and its payload, from where it went.
+                note { seenRequests.append("udp \(host):\(port)") }
+                func out(_ d: [UInt8]) { TestNet.send(c, ws ? VlessTests.serverFrame(d) : d) }
+                if kind == "vless" { out([0, 0]) }
+                while true {
+                    if kind == "vless" {
+                        guard let l = exactly(2), let d = exactly((Int(l[0]) << 8) | Int(l[1])) else { return }
+                        note { seenDatagrams.append("\(host):\(port) " + String(decoding: d, as: UTF8.self)) }
+                        let r = Array("echo:".utf8) + d
+                        out([UInt8(r.count >> 8), UInt8(r.count & 0xff)] + r)
+                    } else {
+                        guard let t = exactly(1) else { return }
+                        let alen = t[0] == 1 ? 4 : (t[0] == 4 ? 16 : -1)
+                        var a: [UInt8]
+                        if alen > 0 { guard let x = exactly(alen) else { return }; a = x } else {
+                            guard let n = exactly(1), let x = exactly(Int(n[0])) else { return }
+                            a = n + x
+                        }
+                        guard let pb = exactly(2), let l = exactly(2), let crlf = exactly(2), crlf == [13, 10],
+                              let d = exactly((Int(l[0]) << 8) | Int(l[1])) else { return }
+                        let head = t + a + pb
+                        guard let at = Vless.socksAddr(head[...]) else { return }
+                        note { seenDatagrams.append("\(at.host):\(at.port) " + String(decoding: d, as: UTF8.self)) }
+                        let r = Array("echo:".utf8) + d
+                        out(head + [UInt8(r.count >> 8), UInt8(r.count & 0xff), 13, 10] + r)
+                    }
+                }
             }
             note { seenRequests.append("\(host):\(port)") }
             // VLESS answers with its version, a length, and that many bytes.
@@ -388,6 +422,40 @@ final class VlessTests: XCTestCase {
                     XCTAssertLessThan(bad.code, 0, label)
                     if bad.fd >= 0 { close(bad.fd) }
                     XCTAssertEqual(server.requests.count, 3, label)
+                }
+            }
+        }
+    }
+
+    /* Datagrams (the engine's UDP ASSOCIATE): VLESS a connection for each
+     * destination, Trojan one for all; the answers headed with their source. */
+    func testTheClientCarriesDatagrams() throws {
+        for kind in ["vless", "trojan"] {
+            for net in ["tcp", "ws", "httpupgrade"] {
+                let label = "\(kind) over \(net)"
+                try through(kind, net) { port, auth, server, errors in
+                    let a = TestNet.associate(port, user: auth.user, pass: auth.pass)
+                    XCTAssertGreaterThan(a.port, 0, label)
+                    defer { close(a.fd) }
+                    let u = TestNet.udp()
+                    defer { close(u) }
+                    func round(_ host: String, _ p: Int, _ text: String) -> String? {
+                        let h = TestNet.udpHead(host, p)
+                        TestNet.sendTo(u, a.port, h + Array(text.utf8))
+                        guard let m = TestNet.recvFrom(u), m.count >= h.count, Array(m[..<h.count]) == h else { return nil }
+                        return String(decoding: m[h.count...], as: UTF8.self)
+                    }
+                    XCTAssertEqual(round("voice.example", 3478, "hello"), "echo:hello", label)
+                    XCTAssertEqual(round("voice.example", 3478, "again"), "echo:again", label)
+                    XCTAssertEqual(round("203.0.113.7", 5000, "other"), "echo:other", label)
+                    XCTAssertEqual(server.datagrams, ["voice.example:3478 hello", "voice.example:3478 again", "203.0.113.7:5000 other"], label)
+                    XCTAssertEqual(server.requests, kind == "vless" ? ["udp voice.example:3478", "udp 203.0.113.7:5000"] : ["udp voice.example:3478"], label)
+                    XCTAssertEqual(errors(), [], label)
+                    if net == "ws" { XCTAssertEqual(server.unmasked, 0, label) }
+                    // Another program without this session's password: refused.
+                    let bad = TestNet.associate(port, user: auth.user, pass: "wrong")
+                    XCTAssertEqual(bad.port, -1, label)
+                    if bad.fd >= 0 { close(bad.fd) }
                 }
             }
         }

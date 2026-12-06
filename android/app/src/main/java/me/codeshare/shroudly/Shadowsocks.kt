@@ -4,14 +4,18 @@ import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
+import java.net.DatagramPacket
+import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketAddress
 import java.security.GeneralSecurityException
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import javax.crypto.Cipher
 import javax.crypto.Mac
 import javax.crypto.spec.GCMParameterSpec
@@ -29,6 +33,10 @@ import javax.crypto.spec.SecretKeySpec
  * key, salt, "ss-subkey") and a nonce counting up from zero (12 bytes,
  * little-endian). The master key comes from the password as OpenSSL's
  * EVP_BytesToKey (MD5). The client's first bytes are the target, as in SOCKS5.
+ *
+ * A datagram (SIP004's UDP): a salt of its own, then [target + payload]
+ * sealed once, nonce zero; the server's answers the same, the target there
+ * being where they come from.
  */
 object Shadowsocks {
     class Method(val keyLen: Int, val chacha: Boolean)
@@ -175,6 +183,19 @@ object Shadowsocks {
         }
     }
 
+    /* One datagram: salt, then the sealed [target + payload]. `salt` only
+     * for the tests. */
+    fun sealPacket(method: String, key: ByteArray, plain: ByteArray, off: Int = 0, len: Int = plain.size,
+                   salt: ByteArray = ByteArray(METHODS.getValue(method).keyLen).also { SecureRandom().nextBytes(it) }): ByteArray =
+        salt + Sealer(method, key, salt).seal(plain, off, len)
+
+    /* Its [target + payload]; null when it does not authenticate. */
+    fun openPacket(method: String, key: ByteArray, packet: ByteArray, off: Int = 0, len: Int = packet.size): ByteArray? {
+        val saltLen = METHODS.getValue(method).keyLen
+        if (len < saltLen + TAG) return null
+        return Sealer(method, key, packet.copyOfRange(off, off + saltLen)).open(packet, off + saltLen, len - saltLen)
+    }
+
     /* The target in SOCKS5 form: type, address, port; null if it cannot be one. */
     fun encodeTarget(host: String, port: Int): ByteArray {
         val p = byteArrayOf((port shr 8).toByte(), port.toByte())
@@ -256,13 +277,15 @@ object Shadowsocks {
                     co.write(byteArrayOf(1, 0))
                 }
                 val req = readN(ci, 4)
-                if (req[1].toInt() != 1) { co.write(byteArrayOf(5, 7, 0, 1, 0, 0, 0, 0, 0, 0)); return }
+                val cmd = req[1].toInt()
+                if (cmd != 1 && cmd != 3) { co.write(byteArrayOf(5, 7, 0, 1, 0, 0, 0, 0, 0, 0)); return }
                 val target = when (req[3].toInt()) {
                     1 -> byteArrayOf(1) + readN(ci, 6)
                     4 -> byteArrayOf(4) + readN(ci, 18)
                     3 -> { val n = readN(ci, 1); byteArrayOf(3) + n + readN(ci, (n[0].toInt() and 0xff) + 2) }
                     else -> { co.write(byteArrayOf(5, 8, 0, 1, 0, 0, 0, 0, 0, 0)); return }
                 }
+                if (cmd == 3) { associate(c, ci, co); return }
                 val s = Socket()
                 up = s
                 try {
@@ -290,6 +313,66 @@ object Shadowsocks {
             } finally {
                 try { up?.close() } catch (_: IOException) {}
                 try { c.close() } catch (_: IOException) {}
+            }
+        }
+
+        /*
+         * UDP ASSOCIATE: a relay on 127.0.0.1 for the engine's datagrams,
+         * each one sealed on its own to the server's UDP port (the same
+         * port), the server's answers opened and handed back headed with
+         * where they come from. Only the first sender's datagrams are taken
+         * (the engine's, after its control connection gave the user and
+         * password); it all ends with the control connection.
+         */
+        private fun associate(c: Socket, ci: InputStream, co: OutputStream) {
+            val srv = try {
+                InetSocketAddress(InetAddress.getByName(server), serverPort)
+            } catch (e: IOException) {
+                onError(e, false)
+                co.write(byteArrayOf(5, 4, 0, 1, 0, 0, 0, 0, 0, 0))
+                return
+            }
+            val relay = DatagramSocket(InetSocketAddress(InetAddress.getByName("127.0.0.1"), 0))
+            val out = try { DatagramSocket() } catch (e: IOException) { relay.close(); throw e }
+            try {
+                val p = relay.localPort
+                co.write(byteArrayOf(5, 0, 0, 1, 127, 0, 0, 1, (p shr 8).toByte(), p.toByte()))
+                co.flush()
+                val app = AtomicReference<SocketAddress?>(null)
+                Thread({
+                    val b = ByteArray(65536)
+                    try {
+                        while (true) {
+                            val pk = DatagramPacket(b, b.size)
+                            out.receive(pk)
+                            if (pk.socketAddress != srv) continue
+                            val plain = openPacket(method, key, b, 0, pk.length) ?: continue
+                            val to = app.get() ?: continue
+                            val msg = byteArrayOf(0, 0, 0) + plain
+                            relay.send(DatagramPacket(msg, msg.size, to))
+                        }
+                    } catch (_: Exception) {}
+                }, "ss-udp-back").apply { isDaemon = true }.start()
+                Thread({
+                    val b = ByteArray(65536)
+                    try {
+                        while (true) {
+                            val pk = DatagramPacket(b, b.size)
+                            relay.receive(pk)
+                            if (!pk.address.isLoopbackAddress) continue
+                            if (!app.compareAndSet(null, pk.socketAddress) && app.get() != pk.socketAddress) continue
+                            if (pk.length < 4 || b[2].toInt() != 0) continue   // fragments are not carried
+                            val sealed = sealPacket(method, key, b, 3, pk.length - 3)
+                            out.send(DatagramPacket(sealed, sealed.size, srv))
+                        }
+                    } catch (_: Exception) {}
+                }, "ss-udp").apply { isDaemon = true }.start()
+                c.soTimeout = 0
+                val b = ByteArray(512)
+                try { while (ci.read(b) >= 0) {} } catch (_: IOException) {}
+            } finally {
+                relay.close()
+                out.close()
             }
         }
 

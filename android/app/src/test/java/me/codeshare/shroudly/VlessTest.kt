@@ -12,6 +12,8 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.net.DatagramPacket
+import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
@@ -36,7 +38,9 @@ import javax.net.ssl.TrustManagerFactory
  * connections through a server of each kind written here from the
  * protocols' descriptions: over TCP, a WebSocket and HTTPUpgrade, with TLS
  * and without, whole in both directions, a server that speaks first, a
- * wrong key, a certificate nobody vouches for.
+ * wrong key, a certificate nobody vouches for; datagrams (UDP ASSOCIATE)
+ * over each transport, VLESS a connection for each destination, Trojan
+ * one for all.
  */
 class VlessTest {
     private val id = "0f6c2c1e-7a53-4d0b-9c1d-5b8a3e2f4a67"
@@ -221,6 +225,7 @@ class VlessTest {
         val port: Int get() = listen.localPort
         val requests: MutableList<String> = Collections.synchronizedList(ArrayList())
         val heads: MutableList<String> = Collections.synchronizedList(ArrayList())
+        val datagrams: MutableList<String> = Collections.synchronizedList(ArrayList())
         @Volatile var badAuth = 0
         @Volatile var unmasked = 0
 
@@ -283,12 +288,14 @@ class VlessTest {
             val input = In(si, ws)
             val host: String
             val port: Int
+            var udp = false
             if (kind == "vless") {
                 val h = input.exactly(18)
                 if (h[0].toInt() != 0 || h.copyOfRange(1, 17).hex() != idHex) { badAuth++; return }
                 input.exactly(h[17].toInt() and 0xff)
                 val c = input.exactly(4)
-                if (c[0].toInt() != 1) return
+                if (c[0].toInt() != 1 && c[0].toInt() != 2) return
+                udp = c[0].toInt() == 2
                 port = ((c[1].toInt() and 0xff) shl 8) or (c[2].toInt() and 0xff)
                 host = when (c[3].toInt()) {
                     1 -> input.exactly(4).joinToString(".") { (it.toInt() and 0xff).toString() }
@@ -300,7 +307,8 @@ class VlessTest {
                 val want = MessageDigest.getInstance("SHA-224").digest("the pass word".toByteArray()).hex()
                 if (String(h, 0, 56, Charsets.ISO_8859_1) != want || h[56].toInt() != 13 || h[57].toInt() != 10) { badAuth++; return }
                 val c = input.exactly(2)
-                if (c[0].toInt() != 1) return
+                if (c[0].toInt() != 1 && c[0].toInt() != 3) return
+                udp = c[0].toInt() == 3
                 host = when (c[1].toInt()) {
                     1 -> input.exactly(4).joinToString(".") { (it.toInt() and 0xff).toString() }
                     3 -> String(input.exactly(input.exactly(1)[0].toInt() and 0xff))
@@ -308,6 +316,33 @@ class VlessTest {
                 }
                 val pb = input.exactly(4)
                 port = ((pb[0].toInt() and 0xff) shl 8) or (pb[1].toInt() and 0xff)
+            }
+            if (udp) {
+                // Datagrams: each answered "echo:" and its payload, from where it went.
+                requests.add("udp $host:$port")
+                fun out(d: ByteArray) { if (ws) so.write(serverFrame(d)) else so.write(d); so.flush() }
+                if (kind == "vless") out(byteArrayOf(0, 0))
+                while (true) {
+                    if (kind == "vless") {
+                        val l = try { input.exactly(2) } catch (_: IOException) { return }
+                        val d = input.exactly(((l[0].toInt() and 0xff) shl 8) or (l[1].toInt() and 0xff))
+                        datagrams.add("$host:$port " + String(d))
+                        val r = "echo:".toByteArray() + d
+                        out(byteArrayOf((r.size shr 8).toByte(), r.size.toByte()) + r)
+                    } else {
+                        val t = try { input.exactly(1) } catch (_: IOException) { return }
+                        val a = when (t[0].toInt()) { 1 -> input.exactly(4); 3 -> input.exactly(1).let { it + input.exactly(it[0].toInt() and 0xff) }; else -> input.exactly(16) }
+                        val pb = input.exactly(2)
+                        val head = t + a + pb
+                        val at = Vless.socksAddr(head, 0, head.size)!!
+                        val l = input.exactly(2)
+                        if (input.exactly(2).let { it[0].toInt() != 13 || it[1].toInt() != 10 }) return
+                        val d = input.exactly(((l[0].toInt() and 0xff) shl 8) or (l[1].toInt() and 0xff))
+                        datagrams.add("${at.host}:${at.port} " + String(d))
+                        val r = "echo:".toByteArray() + d
+                        out(head + byteArrayOf((r.size shr 8).toByte(), r.size.toByte(), 13, 10) + r)
+                    }
+                }
             }
             requests.add("$host:$port")
             val up = Socket("127.0.0.1", targets[host] ?: return)
@@ -340,6 +375,70 @@ class VlessTest {
                 up.shutdownOutput()
                 back.join(5000)
             } catch (_: IOException) {} finally { try { up.close() } catch (_: IOException) {} }
+        }
+    }
+
+    /* SOCKS5 UDP ASSOCIATE with the client's own password: the control
+     * connection and the relay's port. */
+    private fun associate(port: Int): Pair<Socket, Int> {
+        val s = Socket()
+        s.soTimeout = 15_000
+        s.connect(InetSocketAddress("127.0.0.1", port), 5000)
+        val o = s.getOutputStream()
+        val i = s.getInputStream()
+        o.write(byteArrayOf(5, 1, 2)); o.flush()
+        assertEquals(2, readN(i, 2)[1].toInt())
+        o.write(byteArrayOf(1, 2) + "u1".toByteArray() + byteArrayOf(8) + "p-secret".toByteArray()); o.flush()
+        assertEquals(0, readN(i, 2)[1].toInt())
+        o.write(byteArrayOf(5, 3, 0, 1, 0, 0, 0, 0, 0, 0)); o.flush()
+        val r = readN(i, 10)
+        assertEquals(0, r[1].toInt())
+        return s to (((r[8].toInt() and 0xff) shl 8) or (r[9].toInt() and 0xff))
+    }
+
+    private fun udpHead(host: String, port: Int): ByteArray {
+        val v4 = Regex("^\\d+\\.\\d+\\.\\d+\\.\\d+$").matches(host)
+        val a = if (v4) byteArrayOf(1) + host.split('.').map { it.toInt().toByte() } else byteArrayOf(3, host.length.toByte()) + host.toByteArray()
+        return byteArrayOf(0, 0, 0) + a + byteArrayOf((port shr 8).toByte(), port.toByte())
+    }
+
+    @Test
+    fun datagramsThroughAServerOfEachKind() {
+        val trust = trusting()
+        for (kind in listOf("vless", "trojan")) for (net in listOf("tcp", "ws", "httpupgrade")) for (tls in listOf(true, false)) {
+            val label = "$kind over $net${if (tls) " + TLS" else ""}"
+            val srv = Server(kind, net, tls, emptyMap())
+            val secret = if (kind == "vless") id else "the%20pass%20word"
+            val link = Vless.parse("$kind://$secret@127.0.0.1:${srv.port}?type=$net&security=${if (tls) "tls" else "none"}&path=%2Ftunnel&host=front.example&sni=test.local#t").link!!
+            val errors = Collections.synchronizedList(ArrayList<String>())
+            val client = Vless.Client(link, "u1", "p-secret", trust, { _, _ -> true }) { errors.add(it) }
+            try {
+                val (ctl, relayPort) = associate(client.port)
+                DatagramSocket(0, InetAddress.getByName("127.0.0.1")).use { u ->
+                    u.soTimeout = 10_000
+                    fun round(host: String, port: Int, text: String): String {
+                        val m = udpHead(host, port) + text.toByteArray()
+                        u.send(DatagramPacket(m, m.size, InetAddress.getByName("127.0.0.1"), relayPort))
+                        val b = ByteArray(4096)
+                        val pk = DatagramPacket(b, b.size)
+                        u.receive(pk)
+                        val h = udpHead(host, port)
+                        assertEquals(label, String(h, Charsets.ISO_8859_1), String(b, 0, h.size, Charsets.ISO_8859_1))
+                        return String(b, h.size, pk.length - h.size)
+                    }
+                    assertEquals(label, "echo:hello", round("voice.example", 3478, "hello"))
+                    assertEquals(label, "echo:again", round("voice.example", 3478, "again"))
+                    assertEquals(label, "echo:other", round("203.0.113.7", 5000, "other"))
+                }
+                assertEquals(label, listOf("voice.example:3478 hello", "voice.example:3478 again", "203.0.113.7:5000 other"), srv.datagrams.toList())
+                // VLESS: a connection for each destination; Trojan: one for all.
+                val want = if (kind == "vless") listOf("udp voice.example:3478", "udp 203.0.113.7:5000") else listOf("udp voice.example:3478")
+                assertEquals(label, want, srv.requests.toList())
+                assertEquals(label, 0, srv.badAuth)
+                assertTrue(label, errors.isEmpty())
+                if (net == "ws") assertEquals(label, 0, srv.unmasked)
+                ctl.close()
+            } finally { client.close(); srv.close() }
         }
     }
 

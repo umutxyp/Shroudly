@@ -3400,6 +3400,11 @@ typedef struct {
    * Initial refused, the rest dropped), 2 not QUIC (a call's or a game's
    * own datagrams on 443: sent like any other). */
   int quic443;
+  /* Through the user's own server (udp_up_ready): the association's control
+   * connection there, a socket connected to the relay it named, and when
+   * one was last asked for (0: never). */
+  sock_t up_ctl, up_udp;
+  uint64_t up_t;
 } udp_assoc;
 
 /* Private and link-local ranges (a LAN's own resolver lives there): IPv4
@@ -3777,6 +3782,73 @@ static int udp_dst_lan(const sudp_dst *d) {
   return d->atyp != 3 && sudp_dst_addr(d, &to, &tl) == 0 && udp_dst_private(&to);
 }
 
+/* Through the user's own server (defined with proxy_open, below). */
+static int udp_up_ready(udp_assoc *u);
+static void udp_up_close(udp_assoc *u);
+static void udp_up_note(int heard);
+
+/* A datagram's destination or source as text (a name as it is). */
+static int sudp_text(const sudp_dst *d, char *out, size_t n) {
+  if (d->atyp == 3) { snprintf(out, n, "%s", d->host); return 1; }
+  return inet_ntop(d->atyp == 4 ? AF_INET6 : AF_INET, d->addr, out, (socklen_t)n) != NULL;
+}
+
+/* A datagram that went through the user's own server: counted under its
+ * destination in the Connections list, as the server's (no address of ours
+ * to match replies by: they are matched by what their header names). */
+static void udp_flow_up(udp_assoc *u, const sudp_dst *d, size_t plen) {
+  char host[256];
+  if (!sudp_text(d, host, sizeof(host))) return;
+  for (int i = 0; i < u->nflow; i++) {
+    if (u->flow[i].port == d->port && strcmp(u->flow[i].host, host) == 0) { conns_bytes(u->flow[i].slot, plen, 0); return; }
+  }
+  if (u->nflow >= UDP_FLOWS) return;
+  int slot = conns_begin(host);
+  if (slot < 0) return;
+  conns_route(slot, CONN_SERVER);
+  conns_bytes(slot, plen, 0);
+  int k = u->nflow++;
+  snprintf(u->flow[k].host, sizeof(u->flow[k].host), "%s", host);
+  u->flow[k].port = d->port;
+  memset(&u->flow[k].sa, 0, sizeof(u->flow[k].sa));   /* never matches a direct reply */
+  u->flow[k].slot = slot;
+}
+
+/* A reply through the server: under the flow its header names, else (the
+ * server answered a name with its address) the one flow to that port. */
+static void udp_flow_up_back(udp_assoc *u, const sudp_dst *src, size_t n) {
+  char host[256];
+  int any = -1, many = 0;
+  if (!sudp_text(src, host, sizeof(host))) return;
+  for (int i = 0; i < u->nflow; i++) {
+    if (u->flow[i].sa.ss_family != 0 || u->flow[i].port != src->port) continue;
+    if (strcmp(u->flow[i].host, host) == 0) { conns_bytes(u->flow[i].slot, 0, n); return; }
+    if (any >= 0) many = 1;
+    any = i;
+  }
+  if (any >= 0 && !many) conns_bytes(u->flow[any].slot, 0, n);
+}
+
+/* Datagrams back from the user's own server's relay, already headed with
+ * where they come from: to the client as they are. */
+static void udp_up_to_client(udp_assoc *u) {
+  for (int i = 0; i < UDP_DRAIN; i++) {
+    int n = (int)recv(u->up_udp, (char *)u->buf, 65536 + SUDP_HDR_MAX, 0);
+    if (n < 0) break;
+    if (!u->have_client) continue;
+    sudp_dst src;
+    if (sudp_parse(u->buf, (size_t)n, &src) != SUDP_OK) continue;
+    size_t plen = (size_t)n - src.hdr_len;
+    if (plen > UDP_MAX_PAYLOAD) continue;
+    u->buf[0] = u->buf[1] = 0;
+    udp_up_note(1);
+    if (sendto(u->relay, (const char *)u->buf, n, 0, (struct sockaddr *)&u->client, sizeof(u->client)) < 0) continue;
+    u->last = now_ms();
+    atomic_fetch_add(&g_stats.bytes_down, (uint64_t)plen);
+    udp_flow_up_back(u, &src, plen);
+  }
+}
+
 /* Datagrams from the client: each one, unwrapped, goes to its destination. */
 static void udp_from_client(udp_assoc *u) {
   for (int i = 0; i < UDP_DRAIN; i++) {
@@ -3828,6 +3900,22 @@ static void udp_from_client(udp_assoc *u) {
       if (u->quic443 != 2 && long_hdr) { u->quic443 = 1; udp_quic_refused(u, &d, u->buf, payload, plen); continue; }
       if (u->quic443 == 1) continue;
       u->quic443 = 2;
+    }
+    /* With the user's own server taking datagrams too (udp_up_ready), every
+     * one but DNS (the encrypted forwarder's) and the local network's goes
+     * through it, as it came, header and all: calls and games leave from
+     * the server, and no STUN answer can tell this device's own address.
+     * One the server's relay cannot take now is dropped, as UDP would. */
+    if (g_cfg.upstream_kind == 1 && d.port != 53 && !udp_dst_lan(&d) && udp_up_ready(u)) {
+      u->other = 1;
+      u->buf[0] = u->buf[1] = 0;
+      if (send(u->up_udp, (const char *)u->buf, n, 0) >= 0) {
+        u->last = now_ms();
+        atomic_fetch_add(&g_stats.bytes_up, (uint64_t)plen);
+        udp_flow_up(u, &d, plen);
+        udp_up_note(0);
+      }
+      continue;
     }
     /* With the user's own server, a STUN binding request to the internet:
      * dropped. Its answer says the address it came from, and a web page
@@ -3893,7 +3981,7 @@ static int udp_request_endpoint(const socks_req *rq, const struct sockaddr_stora
 static void udp_associate(sock_t client, const socks_req *rq) {
   udp_assoc u;
   memset(&u, 0, sizeof(u));
-  u.relay = u.out4 = u.out6 = u.dns = SOCK_INVALID;
+  u.relay = u.out4 = u.out6 = u.dns = u.up_ctl = u.up_udp = SOCK_INVALID;
   socklen_t pl = sizeof(u.peer);
   if (getpeername(client, (struct sockaddr *)&u.peer, &pl) != 0 || !is_loopback4(&u.peer)) {
     socks5_reply(client, 0x02);   /* not allowed: datagrams are for this machine only */
@@ -3927,11 +4015,12 @@ static void udp_associate(sock_t client, const socks_req *rq) {
     /* First: a plaintext fallback it sends may open an outbound socket,
      * which must be in the set waited on below. */
     int wait_ms = udp_dns_tick(&u, 1000);
-    sock_t s[5]; int ready[5], n = 0, i4 = -1, i6 = -1, id = -1;
+    sock_t s[7]; int ready[7], n = 0, i4 = -1, i6 = -1, id = -1, iuc = -1, iuu = -1;
     s[n++] = client; s[n++] = u.relay;
     if (u.out4 != SOCK_INVALID) { i4 = n; s[n++] = u.out4; }
     if (u.out6 != SOCK_INVALID) { i6 = n; s[n++] = u.out6; }
     if (u.dns != SOCK_INVALID) { id = n; s[n++] = u.dns; }
+    if (u.up_ctl != SOCK_INVALID) { iuc = n; s[n++] = u.up_ctl; iuu = n; s[n++] = u.up_udp; }
     int r = sock_wait_any(s, n, wait_ms, ready);
     if (r < 0) break;
     if (r > 0 && ready[0]) {
@@ -3946,12 +4035,21 @@ static void udp_associate(sock_t client, const socks_req *rq) {
     if (r > 0 && i4 >= 0 && ready[i4]) udp_to_client(&u, u.out4);
     if (r > 0 && i6 >= 0 && ready[i6]) udp_to_client(&u, u.out6);
     if (r > 0 && id >= 0 && ready[id]) udp_dns_answers(&u);
+    if (r > 0 && iuu >= 0 && ready[iuu]) udp_up_to_client(&u);
+    if (r > 0 && iuc >= 0 && ready[iuc]) {
+      /* The server's control connection: nothing is expected on it, and its
+       * end is the end of the server's association (asked again, later). */
+      char tmp[256];
+      int k = (int)recv(u.up_ctl, tmp, sizeof(tmp), 0);
+      if (k == 0 || (k < 0 && sock_errno() != SE_INTR && sock_errno() != SE_WOULDBLOCK)) udp_up_close(&u);
+    }
     if (age_ms(now_ms(), u.last) >= (u.other ? UDP_IDLE_MS : UDP_DNS_IDLE_MS)) break;
   }
 
 out:
   for (int i = 0; i < u.nflow; i++) conns_end(u.flow[i].slot);
   sock_close(u.relay); sock_close(u.out4); sock_close(u.out6); sock_close(u.dns);
+  udp_up_close(&u);
   free(u.dq);
   free(u.buf);
   atomic_fetch_sub(&g_udp_assocs, 1);
@@ -4923,6 +5021,29 @@ static void proxy_report(const proxy_ref *x, const char *why, const char *host) 
  * not a server that is not there (via_fallback, fbmiss_note). */
 static _Thread_local int t_proxy_greeted;
 
+/* SOCKS5's greeting on s, and the user name and password when the server
+ * asks for them. 0: it took us. 1: it spoke SOCKS and turned us away (said
+ * through proxy_report). -1: it did not speak SOCKS, or broke off. */
+static int socks5_hello(sock_t s, const proxy_ref *x, const char *host) {
+  uint8_t b[600];
+  int auth = x->user[0] != 0;
+  uint8_t hello[4] = { 5, (uint8_t)(auth ? 2 : 1), 0, 2 };
+  if (sock_send_all(s, hello, auth ? 4 : 3, 0) != 0 || recv_exact(s, b, 2) != 0 || b[0] != 5) return -1;
+  t_proxy_greeted = 1;
+  if (b[1] == 2 && auth) {
+    size_t ul = strlen(x->user), pl = strlen(x->pass), k = 0;
+    b[k++] = 1; b[k++] = (uint8_t)ul; memcpy(b + k, x->user, ul); k += ul;
+    b[k++] = (uint8_t)pl; memcpy(b + k, x->pass, pl); k += pl;
+    int sent = sock_send_all(s, b, k, 0);
+    memset(b, 0, sizeof(b));
+    if (sent != 0 || recv_exact(s, b, 2) != 0 || b[1] != 0) { proxy_report(x, "refused the user name or password", host); return 1; }
+  } else if (b[1] != 0) {
+    proxy_report(x, b[1] == 2 ? "asks for a user name and password" : "refused the connection", host);
+    return 1;
+  }
+  return 0;
+}
+
 /* Connected to host:port through server x, or SOCK_INVALID. */
 static sock_t proxy_open(const proxy_ref *x, const char *host, uint16_t port) {
   int fam = 0;
@@ -4939,21 +5060,10 @@ static sock_t proxy_open(const proxy_ref *x, const char *host, uint16_t port) {
   if (hl == 0 || hl > 255) { sock_close(s); return SOCK_INVALID; }
   uint8_t b[600];
   if (x->kind == 1) {
-    int auth = x->user[0] != 0;
-    uint8_t hello[4] = { 5, (uint8_t)(auth ? 2 : 1), (uint8_t)(auth ? 0 : 0), 2 };
-    if (sock_send_all(s, hello, auth ? 4 : 3, 0) != 0 || recv_exact(s, b, 2) != 0 || b[0] != 5) goto bad;
-    greeted = 1; t_proxy_greeted = 1;
-    if (b[1] == 2 && auth) {
-      size_t ul = strlen(x->user), pl = strlen(x->pass), k = 0;
-      b[k++] = 1; b[k++] = (uint8_t)ul; memcpy(b + k, x->user, ul); k += ul;
-      b[k++] = (uint8_t)pl; memcpy(b + k, x->pass, pl); k += pl;
-      int sent = sock_send_all(s, b, k, 0);
-      memset(b, 0, sizeof(b));
-      if (sent != 0 || recv_exact(s, b, 2) != 0 || b[1] != 0) { proxy_report(x, "refused the user name or password", host); goto quiet; }
-    } else if (b[1] != 0) {
-      proxy_report(x, b[1] == 2 ? "asks for a user name and password" : "refused the connection", host);
-      goto quiet;
-    }
+    int h = socks5_hello(s, x, host);
+    if (h < 0) goto bad;
+    greeted = 1;
+    if (h > 0) goto quiet;
     size_t k = 0;
     b[k++] = 5; b[k++] = 1; b[k++] = 0;
     struct in_addr a4; struct in6_addr a6;
@@ -5006,6 +5116,136 @@ bad:
 quiet:
   sock_close(s);
   return SOCK_INVALID;
+}
+
+/* ── datagrams through the user's own server ──────────────────────────────
+ * With a SOCKS5 server of the user's own (or Shroudly's own Shadowsocks,
+ * VLESS or Trojan client in front of one, which answers the same way), an
+ * association's datagrams go through it too: SOCKS5 UDP ASSOCIATE (RFC 1928
+ * section 7) there, and each datagram, already in its format, sent on to the
+ * relay it names. Calls and games then leave from the server, as every site
+ * does: where a network blocks calls but not messages (WhatsApp in the UAE),
+ * calls work once there is a server abroad. A server that turns the command
+ * down (many SOCKS5 servers take no UDP; an HTTP one cannot) leaves them
+ * going straight, as before, for this run; said once ("upstream_udp"). */
+static atomic_int g_up_udp_no = 0;
+static atomic_int g_up_udp_told = 0;
+#define UP_UDP_RETRY_MS 30000
+
+/* A server that takes the command and then carries nothing (its relay's
+ * port closed by a firewall, a local client in front of a server without
+ * UDP): not one datagram back after UP_UDP_SILENT_N sent over
+ * UP_UDP_SILENT_MS. Datagrams then go as before for this run, said once
+ * ("upstream_udp", "why":"silent"). One answer ever and it is not asked. */
+#define UP_UDP_SILENT_N 20
+#define UP_UDP_SILENT_MS 10000
+static atomic_int g_up_udp_heard = 0;
+static atomic_int g_up_udp_sent = 0;
+static _Atomic uint64_t g_up_udp_first = 0;
+
+static void udp_up_note(int heard) {
+  if (atomic_load(&g_up_udp_heard)) return;
+  if (heard) { atomic_store(&g_up_udp_heard, 1); return; }
+  uint64_t t = now_ms(), zero = 0;
+  atomic_compare_exchange_strong(&g_up_udp_first, &zero, t);
+  if (atomic_fetch_add(&g_up_udp_sent, 1) + 1 < UP_UDP_SILENT_N) return;
+  if (age_ms(t, atomic_load(&g_up_udp_first)) < UP_UDP_SILENT_MS) return;
+  if (atomic_exchange(&g_up_udp_no, 1) == 0)
+    engine_printf("{\"type\":\"upstream_udp\",\"ok\":0,\"why\":\"silent\"}\n");
+}
+
+/* An association there: its control connection (it lives as long as that
+ * does), the relay in *to. SOCK_INVALID when none; *refused when the server
+ * answered that it does not take the command. */
+static sock_t upstream_udp_open(struct sockaddr_storage *to, socklen_t *tl, int *refused) {
+  proxy_ref x = upstream_ref();
+  *refused = 0;
+  int fam = 0;
+  dial_info di;
+  sock_t s = dial(x.host, x.port, g_cfg.prefer_ipv6, 0, 0, &fam, &di);
+  if (s == SOCK_INVALID) return SOCK_INVALID;
+  sock_set_timeouts(s, 10000);
+  sock_set_nodelay(s, 1);
+  uint8_t b[300];
+  /* Datagrams will come from a socket not bound yet: 0.0.0.0:0, any. */
+  static const uint8_t rq[10] = { 5, 3, 0, 1, 0, 0, 0, 0, 0, 0 };
+  if (socks5_hello(s, &x, "") != 0) goto bad;
+  if (sock_send_all(s, rq, sizeof(rq), 0) != 0 || recv_exact(s, b, 4) != 0 || b[0] != 5) goto bad;
+  if (b[1] != 0) { *refused = 1; goto bad; }
+  memset(to, 0, sizeof(*to));
+  int unspec = 0;
+  if (b[3] == 1) {
+    if (recv_exact(s, b + 4, 6) != 0) goto bad;
+    struct sockaddr_in *a = (struct sockaddr_in *)to;
+    a->sin_family = AF_INET;
+    memcpy(&a->sin_addr, b + 4, 4);
+    a->sin_port = htons((uint16_t)(b[8] << 8 | b[9]));
+    unspec = a->sin_addr.s_addr == 0;
+    *tl = sizeof(*a);
+  } else if (b[3] == 4) {
+    if (recv_exact(s, b + 4, 18) != 0) goto bad;
+    struct sockaddr_in6 *a = (struct sockaddr_in6 *)to;
+    static const uint8_t zero[16] = { 0 };
+    a->sin6_family = AF_INET6;
+    memcpy(&a->sin6_addr, b + 4, 16);
+    a->sin6_port = htons((uint16_t)(b[20] << 8 | b[21]));
+    unspec = memcmp(b + 4, zero, 16) == 0;
+    *tl = sizeof(*a);
+  } else if (b[3] == 3) {
+    /* A name: the server's own address, as below, with its port. */
+    if (recv_exact(s, b, 1) != 0 || recv_exact(s, b + 1, (size_t)b[0] + 2) != 0) goto bad;
+    uint16_t port = (uint16_t)(b[1 + b[0]] << 8 | b[2 + b[0]]);
+    to->ss_family = AF_INET;
+    ((struct sockaddr_in *)to)->sin_port = htons(port);
+    unspec = 1;
+  } else goto bad;
+  /* No address (most servers say 0.0.0.0): the server's own, as the control
+   * connection reached it. */
+  if (unspec) {
+    struct sockaddr_storage peer; socklen_t pl = sizeof(peer);
+    uint16_t port = to->ss_family == AF_INET6 ? ((struct sockaddr_in6 *)to)->sin6_port : ((struct sockaddr_in *)to)->sin_port;
+    if (getpeername(s, (struct sockaddr *)&peer, &pl) != 0) goto bad;
+    *to = peer; *tl = pl;
+    if (to->ss_family == AF_INET6) ((struct sockaddr_in6 *)to)->sin6_port = port;
+    else ((struct sockaddr_in *)to)->sin_port = port;
+  }
+  if ((to->ss_family == AF_INET6 ? ((struct sockaddr_in6 *)to)->sin6_port : ((struct sockaddr_in *)to)->sin_port) == 0) goto bad;
+  sock_set_timeouts(s, 0);
+  return s;
+bad:
+  sock_close(s);
+  return SOCK_INVALID;
+}
+
+static void udp_up_close(udp_assoc *u) {
+  sock_close(u->up_ctl); sock_close(u->up_udp);
+  u->up_ctl = u->up_udp = SOCK_INVALID;
+}
+
+/* Whether this association's datagrams go through the user's own server: an
+ * association there already, or one had now (at most every UP_UDP_RETRY_MS
+ * after one could not be). */
+static int udp_up_ready(udp_assoc *u) {
+  if (g_cfg.upstream_kind != 1 || atomic_load(&g_up_udp_no)) return 0;
+  if (u->up_udp != SOCK_INVALID) return 1;
+  uint64_t t = now_ms();
+  if (u->up_t && age_ms(t, u->up_t) < UP_UDP_RETRY_MS) return 0;
+  u->up_t = t;
+  struct sockaddr_storage to; socklen_t tl = 0; int refused = 0;
+  sock_t c = upstream_udp_open(&to, &tl, &refused);
+  if (c == SOCK_INVALID) {
+    if (refused && atomic_exchange(&g_up_udp_no, 1) == 0)
+      engine_printf("{\"type\":\"upstream_udp\",\"ok\":0}\n");
+    return 0;
+  }
+  sock_t d = udp_socket(to.ss_family);
+  if (d == SOCK_INVALID || connect(d, (struct sockaddr *)&to, tl) != 0) {
+    sock_close(c); sock_close(d);
+    return 0;
+  }
+  u->up_ctl = c; u->up_udp = d;
+  if (atomic_exchange(&g_up_udp_told, 1) == 0) engine_printf("{\"type\":\"upstream_udp\",\"ok\":1}\n");
+  return 1;
 }
 
 static sock_t upstream_open(const char *host, uint16_t port) {

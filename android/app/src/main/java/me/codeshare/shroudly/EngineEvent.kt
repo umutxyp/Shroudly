@@ -58,6 +58,17 @@ sealed class EngineEvent {
         val line get() = "UDP: $max flows at once, the most the engine takes; a new one (a game, a call, an app's QUIC) was refused until others end"
     }
 
+    /* Whether the user's own server carries datagrams too (core/src/engine.c,
+     * "upstream_udp"): said once a run; why "silent" when it took them and
+     * never answered one. */
+    data class UpstreamUdp(val ok: Boolean, val why: String) : EngineEvent() {
+        val line get() = when {
+            ok -> "Your own server: calls and games (UDP) go through it too"
+            why == "silent" -> "Your own server: it took UDP but never answered; calls and games go straight, as before"
+            else -> "Your own server: it does not carry UDP; calls and games go straight, as before"
+        }
+    }
+
     data class Error(val message: String, val code: Int?) : EngineEvent()
     /* The user's own server would not carry a connection (--upstream-file;
      * said at most every half minute): why, as the engine words it. */
@@ -133,6 +144,7 @@ sealed class EngineEvent {
                 "udp_full" -> UdpFull(num("max").toInt())
                 "error" -> Error(str("msg") ?: "code ${num("code")}", (m["code"] as? Number)?.toInt())
                 "upstream" -> Upstream(num("ok") != 0L, str("why") ?: "")
+                "upstream_udp" -> UpstreamUdp(num("ok") != 0L, str("why") ?: "")
                 "fallback" -> Fallback(num("ok") != 0L, str("host") ?: "", str("why") ?: "")
                 "refused" -> Refused(str("host") ?: "", str("strategy") ?: "", str("next") ?: "", num("avoid").toInt())
                 "direct" -> Direct(str("host") ?: "", str("strategy") ?: "")
