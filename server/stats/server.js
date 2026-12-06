@@ -87,6 +87,10 @@ const DL_FILES = {
   // 64-bit, Electron 22).
   'windows-ia32':    (v) => `Shroudly-${v}-Windows-ia32-Setup.exe`,
   'windows7':        (v) => `Shroudly-${v}-Windows7-8-Setup.exe`,
+  // Old Linux (glibc 2.17: CentOS 7, Debian 9, Ubuntu 16.04), Electron 22.
+  'oldlinux':        (v) => `Shroudly-${v}-OldLinux-x86_64.AppImage`,
+  'oldlinux-deb':    (v) => `Shroudly-${v}-OldLinux-amd64.deb`,
+  'oldlinux-rpm':    (v) => `Shroudly-${v}-OldLinux-x86_64.rpm`,
   'macos-arm64':     (v) => `Shroudly-${v}-macOS-arm64.dmg`,
   'macos-x64':       (v) => `Shroudly-${v}-macOS-x64.dmg`,
   'macos-arm64-zip': (v) => `Shroudly-${v}-macOS-arm64.zip`,
@@ -219,7 +223,7 @@ async function download(pathname, own = false) {
  * feeds and the installers from one release, and the URL is built from this
  * list, never from what was asked. Cloudflare may keep the installers (a
  * versioned file never changes); the feeds are never kept. */
-const FEEDS = ['latest.yml', 'legacy.yml', 'latest-linux.yml', 'latest-linux-arm64.yml', 'latest-linux-arm.yml', 'latest-mac.yml'];
+const FEEDS = ['latest.yml', 'legacy.yml', 'legacy-linux.yml', 'latest-linux.yml', 'latest-linux-arm64.yml', 'latest-linux-arm.yml', 'latest-mac.yml'];
 
 async function mirrorUrl(pathname) {
   const name = pathname.replace(/^\/dl\//, '');

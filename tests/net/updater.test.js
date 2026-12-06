@@ -314,10 +314,14 @@ const sandbox = () => fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-updtest-')
       && n('2.6.45', { platform: 'linux', packageType: 'deb' }) === 'Shroudly-2.6.45-Linux-amd64.deb' && n('2.6.45', { platform: 'linux', packageType: 'rpm' }) === 'Shroudly-2.6.45-Linux-x86_64.rpm'
       && n('2.6.45', { platform: 'linux', packageType: 'pacman' }) === 'Shroudly-2.6.45-Linux-x64.pacman',
     'each copy is sent its own file (the names the release and the mirror use)');
+    const old = [['win32', null], ['linux', null], ['linux', 'deb'], ['linux', 'rpm']].map(([platform, packageType]) => n('2.6.45', { platform, arch: 'x64', packageType, channel: 'legacy' }));
+    t.ok(old.join() === 'Shroudly-2.6.45-Windows7-8-Setup.exe,Shroudly-2.6.45-OldLinux-x86_64.AppImage,Shroudly-2.6.45-OldLinux-amd64.deb,Shroudly-2.6.45-OldLinux-x86_64.rpm'
+      && n('2.6.45', { platform: 'darwin', channel: 'legacy' }) === null,
+    'a copy of the Windows 7 and 8 or the old Linux build is sent that build\'s own file, not one that would not start there');
     const server = fs.readFileSync(path.join(ROOT, 'server', 'stats', 'server.js'), 'utf8');
     const names = [...server.matchAll(/\(v\) => `Shroudly-\$\{v\}-([^`]+)`/g)].map((m) => `Shroudly-2.6.45-${m[1]}`);
     const ours = [['win32', 'x64'], ['win32', 'arm64'], ['darwin', 'arm64'], ['darwin', 'x64'], ['linux', 'x64'], ['linux', 'arm64']].map(([platform, arch]) => n('2.6.45', { platform, arch }))
-      .concat(['deb', 'rpm', 'pacman'].map((packageType) => n('2.6.45', { platform: 'linux', packageType })));
+      .concat(['deb', 'rpm', 'pacman'].map((packageType) => n('2.6.45', { platform: 'linux', packageType })), old);
     t.ok(ours.every((f) => names.includes(f)), '…every one of them served by the mirror (server/stats/server.js)');
   }
 

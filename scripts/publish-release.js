@@ -45,6 +45,12 @@ const ASSETS = [
   [`Shroudly-${version}-Linux-armv7l.deb`, 'Linux · ARM 32-bit (Raspberry Pi OS 32-bit, armhf) · Debian package (.deb)'],
   [`Shroudly-${version}-Linux-x64.pacman`, 'Linux · Intel/AMD 64-bit · Arch / Manjaro package (.pacman)'],
   [`Shroudly-${version}-Linux-x86_64.rpm`, 'Linux · Intel/AMD 64-bit · Fedora / openSUSE package (.rpm)'],
+  // Old Linux, glibc 2.17 and later (CentOS 7, Debian 9, Ubuntu 16.04), where
+  // the build above does not start: Electron 22 (electron-builder-legacy.js),
+  // updating from its own feed (legacy-linux.yml).
+  [`Shroudly-${version}-OldLinux-x86_64.AppImage`, 'Old Linux (CentOS/RHEL 7, Debian 9, Ubuntu 16.04) · Intel/AMD 64-bit · AppImage'],
+  [`Shroudly-${version}-OldLinux-amd64.deb`, 'Old Linux (Debian 9, Ubuntu 16.04) · Intel/AMD 64-bit · Debian / Ubuntu package (.deb)'],
+  [`Shroudly-${version}-OldLinux-x86_64.rpm`, 'Old Linux (CentOS/RHEL 7) · Intel/AMD 64-bit · package (.rpm)'],
   // Optional only where the Android app is not built (no signing key, a
   // fork): with the key it must be there, or phones that update from GitHub
   // are never offered this version (ANDROID_SIGNED, release.yml).
@@ -61,6 +67,7 @@ const ASSETS = [
   ['latest-linux-arm64.yml', `Update data · Linux ARM ${FEED}`],
   ['latest-linux-arm.yml', `Update data · Linux ARM 32-bit ${FEED}`],
   ['legacy.yml', `Update data · Windows 7 and 8 ${FEED}`],
+  ['legacy-linux.yml', `Update data · Old Linux ${FEED}`],
 ];
 
 /* electron-builder lists the AppImage, .deb and .rpm in latest-linux.yml but

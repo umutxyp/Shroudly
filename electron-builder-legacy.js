@@ -1,7 +1,8 @@
 'use strict';
 
 /*
- * The Windows 7, 8 and 8.1 build (electron-builder -c electron-builder-legacy.js).
+ * The Windows 7, 8 and 8.1 build, and the one for old Linux
+ * (electron-builder --win|--linux -c electron-builder-legacy.js).
  *
  * Electron 23 and later run on Windows 10 and later only. This build is the
  * same app on Electron 22, the last that runs on Windows 7, 8 and 8.1: the
@@ -13,6 +14,13 @@
  * torOldWindows) and Advanced mode on 32-bit Windows (WinDivert's 64-bit
  * driver only). Windows' Universal C runtime, which the engine uses and
  * Windows 7 and 8 may lack, comes beside it (scripts/fetch-ucrt.js).
+ *
+ * Old Linux: Electron 23 and later need a newer glibc than Ubuntu 18.04,
+ * Debian 9 and 10, CentOS/RHEL 7 and their like have (the Linux build says
+ * glibc 2.28 and later). Electron 22 asks for 2.17, as the engine, the
+ * Advanced mode engine and Tor do (scripts/ci-check-glibc.sh), so the same
+ * app runs there too: 64-bit Intel/AMD, as an AppImage, a .deb and an .rpm,
+ * named "...-OldLinux-..." and updating from legacy-linux.yml.
  */
 
 const base = require('./package.json').build;
@@ -34,5 +42,14 @@ module.exports = {
     files: ['electron/tools/core/win32-${arch}/**'],
   },
   nsis: { ...base.nsis, include: 'scripts/installer-legacy.nsh' },
+  linux: {
+    ...base.linux,
+    artifactName: '${productName}-${version}-OldLinux-${arch}.${ext}',
+    target: [
+      { target: 'AppImage', arch: ['x64'] },
+      { target: 'deb', arch: ['x64'] },
+      { target: 'rpm', arch: ['x64'] },
+    ],
+  },
   publish: base.publish.map((p) => ({ ...p, channel: 'legacy' })),
 };
