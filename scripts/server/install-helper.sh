@@ -16,9 +16,11 @@
 #   --update          only if a newer release is out (what the timer runs)
 # Debian, Ubuntu, Fedora, RHEL and openSUSE on x86_64 get the release's own
 # package (its dependencies come with it); arm64 gets the AppImage, unpacked.
-# Systems older than the Linux build runs on (glibc before 2.25: CentOS/RHEL
-# 7, Debian 9, Ubuntu 16.04) get the old Linux build, on a virtual display
-# (Xvfb), since its headless mode does not work.
+# The Linux build (Tauri) needs glibc 2.35 (Ubuntu 22.04, Debian 12, Fedora
+# 36, RHEL 10); older systems get the Linux-Compat build (Electron), and
+# those older than that (glibc before 2.25: CentOS/RHEL 7, Debian 9, Ubuntu
+# 16.04) the old Linux build, on a virtual display (Xvfb), since its headless
+# mode does not work.
 set -eu
 
 REPO=umutxyp/Shroudly
@@ -85,22 +87,24 @@ case "$(uname -m)" in
   aarch64|arm64) ARCH=arm64 ;;
   *) die "no Shroudly build for $(uname -m)" ;;
 esac
-# The old Linux build where the C library is older than the Linux build's.
-# (SHROUDLY_HELPER_OLD=1: the old build's set-up on any system, for the
-# release checks.)
+# Which build this system runs: the Linux build (Tauri) from glibc 2.35;
+# the Linux-Compat build (Electron) from glibc 2.25; the old Linux build
+# below that. (SHROUDLY_HELPER_OLD=1: the old build's set-up on any system,
+# for the release checks.)
 OLD=no
 [ "${SHROUDLY_HELPER_OLD:-}" = 1 ] && OLD=yes
-if [ "$ARCH" = x64 ] && [ "$OLD" = no ]; then
-  glibc=$(getconf GNU_LIBC_VERSION 2>/dev/null | awk '{print $2}')
-  if [ -n "$glibc" ] && [ "$(printf '%s\n2.25\n' "$glibc" | sort -V | head -n 1)" != 2.25 ]; then OLD=yes; fi
-fi
 L=Linux
-[ "$OLD" = yes ] && L=OldLinux
+glibc=$(getconf GNU_LIBC_VERSION 2>/dev/null | awk '{print $2}')
+older() { [ -n "$glibc" ] && [ "$(printf '%s\n%s\n' "$glibc" "$1" | sort -V | head -n 1)" != "$1" ]; }
+if [ "$OLD" = no ] && [ "$ARCH" = x64 ] && older 2.25; then OLD=yes; fi
+if [ "$OLD" = yes ]; then L=OldLinux
+elif older 2.35; then L=Linux-Compat
+fi
 if [ "$ARCH" = x64 ] && command -v apt-get >/dev/null 2>&1; then KIND=deb; SUFFIX=$L-amd64.deb
 elif [ "$ARCH" = x64 ] && { command -v dnf >/dev/null 2>&1 || command -v zypper >/dev/null 2>&1; }; then KIND=rpm; SUFFIX=$L-x86_64.rpm
 elif [ "$ARCH" = x64 ] && [ "$OLD" = yes ] && command -v yum >/dev/null 2>&1; then KIND=rpm; SUFFIX=$L-x86_64.rpm
 elif [ "$ARCH" = x64 ]; then KIND=appimage; SUFFIX=$L-x86_64.AppImage
-else KIND=appimage; SUFFIX=Linux-arm64.AppImage
+else KIND=appimage; SUFFIX=$L-arm64.AppImage
 fi
 
 # The release: the newest, or the file given.
@@ -159,12 +163,19 @@ case "$KIND" in
     (cd "$TMP" && "$FILE" --appimage-extract >/dev/null) || die "could not unpack the AppImage"
     rm -rf "$UNPACKED"
     mv "$TMP/squashfs-root" "$UNPACKED"
-    # Chromium's sandbox helper, as the packages install it.
-    chown root:root "$UNPACKED/chrome-sandbox" && chmod 4755 "$UNPACKED/chrome-sandbox"
+    # The Electron builds: Chromium's sandbox helper, as the packages
+    # install it, and the libraries Electron needs. The Tauri build: those
+    # its window shell links against (it opens no window here).
+    if [ -e "$UNPACKED/chrome-sandbox" ]; then
+      chown root:root "$UNPACKED/chrome-sandbox" && chmod 4755 "$UNPACKED/chrome-sandbox"
+      LIBS='libnss3 libgbm1 libdrm2 libxkbcommon0 libxtst6 libatspi2.0-0 libgtk-3-0t64|libgtk-3-0 libasound2t64|libasound2'
+    else
+      LIBS='libgtk-3-0t64|libgtk-3-0 libwebkit2gtk-4.1-0 libayatana-appindicator3-1|libappindicator3-1'
+    fi
     if command -v apt-get >/dev/null 2>&1; then
       export DEBIAN_FRONTEND=noninteractive
       apt-get update -qq
-      for p in libnss3 libgbm1 libdrm2 libxkbcommon0 libxtst6 libatspi2.0-0 "libgtk-3-0t64|libgtk-3-0" "libasound2t64|libasound2"; do
+      for p in $LIBS; do
         for alt in $(echo "$p" | tr '|' ' '); do apt-get install -y -qq "$alt" >/dev/null 2>&1 && break; done
       done
     fi

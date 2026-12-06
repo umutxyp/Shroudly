@@ -578,14 +578,17 @@ Bu Shroudly Windows 10 ve 11 içindir. Windows 7 ve 8 için olanı şimdi indirm
 ; The Tauri build (installer-tauri.nsh) draws its window with Microsoft
 ; Edge WebView2, which Windows 11 has and Windows Update put on nearly every
 ; Windows 10; a Windows 10 without it (LTSC, an offline or managed machine)
-; gets it here, from Microsoft's own installer carried inside this one
-; (scripts/fetch-webview2.js checks its signature). Without administrator
+; gets it here: Microsoft's own small installer, downloaded from Microsoft
+; and run only once its signature is checked (webview2-install.ps1); none of
+; Microsoft's code is carried in this installer. Without administrator
 ; rights it installs for this user. Silent like the rest of an update; a
 ; failure is said only when someone is there to read it: Shroudly runs
 ; without the runtime all the same (tray, protection), and offers it again
 ; when a window is asked for (tauri/src/winhost.rs).
 !ifdef SHROUDLY_TAURI
 !define SHROUDLY_WV2 "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+; Where this file is, fixed here: inside a macro it would be the script's.
+!define SHROUDLY_WV2_PS1 "${__FILEDIR__}\webview2-install.ps1"
 !macro shroudlyWebView2Version _OUT
   ReadRegStr ${_OUT} HKLM "SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\${SHROUDLY_WV2}" "pv"
   ${If} ${_OUT} == ""
@@ -606,9 +609,12 @@ Bu Shroudly Windows 10 ve 11 içindir. Windows 7 ve 8 için olanı şimdi indirm
   ${If} $R0 == ""
     DetailPrint "Installing Microsoft Edge WebView2..."
     InitPluginsDir
-    File "/oname=$PLUGINSDIR\MicrosoftEdgeWebview2Setup.exe" "${SHROUDLY_WV2_SETUP}"
-    ExecWait '"$PLUGINSDIR\MicrosoftEdgeWebview2Setup.exe" /silent /install' $R1
-    Delete "$PLUGINSDIR\MicrosoftEdgeWebview2Setup.exe"
+    ; Downloaded from Microsoft and its signature checked first
+    ; (webview2-install.ps1): Shroudly's installer carries none of it.
+    File "/oname=$PLUGINSDIR\shroudly-webview2.ps1" "${SHROUDLY_WV2_PS1}"
+    nsExec::ExecToLog '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PLUGINSDIR\shroudly-webview2.ps1"'
+    Pop $R1
+    Delete "$PLUGINSDIR\shroudly-webview2.ps1"
     !insertmacro shroudlyWebView2Version $R0
     ${If} $R0 == ""
       DetailPrint "Microsoft Edge WebView2 could not be installed (code $R1)."

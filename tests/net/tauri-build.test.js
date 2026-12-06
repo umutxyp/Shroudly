@@ -44,4 +44,35 @@ const stage = fs.readFileSync(path.join(ROOT, 'scripts', 'tauri-stage.js'), 'utf
 t.ok(/'shroudly-node\.exe' : 'shroudly-node'/.test(stage) && /updaterCacheDirName: shroudly-updater/.test(stage),
   'the staged folder: Node.js under its own name; app-update.yml for the Windows installer (electron-updater\'s cache folder)');
 
+// The per-architecture feeds put together (scripts/merge-feeds.js), as the
+// Electron build's single feed was: every file, the x64 one on top.
+{
+  const os = require('os');
+  const crypto = require('crypto');
+  const F = require(path.join(ROOT, 'scripts', 'merge-feeds.js'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'feeds-'));
+  const file = (name, body) => { fs.writeFileSync(path.join(dir, name), body); return crypto.createHash('sha512').update(body).digest('base64'); };
+  const feed = (name, sha, date, size) => `version: 2.6.96\r\nfiles:\r\n  - url: ${name}\r\n    sha512: ${sha}\r\n${size ? `    size: ${size}\r\n` : ''}path: ${name}\r\nsha512: ${sha}\r\nreleaseDate: '${date}'\r\n`;
+  const a = file('Shroudly-2.6.96-Windows-arm64-Setup.exe', 'arm');
+  const x = file('Shroudly-2.6.96-Windows-x64-Setup.exe', 'x64!');
+  const i = file('Shroudly-2.6.96-Windows-ia32-Setup.exe', 'ia32');
+  const merged = F.mergeFeeds([
+    F.parseFeed(feed('Shroudly-2.6.96-Windows-arm64-Setup.exe', a, '2026-12-07T10:00:02.000Z', 3)),
+    F.parseFeed(feed('Shroudly-2.6.96-Windows-x64-Setup.exe', x, '2026-12-07T10:00:01.000Z', 4)),
+    F.parseFeed(feed('Shroudly-2.6.96-Windows-ia32-Setup.exe', i, '2026-12-07T10:00:03.000Z', 4)),
+  ], { primary: 'x64' });
+  const text = F.writeFeed(merged);
+  const back = F.parseFeed(text);
+  t.ok(back.files.length === 3 && back.top.path === 'Shroudly-2.6.96-Windows-x64-Setup.exe' && back.top.sha512 === x && back.top.releaseDate === "'2026-12-07T10:00:03.000Z'"
+    && back.files[0].size === '3' && !/\r/.test(text), 'feeds merged: all three installers, the x64 one on top, the newest date');
+  let ok = true; try { F.checkFiles(merged, dir); } catch { ok = false; }
+  t.ok(ok, '…every file checked against its sha512 and size');
+  fs.writeFileSync(path.join(dir, 'Shroudly-2.6.96-Windows-ia32-Setup.exe'), 'changed');
+  let why = ''; try { F.checkFiles(merged, dir); } catch (e) { why = e.message; }
+  t.ok(/ia32-Setup\.exe: sha512/.test(why), '…and a file that does not match its feed stops it');
+  let ver = ''; try { F.mergeFeeds([F.parseFeed(feed('a-x64.zip', x, 'd')), F.parseFeed(feed('b-arm64.zip', a, 'd').replace('2.6.96', '2.6.95'))]); } catch (e) { ver = e.message; }
+  t.ok(/different versions/.test(ver), '…as do feeds of two versions');
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
 console.log(`tauri-build: ${t.count} passed`);

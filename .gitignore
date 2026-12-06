@@ -53,9 +53,6 @@ test-results/
 dist-legacy/
 # The Tauri build's staged resources (scripts/tauri-stage.js) and its target
 /tauri/stage/
-# Microsoft's WebView2 installer for the Tauri build's Windows installer
-# (scripts/fetch-webview2.js), and the folders electron-builder packs it from
-/tauri/webview2/
 # The Tauri build's Snowflake proxy (scripts/build-snowflake.js)
 /electron/tools/snowflake/
 /dist-tauri/

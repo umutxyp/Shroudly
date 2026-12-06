@@ -1,10 +1,16 @@
 name: Build & Release
 
 # Push a tag like v2.3.0 to build every platform on its own native runner and
-# publish a GitHub release. Windows installers are code-signed through SignPath
-# when signing is enabled (repository variables ENABLE_SIGNPATH = true,
-# SIGNPATH_ORGANIZATION_ID and SIGNPATH_POLICY_SLUG, secret SIGNPATH_API_TOKEN);
-# otherwise they ship unsigned, exactly as the local builds do today.
+# publish a GitHub release. The desktop app is the Tauri build (tauri.yml,
+# called here): Windows 10/11, macOS, and Linux from glibc 2.35. The
+# Electron build is made only where Tauri's does not run: Windows 7 and 8
+# (Windows7-8), Linux before glibc 2.35 or without WebKitGTK 4.1 and 32-bit
+# ARM (Linux-Compat), and Linux before glibc 2.25 (OldLinux).
+# Windows installers are code-signed through SignPath when signing is
+# enabled (repository variables ENABLE_SIGNPATH = true,
+# SIGNPATH_ORGANIZATION_ID and SIGNPATH_POLICY_SLUG, secret
+# SIGNPATH_API_TOKEN); otherwise they ship unsigned, exactly as the local
+# builds do today.
 
 on:
   push:
@@ -32,8 +38,6 @@ jobs:
         include:
           - os: windows-latest
             platform: win
-          - os: macos-latest
-            platform: mac
           - os: ubuntu-latest
             platform: linux
     runs-on: ${{ matrix.os }}
@@ -82,15 +86,11 @@ jobs:
       - name: Build web UI
         run: npm run build
 
-      - name: Package (Windows)
-        if: matrix.platform == 'win'
-        run: npx electron-builder --win --publish never
-
       # Windows 7, 8 and 8.1: the same app on Electron 22, the last that runs
       # there (electron-builder-legacy.js), with Windows' Universal C runtime
-      # beside the engine (fetch-ucrt.js; after the Windows 10 build, which
-      # does not carry it). One installer for 32- and 64-bit, and its own
-      # update feed (legacy.yml).
+      # beside the engine (fetch-ucrt.js). One installer for 32- and 64-bit,
+      # and its own update feed (legacy.yml). Windows 10 and 11 get the
+      # Tauri build (the tauri job).
       - name: Package (Windows 7 and 8)
         if: matrix.platform == 'win'
         shell: bash
@@ -98,34 +98,13 @@ jobs:
           set -euo pipefail
           node scripts/fetch-ucrt.js
           npx electron-builder --win --publish never -c electron-builder-legacy.js
+          mkdir -p dist
           cp dist-legacy/*-Windows7-8-Setup.exe dist-legacy/legacy.yml dist/
 
-      # Signed with the Developer ID and notarized by Apple once those secrets
-      # are set (apple/APP_STORE.md, step 6): no "unidentified developer" on
-      # the first start. Until then ad-hoc signed, as before.
-      - name: Package (macOS)
-        if: matrix.platform == 'mac'
-        env:
-          MAC_CERT_P12: ${{ secrets.MAC_CERT_P12 }}
-          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [ -n "$MAC_CERT_P12" ] && [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ]; then
-            printf '%s' "$ASC_KEY_P8" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
-            CSC_LINK="$MAC_CERT_P12" CSC_KEY_PASSWORD="$MAC_CERT_PASSWORD" \
-            APPLE_API_KEY="$RUNNER_TEMP/AuthKey.p8" APPLE_API_KEY_ID="$ASC_KEY_ID" APPLE_API_ISSUER="$ASC_ISSUER_ID" \
-              npx electron-builder --mac --publish never -c.mac.hardenedRuntime=true -c.mac.notarize=true
-            rm -f "$RUNNER_TEMP/AuthKey.p8"
-          else
-            echo "Developer ID secrets not set: ad-hoc signed, not notarized"
-            CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac --publish never
-          fi
-
-      - name: Package (Linux)
+      # The Linux-Compat build (package.json's names and the latest-linux*
+      # feeds every copy before 2.6.96 reads; electron-builder-tauri.js has
+      # the story).
+      - name: Package (Linux-Compat)
         if: matrix.platform == 'linux'
         run: npx electron-builder --linux --publish never   # targets/arches from package.json
 
@@ -149,14 +128,65 @@ jobs:
           if-no-files-found: error
           path: |
             dist/*.exe
-            dist/*.dmg
-            dist/*.zip
             dist/*.AppImage
             dist/*.deb
             dist/*.pacman
             dist/*.rpm
             dist/latest*.yml
             dist/legacy*.yml
+
+  # ── The Tauri build: built, installed and started on every system it is
+  # for, an Electron 2.6.95 install updated into it (tauri.yml).
+  tauri:
+    uses: ./.github/workflows/tauri.yml
+    secrets: inherit
+
+  # Its per-architecture Windows and macOS feeds put together into the one
+  # latest.yml and latest-mac.yml copies read (scripts/merge-feeds.js, each
+  # file checked against its feed), and its files gathered as dist-* sets.
+  tauri-feeds:
+    needs: tauri
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: tauri-*
+          path: t
+      - name: Put the feeds together
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p win mac linux
+          cp t/tauri-win32-*/*-Setup.exe win/
+          cp t/tauri-darwin-*/*.dmg t/tauri-darwin-*/*.zip mac/
+          cp t/tauri-linux-*/*.AppImage t/tauri-linux-*/*.deb t/tauri-linux-*/*.rpm t/tauri-linux-*/*.pacman t/tauri-linux-*/tauri-linux*.yml linux/
+          node scripts/merge-feeds.js --out win/latest.yml --primary x64 --dir win t/tauri-win32-x64/latest.yml t/tauri-win32-arm64/latest.yml t/tauri-win32-ia32/latest.yml
+          node scripts/merge-feeds.js --out mac/latest-mac.yml --primary x64 --dir mac t/tauri-darwin-x64/latest-mac.yml t/tauri-darwin-arm64/latest-mac.yml
+          node scripts/merge-feeds.js --out linux/tauri-linux.yml --dir linux linux/tauri-linux.yml
+          node scripts/merge-feeds.js --out linux/tauri-linux-arm64.yml --dir linux linux/tauri-linux-arm64.yml
+          ls -la win mac linux
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-win-tauri
+          retention-days: 3
+          if-no-files-found: error
+          path: win/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-mac
+          retention-days: 3
+          if-no-files-found: error
+          path: mac/
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-linux-tauri
+          retention-days: 3
+          if-no-files-found: error
+          path: linux/
 
   # ── Windows code signing via SignPath (off unless enabled) ───────────────
   # A job of its own, after the build: a release-signing request waits for
@@ -172,7 +202,7 @@ jobs:
   # test-signing to try the whole path without publishing: only a tag
   # publishes.
   sign-windows:
-    needs: build
+    needs: [build, tauri-feeds]
     if: ${{ (inputs.signing_policy && inputs.signing_policy != 'none') || vars.ENABLE_SIGNPATH == 'true' }}
     runs-on: windows-latest
     timeout-minutes: 360
@@ -184,9 +214,10 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+      # The Tauri build's installers (the Windows 7 and 8 one is not sent).
       - uses: actions/download-artifact@v8
         with:
-          name: dist-win
+          name: dist-win-tauri
           path: dist
 
       - name: Stage the Windows installers for signing
@@ -196,8 +227,7 @@ jobs:
           name: unsigned-win
           retention-days: 1
           if-no-files-found: error
-          # The two published installers; the universal one electron-builder
-          # also makes is never published (scripts/publish-release.js).
+          # The three published installers (x64, arm64, ia32).
           path: dist/Shroudly-*-Windows-*-Setup.exe
 
       # The artifact configuration enforces the installers' product name and
@@ -245,14 +275,13 @@ jobs:
       - name: Replace the Windows artifacts with the signed ones
         uses: actions/upload-artifact@v7
         with:
-          name: dist-win
+          name: dist-win-tauri
           overwrite: true
           retention-days: 3
           if-no-files-found: error
           path: |
             dist/*.exe
-            dist/latest*.yml
-            dist/legacy.yml
+            dist/latest.yml
 
   # ── Install what was built, on the systems it is for, before anything is
   # published. A package that does not install, misses a library or whose
@@ -267,12 +296,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { image: 'archlinux:latest', pkg: 'dist/*.pacman' }
-          - { image: 'fedora:latest',    pkg: 'dist/*-Linux-x86_64.rpm' }
-          - { image: 'opensuse/tumbleweed', pkg: 'dist/*-Linux-x86_64.rpm' }
-          - { image: 'debian:stable',    pkg: 'dist/*-Linux-amd64.deb' }
-          - { image: 'ubuntu:24.04',     pkg: 'dist/*-Linux-amd64.deb' }
-          - { image: 'ubuntu:22.04',     pkg: 'dist/*-Linux-amd64.deb' }
+          # The Linux-Compat build: where it is offered (Ubuntu 20.04, Debian
+          # 11), and where copies stay on it (an Arch or Fedora without
+          # WebKitGTK 4.1 for the AppImage; tauri.yml installs the Tauri
+          # packages on the newer systems).
+          - { image: 'archlinux:latest', pkg: 'dist/*-Linux-Compat-x64.pacman' }
+          - { image: 'fedora:latest',    pkg: 'dist/*-Linux-Compat-x86_64.rpm' }
+          - { image: 'opensuse/tumbleweed', pkg: 'dist/*-Linux-Compat-x86_64.rpm' }
+          - { image: 'debian:11',        pkg: 'dist/*-Linux-Compat-amd64.deb' }
+          - { image: 'debian:stable',    pkg: 'dist/*-Linux-Compat-amd64.deb' }
+          - { image: 'ubuntu:20.04',     pkg: 'dist/*-Linux-Compat-amd64.deb' }
+          - { image: 'ubuntu:24.04',     pkg: 'dist/*-Linux-Compat-amd64.deb' }
     container: ${{ matrix.image }}
     steps:
       - uses: actions/checkout@v7
@@ -321,6 +355,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Tor's broker and relay stood in at an address where nothing
+          # answers (a drop-in the service reads): nobody's traffic is
+          # carried by this machine.
+          sudo mkdir -p /etc/systemd/system/shroudly-helper.service.d
+          printf '%s\n' '[Service]' 'Environment=SHROUDLY_E2E=1' \
+            'Environment='"'"'SHROUDLY_SNOWFLAKE_TEST={"broker":"http://127.0.0.1:9/","relay":"ws://127.0.0.1:9/","relayPattern":"^127.0.0.1","pollMs":300}'"'" \
+            | sudo tee /etc/systemd/system/shroudly-helper.service.d/ci.conf >/dev/null
           sudo SHROUDLY_HELPER_OLD=1 sh scripts/server/install-helper.sh --package "$(ls dist/*-OldLinux-amd64.deb)"
           grep -q 'xvfb-run' /etc/systemd/system/shroudly-helper.service
           for i in $(seq 1 30); do sudo journalctl -u shroudly-helper --no-pager | grep -q "helping people in censored countries" && break; sleep 2; done
@@ -328,6 +369,7 @@ jobs:
           sudo journalctl -u shroudly-helper -n 30 --no-pager | tee /tmp/helper.log
           grep -q "helping people in censored countries" /tmp/helper.log
           sudo /usr/local/sbin/shroudly-helper-install --remove
+          sudo rm -rf /etc/systemd/system/shroudly-helper.service.d
           if id shroudly-helper 2>/dev/null || [ -e /opt/Shroudly ] || [ -e /etc/systemd/system/shroudly-helper.service ]; then
             echo "FAIL: --remove left something"; exit 1
           fi
@@ -354,13 +396,13 @@ jobs:
       - name: Start the ${{ matrix.file }} AppImage on Ubuntu 24.04 without libfuse2
         run: |
           docker run --rm --device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor:unconfined \
-            -v "$PWD:/w" -w /w ubuntu:24.04 sh scripts/ci-appimage-start-test.sh 'dist/*-Linux-${{ matrix.file }}.AppImage'
+            -v "$PWD:/w" -w /w ubuntu:24.04 sh scripts/ci-appimage-start-test.sh 'dist/*-Linux-Compat-${{ matrix.file }}.AppImage'
       - name: Extract and check the ${{ matrix.file }} AppImage
         shell: bash
         run: |
           set -euo pipefail
           cd dist
-          f=$(ls *-Linux-${{ matrix.file }}.AppImage)
+          f=$(ls *-Linux-Compat-${{ matrix.file }}.AppImage)
           chmod +x "$f"
           ./"$f" --appimage-extract >/dev/null
           test -x squashfs-root/shroudly
@@ -386,12 +428,20 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sudo sh scripts/server/install-helper.sh --package "$(ls dist/*-Linux-amd64.deb)"
+          # Tor's broker and relay stood in at an address where nothing
+          # answers (a drop-in the service reads): nobody's traffic is
+          # carried by this machine.
+          sudo mkdir -p /etc/systemd/system/shroudly-helper.service.d
+          printf '%s\n' '[Service]' 'Environment=SHROUDLY_E2E=1' \
+            'Environment='"'"'SHROUDLY_SNOWFLAKE_TEST={"broker":"http://127.0.0.1:9/","relay":"ws://127.0.0.1:9/","relayPattern":"^127.0.0.1","pollMs":300}'"'" \
+            | sudo tee /etc/systemd/system/shroudly-helper.service.d/ci.conf >/dev/null
+          sudo sh scripts/server/install-helper.sh --package "$(ls dist/*-Linux-Compat-amd64.deb)"
           systemctl is-active shroudly-helper
           id shroudly-helper
           sudo journalctl -u shroudly-helper -n 30 --no-pager | tee /tmp/helper.log
           grep -q "helping people in censored countries" /tmp/helper.log
           sudo /usr/local/sbin/shroudly-helper-install --remove
+          sudo rm -rf /etc/systemd/system/shroudly-helper.service.d
           if id shroudly-helper 2>/dev/null || [ -e /opt/Shroudly ] || [ -e /etc/systemd/system/shroudly-helper.service ]; then
             echo "FAIL: --remove left something"; pgrep -a -u shroudly-helper || true; ls -d /opt/Shroudly /etc/systemd/system/shroudly-helper.service 2>/dev/null || true; exit 1
           fi
@@ -417,7 +467,7 @@ jobs:
 
   windows-install:
     # The signed installers when signing is on; the build's otherwise.
-    needs: [build, sign-windows]
+    needs: [build, tauri-feeds, sign-windows]
     if: ${{ !cancelled() && !failure() }}
     strategy:
       fail-fast: false
@@ -435,69 +485,15 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+      # The Windows 7 and 8 installer (dist-win) and the Tauri ones
+      # (dist-win-tauri, signed when signing is on).
       - uses: actions/download-artifact@v8
         with:
-          name: dist-win
+          pattern: dist-win*
+          merge-multiple: true
           path: dist
       - name: Install, run, uninstall (${{ matrix.arch }})
         run: node scripts/ci-windows-install-test.js ${{ matrix.arch }}
-
-  macos-dmg:
-    needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: macos-latest,   arch: arm64, lipo: arm64 }
-          - { os: macos-15-intel, arch: x64,   lipo: x86_64 }
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: dist-mac
-          path: dist
-      - name: Open the ${{ matrix.arch }} disk image and check the app
-        shell: bash
-        run: |
-          set -euo pipefail
-          dmg=$(ls dist/*-macOS-${{ matrix.arch }}.dmg)
-          mnt=$(mktemp -d)
-          hdiutil attach -nobrowse -readonly -mountpoint "$mnt" "$dmg" >/dev/null
-          app="$mnt/Shroudly.app"
-          test -d "$app"
-          lipo -archs "$app/Contents/MacOS/Shroudly" | grep -q ${{ matrix.lipo }}
-          eng="$app/Contents/Resources/app.asar.unpacked/electron/tools/core/darwin-${{ matrix.arch }}/shroudly-core"
-          lipo -archs "$eng" | grep -q ${{ matrix.lipo }}
-          out=$( (sleep 2; echo STOP) | "$eng" --listen 127.0.0.1 --port 18765 --strategy 'split(sni)' 2>&1 | head -n 1 )
-          echo "$out" | grep -q '"ready"'
-          # The app itself, from the disk image: its one-off restore start
-          # loads every module of the packaged app and exits (as the AppImage
-          # job does). One that cannot start could not update itself either.
-          "$app/Contents/MacOS/Shroudly" --restore-proxy > start.log 2>&1 &
-          pid=$!
-          for i in $(seq 1 120); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
-          if kill -0 "$pid" 2>/dev/null; then kill "$pid"; tail -n 20 start.log; echo "the app did not exit within 2 minutes"; exit 1; fi
-          if ! wait "$pid"; then tail -n 20 start.log; echo "the app did not start and exit cleanly"; exit 1; fi
-          hdiutil detach "$mnt" >/dev/null
-          echo "ok  $dmg: ${{ matrix.lipo }} app and engine, both start"
-      # What a macOS update installs is the .zip, not the disk image. It is
-      # unpacked and its signature checked exactly as the install script does
-      # (electron/updater.js): a zip that failed that check would leave every
-      # Mac on the old version. Its SHA-512 must be the one latest-mac.yml gives.
-      - name: Unpack the ${{ matrix.arch }} update zip and check it as the updater does
-        shell: bash
-        run: |
-          set -euo pipefail
-          zip=$(ls dist/*-macOS-${{ matrix.arch }}.zip)
-          x=$(mktemp -d)
-          /usr/bin/ditto -x -k "$zip" "$x"
-          app=$(ls -d "$x"/*.app | head -n 1)
-          test -d "$app"
-          /usr/bin/codesign --verify --deep --strict "$app"
-          want=$(grep -F -A1 "url: $(basename "$zip")" dist/latest-mac.yml | sed -n 's/^ *sha512: *//p' | head -n 1)
-          have=$(openssl dgst -sha512 -binary "$zip" | base64 | tr -d '\n')
-          if [ -z "$want" ] || [ "$want" != "$have" ]; then echo "SHA-512 of $zip is $have, latest-mac.yml says '$want'"; exit 1; fi
-          echo "ok  $zip: unpacks, its signature checks out, SHA-512 as in latest-mac.yml"
 
   # The iPhone/iPad and Mac App Store app (apple/), archived and uploaded to
   # App Store Connect (TestFlight first; sending it for review is one click
@@ -754,7 +750,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [build, sign-windows, linux-packages, old-linux, old-linux-server, appimage, appimage-armv7l, windows-install, macos-dmg, android, ios-ipa]
+    needs: [build, tauri, tauri-feeds, sign-windows, linux-packages, old-linux, old-linux-server, appimage, appimage-armv7l, windows-install, android, ios-ipa]
     runs-on: ubuntu-latest
     # sign-windows is skipped while signing is off; anything failed stops it.
     if: ${{ startsWith(github.ref, 'refs/tags/') && !cancelled() && !failure() }}
