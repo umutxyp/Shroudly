@@ -38,7 +38,8 @@ const HEADLESS: &[&str] = &["--restore-proxy", "--help-others", "--watchdog", "-
 pub(crate) fn trace(m: &str) {
     if std::env::var_os("SHROUDLY_SHELL_TRACE").is_some() {
         let who = if std::env::args().nth(1).as_deref() == Some(winhost::ARG) { "window" } else { "shell" };
-        eprintln!("[{who} {}] {m}", std::process::id());
+        let ms = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() % 1_000_000).unwrap_or(0);
+        eprintln!("[{who} {}] {m} @{ms}", std::process::id());
     }
 }
 

@@ -144,8 +144,8 @@ async function memory(label, root) {
     ok(stray.length === 0, 'no pipe folder left in the temp folder');
   } catch (e) {
     console.error(e.message);
-    console.error('--- shell and Node output (last 120 lines) ---');
-    console.error(lines().slice(-120).join('\n'));
+    console.error('--- shell and Node output ---');
+    console.error(lines().slice(-1500).join('\n'));
     try { if (!ended) { if (WIN) execFileSync('taskkill', ['/F', '/T', '/PID', String(app.pid)], { stdio: 'ignore' }); else process.kill(app.pid, 'SIGKILL'); } } catch {}
     try { if (node && alive(node)) process.kill(node, 'SIGKILL'); } catch {}
     process.exitCode = 1;

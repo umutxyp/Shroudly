@@ -70,7 +70,8 @@ impl Bridge {
         let mut g = self.out.lock().unwrap();
         match g.as_mut() {
             Some(s) => {
-                if s.write_all(line.as_bytes()).and_then(|_| s.write_all(b"\n")).is_err() {
+                if let Err(e) = s.write_all(line.as_bytes()).and_then(|_| s.write_all(b"\n")) {
+                    crate::trace(&format!("TCP write failed: {e}"));
                     *g = None;
                 }
             }
@@ -92,8 +93,8 @@ impl Bridge {
             if let Some(f) = g.as_mut() {
                 let mut line = v.to_string();
                 line.push('\n');
-                if f.write_all(line.as_bytes()).and_then(|_| f.flush()).is_err() { *g = None; }
-            }
+                if let Err(e) = f.write_all(line.as_bytes()).and_then(|_| f.flush()) { crate::trace(&format!("answer {id} not written: {e}")); *g = None; }
+            } else { crate::trace(&format!("answer {id}: no answer pipe")); }
             return;
         }
         self.write_line(v.to_string());
@@ -179,6 +180,7 @@ impl Bridge {
                     }
                 }
             }
+            crate::trace("the TCP line from Node ended");
             *me.out.lock().unwrap() = None;
             *me.sync_out.lock().unwrap() = None;
             me.fail_all();

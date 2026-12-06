@@ -24,7 +24,7 @@ const { StringDecoder } = require('string_decoder');
 const SYNC_WAIT_MS = 10000;
 // SHROUDLY_LINK_TRACE=1: every message on the line, on stderr (development).
 const TRACE = process.env.SHROUDLY_LINK_TRACE === '1';
-const trace = (dir, m) => { if (TRACE) process.stderr.write(`[link ${dir}] ${JSON.stringify(m).slice(0, 300)}\n`); };
+const trace = (dir, m) => { if (TRACE) process.stderr.write(`[link ${dir}] ${JSON.stringify(m).slice(0, 300)} @${Date.now() % 1e6}\n`); };
 const ENV = ['SHROUDLY_BRIDGE_PORT', 'SHROUDLY_BRIDGE_KEY', 'SHROUDLY_BRIDGE_REQUESTS', 'SHROUDLY_BRIDGE_ANSWERS'];
 
 class Link extends EventEmitter {
@@ -70,8 +70,8 @@ class Link extends EventEmitter {
         if (line) this._in(line);
       }
     });
-    sock.on('close', () => this._down());
-    sock.on('error', () => {});
+    sock.on('close', () => { trace('tcp-closed', {}); this._down(); });
+    sock.on('error', (e) => { trace('tcp-error', { code: e.code }); });
     // The line keeps nothing alive by itself (main.js keeps the app running).
     sock.unref();
     this.up = true;
@@ -108,7 +108,8 @@ class Link extends EventEmitter {
       let off = 0;
       while (off < b.length) off += fs.writeSync(this.req, b, off, b.length - off);
       return true;
-    } catch {
+    } catch (e) {
+      trace('write-failed', { code: e.code });
       setImmediate(() => this._down());
       return false;
     }
@@ -157,10 +158,11 @@ class Link extends EventEmitter {
       let n;
       try { n = fs.readSync(this.ans, chunk, 0, chunk.length, null); } catch (e) {
         if (e.code === 'EAGAIN') { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 2); continue; }
+        trace('sync-read-failed', { op, code: e.code, msg: e.message });
         setImmediate(() => this._down());
         throw new Error('the window shell is gone');
       }
-      if (n === 0) { setImmediate(() => this._down()); throw new Error('the window shell is gone'); }
+      if (n === 0) { trace('sync-read-eof', { op }); setImmediate(() => this._down()); throw new Error('the window shell is gone'); }
       this.ansBuf += this.ansText.write(chunk.subarray(0, n));
     }
   }
