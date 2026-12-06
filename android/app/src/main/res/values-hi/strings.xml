@@ -342,7 +342,7 @@
     <string name="upload">अपलोड</string>
     <string name="uptime">सक्रिय समय</string>
     <string name="versionLabel">संस्करण {version}</string>
-    <string name="whatsNewAndroid">जिन नेटवर्क का DNS Tor के webtunnel ब्रिज के नाम ब्लॉक पेज पर भेजता है (ईरान), वहाँ अब ये जुड़ जाते हैं: Shroudly इन्हें अपने एन्क्रिप्टेड DNS से ढूँढता है।\nजब Android सुरक्षा रोकता है तो Shroudly अब अचानक बंद नहीं होता, और कई ऐप्स वाले फ़ोन पर सेटिंग्स में ऐप्स की सूची बिना अटके खुलती है।\nIPv4 पर ब्लॉक पर IPv6 पर खुली साइटें (ईरान में X की तस्वीरें और वीडियो) अब IPv4 पर हर तकनीक दोबारा आज़माने के बजाय तुरंत IPv6 से खुलती हैं।</string>
+    <string name="whatsNewAndroid">कॉल और गेम अब \"अपना सर्वर\" से भी जाते हैं (Shadowsocks, VLESS, Trojan): जहाँ नेटवर्क कॉल रोकता है पर संदेश नहीं, वहाँ ये विदेश में आपके सर्वर से चलते हैं।</string>
     <string name="whatsNewOk">समझ गया</string>
     <string name="whatsNewTitle">{version} में नया क्या है</string>
 </resources>

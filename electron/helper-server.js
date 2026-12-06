@@ -16,7 +16,10 @@
  *
  * On Linux without a display it needs Chromium's headless platform on the
  * command line (--ozone-platform=headless); scripts/server/ sets it up as a
- * systemd service that way.
+ * systemd service that way. The old Linux build (Electron 22) has no
+ * headless mode that works (it ends Chromium at the start), and with no
+ * display at all it never gets as far as this file: there the service runs
+ * it on a virtual display (xvfb-run), as must anyone starting it by hand.
  */
 
 const path = require('path');

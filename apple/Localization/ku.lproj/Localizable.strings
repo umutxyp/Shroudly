@@ -233,7 +233,7 @@
 "upload" = "Barkirin";
 "uptime" = "Dema xebatê";
 "versionLabel" = "Guherto {version}";
-"whatsNewApple" = "Malperên ku li ser IPv4 hatine astengkirin lê li ser IPv6 vekirî ne (wêne û vîdyoyên X li Îranê) êdî yekser bi IPv6 vedibin, li şûna ku her teknîk dîsa li ser IPv4 were ceribandin.\nParastin êdî piştî ku amûr ji xewê şiyar dibe bi serê xwe naqete.";
-"whatsNewMac" = "Pirên webtunnel ên Tor êdî li ser toreyên ku DNS navên wan dişîne rûpela astengkirinê (Îran) jî girê didin: Shroudly wan bi DNS-a xwe ya şîfrekirî dibîne.\nMalperên ku li ser IPv4 hatine astengkirin lê li ser IPv6 vekirî ne (wêne û vîdyoyên X li Îranê) êdî yekser bi IPv6 vedibin, li şûna ku her teknîk dîsa li ser IPv4 were ceribandin.\nParastin êdî piştî ku amûr ji xewê şiyar dibe bi serê xwe naqete.";
+"whatsNewApple" = "Bang û lîstik niha bi rêya \"Pêşkêşkara te ya xwe\" jî diçin (Shadowsocks, VLESS, Trojan): li cihê ku tor bangan asteng dike lê peyaman na, ew bi rêya pêşkêşkara te ya li derveyî welat dixebitin.\n\"Pêşkêşkara te ya xwe\" êdî li ser amûreke mijûl di destpêkirinê de têk naçe.";
+"whatsNewMac" = "Bang û lîstik niha bi rêya \"Pêşkêşkara te ya xwe\" jî diçin (Shadowsocks, VLESS, Trojan): li cihê ku tor bangan asteng dike lê peyaman na, ew bi rêya pêşkêşkara te ya li derveyî welat dixebitin.\n\"Pêşkêşkara te ya xwe\" êdî li ser amûreke mijûl di destpêkirinê de têk naçe.";
 "whatsNewOk" = "Baş e";
 "whatsNewTitle" = "Tiştên nû di {version} de";

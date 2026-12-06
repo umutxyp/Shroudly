@@ -41,13 +41,17 @@ function isRegistry(d) {
 }
 
 /* { generated, domains } from a published file, or an Error. notAfter: the
- * latest date a genuine list can carry (now, give or take a wrong clock). */
-function validate(obj, notAfter = Date.now() + 2 * DAY) {
+ * latest date a genuine list can carry (now, give or take a wrong clock).
+ * shipped: the list that came with the app, trusted as it is: a whole
+ * registry in it (gov.pl, before the generator knew it as one) is left out
+ * instead of the whole list, which left "only listed sites" with nothing
+ * until a download (up to 2.6.95). */
+function validate(obj, notAfter = Date.now() + 2 * DAY, { shipped = false } = {}) {
   if (!obj || obj.v !== 1 || !Array.isArray(obj.domains)) return new Error('not a site list');
   const t = Date.parse(obj.generated);
   if (!Number.isFinite(t) || t > notAfter) return new Error('bad date');
-  if (obj.domains.some((d) => typeof d === 'string' && isRegistry(d))) return new Error('a whole registry listed');
-  const domains = [...new Set(obj.domains.filter((d) => SystemProxy.isHostname(d)))];
+  if (!shipped && obj.domains.some((d) => typeof d === 'string' && isRegistry(d))) return new Error('a whole registry listed');
+  const domains = [...new Set(obj.domains.filter((d) => SystemProxy.isHostname(d) && !isRegistry(d)))];
   if (domains.length < 50 || domains.length > MAX_DOMAINS) return new Error(`unlikely size (${domains.length})`);
   // A list that is mostly not host names is not ours, whatever else it says.
   if (domains.length < obj.domains.length * 0.95) return new Error('too many invalid entries');
@@ -123,7 +127,7 @@ class SiteList {
     // The shipped list is trusted whatever this machine's clock says (a clock
     // running days behind must not leave "only listed sites" with nothing).
     const shipped = readJson(opts.bundled || BUNDLED);
-    const bundled = shipped && validate(shipped, Infinity);
+    const bundled = shipped && validate(shipped, Infinity, { shipped: true });
     this.bundledAt = bundled && !(bundled instanceof Error) ? Date.parse(bundled.generated) : 0;
     const cache = opts.cacheFile ? readJson(opts.cacheFile) : null;
     const cached = cache && validate(cache, this._notAfter());

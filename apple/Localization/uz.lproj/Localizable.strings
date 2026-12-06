@@ -233,7 +233,7 @@
 "upload" = "Yuklash";
 "uptime" = "Ish vaqti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "IPv4 orqali bloklangan, lekin IPv6 orqali ochiq saytlar (Eronda X rasm va videolari) endi IPv4 da har bir usulni qayta sinash o'rniga darhol IPv6 orqali ochiladi.\nHimoya endi qurilma uyqudan uyg'ongach o'z-o'zidan o'chmaydi.";
-"whatsNewMac" = "Tor'ning webtunnel ko'priklari endi DNS ularning nomini bloklash sahifasiga yo'naltiradigan tarmoqlarda (Eron) ham ulanadi: Shroudly ularni o'zining shifrlangan DNS'i orqali topadi.\nIPv4 orqali bloklangan, lekin IPv6 orqali ochiq saytlar (Eronda X rasm va videolari) endi IPv4 da har bir usulni qayta sinash o'rniga darhol IPv6 orqali ochiladi.\nHimoya endi qurilma uyqudan uyg'ongach o'z-o'zidan o'chmaydi.";
+"whatsNewApple" = "Qoʻngʻiroqlar va oʻyinlar endi “Oʻz serveringiz” orqali ham oʻtadi (Shadowsocks, VLESS, Trojan): tarmoq xabarlarni emas, qoʻngʻiroqlarni bloklaydigan joyda ular chet eldagi serveringiz orqali ishlaydi.\n“Oʻz serveringiz” band qurilmada ishga tushganda endi xato bermaydi.";
+"whatsNewMac" = "Qoʻngʻiroqlar va oʻyinlar endi “Oʻz serveringiz” orqali ham oʻtadi (Shadowsocks, VLESS, Trojan): tarmoq xabarlarni emas, qoʻngʻiroqlarni bloklaydigan joyda ular chet eldagi serveringiz orqali ishlaydi.\n“Oʻz serveringiz” band qurilmada ishga tushganda endi xato bermaydi.";
 "whatsNewOk" = "Tushunarli";
 "whatsNewTitle" = "{version} versiyasida yangiliklar";

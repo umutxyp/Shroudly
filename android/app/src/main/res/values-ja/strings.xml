@@ -342,7 +342,7 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">ネットワークの DNS が Tor の webtunnel ブリッジの名前をブロックページに向ける環境（イラン）でも接続できるようになりました。Shroudly が独自の暗号化 DNS で名前を解決します。\nAndroid が保護を止めたときに Shroudly が突然終了することはなくなりました。アプリが多いスマホでも、設定のアプリ一覧が固まらずに開きます。\nIPv4 ではブロックされ IPv6 では開くサイト（イランでの X の画像や動画）は、IPv4 ですべての手法を試し直さず、すぐに IPv6 で開くようになりました。</string>
+    <string name="whatsNewAndroid">通話とゲームも「自分のサーバー」を通るようになりました（Shadowsocks、VLESS、Trojan）。メッセージは通っても通話が遮断されるネットワークでも、海外のあなたのサーバー経由で使えます。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
 </resources>

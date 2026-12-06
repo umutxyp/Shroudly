@@ -342,7 +342,7 @@
     <string name="upload">Запампоўка</string>
     <string name="uptime">Час працы</string>
     <string name="versionLabel">Версія {version}</string>
-    <string name="whatsNewAndroid">Масты webtunnel у Tor цяпер злучаюцца ў сетках, дзе DNS адпраўляе іх імёны на старонку блакавання (Іран): Shroudly шукае іх праз свой зашыфраваны DNS.\nShroudly больш не закрываецца нечакана, калі Android спыняе абарону, а спіс праграм у наладах адкрываецца без завісанняў на тэлефонах з вялікай колькасцю праграм.\nСайты, заблакаваныя праз IPv4, але адкрытыя праз IPv6 (выявы і відэа X у Іране), цяпер адразу адкрываюцца праз IPv6, а не праходзяць зноў усе тэхнікі праз IPv4.</string>
+    <string name="whatsNewAndroid">Званкі і гульні цяпер таксама ідуць праз «Уласны сервер» (Shadowsocks, VLESS, Trojan): там, дзе сетка блакуе званкі, але не паведамленні, яны працуюць праз ваш сервер за мяжой.</string>
     <string name="whatsNewOk">Зразумела</string>
     <string name="whatsNewTitle">Што новага ў {version}</string>
 </resources>
