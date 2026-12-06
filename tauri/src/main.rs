@@ -23,6 +23,7 @@ mod ops;
 mod preload;
 mod sysevents;
 mod trim;
+mod winhost;
 #[cfg(windows)]
 mod winsession;
 
@@ -34,9 +35,15 @@ const HEADLESS: &[&str] = &["--restore-proxy", "--help-others", "--watchdog", "-
 
 fn trace(m: &str) { if std::env::var_os("SHROUDLY_SHELL_TRACE").is_some() { eprintln!("[shell] {m}"); } }
 
+/// The app's settings and the interface, put in this program once (both the
+/// shell and a window process use them).
+fn context() -> tauri::Context<tauri::Wry> { tauri::generate_context!() }
+
 fn main() {
     trace("start");
     let args: Vec<String> = std::env::args().collect();
+    // A window of the shell's, in a process of its own (winhost.rs).
+    if args.get(1).map(String::as_str) == Some(winhost::ARG) { winhost::run_child(context()); }
     if args.iter().skip(1).any(|a| HEADLESS.iter().any(|h| a == h || a.starts_with(&format!("{h}=")))) {
         std::process::exit(host::run_headless(&args[1..]));
     }
@@ -56,7 +63,6 @@ fn main() {
             b_instance.event(json!({ "ev": "app", "type": "second-instance", "argv": argv, "cwd": cwd }));
         }))
         .manage(ops::Shell::default())
-        .invoke_handler(tauri::generate_handler![ops::ipc])
         .setup(move |app| {
             trace("setup");
             let handle = app.handle().clone();
@@ -76,7 +82,7 @@ fn main() {
             trace("node started");
             Ok(())
         })
-        .build(tauri::generate_context!())
+        .build(context())
         .expect("Shroudly could not start its window");
 
     trace("built");

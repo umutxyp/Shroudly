@@ -2,6 +2,7 @@
 //! The names follow Electron's API, which electron/shim/ stands in for.
 
 use crate::bridge::Bridge;
+use crate::winhost::{Out, OutState};
 use base64::Engine as _;
 use serde_json::{json, Value};
 use std::path::PathBuf;
@@ -73,48 +74,21 @@ fn run(app: &AppHandle, bridge: &Arc<Bridge>, op: &str, m: &Value) -> Result<Val
             Ok(Value::Null)
         }
         "app.loginItem" => crate::login::item(m.get("set").and_then(Value::as_bool)),
-        "app.dock" => { dock(app, b(m, "visible").unwrap_or(false)); Ok(Value::Null) }
-        "app.dockIcon" => { dock_icon(app, s(m, "png").map(str::to_string)); Ok(Value::Null) }
-        "app.focus" => {
-            #[cfg(target_os = "macos")]
-            { let _ = app.show(); }
-            Ok(Value::Null)
-        }
-        "app.menu" => {
-            match m.get("items").and_then(Value::as_array) {
-                Some(items) => { let menu = build_menu(app, items)?; app.set_menu(menu).map_err(|e| e.to_string())?; }
-                None => { let _ = app.remove_menu(); }
-            }
-            Ok(Value::Null)
-        }
+        // The Dock icon, the app's menu and bringing it to the front belong
+        // to the window's process (winhost.rs): the shell itself stays out
+        // of the Dock.
+        "app.dock" => Ok(Value::Null),
+        "app.dockIcon" | "app.menu" => { crate::winhost::app_wide(op, m); Ok(Value::Null) }
+        "app.focus" => { crate::winhost::focus(m); Ok(Value::Null) }
         "app.locales" => Ok(json!(sys_locale::get_locales().collect::<Vec<_>>())),
         "app.idle" => Ok(json!(user_idle::UserIdle::get_time().map(|t| t.as_seconds()).unwrap_or(0))),
         "app.theme" => Ok(json!({ "dark": dark() })),
 
-        // ── windows ───────────────────────────────────────────────────────
-        "win.create" => create_window(app, bridge, m),
-        "win.call" => {
-            let label = s(m, "label").ok_or("no window")?;
-            let w = app.get_webview_window(label).ok_or("no such window")?;
-            let r = win_call(&w, s(m, "m").unwrap_or(""), m);
-            lights(app, &w);
-            r
-        }
-        "win.state" => {
-            let label = s(m, "label").ok_or("no window")?;
-            match app.get_webview_window(label) {
-                None => Ok(json!({ "exists": false })),
-                Some(w) => Ok(win_state(&w)),
-            }
-        }
-        "win.send" => {
-            let label = s(m, "label").ok_or("no window")?;
-            if let Some(w) = app.get_webview_window(label) {
-                let payload = json!({ "ch": m.get("ch"), "args": m.get("args").cloned().unwrap_or(json!([])) });
-                w.eval(&format!("window.__shroudlyIpc && window.__shroudlyIpc({payload})")).map_err(|e| e.to_string())?;
-            }
-            Ok(Value::Null)
-        }
+        // ── windows: each in a process of its own (winhost.rs) ───────────
+        "win.create" => crate::winhost::create(bridge, m),
+        "win.call" => crate::winhost::call(s(m, "label").ok_or("no window")?, m),
+        "win.state" => crate::winhost::state(s(m, "label").ok_or("no window")?, m),
+        "win.send" => { crate::winhost::tell(s(m, "label").ok_or("no window")?, m); Ok(Value::Null) }
 
         // ── the tray icon ─────────────────────────────────────────────────
         "tray.create" => {
@@ -204,7 +178,77 @@ fn run(app: &AppHandle, bridge: &Arc<Bridge>, op: &str, m: &Value) -> Result<Val
 
 // ── windows ─────────────────────────────────────────────────────────────────
 
-fn create_window(app: &AppHandle, bridge: &Arc<Bridge>, m: &Value) -> Result<Value, String> {
+/// What the shell asks of a window process (winhost.rs run_child).
+pub fn window_op(app: &AppHandle, out: &Arc<dyn Out>, op: &str, m: &Value) -> Result<Value, String> {
+    match op {
+        "win.create" => {
+            #[cfg(target_os = "macos")]
+            {
+                let a = app.clone();
+                let _ = app.run_on_main_thread(move || { let _ = a.set_activation_policy(tauri::ActivationPolicy::Regular); });
+            }
+            if let Some(menu) = m.get("menu") { let _ = window_op(app, out, "app.menu", menu); }
+            if let Some(icon) = m.get("dockIcon") { let _ = window_op(app, out, "app.dockIcon", icon); }
+            create_window(app, out, m)
+        }
+        "win.call" => {
+            let label = s(m, "label").ok_or("no window")?;
+            let w = app.get_webview_window(label).ok_or("no such window")?;
+            let r = win_call(&w, s(m, "m").unwrap_or(""), m);
+            if matches!(s(m, "m"), Some("show") | Some("focus")) { activate(app); }
+            lights(app, &w);
+            r
+        }
+        "win.state" => {
+            let label = s(m, "label").ok_or("no window")?;
+            match app.get_webview_window(label) {
+                None => Ok(json!({ "exists": false })),
+                Some(w) => Ok(win_state(&w)),
+            }
+        }
+        "win.send" => {
+            let label = s(m, "label").ok_or("no window")?;
+            if let Some(w) = app.get_webview_window(label) {
+                let payload = json!({ "ch": m.get("ch"), "args": m.get("args").cloned().unwrap_or(json!([])) });
+                w.eval(&format!("window.__shroudlyIpc && window.__shroudlyIpc({payload})")).map_err(|e| e.to_string())?;
+            }
+            Ok(Value::Null)
+        }
+        "app.menu" => {
+            match m.get("items").and_then(Value::as_array) {
+                Some(items) => { let menu = build_menu(app, items)?; app.set_menu(menu).map_err(|e| e.to_string())?; }
+                None => { let _ = app.remove_menu(); }
+            }
+            // The menu's clicks go to the app like the tray menu's.
+            let o = out.clone();
+            app.on_menu_event(move |_app, ev| o.event(json!({ "ev": "menu", "id": ev.id().0 })));
+            Ok(Value::Null)
+        }
+        "app.dockIcon" => { dock_icon(app, s(m, "png").map(str::to_string)); Ok(Value::Null) }
+        "app.focus" => { activate(app); Ok(Value::Null) }
+        _ => Err(format!("unknown window request {op}")),
+    }
+}
+
+/// macOS: this window process to the front (it was started by the shell,
+/// which is not in front itself).
+fn activate(app: &AppHandle) {
+    #[cfg(target_os = "macos")]
+    {
+        let _ = app.run_on_main_thread(|| {
+            use objc2_app_kit::NSApplication;
+            use objc2_foundation::MainThreadMarker;
+            if let Some(mtm) = MainThreadMarker::new() {
+                #[allow(deprecated)]
+                NSApplication::sharedApplication(mtm).activateIgnoringOtherApps(true);
+            }
+        });
+    }
+    #[cfg(not(target_os = "macos"))]
+    { let _ = app; }
+}
+
+fn create_window(app: &AppHandle, out: &Arc<dyn Out>, m: &Value) -> Result<Value, String> {
     let label = s(m, "label").ok_or("no label")?.to_string();
     if app.get_webview_window(&label).is_some() { return Err("a window of that name is open".into()); }
     let url = s(m, "url").ok_or("no address")?;
@@ -241,7 +285,7 @@ fn create_window(app: &AppHandle, bridge: &Arc<Bridge>, m: &Value) -> Result<Val
         if u.scheme() == "http" || u.scheme() == "https" { let _ = open::that_detached(u.as_str()); }
         tauri::webview::NewWindowResponse::Deny
     });
-    let b1 = bridge.clone();
+    let b1 = out.clone();
     let l1 = label.clone();
     wb = wb.on_page_load(move |_w, p| {
         if matches!(p.event(), tauri::webview::PageLoadEvent::Finished) {
@@ -250,7 +294,7 @@ fn create_window(app: &AppHandle, bridge: &Arc<Bridge>, m: &Value) -> Result<Val
     });
     let w = wb.build().map_err(|e| e.to_string())?;
     lights(app, &w);
-    let b2 = bridge.clone();
+    let b2 = out.clone();
     let l2 = label.clone();
     let app2 = app.clone();
     w.on_window_event(move |ev| {
@@ -524,18 +568,6 @@ fn reveal(p: &std::path::Path) {
 
 // ── the Dock (macOS) ────────────────────────────────────────────────────────
 
-fn dock(app: &AppHandle, visible: bool) {
-    #[cfg(target_os = "macos")]
-    {
-        let a = app.clone();
-        let _ = app.run_on_main_thread(move || {
-            let _ = a.set_activation_policy(if visible { tauri::ActivationPolicy::Regular } else { tauri::ActivationPolicy::Accessory });
-        });
-    }
-    #[cfg(not(target_os = "macos"))]
-    { let _ = (app, visible); }
-}
-
 fn dock_icon(app: &AppHandle, png: Option<String>) {
     #[cfg(target_os = "macos")]
     {
@@ -583,8 +615,8 @@ pub fn watch_theme(_app: &AppHandle, bridge: Arc<Bridge>) {
 
 /// ipcRenderer.invoke and .send, from any of the app's windows.
 #[tauri::command]
-pub async fn ipc(window: WebviewWindow, bridge: tauri::State<'_, Arc<Bridge>>, ch: String, args: Value, kind: String) -> Result<Value, String> {
-    let b = bridge.inner().clone();
+pub async fn ipc(window: WebviewWindow, out: tauri::State<'_, OutState>, ch: String, args: Value, kind: String) -> Result<Value, String> {
+    let b = out.0.clone();
     let ev = json!({ "ev": "ipc", "ch": ch, "args": args, "win": window.label(), "kind": kind });
     if kind == "send" { b.event(ev); return Ok(Value::Null); }
     tauri::async_runtime::spawn_blocking(move || b.ask(ev, Duration::from_secs(900))).await.map_err(|e| e.to_string())?

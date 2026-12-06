@@ -7,8 +7,8 @@
  *   2. a second start: the first one opens its window (the one-copy lock
  *      hands it over), the page loads and calls the app (IPC), synchronous
  *      calls included, and the second start ends by itself;
- *   3. left unused, the window closes by itself: back to the tray, and the
- *      memory after it near the tray-only one;
+ *   3. left unused, the window closes by itself: its process ends, and with
+ *      it the web view's, and the memory is that of the tray-only start;
  *   4. the shell killed outright: the Node part ends by itself soon after
  *      (it puts the system proxy back as it goes), nothing of Shroudly is
  *      left running, and the bridge's pipes are gone from the temp folder.
@@ -125,7 +125,13 @@ async function memory(label, root) {
     await sleep(5000);   // the shell gives memory back 3 s after a window is gone (trim.rs)
     ok(!ended && !/\[link down\]/.test(log), 'back in the tray, still running');
     const after = await memory('after the window closed', app.pid);
-    ok(after.total < atLogin.total + 60, `the memory after the window is near the tray-only one (${after.total.toFixed(0)} MB, ${atLogin.total.toFixed(0)} MB at login)`);
+    // The window had a process of its own (tauri/src/winhost.rs): it is
+    // gone, and with it every process of the web view's.
+    const nodeTree = new Set(tree(node).map((p) => p.pid));
+    const others = tree(app.pid).filter((p) => p.pid !== app.pid && !nodeTree.has(p.pid));
+    ok(others.length === 0, `the window's process has ended${others.length ? ` (left: ${others.map((p) => path.basename(p.name)).join(', ')})` : ''}`);
+    ok(await until(() => webviewNow().length === 0, 10000), 'none of the web view\'s processes is left');
+    ok(after.total < atLogin.total + 15, `the memory after the window is that of the tray-only start (${after.total.toFixed(0)} MB, ${atLogin.total.toFixed(0)} MB at login)`);
 
     // ── 4. the shell killed: the Node part follows ──
     if (WIN) execFileSync('taskkill', ['/F', '/PID', String(app.pid)], { stdio: 'ignore' }); else process.kill(app.pid, 'SIGKILL');
