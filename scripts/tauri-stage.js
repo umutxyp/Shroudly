@@ -28,8 +28,11 @@ const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const STAGE = path.join(ROOT, 'tauri', 'stage');
-// The runtime the app is tested on (test.yml uses the same major).
-const NODE_VERSION = '24.18.0';
+// The runtime the app is tested on (test.yml uses the same major). Not 24
+// yet: nodejs.org's Node 24 needs macOS 13.5, where the Electron build (and
+// this one, tauri.conf.json) runs from macOS 12; 22 runs from macOS 11. Its
+// support ends in April 2027: by then the move to 24 has to drop macOS 12.
+const NODE_VERSION = '22.23.5';
 
 function arg(name, dflt) {
   const i = process.argv.indexOf(name);
