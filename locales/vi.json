@@ -206,6 +206,8 @@
   "obDone": "Bắt đầu",
   "obSkip": "Bỏ qua",
   "close": "Đóng",
+  "windowMinimize": "Thu nhỏ",
+  "windowMaximize": "Phóng to",
   "ipv6Unavailable": "Mạng của bạn không hỗ trợ IPv6, nên tùy chọn này không khả dụng.",
   "testSite": "Kiểm tra trang",
   "testSiteDesc": "Nhập một trang không mở được: Shroudly thật sự mở thử và cho bạn biết cái gì đang cản trở.",

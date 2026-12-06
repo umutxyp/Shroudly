@@ -206,6 +206,8 @@
   "obDone": "Başla",
   "obSkip": "Keç",
   "close": "Bağla",
+  "windowMinimize": "Kiçilt",
+  "windowMaximize": "Böyüt",
   "ipv6Unavailable": "Şəbəkən IPv6-nı dəstəkləmir, ona görə bu seçim əlçatan deyil.",
   "testSite": "Sayt testi",
   "testSiteDesc": "Açılmayan saytı yazın: Shroudly onu həqiqətən sınayır və nəyin mane olduğunu deyir.",

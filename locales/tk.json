@@ -206,6 +206,8 @@
   "obDone": "Başlaň",
   "obSkip": "Geçiň",
   "close": "Ýap",
+  "windowMinimize": "Kiçeldiň",
+  "windowMaximize": "Ulaldyň",
   "ipv6Unavailable": "Toruňyz IPv6-ny goldamaýar, şonuň üçin bu opsiýa elýeterli däl.",
   "testSite": "Saýt barlagy",
   "testSiteDesc": "Açylmaýan saýty ýazyň: Shroudly ony hakykatdan synap görýär we näme päsgel berýändigini aýdýar.",

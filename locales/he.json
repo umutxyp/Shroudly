@@ -206,6 +206,8 @@
   "obDone": "להתחיל",
   "obSkip": "דילוג",
   "close": "סגירה",
+  "windowMinimize": "מזעור",
+  "windowMaximize": "הגדלה",
   "ipv6Unavailable": "הרשת שלך לא תומכת ב-IPv6, ולכן האפשרות הזו לא זמינה.",
   "testSite": "בדיקת אתר",
   "testSiteDesc": "כאן מקלידים אתר שלא נפתח: Shroudly באמת מנסה אותו ומספר מה עומד בדרכו.",

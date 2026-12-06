@@ -206,6 +206,8 @@
   "obDone": "Mulai",
   "obSkip": "Lewati",
   "close": "Tutup",
+  "windowMinimize": "Minimalkan",
+  "windowMaximize": "Maksimalkan",
   "ipv6Unavailable": "Jaringan Anda tidak mendukung IPv6, jadi opsi ini tidak tersedia.",
   "testSite": "Uji situs",
   "testSiteDesc": "Ketik situs yang tidak mau terbuka: Shroudly benar-benar mencobanya dan memberi tahu apa yang menghalanginya.",

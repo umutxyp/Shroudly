@@ -206,6 +206,8 @@
   "obDone": "はじめる",
   "obSkip": "スキップ",
   "close": "閉じる",
+  "windowMinimize": "最小化",
+  "windowMaximize": "最大化",
   "ipv6Unavailable": "お使いのネットワークは IPv6 に対応していないため、このオプションは使用できません。",
   "testSite": "サイトをテスト",
   "testSiteDesc": "開かないサイトを入力してください。Shroudly が実際に開いてみて、何が妨げているかを教えます。",

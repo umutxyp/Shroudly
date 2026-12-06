@@ -206,6 +206,8 @@
   "obDone": "Empezar",
   "obSkip": "Omitir",
   "close": "Cerrar",
+  "windowMinimize": "Minimizar",
+  "windowMaximize": "Maximizar",
   "ipv6Unavailable": "Tu red no admite IPv6, así que esta opción no está disponible.",
   "testSite": "Probar un sitio",
   "testSiteDesc": "Escribe un sitio que no abre: Shroudly lo intenta de verdad y te dice qué lo impide.",

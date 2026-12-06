@@ -206,6 +206,8 @@
   "obDone": "Boshlash",
   "obSkip": "Oʻtkazib yuborish",
   "close": "Yopish",
+  "windowMinimize": "Yigʻish",
+  "windowMaximize": "Yoyish",
   "ipv6Unavailable": "Tarmogʻingizda IPv6 qoʻllab-quvvatlanmaydi, shuning uchun bu parametr mavjud emas.",
   "testSite": "Saytni tekshirish",
   "testSiteDesc": "Ochilmayotgan saytni yozing: Shroudly uni haqiqatan ochib koʻradi va nima toʻsqinlik qilayotganini aytadi.",

@@ -1,0 +1,128 @@
+//! Starting the Node part: the Node runtime and the app's own files, which
+//! come with the shell (tauri.conf.json, bundle.resources):
+//!
+//!   <resources>/node/node[.exe]                         the runtime
+//!   <resources>/app.asar.unpacked/electron/host.js      where the Node part starts
+//!   <resources>/app.asar.unpacked/…                     the rest of the app
+//!   <resources>/icon.png, tray-*, logos/ …              as beside Electron's app
+//!
+//! The app's folder has the name the Electron builds give their unpacked
+//! files, so the app finds its engines, Tor and the rest exactly where it
+//! looks for them there (core-path.js, tor-route.js, advanced-mode.js).
+//!
+//! A development run takes them from SHROUDLY_NODE and SHROUDLY_APP_DIR.
+
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+use tauri::{AppHandle, Manager};
+
+
+pub struct Paths {
+    pub node: PathBuf,
+    pub app: PathBuf,
+    pub resources: PathBuf,
+}
+
+/// Where the bundle keeps its resources, found as Tauri finds it, without
+/// the window system (a job with no window has none).
+fn resources_dir() -> PathBuf {
+    let info = tauri::PackageInfo {
+        name: "Shroudly".into(),
+        version: env!("CARGO_PKG_VERSION").parse().expect("version"),
+        authors: env!("CARGO_PKG_AUTHORS"),
+        description: env!("CARGO_PKG_DESCRIPTION"),
+        crate_name: env!("CARGO_PKG_NAME"),
+    };
+    tauri::utils::platform::resource_dir(&info, &tauri::Env::default())
+        .unwrap_or_else(|_| std::env::current_exe().ok().and_then(|e| e.parent().map(Path::to_path_buf)).unwrap_or_default())
+}
+
+pub fn paths() -> Paths {
+    let resources = resources_dir();
+    let node = std::env::var_os("SHROUDLY_NODE").map(PathBuf::from)
+        .unwrap_or_else(|| resources.join("node").join(if cfg!(windows) { "node.exe" } else { "node" }));
+    let app = std::env::var_os("SHROUDLY_APP_DIR").map(PathBuf::from).unwrap_or_else(|| resources.join("app.asar.unpacked"));
+    Paths { node, app, resources }
+}
+
+fn command(p: &Paths, args: &[String]) -> Command {
+    let mut c = Command::new(&p.node);
+    // No inspector (not even through SIGUSR1), no options from the
+    // environment: what runs is the app's own code only (Electron's fuses
+    // did the same). The system's certificate store too (a company's own
+    // root), as Chromium used it. A young generation of 1 MB instead of
+    // 16: the app makes little garbage, and for hours in the background the
+    // larger one was some 12 MB held for nothing.
+    c.arg("--disable-proto=delete").arg("--no-deprecation").arg("--use-system-ca").arg("--disable-sigusr1").arg("--max-semi-space-size=1");
+    c.arg(p.app.join("electron").join("host.js"));
+    c.args(args);
+    c.env_remove("NODE_OPTIONS").env_remove("ELECTRON_RUN_AS_NODE").env_remove("NODE_PATH");
+    c.env("SHROUDLY_SHELL", "tauri");
+    c.env("SHROUDLY_RESOURCES", &p.resources);
+    c.env("SHROUDLY_APP_DIR", &p.app);
+    if let Ok(exe) = std::env::current_exe() { c.env("SHROUDLY_EXEC", exe); }
+    c.stdin(Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        // No console window of its own.
+        c.creation_flags(0x0800_0000);
+    }
+    c
+}
+
+/// A job with no window: the Node part alone, its exit code ours.
+pub fn run_headless(args: &[String]) -> i32 {
+    let p = paths();
+    let mut c = command(&p, args);
+    c.env("SHROUDLY_HEADLESS", "1").stdout(Stdio::inherit()).stderr(Stdio::inherit());
+    match c.status() {
+        Ok(s) => s.code().unwrap_or(1),
+        Err(e) => { eprintln!("Shroudly: cannot start {}: {e}", p.node.display()); 1 }
+    }
+}
+
+/// The Node part for the window, given the bridge's port and key. When it
+/// ends the shell ends with its code, or starts again if it asked to.
+pub fn spawn(handle: &AppHandle, port: u16, key: &str, pipes: &crate::bridge::Pipes) -> Result<(), Box<dyn std::error::Error>> {
+    let p = paths();
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut c = command(&p, &args);
+    c.env("SHROUDLY_BRIDGE_PORT", port.to_string()).env("SHROUDLY_BRIDGE_KEY", key)
+        .env("SHROUDLY_BRIDGE_REQUESTS", &pipes.requests).env("SHROUDLY_BRIDGE_ANSWERS", &pipes.answers);
+    c.stdout(Stdio::inherit()).stderr(Stdio::inherit());
+    let child: Child = c.spawn().map_err(|e| format!("cannot start {}: {e}", p.node.display()))?;
+    let h = handle.clone();
+    let shell = h.state::<crate::ops::Shell>();
+    *shell.child_pid.lock().unwrap() = Some(child.id());
+    std::thread::spawn(move || {
+        let mut child = child;
+        let code = child.wait().ok().and_then(|s| s.code()).unwrap_or(1);
+        let st = h.state::<crate::ops::Shell>();
+        let asked = *st.exit_code.lock().unwrap();
+        if let Some(args) = st.relaunch.lock().unwrap().take() { relaunch(&args); }
+        h.exit(asked.unwrap_or(code));
+    });
+    Ok(())
+}
+
+/// app.relaunch: a new start with these arguments, which waits for this
+/// one to be gone first (it holds the one-copy lock until then).
+fn relaunch(args: &[String]) {
+    if let Ok(exe) = std::env::current_exe() {
+        let mut c = Command::new(exe);
+        c.args(args).env("SHROUDLY_WAIT_FOR", std::process::id().to_string());
+        for k in ["SHROUDLY_BRIDGE_PORT", "SHROUDLY_BRIDGE_KEY", "SHROUDLY_BRIDGE_REQUESTS", "SHROUDLY_BRIDGE_ANSWERS"] { c.env_remove(k); }
+        let _ = c.spawn();
+    }
+}
+
+/// The start a relaunch made: once the one before it is gone (10 s at most).
+pub fn wait_for_previous() {
+    let Some(pid) = std::env::var("SHROUDLY_WAIT_FOR").ok().and_then(|p| p.parse::<u32>().ok()) else { return };
+    std::env::remove_var("SHROUDLY_WAIT_FOR");
+    for _ in 0..100 {
+        if !crate::ops::alive(pid) { return; }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+}

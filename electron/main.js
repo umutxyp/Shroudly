@@ -2115,6 +2115,45 @@ ipcMain.on('window:maximize', () => {
   if (!windowAlive()) return;
   mainWindow.isMaximized() ? mainWindow.unmaximize() : mainWindow.maximize();
 });
+/* What the window remembers by itself (preload.js, UI_PREF): kept in the
+ * settings file as well, so a new browser engine (the Tauri build), a
+ * repaired profile or a new data folder starts with it. Small strings under
+ * shroudly_* names only, at most UI_PREFS_MAX of them. */
+const UI_PREF = /^shroudly_[a-z_]{1,40}$/;
+const UI_PREFS_MAX = 40;
+function uiPrefs() {
+  if (store.get('uiPrefsImported') !== true) importUiPrefs();
+  const v = store.get('uiPrefs');
+  return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+}
+/* Once: what the Electron build's page kept before 2.6.96 handed it over,
+ * read from Chromium's own files (chromium-storage.js), for a window that
+ * has none of it (the Tauri build's, or one never opened since). */
+function importUiPrefs() {
+  try {
+    const dir = path.join(app.getPath('sessionData') || app.getPath('userData'), 'Local Storage', 'leveldb');
+    const found = require('./chromium-storage').read(dir, { origin: 'file://' });
+    const v = store.get('uiPrefs');
+    const now = v && typeof v === 'object' && !Array.isArray(v) ? { ...v } : {};
+    let added = 0;
+    for (const [k, val] of found) {
+      if (!UI_PREF.test(k) || typeof val !== 'string' || val.length > 200 || k in now) continue;
+      if (Object.keys(now).length >= UI_PREFS_MAX) break;
+      now[k] = val; added++;
+    }
+    if (added) store.set('uiPrefs', now);
+  } catch {}
+  store.set('uiPrefsImported', true);
+}
+ipcMain.on('uiPrefs:all', (e) => { try { e.returnValue = uiPrefs(); } catch { e.returnValue = {}; } });
+ipcMain.on('uiPrefs:set', (_e, m) => {
+  const key = m && m.key; const value = m && m.value;
+  if (typeof key !== 'string' || !UI_PREF.test(key) || typeof value !== 'string' || value.length > 200) return;
+  const now = uiPrefs();
+  if (now[key] === value) return;
+  if (!(key in now) && Object.keys(now).length >= UI_PREFS_MAX) return;
+  store.set('uiPrefs', { ...now, [key]: value });
+});
 ipcMain.on('window:close', () => {
   if (!windowAlive()) return;
   if (canLeave()) { sentAway.add(mainWindow); mainWindow.hide(); } else mainWindow.minimize();

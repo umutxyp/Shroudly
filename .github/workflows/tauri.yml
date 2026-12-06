@@ -1,0 +1,119 @@
+name: Tauri build
+
+# The Tauri build of the desktop app (tauri/, electron/shim/, electron/host.js):
+# its window shell built on each desktop OS, the app put together with the
+# Node.js it runs on (scripts/tauri-stage.js), and started as a person's
+# computer starts it (tests/e2e/tauri.test.js): at login into the tray, its
+# window opened by a second start, closed when left unused, and nothing left
+# running once the shell is gone. On macOS the .app is bundled too and the
+# same test runs on it. The Electron build's own tests are in test.yml.
+
+on:
+  push:
+    branches: [tauri]
+  pull_request:
+    paths:
+      - 'tauri/**'
+      - 'electron/shim/**'
+      - 'electron/host.js'
+      - 'electron/preload.js'
+      - 'electron/chromium-storage.js'
+      - 'scripts/tauri-stage.js'
+      - 'tests/e2e/tauri.test.js'
+      - '.github/workflows/tauri.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tauri-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shell:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.14.1
+
+      # What Tauri's web view and tray need on Linux (WebKitGTK 4.1), and a
+      # display and session bus to run it in.
+      - name: Libraries for the window shell (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev \
+            libxdo-dev libxss-dev libx11-dev libdbus-1-dev pkg-config xvfb dbus-x11
+
+      - name: Install, build the engine and the interface
+        shell: bash
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+        run: |
+          npm ci
+          node scripts/build-core.js
+          npm run build
+
+      - name: Rust
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+
+      - name: Build the window shell
+        shell: bash
+        run: cargo build --release --locked --manifest-path tauri/Cargo.toml
+
+      - name: Put the app together (Node.js and the app's files)
+        shell: bash
+        run: node scripts/tauri-stage.js
+
+      # The shell with the staged files beside it, where it looks for them
+      # when it is not in a bundle (its resource folder is its own folder).
+      - name: Start it as a computer does
+        shell: bash
+        run: |
+          mkdir -p tbin
+          cp -R tauri/stage/. tbin/
+          EXE=shroudly; [ "$RUNNER_OS" = Windows ] && EXE=shroudly.exe
+          cp "tauri/target/release/$EXE" tbin/
+          export SHROUDLY_TAURI_BIN="$PWD/tbin/$EXE"
+          if [ "$RUNNER_OS" = Linux ]; then dbus-run-session -- xvfb-run -a node tests/e2e/tauri.test.js
+          else node tests/e2e/tauri.test.js; fi
+
+      - name: Bundle the .app (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          cd tauri && npx -y @tauri-apps/cli@2.13.0 build --bundles app --ci
+          ls -la target/release/bundle/macos
+
+      - name: Start the .app (macOS)
+        if: runner.os == 'macOS'
+        run: SHROUDLY_TAURI_BIN="$PWD/tauri/target/release/bundle/macos/Shroudly.app/Contents/MacOS/Shroudly" node tests/e2e/tauri.test.js
+
+      - name: Keep the unsigned .app (macOS)
+        if: runner.os == 'macOS'
+        run: cd tauri/target/release/bundle/macos && ditto -c -k --keepParent Shroudly.app "$GITHUB_WORKSPACE/Shroudly-tauri-macos-arm64.zip"
+
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'macOS'
+        with:
+          name: tauri-macos-arm64
+          path: Shroudly-tauri-macos-arm64.zip
+          retention-days: 7

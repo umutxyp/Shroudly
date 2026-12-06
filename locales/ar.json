@@ -206,6 +206,8 @@
   "obDone": "لنبدأ",
   "obSkip": "تخطٍّ",
   "close": "إغلاق",
+  "windowMinimize": "تصغير",
+  "windowMaximize": "تكبير",
   "ipv6Unavailable": "لا تدعم شبكتك IPv6، لذا هذا الخيار غير متاح.",
   "testSite": "اختبار موقع",
   "testSiteDesc": "اكتب موقعًا لا يفتح: يجرّبه Shroudly فعلًا ويخبرك بما يعترضه.",

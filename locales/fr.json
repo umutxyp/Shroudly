@@ -206,6 +206,8 @@
   "obDone": "Commencer",
   "obSkip": "Passer",
   "close": "Fermer",
+  "windowMinimize": "Réduire",
+  "windowMaximize": "Agrandir",
   "ipv6Unavailable": "Votre réseau ne prend pas en charge l’IPv6 : cette option n’est pas disponible.",
   "testSite": "Tester un site",
   "testSiteDesc": "Saisissez un site qui ne s’ouvre pas : Shroudly l’essaie pour de vrai et vous dit ce qui l’en empêche.",

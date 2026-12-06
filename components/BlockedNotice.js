@@ -16,6 +16,7 @@ import { ShieldAlertIcon, RefreshIcon, CloseIcon, InfoIcon, CopyIcon, CheckIcon 
 import { proxyNotice, chromiumNote, PROXY_ACTIONS } from './proxyNotice';
 import ClampedText from './ClampedText';
 import { abroadHint } from './ownServerText';
+import { setUiPref } from './uiPrefs';
 
 function Banner({ tone = 'warn', Icon, title, body, children, onClose, closeLabel }) {
   const c = tone === 'accent'
@@ -99,7 +100,7 @@ function CopyButton({ text, label, doneLabel, tone = 'btn-ghost' }) {
 
 /* Dismissals that should survive a restart. Storage can be unavailable. */
 function remembered(key) { try { return localStorage.getItem(key) === '1'; } catch { return false; } }
-function remember(key) { try { localStorage.setItem(key, '1'); } catch {} }
+function remember(key) { try { setUiPref(key, '1'); } catch {} }
 
 const ISSUES_URL = 'https://github.com/umutxyp/Shroudly/issues/new';
 

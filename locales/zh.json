@@ -206,6 +206,8 @@
   "obDone": "开始使用",
   "obSkip": "跳过",
   "close": "关闭",
+  "windowMinimize": "最小化",
+  "windowMaximize": "最大化",
   "ipv6Unavailable": "你的网络不支持 IPv6，因此此选项不可用。",
   "testSite": "测试网站",
   "testSiteDesc": "输入一个打不开的网站：Shroudly 会真的去尝试，并告诉你是什么在阻挡它。",

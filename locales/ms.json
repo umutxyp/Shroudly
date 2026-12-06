@@ -206,6 +206,8 @@
   "obDone": "Mulakan",
   "obSkip": "Langkau",
   "close": "Tutup",
+  "windowMinimize": "Minimumkan",
+  "windowMaximize": "Maksimumkan",
   "ipv6Unavailable": "Rangkaian anda tidak menyokong IPv6, jadi pilihan ini tidak tersedia.",
   "testSite": "Uji laman",
   "testSiteDesc": "Taip laman yang tidak mahu dibuka: Shroudly benar-benar mencubanya dan memberitahu apa yang menghalangnya.",

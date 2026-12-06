@@ -206,6 +206,8 @@
   "obDone": "እንጀምር",
   "obSkip": "ይዝለሉ",
   "close": "ዝጋ",
+  "windowMinimize": "ያሳንሱ",
+  "windowMaximize": "ያስፉ",
   "ipv6Unavailable": "አውታረ መረብዎ IPv6ን ስለማይደግፍ ይህ አማራጭ አይገኝም።",
   "testSite": "የድረ-ገጽ ሙከራ",
   "testSiteDesc": "የማይከፈት ጣቢያ ይጻፉ፦ Shroudly በእውነት ከፍቶ ያያል እና ምን እንደሚያግደው ይነግርዎታል።",

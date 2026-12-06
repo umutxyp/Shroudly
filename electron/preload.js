@@ -1,5 +1,24 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
+/* What the window remembers by itself (shroudly_* in localStorage: the
+ * welcome seen, the accent and logo, the support card's dates, a notice
+ * dismissed) is kept in the settings file too (uiPrefs, main.js): a page's
+ * storage is the browser engine's own, and the Tauri build's engine, a
+ * repaired profile or a new data folder would start without it. Put back
+ * before the page reads it (the file wins: every change goes to both); what
+ * only the page had is handed over once. */
+const UI_PREF = /^shroudly_[a-z_]{1,40}$/;
+try {
+  const kept = ipcRenderer.sendSync('uiPrefs:all') || {};
+  for (const [k, v] of Object.entries(kept)) {
+    if (UI_PREF.test(k) && typeof v === 'string' && window.localStorage.getItem(k) !== v) window.localStorage.setItem(k, v);
+  }
+  for (let i = 0; i < window.localStorage.length; i++) {
+    const k = window.localStorage.key(i);
+    if (UI_PREF.test(k) && !(k in kept)) ipcRenderer.send('uiPrefs:set', { key: k, value: window.localStorage.getItem(k) });
+  }
+} catch {}
+
 contextBridge.exposeInMainWorld('electron', {
   platform: process.platform, // 'darwin' | 'win32' | 'linux'
 
@@ -7,6 +26,8 @@ contextBridge.exposeInMainWorld('electron', {
   minimizeWindow: () => ipcRenderer.send('window:minimize'),
   maximizeWindow: () => ipcRenderer.send('window:maximize'),
   closeWindow: () => ipcRenderer.send('window:close'),
+  // What the page remembers (see UI_PREF above).
+  setUiPref: (key, value) => { if (UI_PREF.test(String(key))) ipcRenderer.send('uiPrefs:set', { key: String(key), value: String(value) }); },
   quitApp: () => ipcRenderer.send('app:quit'),
   // Settings → Application (issue #46): put right what went wrong over time,
   // or every setting back to a new install's (the app restarts).
