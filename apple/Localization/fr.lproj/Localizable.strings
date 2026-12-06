@@ -233,7 +233,7 @@
 "upload" = "Envoi";
 "uptime" = "Durée d’activité";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Les sites bloqués en IPv4 mais ouverts en IPv6 (images et vidéos de X en Iran) s'ouvrent désormais tout de suite en IPv6, au lieu de repasser par chaque technique en IPv4.\nLa protection ne se coupe plus d'elle-même quand l'appareil sort de veille.";
-"whatsNewMac" = "Les ponts webtunnel de Tor se connectent désormais sur les réseaux dont le DNS renvoie leurs noms vers une page de blocage (Iran) : Shroudly les résout avec son propre DNS chiffré.\nLes sites bloqués en IPv4 mais ouverts en IPv6 (images et vidéos de X en Iran) s'ouvrent désormais tout de suite en IPv6, au lieu de repasser par chaque technique en IPv4.\nLa protection ne se coupe plus d'elle-même quand l'appareil sort de veille.";
+"whatsNewApple" = "Les appels et les jeux passent maintenant aussi par « Votre propre serveur » (Shadowsocks, VLESS, Trojan) : là où un réseau bloque les appels mais pas les messages, ils fonctionnent via votre serveur à l'étranger.\n« Votre propre serveur » ne refuse plus de démarrer sur un appareil occupé.";
+"whatsNewMac" = "Les appels et les jeux passent maintenant aussi par « Votre propre serveur » (Shadowsocks, VLESS, Trojan) : là où un réseau bloque les appels mais pas les messages, ils fonctionnent via votre serveur à l'étranger.\n« Votre propre serveur » ne refuse plus de démarrer sur un appareil occupé.";
 "whatsNewOk" = "Compris";
 "whatsNewTitle" = "Nouveautés de la {version}";

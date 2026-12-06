@@ -342,7 +342,7 @@
     <string name="upload">Жүктеп салу</string>
     <string name="uptime">Жұмыс уақыты</string>
     <string name="versionLabel">Нұсқа {version}</string>
-    <string name="whatsNewAndroid">Tor-дың webtunnel көпірлері енді DNS олардың атын бұғаттау бетіне жіберетін желілерде (Иран) де қосылады: Shroudly оларды өзінің шифрланған DNS-і арқылы табады.\nAndroid қорғанысты тоқтатқанда Shroudly енді кенеттен жабылмайды, ал баптаулардағы қолданбалар тізімі қолданбасы көп телефондарда қатып қалмай ашылады.\nIPv4 арқылы бұғатталған, бірақ IPv6 арқылы ашық сайттар (Ирандағы X суреттері мен бейнелері) енді IPv4 арқылы әр тәсілді қайта көрмей, бірден IPv6 арқылы ашылады.</string>
+    <string name="whatsNewAndroid">Қоңыраулар мен ойындар енді «Өз серверіңіз» арқылы да жүреді (Shadowsocks, VLESS, Trojan): желі хабарламаларды емес, қоңырауларды бұғаттайтын жерде олар шетелдегі серверіңіз арқылы жұмыс істейді.</string>
     <string name="whatsNewOk">Түсінікті</string>
     <string name="whatsNewTitle">{version} нұсқасындағы жаңалықтар</string>
 </resources>

@@ -342,7 +342,7 @@
     <string name="upload">Tải lên</string>
     <string name="uptime">Thời gian chạy</string>
     <string name="versionLabel">Phiên bản {version}</string>
-    <string name="whatsNewAndroid">Các cầu webtunnel của Tor giờ đã kết nối được trên những mạng có DNS chuyển tên của chúng sang trang chặn (Iran): Shroudly tìm chúng qua DNS mã hóa của riêng mình.\nShroudly không còn bị đóng đột ngột khi Android dừng bảo vệ, và danh sách ứng dụng trong Cài đặt mở ra không bị treo trên điện thoại có nhiều ứng dụng.\nCác trang bị chặn qua IPv4 nhưng mở qua IPv6 (ảnh và video của X ở Iran) giờ mở ngay qua IPv6, thay vì thử lại mọi kỹ thuật qua IPv4.</string>
+    <string name="whatsNewAndroid">Cuộc gọi và trò chơi giờ cũng đi qua \"Máy chủ riêng\" (Shadowsocks, VLESS, Trojan): ở mạng chặn cuộc gọi nhưng không chặn tin nhắn, chúng chạy qua máy chủ của bạn ở nước ngoài.</string>
     <string name="whatsNewOk">Đã hiểu</string>
     <string name="whatsNewTitle">Có gì mới trong {version}</string>
 </resources>

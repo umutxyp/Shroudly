@@ -342,7 +342,7 @@
     <string name="upload">Gesendet</string>
     <string name="uptime">Laufzeit</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Die webtunnel-Brücken von Tor verbinden sich jetzt auch in Netzen, deren DNS ihre Namen auf eine Sperrseite umleitet (Iran): Shroudly löst sie über sein eigenes verschlüsseltes DNS auf.\nShroudly schließt sich nicht mehr unerwartet, wenn Android den Schutz beendet, und die App-Liste in den Einstellungen öffnet sich auch auf Handys mit vielen Apps, ohne zu hängen.\nSeiten, die über IPv4 gesperrt, über IPv6 aber offen sind (Bilder und Videos von X im Iran), öffnen jetzt sofort über IPv6, statt erneut jede Technik über IPv4 zu probieren.</string>
+    <string name="whatsNewAndroid">Anrufe und Spiele laufen jetzt auch über „Eigener Server“ (Shadowsocks, VLESS, Trojan): Wo ein Netz Anrufe sperrt, Nachrichten aber nicht, funktionieren sie über deinen Server im Ausland.</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
 </resources>

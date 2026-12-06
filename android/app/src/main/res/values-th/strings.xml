@@ -342,7 +342,7 @@
     <string name="upload">อัปโหลด</string>
     <string name="uptime">เวลาทำงาน</string>
     <string name="versionLabel">เวอร์ชัน {version}</string>
-    <string name="whatsNewAndroid">สะพาน webtunnel ของ Tor เชื่อมต่อได้แล้วบนเครือข่ายที่ DNS ส่งชื่อของสะพานไปยังหน้าบล็อก (อิหร่าน): Shroudly ค้นหาชื่อเหล่านี้ผ่าน DNS เข้ารหัสของตัวเอง\nShroudly ไม่ปิดตัวเองกะทันหันอีกต่อไปเมื่อ Android หยุดการป้องกัน และรายการแอปในการตั้งค่าเปิดได้โดยไม่ค้างบนโทรศัพท์ที่มีแอปจำนวนมาก\nเว็บที่ถูกบล็อกบน IPv4 แต่เปิดได้บน IPv6 (รูปและวิดีโอของ X ในอิหร่าน) ตอนนี้เปิดผ่าน IPv6 ได้ทันที แทนที่จะลองทุกเทคนิคบน IPv4 ใหม่อีกรอบ</string>
+    <string name="whatsNewAndroid">การโทรและเกมจะผ่าน \"เซิร์ฟเวอร์ของคุณเอง\" ด้วยแล้ว (Shadowsocks, VLESS, Trojan): ในเครือข่ายที่บล็อกการโทรแต่ไม่บล็อกข้อความ จะใช้งานได้ผ่านเซิร์ฟเวอร์ของคุณในต่างประเทศ</string>
     <string name="whatsNewOk">เข้าใจแล้ว</string>
     <string name="whatsNewTitle">มีอะไรใหม่ใน {version}</string>
 </resources>

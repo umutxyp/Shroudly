@@ -342,7 +342,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Tor\'s webtunnel bridges now connect on networks whose DNS sends their names to a block page (Iran): Shroudly looks them up over its own encrypted DNS.\nShroudly no longer closes unexpectedly when Android stops protection, and the list of apps in Settings opens without freezing on phones with many apps.\nSites blocked over IPv4 but open over IPv6 (X\'s images and videos in Iran) now open over IPv6 at once, instead of going through every technique on IPv4 again.</string>
+    <string name="whatsNewAndroid">Calls and games now go through \"Your own server\" too (Shadowsocks, VLESS, Trojan): where a network blocks calls but not messages, they work through your server abroad.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
 </resources>
