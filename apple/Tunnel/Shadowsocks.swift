@@ -235,8 +235,12 @@ final class ShadowsocksClient {
         }
         l.newConnectionHandler = { [weak self] c in self?.accept(c) }
         l.start(queue: queue)
-        _ = ready.wait(timeout: .now() + 5)
+        // Ready in a few milliseconds as a rule; a machine under load (a busy
+        // test runner, a phone waking up) has taken more than 5 seconds, and
+        // the start then failed with "can't assign requested address".
+        let came = ready.wait(timeout: .now() + 20) == .success
         if let failed { l.cancel(); throw failed }
+        guard came else { l.cancel(); throw POSIXError(.ETIMEDOUT) }
         guard let port = l.port?.rawValue, port > 0 else { l.cancel(); throw POSIXError(.EADDRNOTAVAIL) }
         listener = l
         return Int(port)
