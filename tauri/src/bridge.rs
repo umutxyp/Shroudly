@@ -153,7 +153,12 @@ impl Bridge {
                     .and_then(|v| v.get("key").and_then(|k| k.as_str()).map(|k| constant_eq(k, &key)))
                     .unwrap_or(false);
                 if !ok { continue; }
+                // Both handles: on Windows the clone is a socket of its own
+                // (WSADuplicateSocket) and keeps its own read timeout, so the
+                // reader would give up after 10 quiet seconds. Node writes
+                // nothing more on this line, so quiet is normal.
                 let _ = s.set_read_timeout(None);
+                let _ = r.get_ref().set_read_timeout(None);
                 break (s, r);
             };
             drop(l);
@@ -172,7 +177,9 @@ impl Bridge {
             loop {
                 line.clear();
                 match r.read_line(&mut line) {
-                    Ok(0) | Err(_) => break,
+                    Ok(0) => { crate::trace("the TCP line from Node ended"); break; }
+                    Err(e) if matches!(e.kind(), std::io::ErrorKind::Interrupted | std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut) => continue,
+                    Err(e) => { crate::trace(&format!("the TCP line from Node failed: {e}")); break; }
                     Ok(_) => {
                         if let Ok(v) = serde_json::from_str::<Value>(line.trim_end()) {
                             if v.get("op").is_some() { on_line(v); }
@@ -180,7 +187,6 @@ impl Bridge {
                     }
                 }
             }
-            crate::trace("the TCP line from Node ended");
             *me.out.lock().unwrap() = None;
             *me.sync_out.lock().unwrap() = None;
             me.fail_all();

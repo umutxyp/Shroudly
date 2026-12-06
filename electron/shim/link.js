@@ -24,7 +24,11 @@ const { StringDecoder } = require('string_decoder');
 const SYNC_WAIT_MS = 10000;
 // SHROUDLY_LINK_TRACE=1: every message on the line, on stderr (development).
 const TRACE = process.env.SHROUDLY_LINK_TRACE === '1';
-const trace = (dir, m) => { if (TRACE) process.stderr.write(`[link ${dir}] ${JSON.stringify(m).slice(0, 300)} @${Date.now() % 1e6}\n`); };
+// What a line is (ev, type, op, re) goes first, so cutting a long line keeps it.
+const head = (m) => (m && typeof m === 'object' && !Array.isArray(m))
+  ? { ...('ev' in m && { ev: m.ev }), ...('type' in m && { type: m.type }), ...('op' in m && { op: m.op }), ...('re' in m && { re: m.re }), ...m }
+  : m;
+const trace = (dir, m) => { if (TRACE) process.stderr.write(`[link ${dir}] ${JSON.stringify(head(m)).slice(0, 300)} @${Date.now() % 1e6}\n`); };
 const ENV = ['SHROUDLY_BRIDGE_PORT', 'SHROUDLY_BRIDGE_KEY', 'SHROUDLY_BRIDGE_REQUESTS', 'SHROUDLY_BRIDGE_ANSWERS'];
 
 class Link extends EventEmitter {
