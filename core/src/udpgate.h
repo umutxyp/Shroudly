@@ -64,6 +64,29 @@ unsigned long udpgate_replies(void);
 unsigned long udpgate_passed(void);
 int udpgate_flows(void);
 
+/* A udpgate_stats line on stdout, when the gate is on. */
+void udpgate_stats_print(void);
+
+/* ── how the app turns it on ───────────────────────────────────────────────
+ * The elevated engine takes no file from its command line (advtask.c), so
+ * the app writes F.udpgate next to its other control files (supervise.h):
+ *
+ *   port=<the engine's SOCKS port>
+ *   user=<the gate's user>
+ *   pass=<the gate's password>
+ *   exclude=<addresses never taken, comma separated; may be empty>
+ *
+ * one per line, each once, nothing else. Gone again: the gate stops. */
+#define UDPGATE_CONF_MAX 2048
+typedef struct {
+  int  port;
+  char user[256], pass[256];
+  char exclude[UDPGATE_EXCLUDE_MAX * 48];
+} udpgate_conf;
+
+/* 0, or -1 for text that is not exactly that. */
+int udpgate_conf_parse(const char *text, int len, udpgate_conf *c);
+
 /* ── the pure parts, for tests ──────────────────────────────────────────── */
 
 typedef struct {
@@ -81,6 +104,10 @@ int udpgate_wanted(const udpgate_pkt *p);
 
 /* A UDP packet from src:sport to dst:dport carrying pay, checksums filled
  * in. Its length, or -1 when it does not fit cap. */
+/* The UDP checksum (and an IPv4 header's) filled in again, for a packet the
+ * system left that to the network card for. */
+void udpgate_checksum(uint8_t *pkt, int len);
+
 int udpgate_build(int v6, const uint8_t *src, uint16_t sport, const uint8_t *dst, uint16_t dport,
                   const uint8_t *pay, int plen, uint8_t *out, int cap);
 

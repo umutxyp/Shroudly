@@ -17,5 +17,7 @@ void raw_linux_teardown(void); /* remove the firewall rules; idempotent */
  * them back (raw_linux.c). From the watchdog thread. */
 void raw_linux_pause(void);
 void raw_linux_resume(void);
+/* F.udpgate's text, or NULL (supervise.h sup_set_udpgate; udpgate.h). */
+int  raw_linux_udpgate(const char *text, int len);
 
 #endif

@@ -139,6 +139,78 @@ int udpgate_build(int v6, const uint8_t *src, uint16_t sport, const uint8_t *dst
   return n;
 }
 
+void udpgate_checksum(uint8_t *pkt, int len) {
+  udpgate_pkt p;
+  if (udpgate_parse(pkt, len, &p) != 0) return;
+  uint8_t *u = pkt + p.off - 8;
+  uint32_t s;
+  if (p.v6) {
+    s = sum16(0, pkt + 8, 32);
+  } else {
+    int ihl = (pkt[0] & 0x0f) * 4;
+    wr16(pkt + 10, 0);
+    wr16(pkt + 10, fold(sum16(0, pkt, ihl)));
+    s = sum16(0, pkt + 12, 8);
+  }
+  wr16(u + 6, 0);
+  s += 17 + (uint32_t)(8 + p.plen);
+  uint16_t c = fold(sum16(s, u, 8 + p.plen));
+  wr16(u + 6, c ? c : 0xffff);
+}
+
+/* One value: printable, no spaces, not empty (exclude may be). */
+static int conf_value(const char *v, size_t l, char *out, size_t cap, int empty_ok) {
+  if (l >= cap || (!l && !empty_ok)) return -1;
+  for (size_t i = 0; i < l; i++) if (v[i] <= ' ' || v[i] > '~') return -1;
+  memcpy(out, v, l);
+  out[l] = 0;
+  return 0;
+}
+
+int udpgate_conf_parse(const char *text, int len, udpgate_conf *c) {
+  if (!text || !c || len <= 0 || len > UDPGATE_CONF_MAX) return -1;
+  memset(c, 0, sizeof(*c));
+  int seen = 0;   /* bits: port, user, pass, exclude */
+  const char *s = text, *end = text + len;
+  while (s < end) {
+    const char *e = memchr(s, '\n', (size_t)(end - s));
+    const char *le = e ? e : end;
+    if (le > s && le[-1] == '\r') le--;
+    if (le > s) {
+      const char *eq = memchr(s, '=', (size_t)(le - s));
+      if (!eq) return -1;
+      size_t kl = (size_t)(eq - s), vl = (size_t)(le - eq - 1);
+      const char *v = eq + 1;
+      int bit;
+      if (kl == 4 && !memcmp(s, "port", 4)) {
+        char n[8];
+        if (conf_value(v, vl, n, sizeof n, 0) != 0) return -1;
+        long port = 0;
+        for (const char *d = n; *d; d++) { if (*d < '0' || *d > '9') return -1; port = port * 10 + (*d - '0'); }
+        if (port < 1 || port > 65535) return -1;
+        c->port = (int)port;
+        bit = 1;
+      } else if (kl == 4 && !memcmp(s, "user", 4)) {
+        if (conf_value(v, vl, c->user, sizeof c->user, 0) != 0) return -1;
+        bit = 2;
+      } else if (kl == 4 && !memcmp(s, "pass", 4)) {
+        if (conf_value(v, vl, c->pass, sizeof c->pass, 0) != 0) return -1;
+        bit = 4;
+      } else if (kl == 7 && !memcmp(s, "exclude", 7)) {
+        if (conf_value(v, vl, c->exclude, sizeof c->exclude, 1) != 0) return -1;
+        bit = 8;
+      } else {
+        return -1;
+      }
+      if (seen & bit) return -1;
+      seen |= bit;
+    }
+    if (!e) break;
+    s = e + 1;
+  }
+  return (seen & 7) == 7 ? 0 : -1;
+}
+
 int udpgate_exclude(const char *list) {
   mx_ready();
   int n = 0, bad = 0;
@@ -205,6 +277,14 @@ int udpgate_start(int socks_port, const char *user, const char *pass, udpgate_se
   snprintf(g_pass, sizeof g_pass, "%s", pass);
   g_send = send_fn;
   g_meta_len = meta_len;
+  /* A gate started again (another port, another password) asks again for
+   * every program: the flows of before are no longer their threads' own. */
+  for (int i = 0; i < UDPGATE_FLOWS; i++) {
+    flow *f = &g_flows[i];
+    for (int k = 0; k < f->npend; k++) free(f->pend[k].pkt);
+    f->npend = 0;
+    f->used = 0;
+  }
   mutex_unlock(&g_mx);
   atomic_store(&g_carried, 0);
   atomic_store(&g_replies, 0);
@@ -219,6 +299,13 @@ int udpgate_on(void) { return atomic_load(&g_running); }
 unsigned long udpgate_carried(void) { return atomic_load(&g_carried); }
 unsigned long udpgate_replies(void) { return atomic_load(&g_replies); }
 unsigned long udpgate_passed(void) { return atomic_load(&g_passed); }
+
+void udpgate_stats_print(void) {
+  if (!atomic_load(&g_running)) return;
+  printf("{\"type\":\"udpgate_stats\",\"carried\":%lu,\"replies\":%lu,\"passed\":%lu,\"flows\":%d}\n",
+         udpgate_carried(), udpgate_replies(), udpgate_passed(), udpgate_flows());
+  fflush(stdout);
+}
 
 int udpgate_flows(void) {
   if (!atomic_load(&g_mx_ready)) return 0;
@@ -392,9 +479,13 @@ static void *flow_thread(void *arg) {
         if (n < hl) continue;
         uint16_t fport = rd16(in + hl - 2);
         mutex_lock(&g_mx);
-        memcpy(meta, g_flows[r.idx].meta, sizeof meta);
-        g_flows[r.idx].last = now_ms();
+        int still = g_flows[r.idx].used && g_flows[r.idx].gen == r.gen;
+        if (still) {
+          memcpy(meta, g_flows[r.idx].meta, sizeof meta);
+          g_flows[r.idx].last = now_ms();
+        }
         mutex_unlock(&g_mx);
+        if (!still) break;             /* the slot is another program's now */
         int m = udpgate_build(v6, from, fport, app, aport, in + hl, n - hl, out, UDPGATE_PKT_MAX);
         if (m > 0) { g_send(out, m, meta, 1); atomic_fetch_add(&g_replies, 1); }
       }

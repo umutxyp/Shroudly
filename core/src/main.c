@@ -52,6 +52,7 @@
 #include "supervise.h"
 #include "raw_desync.h"
 #include "rawscope.h"
+#include "udpgate.h"
 #endif
 #include <stdio.h>
 #include <string.h>
@@ -108,6 +109,15 @@ static int parse_split_mode(const char *s) {
 
 #ifndef _WIN32
 static void on_signal(int sig) { (void)sig; engine_stop(); }
+
+#if defined(SHROUDLY_RAW)
+/* What the Advanced-mode engine did: raw_stats, and udpgate_stats while the
+ * UDP gate is on. Every minute and at stop. */
+static void adv_report(void) {
+  rawscope_stats_print();
+  udpgate_stats_print();
+}
+#endif
 #endif
 
 /* Every option at its default, as in a process that has just started: a run
@@ -344,12 +354,14 @@ int engine_main(int argc, char **argv, FILE *in, FILE *out, int embedded) {
     rc.fake_repeats = g_fake_repeats;
     /* What the engine did, as a raw_stats line: every minute and at stop. */
     rawscope_counters_reset();
-    sup_set_report(rawscope_stats_print, 60000);
+    sup_set_report(adv_report, 60000);
     /* Servers the app saw cut after their handshake: escalated (rawscope.h). */
     sup_set_escalate(rawscope_escalate_lines);
     /* Standby: let go of the packet hook and take it again, no new prompt. */
   #if defined(__linux__)
     sup_set_standby(raw_linux_pause, raw_linux_resume);
+    /* Other programs' datagrams through the user's own server (udpgate.h). */
+    sup_set_udpgate(raw_linux_udpgate);
   #elif defined(_WIN32)
     sup_set_standby(raw_windows_pause, raw_windows_resume);
   #endif
@@ -374,7 +386,7 @@ int engine_main(int argc, char **argv, FILE *in, FILE *out, int embedded) {
     printf("{\"type\":\"error\",\"msg\":\"advanced mode not built on this platform\"}\n");
     fflush(stdout);
   #endif
-    if (rr == 0) rawscope_stats_print(); /* the loop ended without a stop request */
+    if (rr == 0) adv_report(); /* the loop ended without a stop request */
     plat_cleanup();
     printf("{\"type\":\"stopped\"}\n"); fflush(stdout);
     return rr;

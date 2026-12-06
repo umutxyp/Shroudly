@@ -287,6 +287,67 @@ int main(void) {
   CHECK(atomic_load(&g_badauth) >= 1);
   udpgate_stop();
 
+  /* Started again (the app gave another port or password): the program's
+   * next datagram asks for an association of its own again. */
+  sleep_ms(1300);
+  CHECK(udpgate_start(g_eport, "gate", "s3cret", on_send, 8) == 0);
+  int a0 = atomic_load(&g_assocs);
+  n = mk4(p, APP4, 40300, FAR4, 3478, "again");
+  CHECK(udpgate_take(p, n, "meta-009") == 1);
+  for (int w = 0; w < 300 && atomic_load(&g_assocs) == a0; w++) sleep_ms(10);
+  CHECK(atomic_load(&g_assocs) == a0 + 1);
+  sleep_ms(200);
+  CHECK(udpgate_start(g_eport, "gate", "s3cret", on_send, 8) == 0);
+  CHECK(udpgate_take(p, n, "meta-010") == 1);
+  for (int w = 0; w < 300 && atomic_load(&g_assocs) == a0 + 1; w++) sleep_ms(10);
+  CHECK(atomic_load(&g_assocs) == a0 + 2);
+  udpgate_stop();
+
+  /* The checksum filled in again: a packet whose UDP checksum the system
+   * left to the network card (zero here) comes out right. */
+  n = mk4(p, APP4, 40400, FAR4, 3478, "offload");
+  p[20 + 6] = 0; p[20 + 7] = 0; p[10] = 0; p[11] = 0;
+  udpgate_checksum(p, n);
+  CHECK(verify_ip4(p) == 0 && verify_udp(p, n) == 0);
+  {
+    uint8_t b6[16] = { 0x26, 0x06, 0x47, 0x00, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x11, 0x11 };
+    uint8_t a6[16] = { 0x20, 0x01, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x0a };
+    n = udpgate_build(1, a6, 5000, b6, 19302, (const uint8_t *)"v6", 2, p, 2048);
+    p[40 + 6] ^= 0x55;
+    udpgate_checksum(p, n);
+    CHECK(verify_udp(p, n) == 0);
+  }
+
+  /* F.udpgate's text. */
+  {
+    udpgate_conf c;
+    const char *good = "port=41234\nuser=gate\npass=s3cret\nexclude=198.51.100.7,2606:4700::1111\n";
+    CHECK(udpgate_conf_parse(good, (int)strlen(good), &c) == 0);
+    CHECK(c.port == 41234 && !strcmp(c.user, "gate") && !strcmp(c.pass, "s3cret") &&
+          !strcmp(c.exclude, "198.51.100.7,2606:4700::1111"));
+    const char *crlf = "port=1\r\nuser=u\r\npass=p\r\n";
+    CHECK(udpgate_conf_parse(crlf, (int)strlen(crlf), &c) == 0 && c.port == 1 && !c.exclude[0]);
+    const char *empty_ex = "exclude=\nport=65535\nuser=u\npass=p";
+    CHECK(udpgate_conf_parse(empty_ex, (int)strlen(empty_ex), &c) == 0 && c.port == 65535);
+    const char *bad[] = {
+      "port=41234\nuser=gate\n",                         /* no password */
+      "port=0\nuser=u\npass=p\n",                         /* no port */
+      "port=65536\nuser=u\npass=p\n",
+      "port=12a\nuser=u\npass=p\n",
+      "port=1\nuser=u\npass=p\nport=2\n",                /* twice */
+      "port=1\nuser=u u\npass=p\n",                       /* a space */
+      "port=1\nuser=\npass=p\n",                          /* empty */
+      "port=1\nuser=u\npass=p\nfile=/etc/shadow\n",      /* not one of the four */
+      "port=1\nuser=u\npass=p\nnoequals\n",
+      "",
+    };
+    for (size_t i = 0; i < sizeof bad / sizeof bad[0]; i++)
+      CHECK(udpgate_conf_parse(bad[i], (int)strlen(bad[i]), &c) != 0);
+    char big[UDPGATE_CONF_MAX + 8];
+    memset(big, 'a', sizeof big);
+    CHECK(udpgate_conf_parse(big, (int)sizeof big, &c) != 0);
+  }
+
   atomic_store(&g_stop, 1);
   sleep_ms(300);
   sock_close(g_listen);
