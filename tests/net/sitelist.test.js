@@ -105,6 +105,15 @@ function pacEval(body) {
   t.ok(shipped.domains.length > 1000 && shipped.domains.every(U.isHostname), `shipped list: ${shipped.domains.length} plain host names`);
   t.ok(['roblox.com', 'rbxcdn.com', 'discord.com', 'wattpad.com', 't24.com.tr', 'kaosgl.org', 'proton.me', 'jnn-pa.googleapis.com'].every((d) => sh.has(d)), 'shipped list: the services people come for, with their dependencies');
   t.ok(!shipped.domains.some((d) => ex.policy(d) || ex.isInfra(d)), 'shipped list: nothing the policy excludes, no shared infrastructure');
+  const shippedOk = SiteList.validate(shipped, Infinity);
+  t.ok(!(shippedOk instanceof Error), `shipped list: passes the app's own check (${shippedOk instanceof Error ? shippedOk.message : 'ok'})`);
+  t.ok(new SiteList({}).domains.length === shipped.domains.length, 'shipped list: what a new install routes before any download');
+  const stale = { ...shipped, domains: [...shipped.domains, 'gov.pl'] };
+  const dir0 = fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-sitelist-'));
+  fs.writeFileSync(path.join(dir0, 'stale.json'), JSON.stringify(stale));
+  const sl0 = new SiteList({ bundled: path.join(dir0, 'stale.json') });
+  t.ok(sl0.domains.length === shipped.domains.length && !sl0.domains.includes('gov.pl'), 'a shipped list naming a registry (gov.pl) loses that name, not the whole list');
+  t.ok(SiteList.validate(stale) instanceof Error, 'the same list downloaded is still refused');
 
   // ── what the app accepts ──
   const good = { v: 1, generated: now.toISOString(), domains: Array.from({ length: 60 }, (_, i) => `site${i}.org`) };
