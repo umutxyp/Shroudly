@@ -953,6 +953,7 @@
   "whatsNewTitle": "{version} versiyasında yeniliklər",
   "whatsNewOk": "Aydındır",
   "whatsNewDesktop": "Windows və Linux-da təkmil rejimdə zənglər və oyunlar artıq \"Öz serveriniz\" vasitəsilə də gedir: şəbəkə mesajları yox, zəngləri blokladığı yerdə onlar xaricdəki serveriniz üzərindən işləyir.",
+  "whatsNewTauri": "Shroudly indi yükləmədə təxminən yarı ölçüdədir və arxa planda təxminən üçdə bir az yaddaş istifadə edir.\nÖz brauzerini daşımaq əvəzinə sistemin veb görünüşündən istifadə edir. Ayarlarınız olduğu kimi qalır.",
   "whatsNewAndroid": "Zənglər və oyunlar artıq \"Öz serveriniz\" vasitəsilə də gedir (Shadowsocks, VLESS, Trojan): şəbəkə mesajları yox, zəngləri blokladığı yerdə onlar xaricdəki serveriniz üzərindən işləyir.",
   "whatsNewApple": "Zənglər və oyunlar artıq \"Öz serveriniz\" vasitəsilə də gedir (Shadowsocks, VLESS, Trojan): şəbəkə mesajları yox, zəngləri blokladığı yerdə onlar xaricdəki serveriniz üzərindən işləyir.\n\"Öz serveriniz\" məşğul cihazda başlayanda artıq xəta vermir.",
   "whatsNewMac": "Zənglər və oyunlar artıq \"Öz serveriniz\" vasitəsilə də gedir (Shadowsocks, VLESS, Trojan): şəbəkə mesajları yox, zəngləri blokladığı yerdə onlar xaricdəki serveriniz üzərindən işləyir.\n\"Öz serveriniz\" məşğul cihazda başlayanda artıq xəta vermir.",

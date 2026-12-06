@@ -46,7 +46,7 @@ t.ok(pkg.whatsNewFor === pkg.version,
 const fs = require('fs');
 for (const f of fs.readdirSync(path.join(ROOT, 'locales')).filter((x) => x.endsWith('.json'))) {
   const l = require(path.join(ROOT, 'locales', f));
-  for (const k of ['whatsNewDesktop', 'whatsNewAndroid', 'whatsNewApple', 'whatsNewMac']) {
+  for (const k of ['whatsNewDesktop', 'whatsNewTauri', 'whatsNewAndroid', 'whatsNewApple', 'whatsNewMac']) {
     t.ok(typeof l[k] === 'string' && (l[k].trim() === '') === (en[k].trim() === ''), `${f}: ${k} there, and empty only where English is`);
   }
 }

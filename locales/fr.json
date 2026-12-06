@@ -953,6 +953,7 @@
   "whatsNewTitle": "Nouveautés de la {version}",
   "whatsNewOk": "Compris",
   "whatsNewDesktop": "Sous Windows et Linux, en Mode Avancé, les appels et les jeux passent maintenant aussi par « Votre propre serveur » : là où un réseau bloque les appels mais pas les messages, ils fonctionnent via votre serveur à l'étranger.",
+  "whatsNewTauri": "Shroudly est maintenant environ deux fois plus léger à télécharger et utilise environ un tiers de mémoire en moins en arrière-plan.\nIl se sert de l'affichage web du système au lieu d'embarquer son propre navigateur. Vos réglages restent tels quels.",
   "whatsNewAndroid": "Les appels et les jeux passent maintenant aussi par « Votre propre serveur » (Shadowsocks, VLESS, Trojan) : là où un réseau bloque les appels mais pas les messages, ils fonctionnent via votre serveur à l'étranger.",
   "whatsNewApple": "Les appels et les jeux passent maintenant aussi par « Votre propre serveur » (Shadowsocks, VLESS, Trojan) : là où un réseau bloque les appels mais pas les messages, ils fonctionnent via votre serveur à l'étranger.\n« Votre propre serveur » ne refuse plus de démarrer sur un appareil occupé.",
   "whatsNewMac": "Les appels et les jeux passent maintenant aussi par « Votre propre serveur » (Shadowsocks, VLESS, Trojan) : là où un réseau bloque les appels mais pas les messages, ils fonctionnent via votre serveur à l'étranger.\n« Votre propre serveur » ne refuse plus de démarrer sur un appareil occupé.",

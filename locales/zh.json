@@ -953,6 +953,7 @@
   "whatsNewTitle": "{version} 的新内容",
   "whatsNewOk": "知道了",
   "whatsNewDesktop": "在 Windows 和 Linux 的高级模式下，通话和游戏现在也会经过“自己的服务器”：在屏蔽通话但不屏蔽消息的网络中，它们可通过你在国外的服务器使用。",
+  "whatsNewTauri": "Shroudly 的下载大小现在约为原来的一半，后台运行时内存占用减少约三分之一。\n它改用系统自带的网页视图，不再自带浏览器。你的设置保持不变。",
   "whatsNewAndroid": "通话和游戏现在也会经过“自己的服务器”（Shadowsocks、VLESS、Trojan）：在屏蔽通话但不屏蔽消息的网络中，它们可通过你在国外的服务器使用。",
   "whatsNewApple": "通话和游戏现在也会经过“自己的服务器”（Shadowsocks、VLESS、Trojan）：在屏蔽通话但不屏蔽消息的网络中，它们可通过你在国外的服务器使用。\n“自己的服务器”在繁忙的设备上不再启动失败。",
   "whatsNewMac": "通话和游戏现在也会经过“自己的服务器”（Shadowsocks、VLESS、Trojan）：在屏蔽通话但不屏蔽消息的网络中，它们可通过你在国外的服务器使用。\n“自己的服务器”在繁忙的设备上不再启动失败。",
