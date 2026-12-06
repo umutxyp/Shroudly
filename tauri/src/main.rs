@@ -33,7 +33,14 @@ use tauri::Manager;
 /// The jobs that need no window (main.js handles each before any window).
 const HEADLESS: &[&str] = &["--restore-proxy", "--help-others", "--watchdog", "--version", "--uninstall-cleanup", "--advanced-cleanup"];
 
-fn trace(m: &str) { if std::env::var_os("SHROUDLY_SHELL_TRACE").is_some() { eprintln!("[shell] {m}"); } }
+/// SHROUDLY_SHELL_TRACE: what the shell and its window processes do, on
+/// stderr (the tests read it).
+pub(crate) fn trace(m: &str) {
+    if std::env::var_os("SHROUDLY_SHELL_TRACE").is_some() {
+        let who = if std::env::args().nth(1).as_deref() == Some(winhost::ARG) { "window" } else { "shell" };
+        eprintln!("[{who} {}] {m}", std::process::id());
+    }
+}
 
 /// The app's settings and the interface, put in this program once (both the
 /// shell and a window process use them).
@@ -49,6 +56,7 @@ fn main() {
     }
 
     host::wait_for_previous();
+    trace("waited for the previous copy");
     let bridge = bridge::Bridge::new();
     let b_instance = bridge.clone();
     let b_setup = bridge.clone();
@@ -60,6 +68,7 @@ fn main() {
         // A second start hands its command line to the first and ends
         // (Electron's requestSingleInstanceLock and 'second-instance').
         .plugin(tauri_plugin_single_instance::init(move |_app, argv, cwd| {
+            trace("second instance");
             b_instance.event(json!({ "ev": "app", "type": "second-instance", "argv": argv, "cwd": cwd }));
         }))
         .manage(ops::Shell::default())

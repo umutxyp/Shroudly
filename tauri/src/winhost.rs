@@ -124,6 +124,7 @@ pub fn create(bridge: &Arc<Bridge>, m: &Value) -> Result<Value, String> {
         c.creation_flags(0x0800_0000);   // no console of its own
     }
     let mut child = c.spawn().map_err(|e| format!("cannot start the window: {e}"))?;
+    crate::trace(&format!("window process {} started for {label}", child.id()));
     let stdin = child.stdin.take().ok_or("no line to the window")?;
     let stdout = child.stdout.take().ok_or("no line from the window")?;
     let h = Arc::new(Host { stdin: Mutex::new(stdin), waiters: Mutex::new(HashMap::new()), next: AtomicU64::new(1), closed: AtomicBool::new(false) });
@@ -167,7 +168,9 @@ pub fn create(bridge: &Arc<Bridge>, m: &Value) -> Result<Value, String> {
     first["op"] = json!("win.create");
     if let Some(menu) = hosts().menu.lock().unwrap().clone() { first["menu"] = menu; }
     if let Some(icon) = hosts().dock_icon.lock().unwrap().clone() { first["dockIcon"] = icon; }
-    h.ask(first, ANSWER_WAIT)
+    let r = h.ask(first, ANSWER_WAIT);
+    crate::trace(&format!("win.create {label}: {}", if r.is_ok() { "made" } else { "no answer" }));
+    r
 }
 
 fn forget(label: &str, h: &Arc<Host>) {
@@ -229,6 +232,7 @@ impl Out for ToShell {
 
 /// --window-host: a window, for as long as it is there.
 pub fn run_child(context: tauri::Context<tauri::Wry>) -> ! {
+    crate::trace("start");
     let to_shell = Arc::new(ToShell { waiters: Mutex::new(HashMap::new()), next: AtomicU64::new(1) });
     let out: Arc<dyn Out> = to_shell.clone();
     let out_setup = out.clone();
@@ -240,6 +244,7 @@ pub fn run_child(context: tauri::Context<tauri::Wry>) -> ! {
         .setup(move |app| {
             let handle = app.handle().clone();
             let (out, to_shell) = (out_setup.clone(), to_shell.clone());
+            crate::trace("setup");
             std::thread::spawn(move || {
                 for l in std::io::stdin().lock().lines() {
                     let Ok(l) = l else { break };
@@ -250,7 +255,9 @@ pub fn run_child(context: tauri::Context<tauri::Wry>) -> ! {
                     }
                     let id = m.get("id").and_then(Value::as_u64).unwrap_or(0);
                     let op = m.get("op").and_then(Value::as_str).unwrap_or("").to_string();
+                    crate::trace(&format!("{op} ({id})"));
                     let r = crate::ops::window_op(&handle, &out, &op, &m);
+                    crate::trace(&format!("{op} ({id}) done: {}", if r.is_ok() { "ok" } else { "failed" }));
                     if id != 0 { to_shell.write(&reply_value(id, r)); }
                 }
                 // The shell is gone: so is its window.
@@ -260,6 +267,7 @@ pub fn run_child(context: tauri::Context<tauri::Wry>) -> ! {
         })
         .build(context)
         .expect("Shroudly could not open its window");
+    crate::trace("built");
     app.run(move |handle, ev| match ev {
         #[cfg(target_os = "macos")]
         tauri::RunEvent::Reopen { .. } => out.event(json!({ "ev": "app", "type": "activate" })),

@@ -77,7 +77,7 @@ async function memory(label, root) {
   fs.writeFileSync(path.join(ud, 'config.json'), JSON.stringify({
     autoMode: false, showNotifications: false, minimizeToTray: true, autoStart: false, language: 'tr', storeAppsModeOffAt: Date.now(),
   }));
-  const env = { ...process.env, SHROUDLY_LINK_TRACE: '1', SHROUDLY_E2E: '1', SHROUDLY_TRAY: 'present', SHROUDLY_IDLE_RELEASE_MS: String(IDLE_MS) };
+  const env = { ...process.env, SHROUDLY_LINK_TRACE: '1', SHROUDLY_SHELL_TRACE: '1', SHROUDLY_E2E: '1', SHROUDLY_TRAY: 'present', SHROUDLY_IDLE_RELEASE_MS: String(IDLE_MS) };
   delete env.ELECTRON_RUN_AS_NODE;
   webviewBefore = new Set(processes().filter((p) => WEBVIEW.test(p.name)).map((p) => p.pid));
   const before = new Set(fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('shroudly-') && n !== path.basename(ud)));

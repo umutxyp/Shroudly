@@ -253,6 +253,7 @@ fn create_window(app: &AppHandle, out: &Arc<dyn Out>, m: &Value) -> Result<Value
     if app.get_webview_window(&label).is_some() { return Err("a window of that name is open".into()); }
     let url = s(m, "url").ok_or("no address")?;
     let o = m.get("opts").cloned().unwrap_or(json!({}));
+    crate::trace(&format!("making window {label}"));
     let mut wb = WebviewWindowBuilder::new(app, &label, WebviewUrl::App(PathBuf::from(url)))
         .title(s(&o, "title").unwrap_or("Shroudly"))
         .inner_size(f(&o, "width").unwrap_or(800.0), f(&o, "height").unwrap_or(600.0))
@@ -292,7 +293,9 @@ fn create_window(app: &AppHandle, out: &Arc<dyn Out>, m: &Value) -> Result<Value
             b1.event(json!({ "ev": "win", "label": l1, "type": "ready-to-show" }));
         }
     });
+    crate::trace("building the web view");
     let w = wb.build().map_err(|e| e.to_string())?;
+    crate::trace("web view built");
     lights(app, &w);
     let b2 = out.clone();
     let l2 = label.clone();

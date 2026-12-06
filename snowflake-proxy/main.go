@@ -116,7 +116,7 @@ func main() {
 		BrokerURL:                       *broker,
 		RelayURL:                        *relay,
 		NATProbeURL:                     *probe,
-		NATTypeMeasurementInterval:      24 * time.Hour,
+		NATTypeMeasurementInterval:      48 * time.Hour,
 		EventDispatcher:                 dispatcher,
 		RelayDomainNamePattern:          *relayPattern,
 		AllowProxyingToPrivateAddresses: *allowPrivate,
