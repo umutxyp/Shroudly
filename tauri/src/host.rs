@@ -24,7 +24,10 @@ pub struct Paths {
 }
 
 /// Where the bundle keeps its resources, found as Tauri finds it, without
-/// the window system (a job with no window has none).
+/// the window system (a job with no window has none). On Linux Tauri names
+/// /usr/lib/Shroudly for any copy outside an AppImage, which is right for
+/// the .deb and .rpm but not for one unpacked elsewhere: the first of the
+/// two that holds the Node.js runtime is used, Tauri's first.
 fn resources_dir() -> PathBuf {
     let info = tauri::PackageInfo {
         name: "Shroudly".into(),
@@ -33,14 +36,21 @@ fn resources_dir() -> PathBuf {
         description: env!("CARGO_PKG_DESCRIPTION"),
         crate_name: env!("CARGO_PKG_NAME"),
     };
-    tauri::utils::platform::resource_dir(&info, &tauri::Env::default())
-        .unwrap_or_else(|_| std::env::current_exe().ok().and_then(|e| e.parent().map(Path::to_path_buf)).unwrap_or_default())
+    let own = std::env::current_exe().ok().and_then(|e| e.parent().map(Path::to_path_buf)).unwrap_or_default();
+    let tauri = tauri::utils::platform::resource_dir(&info, &tauri::Env::default()).ok();
+    let has_node = |d: &Path| d.join("node").join(NODE_EXE).is_file();
+    match tauri {
+        Some(t) if has_node(&t) || !has_node(&own) => t,
+        _ => own,
+    }
 }
+
+const NODE_EXE: &str = if cfg!(windows) { "node.exe" } else { "node" };
 
 pub fn paths() -> Paths {
     let resources = resources_dir();
     let node = std::env::var_os("SHROUDLY_NODE").map(PathBuf::from)
-        .unwrap_or_else(|| resources.join("node").join(if cfg!(windows) { "node.exe" } else { "node" }));
+        .unwrap_or_else(|| resources.join("node").join(NODE_EXE));
     let app = std::env::var_os("SHROUDLY_APP_DIR").map(PathBuf::from).unwrap_or_else(|| resources.join("app.asar.unpacked"));
     Paths { node, app, resources }
 }

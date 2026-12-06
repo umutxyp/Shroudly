@@ -94,8 +94,11 @@ async function nodeBinary() {
   fs.mkdirSync(cache, { recursive: true });
   const archive = path.join(cache, file);
   fs.writeFileSync(archive, data);
-  // tar unpacks both (bsdtar on Windows and macOS reads .zip too).
-  execFileSync('tar', ['-xf', archive, '-C', cache], { stdio: 'inherit' });
+  // tar unpacks both (bsdtar on Windows and macOS reads .zip too). On
+  // Windows the system's own: Git's GNU tar, first on a CI runner's PATH,
+  // takes "C:" for a remote host and reads no .zip.
+  const winTar = process.platform === 'win32' && path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe');
+  execFileSync(winTar && fs.existsSync(winTar) ? winTar : 'tar', ['-xf', archive, '-C', cache], { stdio: 'inherit' });
   fs.rmSync(archive, { force: true });
   if (!fs.existsSync(bin)) throw new Error(`no ${bin} in ${file}`);
   return bin;
