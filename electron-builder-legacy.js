@@ -57,7 +57,8 @@ module.exports = {
   deb: { ...base.deb, depends: base.deb.depends.map((d) => (d === 'libgbm1' ? 'libgbm1 (>= 17)' : d)) },
   // rpm 6, which builds today's packages, writes its own format by default,
   // which CentOS/RHEL 7's rpm 4.11 cannot read (rpmlib(LargeFiles)): the
-  // classic format there.
-  rpm: { ...base.rpm, fpm: [...base.rpm.fpm, '--rpm-rpmbuild-define', '_rpmformat 4'] },
+  // classic format there. Before the others: fpm takes no option after the
+  // first file it is given, and base.rpm.fpm ends with one (the polkit policy).
+  rpm: { ...base.rpm, fpm: ['--rpm-rpmbuild-define', '_rpmformat 4', ...base.rpm.fpm] },
   publish: base.publish.map((p) => ({ ...p, channel: 'legacy' })),
 };

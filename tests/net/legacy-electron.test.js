@@ -39,5 +39,20 @@ for (const f of files) {
 }
 t.ok(checked > 0, 'the newer APIs are looked for (app.setProxy is in main.js, guarded)');
 
+/* fpm takes no option after the first file it is given ("All flags should be
+ * before the first argument"): the old Linux rpm failed so in its first
+ * release run, its own option added after the polkit policy's file. Every
+ * package's fpm list, the usual build's and the old one's: options first. */
+for (const [name, cfg] of [['package.json', require(path.join(ROOT, 'package.json')).build], ['electron-builder-legacy.js', require(path.join(ROOT, 'electron-builder-legacy.js'))]]) {
+  for (const target of ['deb', 'rpm', 'appImage', 'pacman']) {
+    const fpm = cfg[target] && cfg[target].fpm;
+    if (!Array.isArray(fpm)) continue;
+    // A file: "from=to" that is not the value of the option before it.
+    const firstFile = fpm.findIndex((a, i) => /^[^-][^=]*=\//.test(a) && !(i > 0 && /^--/.test(fpm[i - 1]) && !/^--.*=/.test(fpm[i - 1])));
+    const lastOption = fpm.reduce((last, a, i) => (/^--/.test(a) ? i : last), -1);
+    t.ok(firstFile < 0 || lastOption < firstFile, `${name} ${target}: fpm's options come before its files`);
+  }
+}
+
 console.log(`legacy-electron: ${t.count} passed`);
 process.exit(0);
