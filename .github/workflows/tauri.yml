@@ -76,13 +76,14 @@ jobs:
           rustup default stable
           rustc --version
 
+      - name: Put the app together (Node.js and the app's files)
+        # Before the build: tauri-build checks that bundle.resources exist.
+        shell: bash
+        run: node scripts/tauri-stage.js
+
       - name: Build the window shell
         shell: bash
         run: cargo build --release --locked --manifest-path tauri/Cargo.toml
-
-      - name: Put the app together (Node.js and the app's files)
-        shell: bash
-        run: node scripts/tauri-stage.js
 
       # The shell with the staged files beside it, where it looks for them
       # when it is not in a bundle (its resource folder is its own folder).
