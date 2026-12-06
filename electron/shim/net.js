@@ -369,12 +369,16 @@ async function doRequest({ url, method, headers, body, proxies, timeoutMs = 3000
       const opts = {
         method,
         headers: { ...headers },
-        agent: false,
         signal,
         ...(viaHttpProxy ? { host: proxy.host, port: proxy.port, path: u.href } : { host: u.hostname.replace(/^\[|\]$/g, ''), port: Number(u.port) || (secure ? 443 : 80), path: `${u.pathname}${u.search}` }),
       };
       if (!opts.headers.host && !opts.headers.Host) opts.headers.Host = u.host;
+      // A socket of our own goes in through createConnection, and only
+      // without `agent: false`: with it Node makes an agent of its own,
+      // which ignores createConnection and dials the host itself, in plain
+      // HTTP even for an https URL (the server hangs up).
       if (sock) opts.createConnection = () => sock;
+      else opts.agent = false;
       const req = (secure && !sock ? https : http).request(opts);
       return await new Promise((resolve, reject) => {
         req.once('response', (res) => resolve({ req, res }));

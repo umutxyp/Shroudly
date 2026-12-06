@@ -18,7 +18,6 @@ const shim = require('./shim/electron');
 const load = Module._load;
 Module._load = function (request, parent, isMain) {
   if (request === 'electron') return shim;
-  if (request === 'electron-updater') return require('./shim/updater');
   return load.call(this, request, parent, isMain);
 };
 

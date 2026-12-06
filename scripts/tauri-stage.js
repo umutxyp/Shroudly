@@ -5,14 +5,20 @@
  * (tauri.conf.json bundle.resources), in the layout the app already knows
  * from the Electron build, so its files are found where they always were:
  *
- *   node/node[.exe]                 the Node.js runtime the app runs on
+ *   node/shroudly-node[.exe]        the Node.js runtime the app runs on
  *   app.asar.unpacked/              the app: electron/ (with the engine of
  *     electron/ out/ locales/         this platform only), out/ (the window,
  *     node_modules/ package.json      which the shell also serves), the
  *                                     production dependencies
  *   icon.ico icon.png tray-*  logos/  as electron-builder's extraResources
  *
- *   node scripts/tauri-stage.js [--platform darwin|win32|linux] [--arch x64|arm64]
+ *   node scripts/tauri-stage.js [--platform darwin|win32|linux] [--arch x64|arm64|ia32]
+ *
+ * --app DIR --shell FILE: the folder electron-builder packs instead
+ * (`electron-builder --prepackaged DIR`, electron-builder-tauri.js), in its
+ * own layout, so the Tauri build goes out in the same installers, packages
+ * and update feeds as the Electron builds did: the shell as Shroudly.exe
+ * (Windows) or shroudly (Linux), the resources above in DIR/resources.
  *
  * Node.js is downloaded from nodejs.org once per version and platform (kept
  * in ~/.cache/shroudly-node, or SHROUDLY_NODE_CACHE) and checked against the
@@ -27,7 +33,7 @@ const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
-const STAGE = path.join(ROOT, 'tauri', 'stage');
+
 // The runtime the app is tested on (test.yml uses the same major). Not 24
 // yet: nodejs.org's Node 24 needs macOS 13.5, where the Electron build (and
 // this one, tauri.conf.json) runs from macOS 12; 22 runs from macOS 11. Its
@@ -41,7 +47,12 @@ function arg(name, dflt) {
 const PLATFORM = arg('--platform', process.platform);
 const ARCH = arg('--arch', process.arch);
 if (!['darwin', 'win32', 'linux'].includes(PLATFORM)) throw new Error(`no Tauri build for ${PLATFORM}`);
-if (!['x64', 'arm64'].includes(ARCH)) throw new Error(`no Tauri build for ${ARCH}`);
+if (!['x64', 'arm64'].concat(PLATFORM === 'win32' ? ['ia32'] : []).includes(ARCH)) throw new Error(`no Tauri build for ${PLATFORM}-${ARCH}`);
+const APP_OUT = arg('--app', null);
+const SHELL = arg('--shell', null);
+if (APP_OUT && (!SHELL || PLATFORM === 'darwin')) throw new Error('--app needs --shell, and is for Windows and Linux (macOS: the bundler makes the .app)');
+const STAGE = APP_OUT ? path.resolve(APP_OUT, 'resources') : path.join(ROOT, 'tauri', 'stage');
+const NODE_NAME = PLATFORM === 'win32' ? 'shroudly-node.exe' : 'shroudly-node';
 
 const SKIP = [/\.map$/, /\.pdb$/, /\.test\./, /(^|\/)README[^/]*$/i, /(^|\/)CHANGELOG[^/]*$/i];
 function copy(from, to, { filter = () => true } = {}) {
@@ -78,7 +89,7 @@ async function nodeBinary() {
   if (process.env.SHROUDLY_NODE_BIN) return process.env.SHROUDLY_NODE_BIN;
   const plat = PLATFORM === 'win32' ? 'win' : PLATFORM;
   const ext = PLATFORM === 'win32' ? 'zip' : 'tar.gz';
-  const base = `node-v${NODE_VERSION}-${plat}-${ARCH}`;
+  const base = `node-v${NODE_VERSION}-${plat}-${ARCH === 'ia32' ? 'x86' : ARCH}`;
   const cache = path.join(process.env.SHROUDLY_NODE_CACHE || path.join(os.homedir(), '.cache', 'shroudly-node'), base);
   const bin = path.join(cache, base, PLATFORM === 'win32' ? 'node.exe' : path.join('bin', 'node'));
   if (fs.existsSync(bin)) return bin;
@@ -115,6 +126,7 @@ function productionModules() {
   if (!fs.existsSync(path.join(ROOT, 'out', 'index.html'))) throw new Error('out/ is not built: npm run build first');
   const core = path.join(ROOT, 'electron', 'tools', 'core', `${PLATFORM}-${ARCH}`);
   if (!fs.existsSync(core)) throw new Error(`no engine for ${PLATFORM}-${ARCH} in electron/tools/core (npm run build:core)`);
+  if (APP_OUT) fs.rmSync(path.resolve(APP_OUT), { recursive: true, force: true });
   fs.rmSync(STAGE, { recursive: true, force: true });
   const app = path.join(STAGE, 'app.asar.unpacked');
   fs.mkdirSync(app, { recursive: true });
@@ -134,15 +146,30 @@ function productionModules() {
 
   const node = await nodeBinary();
   fs.mkdirSync(path.join(STAGE, 'node'), { recursive: true });
-  const nodeOut = path.join(STAGE, 'node', PLATFORM === 'win32' ? 'node.exe' : 'node');
+  const nodeOut = path.join(STAGE, 'node', NODE_NAME);
   fs.copyFileSync(node, nodeOut);
   fs.chmodSync(nodeOut, 0o755);
   // Node's licence travels with it.
   const lic = path.join(path.dirname(node), PLATFORM === 'win32' ? 'LICENSE' : path.join('..', 'LICENSE'));
   if (fs.existsSync(lic)) fs.copyFileSync(lic, path.join(STAGE, 'node', 'LICENSE'));
 
+  if (APP_OUT) {
+    const out = path.resolve(APP_OUT);
+    const exe = path.join(out, PLATFORM === 'win32' ? 'Shroudly.exe' : 'shroudly');
+    fs.copyFileSync(SHELL, exe);
+    fs.chmodSync(exe, 0o755);
+    // electron-builder writes this beside the app for the Linux packages
+    // and the AppImage, but for the Windows installer only while packing,
+    // which a prepackaged folder skips. electron-updater reads its cache
+    // folder's name from it (the feed itself comes from updater.js's
+    // setFeedURL): without it no download starts.
+    if (PLATFORM === 'win32') {
+      fs.writeFileSync(path.join(STAGE, 'app-update.yml'), 'owner: umutxyp\nrepo: Shroudly\nprovider: github\nreleaseType: release\nupdaterCacheDirName: shroudly-updater\n');
+    }
+  }
+
   let bytes = 0;
   const walk = (d) => { for (const n of fs.readdirSync(d)) { const f = path.join(d, n); const s = fs.statSync(f); if (s.isDirectory()) walk(f); else bytes += s.size; } };
-  walk(STAGE);
-  console.log(`tauri/stage: ${PLATFORM}-${ARCH}, ${(bytes / 1048576).toFixed(1)} MB`);
+  walk(APP_OUT ? path.resolve(APP_OUT) : STAGE);
+  console.log(`${path.relative(ROOT, APP_OUT ? path.resolve(APP_OUT) : STAGE)}: ${PLATFORM}-${ARCH}, ${(bytes / 1048576).toFixed(1)} MB`);
 })().catch((e) => { console.error(`tauri-stage: ${e.message}`); process.exit(1); });

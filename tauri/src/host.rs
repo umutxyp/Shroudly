@@ -1,7 +1,7 @@
 //! Starting the Node part: the Node runtime and the app's own files, which
 //! come with the shell (tauri.conf.json, bundle.resources):
 //!
-//!   <resources>/node/node[.exe]                         the runtime
+//!   <resources>/node/shroudly-node[.exe]                the runtime
 //!   <resources>/app.asar.unpacked/electron/host.js      where the Node part starts
 //!   <resources>/app.asar.unpacked/…                     the rest of the app
 //!   <resources>/icon.png, tray-*, logos/ …              as beside Electron's app
@@ -24,10 +24,12 @@ pub struct Paths {
 }
 
 /// Where the bundle keeps its resources, found as Tauri finds it, without
-/// the window system (a job with no window has none). On Linux Tauri names
-/// /usr/lib/Shroudly for any copy outside an AppImage, which is right for
-/// the .deb and .rpm but not for one unpacked elsewhere: the first of the
-/// two that holds the Node.js runtime is used, Tauri's first.
+/// the window system (a job with no window has none), or where
+/// electron-builder puts them (scripts/tauri-pack.js packs this shell into
+/// the same installers as the Electron builds): <program's folder>/resources
+/// on Windows and Linux. On Linux Tauri names /usr/lib/Shroudly for any copy
+/// outside an AppImage, which is no copy of ours. The first that holds the
+/// Node.js runtime is used, Tauri's first; with none, Tauri's.
 fn resources_dir() -> PathBuf {
     let info = tauri::PackageInfo {
         name: "Shroudly".into(),
@@ -39,10 +41,8 @@ fn resources_dir() -> PathBuf {
     let own = exe().and_then(|e| e.parent().map(Path::to_path_buf)).unwrap_or_default();
     let tauri = tauri::utils::platform::resource_dir(&info, &tauri::Env::default()).ok().map(plain);
     let has_node = |d: &Path| d.join("node").join(NODE_EXE).is_file();
-    match tauri {
-        Some(t) if has_node(&t) || !has_node(&own) => t,
-        _ => own,
-    }
+    let found = tauri.iter().cloned().chain([own.join("resources"), own.clone()]).find(|d| has_node(d));
+    found.or(tauri).unwrap_or(own)
 }
 
 /// Windows gives paths as \\?\D:\... (its "verbatim" form), which Node.js
@@ -63,7 +63,10 @@ pub fn plain(p: PathBuf) -> PathBuf {
 /// This program's own path, in the usual form.
 pub fn exe() -> Option<PathBuf> { std::env::current_exe().ok().map(plain) }
 
-const NODE_EXE: &str = if cfg!(windows) { "node.exe" } else { "node" };
+/// Node.js under a name of its own: the installer and uninstaller close it
+/// by that name (scripts/installer.nsh), which would close any other
+/// program's node.exe, and Task Manager or Activity Monitor say whose it is.
+const NODE_EXE: &str = if cfg!(windows) { "shroudly-node.exe" } else { "shroudly-node" };
 
 pub fn paths() -> Paths {
     let resources = resources_dir();
