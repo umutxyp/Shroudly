@@ -36,6 +36,13 @@
  * the resolver's own answer, and every site above still loads with every
  * lookup going through the gate.
  *
+ * The UDP gate (core/src/udpgate.h): the app's engine (the same program,
+ * without --advanced) runs with a stand-in for the user's own server
+ * (lab-socks-udp.js, which answers each datagram itself as from where it
+ * went). With F.udpgate written, a datagram to an address nobody answers
+ * comes back answered, as from that address, through the server; in standby
+ * it does not; back from standby it does again.
+ *
  *   node tests/lab/advanced-windows.js electron/tools/core/win32-x64/shroudly-core-adv.exe
  */
 
@@ -96,6 +103,20 @@ async function stunAnswered() {
   }
   return { answered: false, sent };
 }
+
+/* The UDP gate's lab: the stand-in server and the app's engine with it. */
+const UGATE_PORT = 40010;
+function startProc(cmd, args, ready, ms = 10000) {
+  return new Promise((resolve) => {
+    const p = spawn(cmd, args, { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+    let out = '';
+    const t = setTimeout(() => resolve({ p, out, ok: false }), ms);
+    p.stdout.on('data', (d) => { out += d; if (ready.test(out)) { clearTimeout(t); resolve({ p, get out() { return out; }, ok: true }); } });
+    p.stderr.on('data', (d) => { out += d; });
+    p.on('exit', () => { clearTimeout(t); resolve({ p, out, ok: false }); });
+  });
+}
+const askUgate = () => execFileSync(process.execPath, [path.join(__dirname, 'lab-udp.js'), 'ask', NOWHERE, String(UGATE_PORT), 'stun'], { encoding: 'utf8' }).trim();
 
 const GATE_NAME = 'gate-lab.shroudly-test.example';
 const GATE_ADDR = '93.184.216.34';
@@ -206,6 +227,30 @@ async function loadAll(label) {
   else bad(`the QUIC Initial got no Version Negotiation back (${qi.first ? qi.first.subarray(0, 8).toString('hex') : 'nothing'})`);
   console.log(`  ..  sent ${rtp.sent} RTP datagrams and ${short.sent} QUIC short headers to ${NOWHERE}`);
 
+  // The UDP gate.
+  const before = askUgate();
+  if (before === 'no answer') ok(`UDP gate: nothing answers ${NOWHERE}:${UGATE_PORT} without it`);
+  else bad(`UDP gate: ${NOWHERE}:${UGATE_PORT} answered without the gate (${before})`);
+  const own = await startProc(process.execPath, [path.join(__dirname, 'lab-socks-udp.js'), '127.0.0.1', '0', 'echo'], /lab socks on/);
+  const ownPort = Number(((own.out.match(/lab socks on 127\.0\.0\.1:(\d+)/) || [])[1]) || 0);
+  // Port 0 asks the system; the server says what it got.
+  const gatePw = `lab${process.pid}${Date.now() % 100000}`;
+  fs.writeFileSync(path.join(dir, 'up.txt'), `socks5://127.0.0.1:${ownPort}\n`);
+  fs.writeFileSync(path.join(dir, 'gate.txt'), `gate:${gatePw}\n`);
+  const mainPort = 11990;
+  const main = await startProc(engine, ['--listen', '127.0.0.1', '--port', String(mainPort), '--upstream-file', path.join(dir, 'up.txt'), '--gate-auth-file', path.join(dir, 'gate.txt')], /"ready"/);
+  if (own.ok && ownPort && main.ok) ok('UDP gate: the stand-in server and the app\'s engine are up');
+  else bad(`UDP gate: could not start the lab (server ${own.ok} ${ownPort}, engine ${main.ok}): ${main.out.slice(-300)}`);
+  fs.writeFileSync(`${status}.udpgate.tmp`, `port=${mainPort}\nuser=gate\npass=${gatePw}\nexclude=\n`);
+  fs.renameSync(`${status}.udpgate.tmp`, `${status}.udpgate`);
+  for (let i = 0; i < 50 && !/"type":"udpgate"/.test(read()); i++) await sleep(100);
+  const gl = (read().match(/\{"type":"udpgate"[^\n]*\}/) || [])[0];
+  if (/"on":1/.test(gl || '')) ok(`UDP gate: on (${gl})`);
+  else bad(`UDP gate: not on (${gl || 'no line'}; ${(read().match(/\{"type":"udpgate_open"[^\n]*\}/) || [''])[0]})`);
+  const through = askUgate();
+  if (through.startsWith('answered ') && through.includes(`from ${NOWHERE}:${UGATE_PORT}`) && through.endsWith('echoed')) ok(`UDP gate: through the server, answered as from ${NOWHERE} (${through})`);
+  else bad(`UDP gate: ${through}`);
+
   // Standby (2.6.87): the hook let go and the driver unloaded, the process
   // kept (a game's anti-cheat sees no driver; coming back asks nothing).
   fs.writeFileSync(`${status}.standby`, '');
@@ -216,6 +261,9 @@ async function loadAll(label) {
   if (inStandby === 'missing' || /STOPPED/i.test(inStandby)) ok(`standby: the WinDivert driver is unloaded (${inStandby === 'missing' ? 'sc query: 1060' : inStandby})`);
   else bad(`standby: the WinDivert driver is still loaded: ${inStandby}`);
   await loadAll('standby');
+  const inPause = askUgate();
+  if (inPause === 'no answer') ok('UDP gate, standby: the datagrams go as without the engine');
+  else bad(`UDP gate, standby: ${inPause}`);
   fs.rmSync(`${status}.standby`, { force: true });
   for (let i = 0; i < 150 && !/"raw_resumed"/.test(read()) && exited === null; i++) await sleep(100);
   const resumed = (read().match(/\{"type":"raw_resumed"[^\n]*\}/) || [])[0];
@@ -225,6 +273,11 @@ async function loadAll(label) {
   if (/RUNNING/i.test(back)) ok('back from standby: the WinDivert driver is loaded again');
   else bad(`back from standby: the WinDivert driver is ${back}`);
   await loadAll('after standby');
+  if (/"udpgate":1/.test(resumed || '')) ok('UDP gate: on again after standby');
+  else bad(`UDP gate: not on after standby (${resumed})`);
+  const again = askUgate();
+  if (again.startsWith('answered ') && again.endsWith('echoed')) ok(`UDP gate, after standby: answered again (${again})`);
+  else bad(`UDP gate, after standby: ${again}`);
   if (/"dns_gate":1/.test(resumed || '')) {
     const again = ask(RESOLVER, GATE_NAME);
     if (again === GATE_ADDR) ok(`back from standby: the DNS gate answers again (${again})`);
@@ -242,6 +295,14 @@ async function loadAll(label) {
   const afterStop = driverState();
   if (afterStop === 'missing') ok('the WinDivert driver service is gone after the stop (sc query: 1060)');
   else bad(`the WinDivert driver service is still there after the stop: ${afterStop}`);
+
+  const ugs = (read().match(/\{"type":"udpgate_stats"[^\n]*\}/g) || []).pop();
+  if (ugs && Number(JSON.parse(ugs).carried) >= 2 && Number(JSON.parse(ugs).replies) >= 2) ok(`UDP gate at stop: ${ugs}`);
+  else bad(`UDP gate at stop: ${ugs || 'no udpgate_stats line'}`);
+  if (!fs.existsSync(`${status}.udpgate`)) ok('UDP gate: its control file is removed at stop');
+  else bad('UDP gate: its control file is left after the stop');
+  try { main.p.stdin.end(); main.p.kill(); } catch {}
+  try { own.p.kill(); } catch {}
 
   const stats = (read().match(/\{"type":"raw_stats"[^\n]*\}/g) || []).pop();
   console.log(`raw_stats: ${stats || '(none)'}`);

@@ -233,7 +233,7 @@
 "upload" = "Tải lên";
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
-"whatsNewApple" = "Các trang bị chặn qua IPv4 nhưng mở qua IPv6 (ảnh và video của X ở Iran) giờ mở ngay qua IPv6, thay vì thử lại mọi kỹ thuật qua IPv4.\nBảo vệ không còn tự tắt sau khi thiết bị thức dậy từ chế độ ngủ.";
-"whatsNewMac" = "Các cầu webtunnel của Tor giờ đã kết nối được trên những mạng có DNS chuyển tên của chúng sang trang chặn (Iran): Shroudly tìm chúng qua DNS mã hóa của riêng mình.\nCác trang bị chặn qua IPv4 nhưng mở qua IPv6 (ảnh và video của X ở Iran) giờ mở ngay qua IPv6, thay vì thử lại mọi kỹ thuật qua IPv4.\nBảo vệ không còn tự tắt sau khi thiết bị thức dậy từ chế độ ngủ.";
+"whatsNewApple" = "Cuộc gọi và trò chơi giờ cũng đi qua \"Máy chủ riêng\" (Shadowsocks, VLESS, Trojan): ở mạng chặn cuộc gọi nhưng không chặn tin nhắn, chúng chạy qua máy chủ của bạn ở nước ngoài.\n\"Máy chủ riêng\" không còn lỗi khi khởi động trên thiết bị đang bận.";
+"whatsNewMac" = "Cuộc gọi và trò chơi giờ cũng đi qua \"Máy chủ riêng\" (Shadowsocks, VLESS, Trojan): ở mạng chặn cuộc gọi nhưng không chặn tin nhắn, chúng chạy qua máy chủ của bạn ở nước ngoài.\n\"Máy chủ riêng\" không còn lỗi khi khởi động trên thiết bị đang bận.";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";

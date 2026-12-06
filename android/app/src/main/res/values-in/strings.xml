@@ -342,7 +342,7 @@
     <string name="upload">Unggah</string>
     <string name="uptime">Waktu aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Jembatan webtunnel Tor kini tersambung di jaringan yang DNS-nya mengarahkan namanya ke halaman blokir (Iran): Shroudly mencarinya lewat DNS terenkripsinya sendiri.\nShroudly tidak lagi tertutup tiba-tiba saat Android menghentikan perlindungan, dan daftar aplikasi di Pengaturan terbuka tanpa macet di ponsel yang punya banyak aplikasi.\nSitus yang diblokir lewat IPv4 tetapi terbuka lewat IPv6 (gambar dan video X di Iran) kini langsung terbuka lewat IPv6, bukan mencoba ulang setiap teknik lewat IPv4.</string>
+    <string name="whatsNewAndroid">Panggilan dan game kini juga lewat \"Server sendiri\" (Shadowsocks, VLESS, Trojan): di jaringan yang memblokir panggilan tetapi tidak pesan, keduanya berjalan lewat server Anda di luar negeri.</string>
     <string name="whatsNewOk">Mengerti</string>
     <string name="whatsNewTitle">Yang baru di {version}</string>
 </resources>

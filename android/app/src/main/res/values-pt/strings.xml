@@ -342,7 +342,7 @@
     <string name="upload">Enviado</string>
     <string name="uptime">Tempo ativo</string>
     <string name="versionLabel">Versão {version}</string>
-    <string name="whatsNewAndroid">As pontes webtunnel do Tor agora se conectam em redes cujo DNS envia os nomes delas para uma página de bloqueio (Irã): o Shroudly as procura pelo seu próprio DNS criptografado.\nO Shroudly não fecha mais inesperadamente quando o Android interrompe a proteção, e a lista de apps nas Configurações abre sem travar em celulares com muitos apps.\nSites bloqueados por IPv4 mas abertos por IPv6 (imagens e vídeos do X no Irã) agora abrem na hora por IPv6, em vez de passar de novo por todas as técnicas em IPv4.</string>
+    <string name="whatsNewAndroid">Chamadas e jogos agora também passam por \"Seu próprio servidor\" (Shadowsocks, VLESS, Trojan): onde uma rede bloqueia chamadas mas não mensagens, eles funcionam pelo seu servidor no exterior.</string>
     <string name="whatsNewOk">Entendi</string>
     <string name="whatsNewTitle">Novidades da {version}</string>
 </resources>

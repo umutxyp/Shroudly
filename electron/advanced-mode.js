@@ -289,6 +289,16 @@ function run(cmd, args, timeout) {
   });
 }
 
+/* F.udpgate's text (core/src/udpgate.h): four lines, or null for anything
+ * that is not exactly what the engine takes. */
+function udpGateText(g) {
+  if (!g || !Number.isInteger(g.port) || g.port < 1 || g.port > 65535) return null;
+  const word = (x) => typeof x === 'string' && /^[!-~]{1,255}$/.test(x);
+  if (!word(g.user) || !word(g.pass)) return null;
+  const ex = (Array.isArray(g.exclude) ? g.exclude : []).filter((a) => typeof a === 'string' && require('net').isIP(a)).slice(0, 16);
+  return `port=${g.port}\nuser=${g.user}\npass=${g.pass}\nexclude=${ex.join(',')}\n`;
+}
+
 class AdvancedMode {
   constructor(log) {
     this.log = log || (() => {});
@@ -323,6 +333,34 @@ class AdvancedMode {
     this.packaged = __dirname.includes('app.asar');
     // A block found while it runs (main.js securityBlocked).
     this.onSecurityBlock = null;
+  }
+
+  /* The UDP gate (core/src/udpgate.h): g = { port, user, pass, exclude }
+   * from engine-manager.js udpGate() turns it on or changes it, null turns
+   * it off. Kept, and written again at every start: the engine reads its
+   * file (supervise.h, F.udpgate) within a quarter of a second. Other
+   * programs' calls and games then go through the user's own server too. */
+  setUdpGate(g) {
+    const text = udpGateText(g);
+    if (text === (this._udpGateText || null) && (this._udpGateAt || null) === (this.ctl || null)) return;
+    const was = !!this._udpGateText;
+    this._udpGateText = text;
+    this._writeUdpGate();
+    if (this.active && !was && text) this.log('info', 'Advanced mode: calls and games of programs that ignore the proxy go through your own server too');
+  }
+
+  _writeUdpGate() {
+    this._udpGateAt = null;
+    if (!this.statusFile || (!this.active && !this.standby)) return;
+    const f = `${this.ctl || this.statusFile}.udpgate`;
+    try {
+      if (this._udpGateText) {
+        // Whole or not at all: the engine never reads it half written.
+        try { fs.writeFileSync(`${f}.tmp`, this._udpGateText, { mode: 0o600 }); fs.renameSync(`${f}.tmp`, f); }
+        catch { fs.writeFileSync(f, this._udpGateText, { mode: 0o600 }); }
+      } else fs.rmSync(f, { force: true });
+      this._udpGateAt = this.ctl || null;
+    } catch {}
   }
 
   /* Advanced mode's own files here: the engine, and WinDivert's on Windows. */
@@ -694,6 +732,10 @@ class AdvancedMode {
       if (fixedBy.stale === 1) this.log('info', 'Advanced mode: a WinDivert service that could not start (left behind by another program, or by an earlier try) was removed, so Shroudly\'s own driver could start');
       if (fixedBy.copy === 1) this.log('info', 'Advanced mode: Windows could not load the driver from Shroudly\'s folder, so it now starts from a copy in Common Files\\Shroudly');
       this.log('success', `Advanced backend active (fake TTL ${ready.ttl})`);
+      if (this._udpGateText) {
+        this._writeUdpGate();
+        this.log('info', 'Advanced mode: calls and games of programs that ignore the proxy go through your own server too');
+      }
       // The engine takes only the first datagrams of a call where the
       // system's packet filter can look inside them (udpdpi.h); where it
       // cannot, every datagram on the voice ports passes through the engine.
@@ -881,6 +923,7 @@ class AdvancedMode {
 
 module.exports = AdvancedMode;
 module.exports.buildArgs = buildArgs;
+module.exports.udpGateText = udpGateText;
 module.exports.winQuoteArg = winQuoteArg;
 /* The TCP options' own name for the same argv (fakeTtl, opts). */
 module.exports.buildAdvancedArgs = ({ fakeTtl, opts, ...rest }) => buildArgs({ ...rest, ttl: fakeTtl, opts });

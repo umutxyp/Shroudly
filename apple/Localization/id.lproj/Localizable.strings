@@ -233,7 +233,7 @@
 "upload" = "Unggah";
 "uptime" = "Waktu aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Situs yang diblokir lewat IPv4 tetapi terbuka lewat IPv6 (gambar dan video X di Iran) kini langsung terbuka lewat IPv6, bukan mencoba ulang setiap teknik lewat IPv4.\nPerlindungan tidak lagi mati sendiri setelah perangkat bangun dari tidur.";
-"whatsNewMac" = "Jembatan webtunnel Tor kini tersambung di jaringan yang DNS-nya mengarahkan namanya ke halaman blokir (Iran): Shroudly mencarinya lewat DNS terenkripsinya sendiri.\nSitus yang diblokir lewat IPv4 tetapi terbuka lewat IPv6 (gambar dan video X di Iran) kini langsung terbuka lewat IPv6, bukan mencoba ulang setiap teknik lewat IPv4.\nPerlindungan tidak lagi mati sendiri setelah perangkat bangun dari tidur.";
+"whatsNewApple" = "Panggilan dan game kini juga lewat \"Server sendiri\" (Shadowsocks, VLESS, Trojan): di jaringan yang memblokir panggilan tetapi tidak pesan, keduanya berjalan lewat server Anda di luar negeri.\n\"Server sendiri\" tidak lagi gagal dimulai di perangkat yang sedang sibuk.";
+"whatsNewMac" = "Panggilan dan game kini juga lewat \"Server sendiri\" (Shadowsocks, VLESS, Trojan): di jaringan yang memblokir panggilan tetapi tidak pesan, keduanya berjalan lewat server Anda di luar negeri.\n\"Server sendiri\" tidak lagi gagal dimulai di perangkat yang sedang sibuk.";
 "whatsNewOk" = "Mengerti";
 "whatsNewTitle" = "Yang baru di {version}";

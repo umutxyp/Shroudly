@@ -64,8 +64,9 @@ const RELEASES_URL = `https://github.com/${OWNER}/${REPO}/releases/latest`;
 // (latest.yml / latest-linux.yml / latest-mac.yml) at this path, not redirect
 // to GitHub. A less-known host than github.com is a smaller target to block.
 const MIRROR_URL = 'https://shroudly.codeshare.me/dl';
-/* The Windows 7 and 8 build (Electron 22, electron-builder-legacy.js) reads
- * its own feed, legacy.yml: the Windows 10 build would not start there. */
+/* The Windows 7 and 8 build and the old Linux one (Electron 22,
+ * electron-builder-legacy.js) read their own feeds, legacy.yml and
+ * legacy-linux.yml: the usual build would not start there. */
 const CHANNEL = Number(String(process.versions.electron || '99').split('.')[0]) < 23 ? 'legacy' : 'latest';
 /* The mirror's copy of a github.com/<owner>/<repo>/releases/... URL. Both
  * .../releases/download/<tag>/<file> and .../releases/latest/download/<file>
@@ -167,10 +168,18 @@ function installDirFor(execPath, { platform = process.platform, canWrite = canWr
 
 /* The file someone would download by hand for this copy: the release's own
  * names, as server/stats/server.js knows them, so the mirror serves it where
- * GitHub is blocked. */
-function downloadName(version, { platform = process.platform, arch = process.arch, packageType = null } = {}) {
+ * GitHub is blocked. A copy of the legacy build is sent that build's file:
+ * the usual one would not start where it runs. */
+function downloadName(version, { platform = process.platform, arch = process.arch, packageType = null, channel = CHANNEL } = {}) {
   if (!version) return null;
   const arm = arch === 'arm64';
+  if (channel === 'legacy') {
+    if (platform === 'win32') return `Shroudly-${version}-Windows7-8-Setup.exe`;
+    if (platform !== 'linux') return null;
+    if (packageType === 'deb') return `Shroudly-${version}-OldLinux-amd64.deb`;
+    if (packageType === 'rpm') return `Shroudly-${version}-OldLinux-x86_64.rpm`;
+    return `Shroudly-${version}-OldLinux-x86_64.AppImage`;
+  }
   if (platform === 'win32') return `Shroudly-${version}-Windows-${arm ? 'arm64' : 'x64'}-Setup.exe`;
   if (platform === 'darwin') return `Shroudly-${version}-macOS-${arm ? 'arm64' : 'x64'}.dmg`;
   if (platform !== 'linux') return null;

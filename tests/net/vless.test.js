@@ -162,6 +162,42 @@ function socks(port, host, dport, { user = '', pass = '' } = {}) {
     s.on('close', () => reject(new Error('closed')));
   });
 }
+/* UDP ASSOCIATE with the client, as the engine asks it: { send(host, port,
+ * text) -> the answer { host, port, data } or null, close() }. */
+function udpAssociate(port, user, pass) {
+  const dgram = require('dgram');
+  return new Promise((resolve, reject) => {
+    const c = net.connect(port, '127.0.0.1');
+    let b = Buffer.alloc(0); let st = 0;
+    c.once('error', reject);
+    c.on('connect', () => c.write(Buffer.from([5, 1, 2])));
+    c.on('data', (d) => {
+      b = Buffer.concat([b, d]);
+      if (st === 0 && b.length >= 2) { b = b.subarray(2); st = 1; c.write(Buffer.concat([Buffer.from([1, user.length]), Buffer.from(user), Buffer.from([pass.length]), Buffer.from(pass)])); }
+      if (st === 1 && b.length >= 2) { if (b[1] !== 0) { reject(new Error('auth')); return; } b = b.subarray(2); st = 2; c.write(Buffer.from([5, 3, 0, 1, 0, 0, 0, 0, 0, 0])); }
+      if (st === 2 && b.length >= 10) {
+        st = 3;
+        if (b[1] !== 0) { reject(new Error(`socks ${b[1]}`)); return; }
+        const relay = b.readUInt16BE(8);
+        const u = dgram.createSocket('udp4');
+        const got = [];
+        u.on('message', (m) => got.push(m));
+        u.bind(0, '127.0.0.1', () => resolve({
+          async send(host, dport, text) {
+            const n = got.length;
+            u.send(Buffer.concat([Buffer.from([0, 0, 0, 1, ...host.split('.').map(Number), dport >> 8, dport & 0xff]), Buffer.from(text)]), relay, '127.0.0.1');
+            for (let w = 0; w < 5000 && got.length === n; w += 20) await new Promise((r) => setTimeout(r, 20));
+            const m = got[n];
+            if (!m || m[3] !== 1) return null;
+            return { host: [...m.subarray(4, 8)].join('.'), port: m.readUInt16BE(8), data: m.subarray(10).toString() };
+          },
+          close() { try { u.close(); } catch {} c.destroy(); },
+        }));
+      }
+    });
+  });
+}
+
 const readAll = (s, n, ms = 20000) => new Promise((resolve, reject) => {
   const parts = []; let got = 0;
   const timer = setTimeout(() => reject(new Error(`only ${got} of ${n} bytes`)), ms);
@@ -257,6 +293,23 @@ const readAll = (s, n, ms = 20000) => new Promise((resolve, reject) => {
     const end = await new Promise((resolve) => { let n = 0; s.on('data', (d) => { n += d.length; }); s.on('close', () => resolve(n)); setTimeout(() => resolve(-1), 5000); });
     t.ok(end === 0 && srv.seen.badAuth === 1, `${label}: a wrong key: closed by the server, nothing relayed`);
     c2.close();
+
+    // Datagrams (the engine's UDP ASSOCIATE, for calls and games): through
+    // the server and back, each answer headed as from where its datagram
+    // went; VLESS takes a connection for each destination, Trojan one.
+    {
+      const before = srv.seen.udpConns;
+      const u = await udpAssociate(client.port, user, pass);
+      const r1 = await u.send('192.0.2.1', 5000, 'one');
+      const r2 = await u.send('198.51.100.9', 6000, 'two');
+      const r3 = await u.send('192.0.2.1', 5000, 'three');
+      t.ok(r1 && r1.host === '192.0.2.1' && r1.port === 5000 && r1.data === 'echo:one'
+        && r2 && r2.host === '198.51.100.9' && r2.port === 6000 && r2.data === 'echo:two' && r3 && r3.data === 'echo:three',
+        `${label}: datagrams to two places through the server and back, each from where it went`);
+      const conns = srv.seen.udpConns - before;
+      t.ok(conns === (k.kind === 'vless' ? 2 : 1), `${label}: ${k.kind === 'vless' ? 'a connection for each destination' : 'one connection for all of them'} (${conns})`);
+      u.close();
+    }
 
     if (k.tls) {
       // A certificate that is not the server's (no CA given: the test's own is unknown to the system).

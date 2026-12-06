@@ -342,7 +342,7 @@
     <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Tor\'ning webtunnel ko\'priklari endi DNS ularning nomini bloklash sahifasiga yo\'naltiradigan tarmoqlarda (Eron) ham ulanadi: Shroudly ularni o\'zining shifrlangan DNS\'i orqali topadi.\nAndroid himoyani toʻxtatganda Shroudly endi kutilmaganda yopilmaydi, Sozlamalardagi ilovalar roʻyxati esa ilovalari koʻp telefonlarda qotib qolmasdan ochiladi.\nIPv4 orqali bloklangan, lekin IPv6 orqali ochiq saytlar (Eronda X rasm va videolari) endi IPv4 da har bir usulni qayta sinash o\'rniga darhol IPv6 orqali ochiladi.</string>
+    <string name="whatsNewAndroid">Qoʻngʻiroqlar va oʻyinlar endi “Oʻz serveringiz” orqali ham oʻtadi (Shadowsocks, VLESS, Trojan): tarmoq xabarlarni emas, qoʻngʻiroqlarni bloklaydigan joyda ular chet eldagi serveringiz orqali ishlaydi.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
 </resources>

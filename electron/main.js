@@ -824,9 +824,20 @@ function netJson(url, timeout) {
 /* Advanced mode on or off, told to the window. Where the system proxy is
  * set by the computer's administrator (system-proxy.js, machine_policy) it
  * is what carries browsers, so the tray and the status follow it too. */
+/* Advanced mode's UDP gate follows the engine (engine-manager.js udpGate):
+ * with a server of the user's own that carries datagrams, other programs'
+ * calls and games go through it too; otherwise the gate is off. */
+function syncUdpGate() {
+  if (!advanced) return;
+  let g = null;
+  try { g = engine ? engine.udpGate() : null; } catch { g = null; }
+  try { advanced.setUdpGate(g); } catch {}
+}
+
 function advancedState(active) {
   toWindow('advanced:state', { active });
   if (engine) { try { engine.setAdvanced(active); } catch {} }
+  if (active) syncUdpGate();
   // Tor is the last of all ways: the sites it carried until now try Advanced
   // mode first.
   if (active && engine) { try { engine.forgetFallback(); } catch {} }
@@ -1714,6 +1725,7 @@ app.whenReady().then(async () => {
     // A server that cut a connection after its handshake: Advanced mode, when
     // on, sends its next connections the stronger way (advanced-mode.js).
     onCutAddr: (addr, host) => { if (advanced && advanced.active) advanced.escalate(addr, host); },
+    onUdpGate: () => syncUdpGate(),
     // Which services this network filters (the autopilot turns on the mode
     // their app needs), and a site whose connections keep being answered and
     // then cut: the site may be turning the user away itself (checked, then

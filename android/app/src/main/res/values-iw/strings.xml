@@ -342,7 +342,7 @@
     <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
-    <string name="whatsNewAndroid">גשרי ה-webtunnel של Tor מתחברים עכשיו גם ברשתות שה-DNS שלהן שולח את שמותיהם לדף חסימה (איראן): Shroudly מאתר אותם דרך ה-DNS המוצפן שלו.\nShroudly כבר לא נסגר באופן בלתי צפוי כש-Android עוצר את ההגנה, ורשימת האפליקציות בהגדרות נפתחת בלי להיתקע בטלפונים עם הרבה אפליקציות.\nאתרים שחסומים ב-IPv4 אך פתוחים ב-IPv6 (תמונות וסרטונים של X באיראן) נפתחים עכשיו מיד ב-IPv6, במקום לעבור שוב על כל טכניקה ב-IPv4.</string>
+    <string name="whatsNewAndroid">שיחות ומשחקים עוברים עכשיו גם דרך \"שרת משלכם\" (Shadowsocks, VLESS, Trojan): היכן שרשת חוסמת שיחות אבל לא הודעות, הם עובדים דרך השרת שלכם בחו\"ל.</string>
     <string name="whatsNewOk">הבנתי</string>
     <string name="whatsNewTitle">מה חדש בגרסה {version}</string>
 </resources>

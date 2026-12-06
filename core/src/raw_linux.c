@@ -91,6 +91,7 @@
 #include "tcpdpi.h"
 #include "rawscope.h"
 #include "dnsgate.h"
+#include "udpgate.h"
 
 static int g_raw_fd = -1;
 static raw_config g_cfg;
@@ -108,6 +109,10 @@ static enum { RULE_NONE, RULE_IPTABLES, RULE_NFT } g_rule = RULE_NONE;
 static uint16_t g_ipid = 0x1000; /* rolling IP id for our crafted segments */
 static int g_alert_watch = 0;     /* 1: the inbound TLS alert rule is in place */
 static int g_gate = 0;            /* 1: DNS questions go to the gate (dnsgate.h) */
+static int g_ugate = 0;           /* 1: other datagrams go to the UDP gate (udpgate.h) */
+static int g_ugate_rule = 0;      /* 1: its rule is in place */
+static int g_ugate_want = 0;      /* 1: F.udpgate asks for it (kept over a standby) */
+static udpgate_conf g_ugate_conf;
 
 
 /* Run a firewall tool quietly. Returns its exit status, or -1. */
@@ -250,9 +255,51 @@ static int ipt_dns(const char *op) {
   return run_quiet(argv);
 }
 
+/* OUTBOUND rule for the UDP gate: every other datagram to a unicast address
+ * elsewhere, but for the ones the system needs here (DNS has its own gate;
+ * DHCP and the local network's names), our own marked packets excluded. The
+ * gate leaves the rest it does not want (the user's server, the local
+ * network) unchanged. Without the addrtype match, every address. */
+#define UGATE_SKIP_PORTS "53,67,68,137,138,1900,5353,5355"
+static int ipt_ugate(const char *op, int addrtype) {
+  char q[16], mark[16];
+  snprintf(q, sizeof(q), "%d", g_queue_num);
+  snprintf(mark, sizeof(mark), "0x%x/0x%x", SHROUDLY_FWMARK, SHROUDLY_FWMARK);
+  char *with[] = { "iptables", "-w", "-t", "mangle", (char *)op, "OUTPUT", "-p", "udp",
+    "-m", "multiport", "!", "--dports", UGATE_SKIP_PORTS, "-m", "addrtype", "--dst-type", "UNICAST",
+    "-m", "mark", "!", "--mark", mark, "-j", "NFQUEUE", "--queue-num", q, "--queue-bypass", NULL };
+  char *without[] = { "iptables", "-w", "-t", "mangle", (char *)op, "OUTPUT", "-p", "udp",
+    "-m", "multiport", "!", "--dports", UGATE_SKIP_PORTS,
+    "-m", "mark", "!", "--mark", mark, "-j", "NFQUEUE", "--queue-num", q, "--queue-bypass", NULL };
+  return run_quiet(addrtype ? with : without);
+}
+
+static void ipt_ugate_drain(void) {
+  for (int i = 0; i < 8 && ipt_ugate("-D", 1) == 0; i++) {}
+  for (int i = 0; i < 8 && ipt_ugate("-D", 0) == 0; i++) {}
+}
+
 static int nft(const char *cmd) {
   char *argv[] = { "nft", (char *)cmd, NULL };
   return run_quiet(argv);
+}
+
+/* The UDP gate's rule in a chain of its own (removed whole), after the
+ * others: a datagram they queued and accepted comes here next. */
+static int nft_ugate_add(void) {
+  char rule[512];
+  if (nft("add chain ip shroudly ugate { type filter hook output priority -149 ; }") != 0) return -1;
+  snprintf(rule, sizeof(rule),
+    "add rule ip shroudly ugate udp dport != { " UGATE_SKIP_PORTS " } "
+    "ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/3 } "
+    "meta mark and 0x%x == 0 queue num %d bypass", SHROUDLY_FWMARK, g_queue_num);
+  if (nft(rule) != 0) { nft("delete chain ip shroudly ugate"); return -1; }
+  return 0;
+}
+
+static void nft_ugate_del(void) {
+  nft("flush chain ip shroudly ugate");
+  nft("delete chain ip shroudly ugate");
 }
 
 /* Remove any rules a previous (possibly crashed) run left behind. Returns
@@ -260,6 +307,7 @@ static int nft(const char *cmd) {
 static void ipt_clean_all(void) {
   for (int i = 0; i < 8 && ipt_out("-D") == 0; i++) {}
   for (int k = UDPR_QUIC; k <= UDPR_PORTS; k++) iptables_udp_drain(k);
+  ipt_ugate_drain();
   for (int i = 0; i < 8 && ipt_in("-D", "RST", "RST") == 0; i++) {}
   for (int i = 0; i < 8 && ipt_in("-D", "SYN,ACK", "SYN,ACK") == 0; i++) {}
   for (int i = 0; i < 8 && ipt_in_all443("-D") == 0; i++) {}
@@ -368,6 +416,7 @@ void raw_linux_teardown(void) {
   g_rule = RULE_NONE;
   g_alert_watch = 0;
   g_udp_match = 0;
+  g_ugate_rule = 0;
 }
 
 /* Inject a self-made IPv4 segment (headers included) via the raw socket. It
@@ -632,6 +681,77 @@ static void quic_answer_local(const unsigned char *pkt, int len) {
   if (vl > 0) gate_send(vn, vl, NULL, 1);
 }
 
+/* What the UDP gate sends, from its own threads: a reply for a program,
+ * delivered locally as if from where it went (loopback carries a packet of
+ * any size), or one of the program's own sent on unchanged (its checksum
+ * filled in: the system may have left that to the network card). Through
+ * the marked raw socket, so neither is queued again. IPv4 only: the rules
+ * queue no IPv6. */
+static void ugate_send(const uint8_t *pkt, int len, const void *meta, int inbound) {
+  (void)meta;
+  if (len < 28 || len > 65535 || (pkt[0] >> 4) != 4) return;
+  uint8_t *buf = (uint8_t *)malloc((size_t)len);
+  if (!buf) return;
+  memcpy(buf, pkt, (size_t)len);
+  if (!inbound) udpgate_checksum(buf, len);
+  int ihl = (buf[0] & 0x0f) * 4;
+  uint32_t daddr; uint16_t dport;
+  memcpy(&daddr, buf + 16, 4);
+  memcpy(&dport, buf + ihl + 2, 2);
+  raw_send(buf, len, daddr, dport);
+  free(buf);
+}
+
+static int ugate_rule_add(void) {
+  if (g_ugate_rule) return 0;
+  int ok = -1;
+  if (g_rule == RULE_IPTABLES) {
+    ipt_ugate_drain();
+    ok = ipt_ugate("-I", 1) == 0 || ipt_ugate("-I", 0) == 0 ? 0 : -1;
+  } else if (g_rule == RULE_NFT) {
+    nft_ugate_del();
+    ok = nft_ugate_add();
+  }
+  g_ugate_rule = ok == 0;
+  return ok;
+}
+
+static void ugate_rule_del(void) {
+  if (!g_ugate_rule) return;
+  if (g_rule == RULE_IPTABLES) ipt_ugate_drain();
+  else if (g_rule == RULE_NFT) nft_ugate_del();
+  g_ugate_rule = 0;
+}
+
+/* The gate on with g_ugate_conf (its rule last, so nothing is queued for a
+ * gate not yet there), or off (the rule first). From the watchdog thread. */
+static void ugate_up(void) {
+  if (g_ugate || !g_ugate_want || !g_run || g_rule == RULE_NONE) return;
+  if (udpgate_start(g_ugate_conf.port, g_ugate_conf.user, g_ugate_conf.pass, ugate_send, 0) != 0) return;
+  udpgate_exclude(g_ugate_conf.exclude);
+  if (ugate_rule_add() != 0) { udpgate_stop(); return; }
+  g_ugate = 1;
+}
+
+static void ugate_down(void) {
+  ugate_rule_del();
+  if (g_ugate) { udpgate_stop(); g_ugate = 0; }
+}
+
+/* F.udpgate (supervise.h): its text, or NULL once it is gone. 0 before the
+ * packet loop runs (asked again at the next look). */
+int raw_linux_udpgate(const char *text, int len) {
+  if (!g_run) return 0;
+  udpgate_conf c;
+  int ok = text && udpgate_conf_parse(text, len, &c) == 0;
+  ugate_down();
+  g_ugate_want = ok;
+  if (ok) { g_ugate_conf = c; ugate_up(); }
+  printf("{\"type\":\"udpgate\",\"on\":%d,\"asked\":%d,\"bad\":%d}\n", g_ugate, text != NULL, text && !ok);
+  fflush(stdout);
+  return 1;
+}
+
 /* What becomes of one queued packet: NF_ACCEPT or NF_DROP. */
 /* judge already sent a mangled-packet verdict itself; on_packet sends none. */
 #define NFQ_HANDLED 0xffffffffu
@@ -784,10 +904,19 @@ static uint32_t judge(const nfq_packet *q) {
         }
         rawscope_count(RAWSCOPE_SKIPPED);
       }
-      return NF_ACCEPT;
+      if (!g_ugate) return NF_ACCEPT;
     }
 
-    /* (2) Discord voice / STUN: decoys ahead of the first datagrams of a flow,
+    /* (2) The UDP gate: through the user's own server (udpgate.h). The
+     * gate leaves what it does not want (the local network, the server
+     * itself) to the rest below. */
+    if (g_ugate) {
+      static const uint8_t none = 0;
+      if (udpgate_take(pkt, len, &none)) return NF_DROP;
+      if (dport_h == 443) return NF_ACCEPT;
+    }
+
+    /* (3) Discord voice / STUN: decoys ahead of the first datagrams of a flow,
      * never toward a local address; the real datagram is always accepted
      * unchanged. */
     if (g_udp_fake && discord_voice_port(dport_h) && plen > 0 && udp_is_discord_voice(up, plen)) {
@@ -869,6 +998,7 @@ void raw_linux_pause(void) {
   if (g_standby || !g_run) return;
   g_standby = 1;
   if (g_gate) { dnsgate_stop(); g_gate = 0; }
+  ugate_down();
   raw_linux_teardown();
   printf("{\"type\":\"raw_paused\"}\n");
   fflush(stdout);
@@ -883,13 +1013,15 @@ void raw_linux_resume(void) {
   }
   g_standby = 0;
   g_gate = g_cfg.dns_gate > 0 && dnsgate_start(g_cfg.dns_gate, gate_send, 0) == 0;
-  printf("{\"type\":\"raw_resumed\",\"n\":%d,\"dns_gate\":%d}\n", ++g_resumes, g_gate);
+  ugate_up();
+  printf("{\"type\":\"raw_resumed\",\"n\":%d,\"dns_gate\":%d,\"udpgate\":%d}\n", ++g_resumes, g_gate, g_ugate);
   fflush(stdout);
 }
 
 void raw_linux_stop(void) {
   g_run = 0;
   if (g_gate) { dnsgate_stop(); g_gate = 0; }
+  if (g_ugate) { udpgate_stop(); g_ugate = 0; }
   raw_linux_teardown();
   if (g_nfq >= 0) { nfq_close_queue(g_nfq, (uint16_t)g_queue_num); g_nfq = -1; }
   if (g_raw_fd >= 0) { close(g_raw_fd); g_raw_fd = -1; }

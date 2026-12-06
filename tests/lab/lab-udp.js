@@ -8,6 +8,12 @@
  *     "<port> <length> <first four bytes in hex>"
  *   node tests/lab/lab-udp.js send <address> <port> <kind> [count]
  *     count datagrams of one kind, all from one socket (one flow), in order.
+ *   node tests/lab/lab-udp.js echo <address> <port>
+ *     answers each datagram with "echo:" and what it carried, from where it
+ *     went; one line per datagram: "<port> <length> from <address>"
+ *   node tests/lab/lab-udp.js ask <address> <port> <kind>
+ *     one datagram, then the answer: "answered <length> from <address>:<port>"
+ *     or "no answer" (within 3 s)
  *
  * Kinds:
  *   discovery     Discord's IP discovery request: 74 bytes, 00 01 00 46 ...
@@ -96,8 +102,29 @@ if (require.main === module) {
       const what = r.first && kind === 'quic-initial' && (r.first[0] & 0x80) && r.first.length >= 5 && r.first.readUInt32BE(1) === 0 ? ', answered vn' : r.answered ? ', answered' : ', no answer';
       console.log(`sent ${r.sent} ${kind} to ${address}:${port}${asks ? what : ''}`);
     });
+  } else if (cmd === 'echo') {
+    const port = Number(rest[0]);
+    const s = dgram.createSocket('udp4');
+    s.on('error', (e) => { console.error(`udp ${port}: ${e.message}`); process.exit(1); });
+    s.on('message', (m, from) => {
+      console.log(`${port} ${m.length} from ${from.address}`);
+      s.send(Buffer.concat([Buffer.from('echo:'), m]), from.port, from.address);
+    });
+    s.bind(port, address, () => console.log(`lab udp echo on ${address}: ${port}`));
+  } else if (cmd === 'ask') {
+    const [port, kind] = rest;
+    const s = dgram.createSocket('udp4');
+    const timer = setTimeout(() => { console.log('no answer'); s.close(); }, 3000);
+    s.on('error', () => {});
+    s.on('message', (m, from) => {
+      clearTimeout(timer);
+      const echoed = m.subarray(0, 5).toString() === 'echo:' ? ' echoed' : '';
+      console.log(`answered ${m.length} from ${from.address}:${from.port}${echoed}`);
+      s.close();
+    });
+    s.bind(0, () => s.send(payload(kind), Number(port), address));
   } else {
-    console.error('usage: lab-udp.js serve <address> <port>... | send <address> <port> <kind> [count]');
+    console.error('usage: lab-udp.js serve <address> <port>... | send <address> <port> <kind> [count] | echo <address> <port> | ask <address> <port> <kind>');
     process.exit(2);
   }
 }

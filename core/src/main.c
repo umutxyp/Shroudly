@@ -52,6 +52,7 @@
 #include "supervise.h"
 #include "raw_desync.h"
 #include "rawscope.h"
+#include "udpgate.h"
 #endif
 #include <stdio.h>
 #include <string.h>
@@ -77,6 +78,7 @@ static char g_status_file[1024] = "";
 static char g_control_base[1024] = "";  /* Advanced mode: its control files, when not by the status file */
 static int g_from_task = 0;             /* Advanced mode, Windows: started by its task (advtask.h) */
 static char g_auth_file[1024] = "";
+static char g_gate_auth_file[1024] = "";
 static char g_upstream_file[1024] = "";
 static char g_fallback_file[1024] = "";
 static long g_parent_pid = 0;
@@ -109,6 +111,15 @@ static int parse_split_mode(const char *s) {
 static void on_signal(int sig) { (void)sig; engine_stop(); }
 #endif
 
+#if defined(SHROUDLY_RAW)
+/* What the Advanced-mode engine did: raw_stats, and udpgate_stats while the
+ * UDP gate is on. Every minute and at stop. */
+static void adv_report(void) {
+  rawscope_stats_print();
+  udpgate_stats_print();
+}
+#endif
+
 /* Every option at its default, as in a process that has just started: a run
  * inside another program (embedded) may follow an earlier one there. */
 static void defaults(void) {
@@ -126,6 +137,7 @@ static void defaults(void) {
   g_control_base[0] = 0;
   g_from_task = 0;
   g_auth_file[0] = 0;
+  g_gate_auth_file[0] = 0;
   g_upstream_file[0] = 0;
   g_fallback_file[0] = 0;
   g_parent_pid = 0;
@@ -156,6 +168,8 @@ static void usage(void) {
     "  --dns-strict          only the --doh-port forwarder answers: no plaintext or system fallback\n"
     "  --auth-file <path>    SOCKS5 username/password: the file holds \"user:pass\";\n"
     "                        every client must give them, SOCKS4 is refused\n"
+    "  --gate-auth-file <path> Advanced mode's UDP gate: \"user:pass\" it gives; its\n"
+    "                        datagrams go through --upstream-file's server or nowhere\n"
     "  --decoy-name <host>    a name the network allows, for decoys (repeat, up to 8)\n"
     "  --upstream-file <path> the user's own server, every name through it: the file\n"
     "                        holds socks5://[user:pass@]host:port or http://...\n"
@@ -265,6 +279,7 @@ int engine_main(int argc, char **argv, FILE *in, FILE *out, int embedded) {
     else if (!strcmp(argv[i], "--adblock") && i+1<argc) strncpy(g_adblock_file, argv[++i], sizeof(g_adblock_file)-1);
     else if (!strcmp(argv[i], "--allow") && i+1<argc) adblock_allow(argv[++i]);   /* a bad one is left out */
     else if (!strcmp(argv[i], "--auth-file") && i+1<argc) strncpy(g_auth_file, argv[++i], sizeof(g_auth_file)-1);
+    else if (!strcmp(argv[i], "--gate-auth-file") && i+1<argc) strncpy(g_gate_auth_file, argv[++i], sizeof(g_gate_auth_file)-1);
     else if (!strcmp(argv[i], "--http-open")) g_cfg.http_open = 1;
     else if (!strcmp(argv[i], "--upstream-file") && i+1<argc) strncpy(g_upstream_file, argv[++i], sizeof(g_upstream_file)-1);
     else if (!strcmp(argv[i], "--fallback-file") && i+1<argc) strncpy(g_fallback_file, argv[++i], sizeof(g_fallback_file)-1);
@@ -288,6 +303,11 @@ int engine_main(int argc, char **argv, FILE *in, FILE *out, int embedded) {
    * rather than leave the port open. */
   if (g_auth_file[0] && engine_load_auth(&g_cfg, g_auth_file) != 0) {
     engine_printf("{\"type\":\"error\",\"msg\":\"auth file unusable\"}\n");
+    plat_cleanup();
+    return 2;
+  }
+  if (g_gate_auth_file[0] && engine_load_gate_auth(&g_cfg, g_gate_auth_file) != 0) {
+    engine_printf("{\"type\":\"error\",\"msg\":\"gate auth file unusable\"}\n");
     plat_cleanup();
     return 2;
   }
@@ -334,14 +354,17 @@ int engine_main(int argc, char **argv, FILE *in, FILE *out, int embedded) {
     rc.fake_repeats = g_fake_repeats;
     /* What the engine did, as a raw_stats line: every minute and at stop. */
     rawscope_counters_reset();
-    sup_set_report(rawscope_stats_print, 60000);
+    sup_set_report(adv_report, 60000);
     /* Servers the app saw cut after their handshake: escalated (rawscope.h). */
     sup_set_escalate(rawscope_escalate_lines);
     /* Standby: let go of the packet hook and take it again, no new prompt. */
   #if defined(__linux__)
     sup_set_standby(raw_linux_pause, raw_linux_resume);
+    /* Other programs' datagrams through the user's own server (udpgate.h). */
+    sup_set_udpgate(raw_linux_udpgate);
   #elif defined(_WIN32)
     sup_set_standby(raw_windows_pause, raw_windows_resume);
+    sup_set_udpgate(raw_windows_udpgate);
   #endif
   #if defined(__linux__)
     sup_start(g_status_file, g_parent_pid, raw_linux_teardown);
@@ -364,7 +387,8 @@ int engine_main(int argc, char **argv, FILE *in, FILE *out, int embedded) {
     printf("{\"type\":\"error\",\"msg\":\"advanced mode not built on this platform\"}\n");
     fflush(stdout);
   #endif
-    if (rr == 0) rawscope_stats_print(); /* the loop ended without a stop request */
+    if (rr == 0) adv_report(); /* the loop ended without a stop request */
+    sup_remove_control();
     plat_cleanup();
     printf("{\"type\":\"stopped\"}\n"); fflush(stdout);
     return rr;

@@ -233,7 +233,7 @@
 "upload" = "Muat naik";
 "uptime" = "Masa aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Laman yang disekat melalui IPv4 tetapi terbuka melalui IPv6 (gambar dan video X di Iran) kini terus dibuka melalui IPv6, bukan mencuba semula setiap teknik melalui IPv4.\nPerlindungan tidak lagi mati sendiri selepas peranti bangun daripada tidur.";
-"whatsNewMac" = "Jambatan webtunnel Tor kini bersambung pada rangkaian yang DNSnya menghantar nama jambatan itu ke halaman sekatan (Iran): Shroudly mencarinya melalui DNS tersulitnya sendiri.\nLaman yang disekat melalui IPv4 tetapi terbuka melalui IPv6 (gambar dan video X di Iran) kini terus dibuka melalui IPv6, bukan mencuba semula setiap teknik melalui IPv4.\nPerlindungan tidak lagi mati sendiri selepas peranti bangun daripada tidur.";
+"whatsNewApple" = "Panggilan dan permainan kini turut melalui \"Pelayan sendiri\" (Shadowsocks, VLESS, Trojan): di rangkaian yang menyekat panggilan tetapi bukan mesej, ia berfungsi melalui pelayan anda di luar negara.\n\"Pelayan sendiri\" tidak lagi gagal bermula pada peranti yang sibuk.";
+"whatsNewMac" = "Panggilan dan permainan kini turut melalui \"Pelayan sendiri\" (Shadowsocks, VLESS, Trojan): di rangkaian yang menyekat panggilan tetapi bukan mesej, ia berfungsi melalui pelayan anda di luar negara.\n\"Pelayan sendiri\" tidak lagi gagal bermula pada peranti yang sibuk.";
 "whatsNewOk" = "Faham";
 "whatsNewTitle" = "Apa yang baharu dalam {version}";
