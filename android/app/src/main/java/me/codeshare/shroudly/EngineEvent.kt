@@ -77,6 +77,11 @@ sealed class EngineEvent {
      * once while it keeps carrying it), or nothing listening there (not ok:
      * Tor is started for the next connection). */
     data class Fallback(val ok: Boolean, val host: String, val why: String) : EngineEvent()
+    /* The last way out did not reach a name twice (core/src/engine.c, fbmiss):
+     * it goes the usual way at once for `min` minutes instead of waiting on Tor. */
+    data class FallbackSkip(val host: String, val min: Int) : EngineEvent() {
+        val line get() = "$host: the last way out (Tor) did not reach it; it goes the usual way for ${if (min > 0) min else 10} minutes instead of waiting on Tor"
+    }
     /* The app turned down the handshake a technique produced (the server sent
      * another certificate, #68): the next connection uses `next`; `avoid`, the
      * kinds now left out for the name (Avoids). */
@@ -145,6 +150,7 @@ sealed class EngineEvent {
                 "error" -> Error(str("msg") ?: "code ${num("code")}", (m["code"] as? Number)?.toInt())
                 "upstream" -> Upstream(num("ok") != 0L, str("why") ?: "")
                 "upstream_udp" -> UpstreamUdp(num("ok") != 0L, str("why") ?: "")
+                "fallback_skip" -> FallbackSkip(str("host") ?: "", num("min").toInt())
                 "fallback" -> Fallback(num("ok") != 0L, str("host") ?: "", str("why") ?: "")
                 "refused" -> Refused(str("host") ?: "", str("strategy") ?: "", str("next") ?: "", num("avoid").toInt())
                 "direct" -> Direct(str("host") ?: "", str("strategy") ?: "")

@@ -71,9 +71,9 @@ The optional advanced backend now exists and is tested:
   packet injected with correct low TTL + XOR-scrambled SNI, real connection
   unaffected).
 
-Windows (WinDivert) and macOS (pf/divert) advanced backends are still TODO; on
-those platforms the UI reports advanced mode as unavailable with a clear reason,
-and the default driver-free engine (stateless DPI) continues to work.
+(Windows followed: see Update 2. macOS has none: the UI reports Advanced mode
+as unavailable there with a clear reason, and the default driver-free engine
+(stateless DPI) continues to work.)
 
 Flow: default engine always runs (no privileges). Advanced mode is opt-in, only
 surfaced after a failed probe, and only where a packet backend is built.

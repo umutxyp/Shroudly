@@ -289,6 +289,7 @@ class OwnServerTest {
         assertEquals("/data/own-server", a[a.indexOf("--upstream-file") + 1])
         assertFalse(Engine.args(1080, 0, emptyList()).contains("--upstream-file"))
         assertEquals(EngineEvent.Upstream(false, "does not answer"), EngineEvent.parse("{\"type\":\"upstream\",\"ok\":0,\"why\":\"does not answer\"}"))
+        assertEquals(EngineEvent.FallbackSkip("x.example", 10), EngineEvent.parse("{\"type\":\"fallback_skip\",\"host\":\"x.example\",\"min\":10}"))
         assertEquals(EngineEvent.UpstreamUdp(true, ""), EngineEvent.parse("{\"type\":\"upstream_udp\",\"ok\":1}"))
         assertEquals(EngineEvent.UpstreamUdp(false, "silent"), EngineEvent.parse("{\"type\":\"upstream_udp\",\"ok\":0,\"why\":\"silent\"}"))
     }

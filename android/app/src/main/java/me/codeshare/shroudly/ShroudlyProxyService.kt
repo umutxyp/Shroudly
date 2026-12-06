@@ -318,6 +318,7 @@ class ShroudlyProxyService : Service() {
                 getSharedPreferences("engine", Context.MODE_PRIVATE).edit().putString("learned", learned.encode()).apply()
             }
             is EngineEvent.UdpFull -> log(ev.line)
+            is EngineEvent.FallbackSkip -> if (ev.host.isNotEmpty()) ShroudlyVpnService.logSite(ev.line)
             is EngineEvent.Stats -> {
                 // Carried traffic: a day protection worked (Usage), once a session.
                 if (ev.bytesDown > 0 && !workedToday && active && Protection.troubleRes == 0) { workedToday = true; Usage.worked(this) }
