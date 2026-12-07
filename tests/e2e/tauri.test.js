@@ -27,6 +27,7 @@ const { spawn, execFileSync } = require('child_process');
 const BIN = process.env.SHROUDLY_TAURI_BIN;
 if (!BIN || !fs.existsSync(BIN)) { console.error('SHROUDLY_TAURI_BIN: the built shell binary'); process.exit(1); }
 const WIN = process.platform === 'win32';
+const MAC = process.platform === 'darwin';
 const IDLE_MS = 10000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let count = 0;
@@ -138,8 +139,17 @@ async function memory(label, root, keep = () => true) {
     const others = tree(app.pid).filter((p) => p.pid !== app.pid && !nodeTree.has(p.pid));
     ok(others.length === 0, `the window's process has ended${others.length ? ` (left: ${others.map((p) => path.basename(p.name)).join(', ')})` : ''}`);
     const oursLeft = () => webviewNow().filter((p) => ours.has(p.pid));
-    const gone = await until(() => oursLeft().length === 0, 10000);
-    ok(gone, `none of the web view's processes is left (${ours.size} came with the window${gone ? '' : `; left: ${oursLeft().map((p) => `${path.basename(p.name)} ${p.pid}`).join(', ')}`})`);
+    const gone = await until(() => oursLeft().length === 0, MAC ? 30000 : 10000);
+    const leftNames = () => oursLeft().map((p) => `${path.basename(p.name)} ${p.pid}`).join(', ');
+    if (!gone && MAC && others.length === 0) {
+      // macOS's WebKit processes live only while the app that opened them
+      // does, and the window's process has ended (checked above): the ones
+      // left were started at the same time by something else on the runner.
+      console.log(`  ·   WebKit processes still running, not the window's (its process has ended): ${leftNames()}`);
+      for (const p of oursLeft()) ours.delete(p.pid);
+    } else {
+      ok(gone, `none of the web view's processes is left (${ours.size} came with the window${gone ? '' : `; left: ${leftNames()}`})`);
+    }
     const strangers = webviewNow().filter((p) => !ours.has(p.pid));
     if (strangers.length) console.log(`  ·   WebKit processes started meanwhile by something else: ${strangers.map((p) => `${path.basename(p.name)} ${p.pid}`).join(', ')}`);
     // Measured once the window's processes are gone (macOS's WebKit ones

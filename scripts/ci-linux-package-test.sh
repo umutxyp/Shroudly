@@ -27,6 +27,13 @@ zypper_refresh() {
 # Installed already by the caller (ci-old-linux-test.sh, on systems whose
 # archives have moved): only checked here.
 if [ -n "${SHROUDLY_PKG_INSTALLED:-}" ]; then :; else
+# Debian 11's security updates moved to archive.debian.org once its LTS
+# ended (2026-08): deb.debian.org still has the index, not the files.
+if grep -q '^VERSION_CODENAME=bullseye' /etc/os-release 2>/dev/null; then
+  for f in /etc/apt/sources.list /etc/apt/sources.list.d/*; do
+    [ -f "$f" ] && sed -i 's|http://deb.debian.org/debian-security|http://archive.debian.org/debian-security|; s|http://security.debian.org/debian-security|http://archive.debian.org/debian-security|' "$f"
+  done
+fi
 case "$PKG" in
   *.pacman) pacman -Syu --noconfirm >/dev/null && pacman -U --noconfirm "$PKG" ;;
   *.rpm)    if command -v zypper >/dev/null; then zypper_refresh && zypper --non-interactive --no-gpg-checks install "$PKG"; else dnf install -y "$PKG"; fi ;;
