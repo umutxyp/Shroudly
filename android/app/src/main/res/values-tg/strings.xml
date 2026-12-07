@@ -342,7 +342,7 @@
     <string name="upload">Ирсол</string>
     <string name="uptime">Вақти кор</string>
     <string name="versionLabel">Версияи {version}</string>
-    <string name="whatsNewAndroid">Зангҳо ва бозиҳо акнун тавассути «Сервери худи шумо» низ мегузаранд (Shadowsocks, VLESS, Trojan): дар ҷое, ки шабака зангҳоро манъ мекунад, на паёмҳоро, онҳо тавассути сервери шумо дар хориҷа кор мекунанд.</string>
+    <string name="whatsNewAndroid">Расмҳои YouTube ва саҳифаҳои Google акнун дар шабакаҳое, ки қисми суроғаҳои Google-ро манъ мекунанд, низ кушода мешаванд: Shroudly сервери дигари Google-ро, ки дар он ҷо ҷавоб медиҳад, месанҷад.</string>
     <string name="whatsNewOk">Фаҳмо</string>
     <string name="whatsNewTitle">Навигариҳои {version}</string>
 </resources>

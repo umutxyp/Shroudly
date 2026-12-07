@@ -233,7 +233,7 @@
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Zənglər və oyunlar artıq \"Öz serveriniz\" vasitəsilə də gedir (Shadowsocks, VLESS, Trojan): şəbəkə mesajları yox, zəngləri blokladığı yerdə onlar xaricdəki serveriniz üzərindən işləyir.\n\"Öz serveriniz\" məşğul cihazda başlayanda artıq xəta vermir.";
-"whatsNewMac" = "Zənglər və oyunlar artıq \"Öz serveriniz\" vasitəsilə də gedir (Shadowsocks, VLESS, Trojan): şəbəkə mesajları yox, zəngləri blokladığı yerdə onlar xaricdəki serveriniz üzərindən işləyir.\n\"Öz serveriniz\" məşğul cihazda başlayanda artıq xəta vermir.";
+"whatsNewApple" = "YouTube şəkilləri və Google səhifələri artıq Google ünvanlarının bir hissəsini bloklayan şəbəkələrdə də açılır: Shroudly orada cavab verən başqa bir Google serverini sınayır.";
+"whatsNewMac" = "YouTube şəkilləri və Google səhifələri artıq Google ünvanlarının bir hissəsini bloklayan şəbəkələrdə də açılır: Shroudly orada cavab verən başqa bir Google serverini sınayır.";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";

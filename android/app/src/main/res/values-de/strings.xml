@@ -342,7 +342,7 @@
     <string name="upload">Gesendet</string>
     <string name="uptime">Laufzeit</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Anrufe und Spiele laufen jetzt auch über „Eigener Server“ (Shadowsocks, VLESS, Trojan): Wo ein Netz Anrufe sperrt, Nachrichten aber nicht, funktionieren sie über deinen Server im Ausland.</string>
+    <string name="whatsNewAndroid">YouTube-Bilder und Google-Seiten laden jetzt auch in Netzen, die einen Teil der Google-Adressen sperren: Shroudly versucht einen anderen Google-Server, der dort antwortet.</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
 </resources>

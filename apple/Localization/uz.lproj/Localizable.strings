@@ -233,7 +233,7 @@
 "upload" = "Yuklash";
 "uptime" = "Ish vaqti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Qoʻngʻiroqlar va oʻyinlar endi “Oʻz serveringiz” orqali ham oʻtadi (Shadowsocks, VLESS, Trojan): tarmoq xabarlarni emas, qoʻngʻiroqlarni bloklaydigan joyda ular chet eldagi serveringiz orqali ishlaydi.\n“Oʻz serveringiz” band qurilmada ishga tushganda endi xato bermaydi.";
-"whatsNewMac" = "Qoʻngʻiroqlar va oʻyinlar endi “Oʻz serveringiz” orqali ham oʻtadi (Shadowsocks, VLESS, Trojan): tarmoq xabarlarni emas, qoʻngʻiroqlarni bloklaydigan joyda ular chet eldagi serveringiz orqali ishlaydi.\n“Oʻz serveringiz” band qurilmada ishga tushganda endi xato bermaydi.";
+"whatsNewApple" = "YouTube rasmlari va Google sahifalari endi Google manzillarining bir qismini bloklaydigan tarmoqlarda ham ochiladi: Shroudly u yerda javob beradigan boshqa Google serverini sinab koʻradi.";
+"whatsNewMac" = "YouTube rasmlari va Google sahifalari endi Google manzillarining bir qismini bloklaydigan tarmoqlarda ham ochiladi: Shroudly u yerda javob beradigan boshqa Google serverini sinab koʻradi.";
 "whatsNewOk" = "Tushunarli";
 "whatsNewTitle" = "{version} versiyasida yangiliklar";

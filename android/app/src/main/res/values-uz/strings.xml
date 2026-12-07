@@ -342,7 +342,7 @@
     <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Qoʻngʻiroqlar va oʻyinlar endi “Oʻz serveringiz” orqali ham oʻtadi (Shadowsocks, VLESS, Trojan): tarmoq xabarlarni emas, qoʻngʻiroqlarni bloklaydigan joyda ular chet eldagi serveringiz orqali ishlaydi.</string>
+    <string name="whatsNewAndroid">YouTube rasmlari va Google sahifalari endi Google manzillarining bir qismini bloklaydigan tarmoqlarda ham ochiladi: Shroudly u yerda javob beradigan boshqa Google serverini sinab koʻradi.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
 </resources>

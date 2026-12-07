@@ -342,7 +342,7 @@
     <string name="upload">Жөнөтүү</string>
     <string name="uptime">Иштөө убактысы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="whatsNewAndroid">Чалуулар жана оюндар эми «Өз сервериңиз» аркылуу да өтөт (Shadowsocks, VLESS, Trojan): тармак билдирүүлөрдү эмес, чалууларды бөгөттөгөн жерде алар чет өлкөдөгү сервериңиз аркылуу иштейт.</string>
+    <string name="whatsNewAndroid">YouTube сүрөттөрү жана Google барактары эми Google даректеринин бир бөлүгүн бөгөттөгөн тармактарда да ачылат: Shroudly ал жерде жооп берген башка Google серверин сынап көрөт.</string>
     <string name="whatsNewOk">Түшүнүктүү</string>
     <string name="whatsNewTitle">{version} версиясындагы жаңылыктар</string>
 </resources>

@@ -42,6 +42,7 @@ int main(void) {
   plat_init();
   mutex_init(&g_hs_mx);
   mutex_init(&g_ok_mx);
+  mutex_init(&g_front_mx);
   g_cfg.auto_probe = 1;
 
   /* 1. what a site is */
@@ -109,6 +110,31 @@ int main(void) {
   ok_put("www.youtube.com");
   CHECK(ok_recent("m.youtube.com") && !ok_recent("i.ytimg.com") && !ok_recent("rr1---sn-x.googlevideo.com"));
   printf("  site of a name: OK\n");
+
+  /* Google's front ends: an address one of their names answered at is kept
+   * for the others (a t2 report: i.ytimg.com blocked by address while
+   * www.google.com opened); never googlevideo.com's, never a private one. */
+  CHECK(front_name("i.ytimg.com") && front_name("YT3.GGPHT.COM") && front_name("youtubei.googleapis.com")
+        && front_name("www.google.com") && front_name("youtube.com") && front_name("i.ytimg.com."));
+  CHECK(!front_name("rr3---sn-abc.googlevideo.com") && !front_name("notgoogle.com") && !front_name("google.com.evil.example")
+        && !front_name("142.250.1.1") && !front_name(""));
+  {
+    char fa[64];
+    CHECK(!front_get("i.ytimg.com", fa, sizeof(fa)));            /* nothing kept yet */
+    const uint8_t lan[4] = { 192, 168, 1, 10 }, gfe[4] = { 142, 250, 74, 36 };
+    front_put("www.google.com", lan);                            /* a private address is never kept */
+    CHECK(!front_get("i.ytimg.com", fa, sizeof(fa)));
+    front_put("rr1---sn-x.googlevideo.com", gfe);                 /* nor a video server's */
+    CHECK(!front_get("i.ytimg.com", fa, sizeof(fa)));
+    front_put("www.google.com", gfe);
+    CHECK(front_get("i.ytimg.com", fa, sizeof(fa)) && strcmp(fa, "142.250.74.36") == 0);
+    CHECK(!front_get("example.com", fa, sizeof(fa)));            /* only for Google's names */
+    CHECK(front_is("yt3.ggpht.com", "142.250.74.36") && !front_is("yt3.ggpht.com", "192.178.40.6"));
+    g_front.t = now_ms() - FRONT_TTL_MS - 1;                      /* too old: forgotten */
+    CHECK(!front_get("i.ytimg.com", fa, sizeof(fa)));
+    g_front.t = 0;
+  }
+  printf("  Google's front ends: OK\n");
 
   /* 2. learned: a name with nothing of its own takes its site's; its own wins */
   hs_put("a.blocked.example", 3);

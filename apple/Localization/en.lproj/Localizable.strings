@@ -233,7 +233,7 @@
 "upload" = "Upload";
 "uptime" = "Uptime";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Calls and games now go through \"Your own server\" too (Shadowsocks, VLESS, Trojan): where a network blocks calls but not messages, they work through your server abroad.\n\"Your own server\" no longer fails to start on a busy device.";
-"whatsNewMac" = "Calls and games now go through \"Your own server\" too (Shadowsocks, VLESS, Trojan): where a network blocks calls but not messages, they work through your server abroad.\n\"Your own server\" no longer fails to start on a busy device.";
+"whatsNewApple" = "YouTube's pictures and Google's pages now load on networks that block some of Google's addresses: Shroudly tries another of Google's servers that answers there.";
+"whatsNewMac" = "YouTube's pictures and Google's pages now load on networks that block some of Google's addresses: Shroudly tries another of Google's servers that answers there.";
 "whatsNewOk" = "Got it";
 "whatsNewTitle" = "What's new in {version}";

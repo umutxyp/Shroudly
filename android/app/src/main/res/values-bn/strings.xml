@@ -342,7 +342,7 @@
     <string name="upload">আপলোড</string>
     <string name="uptime">চালু থাকার সময়</string>
     <string name="versionLabel">সংস্করণ {version}</string>
-    <string name="whatsNewAndroid">কল ও গেম এখন \"নিজের সার্ভার\" দিয়েও যায় (Shadowsocks, VLESS, Trojan): যেখানে নেটওয়ার্ক কল আটকায় কিন্তু মেসেজ নয়, সেখানে এগুলো বিদেশে আপনার সার্ভার দিয়ে চলে।</string>
+    <string name="whatsNewAndroid">YouTube-এর ছবি আর Google-এর পেজ এখন সেই নেটওয়ার্কেও খোলে যেগুলো Google-এর কিছু ঠিকানা আটকায়: Shroudly সেখানে সাড়া দেয় এমন Google-এর অন্য একটি সার্ভার চেষ্টা করে।</string>
     <string name="whatsNewOk">বুঝেছি</string>
     <string name="whatsNewTitle">{version}-এ নতুন যা আছে</string>
 </resources>

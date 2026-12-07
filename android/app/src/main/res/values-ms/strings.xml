@@ -342,7 +342,7 @@
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Panggilan dan permainan kini turut melalui \"Pelayan sendiri\" (Shadowsocks, VLESS, Trojan): di rangkaian yang menyekat panggilan tetapi bukan mesej, ia berfungsi melalui pelayan anda di luar negara.</string>
+    <string name="whatsNewAndroid">Gambar YouTube dan halaman Google kini dimuatkan pada rangkaian yang menyekat sebahagian alamat Google: Shroudly mencuba pelayan Google lain yang menjawab di sana.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
 </resources>

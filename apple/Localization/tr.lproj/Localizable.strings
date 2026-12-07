@@ -233,7 +233,7 @@
 "upload" = "Yükleme";
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
-"whatsNewApple" = "Aramalar ve oyunlar artık \"Kendi sunucun\" üzerinden de gidiyor (Shadowsocks, VLESS, Trojan): mesajlara değil de aramalara izin vermeyen ağlarda, yurt dışındaki sunucun üzerinden çalışıyorlar.\n\"Kendi sunucun\" yoğun bir cihazda artık açılırken hata vermiyor.";
-"whatsNewMac" = "Aramalar ve oyunlar artık \"Kendi sunucun\" üzerinden de gidiyor (Shadowsocks, VLESS, Trojan): mesajlara değil de aramalara izin vermeyen ağlarda, yurt dışındaki sunucun üzerinden çalışıyorlar.\n\"Kendi sunucun\" yoğun bir cihazda artık açılırken hata vermiyor.";
+"whatsNewApple" = "YouTube'un resimleri ve Google'ın sayfaları artık Google'ın bazı adreslerini engelleyen ağlarda da açılıyor: Shroudly orada cevap veren başka bir Google sunucusunu deniyor.";
+"whatsNewMac" = "YouTube'un resimleri ve Google'ın sayfaları artık Google'ın bazı adreslerini engelleyen ağlarda da açılıyor: Shroudly orada cevap veren başka bir Google sunucusunu deniyor.";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";

@@ -342,7 +342,7 @@
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Aramalar ve oyunlar artık \"Kendi sunucun\" üzerinden de gidiyor (Shadowsocks, VLESS, Trojan): mesajlara değil de aramalara izin vermeyen ağlarda, yurt dışındaki sunucun üzerinden çalışıyorlar.</string>
+    <string name="whatsNewAndroid">YouTube\'un resimleri ve Google\'ın sayfaları artık Google\'ın bazı adreslerini engelleyen ağlarda da açılıyor: Shroudly orada cevap veren başka bir Google sunucusunu deniyor.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
 </resources>

@@ -342,7 +342,7 @@
     <string name="upload">الرفع</string>
     <string name="uptime">مدة التشغيل</string>
     <string name="versionLabel">الإصدار {version}</string>
-    <string name="whatsNewAndroid">تمر المكالمات والألعاب الآن عبر \"خادمك الخاص\" أيضًا (Shadowsocks وVLESS وTrojan): حيث تحجب الشبكة المكالمات دون الرسائل، تعمل عبر خادمك في الخارج.</string>
+    <string name="whatsNewAndroid">صور يوتيوب وصفحات جوجل تُفتح الآن على الشبكات التي تحجب بعض عناوين جوجل: يجرّب Shroudly خادمًا آخر من خوادم جوجل يستجيب هناك.</string>
     <string name="whatsNewOk">حسنًا</string>
     <string name="whatsNewTitle">الجديد في {version}</string>
 </resources>

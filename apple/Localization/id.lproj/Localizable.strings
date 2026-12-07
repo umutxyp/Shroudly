@@ -233,7 +233,7 @@
 "upload" = "Unggah";
 "uptime" = "Waktu aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Panggilan dan game kini juga lewat \"Server sendiri\" (Shadowsocks, VLESS, Trojan): di jaringan yang memblokir panggilan tetapi tidak pesan, keduanya berjalan lewat server Anda di luar negeri.\n\"Server sendiri\" tidak lagi gagal dimulai di perangkat yang sedang sibuk.";
-"whatsNewMac" = "Panggilan dan game kini juga lewat \"Server sendiri\" (Shadowsocks, VLESS, Trojan): di jaringan yang memblokir panggilan tetapi tidak pesan, keduanya berjalan lewat server Anda di luar negeri.\n\"Server sendiri\" tidak lagi gagal dimulai di perangkat yang sedang sibuk.";
+"whatsNewApple" = "Gambar YouTube dan halaman Google kini termuat di jaringan yang memblokir sebagian alamat Google: Shroudly mencoba server Google lain yang menjawab di sana.";
+"whatsNewMac" = "Gambar YouTube dan halaman Google kini termuat di jaringan yang memblokir sebagian alamat Google: Shroudly mencoba server Google lain yang menjawab di sana.";
 "whatsNewOk" = "Mengerti";
 "whatsNewTitle" = "Yang baru di {version}";

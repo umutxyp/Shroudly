@@ -202,10 +202,26 @@ async function steady(opts) {
     // A Shroudly started again (after a crash) has seen no request from
     // before it started: a player in a game since long ago is given its
     // quiet wait from then, not judged around at once.
-    t.ok(J({ ...base, role: 'player', startedAt: 1000, after: null }, { now: 10000 + 5000, from: 10000 }) === 'waiting'
-      && J({ ...base, role: 'player', startedAt: 1000, after: null }, { now: 10000 + W.QUIET_MS.player, from: 10000 }) === 'around'
-      && W.dueAt({ ...base, role: 'player', startedAt: 1000, after: null }, 10000) === 10000 + W.QUIET_MS.player,
+    const old = { ...base, role: 'player', firstSeen: 200000, startedAt: 1000, after: null };
+    t.ok(J(old, { now: 200000 + 15000, from: 200000 }) === 'waiting'
+      && J(old, { now: 200000 + W.QUIET_MS.player, from: 200000 }) === 'around'
+      && W.dueAt(old, 200000) === 200000 + W.QUIET_MS.player,
     "silence from before this Shroudly could see requests is not counted (a restart after a crash)");
+    // Roblox opened at login a few seconds before Shroudly was ready (a
+    // TTNet report: restarted only 24 s later, at every boot): still
+    // starting, so not in a game, and its first requests found nothing.
+    const fresh = { ...base, role: 'player', firstSeen: 200000, startedAt: 195000, after: null };
+    t.ok(J(fresh, { now: 200000 + 5000, from: 200000 }) === 'waiting'
+      && J(fresh, { now: 200000 + W.FRESH_QUIET_MS, from: 200000 }) === 'around'
+      && W.dueAt(fresh, 200000) === 200000 + W.FRESH_QUIET_MS
+      && J(fresh, { now: 200000 + W.FRESH_QUIET_MS, from: 200000, lastRequestAt: 201000 }) === 'through'
+      && W.FRESH_QUIET_MS < W.QUIET_MS.player,
+    `a player started less than ${W.FRESH_MS / 1000} s before Shroudly could see requests is judged after ${W.FRESH_QUIET_MS / 1000} s, not ${W.QUIET_MS.player / 1000} s (a request still spares it)`);
+    const edge = { ...fresh, startedAt: 200000 - W.FRESH_MS - 1 };
+    t.ok(W.dueAt(edge, 200000) === 200000 + W.QUIET_MS.player && W.dueAt({ ...fresh, role: 'installer' }, 200000) === 200000 + W.QUIET_MS.installer
+      && W.dueAt({ ...fresh, startedAt: 201000, firstSeen: 202000 }, 200000) === 201000 + W.QUIET_MS.player
+      && W.dueAt({ ...fresh, startedAt: null }, 200000) === 200000 + W.QUIET_MS.player,
+    'one started longer before, after Shroudly was ready, or with no start time known keeps the usual wait; installers keep theirs');
   }
   {
     const P = W.pollDelay;

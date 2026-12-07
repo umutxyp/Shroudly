@@ -50,7 +50,7 @@ sealed class EngineEvent {
     /* A site whose addresses from encrypted DNS got nowhere, connected where
      * the network's own DNS says (core/src/engine.c, "the network's own
      * DNS"): stage "try", then "ok" or "bad". */
-    data class NetDns(val host: String, val addr: String, val stage: String) : EngineEvent()
+    data class NetDns(val host: String, val addr: String, val stage: String, val via: String = "netdns") : EngineEvent()
 
     /* Every UDP flow the engine takes at once is in use, and a new one was
      * refused (said at most once a minute; core/src/engine.c, udp_full). */
@@ -145,7 +145,7 @@ sealed class EngineEvent {
                     port = num("port").toInt(),
                     ms = if (m.containsKey("ms")) num("ms") else -1L,
                 )
-                "netdns" -> NetDns(str("host") ?: "", str("addr") ?: "", str("stage") ?: "")
+                "netdns" -> NetDns(str("host") ?: "", str("addr") ?: "", str("stage") ?: "", str("via") ?: "netdns")
                 "udp_full" -> UdpFull(num("max").toInt())
                 "error" -> Error(str("msg") ?: "code ${num("code")}", (m["code"] as? Number)?.toInt())
                 "upstream" -> Upstream(num("ok") != 0L, str("why") ?: "")
@@ -184,7 +184,12 @@ object NetDnsText {
         return true
     }
 
-    fun line(ev: EngineEvent.NetDns): String = when (ev.stage) {
+    fun line(ev: EngineEvent.NetDns): String = if (ev.via == "front") when (ev.stage) {
+        // At another of Google's front ends, which answers for its names too.
+        "try" -> "${ev.host}: its addresses get nowhere here; trying another of Google's servers that answers here (${ev.addr})"
+        "ok" -> "${ev.host}: opened at another of Google's servers (${ev.addr})"
+        else -> "${ev.host}: another of Google's servers (${ev.addr}) gets nowhere either"
+    } else when (ev.stage) {
         "try" -> "${ev.host}: the addresses encrypted DNS gives get nowhere here; trying the one this network's DNS gives (${ev.addr})"
         "ok" -> "${ev.host}: opened at the address this network's DNS gives (${ev.addr})"
         "same" -> "${ev.host}: this network's DNS gives the same addresses (${ev.addr}); they get nowhere here"

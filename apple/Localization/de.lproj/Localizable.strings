@@ -233,7 +233,7 @@
 "upload" = "Gesendet";
 "uptime" = "Laufzeit";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Anrufe und Spiele laufen jetzt auch über „Eigener Server“ (Shadowsocks, VLESS, Trojan): Wo ein Netz Anrufe sperrt, Nachrichten aber nicht, funktionieren sie über deinen Server im Ausland.\n„Eigener Server“ startet jetzt auch auf einem ausgelasteten Gerät zuverlässig.";
-"whatsNewMac" = "Anrufe und Spiele laufen jetzt auch über „Eigener Server“ (Shadowsocks, VLESS, Trojan): Wo ein Netz Anrufe sperrt, Nachrichten aber nicht, funktionieren sie über deinen Server im Ausland.\n„Eigener Server“ startet jetzt auch auf einem ausgelasteten Gerät zuverlässig.";
+"whatsNewApple" = "YouTube-Bilder und Google-Seiten laden jetzt auch in Netzen, die einen Teil der Google-Adressen sperren: Shroudly versucht einen anderen Google-Server, der dort antwortet.";
+"whatsNewMac" = "YouTube-Bilder und Google-Seiten laden jetzt auch in Netzen, die einen Teil der Google-Adressen sperren: Shroudly versucht einen anderen Google-Server, der dort antwortet.";
 "whatsNewOk" = "Verstanden";
 "whatsNewTitle" = "Neu in {version}";

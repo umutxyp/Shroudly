@@ -233,7 +233,7 @@
 "upload" = "Muat naik";
 "uptime" = "Masa aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Panggilan dan permainan kini turut melalui \"Pelayan sendiri\" (Shadowsocks, VLESS, Trojan): di rangkaian yang menyekat panggilan tetapi bukan mesej, ia berfungsi melalui pelayan anda di luar negara.\n\"Pelayan sendiri\" tidak lagi gagal bermula pada peranti yang sibuk.";
-"whatsNewMac" = "Panggilan dan permainan kini turut melalui \"Pelayan sendiri\" (Shadowsocks, VLESS, Trojan): di rangkaian yang menyekat panggilan tetapi bukan mesej, ia berfungsi melalui pelayan anda di luar negara.\n\"Pelayan sendiri\" tidak lagi gagal bermula pada peranti yang sibuk.";
+"whatsNewApple" = "Gambar YouTube dan halaman Google kini dimuatkan pada rangkaian yang menyekat sebahagian alamat Google: Shroudly mencuba pelayan Google lain yang menjawab di sana.";
+"whatsNewMac" = "Gambar YouTube dan halaman Google kini dimuatkan pada rangkaian yang menyekat sebahagian alamat Google: Shroudly mencuba pelayan Google lain yang menjawab di sana.";
 "whatsNewOk" = "Faham";
 "whatsNewTitle" = "Apa yang baharu dalam {version}";

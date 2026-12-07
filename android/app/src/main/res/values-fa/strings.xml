@@ -342,7 +342,7 @@
     <string name="upload">آپلود</string>
     <string name="uptime">مدت فعالیت</string>
     <string name="versionLabel">نسخهٔ {version}</string>
-    <string name="whatsNewAndroid">تماس‌ها و بازی‌ها اکنون از «سرور خودتان» هم می‌گذرند (Shadowsocks، VLESS، Trojan): جایی که شبکه تماس‌ها را می‌بندد اما پیام‌ها را نه، از طریق سرور شما در خارج کار می‌کنند.</string>
+    <string name="whatsNewAndroid">تصاویر یوتیوب و صفحه‌های گوگل اکنون در شبکه‌هایی که بخشی از نشانی‌های گوگل را مسدود می‌کنند هم باز می‌شوند: Shroudly سرور دیگری از گوگل را که آنجا پاسخ می‌دهد امتحان می‌کند.</string>
     <string name="whatsNewOk">متوجه شدم</string>
     <string name="whatsNewTitle">تازه‌های نسخهٔ {version}</string>
 </resources>

@@ -403,6 +403,8 @@ static void ok_key(const char *h, char *out, size_t cap) {
   if (!site_reg(h, out, cap)) { strncpy(out, h, cap - 1); out[cap - 1] = 0; }
 }
 
+static void front_put(const char *host, const uint8_t a[4]);   /* see "Google's front ends" */
+
 static void ok_put(const char *h) {
   char k[256];
   ok_key(h, k, sizeof(k));
@@ -2593,12 +2595,16 @@ static void relay(sock_t a, sock_t b, cut_watch *cw) {
         /* Past the size a filter freezes a transfer at: this one got through. */
         if (cw->host && cw->answered && !reported && cw->down >= CUT_MAX_BYTES && !cw->site_marked) {
           ok_put(cw->host); cw->site_marked = 1;
+          if (cw->has_peer4) front_put(cw->host, cw->peer4);
         }
       }
     }
   }
   /* A connection that answered a request and was never cut: the site works. */
-  if (cw && cw->host && cw->answered && !reported && !cw->site_marked) ok_put(cw->host);
+  if (cw && cw->host && cw->answered && !reported && !cw->site_marked) {
+    ok_put(cw->host);
+    if (cw->has_peer4) front_put(cw->host, cw->peer4);
+  }
   free(buf);
 }
 
@@ -4586,6 +4592,73 @@ static int osdns_follow(const char *host) {
   return follow;
 }
 
+/* ── Google's front ends ──────────────────────────────────────────────────
+ * Google serves YouTube's pictures (i.ytimg.com, yt3.ggpht.com), its app's
+ * data (youtubei.googleapis.com), Google's static files and its own pages
+ * from the same front-end servers: any of them answers for any of these
+ * names, by the name in the TLS handshake. A network that blocks some of
+ * Google's addresses (a Russian mobile operator, t2: i.ytimg.com "no answer
+ * after 24 techniques" at 192.178.40.6, its network's DNS giving the same
+ * address, while www.google.com and youtubei.googleapis.com opened) leaves
+ * the others: the address a connection to one of these names last got an
+ * answer at is kept (FRONT_TTL_MS), and a name of theirs whose addresses get
+ * nowhere tries it as the network's DNS's address would be (nd_lookup): the
+ * same states, kept and dropped the same way. YouTube's videos come from
+ * other servers (googlevideo.com), which are not among them. */
+#define FRONT_TTL_MS (10 * 60 * 1000)
+static const char *const FRONT_SUFFIXES[] = {
+  "google.com", "googleapis.com", "gstatic.com", "ytimg.com", "ggpht.com", "youtube.com",
+  "youtu.be", "youtube-nocookie.com", "googleusercontent.com", NULL
+};
+static struct { uint8_t a[4]; uint64_t t; } g_front;
+static mutex_t g_front_mx;
+
+static int front_name(const char *host) {
+  if (!host || !host[0] || ip_literal(host)) return 0;
+  size_t hl = strlen(host);
+  if (hl && host[hl - 1] == '.') hl--;
+  for (int i = 0; FRONT_SUFFIXES[i]; i++) {
+    size_t sl = strlen(FRONT_SUFFIXES[i]);
+    if (hl < sl || (hl > sl && host[hl - sl - 1] != '.')) continue;
+    /* Compared by hand, ASCII case ignored (no strncasecmp on Windows on ARM). */
+    size_t k = 0;
+    while (k < sl && tolower((unsigned char)host[hl - sl + k]) == FRONT_SUFFIXES[i][k]) k++;
+    if (k == sl) return 1;
+  }
+  return 0;
+}
+
+/* A connection to host got an answer at the IPv4 address a. */
+static void front_put(const char *host, const uint8_t a[4]) {
+  if (!front_name(host)) return;
+  uint32_t ip = ((uint32_t)a[0] << 24) | ((uint32_t)a[1] << 16) | ((uint32_t)a[2] << 8) | a[3];
+  if (a[0] == 0 || a[0] == 127 || a[0] >= 224 || udp_v4_private(ip) || doh_ipv4_is_blockpage(ip)) return;
+  mutex_lock(&g_front_mx);
+  memcpy(g_front.a, a, 4);
+  g_front.t = now_ms();
+  mutex_unlock(&g_front_mx);
+}
+
+/* The kept address as text, for one of these names: 1, or 0 when there is
+ * none (or it is too old). */
+static int front_get(const char *host, char *out, size_t cap) {
+  if (!front_name(host)) return 0;
+  int ok = 0;
+  mutex_lock(&g_front_mx);
+  if (g_front.t && age_ms(now_ms(), g_front.t) < FRONT_TTL_MS) {
+    snprintf(out, cap, "%u.%u.%u.%u", g_front.a[0], g_front.a[1], g_front.a[2], g_front.a[3]);
+    ok = 1;
+  }
+  mutex_unlock(&g_front_mx);
+  return ok;
+}
+
+/* Is addr the kept front end (for what the log says about it)? */
+static int front_is(const char *host, const char *addr) {
+  char k[64];
+  return addr && addr[0] && front_get(host, k, sizeof(k)) && strcmp(k, addr) == 0;
+}
+
 /* ── the network's own DNS, for a site encrypted DNS's addresses fail ────
  * In some countries a site's servers get through only at the addresses the
  * network's own DNS gives: a CDN's cache inside the country (Google's caches,
@@ -4657,7 +4730,9 @@ static void nd_tell(const char *host, const char *addr, const char *stage) {
   ok_key(host, k, sizeof(k));
   json_host(h, sizeof(h), k);
   json_host(a, sizeof(a), addr);
-  engine_printf("{\"type\":\"netdns\",\"host\":\"%s\",\"addr\":\"%s\",\"stage\":\"%s\"}\n", h, a, stage);
+  /* At a front end of Google's (see there), not where the network's DNS says. */
+  const char *via = strcmp(stage, "same") != 0 && front_is(host, addr) ? "front" : "netdns";
+  engine_printf("{\"type\":\"netdns\",\"host\":\"%s\",\"addr\":\"%s\",\"stage\":\"%s\",\"via\":\"%s\"}\n", h, a, stage, via);
 }
 
 /* An address the network's DNS may send a connection to: public, and not a
@@ -4764,6 +4839,13 @@ static int nd_lookup(const char *host, char *out, size_t cap, int wait_ms) {
     snprintf(out, cap, "%s", r ? j->addr : j->first);
   }
   nd_release(j);
+  /* Nothing else from the network's DNS: one of Google's names may go to the
+   * front end that answered lately (see "Google's front ends"), unless that
+   * is the very address it has. */
+  if (r != 1) {
+    char fa[64];
+    if (front_get(host, fa, sizeof(fa)) && strcmp(fa, out) != 0) { snprintf(out, cap, "%s", fa); r = 1; }
+  }
   return r;
 }
 
@@ -6788,6 +6870,7 @@ static void engine_init_once(void) {
   mutex_init(&g_raw_mx);
   mutex_init(&g_osdns_mx);
   mutex_init(&g_nd_mx);
+  mutex_init(&g_front_mx);
   mutex_init(&g_near_mx);
   strategy_raw_count();   /* the raw list built before any thread reads it */
   mutex_init(&g_out_mx);

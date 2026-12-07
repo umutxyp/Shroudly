@@ -61,6 +61,14 @@
 const { decide } = require('./roblox-app');
 
 const QUIET_MS = { installer: 6000, player: 25000, studio: 25000 };
+// A player or Studio that started this little before Shroudly could see its
+// requests (Roblox opened at login, a few seconds before Shroudly was ready)
+// is still starting: it cannot be in a game, and its first requests found
+// nothing to answer them. Its silence is judged after FRESH_QUIET_MS instead
+// of the usual wait (a TTNet report: Roblox restarted 24 s after Shroudly was
+// ready at every boot, and only then connected).
+const FRESH_MS = 60000;
+const FRESH_QUIET_MS = 10000;
 const FAST_MS = 2000;
 const IDLE_MS = 5000;
 const SLOW_MS = 20000;
@@ -103,6 +111,15 @@ function originOf(p, from) {
   return from != null ? Math.max(o, from) : o;
 }
 
+/* How long its silence must last before it is judged around Shroudly. */
+function quietOf(p, from) {
+  const usual = QUIET_MS[p.role] || QUIET_MS.player;
+  if (p.role === 'installer' || from == null) return usual;
+  const start = startOf(p);
+  if (start == null || start >= from || from - start > FRESH_MS) return usual;
+  return Math.min(usual, FRESH_QUIET_MS);
+}
+
 function judge(p, ctx) {
   const { lastRequestAt = 0, now, setAt = 0, from = null } = ctx;
   const start = startOf(p);
@@ -121,13 +138,13 @@ function judge(p, ctx) {
   // of Roblox's, uses Shroudly. Either way nothing is touched.
   if (lastRequestAt && lastRequestAt >= since) return 'through';
   const age = now - originOf(p, from);
-  return age >= (QUIET_MS[p.role] || QUIET_MS.player) ? 'around' : 'waiting';
+  return age >= quietOf(p, from) ? 'around' : 'waiting';
 }
 
 /* When a process still waiting would be judged around Shroudly if it stays
  * silent: the next look is made then, not up to a whole look later. */
 function dueAt(p, from = null) {
-  return originOf(p, from) + (QUIET_MS[p.role] || QUIET_MS.player);
+  return originOf(p, from) + quietOf(p, from);
 }
 
 /* How long until the next look. `due`: ms until a waiting process falls due
@@ -706,4 +723,4 @@ class RobloxWatch {
   }
 }
 
-module.exports = { RobloxWatch, judge, dueAt, pollDelay, QUIET_MS, FAST_MS, IDLE_MS, SLOW_MS, WARM_MS, INFO_WAIT_MS, PATH_WAIT_MS, TELL_EVERY_MS };
+module.exports = { RobloxWatch, judge, dueAt, pollDelay, QUIET_MS, FRESH_MS, FRESH_QUIET_MS, FAST_MS, IDLE_MS, SLOW_MS, WARM_MS, INFO_WAIT_MS, PATH_WAIT_MS, TELL_EVERY_MS };

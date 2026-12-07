@@ -1555,6 +1555,13 @@ class EngineManager {
         // The same name, address and outcome again (each of a page's
         // connections asks): said once in NETDNS_AGAIN_MS.
         if (!this._netdnsOnce(msg)) break;
+        // At another of Google's front ends, which answers for its names too.
+        if (msg.via === 'front') {
+          if (msg.stage === 'try') this.log('info', `${msg.host}: its addresses get nowhere here; trying another of Google's servers that answers here (${msg.addr})`);
+          else if (msg.stage === 'ok') this.log('success', `${msg.host}: opened at another of Google's servers (${msg.addr})`);
+          else this.log('info', `${msg.host}: another of Google's servers (${msg.addr}) gets nowhere either`);
+          break;
+        }
         if (msg.stage === 'try') this.log('info', `${msg.host}: the addresses encrypted DNS gives get nowhere here; trying the one this network's DNS gives (${msg.addr})`);
         else if (msg.stage === 'ok') this.log('success', `${msg.host}: opened at the address this network's DNS gives (${msg.addr})`);
         else if (msg.stage === 'same') this.log('info', `${msg.host}: this network's DNS gives the same addresses (${msg.addr}); they get nowhere here`);
