@@ -342,7 +342,7 @@
     <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
-    <string name="whatsNewAndroid">Bang û lîstik niha bi rêya \"Pêşkêşkara te ya xwe\" jî diçin (Shadowsocks, VLESS, Trojan): li cihê ku tor bangan asteng dike lê peyaman na, ew bi rêya pêşkêşkara te ya li derveyî welat dixebitin.</string>
+    <string name="whatsNewAndroid">Wêneyên YouTube û rûpelên Google niha li ser torên ku hin navnîşanên Google asteng dikin jî vedibin: Shroudly pêşkêşkarekî din ê Google ku li wir bersiv dide diceribîne.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
 </resources>

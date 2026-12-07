@@ -342,7 +342,7 @@
     <string name="upload">Tải lên</string>
     <string name="uptime">Thời gian chạy</string>
     <string name="versionLabel">Phiên bản {version}</string>
-    <string name="whatsNewAndroid">Cuộc gọi và trò chơi giờ cũng đi qua \"Máy chủ riêng\" (Shadowsocks, VLESS, Trojan): ở mạng chặn cuộc gọi nhưng không chặn tin nhắn, chúng chạy qua máy chủ của bạn ở nước ngoài.</string>
+    <string name="whatsNewAndroid">Hình ảnh YouTube và trang Google giờ tải được trên các mạng chặn một phần địa chỉ của Google: Shroudly thử một máy chủ Google khác có phản hồi ở đó.</string>
     <string name="whatsNewOk">Đã hiểu</string>
     <string name="whatsNewTitle">Có gì mới trong {version}</string>
 </resources>

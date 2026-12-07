@@ -342,7 +342,7 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">通話とゲームも「自分のサーバー」を通るようになりました（Shadowsocks、VLESS、Trojan）。メッセージは通っても通話が遮断されるネットワークでも、海外のあなたのサーバー経由で使えます。</string>
+    <string name="whatsNewAndroid">Google のアドレスの一部を遮断するネットワークでも、YouTube の画像と Google のページが読み込まれるようになりました。Shroudly はそこで応答する別の Google サーバーを試します。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
 </resources>

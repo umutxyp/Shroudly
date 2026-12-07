@@ -342,7 +342,7 @@
     <string name="upload">อัปโหลด</string>
     <string name="uptime">เวลาทำงาน</string>
     <string name="versionLabel">เวอร์ชัน {version}</string>
-    <string name="whatsNewAndroid">การโทรและเกมจะผ่าน \"เซิร์ฟเวอร์ของคุณเอง\" ด้วยแล้ว (Shadowsocks, VLESS, Trojan): ในเครือข่ายที่บล็อกการโทรแต่ไม่บล็อกข้อความ จะใช้งานได้ผ่านเซิร์ฟเวอร์ของคุณในต่างประเทศ</string>
+    <string name="whatsNewAndroid">รูปภาพของ YouTube และหน้าเว็บของ Google โหลดได้แล้วในเครือข่ายที่บล็อกที่อยู่บางส่วนของ Google: Shroudly จะลองเซิร์ฟเวอร์อื่นของ Google ที่ตอบสนองที่นั่น</string>
     <string name="whatsNewOk">เข้าใจแล้ว</string>
     <string name="whatsNewTitle">มีอะไรใหม่ใน {version}</string>
 </resources>

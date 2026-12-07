@@ -233,7 +233,7 @@
 "upload" = "Envoi";
 "uptime" = "Durée d’activité";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Les appels et les jeux passent maintenant aussi par « Votre propre serveur » (Shadowsocks, VLESS, Trojan) : là où un réseau bloque les appels mais pas les messages, ils fonctionnent via votre serveur à l'étranger.\n« Votre propre serveur » ne refuse plus de démarrer sur un appareil occupé.";
-"whatsNewMac" = "Les appels et les jeux passent maintenant aussi par « Votre propre serveur » (Shadowsocks, VLESS, Trojan) : là où un réseau bloque les appels mais pas les messages, ils fonctionnent via votre serveur à l'étranger.\n« Votre propre serveur » ne refuse plus de démarrer sur un appareil occupé.";
+"whatsNewApple" = "Les images de YouTube et les pages de Google se chargent désormais sur les réseaux qui bloquent une partie des adresses de Google : Shroudly essaie un autre serveur de Google qui y répond.";
+"whatsNewMac" = "Les images de YouTube et les pages de Google se chargent désormais sur les réseaux qui bloquent une partie des adresses de Google : Shroudly essaie un autre serveur de Google qui y répond.";
 "whatsNewOk" = "Compris";
 "whatsNewTitle" = "Nouveautés de la {version}";

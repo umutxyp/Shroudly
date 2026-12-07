@@ -233,7 +233,7 @@
 "upload" = "Tải lên";
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
-"whatsNewApple" = "Cuộc gọi và trò chơi giờ cũng đi qua \"Máy chủ riêng\" (Shadowsocks, VLESS, Trojan): ở mạng chặn cuộc gọi nhưng không chặn tin nhắn, chúng chạy qua máy chủ của bạn ở nước ngoài.\n\"Máy chủ riêng\" không còn lỗi khi khởi động trên thiết bị đang bận.";
-"whatsNewMac" = "Cuộc gọi và trò chơi giờ cũng đi qua \"Máy chủ riêng\" (Shadowsocks, VLESS, Trojan): ở mạng chặn cuộc gọi nhưng không chặn tin nhắn, chúng chạy qua máy chủ của bạn ở nước ngoài.\n\"Máy chủ riêng\" không còn lỗi khi khởi động trên thiết bị đang bận.";
+"whatsNewApple" = "Hình ảnh YouTube và trang Google giờ tải được trên các mạng chặn một phần địa chỉ của Google: Shroudly thử một máy chủ Google khác có phản hồi ở đó.";
+"whatsNewMac" = "Hình ảnh YouTube và trang Google giờ tải được trên các mạng chặn một phần địa chỉ của Google: Shroudly thử một máy chủ Google khác có phản hồi ở đó.";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";

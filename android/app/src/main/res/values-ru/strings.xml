@@ -342,7 +342,7 @@
     <string name="upload">Выгрузка</string>
     <string name="uptime">Время работы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="whatsNewAndroid">Звонки и игры теперь тоже идут через «Свой сервер» (Shadowsocks, VLESS, Trojan): там, где сеть блокирует звонки, но не сообщения, они работают через ваш сервер за границей.</string>
+    <string name="whatsNewAndroid">Картинки YouTube и страницы Google теперь открываются в сетях, которые блокируют часть адресов Google: Shroudly пробует другой сервер Google, который там отвечает.</string>
     <string name="whatsNewOk">Понятно</string>
     <string name="whatsNewTitle">Что нового в {version}</string>
 </resources>

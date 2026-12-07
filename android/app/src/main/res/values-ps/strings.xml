@@ -342,7 +342,7 @@
     <string name="upload">اپلوډ</string>
     <string name="uptime">د کار موده</string>
     <string name="versionLabel">نسخه {version}</string>
-    <string name="whatsNewAndroid">زنګونه او لوبې اوس د «خپل سرور» له لارې هم ځي (Shadowsocks، VLESS، Trojan): چېرې چې شبکه زنګونه بندوي خو پیغامونه نه، هلته ستاسو د بهر سرور له لارې کار کوي.</string>
+    <string name="whatsNewAndroid">د YouTube انځورونه او د Google پاڼې اوس په هغو شبکو کې هم پرانیستل کېږي چې د Google ځینې پتې بندوي: Shroudly د Google بل سرور ازمايي چې هلته ځواب ورکوي.</string>
     <string name="whatsNewOk">پوه شوم</string>
     <string name="whatsNewTitle">په {version} کې نوي څه</string>
 </resources>

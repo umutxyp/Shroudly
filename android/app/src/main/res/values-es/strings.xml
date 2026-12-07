@@ -342,7 +342,7 @@
     <string name="upload">Subida</string>
     <string name="uptime">Tiempo activo</string>
     <string name="versionLabel">Versión {version}</string>
-    <string name="whatsNewAndroid">Las llamadas y los juegos ahora también van por \"Tu propio servidor\" (Shadowsocks, VLESS, Trojan): donde una red bloquea las llamadas pero no los mensajes, funcionan a través de tu servidor en el extranjero.</string>
+    <string name="whatsNewAndroid">Las imágenes de YouTube y las páginas de Google ahora cargan en redes que bloquean parte de las direcciones de Google: Shroudly prueba otro servidor de Google que responde allí.</string>
     <string name="whatsNewOk">Entendido</string>
     <string name="whatsNewTitle">Novedades de la {version}</string>
 </resources>
