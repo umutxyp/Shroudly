@@ -85,7 +85,12 @@ pub fn exe() -> Option<PathBuf> { std::env::current_exe().ok().map(plain) }
 const NODE_EXE: &str = if cfg!(windows) { "shroudly-node.exe" } else { "shroudly-node" };
 
 pub fn paths() -> Paths {
+    // The real path (macOS: /var is /private/var): Node.js resolves its
+    // scripts' paths, and the app compares its own files against these.
+    // Not on Windows, where it would give \\?\UNC\ forms Node.js cannot use.
     let resources = resources_dir();
+    #[cfg(unix)]
+    let resources = std::fs::canonicalize(&resources).unwrap_or(resources);
     let node = std::env::var_os("SHROUDLY_NODE").map(PathBuf::from).map(plain)
         .unwrap_or_else(|| resources.join("node").join(NODE_EXE));
     let app = std::env::var_os("SHROUDLY_APP_DIR").map(PathBuf::from).map(plain).unwrap_or_else(|| resources.join("app.asar.unpacked"));
@@ -122,14 +127,40 @@ fn command(p: &Paths, args: &[String]) -> Command {
     c
 }
 
+/// The Node part of a job with no window, for the signal handler.
+#[cfg(unix)]
+static HEADLESS_CHILD: std::sync::atomic::AtomicI32 = std::sync::atomic::AtomicI32::new(0);
+
+/// SIGTERM, SIGINT, SIGHUP to the shell go on to the Node part, which stops
+/// in its own way ("Stopping.", the helper's proxy ended); the shell then
+/// ends with it. Without this the shell died at once and the Node part,
+/// seeing it gone, could end before it had said or done anything.
+#[cfg(unix)]
+extern "C" fn forward_signal(sig: libc::c_int) {
+    let pid = HEADLESS_CHILD.load(std::sync::atomic::Ordering::SeqCst);
+    // SAFETY: kill is async-signal-safe.
+    if pid > 0 { unsafe { libc::kill(pid, sig); } }
+}
+
 /// A job with no window: the Node part alone, its exit code ours.
 pub fn run_headless(args: &[String]) -> i32 {
     let p = paths();
     let mut c = command(&p, args);
     c.env("SHROUDLY_HEADLESS", "1").stdout(Stdio::inherit()).stderr(Stdio::inherit());
-    match c.status() {
+    let mut child = match c.spawn() {
+        Ok(ch) => ch,
+        Err(e) => { eprintln!("Shroudly: cannot start {}: {e}", p.node.display()); return 1; }
+    };
+    #[cfg(unix)]
+    {
+        HEADLESS_CHILD.store(child.id() as i32, std::sync::atomic::Ordering::SeqCst);
+        let h = forward_signal as extern "C" fn(libc::c_int) as libc::sighandler_t;
+        // SAFETY: installs a handler that only calls kill.
+        unsafe { for s in [libc::SIGTERM, libc::SIGINT, libc::SIGHUP] { libc::signal(s, h); } }
+    }
+    match child.wait() {
         Ok(s) => s.code().unwrap_or(1),
-        Err(e) => { eprintln!("Shroudly: cannot start {}: {e}", p.node.display()); 1 }
+        Err(_) => 1,
     }
 }
 

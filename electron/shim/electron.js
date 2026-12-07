@@ -168,8 +168,11 @@ class BrowserWindow extends EventEmitter {
     if (/^https?:\/\/localhost[:/]/.test(url)) return url;
     let file = url;
     if (url.startsWith('file:')) file = fileURLToPath(url);
-    const out = path.join(APP_DIR, 'out');
-    const rel = path.relative(out, file);
+    // Both as real paths: a folder reached through a link (macOS's /var is
+    // /private/var) is the same place.
+    const real = (p) => { try { return fs.realpathSync(p); } catch { return p; } };
+    const out = real(path.join(APP_DIR, 'out'));
+    const rel = path.relative(out, real(file));
     if (rel.startsWith('..') || path.isAbsolute(rel)) throw new Error(`not one of the app's pages: ${url}`);
     return rel.split(path.sep).join('/');
   }
