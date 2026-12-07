@@ -64,9 +64,9 @@ const { measure, describe } = require('./memory');
 const WEBVIEW = /com\.apple\.WebKit|WebKitWebProcess|WebKitNetworkProcess|msedgewebview2/i;
 let webviewBefore = new Set();
 const webviewNow = () => processes().filter((p) => WEBVIEW.test(p.name) && !webviewBefore.has(p.pid));
-async function memory(label, root) {
+async function memory(label, root, keep = () => true) {
   const inTree = new Set(tree(root).map((p) => p.pid));
-  const extra = webviewNow().filter((p) => !inTree.has(p.pid)).map((p) => ({ pid: p.pid, kind: path.basename(p.name) }));
+  const extra = webviewNow().filter((p) => !inTree.has(p.pid) && keep(p)).map((p) => ({ pid: p.pid, kind: path.basename(p.name) }));
   const m = await measure(root, [], extra);
   console.log(`  ·   ${describe(label, m)}`);
   return m;
@@ -104,6 +104,12 @@ async function memory(label, root) {
     const kids = tree(app.pid).filter((p) => p.pid !== app.pid && /node/i.test(path.basename(p.name)));
     node = kids.length ? kids[0].pid : 0;
     ok(node > 0, `the Node part runs under the shell (pid ${node})`);
+    // No window yet, so no web view of ours (the tree check above): WebKit
+    // processes that macOS started meanwhile belong to something else on
+    // the machine and are not counted from here on.
+    const notOurs = webviewNow();
+    for (const p of notOurs) webviewBefore.add(p.pid);
+    if (notOurs.length) console.log(`  ·   not counted: ${notOurs.map((p) => `${path.basename(p.name)} ${p.pid}`).join(', ')} (started by the system before any window)`);
     const atLogin = await memory('tray only', app.pid);
 
     // ── 2. a second start opens the window ──
@@ -118,19 +124,25 @@ async function memory(label, root) {
     await sleep(3000);
     ok(!ended && !/\[link down\]/.test(log), 'everything still up with the window open');
     await memory('window open', app.pid);
+    // The web view's processes: those that came with the window.
+    const ours = new Map(webviewNow().map((p) => [p.pid, path.basename(p.name)]));
 
     // ── 3. left alone: the window closes by itself (main.js's idle release) ──
     const t0 = Date.now();
     ok(await until(() => ins(/"ev":"win".*"type":"closed"/) > 0, IDLE_MS + 30000), `left unused: the window closed by itself after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
     await sleep(5000);   // the shell gives memory back 3 s after a window is gone (trim.rs)
     ok(!ended && !/\[link down\]/.test(log), 'back in the tray, still running');
-    const after = await memory('after the window closed', app.pid);
+    const after = await memory('after the window closed', app.pid, (p) => ours.has(p.pid));
     // The window had a process of its own (tauri/src/winhost.rs): it is
     // gone, and with it every process of the web view's.
     const nodeTree = new Set(tree(node).map((p) => p.pid));
     const others = tree(app.pid).filter((p) => p.pid !== app.pid && !nodeTree.has(p.pid));
     ok(others.length === 0, `the window's process has ended${others.length ? ` (left: ${others.map((p) => path.basename(p.name)).join(', ')})` : ''}`);
-    ok(await until(() => webviewNow().length === 0, 10000), 'none of the web view\'s processes is left');
+    const oursLeft = () => webviewNow().filter((p) => ours.has(p.pid));
+    const gone = await until(() => oursLeft().length === 0, 10000);
+    ok(gone, `none of the web view's processes is left (${ours.size} came with the window${gone ? '' : `; left: ${oursLeft().map((p) => `${path.basename(p.name)} ${p.pid}`).join(', ')}`})`);
+    const strangers = webviewNow().filter((p) => !ours.has(p.pid));
+    if (strangers.length) console.log(`  ·   WebKit processes started meanwhile by something else: ${strangers.map((p) => `${path.basename(p.name)} ${p.pid}`).join(', ')}`);
     ok(after.total < atLogin.total + 15, `the memory after the window is that of the tray-only start (${after.total.toFixed(0)} MB, ${atLogin.total.toFixed(0)} MB at login)`);
 
     // ── 4. the shell killed: the Node part follows ──
