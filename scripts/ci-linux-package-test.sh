@@ -30,7 +30,10 @@ if [ -n "${SHROUDLY_PKG_INSTALLED:-}" ]; then :; else
 case "$PKG" in
   *.pacman) pacman -Syu --noconfirm >/dev/null && pacman -U --noconfirm "$PKG" ;;
   *.rpm)    if command -v zypper >/dev/null; then zypper_refresh && zypper --non-interactive --no-gpg-checks install "$PKG"; else dnf install -y "$PKG"; fi ;;
-  *.deb)    apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y "./$PKG" ;;
+  # A mirror in the middle of a sync answers 404 for files its index still
+  # names: read the index again and try again, three times.
+  *.deb)    n=0; until apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y "./$PKG"; do
+              n=$((n + 1)); [ $n -lt 3 ] || exit 1; echo "== apt failed, again in 60 s ($n)"; sleep 60; done ;;
   *) echo "unknown package type: $PKG"; exit 2 ;;
 esac
 fi
