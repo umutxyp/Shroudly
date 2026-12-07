@@ -183,6 +183,31 @@ function findMakensis() {
   return found[0] || null;
 }
 
+// ── the Tauri build: two programs, and WebView2 ──
+{
+  const find = code(macro('shroudlyFindApp')).join('\n');
+  t.ok(find.includes('shroudlyFindImage "${APP_EXECUTABLE_FILENAME}"') && find.includes('shroudlyFindImage "${SHROUDLY_NODE_EXE}"') && /!define SHROUDLY_NODE_EXE "shroudly-node\.exe"/.test(nsh),
+    'a running copy is the shell or its Node part, shroudly-node.exe (no other program\'s node.exe)');
+  const host = read(path.join(ROOT, 'tauri', 'src', 'host.rs'));
+  t.ok(/"shroudly-node\.exe"/.test(host), '…the name the shell gives Node.js (tauri/src/host.rs)');
+  const check = code(macro('customCheckAppRunning')).join('\n');
+  t.ok(check.indexOf('!insertmacro shroudlyKillNode') > check.indexOf('${LoopUntil} $R1 >= 10'), '…the Node part is forced only after five seconds to put the system proxy back');
+  const inst = (nsh.match(/!ifdef SHROUDLY_TAURI\n([\s\S]*?)\n!endif\n\n!macro customUnInstall/) || [])[1] || '';
+  t.ok(/!macro customInstall\n/.test(inst) && inst.includes('webview2-install.ps1') && inst.includes('nsExec::ExecToLog') && inst.includes('/SD IDOK') && !/!macro customInstall\n/.test(nsh.replace(inst, '')),
+    'WebView2 is installed where missing by the Tauri build only, silently, its failure said only when someone is there');
+  const ps = read(path.join(ROOT, 'scripts', 'webview2-install.ps1'));
+  t.ok(/go\.microsoft\.com\/fwlink\/p\/\?LinkId=2124703/.test(ps) && /Get-AuthenticodeSignature/.test(ps) && /Status -ne 'Valid'/.test(ps) && /O=Microsoft Corporation/.test(ps)
+    && ps.indexOf('Get-AuthenticodeSignature') < ps.indexOf('Start-Process') && /'\/silent', '\/install'/.test(ps),
+    '…Microsoft\'s installer downloaded from Microsoft, run only once its signature is valid and Microsoft\'s; none of it carried in the installer');
+  t.ok(['SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients', 'SOFTWARE\\Microsoft\\EdgeUpdate\\Clients', 'Software\\Microsoft\\EdgeUpdate\\Clients'].every((k) => inst.includes(k)) && inst.includes('"0.0.0.0"'),
+    '…found as Microsoft says: for the machine (64- and 32-bit) or the user, never 0.0.0.0');
+  const tn = read(path.join(ROOT, 'scripts', 'installer-tauri.nsh'));
+  t.ok(/!define SHROUDLY_TAURI/.test(tn) && !/WebView2Setup\.exe"/.test(tn) && /!include "\$\{__FILEDIR__\}\\installer\.nsh"/.test(tn),
+    '…installer-tauri.nsh: the same script with the Tauri build\'s part');
+  const cfg = require(path.join(ROOT, 'electron-builder-tauri.js'));
+  t.ok(cfg.nsis.include === 'scripts/installer-tauri.nsh' && cfg.nsis.oneClick === false && cfg.nsis.perMachine === false, 'electron-builder-tauri.js builds that installer, assisted and for this user, as the Electron build\'s');
+}
+
 /* electron-builder's NSIS plugins (UAC, StdUtils), downloaded beside NSIS. */
 function findPlugins(nsisDir) {
   const caches = [nsisDir && path.dirname(path.dirname(nsisDir)), nsisDir && path.dirname(nsisDir)].filter(Boolean);
@@ -238,6 +263,16 @@ else {
     '  Push "SHELL_CONTEXT"', '  Call handleUninstallResult', '  Push "HKEY_CURRENT_USER"', '  Call handleUninstallResult', 'FunctionEnd',
     'Section', '  StrCpy $0 "$isForceMachineInstall$isForceCurrentInstall"', 'SectionEnd']);
   t.ok(i.ok, `the installer half compiles inside electron-builder's own check, warnings as errors (${i.out})`);
+  // The Tauri build's installer: the same script through installer-tauri.nsh,
+  // with WebView2 installed where missing, and the check for a running copy.
+  const tauri = compile('tauri', [...head, '!define VERSION "2.6.96"', `!addincludedir "${path.join(TPL, 'include')}"`, `!addplugindir /x86-unicode "${plugins}"`, '!include UAC.nsh',
+    'Var hasPerMachineInstallation', 'Var hasPerUserInstallation', 'Var isForceMachineInstall', 'Var isForceCurrentInstall',
+    `!include "${path.join(ROOT, 'scripts', 'installer-tauri.nsh')}"`, `OutFile "${path.join(dir, 't.exe')}"`, 'RequestExecutionLevel user', 'SilentInstall silent',
+    'LoadLanguageFile "${NSISDIR}\\Contrib\\Language files\\English.nlf"', 'LangString appRunning ${LANG_ENGLISH} "running"', 'LangString appCannotBeClosed ${LANG_ENGLISH} "cannot be closed"',
+    'Function modePre', '  StrCpy $isForceMachineInstall "0"', '  StrCpy $isForceCurrentInstall "0"', '  !insertmacro customInstallMode', 'FunctionEnd',
+    'Function .onInit', '  StrCpy $hasPerMachineInstallation "0"', '  StrCpy $hasPerUserInstallation "1"', '  Call modePre', '  !insertmacro customInit', 'FunctionEnd',
+    'Section', '  StrCpy $0 "$isForceMachineInstall$isForceCurrentInstall"', '  !insertmacro customCheckAppRunning', '  !insertmacro customInstall', 'SectionEnd']);
+  t.ok(tauri.ok, `the Tauri build's installer (WebView2 where missing, the Node part closed by name) compiles, warnings as errors (${tauri.out})`);
   fs.rmSync(dir, { recursive: true, force: true });
 }
 

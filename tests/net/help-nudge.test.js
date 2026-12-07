@@ -96,11 +96,11 @@ function load(rel) {
     const en = JSON.parse(src('locales/en.json'));
     const lines = (k) => en[k].split('\n').filter(Boolean).length;
     // None for a platform a version changes nothing on: no window there.
-    t.ok(['whatsNewDesktop', 'whatsNewAndroid', 'whatsNewApple', 'whatsNewMac'].every((k) => en[k].trim() === '' || en[k].split('\n').every((l) => l.trim() && l.length <= 200)),
+    t.ok(['whatsNewDesktop', 'whatsNewTauri', 'whatsNewAndroid', 'whatsNewApple', 'whatsNewMac'].every((k) => en[k].trim() === '' || en[k].split('\n').every((l) => l.trim() && l.length <= 200)),
       'the notes, a short line each, for every platform');
     for (const f of fs.readdirSync(path.join(ROOT, 'locales'))) {
       const j = JSON.parse(src(`locales/${f}`));
-      if (['whatsNewDesktop', 'whatsNewAndroid', 'whatsNewApple', 'whatsNewMac'].some((k) => j[k].split('\n').filter(Boolean).length !== lines(k))) t.ok(false, `${f}: as many lines as English`);
+      if (['whatsNewDesktop', 'whatsNewTauri', 'whatsNewAndroid', 'whatsNewApple', 'whatsNewMac'].some((k) => j[k].split('\n').filter(Boolean).length !== lines(k))) t.ok(false, `${f}: as many lines as English`);
     }
     t.ok(true, 'every language has as many lines as English');
   }
@@ -174,6 +174,8 @@ function load(rel) {
     'the service: its own user, no display, its own folder, checksum checked, updated weekly, removable, Chromium\'s sandbox kept');
     t.ok(/GNU_LIBC_VERSION/.test(sh) && /L=OldLinux/.test(sh) && /RUN="\$XVFB_RUN -a -s '-screen 0 640x480x24 -nolisten tcp' \$APP --help-others"/.test(sh) && /yum install -y -q "\$FILE"/.test(sh),
       'an old system (glibc before 2.25) gets the old Linux build, on a virtual display, through yum on CentOS 7');
+    t.ok(/elif older 2\.35; then L=Linux-Compat/.test(sh) && /SUFFIX=\$L-arm64\.AppImage/.test(sh) && /if \[ -e "\$UNPACKED\/chrome-sandbox" \]; then/.test(sh) && /libwebkit2gtk-4\.1-0/.test(sh),
+      'glibc 2.25 to 2.34 gets the Linux-Compat build (Electron), 2.35 and later the Tauri one, an unpacked Tauri AppImage its own libraries and no sandbox helper');
     let shOk = true;
     try { execFileSync('sh', ['-n', path.join(ROOT, 'scripts', 'server', 'install-helper.sh')]); } catch { shOk = false; }
     t.ok(shOk, 'the script parses');

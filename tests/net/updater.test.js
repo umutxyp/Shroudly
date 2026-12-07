@@ -310,19 +310,47 @@ const sandbox = () => fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-updtest-')
     const n = Updater.downloadName;
     t.ok(n('2.6.45', { platform: 'win32', arch: 'x64' }) === 'Shroudly-2.6.45-Windows-x64-Setup.exe' && n('2.6.45', { platform: 'win32', arch: 'arm64' }) === 'Shroudly-2.6.45-Windows-arm64-Setup.exe'
       && n('2.6.45', { platform: 'darwin', arch: 'arm64' }) === 'Shroudly-2.6.45-macOS-arm64.dmg' && n('2.6.45', { platform: 'darwin', arch: 'x64' }) === 'Shroudly-2.6.45-macOS-x64.dmg'
-      && n('2.6.45', { platform: 'linux', arch: 'x64' }) === 'Shroudly-2.6.45-Linux-x86_64.AppImage' && n('2.6.45', { platform: 'linux', arch: 'arm64' }) === 'Shroudly-2.6.45-Linux-arm64.AppImage'
-      && n('2.6.45', { platform: 'linux', packageType: 'deb' }) === 'Shroudly-2.6.45-Linux-amd64.deb' && n('2.6.45', { platform: 'linux', packageType: 'rpm' }) === 'Shroudly-2.6.45-Linux-x86_64.rpm'
-      && n('2.6.45', { platform: 'linux', packageType: 'pacman' }) === 'Shroudly-2.6.45-Linux-x64.pacman',
+      && n('2.6.45', { platform: 'linux', arch: 'x64', channel: 'tauri' }) === 'Shroudly-2.6.45-Linux-x86_64.AppImage' && n('2.6.45', { platform: 'linux', arch: 'arm64', channel: 'tauri' }) === 'Shroudly-2.6.45-Linux-arm64.AppImage'
+      && n('2.6.45', { platform: 'linux', arch: 'x64', packageType: 'deb', channel: 'tauri' }) === 'Shroudly-2.6.45-Linux-amd64.deb' && n('2.6.45', { platform: 'linux', arch: 'arm64', packageType: 'deb', channel: 'tauri' }) === 'Shroudly-2.6.45-Linux-arm64.deb'
+      && n('2.6.45', { platform: 'linux', packageType: 'rpm', channel: 'tauri' }) === 'Shroudly-2.6.45-Linux-x86_64.rpm'
+      && n('2.6.45', { platform: 'linux', packageType: 'pacman', channel: 'tauri' }) === 'Shroudly-2.6.45-Linux-x64.pacman',
     'each copy is sent its own file (the names the release and the mirror use)');
+    const compat = [[null, 'x64'], [null, 'arm64'], ['deb', 'x64'], ['rpm', 'x64'], ['pacman', 'x64'], [null, 'arm'], ['deb', 'arm']]
+      .map(([packageType, arch]) => n('2.6.45', { platform: 'linux', arch, packageType, channel: 'latest' }));
+    t.ok(compat.join() === ['Linux-Compat-x86_64.AppImage', 'Linux-Compat-arm64.AppImage', 'Linux-Compat-amd64.deb', 'Linux-Compat-x86_64.rpm', 'Linux-Compat-x64.pacman', 'Linux-Compat-armv7l.AppImage', 'Linux-Compat-armv7l.deb'].map((f) => `Shroudly-2.6.45-${f}`).join(),
+      'a Linux copy of the Electron build (systems the Tauri build does not run on, 32-bit ARM) is sent the "Compat" file');
     const old = [['win32', null], ['linux', null], ['linux', 'deb'], ['linux', 'rpm']].map(([platform, packageType]) => n('2.6.45', { platform, arch: 'x64', packageType, channel: 'legacy' }));
     t.ok(old.join() === 'Shroudly-2.6.45-Windows7-8-Setup.exe,Shroudly-2.6.45-OldLinux-x86_64.AppImage,Shroudly-2.6.45-OldLinux-amd64.deb,Shroudly-2.6.45-OldLinux-x86_64.rpm'
       && n('2.6.45', { platform: 'darwin', channel: 'legacy' }) === null,
     'a copy of the Windows 7 and 8 or the old Linux build is sent that build\'s own file, not one that would not start there');
     const server = fs.readFileSync(path.join(ROOT, 'server', 'stats', 'server.js'), 'utf8');
     const names = [...server.matchAll(/\(v\) => `Shroudly-\$\{v\}-([^`]+)`/g)].map((m) => `Shroudly-2.6.45-${m[1]}`);
-    const ours = [['win32', 'x64'], ['win32', 'arm64'], ['darwin', 'arm64'], ['darwin', 'x64'], ['linux', 'x64'], ['linux', 'arm64']].map(([platform, arch]) => n('2.6.45', { platform, arch }))
-      .concat(['deb', 'rpm', 'pacman'].map((packageType) => n('2.6.45', { platform: 'linux', packageType })), old);
+    const ours = [['win32', 'x64'], ['win32', 'arm64'], ['darwin', 'arm64'], ['darwin', 'x64'], ['linux', 'x64'], ['linux', 'arm64']].map(([platform, arch]) => n('2.6.45', { platform, arch, channel: 'tauri' }))
+      .concat(['deb', 'rpm', 'pacman'].map((packageType) => n('2.6.45', { platform: 'linux', arch: 'x64', packageType, channel: 'tauri' })), n('2.6.45', { platform: 'linux', arch: 'arm64', packageType: 'deb', channel: 'tauri' }), old, compat);
     t.ok(ours.every((f) => names.includes(f)), '…every one of them served by the mirror (server/stats/server.js)');
+    const feeds = (server.match(/const FEEDS = \[([^\]]+)\]/) || [])[1] || '';
+    t.ok(['tauri-linux.yml', 'tauri-linux-arm64.yml', 'latest-linux.yml'].every((f) => feeds.includes(`'${f}'`)), '…and the Tauri build\'s Linux feeds beside the Electron build\'s');
+  }
+
+  // Linux: the Tauri build's feed only where that build runs.
+  {
+    const fits = Updater.tauriLinuxFits;
+    const libs = (have) => (n) => have.includes(n);
+    const all = libs(['libwebkit2gtk-4.1.so.0', 'libayatana-appindicator3.so.1']);
+    t.ok(fits({ arch: 'x64', packageType: 'deb', glibc: '2.35', hasLib: libs([]) }) && fits({ arch: 'x64', packageType: 'rpm', glibc: '2.39', hasLib: libs([]) })
+      && fits({ arch: 'x64', packageType: 'pacman', glibc: '2.42', hasLib: libs([]) }) && fits({ arch: 'arm64', packageType: 'deb', glibc: '2.36', hasLib: libs([]) }),
+    'a package on glibc 2.35 or later moves to the Tauri build (its package manager brings the libraries)');
+    t.ok(!fits({ arch: 'x64', packageType: 'deb', glibc: '2.31', hasLib: all }) && !fits({ arch: 'x64', packageType: 'rpm', glibc: '2.34', hasLib: all }) && !fits({ arch: 'x64', packageType: 'deb', glibc: null, hasLib: all }),
+      'not on an older glibc (Ubuntu 20.04, Debian 11, RHEL 9), nor when it cannot be told: a .deb there would be removed by apt-get install -f');
+    t.ok(fits({ arch: 'x64', appImage: '/a/S.AppImage', glibc: '2.39', hasLib: all }) && fits({ arch: 'arm64', appImage: '/a/S.AppImage', glibc: '2.36', hasLib: libs(['libwebkit2gtk-4.1.so.0', 'libappindicator3.so.1']) })
+      && !fits({ arch: 'x64', appImage: '/a/S.AppImage', glibc: '2.39', hasLib: libs(['libayatana-appindicator3.so.1']) })
+      && !fits({ arch: 'x64', appImage: '/a/S.AppImage', glibc: '2.39', hasLib: libs(['libwebkit2gtk-4.1.so.0']) }),
+    'an AppImage moves only where WebKitGTK 4.1 and an appindicator library are already there');
+    t.ok(!fits({ arch: 'arm', packageType: 'deb', glibc: '2.36', hasLib: all }) && !fits({ arch: 'arm64', packageType: 'rpm', glibc: '2.39', hasLib: all }) && !fits({ arch: 'arm64', packageType: 'pacman', glibc: '2.42', hasLib: all }),
+      'not where no Tauri build is made: 32-bit ARM, an ARM .rpm or .pacman');
+    t.ok(Updater.linuxChannel({ tauri: true, arch: 'x64', glibc: '2.31', hasLib: libs([]) }) === 'tauri' && Updater.linuxChannel({ tauri: false, arch: 'x64', packageType: 'deb', glibc: '2.39' }) === 'tauri'
+      && Updater.linuxChannel({ tauri: false, arch: 'x64', packageType: 'deb', glibc: '2.31' }) === 'latest',
+    'the Tauri build always reads its own feed; the Electron build reads it once the system fits, else the feed copies before 2.6.96 read');
   }
 
   // #57: on Windows the update goes into the folder this copy runs from, when

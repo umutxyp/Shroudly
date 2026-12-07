@@ -1,0 +1,413 @@
+name: Tauri build
+
+# The desktop app's Tauri build: its window shell (tauri/) built for every
+# desktop system and architecture, put together with Node.js and the app
+# (scripts/tauri-stage.js), and packed by electron-builder into the very
+# installers, packages and update feeds the Electron build had
+# (electron-builder-tauri.js), so Electron copies update into it. Then
+# installed and started on the systems it is for:
+#   - each build started as a computer starts it (tests/e2e/tauri.test.js):
+#     at login into the tray, its window opened by a second start, closed
+#     when left unused, nothing left running once the shell is gone;
+#   - Windows: installed, started, uninstalled (ci-windows-install-test.js),
+#     and an Electron 2.6.95 install updated into it the way its updater
+#     does (ci-windows-update-test.js);
+#   - macOS: the disk image opened, the update zip checked as the updater
+#     checks it, and a 2.6.95 Electron app swapped for it by the updater's
+#     own script (ci-mac-update-test.sh);
+#   - Linux: each package installed on its distributions (every library
+#     found, the engine started, the polkit action), the AppImage started on
+#     FUSE 3 alone.
+# release.yml runs this workflow for a release (workflow_call); the
+# Electron build's own tests are in test.yml.
+
+on:
+  push:
+    branches: [tauri]
+  pull_request:
+    paths:
+      - 'tauri/**'
+      - 'electron/shim/**'
+      - 'electron/host.js'
+      - 'electron/preload.js'
+      - 'electron/updater.js'
+      - 'electron/chromium-storage.js'
+      - 'electron-builder-tauri.js'
+      - 'scripts/tauri-stage.js'
+      - 'scripts/installer*.nsh'
+      - 'scripts/webview2-install.ps1'
+      - 'scripts/mac-sign.sh'
+      - 'scripts/mac-notarize.sh'
+      - 'tauri/entitlements.plist'
+      - 'scripts/build-snowflake.js'
+      - 'snowflake-proxy/**'
+      - 'electron/snowflake.js'
+      - 'scripts/ci-windows-*.js'
+      - 'scripts/ci-mac-update-test.sh'
+      - 'scripts/ci-linux-package-test.sh'
+      - 'scripts/ci-appimage-start-test.sh'
+      - 'scripts/server/install-helper.sh'
+      - 'scripts/merge-feeds.js'
+      - 'tests/e2e/tauri.test.js'
+      - '.github/workflows/tauri.yml'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Called from a release, it runs in that run's group (release.yml's).
+  group: tauri-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.workflow == 'Tauri build' && github.ref != 'refs/heads/main' }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest,   platform: win32,  arch: x64,   target: x86_64-pc-windows-msvc,    eb: win,   targets: nsis }
+          - { os: windows-latest,   platform: win32,  arch: arm64, target: aarch64-pc-windows-msvc,   eb: win,   targets: nsis }
+          - { os: windows-latest,   platform: win32,  arch: ia32,  target: i686-pc-windows-msvc,      eb: win,   targets: nsis }
+          - { os: macos-latest,     platform: darwin, arch: arm64, target: aarch64-apple-darwin,      eb: mac,   targets: dmg zip }
+          - { os: macos-latest,     platform: darwin, arch: x64,   target: x86_64-apple-darwin,       eb: mac,   targets: dmg zip }
+          - { os: ubuntu-22.04,     platform: linux,  arch: x64,   target: x86_64-unknown-linux-gnu,  eb: linux, targets: AppImage deb rpm pacman }
+          - { os: ubuntu-22.04-arm, platform: linux,  arch: arm64, target: aarch64-unknown-linux-gnu, eb: linux, targets: AppImage deb }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    name: build (${{ matrix.platform }}-${{ matrix.arch }})
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.14.1
+
+      # WebKitGTK 4.1 and the tray library to build against; rpm and bsdtar
+      # for the .rpm and .pacman; a display and a session bus to start it in.
+      - name: Libraries for the window shell (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev \
+            libxss-dev libx11-dev libdbus-1-dev pkg-config xvfb dbus-x11 rpm libarchive-tools xz-utils
+
+      - name: Install
+        shell: bash
+        env:
+          # electron-builder packs a prepackaged folder: no Electron needed.
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+        run: npm ci
+
+      # The engines as the Electron build's release builds them (zig, its
+      # version info compiled in): Advanced mode's for 64-bit Intel/AMD
+      # Windows with WinDivert, and for Linux against glibc 2.17.
+      - name: Engines
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/build-core.js --target ${{ matrix.platform }}-${{ matrix.arch }}
+          if [ "${{ matrix.platform }}-${{ matrix.arch }}" = win32-x64 ]; then
+            node scripts/build-core-advanced.js --target win32-x64
+            npm run fetch:windivert
+          fi
+          if [ "${{ matrix.platform }}" = linux ]; then
+            bash scripts/ci-linux-advanced.sh ${{ matrix.arch == 'x64' && 'amd64' || 'arm64' }}
+          fi
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: snowflake-proxy/go.mod
+          cache-dependency-path: snowflake-proxy/go.sum
+
+      # The Snowflake proxy (snowflake-proxy/, the Tor Project's own library):
+      # what the Electron build ran in a hidden page, a program here.
+      - name: Snowflake proxy
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/build-snowflake.js --target ${{ matrix.platform }}-${{ matrix.arch }}
+          case "${{ matrix.platform }}-${{ matrix.arch }}" in
+            win32-x64|win32-ia32|darwin-arm64|linux-*)
+              EXT=; [ "${{ matrix.platform }}" = win32 ] && EXT=.exe
+              SHROUDLY_SNOWFLAKE_BIN="$PWD/electron/tools/snowflake/${{ matrix.platform }}-${{ matrix.arch }}/shroudly-snowflake$EXT" \
+                node tests/net/snowflake-proxy.test.js ;;
+          esac
+
+      - name: Interface
+        run: npm run build
+
+      - name: Rust
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
+          rustup default stable
+          rustc --version
+
+      # Windows and Linux: the shell alone (tauri-build wants the resource
+      # folder there), then the folder electron-builder packs.
+      - name: Build the shell and put the app together (Windows, Linux)
+        if: runner.os != 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p tauri/stage
+          cargo build --release --locked --manifest-path tauri/Cargo.toml --target ${{ matrix.target }}
+          EXE=shroudly; [ "$RUNNER_OS" = Windows ] && EXE=shroudly.exe
+          node scripts/tauri-stage.js --platform ${{ matrix.platform }} --arch ${{ matrix.arch }} \
+            --app dist-tauri/app --shell "tauri/target/${{ matrix.target }}/release/$EXE"
+          echo "APP_DIR=dist-tauri/app" >> "$GITHUB_ENV"
+
+      # macOS: the .app Tauri's bundler makes, with the app inside
+      # (bundle.resources), signed as a whole with everything in it
+      # (scripts/mac-sign.sh): with the Developer ID and notarized by Apple
+      # once those secrets are set (apple/APP_STORE.md, step 6), as the
+      # Electron build was; until then ad hoc. Either way it passes the
+      # check every copy's updater makes before it swaps the app.
+      - name: Build the .app (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        env:
+          MAC_CERT_P12: ${{ secrets.MAC_CERT_P12 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          node scripts/tauri-stage.js --platform darwin --arch ${{ matrix.arch }}
+          (cd tauri && npx -y @tauri-apps/cli@2.13.0 build --bundles app --target ${{ matrix.target }} --ci)
+          APP="tauri/target/${{ matrix.target }}/release/bundle/macos/Shroudly.app"
+          if [ -n "$MAC_CERT_P12" ] && [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ]; then
+            KC="$RUNNER_TEMP/sign.keychain-db"; KP=$(openssl rand -hex 16)
+            printf '%s' "$MAC_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+            security create-keychain -p "$KP" "$KC"
+            security set-keychain-settings -lut 3600 "$KC"
+            security unlock-keychain -p "$KP" "$KC"
+            security import "$RUNNER_TEMP/cert.p12" -k "$KC" -P "$MAC_CERT_PASSWORD" -T /usr/bin/codesign
+            rm -f "$RUNNER_TEMP/cert.p12"
+            security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KP" "$KC" >/dev/null
+            security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
+            ID=$(security find-identity -v -p codesigning "$KC" | sed -n 's/.*"\(Developer ID Application: [^"]*\)".*/\1/p' | head -n 1)
+            [ -n "$ID" ] || { echo "no Developer ID Application identity in the certificate"; exit 1; }
+            MAC_SIGN_IDENTITY="$ID" MAC_KEYCHAIN="$KC" bash scripts/mac-sign.sh "$APP"
+            printf '%s' "$ASC_KEY_P8" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
+            ASC_KEY_PATH="$RUNNER_TEMP/AuthKey.p8" bash scripts/mac-notarize.sh "$APP"
+            rm -f "$RUNNER_TEMP/AuthKey.p8"
+            security delete-keychain "$KC"
+          else
+            echo "Developer ID secrets not set: signed ad hoc, not notarized"
+            bash scripts/mac-sign.sh "$APP"
+          fi
+          codesign --verify --deep --strict "$APP"
+          lipo -archs "$APP/Contents/MacOS/Shroudly"
+          echo "APP_DIR=$APP" >> "$GITHUB_ENV"
+
+      - name: Pack the installers
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          # 7-Zip's ARM64 filter, which the installer's extractor does not
+          # know (scripts/after-pack.js has the story): the BCJ one instead.
+          ELECTRON_BUILDER_7Z_FILTER: BCJ
+        run: |
+          set -euo pipefail
+          npx electron-builder --${{ matrix.eb }} ${{ matrix.targets }} --${{ matrix.arch }} \
+            --prepackaged "$APP_DIR" -c electron-builder-tauri.js --publish never
+          ls -la dist-tauri/out
+
+      # The build as it is installed, started on the runner where it can
+      # run (not the cross-built ones).
+      - name: Start it as a computer does
+        if: (matrix.platform == 'win32' && matrix.arch == 'x64') || (matrix.platform == 'darwin' && matrix.arch == 'arm64') || matrix.platform == 'linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$RUNNER_OS" in
+            Windows) BIN="$APP_DIR/Shroudly.exe" ;;
+            macOS)   BIN="$APP_DIR/Contents/MacOS/Shroudly" ;;
+            *)       BIN="$APP_DIR/shroudly" ;;
+          esac
+          export SHROUDLY_TAURI_BIN="$PWD/$BIN"
+          if [ "$RUNNER_OS" = Linux ]; then dbus-run-session -- xvfb-run -a node tests/e2e/tauri.test.js
+          else node tests/e2e/tauri.test.js; fi
+
+      - name: Libraries the shell links against (Linux)
+        if: runner.os == 'Linux'
+        run: ldd "$APP_DIR/shroudly" | sort
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tauri-${{ matrix.platform }}-${{ matrix.arch }}
+          retention-days: 3
+          if-no-files-found: error
+          path: |
+            dist-tauri/out/*.exe
+            dist-tauri/out/*.dmg
+            dist-tauri/out/*.zip
+            dist-tauri/out/*.AppImage
+            dist-tauri/out/*.deb
+            dist-tauri/out/*.rpm
+            dist-tauri/out/*.pacman
+            dist-tauri/out/*.yml
+
+  windows:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, arch: x64 }
+          - { os: windows-11-arm, arch: arm64 }
+          - { os: windows-latest, arch: ia32 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    name: windows (${{ matrix.arch }})
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v8
+        with:
+          name: tauri-win32-${{ matrix.arch }}
+          path: dist
+      - name: Install, start, uninstall (${{ matrix.arch }})
+        run: node scripts/ci-windows-install-test.js ${{ matrix.arch }}
+      # The installer's WebView2 step (webview2-install.ps1) as it runs where
+      # WebView2 is missing: Microsoft's installer downloaded, its signature
+      # checked, and run (here it finds WebView2 there already). Started
+      # from this PowerShell 7 step, as the inherited module path that once
+      # broke the signature check would be.
+      - name: The installer's WebView2 step
+        shell: pwsh
+        run: |
+          $d = New-Item -ItemType Directory -Path (Join-Path $env:RUNNER_TEMP 'wv2')
+          Copy-Item scripts/webview2-install.ps1 $d
+          & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File (Join-Path $d 'webview2-install.ps1')
+          $code = $LASTEXITCODE
+          "exit code $code"
+          if ($code -in 2, 3, 4) { throw "webview2-install.ps1 failed before Microsoft's installer ran ($code)" }
+          if (Test-Path (Join-Path $d 'MicrosoftEdgeWebview2Setup.exe')) { throw 'the downloaded installer was left behind' }
+          exit 0
+      - name: Update an Electron install (2.6.95) into it, as its updater does
+        run: node scripts/ci-windows-update-test.js ${{ matrix.arch }}
+
+  mac:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest,   arch: arm64, lipo: arm64 }
+          - { os: macos-15-intel, arch: x64,   lipo: x86_64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    name: mac (${{ matrix.arch }})
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v8
+        with:
+          name: tauri-darwin-${{ matrix.arch }}
+          path: dist
+      - name: The disk image, the update zip, and an Electron app swapped for it
+        run: bash scripts/ci-mac-update-test.sh ${{ matrix.arch }} ${{ matrix.lipo }}
+
+  linux:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest,    image: 'ubuntu:22.04',     pkg: '*-Linux-amd64.deb',  art: x64 }
+          - { os: ubuntu-latest,    image: 'ubuntu:24.04',     pkg: '*-Linux-amd64.deb',  art: x64 }
+          - { os: ubuntu-latest,    image: 'debian:12',        pkg: '*-Linux-amd64.deb',  art: x64 }
+          - { os: ubuntu-latest,    image: 'fedora:latest',    pkg: '*-Linux-x86_64.rpm', art: x64 }
+          - { os: ubuntu-latest,    image: 'archlinux:latest', pkg: '*-Linux-x64.pacman', art: x64 }
+          - { os: ubuntu-24.04-arm, image: 'debian:12',        pkg: '*-Linux-arm64.deb',  art: arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    name: linux (${{ matrix.image }} ${{ matrix.art }})
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: tauri-linux-${{ matrix.art }}
+          path: dist
+      - name: Install and check
+        run: docker run --rm -v "$PWD:/w" -w /w ${{ matrix.image }} sh scripts/ci-linux-package-test.sh 'dist/${{ matrix.pkg }}'
+
+  appimage:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest,    art: x64,   file: x86_64 }
+          - { os: ubuntu-24.04-arm, art: arm64, file: arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    name: appimage (${{ matrix.art }})
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: tauri-linux-${{ matrix.art }}
+          path: dist
+      # The AppImage itself, not extracted, on a fresh Ubuntu 24.04 with FUSE
+      # 3 and no libfuse2.
+      - name: Start the AppImage on Ubuntu 24.04 without libfuse2
+        run: |
+          docker run --rm --device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor:unconfined \
+            -v "$PWD:/w" -w /w ubuntu:24.04 sh scripts/ci-appimage-start-test.sh 'dist/*-Linux-${{ matrix.file }}.AppImage'
+
+  # The server set-up (scripts/server/install-helper.sh) from the Tauri .deb
+  # on a real machine with systemd: its own user, the service up, the
+  # Snowflake proxy running as a program, then all of it removed.
+  server:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    name: server helper (.deb)
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: tauri-linux-x64
+          path: dist
+      - name: Set up the server helper from the .deb, then remove it
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Tor's broker and relay stood in at an address where nothing
+          # answers (a drop-in the service reads): nobody's traffic is
+          # carried by this machine.
+          sudo mkdir -p /etc/systemd/system/shroudly-helper.service.d
+          printf '%s\n' '[Service]' 'Environment=SHROUDLY_E2E=1' \
+            'Environment='"'"'SHROUDLY_SNOWFLAKE_TEST={"broker":"http://127.0.0.1:9/","relay":"ws://127.0.0.1:9/","relayPattern":"^127.0.0.1","pollMs":300}'"'" \
+            | sudo tee /etc/systemd/system/shroudly-helper.service.d/ci.conf >/dev/null
+          sudo sh scripts/server/install-helper.sh --package "$(ls dist/*-Linux-amd64.deb)"
+          for i in $(seq 1 45); do sudo journalctl -u shroudly-helper --no-pager | grep -q "does not answer" && break; sleep 2; done
+          systemctl is-active shroudly-helper
+          id shroudly-helper
+          sudo journalctl -u shroudly-helper -n 40 --no-pager | tee /tmp/helper.log
+          grep -q "helping people in censored countries" /tmp/helper.log
+          # Said only by the Snowflake proxy itself, run as the helper's user.
+          grep -q "does not answer" /tmp/helper.log || { echo "FAIL: the Snowflake proxy did not run"; exit 1; }
+          echo "ok  the Snowflake proxy ran as the helper's own user"
+          sudo /usr/local/sbin/shroudly-helper-install --remove
+          sudo rm -rf /etc/systemd/system/shroudly-helper.service.d
+          if id shroudly-helper 2>/dev/null || [ -e /opt/Shroudly ] || [ -e /etc/systemd/system/shroudly-helper.service ]; then
+            echo "FAIL: --remove left something"; pgrep -a -u shroudly-helper || true; exit 1
+          fi
+          echo "ok  the server helper set up from the Tauri .deb, running as its own user, and removed"

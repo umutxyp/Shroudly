@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Shroudly",
+  "mainBinaryName": "Shroudly",
+  "version": "../package.json",
+  "identifier": "me.codeshare.shroudly",
+  "build": {
+    "frontendDist": "../out"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [],
+    "security": {
+      "csp": null,
+      "capabilities": [
+        "main"
+      ]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "publisher": "Codeshare Technology Ltd",
+    "copyright": "Copyright \u00a9 2026 Codeshare Technology Ltd",
+    "category": "Utility",
+    "shortDescription": "Shroudly",
+    "icon": [
+      "icons/icon.icns",
+      "../public/icon.png",
+      "../public/icon.ico"
+    ],
+    "targets": [
+      "app"
+    ],
+    "resources": {
+      "stage/": "./"
+    },
+    "macOS": {
+      "minimumSystemVersion": "12.0"
+    }
+  }
+}

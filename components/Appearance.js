@@ -11,6 +11,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { setUiPref } from './uiPrefs';
 
 export const ACCENTS = [
   { id: 'sky',     swatch: '#38bdf8' },
@@ -50,7 +51,7 @@ export function readLogoAccent() {
 /* On: the window's colour is the logo's, whatever accent is picked (kept,
  * and back once it is off). */
 export function setLogoAccent(on) {
-  try { localStorage.setItem(LOGO_ACCENT_KEY, on ? '1' : '0'); } catch {}
+  try { setUiPref(LOGO_ACCENT_KEY, on ? '1' : '0'); } catch {}
   try { window.electron?.setSetting?.('logoAccent', !!on); } catch {}
   applyAppearance(readAppearance());
 }
@@ -70,7 +71,7 @@ export function readLogo() {
  * the main process is the one that said it). */
 export function chooseLogo(id, save = true) {
   const v = LOGO_IDS.includes(id) ? id : 'classic';
-  try { localStorage.setItem(LOGO_KEY, v); } catch {}
+  try { setUiPref(LOGO_KEY, v); } catch {}
   try { window.dispatchEvent(new CustomEvent(LOGO_EVENT, { detail: v })); } catch {}
   if (save) { try { window.electron?.setSetting?.('logo', v); } catch {} }
   if (readLogoAccent()) applyAppearance(readAppearance());
@@ -120,8 +121,8 @@ export function applyAppearance({ accent, surface }) {
   if (surface === 'glass') el.setAttribute('data-surface', 'glass');
   else el.removeAttribute('data-surface');
   try {
-    localStorage.setItem(ACCENT_KEY, accent || 'sky');
-    localStorage.setItem(SURFACE_KEY, surface || 'solid');
+    setUiPref(ACCENT_KEY, accent || 'sky');
+    setUiPref(SURFACE_KEY, surface || 'solid');
   } catch {}
 
   /* On Windows and Linux the caption buttons sit on a strip the operating

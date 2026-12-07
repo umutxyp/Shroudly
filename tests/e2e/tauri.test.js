@@ -1,0 +1,171 @@
+'use strict';
+
+/* The Tauri build, started as a person's computer starts it, on this OS:
+ *
+ *   1. at login (--autostart): the shell and its Node part up and talking,
+ *      the tray icon set, no window, the memory both use;
+ *   2. a second start: the first one opens its window (the one-copy lock
+ *      hands it over), the page loads and calls the app (IPC), synchronous
+ *      calls included, and the second start ends by itself;
+ *   3. left unused, the window closes by itself: its process ends, and with
+ *      it the web view's, and the memory is that of the tray-only start;
+ *   4. the shell killed outright: the Node part ends by itself soon after
+ *      (it puts the system proxy back as it goes), nothing of Shroudly is
+ *      left running, and the bridge's pipes are gone from the temp folder.
+ *
+ *   SHROUDLY_TAURI_BIN=<shell binary> [SHROUDLY_NODE=<node>] [SHROUDLY_APP_DIR=<app>] node tests/e2e/tauri.test.js
+ *
+ * What the line between the two carries is read from the Node part's trace
+ * (SHROUDLY_LINK_TRACE). Settings go to a folder of their own; nothing
+ * starts protection (autoMode off), so the machine's proxy is not touched. */
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawn, execFileSync } = require('child_process');
+
+const BIN = process.env.SHROUDLY_TAURI_BIN;
+if (!BIN || !fs.existsSync(BIN)) { console.error('SHROUDLY_TAURI_BIN: the built shell binary'); process.exit(1); }
+const WIN = process.platform === 'win32';
+const IDLE_MS = 10000;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let count = 0;
+const ok = (c, msg) => { if (!c) throw new Error(`FAIL: ${msg}`); count++; console.log(`  ok  ${msg}`); };
+async function until(f, ms, step = 250) { const end = Date.now() + ms; for (;;) { const v = await f(); if (v || Date.now() > end) return v; await sleep(step); } }
+
+/* Every process: pid, parent, resident MB, name. */
+function processes() {
+  if (WIN) {
+    const out = execFileSync('powershell.exe', ['-NoProfile', '-Command',
+      'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId) $($_.ParentProcessId) $($_.WorkingSetSize) $($_.Name)" }'], { encoding: 'utf8', timeout: 120000 });
+    return out.split(/\r?\n/).map((l) => l.trim().split(' ')).filter((p) => p.length >= 4)
+      .map(([pid, ppid, ws, ...name]) => ({ pid: +pid, ppid: +ppid, mb: +ws / 1048576, name: name.join(' ') }));
+  }
+  const out = execFileSync('ps', ['-A', '-o', 'pid=,ppid=,rss=,comm='], { encoding: 'utf8' });
+  return out.split('\n').map((l) => l.trim().split(/\s+/)).filter((p) => p.length >= 4)
+    .map(([pid, ppid, rss, ...name]) => ({ pid: +pid, ppid: +ppid, mb: +rss / 1024, name: name.join(' ') }));
+}
+function tree(root) {
+  const all = processes();
+  const out = []; const want = new Set([root]);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const p of all) if (!out.includes(p) && (want.has(p.pid) || want.has(p.ppid))) { out.push(p); want.add(p.pid); grew = true; }
+  }
+  return out;
+}
+const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+/* The memory of the shell, its Node part and the web view's own processes,
+ * by the measure the Electron build's test uses (memory.js: macOS's
+ * footprint, Windows's private working set, Linux's own PSS). macOS starts
+ * WebKit's processes for the app itself (not as its children): those that
+ * appeared since the test began are counted too. */
+const { measure, describe } = require('./memory');
+const WEBVIEW = /com\.apple\.WebKit|WebKitWebProcess|WebKitNetworkProcess|msedgewebview2/i;
+let webviewBefore = new Set();
+const webviewNow = () => processes().filter((p) => WEBVIEW.test(p.name) && !webviewBefore.has(p.pid));
+async function memory(label, root, keep = () => true) {
+  const inTree = new Set(tree(root).map((p) => p.pid));
+  const extra = webviewNow().filter((p) => !inTree.has(p.pid) && keep(p)).map((p) => ({ pid: p.pid, kind: path.basename(p.name) }));
+  const m = await measure(root, [], extra);
+  console.log(`  ·   ${describe(label, m)}`);
+  return m;
+}
+
+(async () => {
+  const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-tauri-'));
+  fs.writeFileSync(path.join(ud, 'config.json'), JSON.stringify({
+    autoMode: false, showNotifications: false, minimizeToTray: true, autoStart: false, language: 'tr', storeAppsModeOffAt: Date.now(),
+  }));
+  const env = { ...process.env, SHROUDLY_LINK_TRACE: '1', SHROUDLY_SHELL_TRACE: '1', SHROUDLY_E2E: '1', SHROUDLY_TRAY: 'present', SHROUDLY_IDLE_RELEASE_MS: String(IDLE_MS) };
+  delete env.ELECTRON_RUN_AS_NODE;
+  webviewBefore = new Set(processes().filter((p) => WEBVIEW.test(p.name)).map((p) => p.pid));
+  const before = new Set(fs.readdirSync(os.tmpdir()).filter((n) => n.startsWith('shroudly-') && n !== path.basename(ud)));
+
+  let log = '';
+  const lines = () => log.split('\n');
+  const outs = (op) => lines().filter((l) => /^\[link out(-sync)?\]/.test(l) && l.includes(`"op":"${op}"`)).length;
+  const ins = (re) => lines().filter((l) => l.startsWith('[link in]') && re.test(l)).length;
+
+  const app = spawn(BIN, [`--user-data-dir=${ud}`, '--autostart'], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+  app.stdout.on('data', (d) => { log += d; });
+  app.stderr.on('data', (d) => { log += d; });
+  let ended = null;
+  app.on('exit', (code, sig) => { ended = { code, sig }; });
+
+  let node = 0;
+  try {
+    // ── 1. at login ──
+    ok(await until(() => outs('tray.create') > 0 || ended, 60000) && !ended, 'started at login: the Node part is up and has set the tray icon');
+    await sleep(4000);
+    ok(!ended, 'still running');
+    ok(outs('win.create') === 0, 'no window at login, only the tray');
+    ok(!/\[link down\]/.test(log), 'the line between shell and Node part held');
+    const kids = tree(app.pid).filter((p) => p.pid !== app.pid && /node/i.test(path.basename(p.name)));
+    node = kids.length ? kids[0].pid : 0;
+    ok(node > 0, `the Node part runs under the shell (pid ${node})`);
+    // No window yet, so no web view of ours (the tree check above): WebKit
+    // processes that macOS started meanwhile belong to something else on
+    // the machine and are not counted from here on.
+    const notOurs = webviewNow();
+    for (const p of notOurs) webviewBefore.add(p.pid);
+    if (notOurs.length) console.log(`  ·   not counted: ${notOurs.map((p) => `${path.basename(p.name)} ${p.pid}`).join(', ')} (started by the system before any window)`);
+    const atLogin = await memory('tray only', app.pid);
+
+    // ── 2. a second start opens the window ──
+    const second = spawn(BIN, [`--user-data-dir=${ud}`], { env: { ...env, SHROUDLY_LINK_TRACE: '' }, stdio: 'ignore' });
+    let secondEnded = null;
+    second.on('exit', (code) => { secondEnded = { code }; });
+    ok(await until(() => ins(/"type":"second-instance"/) > 0, 30000), 'a second start: the first one is told (the one-copy lock)');
+    ok(await until(() => secondEnded, 20000), `the second start ended by itself (code ${secondEnded && secondEnded.code})`);
+    ok(await until(() => outs('win.create') > 0, 20000), 'the window is made');
+    ok(await until(() => ins(/"ev":"win".*"type":"ready-to-show"/) > 0, 30000), 'the page has loaded (ready-to-show)');
+    ok(await until(() => ins(/"ev":"ipc"/) >= 3, 30000), `the page talks to the app (${ins(/"ev":"ipc"/)} calls so far)`);
+    await sleep(3000);
+    ok(!ended && !/\[link down\]/.test(log), 'everything still up with the window open');
+    await memory('window open', app.pid);
+    // The web view's processes: those that came with the window.
+    const ours = new Map(webviewNow().map((p) => [p.pid, path.basename(p.name)]));
+
+    // ── 3. left alone: the window closes by itself (main.js's idle release) ──
+    const t0 = Date.now();
+    ok(await until(() => ins(/"ev":"win".*"type":"closed"/) > 0, IDLE_MS + 30000), `left unused: the window closed by itself after ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+    await sleep(5000);   // the shell gives memory back 3 s after a window is gone (trim.rs)
+    ok(!ended && !/\[link down\]/.test(log), 'back in the tray, still running');
+    // The window had a process of its own (tauri/src/winhost.rs): it is
+    // gone, and with it every process of the web view's.
+    const nodeTree = new Set(tree(node).map((p) => p.pid));
+    const others = tree(app.pid).filter((p) => p.pid !== app.pid && !nodeTree.has(p.pid));
+    ok(others.length === 0, `the window's process has ended${others.length ? ` (left: ${others.map((p) => path.basename(p.name)).join(', ')})` : ''}`);
+    const oursLeft = () => webviewNow().filter((p) => ours.has(p.pid));
+    const gone = await until(() => oursLeft().length === 0, 10000);
+    ok(gone, `none of the web view's processes is left (${ours.size} came with the window${gone ? '' : `; left: ${oursLeft().map((p) => `${path.basename(p.name)} ${p.pid}`).join(', ')}`})`);
+    const strangers = webviewNow().filter((p) => !ours.has(p.pid));
+    if (strangers.length) console.log(`  ·   WebKit processes started meanwhile by something else: ${strangers.map((p) => `${path.basename(p.name)} ${p.pid}`).join(', ')}`);
+    // Measured once the window's processes are gone (macOS's WebKit ones
+    // take a few seconds to end after the window's process has).
+    const after = await memory('after the window closed', app.pid, (p) => ours.has(p.pid));
+    ok(after.total < atLogin.total + 15, `the memory after the window is that of the tray-only start (${after.total.toFixed(0)} MB, ${atLogin.total.toFixed(0)} MB at login)`);
+
+    // ── 4. the shell killed: the Node part follows ──
+    if (WIN) execFileSync('taskkill', ['/F', '/PID', String(app.pid)], { stdio: 'ignore' }); else process.kill(app.pid, 'SIGKILL');
+    ok(await until(() => ended, 10000), 'the shell is gone');
+    ok(await until(() => !alive(node), 15000), 'the Node part ended by itself once the shell was gone');
+    await sleep(1000);
+    const left = processes().filter((p) => p.pid === node || p.ppid === node);
+    ok(left.length === 0, 'nothing it started is left running');
+    const stray = fs.readdirSync(os.tmpdir()).filter((n) => /^shroudly-[0-9a-f]{16}$/.test(n) && !before.has(n));
+    ok(stray.length === 0, 'no pipe folder left in the temp folder');
+  } catch (e) {
+    console.error(e.message);
+    console.error('--- shell and Node output ---');
+    console.error(lines().slice(-1500).join('\n'));
+    try { if (!ended) { if (WIN) execFileSync('taskkill', ['/F', '/T', '/PID', String(app.pid)], { stdio: 'ignore' }); else process.kill(app.pid, 'SIGKILL'); } } catch {}
+    try { if (node && alive(node)) process.kill(node, 'SIGKILL'); } catch {}
+    process.exitCode = 1;
+  } finally {
+    await sleep(500);
+    fs.rmSync(ud, { recursive: true, force: true });
+  }
+  if (!process.exitCode) console.log(`tauri: ${count} passed`);
+})();

@@ -14,10 +14,16 @@ F=$(ls $1 | head -n 1)
 fail() { echo "FAIL: $*"; exit 1; }
 echo "== starting $F on $(. /etc/os-release && echo "$PRETTY_NAME")"
 
-# FUSE 3 and the libraries a desktop has for Electron, as on a stock install.
+# FUSE 3 and the libraries a stock desktop has: for Electron (the
+# Linux-Compat build), or for the Tauri build its web view (WebKitGTK 4.1)
+# and the tray library, which Ubuntu's desktop installs carry; the AppImage
+# brings neither (electron-builder-tauri.js, the updater's tauriLinuxFits).
 apt-get update -qq
-DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
-  fuse3 xvfb xauth libgtk-3-0t64 libnss3 libgbm1 libasound2t64 libxss1 libxtst6 libnotify4 libsecret-1-0 >/dev/null
+case "$F" in
+  *-Linux-Compat-*) LIBS="libgtk-3-0t64 libnss3 libgbm1 libasound2t64 libxss1 libxtst6 libnotify4 libsecret-1-0" ;;
+  *)                LIBS="libgtk-3-0t64 libwebkit2gtk-4.1-0 libayatana-appindicator3-1 dbus-x11" ;;
+esac
+DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends fuse3 xvfb xauth $LIBS >/dev/null
 if ldconfig -p | grep 'libfuse\.so\.2'; then fail "libfuse2 is installed: not the system this is about"; fi
 echo "ok  FUSE 3 only, no libfuse2 ($(fusermount3 --version 2>&1 | head -n 1))"
 
@@ -26,7 +32,8 @@ chmod +x /tmp/Shroudly.AppImage
 echo "    runtime: $(/tmp/Shroudly.AppImage --appimage-version 2>&1 | head -n 1)"
 
 # --restore-proxy: Shroudly starts, finds no system proxy left to put back,
-# and exits 0 (main.js). --no-sandbox: Chromium's sandbox refuses root.
+# and exits 0 (main.js). --no-sandbox: Chromium's sandbox refuses root (the
+# Tauri build passes it by and its Node.js ignores it).
 out=$(cd /tmp && timeout 120 xvfb-run -a ./Shroudly.AppImage --no-sandbox --restore-proxy 2>&1) && code=0 || code=$?
 [ -n "$out" ] && echo "$out" | tail -n 20
 echo "$out" | grep -q 'libfuse\|FUSE to run\|FUSE setup\|fusermount' && fail "the AppImage could not mount itself with FUSE 3"

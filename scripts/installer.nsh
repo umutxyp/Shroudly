@@ -233,13 +233,26 @@
 ; so that step is not needed: this does the same job with tasklist and
 ; taskkill only — ask the app to close, force it if it does not, and ask the
 ; user if even that fails.
-!macro shroudlyFindApp _OUT
+; Since 2.6.96 the app is two programs: Shroudly.exe (the window shell) and
+; shroudly-node.exe beside it (resources\node), which ends by itself, its
+; system proxy put back, once the shell has gone. Both count as running, and
+; the second has a name of its own so that nobody else's node.exe is closed.
+!define SHROUDLY_NODE_EXE "shroudly-node.exe"
+
+!macro shroudlyFindImage _IMAGE _OUT
   !ifdef INSTALL_MODE_PER_ALL_USERS
-    nsExec::Exec `"$SYSDIR\cmd.exe" /c tasklist /FI "IMAGENAME eq ${APP_EXECUTABLE_FILENAME}" /FO csv | "$SYSDIR\find.exe" "${APP_EXECUTABLE_FILENAME}"`
+    nsExec::Exec `"$SYSDIR\cmd.exe" /c tasklist /FI "IMAGENAME eq ${_IMAGE}" /FO csv | "$SYSDIR\find.exe" /I "${_IMAGE}"`
   !else
-    nsExec::Exec `"$SYSDIR\cmd.exe" /c tasklist /FI "USERNAME eq %USERNAME%" /FI "IMAGENAME eq ${APP_EXECUTABLE_FILENAME}" /FO csv | "$SYSDIR\find.exe" "${APP_EXECUTABLE_FILENAME}"`
+    nsExec::Exec `"$SYSDIR\cmd.exe" /c tasklist /FI "USERNAME eq %USERNAME%" /FI "IMAGENAME eq ${_IMAGE}" /FO csv | "$SYSDIR\find.exe" /I "${_IMAGE}"`
   !endif
   Pop ${_OUT}
+!macroend
+
+!macro shroudlyFindApp _OUT
+  !insertmacro shroudlyFindImage "${APP_EXECUTABLE_FILENAME}" ${_OUT}
+  ${If} ${_OUT} != 0
+    !insertmacro shroudlyFindImage "${SHROUDLY_NODE_EXE}" ${_OUT}
+  ${EndIf}
 !macroend
 
 !macro shroudlyKillApp _FORCE
@@ -247,6 +260,16 @@
     nsExec::Exec `"$SYSDIR\cmd.exe" /c taskkill ${_FORCE} /im "${APP_EXECUTABLE_FILENAME}"`
   !else
     nsExec::Exec `"$SYSDIR\cmd.exe" /c taskkill ${_FORCE} /im "${APP_EXECUTABLE_FILENAME}" /fi "USERNAME eq %USERNAME%"`
+  !endif
+  Pop $R0
+!macroend
+
+; The Node part, forced: only once it had time to end by itself.
+!macro shroudlyKillNode
+  !ifdef INSTALL_MODE_PER_ALL_USERS
+    nsExec::Exec `"$SYSDIR\cmd.exe" /c taskkill /f /im "${SHROUDLY_NODE_EXE}"`
+  !else
+    nsExec::Exec `"$SYSDIR\cmd.exe" /c taskkill /f /im "${SHROUDLY_NODE_EXE}" /fi "USERNAME eq %USERNAME%"`
   !endif
   Pop $R0
 !macroend
@@ -262,6 +285,20 @@
     DetailPrint `Closing running "${PRODUCT_NAME}"...`
     !insertmacro shroudlyKillApp ""
     Sleep 300
+    ; The Node part puts the system proxy back as it ends: up to five
+    ; seconds for that before anything is forced.
+    StrCpy $R1 0
+    ${Do}
+      !insertmacro shroudlyFindApp $R0
+      ${If} $R0 != 0
+        ${ExitDo}
+      ${EndIf}
+      ${If} $R1 == 2
+        !insertmacro shroudlyKillApp "/f"
+      ${EndIf}
+      Sleep 500
+      IntOp $R1 $R1 + 1
+    ${LoopUntil} $R1 >= 10
     StrCpy $R1 0
     shroudlyLoop:
       IntOp $R1 $R1 + 1
@@ -269,6 +306,7 @@
       ${if} $R0 == 0
         Sleep 1000
         !insertmacro shroudlyKillApp "/f"
+        !insertmacro shroudlyKillNode
         !insertmacro shroudlyFindApp $R0
         ${if} $R0 == 0
           DetailPrint `Waiting for "${PRODUCT_NAME}" to close.`
@@ -483,6 +521,9 @@ Bu Shroudly Windows 10 ve 11 içindir. Windows 7 ve 8 için olanı şimdi indirm
   ReadEnvStr $1 LOCALAPPDATA
   ${If} $1 != ""
     RMDir /r "$1\shroudly-updater"
+    ; The Tauri build's window data (WebView2's folder); what it keeps of
+    ; the window's own settings is in the settings file as well.
+    RMDir /r "$1\me.codeshare.shroudly"
   ${EndIf}
   ReadEnvStr $1 APPDATA
   ${If} $1 != ""
@@ -532,6 +573,56 @@ Bu Shroudly Windows 10 ve 11 içindir. Windows 7 ve 8 için olanı şimdi indirm
     RMDir "$1\Shroudly"
   ${EndIf}
 !macroend
+
+;
+; The Tauri build (installer-tauri.nsh) draws its window with Microsoft
+; Edge WebView2, which Windows 11 has and Windows Update put on nearly every
+; Windows 10; a Windows 10 without it (LTSC, an offline or managed machine)
+; gets it here: Microsoft's own small installer, downloaded from Microsoft
+; and run only once its signature is checked (webview2-install.ps1); none of
+; Microsoft's code is carried in this installer. Without administrator
+; rights it installs for this user. Silent like the rest of an update; a
+; failure is said only when someone is there to read it: Shroudly runs
+; without the runtime all the same (tray, protection), and offers it again
+; when a window is asked for (tauri/src/winhost.rs).
+!ifdef SHROUDLY_TAURI
+!define SHROUDLY_WV2 "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+; Where this file is, fixed here: inside a macro it would be the script's.
+!define SHROUDLY_WV2_PS1 "${__FILEDIR__}\webview2-install.ps1"
+!macro shroudlyWebView2Version _OUT
+  ReadRegStr ${_OUT} HKLM "SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\${SHROUDLY_WV2}" "pv"
+  ${If} ${_OUT} == ""
+  ${OrIf} ${_OUT} == "0.0.0.0"
+    ReadRegStr ${_OUT} HKLM "SOFTWARE\Microsoft\EdgeUpdate\Clients\${SHROUDLY_WV2}" "pv"
+  ${EndIf}
+  ${If} ${_OUT} == ""
+  ${OrIf} ${_OUT} == "0.0.0.0"
+    ReadRegStr ${_OUT} HKCU "Software\Microsoft\EdgeUpdate\Clients\${SHROUDLY_WV2}" "pv"
+  ${EndIf}
+  ${If} ${_OUT} == "0.0.0.0"
+    StrCpy ${_OUT} ""
+  ${EndIf}
+!macroend
+
+!macro customInstall
+  !insertmacro shroudlyWebView2Version $R0
+  ${If} $R0 == ""
+    DetailPrint "Installing Microsoft Edge WebView2..."
+    InitPluginsDir
+    ; Downloaded from Microsoft and its signature checked first
+    ; (webview2-install.ps1): Shroudly's installer carries none of it.
+    File "/oname=$PLUGINSDIR\shroudly-webview2.ps1" "${SHROUDLY_WV2_PS1}"
+    nsExec::ExecToLog '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "$PLUGINSDIR\shroudly-webview2.ps1"'
+    Pop $R1
+    Delete "$PLUGINSDIR\shroudly-webview2.ps1"
+    !insertmacro shroudlyWebView2Version $R0
+    ${If} $R0 == ""
+      DetailPrint "Microsoft Edge WebView2 could not be installed (code $R1)."
+      MessageBox MB_OK|MB_ICONEXCLAMATION "Shroudly needs Microsoft Edge WebView2 to show its window, and it could not be installed now (code $R1). Shroudly is installed and protects you all the same; it offers WebView2 again when you open its window.$\r$\n$\r$\nShroudly, penceresini göstermek için Microsoft Edge WebView2'ye ihtiyaç duyar ve şu an kurulamadı (kod $R1). Shroudly kuruldu ve seni yine korur; penceresini açtığında WebView2'yi yeniden önerir." /SD IDOK
+    ${EndIf}
+  ${EndIf}
+!macroend
+!endif
 
 !macro customUnInstall
   !insertmacro shroudlyResetProxy

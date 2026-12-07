@@ -30,7 +30,10 @@ export function useWhatsNew() {
 export function WhatsNewBanner({ show, news }) {
   const { t } = useLanguage();
   if (!show || !news.version) return null;
-  const lines = t('whatsNewDesktop').split('\n').map((x) => x.trim()).filter(Boolean);
+  // The Tauri build says first what it changed itself (locales'
+  // whatsNewTauri); the Electron builds (Windows 7/8, older Linux) did not.
+  const tauri = typeof window !== 'undefined' && !!window.__TAURI_INTERNALS__;
+  const lines = `${tauri ? `${t('whatsNewTauri')}\n` : ''}${t('whatsNewDesktop')}`.split('\n').map((x) => x.trim()).filter(Boolean);
   return (
     <div role="note" data-testid="whats-new" className="no-drag mx-4 mb-3 rounded-[var(--radius-sm)] border py-2.5 pe-2 ps-3 sm:mx-5"
          style={{ background: 'var(--surface)', borderColor: 'var(--line)' }}>

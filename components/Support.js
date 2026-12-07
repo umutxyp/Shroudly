@@ -5,6 +5,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { CheckIcon, CopyIcon, HeartIcon } from './icons';
 import Select from './Select';
 import { ACCOUNTS, PAYPAL_QR, PAYPAL_URL, RECIPIENT, accountFor, canPayFrom, fieldLabel } from './donate';
+import { setUiPref } from './uiPrefs';
 
 const DAY = 24 * 60 * 60 * 1000;
 const FIRST_KEY = 'shroudly_support_first';
@@ -83,7 +84,7 @@ export function SupportSection({ focus = 0 }) {
     // Smooth only for those who have not asked the system for less motion.
     const calm = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     ref.current?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
-    try { localStorage.setItem(LATER_KEY, String(Date.now())); } catch {}
+    try { setUiPref(LATER_KEY, String(Date.now())); } catch {}
   }, [focus]);
 
   const regions = useMemo(() => {
@@ -159,14 +160,14 @@ export function useSupport() {
     try {
       const now = Date.now();
       let first = Number(localStorage.getItem(FIRST_KEY)) || 0;
-      if (!first) { first = now; localStorage.setItem(FIRST_KEY, String(now)); }
+      if (!first) { first = now; setUiPref(FIRST_KEY, String(now)); }
       const later = Number(localStorage.getItem(LATER_KEY)) || 0;
       setDue(now - first >= WAIT_DAYS * DAY && now - later >= AGAIN_DAYS * DAY);
     } catch {}
   }, []);
 
   const rest = () => {
-    try { localStorage.setItem(LATER_KEY, String(Date.now())); } catch {}
+    try { setUiPref(LATER_KEY, String(Date.now())); } catch {}
     setDue(false);
   };
   return { due, rest, canPay: country != null && canPayFrom(country) };

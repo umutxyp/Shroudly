@@ -7,7 +7,7 @@
 
   [![Release](https://img.shields.io/github/v/release/umutxyp/Shroudly)](https://github.com/umutxyp/Shroudly/releases/latest)
   [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-  [![Electron](https://img.shields.io/badge/Electron-43-47848F?logo=electron)](https://www.electronjs.org/)
+  [![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)](https://tauri.app/)
   [![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=next.js)](https://nextjs.org/)
   [![Windows](https://img.shields.io/badge/Windows-0078D6?logo=windows)](#)
   [![macOS](https://img.shields.io/badge/macOS-000000?logo=apple)](#)
@@ -315,8 +315,11 @@ curl -fsSL https://raw.githubusercontent.com/umutxyp/Shroudly/main/scripts/serve
 
 On Debian, Ubuntu, Fedora, RHEL and openSUSE (x86_64) it installs the newest
 release's own package, so its dependencies come with it; on arm64 the
-AppImage, unpacked. The download is checked against GitHub's SHA-256, a timer
-updates it once a week, and Chromium's sandbox stays on. What it does:
+AppImage, unpacked. Where glibc is 2.35 or newer that is the Tauri build,
+whose Snowflake proxy is a small program of its own (the Tor Project's
+library); older systems get the Linux-Compat build, with Chromium's sandbox
+on. The download is checked against GitHub's SHA-256 and a timer updates it
+once a week. What it does:
 `journalctl -u shroudly-helper -f` (a line when someone is helped, a summary
 every hour); to take it all away: `sudo shroudly-helper-install --remove`.
 The script is [`scripts/server/install-helper.sh`](scripts/server/install-helper.sh);
@@ -786,10 +789,11 @@ directly. That list maintains itself:
 
 | | Minimum | Notes |
 |---|---|---|
-| Windows 10 and 11 | **Windows 10** (64-bit Intel/AMD, ARM64, or 32-bit) | The installer for Windows 10 and 11 offers the Windows 7 and 8 one when it is run on an older Windows. |
+| Windows 10 and 11 | **Windows 10** (64-bit Intel/AMD, ARM64, or 32-bit) | The window is drawn by Microsoft Edge WebView2, which Windows 11 and nearly every Windows 10 already have; where it is missing, the installer fetches it from Microsoft. The installer for Windows 10 and 11 offers the Windows 7 and 8 one when it is run on an older Windows. |
 | Windows 7, 8 and 8.1 | **Windows 7 SP1** (64- or 32-bit, one installer for both) | The same app and engine on Electron 22, the last that runs there, with Windows' Universal C runtime beside the engine; it updates from its own feed. Not there: the last way out through Tor (the Tor Project's Tor needs Windows 10) and Advanced mode on 32-bit Windows. |
 | macOS | **macOS 12 Monterey** (Intel or Apple Silicon) | Older versions are told so by macOS itself rather than failing to launch. |
-| Linux | **glibc 2.25+** — Ubuntu 18.04, Debian 10, Fedora 26 or newer | AppImage (x64, ARM64, 32-bit ARM), plus native packages: .deb for Debian/Ubuntu (x64 and 32-bit ARM, armhf), .pacman for Arch/Manjaro, .rpm for Fedora/openSUSE/RHEL. 32-bit ARM (Raspberry Pi OS 32-bit) has everything but Advanced mode and Tor. The bypass engine itself only needs glibc 2.17, so it is never the limiting part. |
+| Linux | **glibc 2.35+** with WebKitGTK 4.1 — Ubuntu 22.04, Debian 12, Fedora 36, Arch, openSUSE Tumbleweed or newer | .deb for Debian/Ubuntu (x64 and ARM64), .rpm for Fedora/openSUSE, .pacman for Arch/Manjaro: each brings WebKitGTK with it. The AppImage (x64, ARM64) uses the system's WebKitGTK 4.1, which most desktops have. The bypass engine itself only needs glibc 2.17, so it is never the limiting part. |
+| Linux, older systems | **glibc 2.25+** — Ubuntu 18.04 and 20.04, Debian 10 and 11, RHEL 8 and 9, and 32-bit ARM (Raspberry Pi OS 32-bit) | The same app on Electron, as `...-Linux-Compat-...` (AppImage, .deb, .rpm, .pacman; ARM64 and 32-bit ARM AppImage, armhf .deb). A copy updates itself to the build above as soon as its system can run it. 32-bit ARM has everything but Advanced mode and Tor. |
 | Old Linux | **glibc 2.17+** — CentOS/RHEL 7, Debian 9, Ubuntu 16.04 and their like (64-bit Intel/AMD) | The same app and engine on Electron 22, as `...-OldLinux-x86_64.AppImage`, `-OldLinux-amd64.deb` and `-OldLinux-x86_64.rpm`; it updates from its own feed. Advanced mode and Tor work there too. Debian 9 first needs a newer libgbm1 from stretch-backports (`apt install -t stretch-backports libgbm1`). On a server it runs on a virtual display (Xvfb), which the server script installs. |
 | iPhone, iPad, Mac, Apple TV | **iOS 16**, **macOS 13**, **tvOS 17** or newer | The [App Store](https://apps.apple.com/app/id6830329471) (iPhone, iPad and Mac); an `.ipa` on the releases page for TrollStore or a paid developer account (not a free Apple ID) where the App Store is not an option ([details](#iphone-ipad-mac-and-apple-tv)). |
 | Android | **Android 8** or newer (phones, tablets, Android TV and Google TV; ARM 64/32-bit, x86_64) | [Google Play](https://play.google.com/store/apps/details?id=me.codeshare.shroudly), or an APK from the releases page: the main APK runs on every device, 32-bit ARM phones included; the smaller *arm64* APK on 64-bit ARM phones only. It works as a VPN on the phone, so every app goes through Shroudly; no root needed. To keep another VPN app connected, Settings → Advanced → Mode → Proxy only. |
@@ -815,10 +819,11 @@ These links always download the newest version (see [Releases](https://github.co
 | **Windows 7 / 8 / 8.1** | [Installer for 32- and 64-bit (.exe)](https://shroudly.codeshare.me/dl/windows7) | |
 | **macOS 12+** | [Intel Macs (.dmg)](https://shroudly.codeshare.me/dl/macos-x64) | [Apple Silicon, M1 or newer (.dmg)](https://shroudly.codeshare.me/dl/macos-arm64) |
 | **macOS 13+, Mac App Store** | **[Mac App Store](https://apps.apple.com/app/id6830329471)** | **[Mac App Store](https://apps.apple.com/app/id6830329471)** |
-| **Debian / Ubuntu / Mint** | [.deb](https://shroudly.codeshare.me/dl/linux-deb) | [AppImage](https://shroudly.codeshare.me/dl/linux-arm64) |
+| **Debian / Ubuntu / Mint** | [.deb](https://shroudly.codeshare.me/dl/linux-deb) | [.deb](https://shroudly.codeshare.me/dl/linux-arm64-deb) · [AppImage](https://shroudly.codeshare.me/dl/linux-arm64) |
 | **Arch / Manjaro / EndeavourOS** | [.pacman](https://shroudly.codeshare.me/dl/linux-pacman) | [AppImage](https://shroudly.codeshare.me/dl/linux-arm64) |
 | **Fedora / openSUSE / RHEL** | [.rpm](https://shroudly.codeshare.me/dl/linux-rpm) | [AppImage](https://shroudly.codeshare.me/dl/linux-arm64) |
-| **Any Linux** | [AppImage](https://shroudly.codeshare.me/dl/linux-x64) | [AppImage](https://shroudly.codeshare.me/dl/linux-arm64) |
+| **Any Linux** (with WebKitGTK 4.1) | [AppImage](https://shroudly.codeshare.me/dl/linux-x64) | [AppImage](https://shroudly.codeshare.me/dl/linux-arm64) |
+| **Older Linux** (Ubuntu 18.04/20.04, Debian 10/11, RHEL 8/9) | [AppImage](https://shroudly.codeshare.me/dl/linux-compat) · [.deb](https://shroudly.codeshare.me/dl/linux-compat-deb) · [.rpm](https://shroudly.codeshare.me/dl/linux-compat-rpm) · [.pacman](https://shroudly.codeshare.me/dl/linux-compat-pacman) | [AppImage](https://shroudly.codeshare.me/dl/linux-compat-arm64) |
 | **Old Linux** (CentOS / RHEL 7, Debian 9, Ubuntu 16.04) | [AppImage](https://shroudly.codeshare.me/dl/oldlinux) · [.deb](https://shroudly.codeshare.me/dl/oldlinux-deb) · [.rpm](https://shroudly.codeshare.me/dl/oldlinux-rpm) | |
 | **32-bit ARM Linux** (Raspberry Pi OS 32-bit, armhf) | | [AppImage](https://shroudly.codeshare.me/dl/linux-armv7l) · [.deb](https://shroudly.codeshare.me/dl/linux-armhf-deb) |
 | **Android 8+, Android TV, Google TV** | **[Google Play](https://play.google.com/store/apps/details?id=me.codeshare.shroudly)** · [APK](https://shroudly.codeshare.me/dl/android) | **[Google Play](https://play.google.com/store/apps/details?id=me.codeshare.shroudly)** · [APK](https://shroudly.codeshare.me/dl/android) (one APK for every phone, tablet and TV) |
@@ -832,7 +837,10 @@ These links always download the newest version (see [Releases](https://github.co
 - **Arch** — `sudo pacman -U Shroudly-*-Linux-x64.pacman`
 - **Fedora / RHEL** — `sudo dnf install ./Shroudly-*-Linux-x86_64.rpm`
 - **openSUSE** — `sudo zypper install ./Shroudly-*-Linux-x86_64.rpm`
-- **AppImage** — `chmod +x Shroudly-*.AppImage` and run it.
+- **AppImage** — `chmod +x Shroudly-*.AppImage` and run it (it uses the system's WebKitGTK 4.1;
+  without it, `sudo apt install libwebkit2gtk-4.1-0` or take the Linux-Compat AppImage).
+- **Older Linux** (glibc 2.25 to 2.34: Ubuntu 20.04, Debian 11, RHEL 8 and 9) — the same commands with the
+  `...-Linux-Compat-...` files.
 - **Android** — get it on [Google Play](https://play.google.com/store/apps/details?id=me.codeshare.shroudly) (updates come from Play), or
   download `Shroudly-…-Android.apk` on the phone and open it.
   Android asks once to allow installs from your browser; then tap the big
@@ -944,6 +952,22 @@ npm run build:core:all
 
 # optional: the privileged Advanced-mode engine
 npm run build:core:advanced   # or build:core:advanced:all to cross-build
+```
+
+The desktop app as released is the Tauri build: the same app run by Node.js
+under a small window shell (`tauri/`, Rust) that uses the system's web view.
+It also needs [Rust](https://rustup.rs/) and [Go](https://go.dev/) (for the
+Snowflake proxy, `snowflake-proxy/`); on Linux, WebKitGTK 4.1's development
+files. The release workflow does exactly this
+([tauri.yml](.github/workflows/tauri.yml)):
+
+```bash
+npm run build                                   # the interface
+node scripts/build-snowflake.js                 # the Snowflake proxy for this computer
+cargo build --release --manifest-path tauri/Cargo.toml
+node scripts/tauri-stage.js --app dist-tauri/app --shell tauri/target/release/shroudly   # Node.js + the app beside the shell
+npx electron-builder --linux deb --prepackaged dist-tauri/app -c electron-builder-tauri.js   # or --win nsis
+# macOS: node scripts/tauri-stage.js && (cd tauri && npx @tauri-apps/cli build --bundles app) && bash scripts/mac-sign.sh <the .app>
 ```
 
 Linux advanced builds need only a C compiler (or zig, to cross-build): the
@@ -1085,12 +1109,14 @@ allowed names through.
 Free code signing provided by [SignPath.io](https://about.signpath.io/),
 certificate by [SignPath Foundation](https://signpath.org/).
 
-- **What is signed:** the Windows installers (`Shroudly-<version>-Windows-x64-Setup.exe`
-  and `-arm64-Setup.exe`). They are built from this repository by the
-  [release workflow](.github/workflows/release.yml) on GitHub's own runners and
-  sent to SignPath from there; nothing built elsewhere is signed. Bundled
-  third-party binaries (Electron, the WinDivert driver) keep their own
-  publishers' signatures.
+- **What is signed:** the Windows installers (`Shroudly-<version>-Windows-x64-Setup.exe`,
+  `-arm64-Setup.exe` and `-ia32-Setup.exe`). They are built from this repository by the
+  [release workflow](.github/workflows/release.yml) and [its Tauri build](.github/workflows/tauri.yml)
+  on GitHub's own runners and sent to SignPath from there; nothing built elsewhere
+  is signed. Bundled third-party binaries (Node.js, the WinDivert driver) keep
+  their own publishers' signatures. Microsoft Edge WebView2 is not carried: where
+  it is missing, the installer downloads Microsoft's installer from Microsoft and
+  runs it only once its Microsoft signature checks out.
 - **Committers and reviewers:** [umutxyp](https://github.com/umutxyp). Changes from
   anyone else are reviewed before they are merged.
 - **Approvers:** [umutxyp](https://github.com/umutxyp). Every release is approved by
@@ -1226,7 +1252,7 @@ Shroudly does not collect personal data; the only personal data that ever reache
   countries* is on (on a computer; on phones and the Mac App Store app,
   *Help through this device*, below): its broker (`snowflake-broker.torproject.net`)
   is asked for someone to help about once a minute, its NAT probe once every
-  two days, and its relays (`snowflake.torproject.net`) carry what the people
+  two days (and on the Tauri build each time the proxy starts), and its relays (`snowflake.torproject.net`) carry what the people
   helped send. Those people connect to this computer over WebRTC, so they see
   its address, as a Tor bridge's; never anything else of it. Nothing is
   recorded of them; the window counts them, in memory.
@@ -1419,7 +1445,8 @@ MIT — see [LICENSE](LICENSE).
 
 ## Credits
 
-- [Electron](https://www.electronjs.org/), [Next.js](https://nextjs.org/), [Tailwind CSS](https://tailwindcss.com/)
+- [Tauri](https://tauri.app/) and [Node.js](https://nodejs.org/) (the desktop app), [Electron](https://www.electronjs.org/) (the builds for Windows 7/8 and older Linux), [Next.js](https://nextjs.org/), [Tailwind CSS](https://tailwindcss.com/)
+- The Tor Project's [Snowflake](https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/snowflake) proxy library (BSD-3-Clause), behind *Help people in censored countries* on the desktop.
 - Desync techniques inspired by the research behind `goodbyeDPI` and `zapret` — reimplemented independently in `shroudly-core`.
 - Censorship fingerprints from [OONI](https://ooni.org/)'s open [blocking-fingerprints](https://github.com/ooni/blocking-fingerprints) data.
 - [hev-socks5-tunnel](https://github.com/heiher/hev-socks5-tunnel) (MIT) carries the Android app's VPN traffic to the engine; [WinDivert](https://github.com/basil00/WinDivert) (LGPL) is Advanced mode's packet driver on Windows.

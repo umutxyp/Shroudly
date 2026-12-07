@@ -51,3 +51,10 @@ Thumbs.db
 # End-to-end screenshots and memory reports
 test-results/
 dist-legacy/
+# The Tauri build's staged resources (scripts/tauri-stage.js) and its target
+/tauri/stage/
+# The Tauri build's Snowflake proxy (scripts/build-snowflake.js)
+/electron/tools/snowflake/
+/dist-tauri/
+/tauri/target/
+/tauri/gen/

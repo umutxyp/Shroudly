@@ -13,6 +13,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { PowerIcon, SearchIcon, ShieldCheckIcon, LogsIcon, CloseIcon } from './icons';
+import { setUiPref } from './uiPrefs';
 
 const SEEN_KEY = 'shroudly_onboarded';
 const PAD = 10;         // breathing room around the highlighted control
@@ -56,7 +57,7 @@ export default function Onboarding({ onNavigate }) {
   // button, not left on Logs or halfway down Settings.
   const close = useCallback(() => {
     setOpen(false);
-    try { localStorage.setItem(SEEN_KEY, '1'); } catch {}
+    try { setUiPref(SEEN_KEY, '1'); } catch {}
     if (typeof onNavigate === 'function') onNavigate('control');
   }, [onNavigate]);
 

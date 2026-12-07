@@ -38,13 +38,25 @@ const ASSETS = [
   [`Shroudly-${version}-macOS-x64.dmg`, 'macOS · Intel Macs · Disk image (recommended)'],
   [`Shroudly-${version}-macOS-arm64.zip`, 'macOS · Apple Silicon (M1/M2/M3/M4) · Zip'],
   [`Shroudly-${version}-macOS-x64.zip`, 'macOS · Intel Macs · Zip'],
-  [`Shroudly-${version}-Linux-x86_64.AppImage`, 'Linux · Intel/AMD 64-bit · AppImage (any distro)'],
-  [`Shroudly-${version}-Linux-amd64.deb`, 'Linux · Intel/AMD 64-bit · Debian / Ubuntu package (.deb)'],
-  [`Shroudly-${version}-Linux-arm64.AppImage`, 'Linux · ARM 64-bit (e.g. Raspberry Pi 4/5) · AppImage'],
-  [`Shroudly-${version}-Linux-armv7l.AppImage`, 'Linux · ARM 32-bit (Raspberry Pi OS 32-bit, armhf) · AppImage'],
-  [`Shroudly-${version}-Linux-armv7l.deb`, 'Linux · ARM 32-bit (Raspberry Pi OS 32-bit, armhf) · Debian package (.deb)'],
+  // Linux, the Tauri build (glibc 2.35 and WebKitGTK 4.1: Ubuntu 22.04,
+  // Debian 12, Fedora 36 and later), updating from tauri-linux*.yml.
+  [`Shroudly-${version}-Linux-x86_64.AppImage`, 'Linux · Intel/AMD 64-bit · AppImage (Ubuntu 22.04, Debian 12, Fedora 36 and later)'],
+  [`Shroudly-${version}-Linux-amd64.deb`, 'Linux · Intel/AMD 64-bit · Debian / Ubuntu package (.deb; Ubuntu 22.04, Debian 12 and later)'],
+  [`Shroudly-${version}-Linux-x86_64.rpm`, 'Linux · Intel/AMD 64-bit · Fedora / openSUSE package (.rpm; Fedora 36 and later)'],
   [`Shroudly-${version}-Linux-x64.pacman`, 'Linux · Intel/AMD 64-bit · Arch / Manjaro package (.pacman)'],
-  [`Shroudly-${version}-Linux-x86_64.rpm`, 'Linux · Intel/AMD 64-bit · Fedora / openSUSE package (.rpm)'],
+  [`Shroudly-${version}-Linux-arm64.AppImage`, 'Linux · ARM 64-bit (e.g. Raspberry Pi 4/5) · AppImage'],
+  [`Shroudly-${version}-Linux-arm64.deb`, 'Linux · ARM 64-bit (e.g. Raspberry Pi OS 64-bit) · Debian package (.deb)'],
+  // Linux, the Electron build, for the systems the Tauri one does not run
+  // on (glibc 2.28 to 2.34: Ubuntu 20.04, Debian 11, RHEL 8 and 9; no
+  // WebKitGTK 4.1 for an AppImage; 32-bit ARM), updating from
+  // latest-linux*.yml, the feeds every copy before 2.6.96 reads.
+  [`Shroudly-${version}-Linux-Compat-x86_64.AppImage`, 'Linux, older systems (Ubuntu 20.04, Debian 11, RHEL 8/9) · Intel/AMD 64-bit · AppImage'],
+  [`Shroudly-${version}-Linux-Compat-amd64.deb`, 'Linux, older systems (Ubuntu 20.04, Debian 11) · Intel/AMD 64-bit · Debian / Ubuntu package (.deb)'],
+  [`Shroudly-${version}-Linux-Compat-x86_64.rpm`, 'Linux, older systems (RHEL/Rocky/Alma 8 and 9) · Intel/AMD 64-bit · package (.rpm)'],
+  [`Shroudly-${version}-Linux-Compat-x64.pacman`, 'Linux, without WebKitGTK 4.1 · Intel/AMD 64-bit · Arch / Manjaro package (.pacman)'],
+  [`Shroudly-${version}-Linux-Compat-arm64.AppImage`, 'Linux, older systems · ARM 64-bit · AppImage'],
+  [`Shroudly-${version}-Linux-Compat-armv7l.AppImage`, 'Linux · ARM 32-bit (Raspberry Pi OS 32-bit, armhf) · AppImage'],
+  [`Shroudly-${version}-Linux-Compat-armv7l.deb`, 'Linux · ARM 32-bit (Raspberry Pi OS 32-bit, armhf) · Debian package (.deb)'],
   // Old Linux, glibc 2.17 and later (CentOS 7, Debian 9, Ubuntu 16.04), where
   // the build above does not start: Electron 22 (electron-builder-legacy.js),
   // updating from its own feed (legacy-linux.yml).
@@ -63,21 +75,23 @@ const ASSETS = [
   [`Shroudly-${version}-iOS.ipa`, 'iPhone and iPad · iOS 16+ · for TrollStore or your own developer account (App Store soon)'],
   ['latest.yml', `Update data · Windows ${FEED}`],
   ['latest-mac.yml', `Update data · macOS ${FEED}`],
-  ['latest-linux.yml', `Update data · Linux x64 ${FEED}`],
-  ['latest-linux-arm64.yml', `Update data · Linux ARM ${FEED}`],
+  ['latest-linux.yml', `Update data · Linux x64, older systems ${FEED}`],
+  ['latest-linux-arm64.yml', `Update data · Linux ARM, older systems ${FEED}`],
+  ['tauri-linux.yml', `Update data · Linux x64 ${FEED}`],
+  ['tauri-linux-arm64.yml', `Update data · Linux ARM ${FEED}`],
   ['latest-linux-arm.yml', `Update data · Linux ARM 32-bit ${FEED}`],
   ['legacy.yml', `Update data · Windows 7 and 8 ${FEED}`],
   ['legacy-linux.yml', `Update data · Old Linux ${FEED}`],
 ];
 
-/* electron-builder lists the AppImage, .deb and .rpm in latest-linux.yml but
+/* electron-builder lists the AppImage, .deb and .rpm in the Linux feed but
  * not the .pacman, and electron-updater's pacman updater finds its file by
  * looking for that extension in the feed — so without this an Arch install
- * would never update. Add the entry with the same fields the others carry. */
-function addPacmanToLinuxFeed() {
+ * would never update. Add the entry with the same fields the others carry,
+ * to the Tauri build's feed and the Electron build's alike. */
+function addPacmanToLinuxFeed(feed, pkg) {
   const crypto = require('crypto');
-  const yml = path.join(dist, 'latest-linux.yml');
-  const pkg = `Shroudly-${version}-Linux-x64.pacman`;
+  const yml = path.join(dist, feed);
   const file = path.join(dist, pkg);
   if (!fs.existsSync(yml) || !fs.existsSync(file)) return;
   let text = fs.readFileSync(yml, 'utf8');
@@ -88,7 +102,7 @@ function addPacmanToLinuxFeed() {
   // Append to the end of the files: list, just before the top-level path:.
   text = text.replace(/\npath: /, `\n${entry}path: `);
   fs.writeFileSync(yml, text);
-  console.log(`  feed      added ${pkg} to latest-linux.yml`);
+  console.log(`  feed      added ${pkg} to ${feed}`);
 }
 
 /* Drop the universal installer from latest.yml and point the legacy
@@ -150,7 +164,8 @@ async function api(url, opts = {}) {
   }
   cleanWindowsFeed();
   cleanLegacyFeed();
-  addPacmanToLinuxFeed();
+  addPacmanToLinuxFeed('tauri-linux.yml', `Shroudly-${version}-Linux-x64.pacman`);
+  addPacmanToLinuxFeed('latest-linux.yml', `Shroudly-${version}-Linux-Compat-x64.pacman`);
   // Notes: an explicit file argument, else release-notes/v<version>.md if the
   // repo has one (that is what the CI release job uses).
   const repoNotes = path.join(root, 'release-notes', `v${version}.md`);

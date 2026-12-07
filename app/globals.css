@@ -633,3 +633,15 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
   }
 }
+
+/* Caption buttons the Tauri build draws on Windows and Linux (TitleBar.js),
+ * as the system draws them in the Electron build. */
+.caption-btn { color: var(--text-dim); background: transparent; transition: background-color 80ms linear; }
+.caption-btn:hover { background: color-mix(in srgb, var(--text-dim) 16%, transparent); }
+.caption-btn:active { background: color-mix(in srgb, var(--text-dim) 26%, transparent); }
+.caption-close:hover { background: #c42b1c; color: #fff; }
+.caption-close:active { background: #b22a1c; color: #fff; }
+@media (forced-colors: active) {
+  .caption-btn { color: CanvasText; }
+  .caption-btn:hover, .caption-close:hover { background: Highlight; color: HighlightText; }
+}

@@ -5,8 +5,8 @@
 # for armhf.
 set -eu
 cd dist
-f=$(ls ./*-Linux-armv7l.AppImage)
-d=$(ls ./*-Linux-armv7l.deb)
+f=$(ls ./*-Linux-Compat-armv7l.AppImage)
+d=$(ls ./*-Linux-Compat-armv7l.deb)
 uname -m
 # An AppImage marks its ELF header with "AI\2" in bytes 8-10, which QEMU's
 # binfmt entry (bytes 8-15 zero) does not take for an ARM program: a copy

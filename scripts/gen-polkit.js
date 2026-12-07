@@ -24,7 +24,11 @@ const ROOT = path.join(__dirname, '..');
 const OUT = path.join(__dirname, 'linux', 'me.codeshare.shroudly.policy');
 // Where electron-builder's deb, rpm and pacman put the app (/opt/<productName>),
 // and where advanced-mode.js (advBinaryPath) finds the engine in it.
-const ENGINE = '/opt/Shroudly/resources/app.asar.unpacked/electron/tools/core/linux-x64/shroudly-core-adv';
+// One action per processor the packages are made for (x64, and arm64 since
+// 2.6.96): pkexec picks the action whose exec.path is the program it runs.
+const engine = (arch) => `/opt/Shroudly/resources/app.asar.unpacked/electron/tools/core/linux-${arch}/shroudly-core-adv`;
+const ENGINE = engine('x64');
+const ENGINES = { x64: ENGINE, arm64: engine('arm64') };
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -48,16 +52,18 @@ function render() {
     '  <vendor>Shroudly</vendor>',
     '  <vendor_url>https://github.com/umutxyp/Shroudly</vendor_url>',
     '  <icon_name>shroudly</icon_name>',
-    '  <action id="me.codeshare.shroudly.advanced">',
-    ...lines('polkitAdvancedDescription', 'description'),
-    ...lines('polkitAdvancedMessage', 'message'),
-    '    <defaults>',
-    '      <allow_any>auth_admin</allow_any>',
-    '      <allow_inactive>auth_admin</allow_inactive>',
-    '      <allow_active>auth_admin</allow_active>',
-    '    </defaults>',
-    `    <annotate key="org.freedesktop.policykit.exec.path">${ENGINE}</annotate>`,
-    '  </action>',
+    ...Object.entries(ENGINES).flatMap(([arch, exe]) => [
+      `  <action id="me.codeshare.shroudly.advanced${arch === 'x64' ? '' : `-${arch}`}">`,
+      ...lines('polkitAdvancedDescription', 'description'),
+      ...lines('polkitAdvancedMessage', 'message'),
+      '    <defaults>',
+      '      <allow_any>auth_admin</allow_any>',
+      '      <allow_inactive>auth_admin</allow_inactive>',
+      '      <allow_active>auth_admin</allow_active>',
+      '    </defaults>',
+      `    <annotate key="org.freedesktop.policykit.exec.path">${exe}</annotate>`,
+      '  </action>',
+    ]),
     '</policyconfig>',
     '',
   ].join('\n');
@@ -78,4 +84,4 @@ if (want == null) {
   console.log(`[polkit] wrote ${path.relative(ROOT, OUT)}`);
 }
 
-module.exports = { ENGINE, render };
+module.exports = { ENGINE, ENGINES, render };
