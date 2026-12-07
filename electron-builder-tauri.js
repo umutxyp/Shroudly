@@ -33,11 +33,14 @@ const base = require('./package.json').build;
 
 const deps = {
   // Libraries the shell is linked with (ldd; scripts/ci-linux-package-test.sh
-  // checks nothing is missing once installed), the tray's appindicator
-  // (loaded at run time), and what opens links and asks for a password.
-  deb: ['libwebkit2gtk-4.1-0', 'libgtk-3-0', 'libxdo3', 'libayatana-appindicator3-1 | libappindicator3-1', 'xdg-utils'],
-  rpm: ['libwebkit2gtk-4.1.so.0()(64bit)', 'libgtk-3.so.0()(64bit)', 'libxdo.so.3()(64bit)', 'xdg-utils'],
-  pacman: ['webkit2gtk-4.1', 'gtk3', 'xdotool', 'libayatana-appindicator', 'xdg-utils'],
+  // checks nothing is missing once installed): the web view, GTK, and
+  // libXss (user-idle asks X11's screen saver how long the user is away).
+  // Not libxdo: the shell does not use tauri's linux-libxdo, and Fedora 45
+  // no longer has libxdo.so.3. Then the tray's appindicator (loaded at run
+  // time), and what opens links and asks for a password.
+  deb: ['libwebkit2gtk-4.1-0', 'libgtk-3-0', 'libxss1', 'libayatana-appindicator3-1 | libappindicator3-1', 'xdg-utils'],
+  rpm: ['libwebkit2gtk-4.1.so.0()(64bit)', 'libgtk-3.so.0()(64bit)', 'libXss.so.1()(64bit)', 'xdg-utils'],
+  pacman: ['webkit2gtk-4.1', 'gtk3', 'libxss', 'libayatana-appindicator', 'xdg-utils'],
 };
 
 module.exports = {

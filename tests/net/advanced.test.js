@@ -751,7 +751,7 @@ function windowsArgv(line) {
 
   // VML-4: the polkit action the deb, rpm and pacman packages install.
   {
-    const { ENGINE, render } = require(path.join(ROOT, 'scripts', 'gen-polkit.js'));
+    const { ENGINE, ENGINES, render } = require(path.join(ROOT, 'scripts', 'gen-polkit.js'));
     const file = path.join(ROOT, 'scripts', 'linux', 'me.codeshare.shroudly.policy');
     const policy = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
     const pkg = require(path.join(ROOT, 'package.json'));
@@ -760,6 +760,10 @@ function windowsArgv(line) {
     t.ok(ENGINE === `/opt/${pkg.build.productName}/resources/app.asar.unpacked/electron/tools/core/linux-x64/shroudly-core-adv`
       && policy.includes(`<annotate key="org.freedesktop.policykit.exec.path">${ENGINE}</annotate>`),
     `it names the engine where the packages install it (${ENGINE})`);
+    t.ok(Object.keys(ENGINES).join() === 'x64,arm64'
+      && Object.entries(ENGINES).every(([a, e]) => e === ENGINE.replace('linux-x64', `linux-${a}`) && policy.includes(`<annotate key="org.freedesktop.policykit.exec.path">${e}</annotate>`))
+      && (policy.match(/<action id="me\.codeshare\.shroudly\.advanced(-arm64)?">/g) || []).length === 2,
+    'and the arm64 package\'s engine with an action of its own');
     t.ok(langs.length === 31 && langs.filter((l) => l !== 'en').every((l) => policy.includes(`<message xml:lang="${l}">`)) && /<message>Shroudly needs administrator permission/.test(policy),
       'its message is in all 31 languages');
     const map = 'scripts/linux/me.codeshare.shroudly.policy=/usr/share/polkit-1/actions/me.codeshare.shroudly.policy';

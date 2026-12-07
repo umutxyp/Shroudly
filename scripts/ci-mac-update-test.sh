@@ -111,5 +111,9 @@ codesign --verify --deep --strict "$APP" || fail "the swapped app's signature"
 ok "the updater's swap script put the Tauri build in the old app's place"
 
 # It starts, on this processor, as a computer starts it.
-SHROUDLY_TAURI_BIN="$APP/Contents/MacOS/Shroudly" node "$ROOT/tests/e2e/tauri.test.js"
+SHROUDLY_TAURI_BIN="$APP/Contents/MacOS/Shroudly" node "$ROOT/tests/e2e/tauri.test.js" || {
+  echo "--- the swapped app as it is now ---"
+  ls -la "$APP/Contents" "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Resources/node" 2>&1 | head -n 80
+  fail "the swapped app does not start as it should"
+}
 echo "== macOS $ARCH: disk image, update zip, and $OLD (Electron) swapped for the Tauri build"

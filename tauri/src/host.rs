@@ -39,10 +39,26 @@ fn resources_dir() -> PathBuf {
         crate_name: env!("CARGO_PKG_NAME"),
     };
     let own = exe().and_then(|e| e.parent().map(Path::to_path_buf)).unwrap_or_default();
-    let tauri = tauri::utils::platform::resource_dir(&info, &tauri::Env::default()).ok().map(plain);
+    let tauri = match tauri::utils::platform::resource_dir(&info, &tauri::Env::default()) {
+        Ok(d) => Some(plain(d)),
+        Err(e) => { crate::trace(&format!("Tauri names no resource folder: {e}")); None }
+    };
     let has_node = |d: &Path| d.join("node").join(NODE_EXE).is_file();
-    let found = tauri.iter().cloned().chain([own.join("resources"), own.clone()]).find(|d| has_node(d));
-    found.or(tauri).unwrap_or(own)
+    // macOS: Contents/Resources beside Contents/MacOS, as it is, should
+    // Tauri's (which resolves it first) have failed.
+    let bundle = if cfg!(target_os = "macos") { own.parent().map(|c| c.join("Resources")) } else { None };
+    let tried: Vec<PathBuf> = tauri.iter().cloned().chain(bundle).chain([own.join("resources"), own.clone()]).collect();
+    match tried.iter().find(|d| has_node(d)) {
+        Some(d) => d.clone(),
+        None => {
+            let why: Vec<String> = tried.iter().map(|d| {
+                let f = d.join("node").join(NODE_EXE);
+                format!("{} ({})", f.display(), std::fs::metadata(&f).map(|m| format!("{:?}", m.file_type())).unwrap_or_else(|e| e.to_string()))
+            }).collect();
+            eprintln!("Shroudly: no Node.js runtime found; looked at {}", why.join(", "));
+            tauri.unwrap_or(own)
+        }
+    }
 }
 
 /// Windows gives paths as \\?\D:\... (its "verbatim" form), which Node.js
