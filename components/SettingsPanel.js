@@ -420,6 +420,7 @@ function OwnServer({ value, list, onSave, onRemove }) {
               <li key={l} className="flex flex-wrap items-center gap-2">
                 <span dir="ltr" className="mono min-w-0 flex-1 text-[12.5px] leading-snug wrap-anywhere" style={{ color: 'var(--text)', textAlign: 'start' }}>{serverShown(l) || maskLink(l)}</span>
                 <button type="button" disabled={!!(state && state.testing)} onClick={() => use(l)}
+                        aria-label={`${t('ownServerUseThis')}: ${serverShown(l) || ''}`}
                         className="btn btn-ghost flex-[0_0_auto] rounded-[var(--radius-sm)] px-3 py-1.5 text-[12.5px] font-semibold">
                   {t('ownServerUseThis')}
                 </button>

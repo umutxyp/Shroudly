@@ -588,18 +588,18 @@ open class MainActivity : Activity() {
     /* A note from Shroudly's makers (RemoteConfig.notice: signed, plain text,
      * a link only to Shroudly's own pages or its store listings), until it is
      * closed. Not over "What's new"; it comes at the next opening then. */
-    private var noticeOpen = false
+    private var remoteNoticeOpen = false
     private fun showRemoteNotice() {
-        if (noticeOpen || whatsNewOpen) return
+        if (remoteNoticeOpen || whatsNewOpen) return
         val n = try { RemoteConfig.notice(this) } catch (_: Exception) { null } ?: return
         try {
             val b = AlertDialog.Builder(this)
                 .setMessage(n.text)
                 .setNegativeButton(R.string.noticeClose) { _, _ -> RemoteConfig.closeNotice(this, n.id) }
-                .setOnDismissListener { noticeOpen = false }
+                .setOnDismissListener { remoteNoticeOpen = false }
             if (n.link != null) b.setPositiveButton(R.string.noticeOpen) { _, _ -> RemoteConfig.closeNotice(this, n.id); open(n.link) }
             b.show()
-            noticeOpen = true
+            remoteNoticeOpen = true
         } catch (_: Exception) {}
     }
 
