@@ -118,4 +118,24 @@ class RemoteConfigTest {
         assertEquals(mapOf("snowflake" to listOf("snowflake 192.0.2.3:80 ABC")), RemoteConfig.torBridges(eff))
         assertEquals(listOf("www.aparat.com"), RemoteConfig.decoyNames(JSONObject("""{"decoyNames":{"IR":["www.aparat.com","bad name"]}}"""), "ir"))
     }
+
+    @Test
+    fun aNoticeIsPlainTextWithOnlyOwnLinks() {
+        val now = java.time.Instant.parse("2026-12-11T00:00:00Z").toEpochMilli()
+        fun n(extra: String, lang: String = "en") = RemoteConfig.notice(JSONObject("""{"notice":{"id":"upd-2026-12","text":{"en":"Update once","tr":"Bir kez güncelleyin","pt":"Atualize"}$extra}}"""), lang, now)
+        assertEquals("Bir kez güncelleyin", n("", "tr")?.text)
+        assertEquals("Atualize", n("", "pt-BR")?.text)
+        assertEquals("Update once", n("", "ja")?.text)
+        assertEquals("https://shroudly.codeshare.me/", n(""","link":"https://shroudly.codeshare.me/"""")?.link)
+        assertEquals("https://github.com/umutxyp/Shroudly/releases/latest", n(""","link":"https://github.com/umutxyp/Shroudly/releases/latest"""")?.link)
+        for (bad in listOf("http://shroudly.codeshare.me/", "https://evil.example/", "https://shroudly.codeshare.me.evil.example/", "https://github.com/someone/else",
+                "https://user:pw@codeshare.me/", "https://codeshare.me:8443/", "javascript:alert(1)")) assertNull(bad, n(""","link":"$bad"""")?.link)
+        assertEquals("<b>x</b> hi\nthere", RemoteConfig.notice(JSONObject().put("notice", JSONObject().put("id", "a").put("text", JSONObject().put("en", "<b>x</b>\u202e\u0007 hi\r\nthere"))), "en", now)?.text)
+        assertEquals(600, RemoteConfig.notice(JSONObject().put("notice", JSONObject().put("id", "a").put("text", JSONObject().put("en", "x".repeat(5000)))), "en", now)?.text?.length)
+        assertNull(RemoteConfig.notice(JSONObject("""{"notice":{"id":"no spaces","text":{"en":"x"}}}"""), "en", now))
+        assertNull(RemoteConfig.notice(JSONObject("""{"notice":{"id":"a","text":{}}}"""), "en", now))
+        assertTrue(n(""","until":"2026-12-31T00:00:00Z"""") != null)
+        assertNull(n(""","until":"2026-12-01T00:00:00Z""""))
+        assertNull(n(""","until":"2026-12-31""""))
+    }
 }

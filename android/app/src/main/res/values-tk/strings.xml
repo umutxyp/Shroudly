@@ -216,6 +216,8 @@
     <string name="navStats">Statistika</string>
     <string name="noLogs">Entek ýazgy ýok</string>
     <string name="notProtected">Goragsyz</string>
+    <string name="noticeClose">Ýap</string>
+    <string name="noticeOpen">Aç</string>
     <string name="onlineNow">Häzir onlaýn</string>
     <string name="onlineNowDesc">Häzir Shroudly-ni ulanýan adamlar, bütin dünýä boýunça</string>
     <string name="openSourceDesc">Shroudly mugt we MIT ygtyýarnamasy boýunça açyk çeşmeli: islendik adam onuň koduny okap, barlap we ýygnap bilýär.</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">Ulanylýar: {server}</string>
     <string name="ownServerOff">Ulanmagy bes et</string>
     <string name="ownServerOk">Işleýär: saýt onuň üsti bilen {ms} ms-da açyldy. Ulanylýar.</string>
+    <string name="ownServerRemove">Aýyr</string>
+    <string name="ownServerSaved">Ýatda saklanan serwerler</string>
+    <string name="ownServerUseThis">Ulan</string>
     <string name="ownServerWhyAsks">ol ulanyjy adyny we paroly soraýar</string>
     <string name="ownServerWhyAuth">ol ulanyjy adyny ýa-da paroly kabul etmedi</string>
     <string name="ownServerWhyCert">onuň sertifikaty öz ady üçin hakyky däl</string>
@@ -342,7 +347,7 @@
     <string name="upload">Iberiş</string>
     <string name="uptime">Işlän wagty</string>
     <string name="versionLabel">Wersiýa {version}</string>
-    <string name="whatsNewAndroid">Google-yň käbir serwerlerini petikleýän torlarda YouTube suratlary has ýygy ýüklenýär: Shroudly jogap berýän birnäçe Google serwerini ýatda saklaýar we olary yzly-yzyna synap görýär.</string>
+    <string name="whatsNewAndroid">Öz serweriňiz indi birnäçe serweri saklaýar: olaryň arasynda bir basyş bilen geçiň ýa-da birini pozman ulanmagy bes ediň.\nGoogle-yň käbir serwerlerini petikleýän torlarda YouTube suratlary has ýygy ýüklenýär: Shroudly jogap berýän birnäçe Google serwerini ýatda saklaýar we olary yzly-yzyna synap görýär.</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
 </resources>

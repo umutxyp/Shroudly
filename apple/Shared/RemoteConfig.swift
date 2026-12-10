@@ -124,6 +124,56 @@ enum RemoteConfig {
         return [engineArgs(eff["engineArgs"]).joined(separator: " "), decoys, "\((eff["torAllowed"] as? Bool) ?? true)", bridges].joined(separator: "|")
     }
 
+    // ── a note from Shroudly's makers (the desktop's remote-config.js notice) ──
+    // Plain text only, a link only to these hosts over https, closed for good.
+
+    static let noticeHosts = ["shroudly.codeshare.me", "codeshare.me", "github.com", "apps.apple.com", "play.google.com"]
+    static let noticeMax = 600
+    struct Notice: Equatable, Identifiable { let id: String; let text: String; let link: URL? }
+
+    static func noticeLink(_ v: Any?) -> URL? {
+        guard let s = v as? String, s.count <= 300, let c = URLComponents(string: s),
+              c.scheme?.lowercased() == "https", c.user == nil, c.password == nil, c.port == nil,
+              let host = c.host?.lowercased(), noticeHosts.contains(host) else { return nil }
+        if host == "github.com" && c.path.range(of: "^/umutxyp/Shroudly(/|$)", options: .regularExpression) == nil { return nil }
+        return c.url
+    }
+
+    static func noticeText(_ texts: Any?, _ lang: String) -> String? {
+        guard let t = texts as? [String: Any] else { return nil }
+        let l = lang.lowercased()
+        for k in [l, String(l.split(separator: "-").first ?? ""), "en"] {
+            guard let v = t[k] as? String else { continue }
+            var s = v.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+            s = s.replacingOccurrences(of: "[\\u0000-\\u0009\\u000B-\\u001F\\u007F\\u202A-\\u202E\\u2066-\\u2069]", with: "", options: .regularExpression)
+            s = String(s.trimmingCharacters(in: .whitespacesAndNewlines).prefix(noticeMax))
+            if !s.isEmpty { return s }
+        }
+        return nil
+    }
+
+    static func notice(_ eff: [String: Any], lang: String, now: Date = Date()) -> Notice? {
+        guard let n = eff["notice"] as? [String: Any], let id = n["id"] as? String,
+              id.range(of: "^[A-Za-z0-9._-]{1,40}$", options: .regularExpression) != nil else { return nil }
+        if n["until"] != nil {
+            guard let u = n["until"] as? String, u.range(of: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$", options: .regularExpression) != nil,
+                  let d = ISO8601DateFormatter().date(from: u), d > now else { return nil }
+        }
+        guard let text = noticeText(n["text"], lang) else { return nil }
+        return Notice(id: id, text: text, link: n["link"] == nil ? nil : noticeLink(n["link"]))
+    }
+
+    /* The notice for this device in the app's language, unless closed. */
+    static func notice() -> Notice? {
+        let lang = Bundle.main.preferredLocalizations.first ?? "en"
+        guard let n = notice(settings(), lang: lang) else { return nil }
+        return closedNotices().contains(n.id) ? nil : n
+    }
+    private static func closedNotices() -> [String] { UserDefaults.standard.stringArray(forKey: "noticeClosed") ?? [] }
+    static func closeNotice(_ id: String) {
+        UserDefaults.standard.set(Array((closedNotices().filter { $0 != id } + [id]).suffix(50)), forKey: "noticeClosed")
+    }
+
     static func reportOffer(_ eff: [String: Any]) -> String {
         let r = eff["reportOffer"] as? String ?? ""
         return ["fault", "always", "never"].contains(r) ? r : "fault"

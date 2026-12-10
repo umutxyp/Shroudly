@@ -133,6 +133,8 @@
 "noLogs" = "Ainda não há entradas de registro";
 "noLogsFiltered" = "Nenhuma entrada corresponde a este filtro";
 "notProtected" = "Sem proteção";
+"noticeClose" = "Fechar";
+"noticeOpen" = "Abrir";
 "onlineNow" = "Online agora";
 "onlineNowDesc" = "Pessoas usando o Shroudly agora, no mundo todo";
 "openSourceDesc" = "O Shroudly é gratuito e de código aberto sob a licença MIT: qualquer pessoa pode ler, auditar e compilar o código.";
@@ -148,6 +150,9 @@
 "ownServerExit" = "Pelo seu próprio servidor. Os sites veem: {ip}";
 "ownServerInUse" = "Em uso: {server}";
 "ownServerOff" = "Parar de usar";
+"ownServerRemove" = "Remover";
+"ownServerSaved" = "Servidores salvos";
+"ownServerUseThis" = "Usar";
 "ownServerWhyAsks" = "ele pede nome de usuário e senha";
 "ownServerWhyAuth" = "ele recusou o nome de usuário ou a senha";
 "ownServerWhyCert" = "o certificado dele não é válido para o nome dele";
@@ -233,7 +238,7 @@
 "upload" = "Enviado";
 "uptime" = "Tempo ativo";
 "versionLabel" = "Versão {version}";
-"whatsNewApple" = "As imagens do YouTube carregam com mais frequência em redes que bloqueiam alguns servidores do Google: o Shroudly guarda vários servidores do Google que respondem e tenta um após o outro.";
-"whatsNewMac" = "As imagens do YouTube carregam com mais frequência em redes que bloqueiam alguns servidores do Google: o Shroudly guarda vários servidores do Google que respondem e tenta um após o outro.";
+"whatsNewApple" = "O seu próprio servidor guarda vários servidores: alterne entre eles com um toque ou pare de usar um sem perdê-lo.\nAs imagens do YouTube carregam com mais frequência em redes que bloqueiam alguns servidores do Google: o Shroudly guarda vários servidores do Google que respondem e tenta um após o outro.";
+"whatsNewMac" = "O seu próprio servidor guarda vários servidores: alterne entre eles com um toque ou pare de usar um sem perdê-lo.\nAs imagens do YouTube carregam com mais frequência em redes que bloqueiam alguns servidores do Google: o Shroudly guarda vários servidores do Google que respondem e tenta um após o outro.";
 "whatsNewOk" = "Entendi";
 "whatsNewTitle" = "Novidades da {version}";

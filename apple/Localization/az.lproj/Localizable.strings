@@ -133,6 +133,8 @@
 "noLogs" = "Hələ qeyd yoxdur";
 "noLogsFiltered" = "Bu filtrə uyğun qeyd yoxdur";
 "notProtected" = "Qorunmur";
+"noticeClose" = "Bağla";
+"noticeOpen" = "Aç";
 "onlineNow" = "İndi onlayn";
 "onlineNowDesc" = "Hazırda bütün dünyada Shroudly istifadə edən insanlar";
 "openSourceDesc" = "Shroudly pulsuzdur və MIT lisenziyası ilə açıq mənbəlidir: hər kəs onun kodunu oxuya, yoxlaya və yığa bilər.";
@@ -148,6 +150,9 @@
 "ownServerExit" = "Öz serveriniz üzərindən. Saytların gördüyü ünvan: {ip}";
 "ownServerInUse" = "İstifadədədir: {server}";
 "ownServerOff" = "İstifadəni dayandır";
+"ownServerRemove" = "Sil";
+"ownServerSaved" = "Saxlanmış serverlər";
+"ownServerUseThis" = "İstifadə et";
 "ownServerWhyAsks" = "istifadəçi adı və şifrə istəyir";
 "ownServerWhyAuth" = "istifadəçi adını və ya şifrəni qəbul etmədi";
 "ownServerWhyCert" = "sertifikatı öz adı üçün etibarlı deyil";
@@ -233,7 +238,7 @@
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Google-un bəzi serverlərini bloklayan şəbəkələrdə YouTube şəkilləri daha tez-tez yüklənir: Shroudly cavab verən bir neçə Google serverini yadda saxlayır və onları növbə ilə sınayır.";
-"whatsNewMac" = "Google-un bəzi serverlərini bloklayan şəbəkələrdə YouTube şəkilləri daha tez-tez yüklənir: Shroudly cavab verən bir neçə Google serverini yadda saxlayır və onları növbə ilə sınayır.";
+"whatsNewApple" = "Öz serveriniz artıq bir neçə serveri saxlayır: onlar arasında bir toxunuşla keçin və ya birini silmədən istifadəni dayandırın.\nGoogle-un bəzi serverlərini bloklayan şəbəkələrdə YouTube şəkilləri daha tez-tez yüklənir: Shroudly cavab verən bir neçə Google serverini yadda saxlayır və onları növbə ilə sınayır.";
+"whatsNewMac" = "Öz serveriniz artıq bir neçə serveri saxlayır: onlar arasında bir toxunuşla keçin və ya birini silmədən istifadəni dayandırın.\nGoogle-un bəzi serverlərini bloklayan şəbəkələrdə YouTube şəkilləri daha tez-tez yüklənir: Shroudly cavab verən bir neçə Google serverini yadda saxlayır və onları növbə ilə sınayır.";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";

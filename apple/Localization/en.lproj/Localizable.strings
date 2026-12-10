@@ -133,6 +133,8 @@
 "noLogs" = "No log entries yet";
 "noLogsFiltered" = "No entries match this filter";
 "notProtected" = "Not protected";
+"noticeClose" = "Close";
+"noticeOpen" = "Open";
 "onlineNow" = "Online now";
 "onlineNowDesc" = "People using Shroudly right now, worldwide";
 "openSourceDesc" = "Shroudly is free and open source under the MIT license: anyone can read, audit and build its code.";
@@ -148,6 +150,9 @@
 "ownServerExit" = "Through your own server. Sites see: {ip}";
 "ownServerInUse" = "In use: {server}";
 "ownServerOff" = "Stop using";
+"ownServerRemove" = "Remove";
+"ownServerSaved" = "Saved servers";
+"ownServerUseThis" = "Use";
 "ownServerWhyAsks" = "it asks for a user name and password";
 "ownServerWhyAuth" = "it refused the user name or password";
 "ownServerWhyCert" = "its certificate is not valid for its name";
@@ -233,7 +238,7 @@
 "upload" = "Upload";
 "uptime" = "Uptime";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "YouTube's pictures load more often on networks that block some of Google's servers: Shroudly keeps several of Google's servers that answer and tries them one after another.";
-"whatsNewMac" = "YouTube's pictures load more often on networks that block some of Google's servers: Shroudly keeps several of Google's servers that answer and tries them one after another.";
+"whatsNewApple" = "Your own server keeps several servers: switch between them with a tap, or stop using one without losing it.\nYouTube's pictures load more often on networks that block some of Google's servers: Shroudly keeps several of Google's servers that answer and tries them one after another.";
+"whatsNewMac" = "Your own server keeps several servers: switch between them with a tap, or stop using one without losing it.\nYouTube's pictures load more often on networks that block some of Google's servers: Shroudly keeps several of Google's servers that answer and tries them one after another.";
 "whatsNewOk" = "Got it";
 "whatsNewTitle" = "What's new in {version}";

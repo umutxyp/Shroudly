@@ -797,6 +797,11 @@ function startRemoteConfig() {
       addLog('info', 'Remote settings: the engine starts again with them');
       engine.restart().catch((e) => { if (e.code !== 'security_blocked') addLog('error', `Start failed: ${e.message}`); broadcastStatus(false); });
     }
+    if (changed) {
+      // A new note for the window, and a copy told it must update looks now.
+      try { toWindow('notice', currentNotice()); } catch {}
+      if (updater && updater._required()) updater.check().catch(() => {});
+    }
   }).catch(() => {});
   };
   setTimeout(() => look(false), 20000).unref?.();
@@ -1839,6 +1844,9 @@ app.whenReady().then(async () => {
   updater = new Updater({
     log: addLog,
     store,
+    // The remote settings' updateBelow: this copy updates even with
+    // automatic updates off (remote-config.js).
+    required: () => { const v = require('./remote-config').updateBelow(remoteSettings()); return !!v && require('./remote-config').cmpVersion(app.getVersion(), v) < 0; },
     // "will restart to install it", or "open Shroudly to install it": an
     // install that asks for a password (a Linux package) or an
     // administrator's permission (Windows, installed for everyone), which
@@ -3804,7 +3812,8 @@ setInterval(() => { ensureAdblock().catch(() => {}); }, 60 * 60 * 1000).unref();
 
 /* Settings, "Your own server" (own-server.js): a link, or null for none.
  * Refused with the reason when it cannot be read; the engine restarts with
- * it (or without). */
+ * it (or without). A link used is kept in the saved list (ownServers,
+ * issue #114); null stops using it and keeps it there. */
 function setOwnServer(value) {
   const was = store.get('ownServer') || null;
   if (value == null || value === '') {
@@ -3815,12 +3824,25 @@ function setOwnServer(value) {
     const p = OwnServer.parseLink(value);
     if (!p.ok) return { success: false, error: p.error, method: p.method, what: p.what };
     const link = String(value).trim();
+    store.set('ownServers', OwnServer.withSaved(store.get('ownServers'), link));
     if (link === was) return { success: true };
     store.set('ownServer', link);
     addLog('info', `Your own server: ${OwnServer.describe(p)}; every site goes through it`);
   }
   scheduleEngineRestart();
   return { success: true };
+}
+/* A saved server removed; the one in use stops too. */
+function removeOwnServer(value) {
+  const link = String(value || '').trim();
+  store.set('ownServers', OwnServer.withoutSaved(store.get('ownServers'), link));
+  if (link && link === store.get('ownServer')) return setOwnServer(null);
+  return { success: true };
+}
+/* Before 2.7.0 one server was kept, the one in use: it starts the list. */
+{
+  const own = store.get('ownServer');
+  if (!Array.isArray(store.get('ownServers'))) store.set('ownServers', own ? OwnServer.withSaved([], own) : []);
 }
 ipcMain.handle('ownserver:test', (e, link) => (engine ? engine.testOwnServer(link) : { ok: false, why: 'noAnswer' }));
 
@@ -3904,6 +3926,8 @@ ipcMain.handle('dns:test', async (e, value) => {
 ipcMain.handle('settings:set', (e, key, value) => {
   if (key === 'customDns') return setCustomDns(value);
   if (key === 'ownServer') return setOwnServer(value);
+  if (key === 'ownServerRemove') return removeOwnServer(value);
+  if (key === 'ownServers') return { success: false };
   // No list of one's own: follow the automatic list again.
   if (key === 'siteList' && !Array.isArray(value)) store.delete('siteList');
   else store.set(key, value);
@@ -4214,6 +4238,23 @@ function reportSituation() {
   };
 }
 ipcMain.handle('report:offered', () => reportOffered());
+
+/* The remote settings' notice (remote-config.js): shown in the window until
+ * closed; a closed id never comes back (the last 50 kept). */
+function currentNotice() {
+  const lang = i18n.resolveLanguage(store.get('language'), systemLanguages());
+  const n = require('./remote-config').notice(remoteSettings(), lang);
+  if (!n) return null;
+  const closed = store.get('noticeClosed');
+  return Array.isArray(closed) && closed.includes(n.id) ? null : n;
+}
+ipcMain.handle('notice:get', () => currentNotice());
+ipcMain.handle('notice:close', (e, id) => {
+  if (typeof id !== 'string' || id.length > 40) return false;
+  const closed = Array.isArray(store.get('noticeClosed')) ? store.get('noticeClosed').filter((x) => typeof x === 'string') : [];
+  if (!closed.includes(id)) store.set('noticeClosed', [...closed, id].slice(-50));
+  return true;
+});
 ipcMain.handle('report:info', () => {
   const past = Report.history(store.get('reports'));
   store.set('reports', past);

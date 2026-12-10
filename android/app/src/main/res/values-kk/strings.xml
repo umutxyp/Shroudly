@@ -216,6 +216,8 @@
     <string name="navStats">Статистика</string>
     <string name="noLogs">Журналда әзірге жазба жоқ</string>
     <string name="notProtected">Қорғалмаған</string>
+    <string name="noticeClose">Жабу</string>
+    <string name="noticeOpen">Ашу</string>
     <string name="onlineNow">Қазір желіде</string>
     <string name="onlineNowDesc">Дәл қазір Shroudly пайдаланып отырғандар, бүкіл әлем бойынша</string>
     <string name="openSourceDesc">Shroudly — MIT лицензиясы бойынша тегін әрі ашық бастапқы кодты бағдарлама: кез келген адам оның кодын оқып, тексеріп, құрастыра алады.</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">Қолданылуда: {server}</string>
     <string name="ownServerOff">Қолдануды тоқтату</string>
     <string name="ownServerOk">Жұмыс істейді: сайт ол арқылы {ms} мс ішінде ашылды. Қолданылуда.</string>
+    <string name="ownServerRemove">Өшіру</string>
+    <string name="ownServerSaved">Сақталған серверлер</string>
+    <string name="ownServerUseThis">Қолдану</string>
     <string name="ownServerWhyAsks">ол пайдаланушы аты мен құпиясөзді сұрайды</string>
     <string name="ownServerWhyAuth">ол пайдаланушы атын немесе құпиясөзді қабылдамады</string>
     <string name="ownServerWhyCert">оның сертификаты өз атауы үшін жарамсыз</string>
@@ -342,7 +347,7 @@
     <string name="upload">Жүктеп салу</string>
     <string name="uptime">Жұмыс уақыты</string>
     <string name="versionLabel">Нұсқа {version}</string>
-    <string name="whatsNewAndroid">Google серверлерінің бір бөлігін бұғаттайтын желілерде YouTube суреттері жиірек жүктеледі: Shroudly жауап беретін бірнеше Google серверін есте сақтап, оларды кезекпен байқап көреді.</string>
+    <string name="whatsNewAndroid">Өз серверіңіз енді бірнеше серверді сақтайды: олардың арасында бір түртумен ауысыңыз немесе біреуін өшірмей қолдануды тоқтатыңыз.\nGoogle серверлерінің бір бөлігін бұғаттайтын желілерде YouTube суреттері жиірек жүктеледі: Shroudly жауап беретін бірнеше Google серверін есте сақтап, оларды кезекпен байқап көреді.</string>
     <string name="whatsNewOk">Түсінікті</string>
     <string name="whatsNewTitle">{version} нұсқасындағы жаңалықтар</string>
 </resources>

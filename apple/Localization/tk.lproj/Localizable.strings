@@ -133,6 +133,8 @@
 "noLogs" = "Entek ýazgy ýok";
 "noLogsFiltered" = "Bu süzgüje gabat gelýän ýazgy ýok";
 "notProtected" = "Goragsyz";
+"noticeClose" = "Ýap";
+"noticeOpen" = "Aç";
 "onlineNow" = "Häzir onlaýn";
 "onlineNowDesc" = "Häzir Shroudly-ni ulanýan adamlar, bütin dünýä boýunça";
 "openSourceDesc" = "Shroudly mugt we MIT ygtyýarnamasy boýunça açyk çeşmeli: islendik adam onuň koduny okap, barlap we ýygnap bilýär.";
@@ -148,6 +150,9 @@
 "ownServerExit" = "Öz serweriňiz arkaly. Saýtlaryň görýän salgysy: {ip}";
 "ownServerInUse" = "Ulanylýar: {server}";
 "ownServerOff" = "Ulanmagy bes et";
+"ownServerRemove" = "Aýyr";
+"ownServerSaved" = "Ýatda saklanan serwerler";
+"ownServerUseThis" = "Ulan";
 "ownServerWhyAsks" = "ol ulanyjy adyny we paroly soraýar";
 "ownServerWhyAuth" = "ol ulanyjy adyny ýa-da paroly kabul etmedi";
 "ownServerWhyCert" = "onuň sertifikaty öz ady üçin hakyky däl";
@@ -233,7 +238,7 @@
 "upload" = "Iberiş";
 "uptime" = "Işlän wagty";
 "versionLabel" = "Wersiýa {version}";
-"whatsNewApple" = "Google-yň käbir serwerlerini petikleýän torlarda YouTube suratlary has ýygy ýüklenýär: Shroudly jogap berýän birnäçe Google serwerini ýatda saklaýar we olary yzly-yzyna synap görýär.";
-"whatsNewMac" = "Google-yň käbir serwerlerini petikleýän torlarda YouTube suratlary has ýygy ýüklenýär: Shroudly jogap berýän birnäçe Google serwerini ýatda saklaýar we olary yzly-yzyna synap görýär.";
+"whatsNewApple" = "Öz serweriňiz indi birnäçe serweri saklaýar: olaryň arasynda bir basyş bilen geçiň ýa-da birini pozman ulanmagy bes ediň.\nGoogle-yň käbir serwerlerini petikleýän torlarda YouTube suratlary has ýygy ýüklenýär: Shroudly jogap berýän birnäçe Google serwerini ýatda saklaýar we olary yzly-yzyna synap görýär.";
+"whatsNewMac" = "Öz serweriňiz indi birnäçe serweri saklaýar: olaryň arasynda bir basyş bilen geçiň ýa-da birini pozman ulanmagy bes ediň.\nGoogle-yň käbir serwerlerini petikleýän torlarda YouTube suratlary has ýygy ýüklenýär: Shroudly jogap berýän birnäçe Google serwerini ýatda saklaýar we olary yzly-yzyna synap görýär.";
 "whatsNewOk" = "Düşnükli";
 "whatsNewTitle" = "{version} wersiýasynda täzelikler";

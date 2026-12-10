@@ -216,6 +216,8 @@
     <string name="navStats">Statistik</string>
     <string name="noLogs">Belum ada entri log</string>
     <string name="notProtected">Tidak terlindungi</string>
+    <string name="noticeClose">Tutup</string>
+    <string name="noticeOpen">Buka</string>
     <string name="onlineNow">Online sekarang</string>
     <string name="onlineNowDesc">Orang yang sedang memakai Shroudly saat ini di seluruh dunia</string>
     <string name="openSourceDesc">Shroudly gratis dan bersumber terbuka di bawah lisensi MIT: siapa pun dapat membaca, memeriksa, dan membangun kodenya.</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">Dipakai: {server}</string>
     <string name="ownServerOff">Berhenti memakai</string>
     <string name="ownServerOk">Berfungsi: sebuah situs terbuka lewat server ini dalam {ms} md. Dipakai.</string>
+    <string name="ownServerRemove">Hapus</string>
+    <string name="ownServerSaved">Server tersimpan</string>
+    <string name="ownServerUseThis">Gunakan</string>
     <string name="ownServerWhyAsks">server meminta nama pengguna dan kata sandi</string>
     <string name="ownServerWhyAuth">server menolak nama pengguna atau kata sandi</string>
     <string name="ownServerWhyCert">sertifikatnya tidak sah untuk namanya</string>
@@ -342,7 +347,7 @@
     <string name="upload">Unggah</string>
     <string name="uptime">Waktu aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Gambar YouTube lebih sering termuat di jaringan yang memblokir sebagian server Google: Shroudly mengingat beberapa server Google yang menjawab dan mencobanya satu per satu.</string>
+    <string name="whatsNewAndroid">Server Anda sendiri kini menyimpan beberapa server: beralih di antaranya dengan sekali ketuk, atau berhenti memakai satu tanpa menghapusnya.\nGambar YouTube lebih sering termuat di jaringan yang memblokir sebagian server Google: Shroudly mengingat beberapa server Google yang menjawab dan mencobanya satu per satu.</string>
     <string name="whatsNewOk">Mengerti</string>
     <string name="whatsNewTitle">Yang baru di {version}</string>
 </resources>

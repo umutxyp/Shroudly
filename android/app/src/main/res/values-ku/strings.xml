@@ -216,6 +216,8 @@
     <string name="navStats">Amar</string>
     <string name="noLogs">Hîn tomar tune ne</string>
     <string name="notProtected">Ne parastî</string>
+    <string name="noticeClose">Bigire</string>
+    <string name="noticeOpen">Veke</string>
     <string name="onlineNow">Niha serhêl</string>
     <string name="onlineNowDesc">Kesên ku niha li seranserê cîhanê Shroudly bi kar tînin</string>
     <string name="openSourceDesc">Shroudly belaş e û bi lîsansa MIT çavkaniya vekirî ye: her kes dikare koda wê bixwîne, kontrol bike û ava bike.</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">Tê bikaranîn: {server}</string>
     <string name="ownServerOff">Bikaranînê rawestîne</string>
     <string name="ownServerOk">Dixebite: malperek di ser wê re di {ms} ms de vebû. Tê bikaranîn.</string>
+    <string name="ownServerRemove">Rake</string>
+    <string name="ownServerSaved">Pêşkêşkarên tomarkirî</string>
+    <string name="ownServerUseThis">Bi kar bîne</string>
     <string name="ownServerWhyAsks">ew nav û şîfreya bikarhêner dixwaze</string>
     <string name="ownServerWhyAuth">wê navê bikarhêner an şîfreyê qebûl nekir</string>
     <string name="ownServerWhyCert">sertîfîkaya wê ji bo navê wê ne derbasdar e</string>
@@ -342,7 +347,7 @@
     <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
-    <string name="whatsNewAndroid">Li ser torên ku hin pêşkêşkarên Google asteng dikin, wêneyên YouTube pirtir bar dibin: Shroudly çend pêşkêşkarên Google yên ku bersiv didin di bîra xwe de digire û yek bi yek diceribîne.</string>
+    <string name="whatsNewAndroid">Pêşkêşkarê te yê xwe niha çend pêşkêşkaran digire: bi yek pêlêkirinê di navbera wan de biguherîne, an bêyî ku jê bibî bikaranîna yekî rawestîne.\nLi ser torên ku hin pêşkêşkarên Google asteng dikin, wêneyên YouTube pirtir bar dibin: Shroudly çend pêşkêşkarên Google yên ku bersiv didin di bîra xwe de digire û yek bi yek diceribîne.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
 </resources>

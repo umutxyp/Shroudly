@@ -216,6 +216,8 @@
     <string name="navStats">आँकड़े</string>
     <string name="noLogs">अभी तक कोई लॉग प्रविष्टि नहीं</string>
     <string name="notProtected">सुरक्षित नहीं</string>
+    <string name="noticeClose">बंद करें</string>
+    <string name="noticeOpen">खोलें</string>
     <string name="onlineNow">अभी ऑनलाइन</string>
     <string name="onlineNowDesc">दुनिया भर में इस समय Shroudly इस्तेमाल कर रहे लोग</string>
     <string name="openSourceDesc">Shroudly मुफ़्त है और MIT लाइसेंस के तहत ओपन सोर्स है: कोई भी इसका कोड पढ़, जाँच और बिल्ड कर सकता है।</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">इस्तेमाल में: {server}</string>
     <string name="ownServerOff">इस्तेमाल बंद करें</string>
     <string name="ownServerOk">काम कर रहा है: इसके ज़रिए एक साइट {ms} ms में खुली। इस्तेमाल में।</string>
+    <string name="ownServerRemove">हटाएँ</string>
+    <string name="ownServerSaved">सहेजे गए सर्वर</string>
+    <string name="ownServerUseThis">इस्तेमाल करें</string>
     <string name="ownServerWhyAsks">यह यूज़र नेम और पासवर्ड माँगता है</string>
     <string name="ownServerWhyAuth">इसने यूज़र नेम या पासवर्ड नहीं माना</string>
     <string name="ownServerWhyCert">उसका सर्टिफ़िकेट उसके नाम के लिए मान्य नहीं है</string>
@@ -342,7 +347,7 @@
     <string name="upload">अपलोड</string>
     <string name="uptime">सक्रिय समय</string>
     <string name="versionLabel">संस्करण {version}</string>
-    <string name="whatsNewAndroid">जिन नेटवर्क पर Google के कुछ सर्वर ब्लॉक हैं, वहाँ YouTube की तस्वीरें ज़्यादा बार लोड होती हैं: Shroudly जवाब देने वाले Google के कई सर्वर याद रखता है और उन्हें एक-एक करके आज़माता है।</string>
+    <string name="whatsNewAndroid">आपका अपना सर्वर अब कई सर्वर रखता है: एक टैप से उनके बीच बदलें, या किसी को हटाए बिना उसका इस्तेमाल बंद करें।\nजिन नेटवर्क पर Google के कुछ सर्वर ब्लॉक हैं, वहाँ YouTube की तस्वीरें ज़्यादा बार लोड होती हैं: Shroudly जवाब देने वाले Google के कई सर्वर याद रखता है और उन्हें एक-एक करके आज़माता है।</string>
     <string name="whatsNewOk">समझ गया</string>
     <string name="whatsNewTitle">{version} में नया क्या है</string>
 </resources>

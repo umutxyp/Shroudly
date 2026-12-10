@@ -216,6 +216,8 @@
     <string name="navStats">统计</string>
     <string name="noLogs">暂无日志条目</string>
     <string name="notProtected">未受保护</string>
+    <string name="noticeClose">关闭</string>
+    <string name="noticeOpen">打开</string>
     <string name="onlineNow">当前在线</string>
     <string name="onlineNowDesc">全球此刻正在使用 Shroudly 的人数</string>
     <string name="openSourceDesc">Shroudly 免费且基于 MIT 许可证开源：任何人都可以阅读、审查和编译其代码。</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">使用中：{server}</string>
     <string name="ownServerOff">停止使用</string>
     <string name="ownServerOk">可用：通过它在 {ms} 毫秒内打开了一个网站。使用中。</string>
+    <string name="ownServerRemove">移除</string>
+    <string name="ownServerSaved">已保存的服务器</string>
+    <string name="ownServerUseThis">使用</string>
     <string name="ownServerWhyAsks">它要求提供用户名和密码</string>
     <string name="ownServerWhyAuth">它拒绝了用户名或密码</string>
     <string name="ownServerWhyCert">它的证书对其名称无效</string>
@@ -342,7 +347,7 @@
     <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。</string>
+    <string name="whatsNewAndroid">自有服务器现在可以保存多个服务器：一点即可切换，也可以停用某个而不删除它。\n在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
 </resources>

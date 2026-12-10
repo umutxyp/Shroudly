@@ -22,6 +22,8 @@ struct ContentView: View {
     // What changed in this version, once after an update (WhatsNew).
     @State private var newsVersion: String?
     @State private var showNews = false
+    // A note from Shroudly's makers (RemoteConfig.notice), until closed.
+    @State private var remoteNotice: RemoteConfig.Notice?
     // The App Store's required update, or the App Store offered (StoreUpdateCheck).
     @State private var storeAsk: StoreUpdateCheck.Ask?
     // The engine's counters, asked every two seconds while on and in front.
@@ -124,6 +126,7 @@ struct ContentView: View {
             }
             // Not over the first run's notice nor What's new.
             guard noticeSeen, !showNotice else { return }
+            if let n = RemoteConfig.notice() { remoteNotice = n; return }
             if let ask = await StoreUpdateCheck.next(), scenePhase == .active, !showNews { storeAsk = ask }
         }
         .alert(storeAskTitle, isPresented: Binding(get: { storeAsk != nil }, set: { if !$0 { storeAsk = nil } }), presenting: storeAsk) { ask in
@@ -140,6 +143,14 @@ struct ContentView: View {
             case .update(let v): Text(tr("appleUpdateBody", ["version": v]))
             case .move: Text(tr("appleMoveBody"))
             }
+        }
+        .alert(Text(verbatim: "Shroudly"), isPresented: Binding(get: { remoteNotice != nil }, set: { if !$0 { remoteNotice = nil } }), presenting: remoteNotice) { n in
+            if let link = n.link {
+                Button(tr("noticeOpen")) { RemoteConfig.closeNotice(n.id); openURL(link) }
+            }
+            Button(tr("noticeClose"), role: .cancel) { RemoteConfig.closeNotice(n.id) }
+        } message: { n in
+            Text(verbatim: n.text)
         }
         .alert(tr("whatsNewTitle", ["version": newsVersion ?? ""]), isPresented: $showNews) {
             Button(tr("whatsNewOk")) { WhatsNew.seen() }

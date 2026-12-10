@@ -163,6 +163,61 @@ object RemoteConfig {
         if (eff.has("quicOff")) eff.optBoolean("quicOff").toString() else "",
     ).joinToString("|")
 
+    /* A note shown once (the desktop's remote-config.js notice): plain text
+     * only, a link only to these hosts over https, closed for good. */
+    val NOTICE_HOSTS = listOf("shroudly.codeshare.me", "codeshare.me", "github.com", "apps.apple.com", "play.google.com")
+    private val NOTICE_ID = Regex("^[A-Za-z0-9._-]{1,40}$")
+    private val NOTICE_UNTIL = Regex("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$")
+    private val NOTICE_DROP = Regex("""[\u0000-\u0009\u000B-\u001F\u007F\u202A-\u202E\u2066-\u2069]""")
+    const val NOTICE_MAX = 600
+    data class Notice(val id: String, val text: String, val link: String?)
+
+    fun noticeLink(v: String?): String? {
+        if (v == null || v.length > 300) return null
+        val u = try { java.net.URI(v) } catch (_: Exception) { return null }
+        val host = u.host?.lowercase() ?: return null
+        if (u.scheme?.lowercase() != "https" || u.rawUserInfo != null || u.port != -1 || host !in NOTICE_HOSTS) return null
+        if (host == "github.com" && !Regex("^/umutxyp/Shroudly(/|$)").containsMatchIn(u.rawPath ?: "")) return null
+        return u.toASCIIString()
+    }
+
+    fun noticeText(texts: JSONObject?, lang: String?): String? {
+        if (texts == null) return null
+        val l = (lang ?: "").lowercase()
+        for (k in listOf(l, l.substringBefore('-'), "en")) {
+            val v = texts.opt(k) as? String ?: continue
+            val t = v.replace(Regex("\r\n?"), "\n").replace(NOTICE_DROP, "").trim().take(NOTICE_MAX)
+            if (t.isNotEmpty()) return t
+        }
+        return null
+    }
+
+    fun notice(eff: JSONObject, lang: String?, now: Long = System.currentTimeMillis()): Notice? {
+        val n = eff.optJSONObject("notice") ?: return null
+        val id = n.opt("id") as? String ?: return null
+        if (!NOTICE_ID.matches(id)) return null
+        if (n.has("until")) {
+            val u = (n.opt("until") as? String)?.takeIf { NOTICE_UNTIL.matches(it) }?.let { parseTime(it) }
+            if (u == null || u <= now) return null
+        }
+        val text = noticeText(n.optJSONObject("text"), lang) ?: return null
+        return Notice(id, text, if (n.has("link")) noticeLink(n.opt("link") as? String) else null)
+    }
+
+    /* The notice for this phone, unless it was closed (the last 50 kept). */
+    fun notice(ctx: Context): Notice? {
+        val lang = ctx.resources.configuration.locales[0]?.toLanguageTag()
+        val n = notice(settings(ctx), lang) ?: return null
+        return if (closedNotices(ctx).contains(n.id)) null else n
+    }
+    private fun closedNotices(ctx: Context): List<String> =
+        (prefs(ctx).getString("noticeClosed", "") ?: "").split('\n').filter { it.isNotEmpty() }
+    fun closeNotice(ctx: Context, id: String) {
+        if (!NOTICE_ID.matches(id)) return
+        val l = closedNotices(ctx).filter { it != id } + id
+        prefs(ctx).edit().putString("noticeClosed", l.takeLast(50).joinToString("\n")).apply()
+    }
+
     fun reportOffer(eff: JSONObject): String = eff.optString("reportOffer").takeIf { it in setOf("fault", "always", "never") } ?: "fault"
 
     // ── this phone's settings ─────────────────────────────────────────────

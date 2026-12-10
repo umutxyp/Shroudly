@@ -133,6 +133,8 @@
 "noLogs" = "Belum ada catatan log";
 "noLogsFiltered" = "Tiada catatan yang sepadan dengan penapis ini";
 "notProtected" = "Tidak dilindungi";
+"noticeClose" = "Tutup";
+"noticeOpen" = "Buka";
 "onlineNow" = "Dalam talian sekarang";
 "onlineNowDesc" = "Orang yang sedang menggunakan Shroudly sekarang, di seluruh dunia";
 "openSourceDesc" = "Shroudly percuma dan bersumber terbuka di bawah lesen MIT: sesiapa sahaja boleh membaca, mengaudit dan membina kodnya.";
@@ -148,6 +150,9 @@
 "ownServerExit" = "Melalui pelayan sendiri. Laman web melihat: {ip}";
 "ownServerInUse" = "Sedang digunakan: {server}";
 "ownServerOff" = "Berhenti guna";
+"ownServerRemove" = "Buang";
+"ownServerSaved" = "Pelayan disimpan";
+"ownServerUseThis" = "Guna";
 "ownServerWhyAsks" = "ia meminta nama pengguna dan kata laluan";
 "ownServerWhyAuth" = "ia menolak nama pengguna atau kata laluan";
 "ownServerWhyCert" = "sijilnya tidak sah untuk namanya";
@@ -233,7 +238,7 @@
 "upload" = "Muat naik";
 "uptime" = "Masa aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Gambar YouTube lebih kerap dimuatkan pada rangkaian yang menyekat sebahagian pelayan Google: Shroudly mengingati beberapa pelayan Google yang menjawab dan mencubanya satu demi satu.";
-"whatsNewMac" = "Gambar YouTube lebih kerap dimuatkan pada rangkaian yang menyekat sebahagian pelayan Google: Shroudly mengingati beberapa pelayan Google yang menjawab dan mencubanya satu demi satu.";
+"whatsNewApple" = "Pelayan anda sendiri kini menyimpan beberapa pelayan: tukar antara mereka dengan satu ketikan, atau berhenti menggunakan satu tanpa memadamnya.\nGambar YouTube lebih kerap dimuatkan pada rangkaian yang menyekat sebahagian pelayan Google: Shroudly mengingati beberapa pelayan Google yang menjawab dan mencubanya satu demi satu.";
+"whatsNewMac" = "Pelayan anda sendiri kini menyimpan beberapa pelayan: tukar antara mereka dengan satu ketikan, atau berhenti menggunakan satu tanpa memadamnya.\nGambar YouTube lebih kerap dimuatkan pada rangkaian yang menyekat sebahagian pelayan Google: Shroudly mengingati beberapa pelayan Google yang menjawab dan mencubanya satu demi satu.";
 "whatsNewOk" = "Faham";
 "whatsNewTitle" = "Apa yang baharu dalam {version}";

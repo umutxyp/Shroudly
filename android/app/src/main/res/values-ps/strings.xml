@@ -216,6 +216,8 @@
     <string name="navStats">احصایې</string>
     <string name="noLogs">تر اوسه هېڅ ثبت نشته</string>
     <string name="notProtected">خوندي نه دی</string>
+    <string name="noticeClose">بندول</string>
+    <string name="noticeOpen">پرانیستل</string>
     <string name="onlineNow">اوس آنلاین</string>
     <string name="onlineNowDesc">هغه خلک چې همدا اوس په ټوله نړۍ کې Shroudly کاروي</string>
     <string name="openSourceDesc">Shroudly وړیا او د MIT جواز لاندې پرانیستې سرچینه ده: هر څوک کولی شي د هغه کوډ ولولي، وڅېړي او جوړ یې کړي.</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">په کار کې: {server}</string>
     <string name="ownServerOff">کارول بند کړئ</string>
     <string name="ownServerOk">کار کوي: یو سایټ د هغه له لارې په {ms} ملي‌ثانیو کې پرانیستل شو. په کار کې.</string>
+    <string name="ownServerRemove">لرې کول</string>
+    <string name="ownServerSaved">خوندي سرورونه</string>
+    <string name="ownServerUseThis">کارول</string>
     <string name="ownServerWhyAsks">د کارن نوم او پټنوم غواړي</string>
     <string name="ownServerWhyAuth">د کارن نوم یا پټنوم یې ونه منل</string>
     <string name="ownServerWhyCert">سند یې د خپل نوم لپاره سم نه دی</string>
@@ -342,7 +347,7 @@
     <string name="upload">اپلوډ</string>
     <string name="uptime">د کار موده</string>
     <string name="versionLabel">نسخه {version}</string>
-    <string name="whatsNewAndroid">په هغو شبکو کې چې د Google ځینې سرورونه بندوي، د YouTube انځورونه ډېر ځله پورته کېږي: Shroudly د Google څو ځواب ورکوونکي سرورونه په یاد ساتي او یو په بل پسې یې ازمايي.</string>
+    <string name="whatsNewAndroid">ستاسو خپل سرور اوس څو سرورونه ساتي: د يوې کېکاږلو سره يې ترمنځ واوړئ، يا د يوه کارول پرته له دې چې ړنګ يې کړئ ودروئ.\nپه هغو شبکو کې چې د Google ځینې سرورونه بندوي، د YouTube انځورونه ډېر ځله پورته کېږي: Shroudly د Google څو ځواب ورکوونکي سرورونه په یاد ساتي او یو په بل پسې یې ازمايي.</string>
     <string name="whatsNewOk">پوه شوم</string>
     <string name="whatsNewTitle">په {version} کې نوي څه</string>
 </resources>

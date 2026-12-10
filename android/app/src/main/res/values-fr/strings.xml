@@ -216,6 +216,8 @@
     <string name="navStats">Stats</string>
     <string name="noLogs">Aucune entrée pour le moment</string>
     <string name="notProtected">Non protégé</string>
+    <string name="noticeClose">Fermer</string>
+    <string name="noticeOpen">Ouvrir</string>
     <string name="onlineNow">En ligne maintenant</string>
     <string name="onlineNowDesc">Personnes utilisant Shroudly en ce moment dans le monde</string>
     <string name="openSourceDesc">Shroudly est gratuit et open source sous licence MIT : chacun peut lire, vérifier et compiler son code.</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">Utilisé : {server}</string>
     <string name="ownServerOff">Ne plus l’utiliser</string>
     <string name="ownServerOk">Fonctionne : un site s’est ouvert par lui en {ms} ms. Utilisé.</string>
+    <string name="ownServerRemove">Supprimer</string>
+    <string name="ownServerSaved">Serveurs enregistrés</string>
+    <string name="ownServerUseThis">Utiliser</string>
     <string name="ownServerWhyAsks">il demande un nom d’utilisateur et un mot de passe</string>
     <string name="ownServerWhyAuth">il a refusé le nom d’utilisateur ou le mot de passe</string>
     <string name="ownServerWhyCert">son certificat n’est pas valable pour son nom</string>
@@ -342,7 +347,7 @@
     <string name="upload">Envoi</string>
     <string name="uptime">Durée d’activité</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Les images de YouTube se chargent plus souvent sur les réseaux qui bloquent certains serveurs de Google : Shroudly garde plusieurs serveurs de Google qui répondent et les essaie l\'un après l\'autre.</string>
+    <string name="whatsNewAndroid">Votre propre serveur garde plusieurs serveurs : passez de l\'un à l\'autre d\'un geste, ou arrêtez d\'en utiliser un sans le perdre.\nLes images de YouTube se chargent plus souvent sur les réseaux qui bloquent certains serveurs de Google : Shroudly garde plusieurs serveurs de Google qui répondent et les essaie l\'un après l\'autre.</string>
     <string name="whatsNewOk">Compris</string>
     <string name="whatsNewTitle">Nouveautés de la {version}</string>
 </resources>

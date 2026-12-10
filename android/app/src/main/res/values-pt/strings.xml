@@ -216,6 +216,8 @@
     <string name="navStats">Métricas</string>
     <string name="noLogs">Ainda não há entradas de registro</string>
     <string name="notProtected">Sem proteção</string>
+    <string name="noticeClose">Fechar</string>
+    <string name="noticeOpen">Abrir</string>
     <string name="onlineNow">Online agora</string>
     <string name="onlineNowDesc">Pessoas usando o Shroudly agora, no mundo todo</string>
     <string name="openSourceDesc">O Shroudly é gratuito e de código aberto sob a licença MIT: qualquer pessoa pode ler, auditar e compilar o código.</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">Em uso: {server}</string>
     <string name="ownServerOff">Parar de usar</string>
     <string name="ownServerOk">Funciona: um site abriu por ele em {ms} ms. Em uso.</string>
+    <string name="ownServerRemove">Remover</string>
+    <string name="ownServerSaved">Servidores salvos</string>
+    <string name="ownServerUseThis">Usar</string>
     <string name="ownServerWhyAsks">ele pede nome de usuário e senha</string>
     <string name="ownServerWhyAuth">ele recusou o nome de usuário ou a senha</string>
     <string name="ownServerWhyCert">o certificado dele não é válido para o nome dele</string>
@@ -342,7 +347,7 @@
     <string name="upload">Enviado</string>
     <string name="uptime">Tempo ativo</string>
     <string name="versionLabel">Versão {version}</string>
-    <string name="whatsNewAndroid">As imagens do YouTube carregam com mais frequência em redes que bloqueiam alguns servidores do Google: o Shroudly guarda vários servidores do Google que respondem e tenta um após o outro.</string>
+    <string name="whatsNewAndroid">O seu próprio servidor guarda vários servidores: alterne entre eles com um toque ou pare de usar um sem perdê-lo.\nAs imagens do YouTube carregam com mais frequência em redes que bloqueiam alguns servidores do Google: o Shroudly guarda vários servidores do Google que respondem e tenta um após o outro.</string>
     <string name="whatsNewOk">Entendi</string>
     <string name="whatsNewTitle">Novidades da {version}</string>
 </resources>

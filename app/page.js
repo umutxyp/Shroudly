@@ -8,6 +8,7 @@ import LogsPanel from '../components/LogsPanel';
 import StatsPanel from '../components/StatsPanel';
 import InfoPanel, { FollowSection } from '../components/InfoPanel';
 import UpdateBanner from '../components/UpdateBanner';
+import NoticeBanner from '../components/NoticeBanner';
 import Onboarding from '../components/Onboarding';
 import BlockedNotice from '../components/BlockedNotice';
 import Appearance, { logoSrc, useLogo } from '../components/Appearance';
@@ -182,6 +183,7 @@ export default function Home() {
           update and the support card took a small window's whole height,
           and the status and the Start/Stop button went off the screen. */}
       <div className="notices pt-3 empty:hidden">
+        <NoticeBanner />
         {updateFirst && <UpdateBanner />}
         <BlockedNotice onNavigate={setActiveTab} active={active} proxyInPanel={activeTab === 'control'} />
         {!updateFirst && !(notRouting && activeTab === 'control') && <UpdateBanner />}

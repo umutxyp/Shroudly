@@ -133,6 +133,8 @@
 "noLogs" = "Belum ada entri log";
 "noLogsFiltered" = "Tidak ada entri yang cocok dengan filter ini";
 "notProtected" = "Tidak terlindungi";
+"noticeClose" = "Tutup";
+"noticeOpen" = "Buka";
 "onlineNow" = "Online sekarang";
 "onlineNowDesc" = "Orang yang sedang memakai Shroudly saat ini di seluruh dunia";
 "openSourceDesc" = "Shroudly gratis dan bersumber terbuka di bawah lisensi MIT: siapa pun dapat membaca, memeriksa, dan membangun kodenya.";
@@ -148,6 +150,9 @@
 "ownServerExit" = "Lewat server sendiri. Situs melihat: {ip}";
 "ownServerInUse" = "Dipakai: {server}";
 "ownServerOff" = "Berhenti memakai";
+"ownServerRemove" = "Hapus";
+"ownServerSaved" = "Server tersimpan";
+"ownServerUseThis" = "Gunakan";
 "ownServerWhyAsks" = "server meminta nama pengguna dan kata sandi";
 "ownServerWhyAuth" = "server menolak nama pengguna atau kata sandi";
 "ownServerWhyCert" = "sertifikatnya tidak sah untuk namanya";
@@ -233,7 +238,7 @@
 "upload" = "Unggah";
 "uptime" = "Waktu aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Gambar YouTube lebih sering termuat di jaringan yang memblokir sebagian server Google: Shroudly mengingat beberapa server Google yang menjawab dan mencobanya satu per satu.";
-"whatsNewMac" = "Gambar YouTube lebih sering termuat di jaringan yang memblokir sebagian server Google: Shroudly mengingat beberapa server Google yang menjawab dan mencobanya satu per satu.";
+"whatsNewApple" = "Server Anda sendiri kini menyimpan beberapa server: beralih di antaranya dengan sekali ketuk, atau berhenti memakai satu tanpa menghapusnya.\nGambar YouTube lebih sering termuat di jaringan yang memblokir sebagian server Google: Shroudly mengingat beberapa server Google yang menjawab dan mencobanya satu per satu.";
+"whatsNewMac" = "Server Anda sendiri kini menyimpan beberapa server: beralih di antaranya dengan sekali ketuk, atau berhenti memakai satu tanpa menghapusnya.\nGambar YouTube lebih sering termuat di jaringan yang memblokir sebagian server Google: Shroudly mengingat beberapa server Google yang menjawab dan mencobanya satu per satu.";
 "whatsNewOk" = "Mengerti";
 "whatsNewTitle" = "Yang baru di {version}";

@@ -216,6 +216,8 @@
     <string name="navStats">စာရင်းအင်း</string>
     <string name="noLogs">မှတ်တမ်း မရှိသေးပါ</string>
     <string name="notProtected">ကာကွယ်မထားပါ</string>
+    <string name="noticeClose">ပိတ်မည်</string>
+    <string name="noticeOpen">ဖွင့်မည်</string>
     <string name="onlineNow">ယခု အွန်လိုင်း</string>
     <string name="onlineNowDesc">ယခုအချိန် Shroudly ကို သုံးနေသူများ (ကမ္ဘာတစ်ဝှမ်း)</string>
     <string name="openSourceDesc">Shroudly သည် MIT လိုင်စင်ဖြင့် အခမဲ့ ပွင့်လင်းရင်းမြစ် ဆော့ဖ်ဝဲ ဖြစ်သည်: မည်သူမဆို ၎င်း၏ ကုဒ်ကို ဖတ်ရှု၊ စစ်ဆေး၊ တည်ဆောက်နိုင်သည်။</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">အသုံးပြုနေသည်- {server}</string>
     <string name="ownServerOff">အသုံးပြုခြင်း ရပ်ရန်</string>
     <string name="ownServerOk">အလုပ်လုပ်သည်- ဆိုက်တစ်ခု ၎င်းမှတစ်ဆင့် {ms} ms အတွင်း ပွင့်သည်။ အသုံးပြုနေသည်။</string>
+    <string name="ownServerRemove">ဖယ်ရှားမည်</string>
+    <string name="ownServerSaved">သိမ်းထားသော ဆာဗာများ</string>
+    <string name="ownServerUseThis">သုံးမည်</string>
     <string name="ownServerWhyAsks">၎င်းက အသုံးပြုသူအမည်နှင့် စကားဝှက် တောင်းသည်</string>
     <string name="ownServerWhyAuth">၎င်းက အသုံးပြုသူအမည် သို့မဟုတ် စကားဝှက်ကို လက်မခံပါ</string>
     <string name="ownServerWhyCert">၎င်း၏ လက်မှတ်သည် ၎င်း၏အမည်အတွက် မမှန်ကန်ပါ</string>
@@ -342,7 +347,7 @@
     <string name="upload">အပ်လုဒ်</string>
     <string name="uptime">လုပ်ဆောင်ချိန်</string>
     <string name="versionLabel">ဗားရှင်း {version}</string>
-    <string name="whatsNewAndroid">Google ဆာဗာအချို့ကို ပိတ်ထားသော ကွန်ရက်များတွင် YouTube ပုံများ ပိုမကြာခဏ ပေါ်လာပါသည်- Shroudly သည် တုံ့ပြန်သော Google ဆာဗာအများအပြားကို မှတ်ထားပြီး တစ်ခုပြီးတစ်ခု စမ်းကြည့်ပါသည်။</string>
+    <string name="whatsNewAndroid">သင့်ကိုယ်ပိုင်ဆာဗာသည် ယခု ဆာဗာအများအပြားကို သိမ်းထားပါသည်- တစ်ချက်နှိပ်၍ ၎င်းတို့ကြား ပြောင်းပါ၊ သို့မဟုတ် တစ်ခုကို မဖျက်ဘဲ အသုံးပြုခြင်းကို ရပ်ပါ။\nGoogle ဆာဗာအချို့ကို ပိတ်ထားသော ကွန်ရက်များတွင် YouTube ပုံများ ပိုမကြာခဏ ပေါ်လာပါသည်- Shroudly သည် တုံ့ပြန်သော Google ဆာဗာအများအပြားကို မှတ်ထားပြီး တစ်ခုပြီးတစ်ခု စမ်းကြည့်ပါသည်။</string>
     <string name="whatsNewOk">နားလည်ပါပြီ</string>
     <string name="whatsNewTitle">{version} တွင် အသစ်များ</string>
 </resources>

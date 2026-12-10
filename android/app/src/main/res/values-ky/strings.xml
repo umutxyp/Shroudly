@@ -216,6 +216,8 @@
     <string name="navStats">Статистика</string>
     <string name="noLogs">Журналда азырынча жазуулар жок</string>
     <string name="notProtected">Корголгон эмес</string>
+    <string name="noticeClose">Жабуу</string>
+    <string name="noticeOpen">Ачуу</string>
     <string name="onlineNow">Азыр онлайн</string>
     <string name="onlineNowDesc">Дүйнө жүзү боюнча азыр Shroudly колдонуп жаткан адамдар</string>
     <string name="openSourceDesc">Shroudly акысыз жана MIT лицензиясы боюнча ачык булактуу: анын кодун ар ким окуй, текшере жана кура алат.</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">Колдонулууда: {server}</string>
     <string name="ownServerOff">Колдонууну токтотуу</string>
     <string name="ownServerOk">Иштейт: сайт ал аркылуу {ms} мс ичинде ачылды. Колдонулууда.</string>
+    <string name="ownServerRemove">Өчүрүү</string>
+    <string name="ownServerSaved">Сакталган серверлер</string>
+    <string name="ownServerUseThis">Колдонуу</string>
     <string name="ownServerWhyAsks">ал колдонуучу аты менен сырсөздү сурайт</string>
     <string name="ownServerWhyAuth">ал колдонуучу атын же сырсөздү кабыл алган жок</string>
     <string name="ownServerWhyCert">анын сертификаты өз аты үчүн жараксыз</string>
@@ -342,7 +347,7 @@
     <string name="upload">Жөнөтүү</string>
     <string name="uptime">Иштөө убактысы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="whatsNewAndroid">Google серверлеринин бир бөлүгүн бөгөттөгөн тармактарда YouTube сүрөттөрү көбүрөөк жүктөлөт: Shroudly жооп берген бир нече Google серверин эстеп калып, аларды кезек менен сынайт.</string>
+    <string name="whatsNewAndroid">Өз сервериңиз эми бир нече серверди сактайт: алардын ортосунда бир басуу менен которулуңуз же бирин өчүрбөй колдонууну токтотуңуз.\nGoogle серверлеринин бир бөлүгүн бөгөттөгөн тармактарда YouTube сүрөттөрү көбүрөөк жүктөлөт: Shroudly жооп берген бир нече Google серверин эстеп калып, аларды кезек менен сынайт.</string>
     <string name="whatsNewOk">Түшүнүктүү</string>
     <string name="whatsNewTitle">{version} версиясындагы жаңылыктар</string>
 </resources>

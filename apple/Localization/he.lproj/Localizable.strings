@@ -133,6 +133,8 @@
 "noLogs" = "אין עדיין רשומות ביומן";
 "noLogsFiltered" = "אין רשומות שתואמות למסנן הזה";
 "notProtected" = "לא מוגן";
+"noticeClose" = "סגירה";
+"noticeOpen" = "פתיחה";
 "onlineNow" = "מחוברים עכשיו";
 "onlineNowDesc" = "אנשים שמשתמשים ב-Shroudly ברגע זה, בכל העולם";
 "openSourceDesc" = "Shroudly הוא תוכנה חינמית בקוד פתוח ברישיון MIT: כל אחד יכול לקרוא, לבדוק ולבנות את הקוד שלו.";
@@ -148,6 +150,9 @@
 "ownServerExit" = "דרך השרת שלכם. האתרים רואים: {ip}";
 "ownServerInUse" = "בשימוש: {server}";
 "ownServerOff" = "הפסקת השימוש";
+"ownServerRemove" = "הסרה";
+"ownServerSaved" = "שרתים שמורים";
+"ownServerUseThis" = "שימוש";
 "ownServerWhyAsks" = "הוא מבקש שם משתמש וסיסמה";
 "ownServerWhyAuth" = "הוא דחה את שם המשתמש או הסיסמה";
 "ownServerWhyCert" = "התעודה שלו אינה תקפה לשם שלו";
@@ -233,7 +238,7 @@
 "upload" = "העלאה";
 "uptime" = "זמן פעילות";
 "versionLabel" = "גרסה {version}";
-"whatsNewApple" = "התמונות של YouTube נטענות לעיתים קרובות יותר ברשתות שחוסמות חלק מהשרתים של Google: Shroudly זוכר כמה שרתים של Google שעונים ומנסה אותם בזה אחר זה.";
-"whatsNewMac" = "התמונות של YouTube נטענות לעיתים קרובות יותר ברשתות שחוסמות חלק מהשרתים של Google: Shroudly זוכר כמה שרתים של Google שעונים ומנסה אותם בזה אחר זה.";
+"whatsNewApple" = "השרת שלך שומר עכשיו כמה שרתים: עברו ביניהם בנגיעה אחת, או הפסיקו להשתמש באחד בלי למחוק אותו.\nהתמונות של YouTube נטענות לעיתים קרובות יותר ברשתות שחוסמות חלק מהשרתים של Google: Shroudly זוכר כמה שרתים של Google שעונים ומנסה אותם בזה אחר זה.";
+"whatsNewMac" = "השרת שלך שומר עכשיו כמה שרתים: עברו ביניהם בנגיעה אחת, או הפסיקו להשתמש באחד בלי למחוק אותו.\nהתמונות של YouTube נטענות לעיתים קרובות יותר ברשתות שחוסמות חלק מהשרתים של Google: Shroudly זוכר כמה שרתים של Google שעונים ומנסה אותם בזה אחר זה.";
 "whatsNewOk" = "הבנתי";
 "whatsNewTitle" = "מה חדש בגרסה {version}";

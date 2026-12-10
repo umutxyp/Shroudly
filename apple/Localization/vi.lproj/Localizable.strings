@@ -133,6 +133,8 @@
 "noLogs" = "Chưa có mục nhật ký nào";
 "noLogsFiltered" = "Không có mục nào khớp với bộ lọc này";
 "notProtected" = "Chưa được bảo vệ";
+"noticeClose" = "Đóng";
+"noticeOpen" = "Mở";
 "onlineNow" = "Đang trực tuyến";
 "onlineNowDesc" = "Số người đang dùng Shroudly ngay lúc này trên toàn thế giới";
 "openSourceDesc" = "Shroudly miễn phí và là mã nguồn mở theo giấy phép MIT: bất kỳ ai cũng có thể đọc, kiểm tra và tự biên dịch mã của nó.";
@@ -148,6 +150,9 @@
 "ownServerExit" = "Qua máy chủ riêng của bạn. Các trang web thấy: {ip}";
 "ownServerInUse" = "Đang dùng: {server}";
 "ownServerOff" = "Ngừng dùng";
+"ownServerRemove" = "Xóa";
+"ownServerSaved" = "Máy chủ đã lưu";
+"ownServerUseThis" = "Dùng";
 "ownServerWhyAsks" = "nó yêu cầu tên người dùng và mật khẩu";
 "ownServerWhyAuth" = "nó từ chối tên người dùng hoặc mật khẩu";
 "ownServerWhyCert" = "chứng chỉ của nó không hợp lệ cho tên của nó";
@@ -233,7 +238,7 @@
 "upload" = "Tải lên";
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
-"whatsNewApple" = "Ảnh của YouTube tải được thường xuyên hơn trên các mạng chặn một số máy chủ của Google: Shroudly ghi nhớ vài máy chủ Google có trả lời và thử lần lượt từng cái.";
-"whatsNewMac" = "Ảnh của YouTube tải được thường xuyên hơn trên các mạng chặn một số máy chủ của Google: Shroudly ghi nhớ vài máy chủ Google có trả lời và thử lần lượt từng cái.";
+"whatsNewApple" = "Máy chủ riêng của bạn giờ lưu được nhiều máy chủ: chuyển qua lại bằng một chạm, hoặc ngừng dùng một máy chủ mà không mất nó.\nẢnh của YouTube tải được thường xuyên hơn trên các mạng chặn một số máy chủ của Google: Shroudly ghi nhớ vài máy chủ Google có trả lời và thử lần lượt từng cái.";
+"whatsNewMac" = "Máy chủ riêng của bạn giờ lưu được nhiều máy chủ: chuyển qua lại bằng một chạm, hoặc ngừng dùng một máy chủ mà không mất nó.\nẢnh của YouTube tải được thường xuyên hơn trên các mạng chặn một số máy chủ của Google: Shroudly ghi nhớ vài máy chủ Google có trả lời và thử lần lượt từng cái.";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";

@@ -216,6 +216,8 @@
     <string name="navStats">Stats</string>
     <string name="noLogs">No log entries yet</string>
     <string name="notProtected">Not protected</string>
+    <string name="noticeClose">Close</string>
+    <string name="noticeOpen">Open</string>
     <string name="onlineNow">Online now</string>
     <string name="onlineNowDesc">People using Shroudly right now, worldwide</string>
     <string name="openSourceDesc">Shroudly is free and open source under the MIT license: anyone can read, audit and build its code.</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">In use: {server}</string>
     <string name="ownServerOff">Stop using</string>
     <string name="ownServerOk">Works: a site opened through it in {ms} ms. In use.</string>
+    <string name="ownServerRemove">Remove</string>
+    <string name="ownServerSaved">Saved servers</string>
+    <string name="ownServerUseThis">Use</string>
     <string name="ownServerWhyAsks">it asks for a user name and password</string>
     <string name="ownServerWhyAuth">it refused the user name or password</string>
     <string name="ownServerWhyCert">its certificate is not valid for its name</string>
@@ -342,7 +347,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">YouTube\'s pictures load more often on networks that block some of Google\'s servers: Shroudly keeps several of Google\'s servers that answer and tries them one after another.</string>
+    <string name="whatsNewAndroid">Your own server keeps several servers: switch between them with a tap, or stop using one without losing it.\nYouTube\'s pictures load more often on networks that block some of Google\'s servers: Shroudly keeps several of Google\'s servers that answer and tries them one after another.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
 </resources>

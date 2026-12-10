@@ -216,6 +216,8 @@
     <string name="navStats">পরিসংখ্যান</string>
     <string name="noLogs">এখনও কোনো লগ এন্ট্রি নেই</string>
     <string name="notProtected">অরক্ষিত</string>
+    <string name="noticeClose">বন্ধ করুন</string>
+    <string name="noticeOpen">খুলুন</string>
     <string name="onlineNow">এখন অনলাইনে</string>
     <string name="onlineNowDesc">বিশ্বজুড়ে এই মুহূর্তে যারা Shroudly ব্যবহার করছেন</string>
     <string name="openSourceDesc">Shroudly বিনামূল্যে এবং MIT লাইসেন্সের অধীনে ওপেন সোর্স: যে কেউ এর কোড পড়তে, যাচাই করতে ও বিল্ড করতে পারে।</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">ব্যবহার হচ্ছে: {server}</string>
     <string name="ownServerOff">ব্যবহার বন্ধ করুন</string>
     <string name="ownServerOk">কাজ করছে: এর মাধ্যমে একটি সাইট {ms} ms-এ খুলেছে। ব্যবহার হচ্ছে।</string>
+    <string name="ownServerRemove">সরান</string>
+    <string name="ownServerSaved">সংরক্ষিত সার্ভার</string>
+    <string name="ownServerUseThis">ব্যবহার করুন</string>
     <string name="ownServerWhyAsks">এটি ব্যবহারকারীর নাম ও পাসওয়ার্ড চাইছে</string>
     <string name="ownServerWhyAuth">এটি ব্যবহারকারীর নাম বা পাসওয়ার্ড গ্রহণ করেনি</string>
     <string name="ownServerWhyCert">এর সার্টিফিকেট এর নামের জন্য বৈধ নয়</string>
@@ -342,7 +347,7 @@
     <string name="upload">আপলোড</string>
     <string name="uptime">চালু থাকার সময়</string>
     <string name="versionLabel">সংস্করণ {version}</string>
-    <string name="whatsNewAndroid">যেসব নেটওয়ার্কে Google-এর কিছু সার্ভার ব্লক করা, সেখানে YouTube-এর ছবি আরও বেশি লোড হয়: Shroudly উত্তর দেওয়া Google-এর কয়েকটি সার্ভার মনে রাখে এবং একটার পর একটা চেষ্টা করে।</string>
+    <string name="whatsNewAndroid">আপনার নিজের সার্ভার এখন কয়েকটি সার্ভার রাখে: এক ট্যাপে সেগুলোর মধ্যে বদলান, বা কোনোটি না মুছে তার ব্যবহার বন্ধ করুন।\nযেসব নেটওয়ার্কে Google-এর কিছু সার্ভার ব্লক করা, সেখানে YouTube-এর ছবি আরও বেশি লোড হয়: Shroudly উত্তর দেওয়া Google-এর কয়েকটি সার্ভার মনে রাখে এবং একটার পর একটা চেষ্টা করে।</string>
     <string name="whatsNewOk">বুঝেছি</string>
     <string name="whatsNewTitle">{version}-এ নতুন যা আছে</string>
 </resources>

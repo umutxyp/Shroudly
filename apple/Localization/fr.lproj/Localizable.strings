@@ -133,6 +133,8 @@
 "noLogs" = "Aucune entrée pour le moment";
 "noLogsFiltered" = "Aucune entrée ne correspond à ce filtre";
 "notProtected" = "Non protégé";
+"noticeClose" = "Fermer";
+"noticeOpen" = "Ouvrir";
 "onlineNow" = "En ligne maintenant";
 "onlineNowDesc" = "Personnes utilisant Shroudly en ce moment dans le monde";
 "openSourceDesc" = "Shroudly est gratuit et open source sous licence MIT : chacun peut lire, vérifier et compiler son code.";
@@ -148,6 +150,9 @@
 "ownServerExit" = "Par votre propre serveur. Les sites voient : {ip}";
 "ownServerInUse" = "Utilisé : {server}";
 "ownServerOff" = "Ne plus l’utiliser";
+"ownServerRemove" = "Supprimer";
+"ownServerSaved" = "Serveurs enregistrés";
+"ownServerUseThis" = "Utiliser";
 "ownServerWhyAsks" = "il demande un nom d’utilisateur et un mot de passe";
 "ownServerWhyAuth" = "il a refusé le nom d’utilisateur ou le mot de passe";
 "ownServerWhyCert" = "son certificat n’est pas valable pour son nom";
@@ -233,7 +238,7 @@
 "upload" = "Envoi";
 "uptime" = "Durée d’activité";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Les images de YouTube se chargent plus souvent sur les réseaux qui bloquent certains serveurs de Google : Shroudly garde plusieurs serveurs de Google qui répondent et les essaie l'un après l'autre.";
-"whatsNewMac" = "Les images de YouTube se chargent plus souvent sur les réseaux qui bloquent certains serveurs de Google : Shroudly garde plusieurs serveurs de Google qui répondent et les essaie l'un après l'autre.";
+"whatsNewApple" = "Votre propre serveur garde plusieurs serveurs : passez de l'un à l'autre d'un geste, ou arrêtez d'en utiliser un sans le perdre.\nLes images de YouTube se chargent plus souvent sur les réseaux qui bloquent certains serveurs de Google : Shroudly garde plusieurs serveurs de Google qui répondent et les essaie l'un après l'autre.";
+"whatsNewMac" = "Votre propre serveur garde plusieurs serveurs : passez de l'un à l'autre d'un geste, ou arrêtez d'en utiliser un sans le perdre.\nLes images de YouTube se chargent plus souvent sur les réseaux qui bloquent certains serveurs de Google : Shroudly garde plusieurs serveurs de Google qui répondent et les essaie l'un après l'autre.";
 "whatsNewOk" = "Compris";
 "whatsNewTitle" = "Nouveautés de la {version}";

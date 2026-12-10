@@ -763,15 +763,64 @@ class SettingsActivity : Activity() {
             setHintTextColor(getColor(R.color.text_faint))
         }
         val status = TextView(this).apply { textSize = 13f; setTextColor(getColor(R.color.text_dim)) }
+        // The others kept (issue #114): used again with a tap (tested first,
+        // as a typed one is), or removed.
+        val savedBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, pad / 2, pad, 0)
             addView(desc)
             addView(input)
             addView(status)
+            addView(savedBox)
         }
-        Fit.apply(box)
         var failed: String? = null
+        var useSaved: (String) -> Unit = {}
+        fun showSaved() {
+            savedBox.removeAllViews()
+            val others = AppSettings.savedServers(this).filter { it != AppSettings.ownServerTyped(this) }
+            if (others.isEmpty()) return
+            savedBox.addView(TextView(this).apply {
+                text = getString(R.string.ownServerSaved)
+                setTextColor(getColor(R.color.text_dim))
+                textSize = 13f
+                setTypeface(typeface, Typeface.BOLD)
+                setPadding(0, pad, 0, pad / 4)
+            })
+            for (link in others) {
+                val l = OwnServer.parse(link).link ?: continue
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                }
+                row.addView(TextView(this).apply {
+                    text = Fit.breakable(OwnServer.describe(l))
+                    textDirection = View.TEXT_DIRECTION_LTR
+                    textSize = 14f
+                    setTextColor(getColor(R.color.text))
+                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                row.addView(android.widget.Button(this, null, android.R.attr.borderlessButtonStyle).apply {
+                    text = getString(R.string.ownServerUseThis)
+                    isAllCaps = false
+                    setOnClickListener { useSaved(link) }
+                })
+                row.addView(android.widget.Button(this, null, android.R.attr.borderlessButtonStyle).apply {
+                    text = getString(R.string.ownServerRemove)
+                    isAllCaps = false
+                    contentDescription = "${getString(R.string.ownServerRemove)}: ${OwnServer.describe(l)}"
+                    setOnClickListener {
+                        AppSettings.removeSavedServer(this@SettingsActivity, link)
+                        ShroudlyVpnService.log("Your own server: a saved one removed (${OwnServer.describe(l)})")
+                        showOwnServer()
+                        showSaved()
+                    }
+                })
+                savedBox.addView(row)
+            }
+            Fit.apply(savedBox)
+        }
+        showSaved()
+        Fit.apply(box)
         val b = AlertDialog.Builder(this)
             .setTitle(R.string.ownServer)
             .setView(ScrollView(this).apply { addView(box) })
@@ -789,6 +838,7 @@ class SettingsActivity : Activity() {
         }
         dialog.setOnShowListener {
             val use = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            useSaved = { link -> input.setText(link); use.performClick() }
             fun reset() { failed = null; use.setText(R.string.dnsServerUse); status.text = "" }
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setOnClickListener { save(null); dialog.dismiss() }
             input.setOnEditorActionListener { _, action, _ ->

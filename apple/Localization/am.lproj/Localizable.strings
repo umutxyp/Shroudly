@@ -133,6 +133,8 @@
 "noLogs" = "እስካሁን የመዝገብ ግቤቶች የሉም";
 "noLogsFiltered" = "ከዚህ ማጣሪያ ጋር የሚዛመዱ ግቤቶች የሉም";
 "notProtected" = "አልተጠበቀም";
+"noticeClose" = "ዝጋ";
+"noticeOpen" = "ክፈት";
 "onlineNow" = "አሁን በመስመር ላይ";
 "onlineNowDesc" = "በአሁኑ ጊዜ በዓለም ዙሪያ Shroudlyን የሚጠቀሙ ሰዎች";
 "openSourceDesc" = "Shroudly በMIT ፈቃድ ስር ነፃ እና ክፍት ምንጭ ነው፤ ማንኛውም ሰው ኮዱን ማንበብ፣ መመርመር እና መገንባት ይችላል።";
@@ -148,6 +150,9 @@
 "ownServerExit" = "በራስዎ አገልጋይ በኩል። ድረ-ገጾች የሚያዩት አድራሻ፦ {ip}";
 "ownServerInUse" = "ጥቅም ላይ ነው፦ {server}";
 "ownServerOff" = "መጠቀም አቁም";
+"ownServerRemove" = "አስወግድ";
+"ownServerSaved" = "የተቀመጡ አገልጋዮች";
+"ownServerUseThis" = "ተጠቀም";
 "ownServerWhyAsks" = "የተጠቃሚ ስም እና የይለፍ ቃል ይጠይቃል";
 "ownServerWhyAuth" = "የተጠቃሚ ስሙን ወይም የይለፍ ቃሉን አልተቀበለም";
 "ownServerWhyCert" = "የእውቅና ማረጋገጫው ለስሙ ልክ አይደለም";
@@ -233,7 +238,7 @@
 "upload" = "መስቀል";
 "uptime" = "የሰራበት ጊዜ";
 "versionLabel" = "ስሪት {version}";
-"whatsNewApple" = "አንዳንድ የGoogle አገልጋዮችን በሚያግዱ አውታረ መረቦች ላይ የYouTube ምስሎች በብዛት ይጫናሉ፤ Shroudly ምላሽ የሚሰጡ በርካታ የGoogle አገልጋዮችን ያስታውሳል እና አንዱን ከሌላው በኋላ ይሞክራል።";
-"whatsNewMac" = "አንዳንድ የGoogle አገልጋዮችን በሚያግዱ አውታረ መረቦች ላይ የYouTube ምስሎች በብዛት ይጫናሉ፤ Shroudly ምላሽ የሚሰጡ በርካታ የGoogle አገልጋዮችን ያስታውሳል እና አንዱን ከሌላው በኋላ ይሞክራል።";
+"whatsNewApple" = "የራስዎ አገልጋይ አሁን በርካታ አገልጋዮችን ያስቀምጣል፤ በአንድ መንካት በመካከላቸው ይቀያይሩ፣ ወይም አንዱን ሳይሰርዙ መጠቀም ያቁሙ።\nአንዳንድ የGoogle አገልጋዮችን በሚያግዱ አውታረ መረቦች ላይ የYouTube ምስሎች በብዛት ይጫናሉ፤ Shroudly ምላሽ የሚሰጡ በርካታ የGoogle አገልጋዮችን ያስታውሳል እና አንዱን ከሌላው በኋላ ይሞክራል።";
+"whatsNewMac" = "የራስዎ አገልጋይ አሁን በርካታ አገልጋዮችን ያስቀምጣል፤ በአንድ መንካት በመካከላቸው ይቀያይሩ፣ ወይም አንዱን ሳይሰርዙ መጠቀም ያቁሙ።\nአንዳንድ የGoogle አገልጋዮችን በሚያግዱ አውታረ መረቦች ላይ የYouTube ምስሎች በብዛት ይጫናሉ፤ Shroudly ምላሽ የሚሰጡ በርካታ የGoogle አገልጋዮችን ያስታውሳል እና አንዱን ከሌላው በኋላ ይሞክራል።";
 "whatsNewOk" = "ገባኝ";
 "whatsNewTitle" = "በ{version} ውስጥ አዲስ ነገሮች";

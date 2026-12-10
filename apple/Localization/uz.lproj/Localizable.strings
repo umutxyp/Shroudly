@@ -133,6 +133,8 @@
 "noLogs" = "Jurnalda hali yozuvlar yoʻq";
 "noLogsFiltered" = "Bu filtrga mos yozuvlar yoʻq";
 "notProtected" = "Himoyalanmagan";
+"noticeClose" = "Yopish";
+"noticeOpen" = "Ochish";
 "onlineNow" = "Hozir onlayn";
 "onlineNowDesc" = "Hozir butun dunyo boʻylab Shroudly ishlatayotgan odamlar";
 "openSourceDesc" = "Shroudly bepul va MIT litsenziyasi ostidagi ochiq manbali dastur: istalgan kishi uning kodini oʻqishi, tekshirishi va yigʻishi mumkin.";
@@ -148,6 +150,9 @@
 "ownServerExit" = "Oʻz serveringiz orqali. Saytlar koʻradigan manzil: {ip}";
 "ownServerInUse" = "Foydalanilmoqda: {server}";
 "ownServerOff" = "Foydalanishni toʻxtatish";
+"ownServerRemove" = "O‘chirish";
+"ownServerSaved" = "Saqlangan serverlar";
+"ownServerUseThis" = "Ishlatish";
 "ownServerWhyAsks" = "u foydalanuvchi nomi va parol soʻrayapti";
 "ownServerWhyAuth" = "u foydalanuvchi nomi yoki parolni qabul qilmadi";
 "ownServerWhyCert" = "uning sertifikati oʻz nomi uchun yaroqsiz";
@@ -233,7 +238,7 @@
 "upload" = "Yuklash";
 "uptime" = "Ish vaqti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Google serverlarining bir qismini bloklaydigan tarmoqlarda YouTube rasmlari tez-tez yuklanadi: Shroudly javob beradigan bir nechta Google serverini eslab qoladi va ularni navbat bilan sinaydi.";
-"whatsNewMac" = "Google serverlarining bir qismini bloklaydigan tarmoqlarda YouTube rasmlari tez-tez yuklanadi: Shroudly javob beradigan bir nechta Google serverini eslab qoladi va ularni navbat bilan sinaydi.";
+"whatsNewApple" = "O‘z serveringiz endi bir nechta serverni saqlaydi: ular orasida bir bosish bilan almashing yoki birini o‘chirmasdan ishlatishni to‘xtating.\nGoogle serverlarining bir qismini bloklaydigan tarmoqlarda YouTube rasmlari tez-tez yuklanadi: Shroudly javob beradigan bir nechta Google serverini eslab qoladi va ularni navbat bilan sinaydi.";
+"whatsNewMac" = "O‘z serveringiz endi bir nechta serverni saqlaydi: ular orasida bir bosish bilan almashing yoki birini o‘chirmasdan ishlatishni to‘xtating.\nGoogle serverlarining bir qismini bloklaydigan tarmoqlarda YouTube rasmlari tez-tez yuklanadi: Shroudly javob beradigan bir nechta Google serverini eslab qoladi va ularni navbat bilan sinaydi.";
 "whatsNewOk" = "Tushunarli";
 "whatsNewTitle" = "{version} versiyasida yangiliklar";

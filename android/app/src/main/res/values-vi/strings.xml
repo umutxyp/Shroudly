@@ -216,6 +216,8 @@
     <string name="navStats">Thống kê</string>
     <string name="noLogs">Chưa có mục nhật ký nào</string>
     <string name="notProtected">Chưa được bảo vệ</string>
+    <string name="noticeClose">Đóng</string>
+    <string name="noticeOpen">Mở</string>
     <string name="onlineNow">Đang trực tuyến</string>
     <string name="onlineNowDesc">Số người đang dùng Shroudly ngay lúc này trên toàn thế giới</string>
     <string name="openSourceDesc">Shroudly miễn phí và là mã nguồn mở theo giấy phép MIT: bất kỳ ai cũng có thể đọc, kiểm tra và tự biên dịch mã của nó.</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">Đang dùng: {server}</string>
     <string name="ownServerOff">Ngừng dùng</string>
     <string name="ownServerOk">Hoạt động: một trang đã mở qua nó trong {ms} ms. Đang dùng.</string>
+    <string name="ownServerRemove">Xóa</string>
+    <string name="ownServerSaved">Máy chủ đã lưu</string>
+    <string name="ownServerUseThis">Dùng</string>
     <string name="ownServerWhyAsks">nó yêu cầu tên người dùng và mật khẩu</string>
     <string name="ownServerWhyAuth">nó từ chối tên người dùng hoặc mật khẩu</string>
     <string name="ownServerWhyCert">chứng chỉ của nó không hợp lệ cho tên của nó</string>
@@ -342,7 +347,7 @@
     <string name="upload">Tải lên</string>
     <string name="uptime">Thời gian chạy</string>
     <string name="versionLabel">Phiên bản {version}</string>
-    <string name="whatsNewAndroid">Ảnh của YouTube tải được thường xuyên hơn trên các mạng chặn một số máy chủ của Google: Shroudly ghi nhớ vài máy chủ Google có trả lời và thử lần lượt từng cái.</string>
+    <string name="whatsNewAndroid">Máy chủ riêng của bạn giờ lưu được nhiều máy chủ: chuyển qua lại bằng một chạm, hoặc ngừng dùng một máy chủ mà không mất nó.\nẢnh của YouTube tải được thường xuyên hơn trên các mạng chặn một số máy chủ của Google: Shroudly ghi nhớ vài máy chủ Google có trả lời và thử lần lượt từng cái.</string>
     <string name="whatsNewOk">Đã hiểu</string>
     <string name="whatsNewTitle">Có gì mới trong {version}</string>
 </resources>
