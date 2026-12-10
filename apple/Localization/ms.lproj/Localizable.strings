@@ -233,7 +233,7 @@
 "upload" = "Muat naik";
 "uptime" = "Masa aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Gambar YouTube dan halaman Google kini dimuatkan pada rangkaian yang menyekat sebahagian alamat Google: Shroudly mencuba pelayan Google lain yang menjawab di sana.";
-"whatsNewMac" = "Gambar YouTube dan halaman Google kini dimuatkan pada rangkaian yang menyekat sebahagian alamat Google: Shroudly mencuba pelayan Google lain yang menjawab di sana.";
+"whatsNewApple" = "Gambar YouTube lebih kerap dimuatkan pada rangkaian yang menyekat sebahagian pelayan Google: Shroudly mengingati beberapa pelayan Google yang menjawab dan mencubanya satu demi satu.";
+"whatsNewMac" = "Gambar YouTube lebih kerap dimuatkan pada rangkaian yang menyekat sebahagian pelayan Google: Shroudly mengingati beberapa pelayan Google yang menjawab dan mencubanya satu demi satu.";
 "whatsNewOk" = "Faham";
 "whatsNewTitle" = "Apa yang baharu dalam {version}";

@@ -233,7 +233,7 @@
 "upload" = "Tải lên";
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
-"whatsNewApple" = "Hình ảnh YouTube và trang Google giờ tải được trên các mạng chặn một phần địa chỉ của Google: Shroudly thử một máy chủ Google khác có phản hồi ở đó.";
-"whatsNewMac" = "Hình ảnh YouTube và trang Google giờ tải được trên các mạng chặn một phần địa chỉ của Google: Shroudly thử một máy chủ Google khác có phản hồi ở đó.";
+"whatsNewApple" = "Ảnh của YouTube tải được thường xuyên hơn trên các mạng chặn một số máy chủ của Google: Shroudly ghi nhớ vài máy chủ Google có trả lời và thử lần lượt từng cái.";
+"whatsNewMac" = "Ảnh của YouTube tải được thường xuyên hơn trên các mạng chặn một số máy chủ của Google: Shroudly ghi nhớ vài máy chủ Google có trả lời và thử lần lượt từng cái.";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";

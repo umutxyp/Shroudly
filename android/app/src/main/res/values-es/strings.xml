@@ -342,7 +342,7 @@
     <string name="upload">Subida</string>
     <string name="uptime">Tiempo activo</string>
     <string name="versionLabel">Versión {version}</string>
-    <string name="whatsNewAndroid">Las imágenes de YouTube y las páginas de Google ahora cargan en redes que bloquean parte de las direcciones de Google: Shroudly prueba otro servidor de Google que responde allí.</string>
+    <string name="whatsNewAndroid">Las imágenes de YouTube cargan más a menudo en redes que bloquean algunos servidores de Google: Shroudly guarda varios servidores de Google que responden y los prueba uno tras otro.</string>
     <string name="whatsNewOk">Entendido</string>
     <string name="whatsNewTitle">Novedades de la {version}</string>
 </resources>

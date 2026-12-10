@@ -233,7 +233,7 @@
 "upload" = "اپلوډ";
 "uptime" = "د کار موده";
 "versionLabel" = "نسخه {version}";
-"whatsNewApple" = "د YouTube انځورونه او د Google پاڼې اوس په هغو شبکو کې هم پرانیستل کېږي چې د Google ځینې پتې بندوي: Shroudly د Google بل سرور ازمايي چې هلته ځواب ورکوي.";
-"whatsNewMac" = "د YouTube انځورونه او د Google پاڼې اوس په هغو شبکو کې هم پرانیستل کېږي چې د Google ځینې پتې بندوي: Shroudly د Google بل سرور ازمايي چې هلته ځواب ورکوي.";
+"whatsNewApple" = "په هغو شبکو کې چې د Google ځینې سرورونه بندوي، د YouTube انځورونه ډېر ځله پورته کېږي: Shroudly د Google څو ځواب ورکوونکي سرورونه په یاد ساتي او یو په بل پسې یې ازمايي.";
+"whatsNewMac" = "په هغو شبکو کې چې د Google ځینې سرورونه بندوي، د YouTube انځورونه ډېر ځله پورته کېږي: Shroudly د Google څو ځواب ورکوونکي سرورونه په یاد ساتي او یو په بل پسې یې ازمايي.";
 "whatsNewOk" = "پوه شوم";
 "whatsNewTitle" = "په {version} کې نوي څه";

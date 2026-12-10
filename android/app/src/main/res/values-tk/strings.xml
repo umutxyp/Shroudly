@@ -342,7 +342,7 @@
     <string name="upload">Iberiş</string>
     <string name="uptime">Işlän wagty</string>
     <string name="versionLabel">Wersiýa {version}</string>
-    <string name="whatsNewAndroid">YouTube-yň suratlary we Google-yň sahypalary indi Google-yň käbir salgylaryny petikleýän torlarda hem açylýar: Shroudly şol ýerde jogap berýän Google-yň başga serwerini synap görýär.</string>
+    <string name="whatsNewAndroid">Google-yň käbir serwerlerini petikleýän torlarda YouTube suratlary has ýygy ýüklenýär: Shroudly jogap berýän birnäçe Google serwerini ýatda saklaýar we olary yzly-yzyna synap görýär.</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
 </resources>

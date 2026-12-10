@@ -342,7 +342,7 @@
     <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
-    <string name="whatsNewAndroid">התמונות של YouTube ודפי Google נטענים עכשיו גם ברשתות שחוסמות חלק מהכתובות של Google: Shroudly מנסה שרת אחר של Google שעונה שם.</string>
+    <string name="whatsNewAndroid">התמונות של YouTube נטענות לעיתים קרובות יותר ברשתות שחוסמות חלק מהשרתים של Google: Shroudly זוכר כמה שרתים של Google שעונים ומנסה אותם בזה אחר זה.</string>
     <string name="whatsNewOk">הבנתי</string>
     <string name="whatsNewTitle">מה חדש בגרסה {version}</string>
 </resources>

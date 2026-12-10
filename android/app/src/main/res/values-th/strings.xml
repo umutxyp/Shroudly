@@ -342,7 +342,7 @@
     <string name="upload">อัปโหลด</string>
     <string name="uptime">เวลาทำงาน</string>
     <string name="versionLabel">เวอร์ชัน {version}</string>
-    <string name="whatsNewAndroid">รูปภาพของ YouTube และหน้าเว็บของ Google โหลดได้แล้วในเครือข่ายที่บล็อกที่อยู่บางส่วนของ Google: Shroudly จะลองเซิร์ฟเวอร์อื่นของ Google ที่ตอบสนองที่นั่น</string>
+    <string name="whatsNewAndroid">รูปภาพของ YouTube โหลดได้บ่อยขึ้นในเครือข่ายที่บล็อกเซิร์ฟเวอร์บางตัวของ Google: Shroudly จำเซิร์ฟเวอร์ของ Google ที่ตอบกลับไว้หลายตัวและลองทีละตัว</string>
     <string name="whatsNewOk">เข้าใจแล้ว</string>
     <string name="whatsNewTitle">มีอะไรใหม่ใน {version}</string>
 </resources>

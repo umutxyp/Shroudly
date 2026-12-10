@@ -233,7 +233,7 @@
 "upload" = "העלאה";
 "uptime" = "זמן פעילות";
 "versionLabel" = "גרסה {version}";
-"whatsNewApple" = "התמונות של YouTube ודפי Google נטענים עכשיו גם ברשתות שחוסמות חלק מהכתובות של Google: Shroudly מנסה שרת אחר של Google שעונה שם.";
-"whatsNewMac" = "התמונות של YouTube ודפי Google נטענים עכשיו גם ברשתות שחוסמות חלק מהכתובות של Google: Shroudly מנסה שרת אחר של Google שעונה שם.";
+"whatsNewApple" = "התמונות של YouTube נטענות לעיתים קרובות יותר ברשתות שחוסמות חלק מהשרתים של Google: Shroudly זוכר כמה שרתים של Google שעונים ומנסה אותם בזה אחר זה.";
+"whatsNewMac" = "התמונות של YouTube נטענות לעיתים קרובות יותר ברשתות שחוסמות חלק מהשרתים של Google: Shroudly זוכר כמה שרתים של Google שעונים ומנסה אותם בזה אחר זה.";
 "whatsNewOk" = "הבנתי";
 "whatsNewTitle" = "מה חדש בגרסה {version}";

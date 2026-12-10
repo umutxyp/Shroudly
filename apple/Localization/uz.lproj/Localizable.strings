@@ -233,7 +233,7 @@
 "upload" = "Yuklash";
 "uptime" = "Ish vaqti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "YouTube rasmlari va Google sahifalari endi Google manzillarining bir qismini bloklaydigan tarmoqlarda ham ochiladi: Shroudly u yerda javob beradigan boshqa Google serverini sinab koʻradi.";
-"whatsNewMac" = "YouTube rasmlari va Google sahifalari endi Google manzillarining bir qismini bloklaydigan tarmoqlarda ham ochiladi: Shroudly u yerda javob beradigan boshqa Google serverini sinab koʻradi.";
+"whatsNewApple" = "Google serverlarining bir qismini bloklaydigan tarmoqlarda YouTube rasmlari tez-tez yuklanadi: Shroudly javob beradigan bir nechta Google serverini eslab qoladi va ularni navbat bilan sinaydi.";
+"whatsNewMac" = "Google serverlarining bir qismini bloklaydigan tarmoqlarda YouTube rasmlari tez-tez yuklanadi: Shroudly javob beradigan bir nechta Google serverini eslab qoladi va ularni navbat bilan sinaydi.";
 "whatsNewOk" = "Tushunarli";
 "whatsNewTitle" = "{version} versiyasida yangiliklar";

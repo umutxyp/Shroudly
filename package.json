@@ -1,7 +1,7 @@
 {
   "name": "shroudly",
-  "version": "2.6.98",
-  "whatsNewFor": "2.6.98",
+  "version": "2.6.99",
+  "whatsNewFor": "2.6.99",
   "description": "Shroudly - Unseen. Unstoppable. | Cross-platform DPI bypass (self-contained engine)",
   "main": "electron/main.js",
   "private": true,

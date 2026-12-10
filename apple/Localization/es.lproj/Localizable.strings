@@ -233,7 +233,7 @@
 "upload" = "Subida";
 "uptime" = "Tiempo activo";
 "versionLabel" = "Versión {version}";
-"whatsNewApple" = "Las imágenes de YouTube y las páginas de Google ahora cargan en redes que bloquean parte de las direcciones de Google: Shroudly prueba otro servidor de Google que responde allí.";
-"whatsNewMac" = "Las imágenes de YouTube y las páginas de Google ahora cargan en redes que bloquean parte de las direcciones de Google: Shroudly prueba otro servidor de Google que responde allí.";
+"whatsNewApple" = "Las imágenes de YouTube cargan más a menudo en redes que bloquean algunos servidores de Google: Shroudly guarda varios servidores de Google que responden y los prueba uno tras otro.";
+"whatsNewMac" = "Las imágenes de YouTube cargan más a menudo en redes que bloquean algunos servidores de Google: Shroudly guarda varios servidores de Google que responden y los prueba uno tras otro.";
 "whatsNewOk" = "Entendido";
 "whatsNewTitle" = "Novedades de la {version}";

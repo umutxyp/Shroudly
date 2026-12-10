@@ -233,7 +233,7 @@
 "upload" = "Gesendet";
 "uptime" = "Laufzeit";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "YouTube-Bilder und Google-Seiten laden jetzt auch in Netzen, die einen Teil der Google-Adressen sperren: Shroudly versucht einen anderen Google-Server, der dort antwortet.";
-"whatsNewMac" = "YouTube-Bilder und Google-Seiten laden jetzt auch in Netzen, die einen Teil der Google-Adressen sperren: Shroudly versucht einen anderen Google-Server, der dort antwortet.";
+"whatsNewApple" = "YouTube-Bilder laden öfter in Netzen, die einige Server von Google sperren: Shroudly merkt sich mehrere Google-Server, die antworten, und probiert sie nacheinander.";
+"whatsNewMac" = "YouTube-Bilder laden öfter in Netzen, die einige Server von Google sperren: Shroudly merkt sich mehrere Google-Server, die antworten, und probiert sie nacheinander.";
 "whatsNewOk" = "Verstanden";
 "whatsNewTitle" = "Neu in {version}";

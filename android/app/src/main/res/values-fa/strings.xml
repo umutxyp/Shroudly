@@ -342,7 +342,7 @@
     <string name="upload">آپلود</string>
     <string name="uptime">مدت فعالیت</string>
     <string name="versionLabel">نسخهٔ {version}</string>
-    <string name="whatsNewAndroid">تصاویر یوتیوب و صفحه‌های گوگل اکنون در شبکه‌هایی که بخشی از نشانی‌های گوگل را مسدود می‌کنند هم باز می‌شوند: Shroudly سرور دیگری از گوگل را که آنجا پاسخ می‌دهد امتحان می‌کند.</string>
+    <string name="whatsNewAndroid">تصویرهای YouTube در شبکه‌هایی که بخشی از سرورهای Google را مسدود می‌کنند بیشتر بارگذاری می‌شوند: Shroudly چند سرور Google را که پاسخ می‌دهند به خاطر می‌سپارد و یکی‌یکی امتحان می‌کند.</string>
     <string name="whatsNewOk">متوجه شدم</string>
     <string name="whatsNewTitle">تازه‌های نسخهٔ {version}</string>
 </resources>
