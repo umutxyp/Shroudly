@@ -90,6 +90,8 @@ const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-sb-'));
   t.ok(wd('windivert_load', 126).code === 'files_missing' && wd('windivert_load', 193).code === 'files_missing', 'WinDivert.dll not there (126) or not a program (193): files_missing');
   t.ok(wd('windivert_load', 5).code === 'security_blocked', 'WinDivert.dll refused (5): security_blocked');
   t.ok(wd('windivert_open', 654).code === 'rival' && wd('windivert_open', 1753).code === 'bfe_off', '654: another WinDivert loaded; 1753: Base Filtering Engine off');
+  t.ok(wd('windivert_open', 1058).code === 'driver_off' && wd('windivert_open', 433).code === 'driver_off' && wd('windivert_load', 1058) === null,
+    'the driver\'s service turned off (1058) or no device for it (433): another program\'s doing, told as that');
   t.ok(wd('windivert_open', 87) === null && wd('other', 5) === null && SB.classifyWinDivert(null) === null && SB.classifyWinDivert({ code: 'windivert_open' }) === null,
     'anything else: not classified (start_failed stays)');
 
