@@ -342,7 +342,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">YouTube\'s pictures and Google\'s pages now load on networks that block some of Google\'s addresses: Shroudly tries another of Google\'s servers that answers there.</string>
+    <string name="whatsNewAndroid">YouTube\'s pictures load more often on networks that block some of Google\'s servers: Shroudly keeps several of Google\'s servers that answer and tries them one after another.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
 </resources>

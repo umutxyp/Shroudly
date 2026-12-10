@@ -233,7 +233,7 @@
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "YouTube şəkilləri və Google səhifələri artıq Google ünvanlarının bir hissəsini bloklayan şəbəkələrdə də açılır: Shroudly orada cavab verən başqa bir Google serverini sınayır.";
-"whatsNewMac" = "YouTube şəkilləri və Google səhifələri artıq Google ünvanlarının bir hissəsini bloklayan şəbəkələrdə də açılır: Shroudly orada cavab verən başqa bir Google serverini sınayır.";
+"whatsNewApple" = "Google-un bəzi serverlərini bloklayan şəbəkələrdə YouTube şəkilləri daha tez-tez yüklənir: Shroudly cavab verən bir neçə Google serverini yadda saxlayır və onları növbə ilə sınayır.";
+"whatsNewMac" = "Google-un bəzi serverlərini bloklayan şəbəkələrdə YouTube şəkilləri daha tez-tez yüklənir: Shroudly cavab verən bir neçə Google serverini yadda saxlayır və onları növbə ilə sınayır.";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";

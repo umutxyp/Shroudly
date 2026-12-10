@@ -157,6 +157,19 @@ async function memory(label, root, keep = () => true) {
     const after = await memory('after the window closed', app.pid, (p) => ours.has(p.pid));
     ok(after.total < atLogin.total + 15, `the memory after the window is that of the tray-only start (${after.total.toFixed(0)} MB, ${atLogin.total.toFixed(0)} MB at login)`);
 
+    // ── 3b. a link Games and apps mode took over (Roblox's Play button in a
+    // browser runs "Shroudly --open-link=<class> -- <link>"): it is a job of
+    // its own that starts the program and ends, never a second start that
+    // only brings the window up (issues #116, #118, #119) ──
+    const toldBefore = ins(/"type":"second-instance"/);
+    const madeBefore = outs('win.create');
+    const link = spawn(BIN, ['--open-link=shroudly-e2e-none', '--', 'shroudly-e2e-none:play'], { env: { ...env, SHROUDLY_LINK_TRACE: '' }, stdio: 'ignore' });
+    let linkEnded = null;
+    link.on('exit', (code) => { linkEnded = { code }; });
+    ok(await until(() => linkEnded, 30000), `a link opened through Shroudly: handled on its own, and that start ended (code ${linkEnded && linkEnded.code})`);
+    await sleep(2000);
+    ok(ins(/"type":"second-instance"/) === toldBefore && outs('win.create') === madeBefore, '…the running copy was not handed it: no window came up');
+
     // ── 4. the shell killed: the Node part follows ──
     if (WIN) execFileSync('taskkill', ['/F', '/PID', String(app.pid)], { stdio: 'ignore' }); else process.kill(app.pid, 'SIGKILL');
     ok(await until(() => ended, 10000), 'the shell is gone');

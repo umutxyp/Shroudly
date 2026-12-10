@@ -342,7 +342,7 @@
     <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">在屏蔽部分 Google 地址的网络中，YouTube 的图片和 Google 的网页现在也能加载：Shroudly 会尝试在那里有响应的另一台 Google 服务器。</string>
+    <string name="whatsNewAndroid">在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
 </resources>

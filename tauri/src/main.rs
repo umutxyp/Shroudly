@@ -31,7 +31,11 @@ use serde_json::json;
 use tauri::Manager;
 
 /// The jobs that need no window (main.js handles each before any window).
-const HEADLESS: &[&str] = &["--restore-proxy", "--help-others", "--watchdog", "--version", "--uninstall-cleanup", "--advanced-cleanup"];
+/// "--open-link=<class>" is a link Games and apps mode took over (a Roblox
+/// Play button in a browser): its program is started and this ends. Left to
+/// the one-copy lock, it only brought Shroudly's window up and Roblox never
+/// started (2.6.97-2.6.98, issues #116, #118, #119).
+const HEADLESS: &[&str] = &["--restore-proxy", "--help-others", "--watchdog", "--version", "--uninstall-cleanup", "--advanced-cleanup", "--open-link"];
 
 /// SHROUDLY_SHELL_TRACE: what the shell and its window processes do, on
 /// stderr (the tests read it).

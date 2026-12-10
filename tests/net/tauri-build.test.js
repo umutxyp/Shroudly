@@ -40,6 +40,21 @@ t.ok(['Linux-x86_64.AppImage', 'Linux-arm64.deb', 'Linux-Compat-x86_64.AppImage'
 t.ok(/addPacmanToLinuxFeed\('tauri-linux\.yml'/.test(pub) && /addPacmanToLinuxFeed\('latest-linux\.yml', `Shroudly-\$\{version\}-Linux-Compat-x64\.pacman`/.test(pub),
   '…the .pacman added to each feed (electron-builder leaves it out)');
 
+// What main.js does before any window (a job, then it ends) must reach it
+// past the one-copy lock: a second start hands its arguments to the first,
+// which only shows its window (issues #116, #118, #119: Roblox's Play button
+// brought Shroudly up and Roblox never started).
+{
+  const shell = fs.readFileSync(path.join(ROOT, 'tauri', 'src', 'main.rs'), 'utf8');
+  const m = /const HEADLESS: &\[&str\] = &\[([^\]]*)\]/.exec(shell);
+  const headless = m ? [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]) : [];
+  const main = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8');
+  const top = main.slice(0, main.indexOf("require('electron')"));
+  t.ok(/--open-link=/.test(top) && headless.includes('--open-link'),
+    'the shell runs "--open-link=<class> -- <link>" with no window (main.js starts the program and ends), never through the one-copy lock');
+  t.ok(['--restore-proxy', '--help-others', '--watchdog', '--uninstall-cleanup'].every((a) => headless.includes(a)), '…as it does the other jobs');
+}
+
 const stage = fs.readFileSync(path.join(ROOT, 'scripts', 'tauri-stage.js'), 'utf8');
 t.ok(/'shroudly-node\.exe' : 'shroudly-node'/.test(stage) && /updaterCacheDirName: shroudly-updater/.test(stage),
   'the staged folder: Node.js under its own name; app-update.yml for the Windows installer (electron-updater\'s cache folder)');

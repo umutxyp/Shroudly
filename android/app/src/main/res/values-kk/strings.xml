@@ -342,7 +342,7 @@
     <string name="upload">Жүктеп салу</string>
     <string name="uptime">Жұмыс уақыты</string>
     <string name="versionLabel">Нұсқа {version}</string>
-    <string name="whatsNewAndroid">YouTube суреттері мен Google беттері енді Google мекенжайларының бір бөлігін бұғаттайтын желілерде де ашылады: Shroudly сол жерде жауап беретін басқа Google серверін байқап көреді.</string>
+    <string name="whatsNewAndroid">Google серверлерінің бір бөлігін бұғаттайтын желілерде YouTube суреттері жиірек жүктеледі: Shroudly жауап беретін бірнеше Google серверін есте сақтап, оларды кезекпен байқап көреді.</string>
     <string name="whatsNewOk">Түсінікті</string>
     <string name="whatsNewTitle">{version} нұсқасындағы жаңалықтар</string>
 </resources>

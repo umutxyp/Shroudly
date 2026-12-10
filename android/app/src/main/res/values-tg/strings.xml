@@ -342,7 +342,7 @@
     <string name="upload">Ирсол</string>
     <string name="uptime">Вақти кор</string>
     <string name="versionLabel">Версияи {version}</string>
-    <string name="whatsNewAndroid">Расмҳои YouTube ва саҳифаҳои Google акнун дар шабакаҳое, ки қисми суроғаҳои Google-ро манъ мекунанд, низ кушода мешаванд: Shroudly сервери дигари Google-ро, ки дар он ҷо ҷавоб медиҳад, месанҷад.</string>
+    <string name="whatsNewAndroid">Дар шабакаҳое, ки қисме аз серверҳои Google-ро манъ мекунанд, расмҳои YouTube бештар бор мешаванд: Shroudly якчанд сервери ҷавобдиҳандаи Google-ро дар хотир нигоҳ медорад ва онҳоро паи ҳам месанҷад.</string>
     <string name="whatsNewOk">Фаҳмо</string>
     <string name="whatsNewTitle">Навигариҳои {version}</string>
 </resources>

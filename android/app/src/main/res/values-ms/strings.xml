@@ -342,7 +342,7 @@
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Gambar YouTube dan halaman Google kini dimuatkan pada rangkaian yang menyekat sebahagian alamat Google: Shroudly mencuba pelayan Google lain yang menjawab di sana.</string>
+    <string name="whatsNewAndroid">Gambar YouTube lebih kerap dimuatkan pada rangkaian yang menyekat sebahagian pelayan Google: Shroudly mengingati beberapa pelayan Google yang menjawab dan mencubanya satu demi satu.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
 </resources>

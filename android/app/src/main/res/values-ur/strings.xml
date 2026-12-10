@@ -342,7 +342,7 @@
     <string name="upload">اپ لوڈ</string>
     <string name="uptime">چلنے کا دورانیہ</string>
     <string name="versionLabel">ورژن {version}</string>
-    <string name="whatsNewAndroid">YouTube کی تصویریں اور Google کے صفحات اب ان نیٹ ورکس پر بھی کھلتے ہیں جو Google کے کچھ پتے روکتے ہیں: Shroudly وہاں جواب دینے والا Google کا کوئی دوسرا سرور آزماتا ہے۔</string>
+    <string name="whatsNewAndroid">جن نیٹ ورکس پر Google کے کچھ سرور بند ہیں وہاں YouTube کی تصویریں زیادہ بار لوڈ ہوتی ہیں: Shroudly جواب دینے والے Google کے کئی سرور یاد رکھتا ہے اور انہیں ایک ایک کر کے آزماتا ہے۔</string>
     <string name="whatsNewOk">سمجھ گیا</string>
     <string name="whatsNewTitle">{version} میں نیا کیا ہے</string>
 </resources>

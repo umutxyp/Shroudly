@@ -132,6 +132,8 @@ function classifyEarlyExit({ code = null, ms, quiet, platform = process.platform
  *       driver support);
  *   { code: 'rival' }                    another WinDivert version is loaded (654);
  *   { code: 'bfe_off' }                  the Base Filtering Engine service is off (1753);
+ *   { code: 'driver_off' }               Windows has the driver's service off (1058) or
+ *       no device for it (433);
  *   { code: 'needs_sha2' }               Windows 7 (or Vista) refused the signature
  *       (577) because it cannot check SHA-2 signatures without Microsoft's
  *       update KB4474419: no antivirus in it (a Russian report, 2.6.70);
@@ -152,6 +154,11 @@ function classifyWinDivert(fault, { release = require('os').release() } = {}) {
     if ([5, 225, 226, 577, 1275].includes(w)) return { code: 'security_blocked', kind: 'driver' };
     if (w === 654) return { code: 'rival' };
     if (w === 1753) return { code: 'bfe_off' };
+    // Windows has the driver's service turned off (1058), or no device for
+    // it (433): another network filter (GoodbyeDPI, zapret, a VPN) or a
+    // cleaning tool left it so. Nothing of Shroudly's: two reports (TTNet,
+    // Iran) where it was logged as Shroudly's own error.
+    if (w === 1058 || w === 433) return { code: 'driver_off' };
   }
   return null;
 }

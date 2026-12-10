@@ -342,7 +342,7 @@
     <string name="upload">အပ်လုဒ်</string>
     <string name="uptime">လုပ်ဆောင်ချိန်</string>
     <string name="versionLabel">ဗားရှင်း {version}</string>
-    <string name="whatsNewAndroid">YouTube ပုံများနှင့် Google စာမျက်နှာများသည် ယခု Google လိပ်စာအချို့ကို ပိတ်ထားသော ကွန်ရက်များတွင်လည်း ပွင့်ပါသည်- Shroudly သည် ထိုနေရာတွင် တုံ့ပြန်သော အခြား Google ဆာဗာကို စမ်းကြည့်ပါသည်။</string>
+    <string name="whatsNewAndroid">Google ဆာဗာအချို့ကို ပိတ်ထားသော ကွန်ရက်များတွင် YouTube ပုံများ ပိုမကြာခဏ ပေါ်လာပါသည်- Shroudly သည် တုံ့ပြန်သော Google ဆာဗာအများအပြားကို မှတ်ထားပြီး တစ်ခုပြီးတစ်ခု စမ်းကြည့်ပါသည်။</string>
     <string name="whatsNewOk">နားလည်ပါပြီ</string>
     <string name="whatsNewTitle">{version} တွင် အသစ်များ</string>
 </resources>

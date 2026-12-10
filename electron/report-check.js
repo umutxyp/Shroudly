@@ -104,10 +104,28 @@ function offered(faultAt, lastSentAt, now) {
   return faultAt > lastSentAt && now - faultAt >= 0 && now - faultAt < FAULT_SHOWS_MS;
 }
 
-/* A log line that is Shroudly's own going wrong: an error, but not what the
- * user's antivirus did (told on its own, with what to do). */
+/* Errors that come from the computer or the network, never from Shroudly:
+ * each is told to the user with what to do, and a report about it only
+ * fills the mailbox (the owner, 2026-12-10: reports about GoodbyeDPI
+ * holding the driver, a Roblox download that failed). */
+const NOT_OURS = [
+  /^Security software/i,
+  // Windows, an antivirus or another network filter refused Advanced
+  // mode's driver (advanced-mode.js _failure: Windows' own error code).
+  /^Advanced mode failed: .*\b(?:error|failed) \(?(?:5|225|226|433|577|654|1058|1275|1753)\)?(?!\d)/i,
+  /^Advanced mode failed: .*Windows 7 cannot check/i,
+  // The network did not let a download through, or changed it.
+  /could not be downloaded \(/i,
+  /^The downloaded Roblox installer was not signed/i,
+  // The disk or a folder the user picked.
+  /^Logs could not be saved/i,
+];
+
+/* A log line that is Shroudly's own going wrong: an error, but not one of
+ * NOT_OURS. */
 function faultLine(level, message) {
-  return level === 'error' && !/^Security software/i.test(String(message || ''));
+  const m = String(message || '');
+  return level === 'error' && !NOT_OURS.some((re) => re.test(m));
 }
 
-module.exports = { FAULT_SHOWS_MS, offered, faultLine, WHAT_MIN, WHAT_MAX, WHAT_WORDS, SITE_EMPTY, contactOk, whatOk, siteOk, triedOk, problem };
+module.exports = { FAULT_SHOWS_MS, NOT_OURS, offered, faultLine, WHAT_MIN, WHAT_MAX, WHAT_WORDS, SITE_EMPTY, contactOk, whatOk, siteOk, triedOk, problem };

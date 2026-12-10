@@ -342,7 +342,7 @@
     <string name="upload">الرفع</string>
     <string name="uptime">مدة التشغيل</string>
     <string name="versionLabel">الإصدار {version}</string>
-    <string name="whatsNewAndroid">صور يوتيوب وصفحات جوجل تُفتح الآن على الشبكات التي تحجب بعض عناوين جوجل: يجرّب Shroudly خادمًا آخر من خوادم جوجل يستجيب هناك.</string>
+    <string name="whatsNewAndroid">صور YouTube تُحمَّل أكثر في الشبكات التي تحجب بعض خوادم Google: يحتفظ Shroudly بعدة خوادم من Google تجيب ويجرّبها واحدًا بعد الآخر.</string>
     <string name="whatsNewOk">حسنًا</string>
     <string name="whatsNewTitle">الجديد في {version}</string>
 </resources>

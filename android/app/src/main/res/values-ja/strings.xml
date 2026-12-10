@@ -342,7 +342,7 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">Google のアドレスの一部を遮断するネットワークでも、YouTube の画像と Google のページが読み込まれるようになりました。Shroudly はそこで応答する別の Google サーバーを試します。</string>
+    <string name="whatsNewAndroid">Google の一部のサーバーを遮断するネットワークで、YouTube の画像が読み込まれやすくなりました。Shroudly は応答する Google のサーバーをいくつか覚えておき、順に試します。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
 </resources>

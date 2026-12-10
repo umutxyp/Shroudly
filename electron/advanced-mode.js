@@ -476,6 +476,7 @@ class AdvancedMode {
     if (c && c.code === 'rival') return new AdvError('start_failed', 'Another program has a different version of the WinDivert driver loaded (error 654). Close it (GoodbyeDPI, zapret and the like), or restart Windows.');
     if (c && c.code === 'needs_sha2') return new AdvError('needs_sha2', "Windows 7 cannot check the WinDivert driver's signature (error 577): it needs Microsoft's SHA-2 code signing update, KB4474419. Install it from Windows Update or the Microsoft Update Catalog, restart Windows, then turn Advanced mode on again.");
     if (c && c.code === 'bfe_off') return new AdvError('start_failed', "Windows' Base Filtering Engine service is off (error 1753); Advanced mode needs it.");
+    if (c && c.code === 'driver_off') return new AdvError('start_failed', `Windows did not let the WinDivert driver start (error ${s.fault.win32}): another network filter (GoodbyeDPI, zapret, a VPN) or a cleaning tool has it turned off. Close or remove that program, restart Windows, then turn Advanced mode on again.`);
     return new AdvError('start_failed', said || fallback);
   }
 

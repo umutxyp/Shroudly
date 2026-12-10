@@ -233,7 +233,7 @@
 "upload" = "Yükleme";
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
-"whatsNewApple" = "YouTube'un resimleri ve Google'ın sayfaları artık Google'ın bazı adreslerini engelleyen ağlarda da açılıyor: Shroudly orada cevap veren başka bir Google sunucusunu deniyor.";
-"whatsNewMac" = "YouTube'un resimleri ve Google'ın sayfaları artık Google'ın bazı adreslerini engelleyen ağlarda da açılıyor: Shroudly orada cevap veren başka bir Google sunucusunu deniyor.";
+"whatsNewApple" = "Google'ın bazı sunucularını engelleyen ağlarda YouTube resimleri daha sık yükleniyor: Shroudly cevap veren birkaç Google sunucusunu aklında tutuyor ve sırayla deniyor.";
+"whatsNewMac" = "Google'ın bazı sunucularını engelleyen ağlarda YouTube resimleri daha sık yükleniyor: Shroudly cevap veren birkaç Google sunucusunu aklında tutuyor ve sırayla deniyor.";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";

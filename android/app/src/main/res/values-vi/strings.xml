@@ -342,7 +342,7 @@
     <string name="upload">Tải lên</string>
     <string name="uptime">Thời gian chạy</string>
     <string name="versionLabel">Phiên bản {version}</string>
-    <string name="whatsNewAndroid">Hình ảnh YouTube và trang Google giờ tải được trên các mạng chặn một phần địa chỉ của Google: Shroudly thử một máy chủ Google khác có phản hồi ở đó.</string>
+    <string name="whatsNewAndroid">Ảnh của YouTube tải được thường xuyên hơn trên các mạng chặn một số máy chủ của Google: Shroudly ghi nhớ vài máy chủ Google có trả lời và thử lần lượt từng cái.</string>
     <string name="whatsNewOk">Đã hiểu</string>
     <string name="whatsNewTitle">Có gì mới trong {version}</string>
 </resources>

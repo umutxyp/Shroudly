@@ -233,7 +233,7 @@
 "upload" = "መስቀል";
 "uptime" = "የሰራበት ጊዜ";
 "versionLabel" = "ስሪት {version}";
-"whatsNewApple" = "የYouTube ምስሎችና የGoogle ገጾች አሁን አንዳንድ የGoogle አድራሻዎችን በሚያግዱ አውታረ መረቦች ላይም ይከፈታሉ፤ Shroudly እዚያ ምላሽ የሚሰጥ ሌላ የGoogle አገልጋይ ይሞክራል።";
-"whatsNewMac" = "የYouTube ምስሎችና የGoogle ገጾች አሁን አንዳንድ የGoogle አድራሻዎችን በሚያግዱ አውታረ መረቦች ላይም ይከፈታሉ፤ Shroudly እዚያ ምላሽ የሚሰጥ ሌላ የGoogle አገልጋይ ይሞክራል።";
+"whatsNewApple" = "አንዳንድ የGoogle አገልጋዮችን በሚያግዱ አውታረ መረቦች ላይ የYouTube ምስሎች በብዛት ይጫናሉ፤ Shroudly ምላሽ የሚሰጡ በርካታ የGoogle አገልጋዮችን ያስታውሳል እና አንዱን ከሌላው በኋላ ይሞክራል።";
+"whatsNewMac" = "አንዳንድ የGoogle አገልጋዮችን በሚያግዱ አውታረ መረቦች ላይ የYouTube ምስሎች በብዛት ይጫናሉ፤ Shroudly ምላሽ የሚሰጡ በርካታ የGoogle አገልጋዮችን ያስታውሳል እና አንዱን ከሌላው በኋላ ይሞክራል።";
 "whatsNewOk" = "ገባኝ";
 "whatsNewTitle" = "በ{version} ውስጥ አዲስ ነገሮች";

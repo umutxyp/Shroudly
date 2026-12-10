@@ -202,6 +202,16 @@ function server(reply) {
     'an antivirus block or a site the network blocks does not');
   const main = require('fs').readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8');
   const panel = require('fs').readFileSync(path.join(ROOT, 'components', 'ControlPanel.js'), 'utf8');
+  // What the computer or the network did is told to the user with what to
+  // do, and never offers a report (the owner: the mailbox filled with them).
+  t.ok(['Advanced mode failed: WinDivertOpen failed (1058)', 'Advanced mode failed: WinDivertOpen failed (433)',
+    'Advanced mode failed: Windows did not let the WinDivert driver start (error 1058): another network filter (GoodbyeDPI, zapret, a VPN) or a cleaning tool has it turned off.',
+    'Advanced mode failed: Another program has a different version of the WinDivert driver loaded (error 654). Close it',
+    "Advanced mode failed: Windows' Base Filtering Engine service is off (error 1753); Advanced mode needs it.",
+    'Roblox could not be downloaded (timeout)', 'The downloaded Roblox installer was not signed by Roblox, so it was deleted and not started',
+    'Logs could not be saved: EACCES'].every((m) => !RC.faultLine('error', m)), 'errors of the computer or the network (a driver refused or held by another program, a download, the disk) offer no report');
+  t.ok(RC.faultLine('error', 'Advanced mode failed: the engine ended before it was ready') && RC.faultLine('error', 'Advanced mode failed: WinDivertOpen failed (87)')
+    && RC.faultLine('error', 'Engine keeps crashing; giving up. Check logs.'), '…while Advanced mode failing on its own, or the engine crashing, still does');
   t.ok(/faultLine\(level, message\)\) reportFault\(\)/.test(main) && /\{reportOn && <button/.test(panel), 'the desktop records its errors and shows the link only then');
 }
 console.log(`report: ${t.count} passed`);

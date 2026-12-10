@@ -342,7 +342,7 @@
     <string name="upload">Вивантаження</string>
     <string name="uptime">Час роботи</string>
     <string name="versionLabel">Версія {version}</string>
-    <string name="whatsNewAndroid">Зображення YouTube і сторінки Google тепер відкриваються в мережах, що блокують частину адрес Google: Shroudly пробує інший сервер Google, який там відповідає.</string>
+    <string name="whatsNewAndroid">Зображення YouTube завантажуються частіше в мережах, де заблоковано частину серверів Google: Shroudly запам\'ятовує кілька серверів Google, що відповідають, і пробує їх по черзі.</string>
     <string name="whatsNewOk">Зрозуміло</string>
     <string name="whatsNewTitle">Що нового у {version}</string>
 </resources>
