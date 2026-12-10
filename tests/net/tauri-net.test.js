@@ -91,11 +91,14 @@ function get(url, onResponse) {
 
     // electron-updater's own download (Windows and Linux), through the shim
     // as host.js hands it out for require('electron').
+    // The distro containers run without npm packages: said, not failed.
+    const executor = path.join(ROOT, 'node_modules', 'electron-updater', 'out', 'electronHttpExecutor.js');
     const Module = require('module');
     const load = Module._load;
-    Module._load = function (request, ...rest) { return request === 'electron' ? { net, session } : load.call(this, request, ...rest); };
-    try {
-      const { ElectronHttpExecutor } = require(path.join(ROOT, 'node_modules', 'electron-updater', 'out', 'electronHttpExecutor.js'));
+    if (fs.existsSync(executor)) Module._load = function (request, ...rest) { return request === 'electron' ? { net, session } : load.call(this, request, ...rest); };
+    else console.log("  --  electron-updater not installed here; its download not checked");
+    if (fs.existsSync(executor)) try {
+      const { ElectronHttpExecutor } = require(executor);
       const { CancellationToken } = require(path.join(ROOT, 'node_modules', 'builder-util-runtime'));
       const dest3 = path.join(dir, 'c.zip');
       await new ElectronHttpExecutor().download(new URL(`${base}/download/app.zip`), dest3, { cancellationToken: new CancellationToken(), sha512: SHA, onProgress: () => {} });
