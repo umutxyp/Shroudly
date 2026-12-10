@@ -4606,11 +4606,16 @@ static int osdns_follow(const char *host) {
  * same states, kept and dropped the same way. YouTube's videos come from
  * other servers (googlevideo.com), which are not among them. */
 #define FRONT_TTL_MS (10 * 60 * 1000)
+/* Several are kept, the latest first: on t2 one of Google's ranges answers
+ * and another does not, and the one kept was at times the very address a
+ * name had just failed at ("this network's DNS gives the same addresses",
+ * then images shut for half an hour). */
+#define FRONT_KEEP 4
 static const char *const FRONT_SUFFIXES[] = {
   "google.com", "googleapis.com", "gstatic.com", "ytimg.com", "ggpht.com", "youtube.com",
   "youtu.be", "youtube-nocookie.com", "googleusercontent.com", NULL
 };
-static struct { uint8_t a[4]; uint64_t t; } g_front;
+static struct { uint32_t ip; uint64_t t; } g_front[FRONT_KEEP];
 static mutex_t g_front_mx;
 
 static int front_name(const char *host) {
@@ -4628,35 +4633,56 @@ static int front_name(const char *host) {
   return 0;
 }
 
-/* A connection to host got an answer at the IPv4 address a. */
+/* An IPv4 address that may be one of Google's front ends: public, and not a
+ * known block page. */
+static int front_ip_ok(uint32_t ip) {
+  uint8_t a0 = (uint8_t)(ip >> 24);
+  return a0 != 0 && a0 != 127 && a0 < 224 && !udp_v4_private(ip) && !doh_ipv4_is_blockpage(ip);
+}
+
+static int front_parse(const char *addr, uint32_t *ip) {
+  struct in_addr in;
+  if (!addr || !addr[0] || inet_pton(AF_INET, addr, &in) != 1) return 0;
+  *ip = ntohl(in.s_addr);
+  return 1;
+}
+
+/* A connection to host got an answer at the IPv4 address a: kept first. */
 static void front_put(const char *host, const uint8_t a[4]) {
   if (!front_name(host)) return;
   uint32_t ip = ((uint32_t)a[0] << 24) | ((uint32_t)a[1] << 16) | ((uint32_t)a[2] << 8) | a[3];
-  if (a[0] == 0 || a[0] == 127 || a[0] >= 224 || udp_v4_private(ip) || doh_ipv4_is_blockpage(ip)) return;
+  if (!front_ip_ok(ip)) return;
   mutex_lock(&g_front_mx);
-  memcpy(g_front.a, a, 4);
-  g_front.t = now_ms();
+  int at = FRONT_KEEP - 1;
+  for (int i = 0; i < FRONT_KEEP; i++) if (g_front[i].ip == ip) { at = i; break; }
+  for (int i = at; i > 0; i--) g_front[i] = g_front[i - 1];
+  g_front[0].ip = ip;
+  g_front[0].t = now_ms();
   mutex_unlock(&g_front_mx);
 }
 
-/* The kept address as text, for one of these names: 1, or 0 when there is
- * none (or it is too old). */
-static int front_get(const char *host, char *out, size_t cap) {
-  if (!front_name(host)) return 0;
-  int ok = 0;
+/* The kept front ends still fresh, the latest first: how many, in out. */
+static int front_list(uint32_t out[FRONT_KEEP]) {
+  int n = 0;
   mutex_lock(&g_front_mx);
-  if (g_front.t && age_ms(now_ms(), g_front.t) < FRONT_TTL_MS) {
-    snprintf(out, cap, "%u.%u.%u.%u", g_front.a[0], g_front.a[1], g_front.a[2], g_front.a[3]);
-    ok = 1;
-  }
+  uint64_t t = now_ms();
+  for (int i = 0; i < FRONT_KEEP; i++)
+    if (g_front[i].t && g_front[i].ip && age_ms(t, g_front[i].t) < FRONT_TTL_MS) out[n++] = g_front[i].ip;
   mutex_unlock(&g_front_mx);
-  return ok;
+  return n;
 }
 
-/* Is addr the kept front end (for what the log says about it)? */
+static void front_text(uint32_t ip, char *out, size_t cap) {
+  snprintf(out, cap, "%u.%u.%u.%u", (ip >> 24) & 255, (ip >> 16) & 255, (ip >> 8) & 255, ip & 255);
+}
+
+/* Is addr one of the kept front ends (for what the log says about it)? */
 static int front_is(const char *host, const char *addr) {
-  char k[64];
-  return addr && addr[0] && front_get(host, k, sizeof(k)) && strcmp(k, addr) == 0;
+  uint32_t ip, l[FRONT_KEEP];
+  if (!front_name(host) || !front_parse(addr, &ip)) return 0;
+  int n = front_list(l);
+  for (int i = 0; i < n; i++) if (l[i] == ip) return 1;
+  return 0;
 }
 
 /* ── the network's own DNS, for a site encrypted DNS's addresses fail ────
@@ -4683,10 +4709,46 @@ static int front_is(const char *host, const char *addr) {
  * took more than 1.5 s, issue #43, and the site was then given up on). */
 #define NETDNS_FALLBACK_WAIT_MS 5000
 enum { ND_NONE = 0, ND_TRY, ND_GOOD, ND_BAD };
-static struct { char site[256]; int state; uint64_t t; } g_nd[NETDNS_SLOTS];
+/* bad: Google's front ends tried for the site that got nowhere (see "Google's
+ * front ends"), so another is tried instead, never the same one twice. */
+static struct { char site[256]; int state; uint64_t t; uint32_t bad[FRONT_KEEP + 1]; int nbad; } g_nd[NETDNS_SLOTS];
 static mutex_t g_nd_mx;
 
-/* host's state: its site's, or its own where it has none. */
+/* The front ends tried for host's site that got nowhere: how many, in out
+ * (under g_nd_mx). */
+static int nd_bad_of(const char *k, uint32_t out[FRONT_KEEP + 1]) {
+  for (int i = 0; i < NETDNS_SLOTS; i++)
+    if (g_nd[i].site[0] && strcmp(g_nd[i].site, k) == 0) {
+      memcpy(out, g_nd[i].bad, sizeof(g_nd[i].bad));
+      return g_nd[i].nbad;
+    }
+  return 0;
+}
+
+/* A kept front end of Google's not yet tried for host's site and found
+ * wanting, other than skip ("" for none): 1 with it in out. */
+static int front_pick(const char *host, const char *skip, char *out, size_t cap) {
+  if (!front_name(host)) return 0;
+  uint32_t l[FRONT_KEEP], bad[FRONT_KEEP + 1], sk = 0;
+  int n = front_list(l);
+  if (!n) return 0;
+  char k[256];
+  ok_key(host, k, sizeof(k));
+  mutex_lock(&g_nd_mx);
+  int nb = nd_bad_of(k, bad);
+  mutex_unlock(&g_nd_mx);
+  int has_skip = front_parse(skip, &sk);
+  for (int i = 0; i < n; i++) {
+    int no = has_skip && l[i] == sk;
+    for (int b = 0; b < nb && !no; b++) no = bad[b] == l[i];
+    if (!no) { front_text(l[i], out, cap); return 1; }
+  }
+  return 0;
+}
+
+/* host's state: its site's, or its own where it has none. One of Google's
+ * names whose last try got nowhere tries again once a front end it has not
+ * tried answers elsewhere (see "Google's front ends"). */
 static int nd_state(const char *host) {
   char k[256];
   ok_key(host, k, sizeof(k));
@@ -4696,6 +4758,10 @@ static int nd_state(const char *host) {
   for (int i = 0; i < NETDNS_SLOTS; i++)
     if (g_nd[i].site[0] && strcmp(g_nd[i].site, k) == 0) { if (age_ms(t, g_nd[i].t) < NETDNS_TTL_MS) st = g_nd[i].state; break; }
   mutex_unlock(&g_nd_mx);
+  if (st == ND_BAD) {
+    char fa[64];
+    if (front_pick(host, "", fa, sizeof(fa))) st = ND_TRY;
+  }
   return st;
 }
 
@@ -4709,7 +4775,11 @@ static void nd_put(const char *host, int st) {
     if (g_nd[i].site[0] && strcmp(g_nd[i].site, k) == 0) { slot = i; break; }
     if (g_nd[i].t < g_nd[oldest].t) oldest = i;
   }
-  if (slot < 0) { slot = oldest; snprintf(g_nd[slot].site, sizeof(g_nd[slot].site), "%s", k); }
+  if (slot < 0) {
+    slot = oldest;
+    snprintf(g_nd[slot].site, sizeof(g_nd[slot].site), "%s", k);
+    g_nd[slot].nbad = 0;
+  }
   g_nd[slot].state = st;
   g_nd[slot].t = t;
   mutex_unlock(&g_nd_mx);
@@ -4723,6 +4793,30 @@ static int nd_failed(const char *host) {
   if (nd_state(host) != ND_NONE) return 0;
   nd_put(host, ND_TRY);
   return 1;
+}
+
+/* addr, where the network's DNS or a front end of Google's sent host, got
+ * nowhere. Left alone for a while, unless it is one of Google's names with
+ * another front end still to try: that one, next time. */
+static void nd_bad(const char *host, const char *addr) {
+  uint32_t ip;
+  if (front_name(host) && front_parse(addr, &ip)) {
+    char k[256];
+    ok_key(host, k, sizeof(k));
+    mutex_lock(&g_nd_mx);
+    for (int i = 0; i < NETDNS_SLOTS; i++)
+      if (g_nd[i].site[0] && strcmp(g_nd[i].site, k) == 0) {
+        int seen = 0;
+        for (int b = 0; b < g_nd[i].nbad && !seen; b++) seen = g_nd[i].bad[b] == ip;
+        if (!seen) {
+          if (g_nd[i].nbad == FRONT_KEEP + 1) { memmove(g_nd[i].bad, g_nd[i].bad + 1, sizeof(uint32_t) * FRONT_KEEP); g_nd[i].nbad--; }
+          g_nd[i].bad[g_nd[i].nbad++] = ip;
+        }
+        break;
+      }
+    mutex_unlock(&g_nd_mx);
+  }
+  nd_put(host, ND_BAD);
 }
 
 static void nd_tell(const char *host, const char *addr, const char *stage) {
@@ -4824,7 +4918,7 @@ static void *nd_thread(void *p) {
  * own resolver did not give, in out. 0: none (out: the first usable one it
  * gave, the same as ours, or "" when it gave none). -1: no answer in time,
  * which says nothing about the site (a slow resolver, issue #43). */
-static int nd_lookup(const char *host, char *out, size_t cap, int wait_ms) {
+static int nd_sys(const char *host, char *out, size_t cap, int wait_ms) {
   out[0] = 0;
   nd_job *j = (nd_job *)calloc(1, sizeof(*j));
   if (!j) return -1;
@@ -4839,14 +4933,34 @@ static int nd_lookup(const char *host, char *out, size_t cap, int wait_ms) {
     snprintf(out, cap, "%s", r ? j->addr : j->first);
   }
   nd_release(j);
-  /* Nothing else from the network's DNS: one of Google's names may go to the
-   * front end that answered lately (see "Google's front ends"), unless that
-   * is the very address it has. */
-  if (r != 1) {
-    char fa[64];
-    if (front_get(host, fa, sizeof(fa)) && strcmp(fa, out) != 0) { snprintf(out, cap, "%s", fa); r = 1; }
-  }
   return r;
+}
+
+/* The network's DNS's answer for host, as nd_sys. Nothing else from it: one
+ * of Google's names goes to a front end that answered lately and that it has
+ * not tried yet (see "Google's front ends"); with none kept (Shroudly just
+ * started), to where the network's DNS sends www.google.com, the front end
+ * nearest here, unless the name already failed there. */
+static int nd_lookup(const char *host, char *out, size_t cap, int wait_ms) {
+  int r = nd_sys(host, out, cap, wait_ms);
+  if (r == 1 || !front_name(host)) return r;
+  char fa[64];
+  if (front_pick(host, out, fa, sizeof(fa))) { snprintf(out, cap, "%s", fa); return 1; }
+  uint32_t l[FRONT_KEEP], ip;
+  if (front_list(l) > 0) return r;
+  char g[64];
+  int gr = nd_sys("www.google.com", g, sizeof(g), wait_ms);
+  if (gr < 0 || !front_parse(g, &ip) || !front_ip_ok(ip) || strcmp(g, out) == 0) return r;
+  char k[256];
+  uint32_t bad[FRONT_KEEP + 1];
+  ok_key(host, k, sizeof(k));
+  mutex_lock(&g_nd_mx);
+  int nb = nd_bad_of(k, bad), seen = 0;
+  mutex_unlock(&g_nd_mx);
+  for (int b = 0; b < nb && !seen; b++) seen = bad[b] == ip;
+  if (seen) return r;
+  snprintf(out, cap, "%s", g);
+  return 1;
 }
 
 /* ── plain http:// downloads from a CDN's nearest copy ───────────────────
@@ -6172,7 +6286,7 @@ static void handle(sock_t client) {
         } else if (r >= 0) {
           /* No other address, or it does not answer either: our own again.
            * (No answer in time: nothing learned, asked again next time.) */
-          nd_put(rq.host, ND_BAD);
+          if (r == 1) nd_bad(rq.host, alt); else nd_put(rq.host, ND_BAD);
           if (st == ND_TRY && alt[0]) nd_tell(rq.host, alt, r == 1 ? "bad" : "same");
         }
       }
@@ -6213,7 +6327,7 @@ static void handle(sock_t client) {
         snprintf(dial_host, sizeof(dial_host), "%s", alt);
         nd_tell(rq.host, alt, "try");
       } else if (r >= 0) {
-        nd_put(rq.host, ND_BAD);
+        if (r == 1) nd_bad(rq.host, alt); else nd_put(rq.host, ND_BAD);
         if (alt[0]) nd_tell(rq.host, alt, r == 1 ? "bad" : "same");
       }
       /* No answer in time: still ND_TRY, so the next connection asks again. */
@@ -6684,7 +6798,7 @@ static void handle(sock_t client) {
           /* Found no better: left alone for a while. One that worked before
            * (a node of a CDN gone, say) starts over instead. */
           int was = nd_state(rq.host);
-          nd_put(rq.host, was == ND_GOOD ? ND_NONE : ND_BAD);
+          if (was == ND_GOOD) nd_put(rq.host, ND_NONE); else nd_bad(rq.host, dial_host);
           if (was != ND_GOOD) nd_tell(rq.host, dial_host, "bad");
         }
       } else if (watch_tls && gave_up && win < 0 && dial_doh) {

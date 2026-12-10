@@ -43,6 +43,7 @@ int main(void) {
   mutex_init(&g_hs_mx);
   mutex_init(&g_ok_mx);
   mutex_init(&g_front_mx);
+  mutex_init(&g_nd_mx);
   g_cfg.auto_probe = 1;
 
   /* 1. what a site is */
@@ -120,19 +121,44 @@ int main(void) {
         && !front_name("142.250.1.1") && !front_name(""));
   {
     char fa[64];
-    CHECK(!front_get("i.ytimg.com", fa, sizeof(fa)));            /* nothing kept yet */
-    const uint8_t lan[4] = { 192, 168, 1, 10 }, gfe[4] = { 142, 250, 74, 36 };
+    uint32_t l[FRONT_KEEP];
+    CHECK(front_list(l) == 0 && !front_pick("i.ytimg.com", "", fa, sizeof(fa)));   /* nothing kept yet */
+    const uint8_t lan[4] = { 192, 168, 1, 10 }, gfe[4] = { 142, 250, 74, 36 }, gfe2[4] = { 173, 194, 220, 101 };
     front_put("www.google.com", lan);                            /* a private address is never kept */
-    CHECK(!front_get("i.ytimg.com", fa, sizeof(fa)));
     front_put("rr1---sn-x.googlevideo.com", gfe);                 /* nor a video server's */
-    CHECK(!front_get("i.ytimg.com", fa, sizeof(fa)));
+    CHECK(front_list(l) == 0);
     front_put("www.google.com", gfe);
-    CHECK(front_get("i.ytimg.com", fa, sizeof(fa)) && strcmp(fa, "142.250.74.36") == 0);
-    CHECK(!front_get("example.com", fa, sizeof(fa)));            /* only for Google's names */
+    CHECK(front_pick("i.ytimg.com", "", fa, sizeof(fa)) && strcmp(fa, "142.250.74.36") == 0);
+    CHECK(!front_pick("example.com", "", fa, sizeof(fa)));        /* only for Google's names */
     CHECK(front_is("yt3.ggpht.com", "142.250.74.36") && !front_is("yt3.ggpht.com", "192.178.40.6"));
-    g_front.t = now_ms() - FRONT_TTL_MS - 1;                      /* too old: forgotten */
-    CHECK(!front_get("i.ytimg.com", fa, sizeof(fa)));
-    g_front.t = 0;
+    /* The one a name has just failed at is not handed back to it (t2: "this
+     * network's DNS gives the same addresses", images shut): the next one is. */
+    CHECK(!front_pick("i.ytimg.com", "142.250.74.36", fa, sizeof(fa)));
+    front_put("youtubei.googleapis.com", gfe2);
+    CHECK(front_list(l) == 2 && l[0] == 0xADC2DC65u);              /* the latest first */
+    CHECK(front_pick("i.ytimg.com", "173.194.220.101", fa, sizeof(fa)) && strcmp(fa, "142.250.74.36") == 0);
+    front_put("www.google.com", gfe);                            /* again: first, not twice */
+    CHECK(front_list(l) == 2 && l[0] == 0x8EFA4A24u);
+    /* Tried for a site and got nowhere: never again for that site, another
+     * instead; with none left the site is left alone, until a new one answers. */
+    g_cfg.use_doh = 1;
+    nd_put("i.ytimg.com", ND_TRY);
+    nd_bad("i.ytimg.com", "142.250.74.36");
+    CHECK(nd_state("i.ytimg.com") == ND_TRY);                     /* 173.194.220.101 is left */
+    CHECK(front_pick("i.ytimg.com", "", fa, sizeof(fa)) && strcmp(fa, "173.194.220.101") == 0);
+    CHECK(front_pick("yt3.ggpht.com", "", fa, sizeof(fa)) && strcmp(fa, "142.250.74.36") == 0);   /* another site: its own */
+    nd_bad("i.ytimg.com", "173.194.220.101");
+    CHECK(nd_state("i.ytimg.com") == ND_BAD && !front_pick("i.ytimg.com", "", fa, sizeof(fa)));
+    const uint8_t gfe3[4] = { 64, 233, 161, 101 };
+    front_put("www.google.com", gfe3);
+    CHECK(nd_state("i.ytimg.com") == ND_TRY && front_pick("i.ytimg.com", "", fa, sizeof(fa)) && strcmp(fa, "64.233.161.101") == 0);
+    nd_bad("example.com", "142.250.74.36");                      /* not Google's: left alone, as before */
+    CHECK(nd_state("example.com") == ND_BAD);
+    for (int i = 0; i < FRONT_KEEP; i++) g_front[i].t = now_ms() - FRONT_TTL_MS - 1;   /* too old: forgotten */
+    CHECK(front_list(l) == 0 && nd_state("i.ytimg.com") == ND_BAD);
+    memset(g_front, 0, sizeof(g_front));
+    memset(g_nd, 0, sizeof(g_nd));
+    g_cfg.use_doh = 0;
   }
   printf("  Google's front ends: OK\n");
 
