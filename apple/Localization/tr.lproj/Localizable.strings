@@ -133,6 +133,8 @@
 "noLogs" = "Henüz kayıt yok";
 "noLogsFiltered" = "Bu filtreyle eşleşen kayıt yok";
 "notProtected" = "Korunmuyor";
+"noticeClose" = "Kapat";
+"noticeOpen" = "Aç";
 "onlineNow" = "Şu anda çevrimiçi";
 "onlineNowDesc" = "Dünya genelinde şu anda Shroudly kullanan kişi sayısı";
 "openSourceDesc" = "Shroudly, MIT lisansıyla ücretsiz ve açık kaynaklıdır: kodunu herkes okuyabilir, denetleyebilir ve derleyebilir.";
@@ -148,6 +150,9 @@
 "ownServerExit" = "Kendi sunucun üzerinden. Sitelerin gördüğü adres: {ip}";
 "ownServerInUse" = "Kullanımda: {server}";
 "ownServerOff" = "Kullanmayı bırak";
+"ownServerRemove" = "Kaldır";
+"ownServerSaved" = "Kayıtlı sunucular";
+"ownServerUseThis" = "Kullan";
 "ownServerWhyAsks" = "kullanıcı adı ve şifre istiyor";
 "ownServerWhyAuth" = "kullanıcı adını ya da şifreyi kabul etmedi";
 "ownServerWhyCert" = "sertifikası kendi adı için geçerli değil";
@@ -233,7 +238,7 @@
 "upload" = "Yükleme";
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
-"whatsNewApple" = "Google'ın bazı sunucularını engelleyen ağlarda YouTube resimleri daha sık yükleniyor: Shroudly cevap veren birkaç Google sunucusunu aklında tutuyor ve sırayla deniyor.";
-"whatsNewMac" = "Google'ın bazı sunucularını engelleyen ağlarda YouTube resimleri daha sık yükleniyor: Shroudly cevap veren birkaç Google sunucusunu aklında tutuyor ve sırayla deniyor.";
+"whatsNewApple" = "Kendi sunucunuz artık birden çok sunucu saklıyor: aralarında tek dokunuşla geçin ya da birini silmeden kullanmayı bırakın.\nGoogle'ın bazı sunucularını engelleyen ağlarda YouTube resimleri daha sık yükleniyor: Shroudly cevap veren birkaç Google sunucusunu aklında tutuyor ve sırayla deniyor.";
+"whatsNewMac" = "Kendi sunucunuz artık birden çok sunucu saklıyor: aralarında tek dokunuşla geçin ya da birini silmeden kullanmayı bırakın.\nGoogle'ın bazı sunucularını engelleyen ağlarda YouTube resimleri daha sık yükleniyor: Shroudly cevap veren birkaç Google sunucusunu aklında tutuyor ve sırayla deniyor.";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";

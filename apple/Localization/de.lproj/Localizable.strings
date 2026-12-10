@@ -133,6 +133,8 @@
 "noLogs" = "Noch keine Protokolleinträge";
 "noLogsFiltered" = "Keine Einträge für diesen Filter";
 "notProtected" = "Nicht geschützt";
+"noticeClose" = "Schließen";
+"noticeOpen" = "Öffnen";
 "onlineNow" = "Jetzt online";
 "onlineNowDesc" = "Menschen, die Shroudly gerade weltweit nutzen";
 "openSourceDesc" = "Shroudly ist kostenlos und Open Source unter der MIT-Lizenz: Jeder kann den Code lesen, prüfen und selbst bauen.";
@@ -148,6 +150,9 @@
 "ownServerExit" = "Über deinen eigenen Server. Websites sehen: {ip}";
 "ownServerInUse" = "In Gebrauch: {server}";
 "ownServerOff" = "Nicht mehr verwenden";
+"ownServerRemove" = "Entfernen";
+"ownServerSaved" = "Gespeicherte Server";
+"ownServerUseThis" = "Verwenden";
 "ownServerWhyAsks" = "er verlangt Benutzername und Passwort";
 "ownServerWhyAuth" = "er hat Benutzername oder Passwort abgelehnt";
 "ownServerWhyCert" = "sein Zertifikat ist für seinen Namen nicht gültig";
@@ -233,7 +238,7 @@
 "upload" = "Gesendet";
 "uptime" = "Laufzeit";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "YouTube-Bilder laden öfter in Netzen, die einige Server von Google sperren: Shroudly merkt sich mehrere Google-Server, die antworten, und probiert sie nacheinander.";
-"whatsNewMac" = "YouTube-Bilder laden öfter in Netzen, die einige Server von Google sperren: Shroudly merkt sich mehrere Google-Server, die antworten, und probiert sie nacheinander.";
+"whatsNewApple" = "Dein eigener Server merkt sich mehrere Server: Wechsle mit einem Tipp zwischen ihnen oder nutze einen nicht mehr, ohne ihn zu verlieren.\nYouTube-Bilder laden öfter in Netzen, die einige Server von Google sperren: Shroudly merkt sich mehrere Google-Server, die antworten, und probiert sie nacheinander.";
+"whatsNewMac" = "Dein eigener Server merkt sich mehrere Server: Wechsle mit einem Tipp zwischen ihnen oder nutze einen nicht mehr, ohne ihn zu verlieren.\nYouTube-Bilder laden öfter in Netzen, die einige Server von Google sperren: Shroudly merkt sich mehrere Google-Server, die antworten, und probiert sie nacheinander.";
 "whatsNewOk" = "Verstanden";
 "whatsNewTitle" = "Neu in {version}";

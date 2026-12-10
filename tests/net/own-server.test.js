@@ -153,7 +153,7 @@ function socksMethodWithout(port) {
     && /ownServerDown: \(engine && engine\.isActive\(\) && engine\.advice && engine\.advice\.ownServerDown\) \|\| null/.test(main),
   'main.js: the setting restarts the engine, the test, the file\'s folder and the notice');
   t.ok(/testOwnServer: \(link\) => ipcRenderer\.invoke\('ownserver:test', link\)/.test(pre)
-    && /<OwnServer value=\{settings\.ownServer\} onSave=\{\(v\) => save\('ownServer', v\)\} \/>/.test(settings) && /window\.electron\.testOwnServer\(v\)/.test(settings)
+    && /<OwnServer\s+value=\{settings\.ownServer\}\s+list=\{settings\.ownServers\}\s+onSave=\{async \(v\) => \{\s+const ok = await save\('ownServer', v\);/.test(settings) && /window\.electron\.testOwnServer\(v\)/.test(settings)
     && /ownServerDown \? t\('ownServerDown'\)/.test(panel) && /t\('ownServerDownBody'/.test(panel),
   'the window: Settings tests then saves, the status says when the server does not work');
 
@@ -175,6 +175,22 @@ function socksMethodWithout(port) {
 
   web.close(); up.close();
   fs.rmSync(dir, { recursive: true, force: true });
-  console.log(`own-server: ${t.count} passed`);
+    // Several servers kept (issue #114): newest first, each once, only links
+  // that parse, at most ten; removing one leaves the rest.
+  {
+    const a = 'socks5://1.2.3.4:1080', b = 'http://u:p@proxy.example:3128', c = 'socks5://5.6.7.8:1080';
+    let l = Own.withSaved([], a);
+    l = Own.withSaved(l, b);
+    l = Own.withSaved(l, a);
+    t.ok(JSON.stringify(l) === JSON.stringify([a, b]), 'used again, a saved server moves to the top, never twice');
+    t.ok(JSON.stringify(Own.withoutSaved([a, b, c], b)) === JSON.stringify([a, c]), 'removing one leaves the others');
+    t.ok(JSON.stringify(Own.savedList([a, 'not a link', 42, null, ` ${c} `, a])) === JSON.stringify([a, c]), 'only links that parse are kept, trimmed, once');
+    const many = Array.from({ length: 15 }, (_, i) => `socks5://10.0.0.${i + 1}:1080`);
+    t.ok(Own.savedList(many).length === Own.SAVED_MAX && Own.SAVED_MAX === 10, 'at most ten');
+    const main = fs.readFileSync(path.join(H.ROOT, 'electron', 'main.js'), 'utf8');
+    t.ok(/key === 'ownServerRemove'\) return removeOwnServer/.test(main) && /store\.set\('ownServers', OwnServer\.withSaved/.test(main) && /key === 'ownServers'\) return \{ success: false \}/.test(main),
+      'the window saves through setOwnServer (kept in the list), removes through ownServerRemove, and cannot write the list directly');
+  }
+console.log(`own-server: ${t.count} passed`);
   process.exit(0);
 })().catch((e) => { console.error('FAIL', e.stack || e.message); process.exit(1); });

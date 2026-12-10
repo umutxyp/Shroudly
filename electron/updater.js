@@ -468,8 +468,9 @@ class Updater {
    * quitting). onAppImageMoved(file): the AppImage now lives at file.
    * metered(): whether the connection is paid for by the byte.
    * adminPrompt(version): the sentence macOS's password dialog shows. */
-  constructor({ log, store, notify, beforeInstall, onInstallFailed, onAppImageMoved, busy, fullScreen, playing, away, metered, adminPrompt, dir }) {
+  constructor({ log, store, notify, beforeInstall, onInstallFailed, onAppImageMoved, busy, fullScreen, playing, away, metered, adminPrompt, dir, required }) {
     this.log = log || (() => {});
+    this.requiredFn = required || null;
     this.store = store;
     this.notify = notify || (() => {});
     this.beforeInstall = beforeInstall || (async () => {});
@@ -530,7 +531,11 @@ class Updater {
     }
   }
 
-  get auto() { return this.store.get('autoUpdate', true) !== false; }
+  /* "Install updates automatically", or a copy the remote settings say must
+   * update (updateBelow, remote-config.js): that one updates as if it were
+   * on. Still only the release's own files, checked against the feed. */
+  get auto() { return this.store.get('autoUpdate', true) !== false || this._required(); }
+  _required() { try { return !!(this.requiredFn && this.requiredFn()); } catch { return false; } }
 
   onState(fn) { this.listeners.add(fn); }
   _set(patch) {
@@ -845,6 +850,7 @@ class Updater {
     // user, is not taken away by a network that is down for a moment. The
     // check still runs, for a newer version (one ready is replaced by it).
     const keep = !manual && ['ready', 'available', 'manual', 'no-space'].includes(st) ? { ...this.state } : null;
+    if (!!this.state.required !== this._required()) this._set({ required: this._required() });
     this.quiet = !!keep;
     this.manualCheck = !!manual;
     try {
@@ -883,11 +889,14 @@ class Updater {
     const out = Date.parse(releaseDate || '') || 0;
     let last = 0;
     try { last = Number(this.store.get(FETCHED_KEY)) || 0; } catch {}
-    if (out && now - out < SETTLE_MS && now - last < DAY_MS) return false;
+    // A copy that must update does not wait for the release to settle, nor
+    // for an unmetered line; it still waits for a game to end.
+    const required = this._required();
+    if (!required && out && now - out < SETTLE_MS && now - last < DAY_MS) return false;
     const f = this.failedDownload;
     if (f && f.version === version && now < f.next) return false;
     let metered = false;
-    try { metered = !!(await this.metered()); } catch {}
+    if (!required) { try { metered = !!(await this.metered()); } catch {} }
     if (metered) {
       if (this._first('metered', version)) this.log('info', `Update ${version} is not downloaded by itself on a metered connection`);
       return false;

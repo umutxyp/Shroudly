@@ -13,7 +13,11 @@ export default function UpdateBanner() {
   const { t } = useLanguage();
   const u = useUpdate();
   const seconds = useCountdown(u?.status === 'ready' ? u.restartAt : null);
-  if (!u || !['available', 'downloading', 'ready', 'manual', 'no-space'].includes(u.status)) return null;
+  // A download that failed says so here too, with this copy's own file
+  // beside the button: from 2.6.97 to 2.6.99 the Tauri build could not
+  // download any update, and the user had nothing but a line in About.
+  const failedDownload = u?.status === 'error' && u.stage === 'download' && !!u.version;
+  if (!u || !(failedDownload || ['available', 'downloading', 'ready', 'manual', 'no-space'].includes(u.status))) return null;
 
   const version = u.version;
   const page = u.downloadUrl || RELEASES_URL;
@@ -48,6 +52,18 @@ export default function UpdateBanner() {
             <ExternalLinkIcon className="h-3.5 w-3.5 rtl:-scale-x-100" />{t('updOpenDownload')}
           </a>
         )}
+      </>
+    );
+  } else if (failedDownload) {
+    text = t('updDownloadError', { version });
+    actions = (
+      <>
+        <button type="button" onClick={updateActions.download} className="btn btn-ghost inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-[12.5px] font-medium">
+          <RefreshIcon className="h-3.5 w-3.5" />{t('updTryAgain')}
+        </button>
+        <a href={page} target="_blank" rel="noreferrer" className="btn btn-primary inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold">
+          <ExternalLinkIcon className="h-3.5 w-3.5 rtl:-scale-x-100" />{t('updOpenDownload')}
+        </a>
       </>
     );
   } else if (u.status === 'no-space') {

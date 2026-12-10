@@ -407,6 +407,7 @@ open class MainActivity : Activity() {
         helpDue = try { HelpNudge.due(this) } catch (_: Exception) { false }
         val news = try { WhatsNew.pending(this) } catch (_: Exception) { null }
         if (news != null) showWhatsNew(news)
+        else showRemoteNotice()
         // The APK from GitHub links its releases and looks for a newer one
         // there; a copy Google Play updates links the source code instead and
         // asks GitHub nothing (InstallSource).
@@ -582,6 +583,24 @@ open class MainActivity : Activity() {
             vpnDenied = true
             render()
         }
+    }
+
+    /* A note from Shroudly's makers (RemoteConfig.notice: signed, plain text,
+     * a link only to Shroudly's own pages or its store listings), until it is
+     * closed. Not over "What's new"; it comes at the next opening then. */
+    private var remoteNoticeOpen = false
+    private fun showRemoteNotice() {
+        if (remoteNoticeOpen || whatsNewOpen) return
+        val n = try { RemoteConfig.notice(this) } catch (_: Exception) { null } ?: return
+        try {
+            val b = AlertDialog.Builder(this)
+                .setMessage(n.text)
+                .setNegativeButton(R.string.noticeClose) { _, _ -> RemoteConfig.closeNotice(this, n.id) }
+                .setOnDismissListener { remoteNoticeOpen = false }
+            if (n.link != null) b.setPositiveButton(R.string.noticeOpen) { _, _ -> RemoteConfig.closeNotice(this, n.id); open(n.link) }
+            b.show()
+            remoteNoticeOpen = true
+        } catch (_: Exception) {}
     }
 
     /* After an update, once: what changed, in the user's language. */

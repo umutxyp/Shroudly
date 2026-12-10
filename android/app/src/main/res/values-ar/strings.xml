@@ -216,6 +216,8 @@
     <string name="navStats">إحصاءات</string>
     <string name="noLogs">لا توجد إدخالات في السجل بعد</string>
     <string name="notProtected">غير محمي</string>
+    <string name="noticeClose">إغلاق</string>
+    <string name="noticeOpen">فتح</string>
     <string name="onlineNow">متصل الآن</string>
     <string name="onlineNowDesc">عدد من يستخدمون Shroudly الآن حول العالم</string>
     <string name="openSourceDesc">Shroudly مجاني ومفتوح المصدر بموجب ترخيص MIT: يمكن لأي شخص قراءة شيفرته وتدقيقها وبناؤها.</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">قيد الاستخدام: {server}</string>
     <string name="ownServerOff">إيقاف الاستخدام</string>
     <string name="ownServerOk">يعمل: فُتح موقع عبره خلال {ms} ملّي ثانية. قيد الاستخدام.</string>
+    <string name="ownServerRemove">إزالة</string>
+    <string name="ownServerSaved">الخوادم المحفوظة</string>
+    <string name="ownServerUseThis">استخدام</string>
     <string name="ownServerWhyAsks">يطلب اسم مستخدم وكلمة مرور</string>
     <string name="ownServerWhyAuth">رفض اسم المستخدم أو كلمة المرور</string>
     <string name="ownServerWhyCert">شهادته غير صالحة لاسمه</string>
@@ -342,7 +347,7 @@
     <string name="upload">الرفع</string>
     <string name="uptime">مدة التشغيل</string>
     <string name="versionLabel">الإصدار {version}</string>
-    <string name="whatsNewAndroid">صور YouTube تُحمَّل أكثر في الشبكات التي تحجب بعض خوادم Google: يحتفظ Shroudly بعدة خوادم من Google تجيب ويجرّبها واحدًا بعد الآخر.</string>
+    <string name="whatsNewAndroid">خادمك الخاص يحفظ الآن عدة خوادم: انتقل بينها بلمسة، أو توقف عن استخدام أحدها دون أن تفقده.\nصور YouTube تُحمَّل أكثر في الشبكات التي تحجب بعض خوادم Google: يحتفظ Shroudly بعدة خوادم من Google تجيب ويجرّبها واحدًا بعد الآخر.</string>
     <string name="whatsNewOk">حسنًا</string>
     <string name="whatsNewTitle">الجديد في {version}</string>
 </resources>

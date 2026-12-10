@@ -216,6 +216,8 @@
     <string name="navStats">Статистика</string>
     <string name="noLogs">Записей в журнале пока нет</string>
     <string name="notProtected">Не защищено</string>
+    <string name="noticeClose">Закрыть</string>
+    <string name="noticeOpen">Открыть</string>
     <string name="onlineNow">Сейчас онлайн</string>
     <string name="onlineNowDesc">Сколько человек пользуется Shroudly прямо сейчас по всему миру</string>
     <string name="openSourceDesc">Shroudly бесплатен и распространяется с открытым исходным кодом по лицензии MIT: любой может прочитать, проверить и собрать его код.</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">Используется: {server}</string>
     <string name="ownServerOff">Не использовать</string>
     <string name="ownServerOk">Работает: сайт открылся через него за {ms} мс. Используется.</string>
+    <string name="ownServerRemove">Удалить</string>
+    <string name="ownServerSaved">Сохранённые серверы</string>
+    <string name="ownServerUseThis">Использовать</string>
     <string name="ownServerWhyAsks">он требует имя пользователя и пароль</string>
     <string name="ownServerWhyAuth">он не принял имя пользователя или пароль</string>
     <string name="ownServerWhyCert">его сертификат недействителен для его имени</string>
@@ -342,7 +347,7 @@
     <string name="upload">Выгрузка</string>
     <string name="uptime">Время работы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="whatsNewAndroid">Картинки YouTube загружаются чаще в сетях, где заблокирована часть серверов Google: Shroudly запоминает несколько отвечающих серверов Google и пробует их по очереди.</string>
+    <string name="whatsNewAndroid">Свой сервер теперь хранит несколько серверов: переключайтесь между ними одним нажатием или перестаньте использовать один, не удаляя его.\nКартинки YouTube загружаются чаще в сетях, где заблокирована часть серверов Google: Shroudly запоминает несколько отвечающих серверов Google и пробует их по очереди.</string>
     <string name="whatsNewOk">Понятно</string>
     <string name="whatsNewTitle">Что нового в {version}</string>
 </resources>

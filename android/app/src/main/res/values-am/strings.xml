@@ -216,6 +216,8 @@
     <string name="navStats">ስታቲስቲክስ</string>
     <string name="noLogs">እስካሁን የመዝገብ ግቤቶች የሉም</string>
     <string name="notProtected">አልተጠበቀም</string>
+    <string name="noticeClose">ዝጋ</string>
+    <string name="noticeOpen">ክፈት</string>
     <string name="onlineNow">አሁን በመስመር ላይ</string>
     <string name="onlineNowDesc">በአሁኑ ጊዜ በዓለም ዙሪያ Shroudlyን የሚጠቀሙ ሰዎች</string>
     <string name="openSourceDesc">Shroudly በMIT ፈቃድ ስር ነፃ እና ክፍት ምንጭ ነው፤ ማንኛውም ሰው ኮዱን ማንበብ፣ መመርመር እና መገንባት ይችላል።</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">ጥቅም ላይ ነው፦ {server}</string>
     <string name="ownServerOff">መጠቀም አቁም</string>
     <string name="ownServerOk">ይሠራል፦ አንድ ጣቢያ በእሱ በኩል በ{ms} ms ውስጥ ተከፍቷል። ጥቅም ላይ ነው።</string>
+    <string name="ownServerRemove">አስወግድ</string>
+    <string name="ownServerSaved">የተቀመጡ አገልጋዮች</string>
+    <string name="ownServerUseThis">ተጠቀም</string>
     <string name="ownServerWhyAsks">የተጠቃሚ ስም እና የይለፍ ቃል ይጠይቃል</string>
     <string name="ownServerWhyAuth">የተጠቃሚ ስሙን ወይም የይለፍ ቃሉን አልተቀበለም</string>
     <string name="ownServerWhyCert">የእውቅና ማረጋገጫው ለስሙ ልክ አይደለም</string>
@@ -342,7 +347,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">አንዳንድ የGoogle አገልጋዮችን በሚያግዱ አውታረ መረቦች ላይ የYouTube ምስሎች በብዛት ይጫናሉ፤ Shroudly ምላሽ የሚሰጡ በርካታ የGoogle አገልጋዮችን ያስታውሳል እና አንዱን ከሌላው በኋላ ይሞክራል።</string>
+    <string name="whatsNewAndroid">የራስዎ አገልጋይ አሁን በርካታ አገልጋዮችን ያስቀምጣል፤ በአንድ መንካት በመካከላቸው ይቀያይሩ፣ ወይም አንዱን ሳይሰርዙ መጠቀም ያቁሙ።\nአንዳንድ የGoogle አገልጋዮችን በሚያግዱ አውታረ መረቦች ላይ የYouTube ምስሎች በብዛት ይጫናሉ፤ Shroudly ምላሽ የሚሰጡ በርካታ የGoogle አገልጋዮችን ያስታውሳል እና አንዱን ከሌላው በኋላ ይሞክራል።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
 </resources>

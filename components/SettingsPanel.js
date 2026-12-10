@@ -327,7 +327,7 @@ function DnsServer({ value, onSave }) {
  * before it is used, as the DNS server is: a site's certificate has to
  * come through it. Saved: what it is (never the password), and the way to
  * stop using it. */
-function OwnServer({ value, onSave }) {
+function OwnServer({ value, list, onSave, onRemove }) {
   const { t, language } = useLanguage();
   const descId = useId();
   const saved = typeof value === 'string' ? value : '';
@@ -338,8 +338,10 @@ function OwnServer({ value, onSave }) {
   // The saved link's password covered while the field is not being edited.
   const covered = !editing && !!saved && text === saved;
 
-  const use = async () => {
-    const v = text.trim();
+  const use = async (link) => {
+    // A saved one is used as it is, its password never shown in the field;
+    // tried and failed, a second tap uses it anyway.
+    const v = (typeof link === 'string' ? link : text).trim();
     // Tested before and it did not work: the user says use it anyway.
     if (state && state.tried === v && !state.invalid) { if (await onSave(v)) setState(null); return; }
     setState({ testing: true });
@@ -352,6 +354,8 @@ function OwnServer({ value, onSave }) {
   const dirty = text.trim() !== saved;
   const anyway = state && state.tried === text.trim() && !state.invalid;
   const shown = serverShown(saved);
+  // The others kept (issue #114): used again with a tap, or removed.
+  const others = (Array.isArray(list) ? list : []).filter((l) => typeof l === 'string' && l && l !== saved);
 
   return (
     <div>
@@ -406,6 +410,28 @@ function OwnServer({ value, onSave }) {
           <button type="button" onClick={off} className="btn btn-ghost flex-[0_0_auto] rounded-[var(--radius-sm)] px-3 py-1.5 text-[12.5px] font-semibold">
             {t('ownServerOff')}
           </button>
+        </div>
+      )}
+      {others.length > 0 && (
+        <div className="mt-3">
+          <p className="text-[12px] font-semibold leading-snug" style={{ color: 'var(--text-dim)' }}>{t('ownServerSaved')}</p>
+          <ul className="mt-1.5 flex flex-col gap-1.5">
+            {others.map((l) => (
+              <li key={l} className="flex flex-wrap items-center gap-2">
+                <span dir="ltr" className="mono min-w-0 flex-1 text-[12.5px] leading-snug wrap-anywhere" style={{ color: 'var(--text)', textAlign: 'start' }}>{serverShown(l) || maskLink(l)}</span>
+                <button type="button" disabled={!!(state && state.testing)} onClick={() => use(l)}
+                        aria-label={`${t('ownServerUseThis')}: ${serverShown(l) || ''}`}
+                        className="btn btn-ghost flex-[0_0_auto] rounded-[var(--radius-sm)] px-3 py-1.5 text-[12.5px] font-semibold">
+                  {t('ownServerUseThis')}
+                </button>
+                <button type="button" disabled={!!(state && state.testing)} onClick={() => onRemove(l)}
+                        aria-label={`${t('ownServerRemove')}: ${serverShown(l) || ''}`}
+                        className="btn btn-ghost flex-[0_0_auto] rounded-[var(--radius-sm)] px-3 py-1.5 text-[12.5px] font-medium">
+                  {t('ownServerRemove')}
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </div>
@@ -1321,7 +1347,22 @@ export default function SettingsPanel({ active = false }) {
       {tab === 'sharing' && (
         <>
         <Section title={t('ownServer')}>
-          <OwnServer value={settings.ownServer} onSave={(v) => save('ownServer', v)} />
+          <OwnServer
+            value={settings.ownServer}
+            list={settings.ownServers}
+            onSave={async (v) => {
+              const ok = await save('ownServer', v);
+              // Kept in the list as the main process keeps it: newest first.
+              if (ok && v) { const l = String(v).trim(); setSettings((p) => ({ ...p, ownServers: [l, ...(Array.isArray(p.ownServers) ? p.ownServers : []).filter((x) => x !== l)].slice(0, 10) })); }
+              return ok;
+            }}
+            onRemove={async (v) => {
+              let r = null;
+              try { r = await window.electron?.setSetting?.('ownServerRemove', v); } catch {}
+              if (r && r.success === false) return;
+              setSettings((p) => ({ ...p, ownServers: (Array.isArray(p.ownServers) ? p.ownServers : []).filter((x) => x !== v), ...(p.ownServer === v ? { ownServer: null } : {}) }));
+            }}
+          />
         </Section>
         <Section title={t('share')}>
           <ShareConnection onChange={(on) => setSettings((p) => ({ ...p, shareOn: on }))} />

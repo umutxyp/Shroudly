@@ -23,6 +23,7 @@ const os = require('os');
 const vm = require('vm');
 const { execFile } = require('child_process');
 const { EventEmitter } = require('events');
+const { Readable } = require('stream');
 const { URL } = require('url');
 
 // ── proxies ─────────────────────────────────────────────────────────────────
@@ -394,7 +395,12 @@ async function doRequest({ url, method, headers, body, proxies, timeoutMs = 3000
 
 // ── net.request ─────────────────────────────────────────────────────────────
 
-class IncomingMessage extends EventEmitter {
+/* A readable stream, as Electron's is: the update downloads (ours on macOS,
+ * electron-updater's elsewhere) and the Roblox installer write the body with
+ * res.pipe(file). As a bare EventEmitter it had no pipe, and from 2.6.97 to
+ * 2.6.99 no Tauri copy could download an update ("could not be downloaded"
+ * at every try). The body is passed on as it comes, with back pressure. */
+class IncomingMessage extends Readable {
   constructor(res) {
     super();
     this._res = res;
@@ -403,14 +409,12 @@ class IncomingMessage extends EventEmitter {
     this.headers = res.headers;
     this.rawHeaders = res.rawHeaders;
     this.httpVersion = res.httpVersion;
-    res.on('data', (d) => this.emit('data', d));
-    res.on('end', () => this.emit('end'));
+    res.on('data', (d) => { if (!this.push(d)) res.pause(); });
+    res.on('end', () => this.push(null));
     res.on('aborted', () => this.emit('aborted'));
-    res.on('error', (e) => this.emit('error', e));
+    res.on('error', (e) => this.destroy(e));
   }
-  pause() { this._res.pause(); return this; }
-  resume() { this._res.resume(); return this; }
-  setEncoding(e) { this._res.setEncoding(e); return this; }
+  _read() { this._res.resume(); }
 }
 
 class ClientRequest extends EventEmitter {

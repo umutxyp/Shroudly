@@ -216,6 +216,8 @@
     <string name="navStats">Statistika</string>
     <string name="noLogs">Jurnalda hali yozuvlar yoʻq</string>
     <string name="notProtected">Himoyalanmagan</string>
+    <string name="noticeClose">Yopish</string>
+    <string name="noticeOpen">Ochish</string>
     <string name="onlineNow">Hozir onlayn</string>
     <string name="onlineNowDesc">Hozir butun dunyo boʻylab Shroudly ishlatayotgan odamlar</string>
     <string name="openSourceDesc">Shroudly bepul va MIT litsenziyasi ostidagi ochiq manbali dastur: istalgan kishi uning kodini oʻqishi, tekshirishi va yigʻishi mumkin.</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">Foydalanilmoqda: {server}</string>
     <string name="ownServerOff">Foydalanishni toʻxtatish</string>
     <string name="ownServerOk">Ishlayapti: sayt u orqali {ms} ms da ochildi. Foydalanilmoqda.</string>
+    <string name="ownServerRemove">O‘chirish</string>
+    <string name="ownServerSaved">Saqlangan serverlar</string>
+    <string name="ownServerUseThis">Ishlatish</string>
     <string name="ownServerWhyAsks">u foydalanuvchi nomi va parol soʻrayapti</string>
     <string name="ownServerWhyAuth">u foydalanuvchi nomi yoki parolni qabul qilmadi</string>
     <string name="ownServerWhyCert">uning sertifikati oʻz nomi uchun yaroqsiz</string>
@@ -342,7 +347,7 @@
     <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Google serverlarining bir qismini bloklaydigan tarmoqlarda YouTube rasmlari tez-tez yuklanadi: Shroudly javob beradigan bir nechta Google serverini eslab qoladi va ularni navbat bilan sinaydi.</string>
+    <string name="whatsNewAndroid">O‘z serveringiz endi bir nechta serverni saqlaydi: ular orasida bir bosish bilan almashing yoki birini o‘chirmasdan ishlatishni to‘xtating.\nGoogle serverlarining bir qismini bloklaydigan tarmoqlarda YouTube rasmlari tez-tez yuklanadi: Shroudly javob beradigan bir nechta Google serverini eslab qoladi va ularni navbat bilan sinaydi.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
 </resources>

@@ -133,6 +133,8 @@
 "noLogs" = "Hîn tomar tune ne";
 "noLogsFiltered" = "Tu tomar li gorî vê fîltreyê nayê";
 "notProtected" = "Ne parastî";
+"noticeClose" = "Bigire";
+"noticeOpen" = "Veke";
 "onlineNow" = "Niha serhêl";
 "onlineNowDesc" = "Kesên ku niha li seranserê cîhanê Shroudly bi kar tînin";
 "openSourceDesc" = "Shroudly belaş e û bi lîsansa MIT çavkaniya vekirî ye: her kes dikare koda wê bixwîne, kontrol bike û ava bike.";
@@ -148,6 +150,9 @@
 "ownServerExit" = "Bi riya pêşkêşkara te ya xwe. Malper vê dibînin: {ip}";
 "ownServerInUse" = "Tê bikaranîn: {server}";
 "ownServerOff" = "Bikaranînê rawestîne";
+"ownServerRemove" = "Rake";
+"ownServerSaved" = "Pêşkêşkarên tomarkirî";
+"ownServerUseThis" = "Bi kar bîne";
 "ownServerWhyAsks" = "ew nav û şîfreya bikarhêner dixwaze";
 "ownServerWhyAuth" = "wê navê bikarhêner an şîfreyê qebûl nekir";
 "ownServerWhyCert" = "sertîfîkaya wê ji bo navê wê ne derbasdar e";
@@ -233,7 +238,7 @@
 "upload" = "Barkirin";
 "uptime" = "Dema xebatê";
 "versionLabel" = "Guherto {version}";
-"whatsNewApple" = "Li ser torên ku hin pêşkêşkarên Google asteng dikin, wêneyên YouTube pirtir bar dibin: Shroudly çend pêşkêşkarên Google yên ku bersiv didin di bîra xwe de digire û yek bi yek diceribîne.";
-"whatsNewMac" = "Li ser torên ku hin pêşkêşkarên Google asteng dikin, wêneyên YouTube pirtir bar dibin: Shroudly çend pêşkêşkarên Google yên ku bersiv didin di bîra xwe de digire û yek bi yek diceribîne.";
+"whatsNewApple" = "Pêşkêşkarê te yê xwe niha çend pêşkêşkaran digire: bi yek pêlêkirinê di navbera wan de biguherîne, an bêyî ku jê bibî bikaranîna yekî rawestîne.\nLi ser torên ku hin pêşkêşkarên Google asteng dikin, wêneyên YouTube pirtir bar dibin: Shroudly çend pêşkêşkarên Google yên ku bersiv didin di bîra xwe de digire û yek bi yek diceribîne.";
+"whatsNewMac" = "Pêşkêşkarê te yê xwe niha çend pêşkêşkaran digire: bi yek pêlêkirinê di navbera wan de biguherîne, an bêyî ku jê bibî bikaranîna yekî rawestîne.\nLi ser torên ku hin pêşkêşkarên Google asteng dikin, wêneyên YouTube pirtir bar dibin: Shroudly çend pêşkêşkarên Google yên ku bersiv didin di bîra xwe de digire û yek bi yek diceribîne.";
 "whatsNewOk" = "Baş e";
 "whatsNewTitle" = "Tiştên nû di {version} de";

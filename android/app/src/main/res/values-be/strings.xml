@@ -216,6 +216,8 @@
     <string name="navStats">Статыстыка</string>
     <string name="noLogs">Запісаў у журнале пакуль няма</string>
     <string name="notProtected">Не абаронена</string>
+    <string name="noticeClose">Закрыць</string>
+    <string name="noticeOpen">Адкрыць</string>
     <string name="onlineNow">Зараз анлайн</string>
     <string name="onlineNowDesc">Колькі людзей карыстаецца Shroudly прама зараз ва ўсім свеце</string>
     <string name="openSourceDesc">Shroudly — бясплатная праграма з адкрытым кодам пад ліцэнзіяй MIT: кожны можа чытаць, правяраць і збіраць яе код.</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">Выкарыстоўваецца: {server}</string>
     <string name="ownServerOff">Не выкарыстоўваць</string>
     <string name="ownServerOk">Працуе: сайт адкрыўся праз яго за {ms} мс. Выкарыстоўваецца.</string>
+    <string name="ownServerRemove">Выдаліць</string>
+    <string name="ownServerSaved">Захаваныя серверы</string>
+    <string name="ownServerUseThis">Выкарыстаць</string>
     <string name="ownServerWhyAsks">ён патрабуе імя карыстальніка і пароль</string>
     <string name="ownServerWhyAuth">ён не прыняў імя карыстальніка або пароль</string>
     <string name="ownServerWhyCert">яго сертыфікат несапраўдны для яго імя</string>
@@ -342,7 +347,7 @@
     <string name="upload">Запампоўка</string>
     <string name="uptime">Час працы</string>
     <string name="versionLabel">Версія {version}</string>
-    <string name="whatsNewAndroid">Выявы YouTube загружаюцца часцей у сетках, дзе заблакаваная частка сервераў Google: Shroudly запамінае некалькі сервераў Google, якія адказваюць, і спрабуе іх па чарзе.</string>
+    <string name="whatsNewAndroid">Свой сервер цяпер захоўвае некалькі сервераў: пераключайцеся паміж імі адным дотыкам або перастаньце карыстацца адным, не выдаляючы яго.\nВыявы YouTube загружаюцца часцей у сетках, дзе заблакаваная частка сервераў Google: Shroudly запамінае некалькі сервераў Google, якія адказваюць, і спрабуе іх па чарзе.</string>
     <string name="whatsNewOk">Зразумела</string>
     <string name="whatsNewTitle">Што новага ў {version}</string>
 </resources>

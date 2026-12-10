@@ -216,6 +216,8 @@
     <string name="navStats">آمار</string>
     <string name="noLogs">هنوز گزارشی ثبت نشده است</string>
     <string name="notProtected">محافظت‌نشده</string>
+    <string name="noticeClose">بستن</string>
+    <string name="noticeOpen">باز کردن</string>
     <string name="onlineNow">هم‌اکنون آنلاین</string>
     <string name="onlineNowDesc">کسانی که هم‌اکنون در سراسر جهان از Shroudly استفاده می‌کنند</string>
     <string name="openSourceDesc">Shroudly رایگان و متن‌باز با مجوز MIT است: هر کسی می‌تواند کد آن را بخواند، بررسی کند و بسازد.</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">در حال استفاده: {server}</string>
     <string name="ownServerOff">توقف استفاده</string>
     <string name="ownServerOk">کار می‌کند: یک سایت در {ms} میلی‌ثانیه از طریق آن باز شد. در حال استفاده.</string>
+    <string name="ownServerRemove">حذف</string>
+    <string name="ownServerSaved">سرورهای ذخیره‌شده</string>
+    <string name="ownServerUseThis">استفاده</string>
     <string name="ownServerWhyAsks">نام کاربری و رمز عبور می‌خواهد</string>
     <string name="ownServerWhyAuth">نام کاربری یا رمز عبور را نپذیرفت</string>
     <string name="ownServerWhyCert">گواهی آن برای نامش معتبر نیست</string>
@@ -342,7 +347,7 @@
     <string name="upload">آپلود</string>
     <string name="uptime">مدت فعالیت</string>
     <string name="versionLabel">نسخهٔ {version}</string>
-    <string name="whatsNewAndroid">تصویرهای YouTube در شبکه‌هایی که بخشی از سرورهای Google را مسدود می‌کنند بیشتر بارگذاری می‌شوند: Shroudly چند سرور Google را که پاسخ می‌دهند به خاطر می‌سپارد و یکی‌یکی امتحان می‌کند.</string>
+    <string name="whatsNewAndroid">سرور شخصی شما اکنون چند سرور را نگه می‌دارد: با یک لمس بین آن‌ها جابه‌جا شوید یا استفاده از یکی را بدون حذفش متوقف کنید.\nتصویرهای YouTube در شبکه‌هایی که بخشی از سرورهای Google را مسدود می‌کنند بیشتر بارگذاری می‌شوند: Shroudly چند سرور Google را که پاسخ می‌دهند به خاطر می‌سپارد و یکی‌یکی امتحان می‌کند.</string>
     <string name="whatsNewOk">متوجه شدم</string>
     <string name="whatsNewTitle">تازه‌های نسخهٔ {version}</string>
 </resources>

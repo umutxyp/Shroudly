@@ -133,6 +133,8 @@
 "noLogs" = "暂无日志条目";
 "noLogsFiltered" = "没有符合此筛选条件的条目";
 "notProtected" = "未受保护";
+"noticeClose" = "关闭";
+"noticeOpen" = "打开";
 "onlineNow" = "当前在线";
 "onlineNowDesc" = "全球此刻正在使用 Shroudly 的人数";
 "openSourceDesc" = "Shroudly 免费且基于 MIT 许可证开源：任何人都可以阅读、审查和编译其代码。";
@@ -148,6 +150,9 @@
 "ownServerExit" = "经由你自己的服务器。网站看到的地址：{ip}";
 "ownServerInUse" = "使用中：{server}";
 "ownServerOff" = "停止使用";
+"ownServerRemove" = "移除";
+"ownServerSaved" = "已保存的服务器";
+"ownServerUseThis" = "使用";
 "ownServerWhyAsks" = "它要求提供用户名和密码";
 "ownServerWhyAuth" = "它拒绝了用户名或密码";
 "ownServerWhyCert" = "它的证书对其名称无效";
@@ -233,7 +238,7 @@
 "upload" = "上传";
 "uptime" = "运行时长";
 "versionLabel" = "版本 {version}";
-"whatsNewApple" = "在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。";
-"whatsNewMac" = "在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。";
+"whatsNewApple" = "自有服务器现在可以保存多个服务器：一点即可切换，也可以停用某个而不删除它。\n在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。";
+"whatsNewMac" = "自有服务器现在可以保存多个服务器：一点即可切换，也可以停用某个而不删除它。\n在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。";
 "whatsNewOk" = "知道了";
 "whatsNewTitle" = "{version} 的新内容";

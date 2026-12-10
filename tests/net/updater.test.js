@@ -893,6 +893,25 @@ const sandbox = () => fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-updtest-')
     t.ok(o.u.state.status === 'error' && !other.calls.includes('download mirror'), '…and a mirror with another version is not taken for this one');
   }
   {
+    // The remote settings' updateBelow: with automatic updates off, a copy
+    // that must update still downloads it by itself (on a metered line too);
+    // one that need not waits for the user, as before.
+    Updater.setSystemRoute({ mode: 'system' });
+    const must = fakeEu({});
+    const a = euUpdater(must, { store: { autoUpdate: false }, required: () => true, metered: async () => true, playing: async () => false });
+    await a.u.check(false);
+    await new Promise((r) => setTimeout(r, 100));
+    const need = fakeEu({});
+    const b = euUpdater(need, { store: { autoUpdate: false }, required: () => false, playing: async () => false });
+    await b.u.check(false);
+    await new Promise((r) => setTimeout(r, 100));
+    t.ok(a.u.auto && must.calls.some((c) => c.startsWith('download')) && a.u.state.status === 'ready' && a.u.state.required === true,
+      `a copy the remote settings say must update downloads by itself with automatic updates off (${must.calls.join()}; ${a.u.state.status})`);
+    t.ok(!b.u.auto && !need.calls.some((c) => c.startsWith('download')) && b.u.state.status === 'available', `…one that need not waits for the user (${need.calls.join()}; ${b.u.state.status})`);
+    const c = euUpdater(fakeEu({}), { store: { autoUpdate: false }, required: () => { throw new Error('x'); } });
+    t.ok(c.u.auto === false, '…and a remote rule that cannot be read changes nothing');
+  }
+  {
     const eu = fakeEu({ check: (w) => (w === 'direct' ? 'hang' : 'found') });
     const { u, states } = euUpdater(eu, { store: { autoUpdate: false } });
     const t0 = Date.now();

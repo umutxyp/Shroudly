@@ -133,6 +133,8 @@
 "noLogs" = "لا توجد إدخالات في السجل بعد";
 "noLogsFiltered" = "لا توجد إدخالات تطابق عامل التصفية هذا";
 "notProtected" = "غير محمي";
+"noticeClose" = "إغلاق";
+"noticeOpen" = "فتح";
 "onlineNow" = "متصل الآن";
 "onlineNowDesc" = "عدد من يستخدمون Shroudly الآن حول العالم";
 "openSourceDesc" = "Shroudly مجاني ومفتوح المصدر بموجب ترخيص MIT: يمكن لأي شخص قراءة شيفرته وتدقيقها وبناؤها.";
@@ -148,6 +150,9 @@
 "ownServerExit" = "عبر خادمك الخاص. ترى المواقع: {ip}";
 "ownServerInUse" = "قيد الاستخدام: {server}";
 "ownServerOff" = "إيقاف الاستخدام";
+"ownServerRemove" = "إزالة";
+"ownServerSaved" = "الخوادم المحفوظة";
+"ownServerUseThis" = "استخدام";
 "ownServerWhyAsks" = "يطلب اسم مستخدم وكلمة مرور";
 "ownServerWhyAuth" = "رفض اسم المستخدم أو كلمة المرور";
 "ownServerWhyCert" = "شهادته غير صالحة لاسمه";
@@ -233,7 +238,7 @@
 "upload" = "الرفع";
 "uptime" = "مدة التشغيل";
 "versionLabel" = "الإصدار {version}";
-"whatsNewApple" = "صور YouTube تُحمَّل أكثر في الشبكات التي تحجب بعض خوادم Google: يحتفظ Shroudly بعدة خوادم من Google تجيب ويجرّبها واحدًا بعد الآخر.";
-"whatsNewMac" = "صور YouTube تُحمَّل أكثر في الشبكات التي تحجب بعض خوادم Google: يحتفظ Shroudly بعدة خوادم من Google تجيب ويجرّبها واحدًا بعد الآخر.";
+"whatsNewApple" = "خادمك الخاص يحفظ الآن عدة خوادم: انتقل بينها بلمسة، أو توقف عن استخدام أحدها دون أن تفقده.\nصور YouTube تُحمَّل أكثر في الشبكات التي تحجب بعض خوادم Google: يحتفظ Shroudly بعدة خوادم من Google تجيب ويجرّبها واحدًا بعد الآخر.";
+"whatsNewMac" = "خادمك الخاص يحفظ الآن عدة خوادم: انتقل بينها بلمسة، أو توقف عن استخدام أحدها دون أن تفقده.\nصور YouTube تُحمَّل أكثر في الشبكات التي تحجب بعض خوادم Google: يحتفظ Shroudly بعدة خوادم من Google تجيب ويجرّبها واحدًا بعد الآخر.";
 "whatsNewOk" = "حسنًا";
 "whatsNewTitle" = "الجديد في {version}";

@@ -346,4 +346,28 @@ async function testOnce(p, { host = 'cloudflare.com', port = 443, ca, serverCa =
   }
 }
 
-module.exports = { parseLink, describe, engineLine, ssLink, test, traceIp, traceLoc, whyCode, WHY_TEXT, localHost, localClient, startLocalClient, LOCAL_KINDS };
+/* "Your own server", several kept (issue #114): the links saved, newest
+ * first, one of them in use or none. Stopping one keeps it here; using
+ * another is a tap; removing is the only way one goes. The list holds only
+ * links that parse, each once, at most SAVED_MAX. */
+const SAVED_MAX = 10;
+function savedList(list) {
+  const out = [];
+  for (const l of Array.isArray(list) ? list : []) {
+    const v = typeof l === 'string' ? l.trim() : '';
+    if (v && !out.includes(v) && parseLink(v).ok) out.push(v);
+  }
+  return out.slice(0, SAVED_MAX);
+}
+/* The list once `link` is used: it first, the rest after it. */
+function withSaved(list, link) {
+  const v = String(link || '').trim();
+  return savedList([v, ...savedList(list).filter((l) => l !== v)]);
+}
+/* The list without `link`. */
+function withoutSaved(list, link) {
+  const v = String(link || '').trim();
+  return savedList(list).filter((l) => l !== v);
+}
+
+module.exports = { savedList, withSaved, withoutSaved, SAVED_MAX, parseLink, describe, engineLine, ssLink, test, traceIp, traceLoc, whyCode, WHY_TEXT, localHost, localClient, startLocalClient, LOCAL_KINDS };

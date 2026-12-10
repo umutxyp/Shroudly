@@ -208,6 +208,10 @@ async function shot(locator, name) {
     await shot(own, 'own-server-in-use');
     await own.getByRole('button', { name: t.ownServerOff, exact: true }).click();
     ok(!!(await until(async () => !(await app.evaluate(() => global.shroudlyE2E.store.get('ownServer'))), 5000)), 'stop using: gone from the settings');
+    // Issue #114: stopped, it stays among the saved servers, its password hidden.
+    const socksShown = `SOCKS5 127.0.0.1:${sp}`;
+    ok(!!(await until(() => own.getByRole('listitem').filter({ hasText: socksShown }).isVisible(), 5000))
+      && !(await own.locator('li').allInnerTexts()).some((x) => x.includes('secret')), 'stopped: kept among the saved servers, without its password');
 
     // A Shadowsocks link with ChaCha20-Poly1305, which Electron's own crypto
     // lacks: tested through Shroudly's client in the app.
@@ -218,6 +222,16 @@ async function shot(locator, name) {
     ok(!!ssWorked && !!(await until(() => own.getByText(t.ownServerInUse.replace('{server}', `Shadowsocks 127.0.0.1:${ssPort}`)).isVisible(), 5000)),
       'a Shadowsocks (ChaCha20-Poly1305) server: tested through the app\'s own client, and in use');
     await shot(own, 'own-server-ss');
+    await own.getByRole('button', { name: t.ownServerOff, exact: true }).click();
+    await until(async () => !(await app.evaluate(() => global.shroudlyE2E.store.get('ownServer'))), 5000);
+    // A saved one used again with a tap (tested first, as a typed one), then
+    // the other removed: only removing deletes.
+    await own.getByRole('button', { name: `${t.ownServerUseThis}: ${socksShown}`, exact: true }).click();
+    ok(!!(await until(async () => (await app.evaluate(() => global.shroudlyE2E.store.get('ownServer'))) === `socks5://e2e:secret@127.0.0.1:${sp}`, 30000)),
+      'a saved server used again with one tap');
+    await own.getByRole('button', { name: `${t.ownServerRemove}: Shadowsocks 127.0.0.1:${ssPort}`, exact: true }).click();
+    ok(!!(await until(async () => JSON.stringify(await app.evaluate(() => global.shroudlyE2E.store.get('ownServers'))) === JSON.stringify([`socks5://e2e:secret@127.0.0.1:${sp}`]), 5000)),
+      'removed: gone from the saved list, the one in use kept');
     await own.getByRole('button', { name: t.ownServerOff, exact: true }).click();
     await until(async () => !(await app.evaluate(() => global.shroudlyE2E.store.get('ownServer'))), 5000);
 

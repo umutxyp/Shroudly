@@ -216,6 +216,8 @@
     <string name="navStats">Statistik</string>
     <string name="noLogs">Belum ada catatan log</string>
     <string name="notProtected">Tidak dilindungi</string>
+    <string name="noticeClose">Tutup</string>
+    <string name="noticeOpen">Buka</string>
     <string name="onlineNow">Dalam talian sekarang</string>
     <string name="onlineNowDesc">Orang yang sedang menggunakan Shroudly sekarang, di seluruh dunia</string>
     <string name="openSourceDesc">Shroudly percuma dan bersumber terbuka di bawah lesen MIT: sesiapa sahaja boleh membaca, mengaudit dan membina kodnya.</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">Sedang digunakan: {server}</string>
     <string name="ownServerOff">Berhenti guna</string>
     <string name="ownServerOk">Berfungsi: satu laman terbuka melaluinya dalam {ms} ms. Sedang digunakan.</string>
+    <string name="ownServerRemove">Buang</string>
+    <string name="ownServerSaved">Pelayan disimpan</string>
+    <string name="ownServerUseThis">Guna</string>
     <string name="ownServerWhyAsks">ia meminta nama pengguna dan kata laluan</string>
     <string name="ownServerWhyAuth">ia menolak nama pengguna atau kata laluan</string>
     <string name="ownServerWhyCert">sijilnya tidak sah untuk namanya</string>
@@ -342,7 +347,7 @@
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Gambar YouTube lebih kerap dimuatkan pada rangkaian yang menyekat sebahagian pelayan Google: Shroudly mengingati beberapa pelayan Google yang menjawab dan mencubanya satu demi satu.</string>
+    <string name="whatsNewAndroid">Pelayan anda sendiri kini menyimpan beberapa pelayan: tukar antara mereka dengan satu ketikan, atau berhenti menggunakan satu tanpa memadamnya.\nGambar YouTube lebih kerap dimuatkan pada rangkaian yang menyekat sebahagian pelayan Google: Shroudly mengingati beberapa pelayan Google yang menjawab dan mencubanya satu demi satu.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
 </resources>

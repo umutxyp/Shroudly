@@ -321,6 +321,30 @@ struct SettingsView: View {
                         editingServer = false
                     }
                 }
+                // The others kept (issue #114): used again with a tap, or removed.
+                let others = settings.ownServers.filter { $0 != settings.ownServer }
+                if !others.isEmpty {
+                    Text(tr("ownServerSaved"))
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.secondaryText)
+                    ForEach(others, id: \.self) { l in
+                        HStack {
+                            Text(OwnServer.parse(l).link.map { OwnServer.describe($0) } ?? OwnServer.masked(l))
+                                .font(.callout.monospaced())
+                                .lineLimit(2)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Button(tr("ownServerUseThis")) {
+                                settings.useOwnServer(l)
+                                draft = ""
+                                serverError = nil
+                                editingServer = false
+                            }
+                            .buttonStyle(.borderless)
+                            Button(tr("ownServerRemove"), role: .destructive) { settings.removeOwnServer(l) }
+                                .buttonStyle(.borderless)
+                        }
+                    }
+                }
             } header: {
                 Text(tr("ownServer"))
             }
@@ -413,7 +437,7 @@ extension SettingsView {
             return
         }
         serverError = nil
-        settings.ownServer = typed
+        settings.useOwnServer(typed)
         draft = ""
         editingServer = false
     }

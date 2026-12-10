@@ -216,6 +216,8 @@
     <string name="navStats">Омор</string>
     <string name="noLogs">Ҳанӯз ягон сабт нест</string>
     <string name="notProtected">Ҳимоя нашудааст</string>
+    <string name="noticeClose">Пӯшидан</string>
+    <string name="noticeOpen">Кушодан</string>
     <string name="onlineNow">Ҳозир онлайн</string>
     <string name="onlineNowDesc">Одамоне, ки ҳозир дар саросари ҷаҳон Shroudly-ро истифода мебаранд</string>
     <string name="openSourceDesc">Shroudly ройгон ва бо коди кушода таҳти иҷозатномаи MIT аст: ҳар кас метавонад коди онро хонад, санҷад ва худаш созад.</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">Дар истифода: {server}</string>
     <string name="ownServerOff">Қатъ кардани истифода</string>
     <string name="ownServerOk">Кор мекунад: сайт тавассути он дар {ms} мс кушода шуд. Дар истифода.</string>
+    <string name="ownServerRemove">Нест кардан</string>
+    <string name="ownServerSaved">Серверҳои захирашуда</string>
+    <string name="ownServerUseThis">Истифода</string>
     <string name="ownServerWhyAsks">он номи корбар ва паролро талаб мекунад</string>
     <string name="ownServerWhyAuth">он номи корбар ё паролро қабул накард</string>
     <string name="ownServerWhyCert">шаҳодатномаи он барои номи худаш эътибор надорад</string>
@@ -342,7 +347,7 @@
     <string name="upload">Ирсол</string>
     <string name="uptime">Вақти кор</string>
     <string name="versionLabel">Версияи {version}</string>
-    <string name="whatsNewAndroid">Дар шабакаҳое, ки қисме аз серверҳои Google-ро манъ мекунанд, расмҳои YouTube бештар бор мешаванд: Shroudly якчанд сервери ҷавобдиҳандаи Google-ро дар хотир нигоҳ медорад ва онҳоро паи ҳам месанҷад.</string>
+    <string name="whatsNewAndroid">Сервери шахсии шумо акнун якчанд серверро нигоҳ медорад: байни онҳо бо як ламс гузаред ё истифодаи якеро бе нест кардан қатъ кунед.\nДар шабакаҳое, ки қисме аз серверҳои Google-ро манъ мекунанд, расмҳои YouTube бештар бор мешаванд: Shroudly якчанд сервери ҷавобдиҳандаи Google-ро дар хотир нигоҳ медорад ва онҳоро паи ҳам месанҷад.</string>
     <string name="whatsNewOk">Фаҳмо</string>
     <string name="whatsNewTitle">Навигариҳои {version}</string>
 </resources>

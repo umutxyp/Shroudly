@@ -120,6 +120,45 @@ const t = suite('remote-config');
   t.ok(kt.includes(R.PUBLIC_KEY) && sw.includes(R.PUBLIC_KEY), 'Android and the Apple apps carry the same public key');
   for (const flag of Object.keys(R.ENGINE_ALLOWED)) t.ok(kt.includes(`"${flag}"`) && sw.includes(`"${flag}"`), `and allow ${flag} as the desktop does`);
 
+  // A note from the makers (notice): plain text in the user's language, a
+  // link only to Shroudly's own pages or its store listings, never past its
+  // end, aimed by a rule's "when".
+  {
+    const now = Date.parse('2026-12-11T00:00:00Z');
+    const n = (o, lang = 'en') => R.notice({ notice: o }, lang, now);
+    const base = { id: 'upd-2026-12', text: { en: 'Update by hand once', tr: 'Bir kez elle güncelleyin', pt: 'Atualize' } };
+    t.ok(n(base, 'tr').text === 'Bir kez elle güncelleyin' && n(base, 'pt-BR').text === 'Atualize' && n(base, 'ja').text === 'Update by hand once', 'the text in the language, then its base language, then English');
+    t.ok(n({ ...base, link: 'https://shroudly.codeshare.me/' }).link === 'https://shroudly.codeshare.me/'
+      && n({ ...base, link: 'https://github.com/umutxyp/Shroudly/releases/latest' }).link === 'https://github.com/umutxyp/Shroudly/releases/latest'
+      && n({ ...base, link: 'https://play.google.com/store/apps/details?id=me.codeshare.shroudly' }).link, 'a link to Shroudly\'s own pages and stores is kept');
+    t.ok(['http://shroudly.codeshare.me/', 'https://evil.example/', 'https://shroudly.codeshare.me.evil.example/', 'https://github.com/someone/else',
+      'https://user:pw@codeshare.me/', 'https://codeshare.me:8443/', 'javascript:alert(1)', 'https://xn--codeshre-xxx.me/', `https://codeshare.me/${'a'.repeat(400)}`]
+      .every((l) => n({ ...base, link: l }).link === null), 'any other link is dropped (http, another host, a look-alike, another GitHub project, a password, a port, a script, too long)');
+    t.ok(n({ ...base, text: { en: '<b>x</b>\u202e\u0007 hi\r\nthere' } }).text === '<b>x</b> hi\nthere', 'text stays text: markup is shown as typed, direction overrides and control characters go');
+    t.ok(n({ ...base, text: { en: 'x'.repeat(5000) } }).text.length === 600, 'and it is cut at 600 characters');
+    t.ok(n({ ...base, id: 'no spaces allowed' }) === null && n({ ...base, id: 'x'.repeat(41) }) === null && n({ ...base, text: {} }) === null && n({ ...base, text: 'en' }) === null,
+      'a notice with a bad id or no text in any language is not shown');
+    t.ok(n({ ...base, until: '2026-12-31T00:00:00Z' }) && n({ ...base, until: '2026-12-01T00:00:00Z' }) === null && n({ ...base, until: '2026-12-31' }) === null,
+      'past its end (an instant as "2026-12-31T00:00:00Z", or none) it is not shown');
+    const c = R.parse(file({ serial: 9, rules: [{ when: { platform: ['windows', 'macos', 'linux'], appMax: '2.6.99' }, set: { notice: base, updateBelow: '2.7.0' } }] }));
+    const eff = (platform, app) => R.effective(c, { platform, country: 'TR', app });
+    t.ok(R.notice(eff('windows', '2.6.98'), 'en', now) && R.notice(eff('windows', '2.7.0'), 'en', now) === null && R.notice(eff('android', '2.6.98'), 'en', now) === null,
+      'aimed with "when": only the copies it is for see it');
+    t.ok(R.updateBelow(eff('macos', '2.6.97')) === '2.7.0' && R.updateBelow({ updateBelow: '2.7' }) === null && R.updateBelow({ updateBelow: '9.9.9; rm -rf' }) === null && R.updateBelow({}) === null,
+      'updateBelow is a version x.y.z or nothing');
+    t.ok(R.engineKey({}) === R.engineKey({ notice: base, updateBelow: '2.7.0' }), 'a notice or updateBelow never restarts the engine');
+  }
+
+  // The phones read a notice by the same rules.
+  {
+    const kt = fs.readFileSync(path.join(ROOT, 'android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly', 'RemoteConfig.kt'), 'utf8');
+    const sw = fs.readFileSync(path.join(ROOT, 'apple', 'Shared', 'RemoteConfig.swift'), 'utf8');
+    const hosts = (src) => JSON.stringify((/NOTICE_HOSTS = listOf\(([^)]*)\)|noticeHosts = \[([^\]]*)\]/.exec(src) || []).slice(1).find(Boolean).split(',').map((x) => x.trim().replace(/"/g, '')));
+    t.ok(hosts(kt) === JSON.stringify(R.NOTICE_HOSTS) && hosts(sw) === JSON.stringify(R.NOTICE_HOSTS), `Android and the Apple apps allow the same link hosts (${R.NOTICE_HOSTS.join(', ')})`);
+    t.ok(/\^\/umutxyp\/Shroudly\(\/\|\$\)/.test(kt) && /\^\/umutxyp\/Shroudly\(\/\|\$\)/.test(sw) && /600/.test(kt) && /600/.test(sw) && /A-Za-z0-9\._-\]\{1,40\}/.test(kt) && /A-Za-z0-9\._-\]\{1,40\}/.test(sw),
+      '…the same GitHub project, the same length and the same id');
+  }
+
   console.log(`remote-config: ${t.count} passed`);
   process.exit(0);
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });

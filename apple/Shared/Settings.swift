@@ -52,6 +52,9 @@ struct AppSettings: Equatable {
     var ipv6Off = false
     var keepOn = false
     var ownServer = ""
+    // Several kept (issue #114), newest first, the one in use among them;
+    // "Stop using" keeps it here, only removing takes it away.
+    var ownServers: [String] = []
     // "DNS server" (CustomDns.swift): "auto" or a kind, what was typed, alone.
     var dnsKind = "auto"
     var dnsServer = ""
@@ -88,6 +91,30 @@ struct AppSettings: Equatable {
 
     /* The own server in use, or nil (none, or a link that cannot be used). */
     var ownServerLink: OwnServerLink? { ownServer.isEmpty ? nil : OwnServer.parse(ownServer).link }
+
+    static let savedMax = 10
+    /* The saved list, cleaned: links that parse, each once, at most savedMax. */
+    static func savedList(_ list: [String]) -> [String] {
+        var out: [String] = []
+        for l in list {
+            let v = l.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !v.isEmpty && !out.contains(v) && OwnServer.parse(v).link != nil { out.append(v) }
+        }
+        return Array(out.prefix(savedMax))
+    }
+
+    /* `link` used: kept first in the list. */
+    mutating func useOwnServer(_ link: String) {
+        let v = link.trimmingCharacters(in: .whitespacesAndNewlines)
+        ownServer = v
+        ownServers = AppSettings.savedList([v] + ownServers.filter { $0 != v })
+    }
+
+    /* A saved one removed; the one in use stops too. */
+    mutating func removeOwnServer(_ link: String) {
+        ownServers = ownServers.filter { $0 != link }
+        if ownServer == link { ownServer = "" }
+    }
 }
 
 final class SettingsStore {
@@ -101,6 +128,7 @@ final class SettingsStore {
         static let ipv6Off = "ipv6Off"
         static let keepOn = "keepOn"
         static let ownServer = "ownServer"
+        static let ownServers = "ownServers"
         static let torLastResort = "torLastResort"
         static let macAllApps = "macAllApps"
     }
@@ -118,6 +146,8 @@ final class SettingsStore {
         s.ipv6Off = defaults.bool(forKey: Key.ipv6Off)
         s.keepOn = defaults.bool(forKey: Key.keepOn)
         s.ownServer = defaults.string(forKey: Key.ownServer) ?? ""
+        // Before 2.7.0 only the one in use was kept: it starts the list.
+        s.ownServers = AppSettings.savedList(defaults.stringArray(forKey: Key.ownServers) ?? (s.ownServer.isEmpty ? [] : [s.ownServer]))
         // With nothing set: on only where Tor was allowed before.
         s.torLastResort = defaults.object(forKey: Key.torLastResort) as? Bool ?? defaults.bool(forKey: "torApproved")
         s.macAllApps = defaults.bool(forKey: Key.macAllApps)
@@ -133,6 +163,7 @@ final class SettingsStore {
         defaults.set(s.ipv6Off, forKey: Key.ipv6Off)
         defaults.set(s.keepOn, forKey: Key.keepOn)
         defaults.set(s.ownServer, forKey: Key.ownServer)
+        defaults.set(AppSettings.savedList(s.ownServers), forKey: Key.ownServers)
         defaults.set(s.torLastResort, forKey: Key.torLastResort)
         defaults.set(s.macAllApps, forKey: Key.macAllApps)
         if s.dnsKind == "auto" || s.dnsServer.isEmpty {

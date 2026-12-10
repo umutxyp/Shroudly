@@ -133,6 +133,8 @@
 "noLogs" = "ログはまだありません";
 "noLogsFiltered" = "このフィルターに一致する項目はありません";
 "notProtected" = "保護されていません";
+"noticeClose" = "閉じる";
+"noticeOpen" = "開く";
 "onlineNow" = "現在オンライン";
 "onlineNowDesc" = "いま世界中で Shroudly を使っている人の数";
 "openSourceDesc" = "Shroudly は MIT ライセンスの無料オープンソースソフトウェアです。誰でもコードを読み、検証し、ビルドできます。";
@@ -148,6 +150,9 @@
 "ownServerExit" = "自分のサーバー経由。サイトに見えるアドレス：{ip}";
 "ownServerInUse" = "使用中：{server}";
 "ownServerOff" = "使用をやめる";
+"ownServerRemove" = "削除";
+"ownServerSaved" = "保存したサーバー";
+"ownServerUseThis" = "使う";
 "ownServerWhyAsks" = "ユーザー名とパスワードを求めています";
 "ownServerWhyAuth" = "ユーザー名またはパスワードが拒否されました";
 "ownServerWhyCert" = "証明書がそのサーバー名に対して有効ではありません";
@@ -233,7 +238,7 @@
 "upload" = "アップロード";
 "uptime" = "稼働時間";
 "versionLabel" = "バージョン {version}";
-"whatsNewApple" = "Google の一部のサーバーを遮断するネットワークで、YouTube の画像が読み込まれやすくなりました。Shroudly は応答する Google のサーバーをいくつか覚えておき、順に試します。";
-"whatsNewMac" = "Google の一部のサーバーを遮断するネットワークで、YouTube の画像が読み込まれやすくなりました。Shroudly は応答する Google のサーバーをいくつか覚えておき、順に試します。";
+"whatsNewApple" = "自分のサーバーに複数のサーバーを保存できるようになりました。タップで切り替えたり、削除せずに使うのをやめたりできます。\nGoogle の一部のサーバーを遮断するネットワークで、YouTube の画像が読み込まれやすくなりました。Shroudly は応答する Google のサーバーをいくつか覚えておき、順に試します。";
+"whatsNewMac" = "自分のサーバーに複数のサーバーを保存できるようになりました。タップで切り替えたり、削除せずに使うのをやめたりできます。\nGoogle の一部のサーバーを遮断するネットワークで、YouTube の画像が読み込まれやすくなりました。Shroudly は応答する Google のサーバーをいくつか覚えておき、順に試します。";
 "whatsNewOk" = "OK";
 "whatsNewTitle" = "{version} の新機能";

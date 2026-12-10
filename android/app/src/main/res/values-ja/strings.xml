@@ -216,6 +216,8 @@
     <string name="navStats">統計</string>
     <string name="noLogs">ログはまだありません</string>
     <string name="notProtected">保護されていません</string>
+    <string name="noticeClose">閉じる</string>
+    <string name="noticeOpen">開く</string>
     <string name="onlineNow">現在オンライン</string>
     <string name="onlineNowDesc">いま世界中で Shroudly を使っている人の数</string>
     <string name="openSourceDesc">Shroudly は MIT ライセンスの無料オープンソースソフトウェアです。誰でもコードを読み、検証し、ビルドできます。</string>
@@ -233,6 +235,9 @@
     <string name="ownServerInUse">使用中：{server}</string>
     <string name="ownServerOff">使用をやめる</string>
     <string name="ownServerOk">使えます：このサーバー経由でサイトが {ms} ms で開きました。使用中です。</string>
+    <string name="ownServerRemove">削除</string>
+    <string name="ownServerSaved">保存したサーバー</string>
+    <string name="ownServerUseThis">使う</string>
     <string name="ownServerWhyAsks">ユーザー名とパスワードを求めています</string>
     <string name="ownServerWhyAuth">ユーザー名またはパスワードが拒否されました</string>
     <string name="ownServerWhyCert">証明書がそのサーバー名に対して有効ではありません</string>
@@ -342,7 +347,7 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">Google の一部のサーバーを遮断するネットワークで、YouTube の画像が読み込まれやすくなりました。Shroudly は応答する Google のサーバーをいくつか覚えておき、順に試します。</string>
+    <string name="whatsNewAndroid">自分のサーバーに複数のサーバーを保存できるようになりました。タップで切り替えたり、削除せずに使うのをやめたりできます。\nGoogle の一部のサーバーを遮断するネットワークで、YouTube の画像が読み込まれやすくなりました。Shroudly は応答する Google のサーバーをいくつか覚えておき、順に試します。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
 </resources>

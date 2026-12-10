@@ -33,6 +33,7 @@ object AppSettings {
     private const val KEY_DNS_STRICT = "customDnsStrict"
     private const val KEY_DNS_PROXY = "customDnsProxy"
     private const val KEY_OWN_SERVER = "ownServer"
+    private const val KEY_OWN_SERVERS = "ownServers"
     private const val KEY_HOME_COUNTRY = "homeCountry"
 
     /* The desktop's list, in its order: id, label (locale key), the
@@ -105,7 +106,40 @@ object AppSettings {
     fun ownServer(ctx: Context): OwnServer.Link? = OwnServer.parse(ownServerTyped(ctx)).link
 
     fun setOwnServer(ctx: Context, link: String?) {
-        prefs(ctx).edit().apply { if (link.isNullOrBlank()) remove(KEY_OWN_SERVER) else putString(KEY_OWN_SERVER, link.trim()) }.apply()
+        val saved = if (link.isNullOrBlank()) null else savedServers(ctx).let { l -> (listOf(link.trim()) + l.filter { it != link.trim() }).take(SAVED_MAX) }
+        prefs(ctx).edit().apply {
+            if (link.isNullOrBlank()) remove(KEY_OWN_SERVER) else putString(KEY_OWN_SERVER, link.trim())
+            if (saved != null) putString(KEY_OWN_SERVERS, org.json.JSONArray(saved).toString())
+        }.apply()
+    }
+
+    /* Several servers kept (issue #114), as on the desktop: newest first,
+     * the one in use among them. "Stop using" keeps it here; only removing
+     * takes it away. Before 2.7.0 only the one in use was kept: it starts
+     * the list. */
+    const val SAVED_MAX = 10
+    fun savedServers(ctx: Context): List<String> {
+        val p = prefs(ctx)
+        val raw = p.getString(KEY_OWN_SERVERS, null)
+        if (raw == null) return ownServerTyped(ctx).takeIf { it.isNotEmpty() && OwnServer.parse(it).link != null }?.let { listOf(it) } ?: emptyList()
+        val out = ArrayList<String>()
+        try {
+            val a = org.json.JSONArray(raw)
+            for (i in 0 until a.length()) {
+                val v = a.optString(i, "").trim()
+                if (v.isNotEmpty() && v !in out && OwnServer.parse(v).link != null) out.add(v)
+            }
+        } catch (_: Exception) {}
+        return out.take(SAVED_MAX)
+    }
+
+    /* A saved server removed; the one in use stops too. */
+    fun removeSavedServer(ctx: Context, link: String) {
+        val l = savedServers(ctx).filter { it != link.trim() }
+        prefs(ctx).edit().apply {
+            putString(KEY_OWN_SERVERS, org.json.JSONArray(l).toString())
+            if (ownServerTyped(ctx) == link.trim()) remove(KEY_OWN_SERVER)
+        }.apply()
     }
 
     /* QUIC off (#59): apps' UDP to port 443 is dropped, so they use TCP,

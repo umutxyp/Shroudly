@@ -80,4 +80,29 @@ final class RemoteConfigTests: XCTestCase {
         let sig = try String(contentsOf: root.appendingPathComponent("remote.json.sig"), encoding: .utf8)
         XCTAssertTrue(RemoteConfig.verify(text, sig: sig), "remote.json on main checks with the apps' key")
     }
+
+    func testANoticeIsPlainTextWithOnlyOwnLinks() {
+        let now = ISO8601DateFormatter().date(from: "2026-12-11T00:00:00Z")!
+        func n(_ extra: [String: Any] = [:], _ lang: String = "en") -> RemoteConfig.Notice? {
+            var o: [String: Any] = ["id": "upd-2026-12", "text": ["en": "Update once", "tr": "Bir kez güncelleyin", "pt": "Atualize"]]
+            for (k, v) in extra { o[k] = v }
+            return RemoteConfig.notice(["notice": o], lang: lang, now: now)
+        }
+        XCTAssertEqual(n([:], "tr")?.text, "Bir kez güncelleyin")
+        XCTAssertEqual(n([:], "pt-BR")?.text, "Atualize")
+        XCTAssertEqual(n([:], "ja")?.text, "Update once")
+        XCTAssertEqual(n(["link": "https://shroudly.codeshare.me/"])?.link?.absoluteString, "https://shroudly.codeshare.me/")
+        XCTAssertEqual(n(["link": "https://github.com/umutxyp/Shroudly/releases/latest"])?.link?.absoluteString, "https://github.com/umutxyp/Shroudly/releases/latest")
+        for bad in ["http://shroudly.codeshare.me/", "https://evil.example/", "https://shroudly.codeshare.me.evil.example/", "https://github.com/someone/else",
+                    "https://user:pw@codeshare.me/", "https://codeshare.me:8443/", "javascript:alert(1)"] {
+            XCTAssertNil(n(["link": bad])?.link, bad)
+        }
+        XCTAssertEqual(n(["text": ["en": "<b>x</b>\u{202E}\u{07} hi\r\nthere"]])?.text, "<b>x</b> hi\nthere")
+        XCTAssertEqual(n(["text": ["en": String(repeating: "x", count: 5000)]])?.text.count, 600)
+        XCTAssertNil(n(["id": "no spaces"]))
+        XCTAssertNil(n(["text": [String: String]()]))
+        XCTAssertNotNil(n(["until": "2026-12-31T00:00:00Z"]))
+        XCTAssertNil(n(["until": "2026-12-01T00:00:00Z"]))
+        XCTAssertNil(n(["until": "2026-12-31"]))
+    }
 }

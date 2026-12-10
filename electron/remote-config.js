@@ -28,6 +28,14 @@
  *   torBridges   { transport: [bridge line] }  tried before the bundled ones
  *   decoyNames   { CC: [host] }   decoy names for a country
  *   reportOffer  "fault" | "always" | "never"   "Something not working?"
+ *   notice       { id, text: { lang: string }, link?, until? }   a note shown
+ *                once in the window (every system): plain text only, never
+ *                markup; a link only to NOTICE_HOSTS over https; closed, an
+ *                id never comes back. Aimed with a rule's "when".
+ *   updateBelow  "x.y.z"   a desktop copy older than this downloads and
+ *                installs the update even with automatic updates off: still
+ *                only the release's own signed files, checked against the
+ *                update feed's SHA-512 (updater.js). Nothing else is run.
  */
 
 const crypto = require('crypto');
@@ -139,6 +147,51 @@ function engineKey(eff) {
   const e = isObj(eff) ? eff : {};
   return JSON.stringify([engineArgs(e.engineArgs), isObj(e.decoyNames) ? e.decoyNames : null, e.torAllowed === false, torBridges(e), e.quicOff === undefined ? null : !!e.quicOff]);
 }
+/* Where a notice may link to: Shroudly's own pages and its store listings.
+ * https only, the host exactly one of these (github.com only under the
+ * project), no user name or password in the link, at most 300 characters. */
+const NOTICE_HOSTS = ['shroudly.codeshare.me', 'codeshare.me', 'github.com', 'apps.apple.com', 'play.google.com'];
+const NOTICE_ID = /^[A-Za-z0-9._-]{1,40}$/;
+const NOTICE_MAX = 600;
+const NOTICE_UNTIL = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+function noticeLink(v) {
+  if (typeof v !== 'string' || v.length > 300) return null;
+  let u;
+  try { u = new URL(v); } catch { return null; }
+  if (u.protocol !== 'https:' || u.username || u.password || u.port || !NOTICE_HOSTS.includes(u.hostname)) return null;
+  if (u.hostname === 'github.com' && !/^\/umutxyp\/Shroudly(\/|$)/.test(u.pathname)) return null;
+  return u.href;
+}
+/* The text for a language: the language itself ("pt"), then its base
+ * ("pt" of "pt-BR"), then English. Control characters (but line breaks)
+ * dropped, cut to NOTICE_MAX. */
+function noticeText(texts, lang) {
+  if (!isObj(texts)) return null;
+  const l = String(lang || '').toLowerCase();
+  for (const k of [l, l.split('-')[0], 'en']) {
+    const v = Object.prototype.hasOwnProperty.call(texts, k) ? texts[k] : undefined;
+    if (typeof v !== 'string') continue;
+    const t = v.replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, NOTICE_MAX);
+    if (t) return t;
+  }
+  return null;
+}
+/* The notice for this copy in `lang`, or null: { id, text, link }. */
+function notice(eff, lang, now = Date.now()) {
+  const n = isObj(eff) ? eff.notice : null;
+  if (!isObj(n) || typeof n.id !== 'string' || !NOTICE_ID.test(n.id)) return null;
+  // until: an instant as "2026-12-31T00:00:00Z", as every system reads it alike.
+  if (n.until !== undefined) { const u = typeof n.until === 'string' && NOTICE_UNTIL.test(n.until) ? Date.parse(n.until) : NaN; if (!(u > now)) return null; }
+  const text = noticeText(n.text, lang);
+  if (!text) return null;
+  return { id: n.id, text, link: n.link === undefined ? null : noticeLink(n.link) };
+}
+/* "x.y.z", or null. */
+function updateBelow(eff) {
+  const v = isObj(eff) ? eff.updateBelow : null;
+  return typeof v === 'string' && /^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v) ? v : null;
+}
+
 function reportOffer(eff) { return ['fault', 'always', 'never'].includes(eff.reportOffer) ? eff.reportOffer : 'fault'; }
 
 /*
@@ -211,4 +264,4 @@ class RemoteConfig {
   }
 }
 
-module.exports = { PUBLIC_KEY, SOURCES, ENGINE_ALLOWED, verify, parse, cmpVersion, matches, effective, engineArgs, engineKey, decoyNames, torBridges, reportOffer, bool, RemoteConfig };
+module.exports = { NOTICE_HOSTS, notice, noticeLink, noticeText, updateBelow, PUBLIC_KEY, SOURCES, ENGINE_ALLOWED, verify, parse, cmpVersion, matches, effective, engineArgs, engineKey, decoyNames, torBridges, reportOffer, bool, RemoteConfig };
