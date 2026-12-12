@@ -411,6 +411,14 @@ async function loadAll(label) {
           if (loaded(r)) ok(`tlsrec, through the app's engine (${strat}): ${u} -> ${r.status}, ${r.bytes} bytes${note}`);
           else bad(`tlsrec, through the app's engine (${strat}): ${u} -> ${describe(r)}${note}`);
         }
+        // Since 2.7.3 a download through the app's engine does not come up to
+        // the packet layer at all (only grown connections' packets do).
+        if (strat === 'none') {
+          const t0 = Date.now();
+          const r = await getVia(port, BIG, 90000);
+          if (loaded(r) && r.bytes >= 29e6) ok(`tlsrec: 30 MB through the app's engine at ${(r.bytes / ((Date.now() - t0) / 1000) / 1e6).toFixed(1)} MB/s`);
+          else bad(`tlsrec: 30 MB through the app's engine: ${describe(r)}`);
+        }
         try { px.p.stdin.end(); px.p.kill(); } catch {}
       }
       fs.writeFileSync(`${st}.stop`, '');
@@ -427,6 +435,13 @@ async function loadAll(label) {
         // engine's 12 (none, cut, its own split) may be.
         if (Number(x.grown) <= 6) ok(`tlsrec: none of the engine's connections grown (grown ${x.grown}, grow_split ${x.grow_split})`);
         else bad(`tlsrec: the engine's connections were grown too (grown ${x.grown})`);
+        // Two 30 MB downloads went by (one directly, grown; one through the
+        // engine): the main hook was handed requests and handshakes only, and
+        // the grown one's segments came up on the grown connections' hook.
+        if (Number(x.tcp_seen) < 6000) ok(`tlsrec: the main hook was handed ${x.tcp_seen} TCP segments, not the downloads`);
+        else bad(`tlsrec: the main hook was handed ${x.tcp_seen} TCP segments: downloads went through it`);
+        if (Number(x.grow_seen) >= 10000) ok(`tlsrec: the grown download's ${x.grow_seen} segments came up on its own hook`);
+        else bad(`tlsrec: only ${x.grow_seen} segments on the grown connections' hook`);
       } else bad(`tlsrec: no raw_stats at stop: ${rd().slice(-300)}`);
     } else {
       bad(`tlsrec: the engine did not come up with it (exit ${ex}): ${rd().slice(-300)}`);

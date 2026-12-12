@@ -225,8 +225,9 @@ void tcpdpi_refresh_csum4(uint8_t *pkt, int len, int ihl);
  * four-tuple, addresses and ports in network byte order), the growth and the
  * sequence at which it began.
  *
- * It is written and read only from the backend's single packet-loop thread, so
- * no locking. Entries live until the connection's FIN or RST is seen (the
+ * It is not locked: Linux reads and writes it from its single packet-loop
+ * thread; Windows, which reads grown connections' packets on a second thread
+ * too, holds its own lock around every call. Entries live until the connection's FIN or RST is seen (the
  * backend calls _end then) or, as a backstop for a connection whose close is
  * never seen, until TCPDPI_XLATE_TTL_MS of silence. The table is sized for many
  * concurrent long-lived connections (a Discord gateway socket lasts hours);
@@ -265,6 +266,13 @@ void tcpdpi_xlate_end(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t d
 
 /* How many connections are currently remembered (for the raw_stats line). */
 int  tcpdpi_xlate_live(uint64_t now_ms);
+
+/* The source ports of the remembered connections (as stored), each once, in
+ * ascending order: up to `cap` of them written to `out`. Returns how many
+ * distinct ports there are, which may be more than `cap` (the caller then
+ * cannot name them all). Windows takes only these connections' packets
+ * (raw_windows.c, "grown flows"). */
+int  tcpdpi_xlate_sports(uint16_t *out, int cap, uint64_t now_ms);
 
 /* ───────── the stronger first segment (zapret fake,multisplit, fooling=ts, seqovl with a ClientHello) ─────────
  * Only for a server the usual way did not open: its first data segment went

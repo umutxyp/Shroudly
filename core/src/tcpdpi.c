@@ -492,6 +492,25 @@ int tcpdpi_xlate_live(uint64_t now_ms) {
   return n;
 }
 
+int tcpdpi_xlate_sports(uint16_t *out, int cap, uint64_t now_ms) {
+  uint8_t seen[65536 / 8];
+  memset(seen, 0, sizeof seen);
+  if (g_xl_n)
+    for (int i = 0; i < TCPDPI_XLATE_CAP; i++)
+      if (g_xl[i].used && now_ms - g_xl[i].t <= TCPDPI_XLATE_TTL_MS)
+        seen[g_xl[i].sp >> 3] |= (uint8_t)(1u << (g_xl[i].sp & 7));
+  int n = 0;
+  for (int b = 0; b < (int)sizeof seen; b++) {
+    if (!seen[b]) continue;
+    for (int k = 0; k < 8; k++)
+      if (seen[b] & (1u << k)) {
+        if (out && n < cap) out[n] = (uint16_t)(b * 8 + k);
+        n++;
+      }
+  }
+  return n;
+}
+
 /* ───────────────────────── the stronger first segment ───────────────────────── */
 int tcpdpi_ts_offset(const uint8_t *tcp, int tcphl) {
   if (!tcp || tcphl < 20 || tcphl > 60) return -1;

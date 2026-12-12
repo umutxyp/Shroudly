@@ -223,6 +223,8 @@ enum {
   RAWSCOPE_CUT_ASKED,    /* servers taken into the escalate table because the app saw them cut */
   RAWSCOPE_GROW_SPLIT,   /* ClientHellos tlsrec left as they were: already in several records */
   RAWSCOPE_GROW_OWN,     /* ClientHellos tlsrec left as they were: the app's own engine's connection */
+  RAWSCOPE_TCP_SEEN,     /* TCP segments the packet loop was handed (what the kernel queued) */
+  RAWSCOPE_GROW_SEEN,    /* Windows: segments of grown connections on their own hook */
   RAWSCOPE_NCOUNTERS
 };
 void          rawscope_count(int which);
