@@ -114,8 +114,8 @@ t.ok(!buildArgs({ ...ubase, platform: 'linux', opts: { tlsrec: false } }).includ
 // the user's choice. A setting of false still turns it off.
 {
   const mainSrc = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'electron', 'main.js'), 'utf8');
-  t.ok(/tlsrec: store\.get\('advancedTlsRec', process\.platform === 'win32'\) === true,/.test(mainSrc),
-    "main.js: tlsrec on by default on Windows only, advancedTlsRec:false still off");
+  t.ok(/tlsrec: store\.get\('advancedTlsRec', process\.platform === 'win32' && remoteSettings\(\)\.advancedTlsRec !== false\) === true,/.test(mainSrc),
+    "main.js: tlsrec on by default on Windows only, advancedTlsRec:false (the user's or the remote settings') turns it off");
   const RS = require(require('path').join(__dirname, '..', '..', 'electron', 'report-settings.js'));
   t.ok(RS.effective({}).settings.advancedTlsRec === (process.platform === 'win32'), "a report says tlsrec's default as this system has it");
 }

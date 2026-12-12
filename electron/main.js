@@ -3518,7 +3518,9 @@ async function startAdvanced() {
       // them a second time and broke nearly every site through Shroudly.
       // Elsewhere still the user's choice (advancedTlsRec), as the engine's
       // connections cannot be told apart there.
-      tlsrec: store.get('advancedTlsRec', process.platform === 'win32') === true,
+      // The remote settings can turn the default off (advancedTlsRec:false in
+      // remote.json) without a release; a user's own setting still wins.
+      tlsrec: store.get('advancedTlsRec', process.platform === 'win32' && remoteSettings().advancedTlsRec !== false) === true,
       // Decoys carry the names of large sites in the user's country (a network
       // that lets only allowed sites through keeps those open).
       decoyNames: engine ? engine.decoyNames() : [],
