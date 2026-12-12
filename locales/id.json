@@ -777,6 +777,8 @@
   "dnsKindDot": "DNS lewat TLS (DoT)",
   "dnsKindTcp": "DNS lewat TCP",
   "dnsKindUdp": "DNS biasa (UDP)",
+  "dnsKindOdoh": "DNS over HTTPS tanpa identitas (ODoH)",
+  "dnsOdohDesc": "Pertanyaanmu dikirim terenkripsi lewat perantara: perantara melihat alamatmu tapi tidak tahu apa yang kamu tanyakan; server melihat pertanyaannya tapi tidak alamatmu. Ketik servernya (misalnya odoh.cloudflare-dns.com); alamat perantara setelahnya opsional. Sedikit lebih lambat dari DoH biasa.",
   "dnsServerUse": "Gunakan",
   "dnsServerUseAnyway": "Tetap gunakan",
   "dnsServerOk": "Menjawab dalam {ms} md (example.com: {address}). Sekarang dipakai.",

@@ -777,6 +777,8 @@
   "dnsKindDot": "DNS د TLS له لارې (DoT)",
   "dnsKindTcp": "DNS د TCP له لارې",
   "dnsKindUdp": "ساده DNS ‏(UDP)",
+  "dnsKindOdoh": "پټ هویت HTTPS له لارې DNS (ODoH)",
+  "dnsOdohDesc": "ستاسو پوښتنه کوډ شوې د یوه منځګړي له لارې ځي: منځګړی ستاسو پته ویني خو دا نه چې څه پوښتئ؛ سرور پوښتنه ویني خو ستاسو پته نه. سرور ولیکئ (لکه odoh.cloudflare-dns.com)؛ له هغه وروسته د منځګړي پته اختیاري ده. د عادي DoH نه لږ ورو.",
   "dnsServerUse": "کارول",
   "dnsServerUseAnyway": "بیا هم وکاروئ",
   "dnsServerOk": "په {ms} ملي‌ثانیو کې یې ځواب ورکړ (example.com: {address}). اوس کارول کېږي.",

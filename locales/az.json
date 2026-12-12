@@ -777,6 +777,8 @@
   "dnsKindDot": "TLS üzərindən DNS (DoT)",
   "dnsKindTcp": "TCP üzərindən DNS",
   "dnsKindUdp": "Sadə DNS (UDP)",
+  "dnsKindOdoh": "Anonim HTTPS üzərindən DNS (ODoH)",
+  "dnsOdohDesc": "Sorğunuz şifrələnmiş şəkildə vasitəçidən keçir: vasitəçi ünvanınızı görür, amma nə soruşduğunuzu görmür; server sualı görür, amma ünvanınızı görmür. Serveri yazın (məsələn, odoh.cloudflare-dns.com); ondan sonra vasitəçi ünvanı istəyə bağlıdır. Adi DoH-dan bir az yavaşdır.",
   "dnsServerUse": "İstifadə et",
   "dnsServerUseAnyway": "Yenə də istifadə et",
   "dnsServerOk": "{ms} ms-də cavab verdi (example.com: {address}). İndi istifadə olunur.",

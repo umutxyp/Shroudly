@@ -777,6 +777,8 @@
   "dnsKindDot": "DNS על גבי TLS (DoT)",
   "dnsKindTcp": "DNS על גבי TCP",
   "dnsKindUdp": "DNS רגיל (UDP)",
+  "dnsKindOdoh": "DNS עלום על גבי HTTPS (ODoH)",
+  "dnsOdohDesc": "השאילתה עוברת מוצפנת דרך מתווך: המתווך רואה את הכתובת שלך אבל לא מה ששאלת, והשרת רואה מה ששאלת אבל לא את הכתובת שלך. הקלד את השרת (למשל odoh.cloudflare-dns.com); כתובת מתווך אחריו היא אופציונלית. מעט איטי יותר מ-DoH רגיל.",
   "dnsServerUse": "שימוש",
   "dnsServerUseAnyway": "להשתמש בכל זאת",
   "dnsServerOk": "ענה תוך {ms} אלפיות שנייה (example.com: {address}). בשימוש עכשיו.",

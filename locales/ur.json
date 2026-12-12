@@ -777,6 +777,8 @@
   "dnsKindDot": "TLS پر DNS ‏(DoT)",
   "dnsKindTcp": "TCP پر DNS",
   "dnsKindUdp": "سادہ DNS ‏(UDP)",
+  "dnsKindOdoh": "گمنام HTTPS پر DNS (ODoH)",
+  "dnsOdohDesc": "آپ کا سوال خفیہ ہو کر ایک ثالث سے گزرتا ہے: ثالث آپ کا پتہ دیکھتا ہے مگر یہ نہیں کہ آپ کیا پوچھ رہے ہیں؛ سرور سوال دیکھتا ہے مگر آپ کا پتہ نہیں۔ سرور لکھیں (مثلاً odoh.cloudflare-dns.com)؛ اس کے بعد ثالث کا پتہ اختیاری ہے۔ عام DoH سے تھوڑا سست۔",
   "dnsServerUse": "استعمال کریں",
   "dnsServerUseAnyway": "پھر بھی استعمال کریں",
   "dnsServerOk": "{ms} ms میں جواب دیا (example.com: {address})۔ اب استعمال ہو رہا ہے۔",

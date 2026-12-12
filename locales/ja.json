@@ -777,6 +777,8 @@
   "dnsKindDot": "DNS over TLS（DoT）",
   "dnsKindTcp": "DNS over TCP",
   "dnsKindUdp": "通常の DNS（UDP）",
+  "dnsKindOdoh": "匿名化 DNS over HTTPS（ODoH）",
+  "dnsOdohDesc": "問い合わせは暗号化されて中継サーバーを通ります。中継サーバーにはあなたのアドレスは見えても何を尋ねたかは見えず、DNS サーバーには内容は見えてもあなたのアドレスは見えません。サーバー名を入力してください（例: odoh.cloudflare-dns.com）。続けて中継サーバーのアドレスを入れるのは任意です。通常の DoH より少し遅くなります。",
   "dnsServerUse": "使う",
   "dnsServerUseAnyway": "それでも使う",
   "dnsServerOk": "{ms} ms で応答しました（example.com: {address}）。使用中です。",

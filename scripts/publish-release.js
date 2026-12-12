@@ -73,6 +73,18 @@ const ASSETS = [
   // Until the App Store has it: for TrollStore, or signed again with one's
   // own Apple developer account (apple/scripts/make-ipa.sh).
   [`Shroudly-${version}-iOS.ipa`, 'iPhone and iPad · iOS 16+ · for TrollStore or your own developer account (App Store soon)'],
+  // Routers (2.7.3): the engine for each router processor and the script
+  // that sets it up, under names without the version, so the one-line
+  // install always takes the latest (scripts/build-router.js).
+  ['shroudly-router-install.sh', 'Router · the setup script (OpenWrt, Keenetic, ASUS Merlin, Raspberry Pi / Linux gateway)'],
+  ['shroudly-router.sha256', 'Router · checksums of the engines'],
+  ['shroudly-router-mipsel.gz', 'Router · MIPS little-endian (MediaTek MT7621/MT7628: Xiaomi, Keenetic, many TP-Link)'],
+  ['shroudly-router-mips.gz', 'Router · MIPS big-endian (Qualcomm Atheros: many TP-Link, older GL.iNet)'],
+  ['shroudly-router-aarch64.gz', 'Router · ARM 64-bit (GL.iNet, newer routers, Raspberry Pi 3/4/5)'],
+  ['shroudly-router-armv7.gz', 'Router · ARM 32-bit (most ARM routers, Raspberry Pi 2/3 in 32-bit)'],
+  ['shroudly-router-armv6.gz', 'Router · older ARM (Raspberry Pi 1 and Zero)'],
+  ['shroudly-router-x86_64.gz', 'Router · Intel/AMD 64-bit (x86 OpenWrt, mini PCs)'],
+  ['shroudly-router-i386.gz', 'Router · Intel/AMD 32-bit'],
   ['latest.yml', `Update data · Windows ${FEED}`],
   ['latest-mac.yml', `Update data · macOS ${FEED}`],
   ['latest-linux.yml', `Update data · Linux x64, older systems ${FEED}`],

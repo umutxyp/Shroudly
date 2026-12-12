@@ -777,6 +777,8 @@
   "dnsKindDot": "TLS पर DNS (DoT)",
   "dnsKindTcp": "TCP पर DNS",
   "dnsKindUdp": "सामान्य DNS (UDP)",
+  "dnsKindOdoh": "गुमनाम HTTPS पर DNS (ODoH)",
+  "dnsOdohDesc": "आपका सवाल एन्क्रिप्ट होकर एक बिचौलिए से जाता है: बिचौलिया आपका पता देखता है पर यह नहीं कि आप क्या पूछ रहे हैं; सर्वर सवाल देखता है पर आपका पता नहीं। सर्वर लिखें (जैसे odoh.cloudflare-dns.com); उसके बाद बिचौलिए का पता देना वैकल्पिक है। सामान्य DoH से थोड़ा धीमा।",
   "dnsServerUse": "इस्तेमाल करें",
   "dnsServerUseAnyway": "फिर भी इस्तेमाल करें",
   "dnsServerOk": "{ms} ms में जवाब दिया (example.com: {address})। अब इस्तेमाल हो रहा है।",

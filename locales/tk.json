@@ -777,6 +777,8 @@
   "dnsKindDot": "TLS arkaly DNS (DoT)",
   "dnsKindTcp": "TCP arkaly DNS",
   "dnsKindUdp": "Ýönekeý DNS (UDP)",
+  "dnsKindOdoh": "Anonim HTTPS arkaly DNS (ODoH)",
+  "dnsOdohDesc": "Soragyňyz şifrlenip araçy arkaly gidýär: araçy salgyňyzy görýär, ýöne näme soraýanyňyzy görmeýär; serwer soragy görýär, ýöne salgyňyzy görmeýär. Serweri ýazyň (meselem, odoh.cloudflare-dns.com); ondan soň araçynyň salgysy hökman däl. Adaty DoH-dan birneme haýal.",
   "dnsServerUse": "Ulanmak",
   "dnsServerUseAnyway": "Şonda-da ulanmak",
   "dnsServerOk": "{ms} ms-da jogap berdi (example.com: {address}). Häzir ulanylýar.",

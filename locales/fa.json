@@ -777,6 +777,8 @@
   "dnsKindDot": "DNS روی TLS (DoT)",
   "dnsKindTcp": "DNS روی TCP",
   "dnsKindUdp": "DNS ساده (UDP)",
+  "dnsKindOdoh": "DNS ناشناس روی HTTPS (ODoH)",
+  "dnsOdohDesc": "پرسش شما رمزگذاری‌شده از یک واسطه می‌گذرد: واسطه نشانی شما را می‌بیند ولی نمی‌داند چه می‌پرسید؛ سرور پرسش را می‌بیند ولی نشانی شما را نه. سرور را بنویسید (مثلاً odoh.cloudflare-dns.com)؛ نوشتن نشانی یک واسطه پس از آن اختیاری است. کمی کندتر از DoH معمولی.",
   "dnsServerUse": "استفاده",
   "dnsServerUseAnyway": "با این حال استفاده شود",
   "dnsServerOk": "در {ms} میلی‌ثانیه پاسخ داد (example.com: {address}). اکنون در حال استفاده است.",

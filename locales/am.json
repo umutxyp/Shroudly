@@ -777,6 +777,8 @@
   "dnsKindDot": "DNS በTLS (DoT)",
   "dnsKindTcp": "DNS በTCP",
   "dnsKindUdp": "ተራ DNS (UDP)",
+  "dnsKindOdoh": "ማንነትን የማያሳይ DNS በHTTPS (ODoH)",
+  "dnsOdohDesc": "ጥያቄዎ ተመስጥሮ በአስተላላፊ በኩል ይሄዳል፤ አስተላላፊው አድራሻዎን ያያል ግን ምን እንደጠየቁ አያውቅም፤ አገልጋዩ ጥያቄውን ያያል ግን አድራሻዎን አያይም። አገልጋዩን ይጻፉ (ለምሳሌ odoh.cloudflare-dns.com)፤ ከዚያ በኋላ የአስተላላፊ አድራሻ አማራጭ ነው። ከተለመደው DoH ትንሽ ቀርፋፋ።",
   "dnsServerUse": "ተጠቀም",
   "dnsServerUseAnyway": "ቢሆንም ተጠቀም",
   "dnsServerOk": "በ{ms} ms ውስጥ ምላሽ ሰጥቷል (example.com: {address})። አሁን ጥቅም ላይ ነው።",

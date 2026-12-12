@@ -777,6 +777,8 @@
   "dnsKindDot": "DNS qua TLS (DoT)",
   "dnsKindTcp": "DNS qua TCP",
   "dnsKindUdp": "DNS thường (UDP)",
+  "dnsKindOdoh": "DNS qua HTTPS ẩn danh (ODoH)",
+  "dnsOdohDesc": "Câu hỏi của bạn được mã hóa và đi qua một trạm trung gian: trạm thấy địa chỉ của bạn nhưng không biết bạn hỏi gì; máy chủ thấy câu hỏi nhưng không thấy địa chỉ của bạn. Nhập máy chủ (ví dụ odoh.cloudflare-dns.com); địa chỉ trạm trung gian phía sau là tùy chọn. Chậm hơn DoH thường một chút.",
   "dnsServerUse": "Dùng",
   "dnsServerUseAnyway": "Vẫn dùng",
   "dnsServerOk": "Đã trả lời trong {ms} ms (example.com: {address}). Đang được dùng.",

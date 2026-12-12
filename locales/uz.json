@@ -777,6 +777,8 @@
   "dnsKindDot": "TLS orqali DNS (DoT)",
   "dnsKindTcp": "TCP orqali DNS",
   "dnsKindUdp": "Oddiy DNS (UDP)",
+  "dnsKindOdoh": "Anonim HTTPS orqali DNS (ODoH)",
+  "dnsOdohDesc": "So'rovingiz shifrlangan holda vositachi orqali boradi: vositachi manzilingizni ko'radi, lekin nima so'raganingizni ko'rmaydi; server savolni ko'radi, lekin manzilingizni ko'rmaydi. Serverni yozing (masalan, odoh.cloudflare-dns.com); undan keyin vositachi manzili ixtiyoriy. Oddiy DoH'dan biroz sekinroq.",
   "dnsServerUse": "Foydalanish",
   "dnsServerUseAnyway": "Baribir foydalanish",
   "dnsServerOk": "{ms} ms da javob berdi (example.com: {address}). Hozir foydalanilmoqda.",

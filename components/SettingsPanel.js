@@ -187,10 +187,13 @@ const DNS_KINDS = [
   { value: 'dot', labelKey: 'dnsKindDot', example: 'dns.quad9.net' },
   { value: 'tcp', labelKey: 'dnsKindTcp', example: '8.8.8.8' },
   { value: 'udp', labelKey: 'dnsKindUdp', example: '1.1.1.1' },
+  // Oblivious DoH (issue #126): the target, and optionally a relay after it.
+  { value: 'odoh', labelKey: 'dnsKindOdoh', example: 'odoh.cloudflare-dns.com', descKey: 'dnsOdohDesc' },
 ];
 const DNS_ERRORS = { empty: 'dnsErrorEmpty', url: 'dnsErrorUrl', host: 'dnsErrorHost', port: 'dnsErrorPort', kind: 'dnsErrorHost', proxy: 'dnsErrorProxy' };
 // A proxy of the user's own for the server's connections (#58): not for UDP.
-const proxyFor = (kind) => kind !== 'auto' && kind !== 'udp';
+// ODoH goes through its relay instead.
+const proxyFor = (kind) => kind !== 'auto' && kind !== 'udp' && kind !== 'odoh';
 
 function DnsServer({ value, onSave }) {
   const { t } = useLanguage();
@@ -295,6 +298,9 @@ function DnsServer({ value, onSave }) {
           </p>
         )}
       </div>
+      {current && current.descKey && (
+        <p className="mt-2 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t(current.descKey)}</p>
+      )}
       {kind !== 'auto' && (
         <p className="mt-2 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('dnsServerDesc')}</p>
       )}

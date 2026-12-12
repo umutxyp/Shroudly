@@ -777,6 +777,8 @@
   "dnsKindDot": "DNS через TLS (DoT)",
   "dnsKindTcp": "DNS через TCP",
   "dnsKindUdp": "Обычный DNS (UDP)",
+  "dnsKindOdoh": "Обезличенный DNS через HTTPS (ODoH)",
+  "dnsOdohDesc": "Запрос идёт в зашифрованном виде через посредника: посредник видит ваш адрес, но не видит, что вы спрашиваете; сервер видит вопрос, но не ваш адрес. Введите сервер (например, odoh.cloudflare-dns.com); адрес посредника после него — по желанию. Немного медленнее обычного DoH.",
   "dnsServerUse": "Использовать",
   "dnsServerUseAnyway": "Всё равно использовать",
   "dnsServerOk": "Ответил за {ms} мс (example.com: {address}). Используется.",

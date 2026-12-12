@@ -777,6 +777,8 @@
   "dnsKindDot": "DNS sobre TLS (DoT)",
   "dnsKindTcp": "DNS sobre TCP",
   "dnsKindUdp": "DNS simple (UDP)",
+  "dnsKindOdoh": "DNS sobre HTTPS oblivious (ODoH)",
+  "dnsOdohDesc": "Tu consulta va cifrada a través de un intermediario: él ve tu dirección pero no lo que preguntas; el servidor ve lo que preguntas pero no tu dirección. Escribe el servidor (por ejemplo odoh.cloudflare-dns.com); la dirección de un intermediario después es opcional. Algo más lento que el DoH normal.",
   "dnsServerUse": "Usar",
   "dnsServerUseAnyway": "Usar de todos modos",
   "dnsServerOk": "Respondió en {ms} ms (example.com: {address}). Ya está en uso.",

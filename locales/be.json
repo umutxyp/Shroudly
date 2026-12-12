@@ -777,6 +777,8 @@
   "dnsKindDot": "DNS праз TLS (DoT)",
   "dnsKindTcp": "DNS праз TCP",
   "dnsKindUdp": "Звычайны DNS (UDP)",
+  "dnsKindOdoh": "Абязлічаны DNS праз HTTPS (ODoH)",
+  "dnsOdohDesc": "Запыт ідзе зашыфраваным праз пасярэдніка: ён бачыць ваш адрас, але не бачыць, што вы пытаеце; сервер бачыць пытанне, але не ваш адрас. Увядзіце сервер (напрыклад, odoh.cloudflare-dns.com); адрас пасярэдніка пасля яго — па жаданні. Крыху павольней за звычайны DoH.",
   "dnsServerUse": "Выкарыстаць",
   "dnsServerUseAnyway": "Усё роўна выкарыстаць",
   "dnsServerOk": "Адказаў за {ms} мс (example.com: {address}). Выкарыстоўваецца.",

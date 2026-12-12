@@ -89,8 +89,8 @@ for _ in $(seq 50); do grep -q "lab server" "$WORK/server.log" 2>/dev/null && gr
 
 # A request from the device: lab-client.js run inside its namespace.
 loads() { ip netns exec shrt-c node "$HERE/lab-client.js" "$PUB" "$1" "${2:-tls}" "${3:-8000}"; }
-expect_load() { local out; out=$(loads "$@"); if [ $? -eq 0 ]; then ok "$LABEL: $out"; else bad "$LABEL: $out"; fi; }
-expect_fail() { local out; out=$(loads "$@"); if [ $? -ne 0 ]; then ok "$LABEL: $out"; else bad "$LABEL: $out"; fi; }
+expect_load() { local out; if out=$(loads "$@"); then ok "$LABEL: $out"; else bad "$LABEL: $out"; fi; }
+expect_fail() { local out; if out=$(loads "$@"); then bad "$LABEL: $out"; else ok "$LABEL: $out"; fi; }
 # The device's IPv6 connection to 443: "open", "refused" or "timeout".
 v6_try() {
   ip netns exec shrt-c node -e "
@@ -103,7 +103,7 @@ liberal() { ip netns exec shrt-r cat /proc/sys/net/netfilter/nf_conntrack_tcp_be
 
 start_engine() {
   rm -f "$WORK/status.log" "$WORK/status.log.stop"
-  ip netns exec shrt-r env ${RULES:+SHROUDLY_RULES=$RULES} "$ENGINE" --advanced --router --fake-ttl 4 --status-file "$WORK/status.log" --parent-pid $$ \
+  ip netns exec shrt-r env SHROUDLY_RULES="${RULES:-}" "$ENGINE" --advanced --router --fake-ttl 4 --status-file "$WORK/status.log" --parent-pid $$ \
     --drop-rst 1 --autottl 1 --seqovl 0 --split on --desync-mode fake --queue 200 "$@" &
   ENG_PID=$!
   for _ in $(seq 100); do grep -q '"raw_ready"' "$WORK/status.log" 2>/dev/null && break; sleep 0.1; done

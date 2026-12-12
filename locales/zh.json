@@ -777,6 +777,8 @@
   "dnsKindDot": "DNS over TLS（DoT）",
   "dnsKindTcp": "DNS over TCP",
   "dnsKindUdp": "普通 DNS（UDP）",
+  "dnsKindOdoh": "匿名 DNS over HTTPS（ODoH）",
+  "dnsOdohDesc": "你的查询会加密后经由中继发送：中继能看到你的地址，但看不到你查询的内容；服务器能看到查询内容，但看不到你的地址。输入服务器（例如 odoh.cloudflare-dns.com）；后面再加中继地址是可选的。比普通 DoH 稍慢。",
   "dnsServerUse": "使用",
   "dnsServerUseAnyway": "仍然使用",
   "dnsServerOk": "{ms} 毫秒内应答（example.com：{address}）。正在使用。",

@@ -777,6 +777,8 @@
   "dnsKindDot": "DNS ผ่าน TLS (DoT)",
   "dnsKindTcp": "DNS ผ่าน TCP",
   "dnsKindUdp": "DNS ธรรมดา (UDP)",
+  "dnsKindOdoh": "DNS ผ่าน HTTPS แบบไม่ระบุตัวตน (ODoH)",
+  "dnsOdohDesc": "คำถามของคุณถูกเข้ารหัสและส่งผ่านตัวกลาง: ตัวกลางเห็นที่อยู่ของคุณแต่ไม่รู้ว่าคุณถามอะไร เซิร์ฟเวอร์เห็นคำถามแต่ไม่เห็นที่อยู่ของคุณ พิมพ์เซิร์ฟเวอร์ (เช่น odoh.cloudflare-dns.com) ส่วนที่อยู่ของตัวกลางต่อท้ายจะใส่หรือไม่ก็ได้ ช้ากว่า DoH ปกติเล็กน้อย",
   "dnsServerUse": "ใช้",
   "dnsServerUseAnyway": "ใช้ต่อไป",
   "dnsServerOk": "ตอบกลับใน {ms} ms (example.com: {address}) กำลังใช้งานอยู่",

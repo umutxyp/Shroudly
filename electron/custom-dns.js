@@ -11,6 +11,12 @@
  *                                    blocks or forges UDP port 53 but leaves
  *                                    TCP alone
  *   udp   host[:port], 53            plain DNS
+ *   odoh  target [relay]               Oblivious DoH (RFC 9230, issue #126): the
+ *                                    question encrypted to the target, sent
+ *                                    through a relay (odoh.js); the relay
+ *                                    sees who asks but not what, the target
+ *                                    what but not who. Without a relay
+ *                                    given, the built-in ones, in turn
  *
  * The encrypted ones go through the engine (the server's name in the TLS
  * handshake is split like any other site's), the plain ones straight out. A
@@ -31,8 +37,13 @@ const http2 = require('http2');
 const net = require('net');
 const tls = require('tls');
 
-const KINDS = ['doh', 'dot', 'tcp', 'udp'];
-const PORTS = { doh: 443, dot: 853, tcp: 53, udp: 53 };
+const KINDS = ['doh', 'dot', 'tcp', 'udp', 'odoh'];
+const PORTS = { doh: 443, dot: 853, tcp: 53, udp: 53, odoh: 443 };
+// Public ODoH relays that answered for Cloudflare's and crypto.sx's targets
+// (2026-12): Fastly's, then a volunteer's. Another operator than the target,
+// or the relay and the target together would know both who and what.
+const ODOH_RELAYS = ['https://odoh-relay.edgecompute.app/proxy', 'https://ibksturm.synology.me/proxy'];
+const ODOH_CONFIG_MS = 60 * 60 * 1000;   // a target's key, kept this long
 const TIMEOUT_MS = 2500;
 // Plain DNS over UDP: the question is sent again this long after, once, as
 // any resolver's client does; a lossy network then costs a moment, not the
@@ -53,6 +64,7 @@ function parse(kind, text) {
   if (!KINDS.includes(kind)) return { error: 'kind' };
   let s = String(text || '').trim();
   if (!s) return { error: 'empty' };
+  if (kind === 'odoh') return parseOdoh(s);
   if (kind === 'doh') {
     const full = /^[a-z]+:\/\//i.test(s) ? s : `https://${s}`;
     let u;
@@ -193,12 +205,36 @@ function ip6Bytes(a) {
   return out;
 }
 
+/* "target [relay]": the target as a name or https URL (path /dns-query),
+ * the relay as an https URL (path /proxy). The spec's host, port and path are
+ * the relay's (the connection goes there); target, targetPath what it asks. */
+function parseOdoh(s) {
+  const parts = s.split(/\s+/);
+  if (parts.length > 2) return { error: 'url' };
+  const url = (t, path) => {
+    const full = /^[a-z]+:\/\//i.test(t) ? t : `https://${t}`;
+    let u;
+    try { u = new URL(full); } catch { return { error: 'url' }; }
+    if (u.protocol !== 'https:' || u.username || u.password || u.search) return { error: 'url' };
+    const host = u.hostname.replace(/^\[|\]$/g, '');
+    if (!hostOk(host) || isIp(host)) return { error: 'host' };
+    return { host, port: u.port ? Number(u.port) : 443, path: u.pathname && u.pathname !== '/' ? u.pathname : path };
+  };
+  const target = url(parts[0], '/dns-query');
+  if (target.error) return target;
+  const relays = parts[1] ? [parts[1]] : ODOH_RELAYS;
+  const relay = url(relays[0], '/proxy');
+  if (relay.error) return relay;
+  return { kind: 'odoh', host: relay.host, port: relay.port, path: relay.path, target: target.host, targetPort: target.port, targetPath: target.path, relays, given: !!parts[1] };
+}
+
 /* As the user sees it: "https://dns.google/dns-query", "tls://1.1.1.1",
  * "tcp://8.8.8.8:53", "udp://9.9.9.9:53". */
 function shown(spec) {
   if (!spec) return '';
   const h = spec.host.includes(':') ? `[${spec.host}]` : spec.host;
   if (spec.kind === 'doh') return `https://${h}${spec.port === 443 ? '' : `:${spec.port}`}${spec.path}`;
+  if (spec.kind === 'odoh') return `odoh://${spec.target}${spec.targetPath === '/dns-query' ? '' : spec.targetPath} via ${h}`;
   return `${{ dot: 'tls', tcp: 'tcp', udp: 'udp' }[spec.kind]}://${h}:${spec.port}`;
 }
 
@@ -297,6 +333,66 @@ class CustomDns {
     this.ewma = 0;
     this.closed = false;
     this.h1Only = false;       // a DoH server without HTTP/2: one connection per question
+    this.odohConfig = null;    // ODoH: the target's key, and when it was fetched
+    this.odohAt = 0;
+    this.relay = 0;            // ODoH: which relay of spec.relays
+  }
+
+  /* ODoH: the next relay, after one failed (the built-in ones in turn). */
+  nextRelay() {
+    const list = this.spec.relays || [];
+    if (list.length < 2) return;
+    this.relay = (this.relay + 1) % list.length;
+    const u = new URL(list[this.relay]);
+    this.spec = { ...this.spec, host: u.hostname, port: u.port ? Number(u.port) : 443, path: u.pathname && u.pathname !== '/' ? u.pathname : '/proxy' };
+    this.ip = null; this.ipAt = 0;
+  }
+
+  /* ODoH: the target's key, from https://<target>/.well-known/odohconfigs,
+   * fetched the way the questions go (through the engine), kept an hour. */
+  async odohKey() {
+    if (this.odohConfig && Date.now() - this.odohAt < ODOH_CONFIG_MS) return this.odohConfig;
+    const t = new CustomDns({ kind: 'doh', host: this.spec.target, port: this.spec.targetPort, path: '/.well-known/odohconfigs' }, this.opts);
+    let body;
+    try { body = await t.get(); } finally { t.close(); }
+    const cfg = require('./odoh').parseConfigs(body);
+    if (!cfg) throw new Error(`${this.spec.target} offers no ODoH key this app can use`);
+    this.odohConfig = cfg; this.odohAt = Date.now();
+    return cfg;
+  }
+
+  /* GET spec.path on this (DoH-kind) server: the body of a 200. */
+  async get() {
+    const c = await this.connection();
+    if (c.h1) {
+      const h = this.spec.host;
+      return new Promise((resolve, reject) => {
+        const t = setTimeout(() => { c.h1.destroy(); reject(new Error('timeout')); }, TIMEOUT_MS);
+        let buf = Buffer.alloc(0);
+        c.h1.on('data', (d) => { buf = Buffer.concat([buf, d]); });
+        c.h1.on('end', () => {
+          clearTimeout(t);
+          const end = buf.indexOf('\r\n\r\n');
+          const status = Number((/^HTTP\/1\.[01] (\d{3})/.exec(buf.toString('latin1')) || [])[1]);
+          if (end < 0 || status !== 200) { reject(new Error(`HTTP ${status || '?'}`)); return; }
+          const head = buf.subarray(0, end).toString('latin1');
+          resolve(/\r\ntransfer-encoding:[^\r]*chunked/i.test(head) ? unchunk(buf.subarray(end + 4)) || Buffer.alloc(0) : buf.subarray(end + 4));
+        });
+        c.h1.on('error', (e) => { clearTimeout(t); reject(e); });
+        c.h1.write(`GET ${this.spec.path} HTTP/1.1\r\nHost: ${h}\r\nConnection: close\r\n\r\n`);
+      });
+    }
+    return new Promise((resolve, reject) => {
+      let req;
+      try { req = c.request({ ':method': 'GET', ':path': this.spec.path }); } catch (e) { reject(e); return; }
+      const t = setTimeout(() => { try { req.close(http2.constants.NGHTTP2_CANCEL); } catch {} reject(new Error('timeout')); }, TIMEOUT_MS);
+      let status = 0; const chunks = [];
+      req.on('response', (h) => { status = h[':status']; });
+      req.on('data', (d) => chunks.push(d));
+      req.on('end', () => { clearTimeout(t); if (status !== 200) reject(new Error(`HTTP ${status}`)); else resolve(Buffer.concat(chunks)); });
+      req.on('error', (e) => { clearTimeout(t); reject(e); });
+      req.end();
+    });
   }
 
   async address() {
@@ -419,7 +515,8 @@ class CustomDns {
       sock.on('end', () => done(true));
       sock.on('error', (e) => { clearTimeout(t); reject(e); });
       const h = this.spec.host.includes(':') ? `[${this.spec.host}]` : this.spec.host;
-      sock.write(`POST ${this.spec.path} HTTP/1.1\r\nHost: ${h}\r\nContent-Type: application/dns-message\r\nAccept: application/dns-message\r\nContent-Length: ${msg.length}\r\nConnection: close\r\n\r\n`);
+      const ct = this.contentType();
+      sock.write(`POST ${this.postPath()} HTTP/1.1\r\nHost: ${h}\r\nContent-Type: ${ct}\r\nAccept: ${ct}\r\nContent-Length: ${msg.length}\r\nConnection: close\r\n\r\n`);
       sock.write(msg);
     });
   }
@@ -428,7 +525,8 @@ class CustomDns {
     return new Promise((resolve, reject) => {
       let req;
       try {
-        req = sess.request({ ':method': 'POST', ':path': this.spec.path, 'content-type': 'application/dns-message', accept: 'application/dns-message', 'content-length': msg.length });
+        const ct = this.contentType();
+        req = sess.request({ ':method': 'POST', ':path': this.postPath(), 'content-type': ct, accept: ct, 'content-length': msg.length });
       } catch (e) { reject(e); return; }
       const t = setTimeout(() => { try { req.close(http2.constants.NGHTTP2_CANCEL); } catch {} reject(new Error('timeout')); }, TIMEOUT_MS);
       let status = 0; const chunks = [];
@@ -440,9 +538,32 @@ class CustomDns {
     });
   }
 
+  contentType() { return this.spec.kind === 'odoh' ? require('./odoh').CONTENT_TYPE : 'application/dns-message'; }
+
+  /* Where a question is posted: DoH's path; through an ODoH relay, its
+   * path naming the target (RFC 9230, "targethost", "targetpath"). */
+  postPath() {
+    if (this.spec.kind !== 'odoh') return this.spec.path;
+    const target = this.spec.targetPort === 443 ? this.spec.target : `${this.spec.target}:${this.spec.targetPort}`;
+    return `${this.spec.path}?targethost=${encodeURIComponent(target)}&targetpath=${encodeURIComponent(this.spec.targetPath)}`;
+  }
+
   /* The server's answer to one DNS query. */
   async query(msg) {
     if (this.closed) throw new Error('closed');
+    if (this.spec.kind === 'odoh') {
+      let key;
+      try { key = await this.odohKey(); } catch (e) { this.odohConfig = null; throw e; }
+      const q = require('./odoh').encryptQuery(key, msg);
+      let body;
+      try { body = await this.ask(q.body); } catch (e) { this.nextRelay(); throw e; }
+      try { return q.decrypt(body); } catch (e) { this.odohConfig = null; throw e; }   // a new key, perhaps
+    }
+    return this.ask(msg);
+  }
+
+  /* One exchange with the server (an ODoH relay: the encrypted question). */
+  async ask(msg) {
     const t0 = Date.now();
     let answer;
     try {
@@ -470,4 +591,4 @@ class CustomDns {
   close() { this.closed = true; this.drop(); }
 }
 
-module.exports = { CustomDns, parse, shown, parseProxy, shownProxy, viaProxy, firstA, KINDS, PORTS };
+module.exports = { CustomDns, parse, shown, parseProxy, shownProxy, viaProxy, firstA, KINDS, PORTS, ODOH_RELAYS };

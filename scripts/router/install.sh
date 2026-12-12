@@ -220,7 +220,9 @@ say "rules through $FW"
 # ── the engine, tried by hand once before it is set up for good ─────────────
 mkdir -p "$(dirname "$BIN")" "$(dirname "$CONF")"
 svc stop 2>/dev/null; stop_all
-cp "$WORKDIR/engine" "$BIN.new" && chmod 755 "$BIN.new" && mv "$BIN.new" "$BIN" || die "could not write $BIN (is the storage full? $(df -h "$(dirname "$BIN")" 2>/dev/null | tail -1))"
+if ! { cp "$WORKDIR/engine" "$BIN.new" && chmod 755 "$BIN.new" && mv "$BIN.new" "$BIN"; }; then
+  die "could not write $BIN (is the storage full? $(df -h "$(dirname "$BIN")" 2>/dev/null | tail -1))"
+fi
 cat > "$RUN" <<EOF
 #!/bin/sh
 # Shroudly for routers: the engine with this router's settings ($CONF).
@@ -342,8 +344,12 @@ EOF
     if [ "$KIND" = keenetic ]; then
       # Keenetic rebuilds its firewall now and then: put the engine's rules back.
       mkdir -p /opt/etc/ndm/netfilter.d
-      printf '#!/bin/sh\n[ "$type" = "iptables" ] && [ "$table" = "mangle" ] || exit 0\niptables -t mangle -S 2>/dev/null | grep -q NFQUEUE || /opt/etc/init.d/S99shroudly-router restart\n' \
-        > /opt/etc/ndm/netfilter.d/90-shroudly-router.sh
+      cat > /opt/etc/ndm/netfilter.d/90-shroudly-router.sh <<'EOF'
+#!/bin/sh
+# Shroudly for routers: Keenetic rebuilt its firewall; the engine's rules back.
+[ "$type" = "iptables" ] && [ "$table" = "mangle" ] || exit 0
+iptables -t mangle -S 2>/dev/null | grep -q NFQUEUE || /opt/etc/init.d/S99shroudly-router restart
+EOF
       chmod 755 /opt/etc/ndm/netfilter.d/90-shroudly-router.sh
     else
       touch /jffs/scripts/firewall-start; chmod 755 /jffs/scripts/firewall-start

@@ -777,6 +777,8 @@
   "dnsKindDot": "DNS over TLS (DoT)",
   "dnsKindTcp": "DNS over TCP",
   "dnsKindUdp": "Plain DNS (UDP)",
+  "dnsKindOdoh": "Oblivious DNS over HTTPS (ODoH)",
+  "dnsOdohDesc": "Your question goes encrypted through a relay: the relay sees your address but not what you ask, the server sees what you ask but not your address. Type the server (for example odoh.cloudflare-dns.com); a relay's address after it is optional. A little slower than ordinary DoH.",
   "dnsServerUse": "Use",
   "dnsServerUseAnyway": "Use anyway",
   "dnsServerOk": "Answered in {ms} ms (example.com: {address}). In use now.",

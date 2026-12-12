@@ -76,6 +76,11 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = Windows ]; then node scripts/build-core-advanced.js --target win32-x64; else bash scripts/ci-linux-advanced.sh amd64; fi
 
+      # The router engines (static, every router processor) still build.
+      - name: Build the router engines
+        if: matrix.part == '1' && (matrix.os == 'ubuntu-latest')
+        run: node scripts/build-router.js && ls -la dist/shroudly-router*
+
       # The script that sets Shroudly up on a server to help people in
       # censored countries (scripts/server/install-helper.sh) and the one for
       # routers (scripts/router/install.sh): POSIX sh, as they run under

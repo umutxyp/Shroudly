@@ -777,6 +777,8 @@
   "dnsKindDot": "DNS عبر TLS (DoT)",
   "dnsKindTcp": "DNS عبر TCP",
   "dnsKindUdp": "DNS عادي (UDP)",
+  "dnsKindOdoh": "DNS مُغفَل الهوية عبر HTTPS (ODoH)",
+  "dnsOdohDesc": "يمرّ استعلامك مشفّرًا عبر وسيط: يرى الوسيط عنوانك لكن لا يرى ما تسأل عنه، ويرى الخادم ما تسأل عنه لكن لا يرى عنوانك. اكتب الخادم (مثلًا odoh.cloudflare-dns.com)؛ وعنوان وسيط بعده اختياري. أبطأ قليلًا من DoH العادي.",
   "dnsServerUse": "استخدام",
   "dnsServerUseAnyway": "استخدامه على أي حال",
   "dnsServerOk": "أجاب خلال {ms} ملّي ثانية (example.com: {address}). قيد الاستخدام الآن.",

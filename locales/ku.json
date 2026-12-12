@@ -777,6 +777,8 @@
   "dnsKindDot": "DNS li ser TLS (DoT)",
   "dnsKindTcp": "DNS li ser TCP",
   "dnsKindUdp": "DNS-a sade (UDP)",
+  "dnsKindOdoh": "DNS a bênav li ser HTTPS (ODoH)",
+  "dnsOdohDesc": "Pirsa te bi şîfre di navbeynkarekî re derbas dibe: navbeynkar navnîşana te dibîne lê nizane tu çi dipirsî; server pirsê dibîne lê navnîşana te nabîne. Serverê binivîse (mînak odoh.cloudflare-dns.com); navnîşana navbeynkarekî piştî wê bijarte ye. Hinekî ji DoH-a asayî hêdîtir e.",
   "dnsServerUse": "Bi kar bîne",
   "dnsServerUseAnyway": "Dîsa jî bi kar bîne",
   "dnsServerOk": "Di {ms} ms de bersiv da (example.com: {address}). Niha tê bikaranîn.",

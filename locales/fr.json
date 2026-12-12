@@ -777,6 +777,8 @@
   "dnsKindDot": "DNS sur TLS (DoT)",
   "dnsKindTcp": "DNS sur TCP",
   "dnsKindUdp": "DNS simple (UDP)",
+  "dnsKindOdoh": "DNS sur HTTPS oblivious (ODoH)",
+  "dnsOdohDesc": "Votre requête passe chiffrée par un relais : il voit votre adresse mais pas ce que vous demandez ; le serveur voit ce que vous demandez mais pas votre adresse. Saisissez le serveur (par exemple odoh.cloudflare-dns.com) ; l'adresse d'un relais après est facultative. Un peu plus lent que le DoH ordinaire.",
   "dnsServerUse": "Utiliser",
   "dnsServerUseAnyway": "Utiliser quand même",
   "dnsServerOk": "Réponse en {ms} ms (example.com : {address}). En service.",
