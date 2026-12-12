@@ -5,14 +5,17 @@
  * it), then TLS with that name, and a whole answer from the lab server
  * (tests/lab/lab-server.js: 256 KB of body). Exit 0 when it all arrived in
  * time, 1 otherwise, with one line saying which.
- *   node tests/lab/socks-client.js <socks port> <name> [timeout ms] */
+ *   node tests/lab/socks-client.js <socks port> <name> [timeout ms] [address]
+ * With an address, the engine is asked for that address (no name to
+ * resolve) and the name only goes in the TLS handshake, as a lab without
+ * DNS for its names needs. */
 
 const net = require('net');
 const tls = require('tls');
 const path = require('path');
 const fs = require('fs');
 
-const [port, name, ms = '20000'] = process.argv.slice(2);
+const [port, name, ms = '20000', at = ''] = process.argv.slice(2);
 const want = 256 * 1024;
 const t0 = Date.now();
 // The lab server's certificate is the test CA's (tests/net/fixtures); it is
@@ -35,8 +38,11 @@ s.on('data', function onData(d) {
   if (stage === 0 && buf.length >= 2) {
     if (buf[0] !== 5 || buf[1] !== 0) return done(false, 'SOCKS refused');
     buf = buf.subarray(2);
+    const ip = /^\d+\.\d+\.\d+\.\d+$/.test(at) ? at.split('.').map(Number) : null;
     const host = Buffer.from(name);
-    s.write(Buffer.concat([Buffer.from([5, 1, 0, 3, host.length]), host, Buffer.from([1, 0xbb])]));
+    s.write(ip
+      ? Buffer.from([5, 1, 0, 1, ...ip, 1, 0xbb])
+      : Buffer.concat([Buffer.from([5, 1, 0, 3, host.length]), host, Buffer.from([1, 0xbb])]));
     stage = 1;
   }
   if (stage === 1 && buf.length >= 10) {

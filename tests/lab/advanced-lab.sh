@@ -66,7 +66,7 @@ ENGINE="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="$(mktemp -d)"
 SRV_PID=""; SRV2_PID=""; SRV3_PID=""; UDP_PID=""; UDP2_PID=""; ENG_PID=""; DNS_PID=""; FWD_PID=""; DPI_PID=""
-ECHO_PID=""; OWN_PID=""; MAIN_PID=""
+ECHO_PID=""; OWN_PID=""; MAIN_PID=""; PX_PID=""
 FAILS=0
 PUB=198.51.100.2   # the server as seen on the internet
 PRIV=10.77.3.2     # the same server on a private (local network) address
@@ -97,6 +97,7 @@ cleanup() {
   [ -n "$ECHO_PID" ] && kill "$ECHO_PID" 2>/dev/null
   [ -n "$OWN_PID" ] && kill "$OWN_PID" 2>/dev/null
   [ -n "$MAIN_PID" ] && kill "$MAIN_PID" 2>/dev/null
+  [ -n "$PX_PID" ] && kill "$PX_PID" 2>/dev/null
   ip netns del shlab-r 2>/dev/null; ip netns del shlab-s 2>/dev/null; ip link del shlab-c 2>/dev/null
   rm -rf "$WORK"
 }
@@ -401,6 +402,32 @@ else
     grown=$(stat_of grown)
     if [ "${grown:-0}" -ge 1 ]; then ok "tlsrec was applied (grown $grown)"; else bad "tlsrec was never applied (grown ${grown:-none})"; fi
     [ -s "$WORK/dpi.log" ] && echo "    (reasm_dpi said: $(grep -m1 'blocked, name' "$WORK/dpi.log" 2>/dev/null))"
+
+    # Beside the app's own engine. With tlsrec on by default (2.6.29), the
+    # engine's own connections, already shaped by its technique, broke: nearly
+    # every site through Shroudly failed. Each technique the engine has that
+    # touches the record or the cut, through the engine while tlsrec is on:
+    # another name always loads, and with a record split the name does too.
+    start_engine on --tlsrec 1
+    PX_PORT=11991
+    rm -f "$WORK/px.in"; mkfifo "$WORK/px.in"
+    for strat in 'split(sni)' 'tlsrec(sni_mid)' 'split(1),tlsrec(sni+1)' 'disorder(sni+1),tlsrec(sni+1)' 'tlsrec(sni_end-1)' 'oob(sni+1),tlsrec(sni+1)' 'split(1),split(sni_mid),tlsrec(sni+1)'; do
+      "$ENGINE" --listen 127.0.0.1 --port $PX_PORT --strategy "$strat" < "$WORK/px.in" > "$WORK/px.log" 2>&1 &
+      PX_PID=$!
+      exec 8> "$WORK/px.in"
+      for _ in $(seq 50); do grep -q '"ready"' "$WORK/px.log" 2>/dev/null && break; sleep 0.1; done
+      out=$(node "$HERE/socks-client.js" $PX_PORT www.allowed.lab 10000 $PUB); rc=$?
+      if [ $rc -eq 0 ]; then ok "tlsrec beside the engine ($strat): another name loads through it: $out"; else bad "tlsrec beside the engine ($strat): another name through it: $out"; fi
+      case "$strat" in *tlsrec*)
+        out=$(node "$HERE/socks-client.js" $PX_PORT www.blocked.lab 10000 $PUB); rc=$?
+        if [ $rc -eq 0 ]; then ok "tlsrec beside the engine ($strat): the name loads through it: $out"; else bad "tlsrec beside the engine ($strat): the name through it: $out"; fi ;;
+      esac
+      exec 8>&-
+      kill "$PX_PID" 2>/dev/null; wait "$PX_PID" 2>/dev/null; PX_PID=""
+    done
+    LABEL="tlsrec beside the engine: a direct program's name still loads"; expect_load www.blocked.lab tls
+    stop_engine
+    ok "beside the engine, at stop: $(grep '"type":"raw_stats"' "$WORK/status.log" | tail -1)"
   fi
   kill "$DPI_PID" 2>/dev/null; wait "$DPI_PID" 2>/dev/null; DPI_PID=""
   ip netns exec shlab-r iptables -D FORWARD -p tcp --dport 443 -j NFQUEUE --queue-num 201 --queue-bypass 2>/dev/null
