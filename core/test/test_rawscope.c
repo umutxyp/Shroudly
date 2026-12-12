@@ -468,6 +468,19 @@ static void test_escalate(void) {
   CHECK(rawscope_escalate_first(other, 4, 443, 51005, 9400, 1, T + 7500) == 1);
   CHECK(rawscope_escalated(other, 4, T + 7500) == 1 && rawscope_counter(RAWSCOPE_ESCALATED) == 2);
 
+  /* Whether a flow's first segment ever went the stronger way: yes for the
+   * ones above that did (even when the last resend went the usual way), no
+   * for one that only ever went the usual way, for another sequence number,
+   * or once the resend window is over. */
+  CHECK(rawscope_escalate_first(other, 4, 443, 51005, 9400, 1, T + 7600) == 0);
+  CHECK(rawscope_first_went_strong(other, 4, 443, 51005, 9400, T + 7600) == 1);
+  CHECK(rawscope_first_went_strong(other, 4, 443, 51001, 9000, T + 7600) == 1);
+  CHECK(rawscope_first_went_strong(other, 4, 443, 51004, 9300, T + 7600) == 0);
+  CHECK(rawscope_first_went_strong(other, 4, 443, 51005, 9401, T + 7600) == 0);
+  CHECK(rawscope_first_went_strong(srv, 4, 443, 51005, 9400, T + 7600) == 0);
+  CHECK(rawscope_first_went_strong(other, 4, 443, 51005, 9400, T + 7600 + RAWSCOPE_RETX_WINDOW_MS + 1) == 0);
+  CHECK(rawscope_first_went_strong(NULL, 4, 443, 51005, 9400, T + 7600) == 0);
+
   /* The same numbers after the resend window: another connection, not a resend. */
   CHECK(rawscope_escalate_first(srv, 4, 443, 52000, 100, 1, T) == 0);
   CHECK(rawscope_escalate_first(srv, 4, 443, 52000, 100, 1, T + RAWSCOPE_RETX_WINDOW_MS + 1) == 0);
@@ -507,7 +520,7 @@ static void test_stats(void) {
   CHECK(rawscope_stats_json(line, sizeof line) > 0);
   CHECK(strcmp(line, "{\"type\":\"raw_stats\",\"desynced\":0,\"skipped\":0,\"rst_dropped\":0,\"rst_passed\":0,\"nodecoy\":0,\"decoy_hurt\":0,"
                      "\"udp_seen\":0,\"udp_decoys\":0,\"quic_dropped\":0,\"dns_answered\":0,\"dns_passed\":0,\"grown\":0,\"decoy_named\":0,"
-                     "\"escalated\":0,\"strong\":0,\"strong_ts\":0,\"cut_asked\":0}") == 0);
+                     "\"escalated\":0,\"strong\":0,\"strong_ts\":0,\"cut_asked\":0,\"grow_split\":0,\"grow_own\":0}") == 0);
   rawscope_count(RAWSCOPE_DESYNCED); rawscope_count(RAWSCOPE_DESYNCED);
   rawscope_count(RAWSCOPE_SKIPPED);
   for (int i = 0; i < 3; i++) rawscope_count(RAWSCOPE_RST_DROPPED);
@@ -525,13 +538,15 @@ static void test_stats(void) {
   for (int i = 0; i < 15; i++) rawscope_count(RAWSCOPE_STRONG);
   for (int i = 0; i < 16; i++) rawscope_count(RAWSCOPE_STRONG_TS);
   for (int i = 0; i < 17; i++) rawscope_count(RAWSCOPE_CUT_ASKED);
+  for (int i = 0; i < 18; i++) rawscope_count(RAWSCOPE_GROW_SPLIT);
+  for (int i = 0; i < 19; i++) rawscope_count(RAWSCOPE_GROW_OWN);
   rawscope_count(-1); rawscope_count(RAWSCOPE_NCOUNTERS);   /* ignored */
   CHECK(rawscope_counter(RAWSCOPE_DESYNCED) == 2);
   CHECK(rawscope_counter(RAWSCOPE_NCOUNTERS) == 0);
   CHECK(rawscope_stats_json(line, sizeof line) > 0);
   CHECK(strcmp(line, "{\"type\":\"raw_stats\",\"desynced\":2,\"skipped\":1,\"rst_dropped\":3,\"rst_passed\":4,\"nodecoy\":5,\"decoy_hurt\":6,"
                      "\"udp_seen\":7,\"udp_decoys\":8,\"quic_dropped\":9,\"dns_answered\":10,\"dns_passed\":11,\"grown\":12,\"decoy_named\":13,"
-                     "\"escalated\":14,\"strong\":15,\"strong_ts\":16,\"cut_asked\":17}") == 0);
+                     "\"escalated\":14,\"strong\":15,\"strong_ts\":16,\"cut_asked\":17,\"grow_split\":18,\"grow_own\":19}") == 0);
   /* The largest counters still fit the line rawscope_stats_print writes. */
   char big[768];
   for (int c = 0; c < RAWSCOPE_NCOUNTERS; c++) for (int i = 0; i < 3; i++) rawscope_count(c);

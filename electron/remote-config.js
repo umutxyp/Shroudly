@@ -25,6 +25,8 @@
  *   engineArgs   [string]  extra engine arguments (ENGINE_ALLOWED)
  *   quicOff      bool      the phones' default for "Turn off QUIC"
  *   torAllowed   bool      false: the last way out is not started at all
+ *   advancedTlsRec bool    false: Advanced mode does not split the TLS record
+ *                by default (Windows, since 2.7.2); the user's own setting wins
  *   torBridges   { transport: [bridge line] }  tried before the bundled ones
  *   decoyNames   { CC: [host] }   decoy names for a country
  *   reportOffer  "fault" | "always" | "never"   "Something not working?"

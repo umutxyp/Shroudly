@@ -483,10 +483,26 @@ static int decoy_ttl_for(uint32_t daddr) {
 
 /* The stronger first segment can be sent this way: a TLS ClientHello to port
  * 443, in the default decoy mode (the fakedsplit modes are a user's own
- * choice, left as they are), and without tlsrec (whose grown connections the
- * stronger way would leave out of step with the translation table). */
-static int strong_fits(const proto_info *pi, int dport) {
-  return pi->kind == PROTO_TLS && dport == 443 && !g_cfg.tlsrec && g_cfg.desync_mode == RAW_DESYNC_FAKE;
+ * choice, left as they are). With tlsrec, not on a connection whose record
+ * already grew (a resend of its first segment): the stronger way would leave
+ * it out of step with the translation table; it is grown the same way again. */
+static int strong_fits(const proto_info *pi, int dport, const struct iphdr *ip, const struct tcphdr *tcp) {
+  if (pi->kind != PROTO_TLS || dport != 443 || g_cfg.desync_mode != RAW_DESYNC_FAKE) return 0;
+  return !g_cfg.tlsrec || !tcpdpi_xlate_has(ip->saddr, ip->daddr, tcp->source, tcp->dest);
+}
+
+/* tlsrec grows a ClientHello only as a program's TLS library sent it: one
+ * already in several records (the engine's own split) is left as it is, and
+ * so is a first segment that went the stronger way before (its bytes may be
+ * at the server cut that way). A connection that grew already grows the
+ * same way again (a resend). The Windows backend also leaves the engine's
+ * own connections (rawown.h); here tlsrec is the user's choice. */
+static int grow_fits(const struct iphdr *ip, const struct tcphdr *tcp, const uint8_t *payload, int plen) {
+  if (tcpdpi_xlate_has(ip->saddr, ip->daddr, tcp->source, tcp->dest)) return 1;
+  if (rawscope_first_went_strong((const uint8_t *)&ip->daddr, 4, ntohs(tcp->dest), ntohs(tcp->source),
+                                 ntohl(tcp->seq), now_ms())) return 0;
+  if (!tcpdpi_hello_one_record(payload, plen)) { rawscope_count(RAWSCOPE_GROW_SPLIT); return 0; }
+  return 1;
 }
 
 /* The stronger first segment, only for a server the usual way did not open
@@ -551,7 +567,7 @@ static int handle_outbound(const struct iphdr *ip, const struct tcphdr *tcp,
    * bytes, so the connection is entered in the translation table; its later
    * segments are shifted by judge(). If it cannot be built or tracked, fall
    * through to the TCP cut below. */
-  if (g_cfg.tlsrec && pi->kind == PROTO_TLS && pi->host_off >= 1) {
+  if (g_cfg.tlsrec && pi->kind == PROTO_TLS && pi->host_off >= 1 && grow_fits(ip, tcp, payload, plen)) {
     int cuts[2], nc = tcpdpi_split_points(payload, plen, pi->host_off, pi->host_len, cuts);
     int cut = nc >= 2 ? cuts[1] : (nc == 1 ? cuts[0] : 0);  /* mid-name where there is one */
     tcpdpi_seg segs[2]; int ns = 0;
@@ -861,7 +877,7 @@ static uint32_t judge(const nfq_packet *q) {
      * "escalate"). Any other server, or one the decoy upsets (no decoy),
      * goes on below exactly as before. */
     rawscope_escalate_drain(now);   /* the app's cut servers, taken in here (rawscope.h) */
-    if (strong_fits(&pi, dport) &&
+    if (strong_fits(&pi, dport, ip, tcp) &&
         rawscope_escalate_first((const uint8_t *)&ip->daddr, 4, (uint16_t)dport, (uint16_t)sport,
                                 seq, decoy, now) &&
         send_strong(ip, tcp, pkt + poff, plen, &pi))

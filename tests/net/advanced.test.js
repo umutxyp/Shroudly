@@ -109,6 +109,16 @@ t.ok(!buildArgs({ ...ubase, platform: 'win32', fakeRepeats: 0 }).includes('--fak
 t.ok(!def.includes('--tlsrec'), 'default: no --tlsrec (opt-in)');
 t.ok(buildArgs({ ...ubase, platform: 'win32', opts: { tlsrec: true } }).includes('--tlsrec'), 'opts.tlsrec:true -> --tlsrec 1');
 t.ok(!buildArgs({ ...ubase, platform: 'linux', opts: { tlsrec: false } }).includes('--tlsrec'), 'opts.tlsrec:false -> no flag');
+// 2.7.2: the app turns it on by default on Windows, where Advanced mode leaves
+// the engine's own connections alone (core/src/rawown.h); elsewhere it stays
+// the user's choice. A setting of false still turns it off.
+{
+  const mainSrc = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'electron', 'main.js'), 'utf8');
+  t.ok(/tlsrec: store\.get\('advancedTlsRec', process\.platform === 'win32' && remoteSettings\(\)\.advancedTlsRec !== false\) === true,/.test(mainSrc),
+    "main.js: tlsrec on by default on Windows only, advancedTlsRec:false (the user's or the remote settings') turns it off");
+  const RS = require(require('path').join(__dirname, '..', '..', 'electron', 'report-settings.js'));
+  t.ok(RS.effective({}).settings.advancedTlsRec === (process.platform === 'win32'), "a report says tlsrec's default as this system has it");
+}
 
 // #56: the engine unloads the WinDivert driver at stop, unless another program
 // that uses it runs (rivals.js) -> --keep-driver 1. Windows only.
