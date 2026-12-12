@@ -405,20 +405,23 @@ else
 
     # Beside the app's own engine. With tlsrec on by default (2.6.29), the
     # engine's own connections, already shaped by its technique, broke: nearly
-    # every site through Shroudly failed. Each technique the engine has that
-    # touches the record or the cut, through the engine while tlsrec is on:
-    # another name always loads, and with a record split the name does too.
+    # every site through Shroudly failed. The engine relaying as it is (none:
+    # here the packet layer splits it) and each technique it has that touches
+    # the record or the cut, through the engine while tlsrec is on: another
+    # name always loads, and with a record split inside the filtered words the
+    # name does too (one after the name's first letter leaves "blocked.lab"
+    # whole in one record, which this censor stops, Advanced mode or not).
     start_engine on --tlsrec 1
     PX_PORT=11991
     rm -f "$WORK/px.in"; mkfifo "$WORK/px.in"
-    for strat in 'split(sni)' 'tlsrec(sni_mid)' 'split(1),tlsrec(sni+1)' 'disorder(sni+1),tlsrec(sni+1)' 'tlsrec(sni_end-1)' 'oob(sni+1),tlsrec(sni+1)' 'split(1),split(sni_mid),tlsrec(sni+1)'; do
+    for strat in 'none' 'split(sni)' 'tlsrec(sni_mid)' 'split(1),tlsrec(sni+1)' 'disorder(sni+1),tlsrec(sni+1)' 'tlsrec(sni_end-1)' 'oob(sni+1),tlsrec(sni+1)' 'split(1),split(sni_mid),tlsrec(sni+1)'; do
       "$ENGINE" --listen 127.0.0.1 --port $PX_PORT --strategy "$strat" < "$WORK/px.in" > "$WORK/px.log" 2>&1 &
       PX_PID=$!
       exec 8> "$WORK/px.in"
       for _ in $(seq 50); do grep -q '"ready"' "$WORK/px.log" 2>/dev/null && break; sleep 0.1; done
       out=$(node "$HERE/socks-client.js" $PX_PORT www.allowed.lab 10000 $PUB); rc=$?
       if [ $rc -eq 0 ]; then ok "tlsrec beside the engine ($strat): another name loads through it: $out"; else bad "tlsrec beside the engine ($strat): another name through it: $out"; fi
-      case "$strat" in *tlsrec*)
+      case "$strat" in 'tlsrec(sni_mid)'|'tlsrec(sni_end-1)'|none)
         out=$(node "$HERE/socks-client.js" $PX_PORT www.blocked.lab 10000 $PUB); rc=$?
         if [ $rc -eq 0 ]; then ok "tlsrec beside the engine ($strat): the name loads through it: $out"; else bad "tlsrec beside the engine ($strat): the name through it: $out"; fi ;;
       esac

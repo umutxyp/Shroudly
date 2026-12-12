@@ -391,10 +391,12 @@ async function loadAll(label) {
       const after = await speed(BIG);
       if (after == null) bad('tlsrec: a 30 MB download did not finish');
       else console.log(`  ..  tlsrec: a 30 MB download at ${(after / 1e6).toFixed(1)} MB/s (without the engine ${before ? (before / 1e6).toFixed(1) : '?'} MB/s)`);
-      // Through the app's engine, with the cut it uses by default and with its
-      // own record split.
-      for (const strat of ['split(sni)', 'tlsrec(sni_mid)']) {
-        const port = 41000 + (strat.length % 50);
+      // Through the app's engine: relaying as it is (none, a site that works
+      // plainly: the one the packet layer would grow, were it not told whose
+      // connection it is), with the cut it uses by default, and with its own
+      // record split (a first segment without the whole name: never grown).
+      for (const strat of ['none', 'split(sni)', 'tlsrec(sni_mid)']) {
+        const port = 41000 + strat.length;
         const px = await startProc(engine, ['--listen', '127.0.0.1', '--port', String(port), '--strategy', strat], /"ready"/);
         if (!px.ok) { bad(`tlsrec: the app's engine (${strat}) did not start: ${px.out.slice(-300)}`); try { px.p.kill(); } catch {} continue; }
         for (const u of SITES.filter((x) => x.startsWith('https:'))) {
@@ -421,8 +423,10 @@ async function loadAll(label) {
         else bad(`tlsrec: too few connections split (grown ${x.grown})`);
         if (Number(x.grow_own) >= 1) ok(`tlsrec: the app's engine's connections were left as it sent them (grow_own ${x.grow_own})`);
         else bad(`tlsrec: the app's engine's connections were not told apart (grow_own ${x.grow_own})`);
-        if (Number(x.grow_split) >= 1) ok(`tlsrec: a ClientHello the engine had split itself was left as it was (grow_split ${x.grow_split})`);
-        else bad(`tlsrec: the engine's own record split was not seen (grow_split ${x.grow_split})`);
+        // 4 HTTPS sites and the download, directly: grown; none of the
+        // engine's 12 (none, cut, its own split) may be.
+        if (Number(x.grown) <= 6) ok(`tlsrec: none of the engine's connections grown (grown ${x.grown}, grow_split ${x.grow_split})`);
+        else bad(`tlsrec: the engine's connections were grown too (grown ${x.grown})`);
       } else bad(`tlsrec: no raw_stats at stop: ${rd().slice(-300)}`);
     } else {
       bad(`tlsrec: the engine did not come up with it (exit ${ex}): ${rd().slice(-300)}`);
