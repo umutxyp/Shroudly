@@ -3596,6 +3596,9 @@ function createAutopilot() {
         // proxy). Its app is not needed: someone on the website, about to
         // run the installer, needs it most.
         id: 'riot', name: 'Riot Games', probe: 'www.leagueoflegends.com', mode: 'appMode', needsApp: false,
+        // What the Riot Client itself goes to first (its settings, the
+        // sign-in): a network can leave the website open and cut these.
+        also: ['clientconfig.rpg.riotgames.com', 'auth.riotgames.com'],
         present: () => appModeSupported() && RiotApp.installed(),
         enable: () => (appModeSupported() ? applyAppMode(true) : Promise.resolve({ success: false, code: 'unsupported' })),
         logOn: 'Autopilot: Riot Games is blocked on this network; Games and apps mode turned on',

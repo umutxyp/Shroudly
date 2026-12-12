@@ -193,6 +193,7 @@ class Autopilot {
     this.advancedAsked = false;
     this._asking = null;
     this.retries = new Map();      // service id -> a check waiting for its time (_retry)
+    this.recheckedAt = new Map();  // a service's name the engine told about while the service counted as open -> when it was asked about
     this.toldNotAsked = new Set(); // reasons Advanced mode is not asked for, told this session
     this.quietUntil = 0;           // no checks before this (a wake: resumed())
     migrate(this.store, this.now());
@@ -242,6 +243,7 @@ class Autopilot {
    * and a check still under way belongs to the old one. */
   networkChanged() {
     this.gen++;
+    this.recheckedAt.clear();
     // A call starting is the user's doing, not the network's: its sign stays
     // for the new network's verdict (the engine tells a voice server once in
     // ten minutes, so it would not come again). What failed on the old
@@ -298,7 +300,17 @@ class Autopilot {
     if (!real) return;
     const id = familyOf(host);
     if (!id || this.blocked.has(id)) return;
-    if (this.now() - (this.clear.get(id) || -Infinity) < CHECK_AGAIN_MS) return;
+    if (this.now() - (this.clear.get(id) || -Infinity) < CHECK_AGAIN_MS) {
+      // Found open a while ago, by another of its names: a name of its own
+      // that the engine needed a technique for, or saw cut, is asked about
+      // itself, once (the names are few; a look-alike is no family's).
+      const h = String(host).toLowerCase();
+      if (kind === 'seen' || this.recheckedAt.get(h) > this.now() - CHECK_AGAIN_MS) return;
+      if (this.recheckedAt.size > 200) this.recheckedAt.clear();
+      this.recheckedAt.set(h, this.now());
+      this._confirm(id, h, kind).catch(() => {});
+      return;
+    }
     // A voice server says nothing by its own name: the service's own is
     // what is checked.
     const svc = kind === 'seen' ? this.services.find((x) => x.id === id) : null;
@@ -336,6 +348,24 @@ class Autopilot {
       try { r = await this.check(host); } catch {}
       // No answer, or the network changed while it ran: nothing learnt.
       if (!r || gen !== this.gen) return false;
+      // A service whose programs need more names than the one asked about
+      // (svc.also): open only when those are open too. Riot's website
+      // (www.leagueoflegends.com) opened on a TTNet line that cut the Riot
+      // Client's own first name (clientconfig.rpg.riotgames.com) at the
+      // handshake: "works without Shroudly" then sent the client straight
+      // out, into the block. The first of them found blocked is the verdict.
+      const svc = this.services.find((x) => x.id === id);
+      // Asked about now: an engine event about this very name does not ask again (noteHost).
+      if (!r.unknown) this.recheckedAt.set(String(host).toLowerCase(), this.now());
+      if (!r.blocked && !r.unknown && svc && host === svc.probe) {
+        for (const h of svc.also || []) {
+          let x = null;
+          try { x = await this.check(h); } catch {}
+          if (gen !== this.gen) return false;
+          if (x && !x.unknown) this.recheckedAt.set(String(h).toLowerCase(), this.now());
+          if (x && x.blocked) { r = x; host = h; break; }
+        }
+      }
       if (r.unknown) {
         this.unknownAt.set(id, this.now());
         this.log('info', `Autopilot: ${host} could not be checked (${r.detail}); tried again later`);
@@ -734,16 +764,6 @@ const PROTECTED_GAMES = ['VALORANT-Win64-Shipping.exe', 'VALORANT.exe', 'League 
   'GTA5_Enhanced.exe', 'eldenring.exe', 'DeadByDaylight-Win64-Shipping.exe', 'FallGuys_client_game.exe', 'SoTGame.exe', 'HuntGame.exe',
   'LOSTARK.exe', 'Discovery.exe', 'bf2042.exe', 'bf6.exe', 'FC25.exe', 'FC26.exe', 'cs2.exe', 'cod.exe', 'ArmA3_x64.exe',
   'Overwatch.exe', 'NewWorld.exe', 'SquadGame.exe', 'NarakaBladepoint.exe'];
-// Riot's own programs count by themselves, Vanguard's service or not: they
-// go straight out, never through the proxy, so a packet driver is in the
-// way of every connection they make, and Vanguard's service (vgc) starts
-// only with a game, after the Riot Client has already signed in and fetched
-// its updates. A TTNet report: the Riot Client said "no internet
-// connection" while getting a required update, twice, each time a minute
-// after Advanced mode came on, with no vgc running. A Riot Client left in
-// the tray keeps Advanced mode waiting as long as it runs; the log says so.
-const RIOT_CLIENTS = ['Riot Client.exe', 'RiotClientServices.exe', 'RiotClientUx.exe', 'RiotClientUxRender.exe', 'LeagueClient.exe',
-  'LeagueClientUx.exe', 'League of Legends.exe', 'VALORANT.exe', 'VALORANT-Win64-Shipping.exe'];
 function antiCheatIn(out) {
   const seen = [...String(out || '').matchAll(/^"([^"]+)"/gm)].map((m) => m[1]);
   const has = (list) => { const set = new Set(list.map((n) => n.toLowerCase())); return seen.find((n) => set.has(n.toLowerCase())) || null; };
@@ -751,8 +771,6 @@ function antiCheatIn(out) {
   if (inGame) return inGame;
   const launcher = has(ANTI_CHEAT_LAUNCHERS) || seen.find((n) => ANTI_CHEAT_LAUNCHER_NAME.test(n));
   if (launcher) return launcher;
-  const riot = has(RIOT_CLIENTS);
-  if (riot) return riot;
   const resident = has(RESIDENT_ANTI_CHEAT);
   if (!resident) return null;
   return has(PROTECTED_GAMES) || seen.find((n) => /-Win64-Shipping\.exe$/i.test(n)) || null;

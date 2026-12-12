@@ -99,9 +99,15 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise((r) =
     r.ap.noteHost('bypass', 'www.roblox.com');
     await settle();
     t.ok(r.asked.join() === 'www.roblox.com' && !r.enabled.length && !r.ap.isBlocked('roblox'), 'an engine event the check does not confirm (it works directly) turns nothing on');
+    r.ap.noteHost('bypass', 'www.roblox.com');
+    await settle();
+    t.ok(r.asked.length === 1, 'and for hours after, events about that name are not checked again');
+    r.ap.noteHost('bypass', 'apis.roblox.com');
     r.ap.noteHost('bypass', 'apis.roblox.com');
     await settle();
-    t.ok(r.asked.length === 1, 'and for hours after, events about that service are not checked again');
+    r.ap.noteHost('bypass', 'apis.roblox.com');
+    await settle();
+    t.ok(r.asked.join() === 'www.roblox.com,apis.roblox.com' && !r.ap.isBlocked('roblox'), 'another name of the service the engine needed a technique for is asked about itself, once');
   }
   {
     const r = rig({ blocked: ['www.roblox.com'] });
@@ -351,6 +357,45 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise((r) =
       'VirtualBox Host-Only Network': [{ family: 'IPv4', address: '192.168.56.1', netmask: '255.255.255.0' }], docker0: [{ family: 'IPv4', address: '172.17.0.1', netmask: '255.255.0.0' }] };
     const wifi = { ...lan, 'Wi-Fi': [{ family: 'IPv4', address: '10.0.0.5', netmask: '255.255.255.0' }] };
     t.ok(NF(lan) === NF(more) && NF(lan) !== NF(wifi), 'WSL, Bluetooth, VirtualBox and Docker adapters coming and going are not a network change; a Wi-Fi joining is');
+  }
+  {
+    // A service open by its website and cut at the name its program uses (Riot on a TTNet line:
+    // www.leagueoflegends.com open, clientconfig.rpg.riotgames.com reset at the handshake).
+    const open = rig();
+    open.ap.services.find((x) => x.id === 'roblox').also = ['setup.rbxcdn.com', 'apis.roblox.com'];
+    await open.ap.survey();
+    t.ok(open.ap.goesAround('roblox') && ['clientsettingscdn.roblox.com', 'setup.rbxcdn.com', 'apis.roblox.com'].every((h) => open.asked.includes(h)),
+      "a service's other names are asked about too; all open: it works without Shroudly");
+    const cut = rig({ blocked: ['setup.rbxcdn.com'] });
+    cut.ap.services.find((x) => x.id === 'roblox').also = ['setup.rbxcdn.com', 'apis.roblox.com'];
+    await cut.ap.survey();
+    t.ok(!cut.ap.goesAround('roblox') && cut.ap.blocked.get('roblox').host === 'setup.rbxcdn.com' && !cut.asked.includes('apis.roblox.com')
+      && cut.logs.some((l) => /roblox is blocked on this network \(setup\.rbxcdn\.com/.test(l)),
+    'one of them blocked: the service is blocked here, by that name, and never goes around Shroudly');
+    // Found open, then the engine needs a technique for one of its names: that name is asked about itself.
+    let closed = false;
+    const late = rig({ blocked: (h) => closed && h === 'setup.rbxcdn.com' });
+    let routed = 0;
+    late.ap.onRouting = () => { routed++; };
+    await late.ap.survey();
+    t.ok(late.ap.goesAround('roblox'), 'found open by its own name');
+    late.ap.noteHost('bypass', 'setup.rbxcdn.com', {});
+    await settle();
+    t.ok(late.ap.goesAround('roblox') && late.asked.filter((h) => h === 'setup.rbxcdn.com').length === 1, 'a name of it the engine told about, open when asked: still open');
+    closed = true;
+    late.ap.noteHost('bypass', 'setup.rbxcdn.com', {});
+    await settle();
+    t.ok(late.ap.goesAround('roblox') && late.asked.filter((h) => h === 'setup.rbxcdn.com').length === 1, 'the same name again: not asked about twice');
+    const before = routed;
+    late.ap.noteHost('bypass', 'js.rbxcdn.com', {});
+    await settle();
+    t.ok(late.ap.goesAround('roblox') && late.asked.includes('js.rbxcdn.com'), 'another name, open: asked once, still open');
+    late.ap.networkChanged();
+    await late.ap.survey();
+    late.ap.noteHost('bypass', 'setup.rbxcdn.com', {});
+    await settle();
+    t.ok(!late.ap.goesAround('roblox') && late.ap.blocked.get('roblox').host === 'setup.rbxcdn.com' && routed > before,
+      'a name the engine needed a technique for, blocked when asked: the "open" verdict goes, the service goes through Shroudly again');
   }
   {
     // A network change keeps what went around Shroudly going around it until checked again (League of Legends, Vanguard 293).
@@ -897,11 +942,7 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise((r) =
     t.ok(Autopilot.antiCheatIn(ps('vgc.exe', 'vgtray.exe', 'Riot Client.exe', 'RiotClientServices.exe')) !== null
       && Autopilot.antiCheatIn(ps('vgc.exe', 'LeagueClientUx.exe')) === 'LeagueClientUx.exe',
     "Riot Client or League's client beside Vanguard: counts as a game (#56)");
-    t.ok(Autopilot.antiCheatIn(ps('svchost.exe', 'Riot Client.exe', 'RiotClientServices.exe')) === 'Riot Client.exe'
-      && Autopilot.antiCheatIn(ps('svchost.exe', 'RiotClientServices.exe')) === 'RiotClientServices.exe'
-      && Autopilot.antiCheatIn(ps('LeagueClient.exe')) === 'LeagueClient.exe',
-    "Riot's clients without Vanguard's service: Advanced mode steps aside all the same (they go straight out; the Riot Client's update said \"no internet\" beside the packet driver)");
-    t.ok(Autopilot.antiCheatIn(ps('svchost.exe', 'Discord.exe', 'RiotGamesFanSite.exe', 'steam.exe')) === null, 'other programs, a look-alike name: not Riot');
+    t.ok(Autopilot.antiCheatIn(ps('Riot Client.exe', 'RiotClientServices.exe')) === null, 'Riot Client without Vanguard: not a game with an anti-cheat');
     t.ok(Autopilot.antiCheatIn(ps('EasyAntiCheat_EOS.exe', 'SomeNewGame-Win64-Shipping.exe')) === 'SomeNewGame-Win64-Shipping.exe',
       'an Unreal game not on the list, beside Easy Anti-Cheat: found');
     t.ok(Autopilot.antiCheatIn(ps('BEService.exe', 'DayZ_BE.exe')) === 'DayZ_BE.exe', "a BattlEye game's own program beside its service: found");
