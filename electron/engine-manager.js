@@ -1287,6 +1287,11 @@ class EngineManager {
       // conflict, and worth saying so, since people suspect it first.
       this.log('info', `${d.idleVpns.join(', ')} is installed but not connected; that does not interfere.`);
     }
+    if (d.passiveTools && d.passiveTools.length) {
+      // Tor (the Tor Browser, a Tor of the user's): it carries only what is
+      // pointed at it, so it is named for the report and nothing more.
+      this.log('info', `Also running: ${d.passiveTools.join(', ')}. It carries only the programs set to use it, so it does not interfere with Shroudly.`);
+    }
     this._setAdvice({ conflicts: d.conflicts });
     this._watchConflicts();
     // Which filter it is (d.region, from the known block pages) stays in the

@@ -208,6 +208,10 @@ class AppProxy {
     this.sockets = new Set();
     this.open = 0;
     this.decisions = new Map();         // host -> { via, until }
+    // Domains sent straight out whatever else holds: services found to work
+    // without Shroudly on this network whose sign-in takes a proxy amiss
+    // (main.js applyDirectRoutes, the same list the PAC answers with).
+    this.directNames = [];
     // A line about a host it could not reach: at once, then at most every
     // half hour per host (log-gate.js; main.js shares one with the engine).
     this.logGate = new LogGate();
@@ -222,6 +226,21 @@ class AppProxy {
   }
 
   get running() { return !!this.server; }
+
+  /* The domains to send straight out (with their subdomains); true when
+   * that changed anything. */
+  setDirect(list) {
+    const next = [...new Set((Array.isArray(list) ? list : []).map((d) => String(d).trim().toLowerCase().replace(/^\.+|\.+$/g, '')).filter(Boolean))].sort();
+    if (next.join() === this.directNames.join()) return false;
+    this.directNames = next;
+    this.decisions.clear();
+    return true;
+  }
+
+  _goesDirect(host) {
+    const h = String(host).toLowerCase().replace(/\.$/, '');
+    return this.directNames.some((d) => h === d || h.endsWith(`.${d}`));
+  }
   get url() { return this.server ? proxyUrl(this.port) : null; }
 
   /* Listen on `preferred` if it is free, else on the first free fallback. The
@@ -283,7 +302,7 @@ class AppProxy {
     }
     if (host === 'localhost' || host.endsWith('.localhost')) return 'refuse';
     if (isLocalName(host)) return 'direct';
-    if (!this.routed(host)) return 'direct';
+    if (!this.routed(host) || this._goesDirect(host)) return 'direct';
     if (!this.getSocksPort()) return this._offRoute();
 
     const hit = this.decisions.get(host);

@@ -33,9 +33,13 @@ function places(platform = process.platform, env = process.env, home = os.homedi
   if (platform === 'win32') {
     const data = env.ProgramData || 'C:\\ProgramData';
     const drive = (env.SystemDrive || 'C:') + '\\';
+    const local = env.LOCALAPPDATA || path.win32.join(home, 'AppData', 'Local');
     return [
       path.win32.join(data, 'Riot Games', 'RiotClientInstalls.json'),
       path.win32.join(drive, 'Riot Games', 'Riot Client', 'RiotClientServices.exe'),
+      // The Riot Client's own settings and logs for this user, wherever its
+      // programs were installed (another drive): there once it has run.
+      path.win32.join(local, 'Riot Games', 'Riot Client'),
     ];
   }
   return [];

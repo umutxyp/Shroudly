@@ -83,7 +83,13 @@ const CONFLICTS = [
   // The whole name, not its end: "Monitor.exe", "Navigator.exe" and the
   // like are everywhere on Windows. tasklist quotes names, ps gives a path
   // (macOS) or a bare name (Linux); the browser shows up as "Tor Browser".
-  { re: /(^|["\\/])tor(\.exe)?("|$)|tor ?browser/im, name: 'Tor' },
+  // passive: Tor carries only the programs pointed at it (the Tor Browser,
+  // an app set to its port); it changes no other connection, so it is no
+  // conflict. Counting it as one told people to close their Tor Browser and
+  // kept Shroudly's own last way out from starting beside it (#123: a
+  // network that cuts github.com and torproject.org, Tor Browser open).
+  // Still named, in the report and the log.
+  { re: /(^|["\\/])tor(\.exe)?("|$)|tor ?browser/im, name: 'Tor', passive: true },
   { re: /psiphon/i,                 name: 'Psiphon', setsProxy: true },
   { re: /(^|["\\/])lantern(\.exe)?("|$)/im, name: 'Lantern', setsProxy: true },
   // At the start of a name, so a game called "Clash of Clans" or a tool that
@@ -181,18 +187,19 @@ async function runningTools({ details = false, probe = {}, ownTor = 0 } = {}) {
   const out = probe.processes !== undefined ? probe.processes : await processList();
   const ifs = probe.interfaces || os.networkInterfaces();
   if (!out) return details ? { active: [], idle: [] } : [];
-  const active = new Set(); const idle = new Set();
+  const active = new Set(); const idle = new Set(); const passive = new Set();
   let routeIf;
   for (const c of CONFLICTS) {
     if (!c.re.test(out)) continue;
     if (c.name === 'Tor' && ownTor > 0 && !otherTor(out, ownTor)) continue;
+    if (c.passive) { passive.add(c.name); continue; }
     if (!c.tunnel) { active.add(c.name); continue; }
     if (routeIf === undefined) routeIf = probe.route !== undefined ? probe.route : await defaultRoute();
     (tunnelUp(c, routeIf, ifs) ? active : idle).add(c.name);
   }
   // Our own name can appear in the list on some systems; never report it.
   active.delete('Shroudly');
-  return details ? { active: [...active], idle: [...idle] } : [...active];
+  return details ? { active: [...active], idle: [...idle], passive: [...passive] } : [...active];
 }
 
 /* Running tools that set the system proxy to themselves (setsProxy), for
@@ -444,6 +451,7 @@ async function collect({ ownTor = 0 } = {}) {
     dnsAsked: probe.asked,
     conflicts: tools.active,
     idleVpns: tools.idle,
+    passiveTools: tools.passive,
     forgedDns: probe.hits,
     region: regionOf(probe.hits),
     needRestart: restart,

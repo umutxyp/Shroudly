@@ -193,6 +193,8 @@ class Autopilot {
     this.advancedAsked = false;
     this._asking = null;
     this.retries = new Map();      // service id -> a check waiting for its time (_retry)
+    this.aided = new Set();        // services found open with Advanced mode's driver at work (goesAround)
+    this.recheckedAt = new Map();  // a service's name the engine told about while the service counted as open -> when it was asked about
     this.toldNotAsked = new Set(); // reasons Advanced mode is not asked for, told this session
     this.quietUntil = 0;           // no checks before this (a wake: resumed())
     migrate(this.store, this.now());
@@ -204,6 +206,10 @@ class Autopilot {
    * or on the last one and not checked here yet (held). */
   goesAround(id) {
     if (this.blocked.has(id)) return false;
+    // Open only as far as a check beside Advanced mode's driver can tell:
+    // a game whose anti-cheat has the driver unloaded (Vanguard) would be
+    // on the bare network then, so it stays inside Shroudly.
+    if (this.aided.has(id)) return false;
     if (this.clear.has(id)) return true;
     const t = this.held.get(id);
     return t != null && t > this.now();
@@ -242,6 +248,7 @@ class Autopilot {
    * and a check still under way belongs to the old one. */
   networkChanged() {
     this.gen++;
+    this.recheckedAt.clear();
     // A call starting is the user's doing, not the network's: its sign stays
     // for the new network's verdict (the engine tells a voice server once in
     // ten minutes, so it would not come again). What failed on the old
@@ -298,7 +305,17 @@ class Autopilot {
     if (!real) return;
     const id = familyOf(host);
     if (!id || this.blocked.has(id)) return;
-    if (this.now() - (this.clear.get(id) || -Infinity) < CHECK_AGAIN_MS) return;
+    if (this.now() - (this.clear.get(id) || -Infinity) < CHECK_AGAIN_MS) {
+      // Found open a while ago, by another of its names: a name of its own
+      // that the engine needed a technique for, or saw cut, is asked about
+      // itself, once (the names are few; a look-alike is no family's).
+      const h = String(host).toLowerCase();
+      if (kind === 'seen' || this.recheckedAt.get(h) > this.now() - CHECK_AGAIN_MS) return;
+      if (this.recheckedAt.size > 200) this.recheckedAt.clear();
+      this.recheckedAt.set(h, this.now());
+      this._confirm(id, h, kind).catch(() => {});
+      return;
+    }
     // A voice server says nothing by its own name: the service's own is
     // what is checked.
     const svc = kind === 'seen' ? this.services.find((x) => x.id === id) : null;
@@ -336,6 +353,24 @@ class Autopilot {
       try { r = await this.check(host); } catch {}
       // No answer, or the network changed while it ran: nothing learnt.
       if (!r || gen !== this.gen) return false;
+      // A service whose programs need more names than the one asked about
+      // (svc.also): open only when those are open too. Riot's website
+      // (www.leagueoflegends.com) opened on a TTNet line that cut the Riot
+      // Client's own first name (clientconfig.rpg.riotgames.com) at the
+      // handshake: "works without Shroudly" then sent the client straight
+      // out, into the block. The first of them found blocked is the verdict.
+      const svc = this.services.find((x) => x.id === id);
+      // Asked about now: an engine event about this very name does not ask again (noteHost).
+      if (!r.unknown) this.recheckedAt.set(String(host).toLowerCase(), this.now());
+      if (!r.blocked && !r.unknown && svc && host === svc.probe) {
+        for (const h of svc.also || []) {
+          let x = null;
+          try { x = await this.check(h); } catch {}
+          if (gen !== this.gen) return false;
+          if (x && !x.unknown) this.recheckedAt.set(String(h).toLowerCase(), this.now());
+          if (x && x.blocked) { r = x; host = h; break; }
+        }
+      }
       if (r.unknown) {
         this.unknownAt.set(id, this.now());
         this.log('info', `Autopilot: ${host} could not be checked (${r.detail}); tried again later`);
@@ -345,6 +380,7 @@ class Autopilot {
       if (r.blocked) {
         this.blocked.set(id, { how: r.how, host, at: this.now() });
         this.clear.delete(id);
+        this.aided.delete(id);
         this.held.delete(id);
         try { this.onRouting(); } catch {}
         this.log('info', `Autopilot: ${id} is blocked on this network (${host}: ${r.how}, ${r.detail}${why ? `; after ${why}` : ''})`);
@@ -357,9 +393,15 @@ class Autopilot {
       }
       this.blocked.delete(id);
       this.clear.set(id, this.now());
+      // Found open while Advanced mode's packet driver was at work: the
+      // check's own connection went out with its decoys, so this says "opens
+      // with Advanced mode", not "opens on the bare network" (aided).
+      let aided = false;
+      try { aided = !!(this.advanced && this.advanced.active && this.advanced.active()); } catch {}
+      if (aided) this.aided.add(id); else this.aided.delete(id);
       this.held.delete(id);
       try { this.onRouting(); } catch {}
-      this.log('info', `Autopilot: ${host} works without Shroudly on this network (${r.detail})`);
+      this.log('info', `Autopilot: ${host} works without Shroudly on this network (${r.detail}${aided ? ', with Advanced mode on' : ''})`);
       return false;
     })();
     const entry = { gen, run };

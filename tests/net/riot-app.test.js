@@ -24,6 +24,9 @@ const t = suite('riot-app');
   const win = RiotApp.places('win32', { ProgramData: 'D:\\PD', SystemDrive: 'E:' }, 'C:\\Users\\x');
   t.ok(win.includes('D:\\PD\\Riot Games\\RiotClientInstalls.json') && win.includes('E:\\Riot Games\\Riot Client\\RiotClientServices.exe'),
     'Windows: the same record under ProgramData, and the client in its usual folder');
+  t.ok(win.includes('C:\\Users\\x\\AppData\\Local\\Riot Games\\Riot Client')
+    && RiotApp.places('win32', { LOCALAPPDATA: 'F:\\L' }, 'C:\\Users\\x').includes('F:\\L\\Riot Games\\Riot Client'),
+    "Windows: the Riot Client's own folder for this user, for a client installed on another drive");
   t.ok(RiotApp.places('linux').length === 0 && typeof RiotApp.installed('linux') === 'boolean' && RiotApp.installed('linux') === false,
     'Linux: no Riot client to look for');
 

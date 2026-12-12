@@ -30,13 +30,13 @@ const TAIL_UP = { ...ETH, Tailscale: [{ address: '100.64.0.5', family: 'IPv4', i
   // Shroudly's own Tor (the last way out) is not "another bypass tool": named
   // only when there is one more than Shroudly started, or the Tor Browser.
   r = await D.runningTools({ details: true, ownTor: 1, probe: { processes: '"tor.exe","5120"\n"lyrebird.exe","5124"', interfaces: ETH, route: 'Ethernet' } });
-  t.ok(!r.active.includes('Tor'), "Shroudly's own tor.exe is not reported as another tool");
+  t.ok(!r.active.includes('Tor') && !r.passive.includes('Tor'), "Shroudly's own tor.exe is not reported as another tool");
   r = await D.runningTools({ details: true, ownTor: 1, probe: { processes: '"tor.exe","5120"\n"tor.exe","7001"', interfaces: ETH, route: 'Ethernet' } });
-  t.ok(r.active.includes('Tor'), 'a second tor.exe (the Tor Browser, a Tor of the user) still is');
+  t.ok(r.passive.includes('Tor') && !r.active.includes('Tor'), 'a second tor.exe (the Tor Browser, a Tor of the user) is named, as no conflict (#123)');
   r = await D.runningTools({ details: true, ownTor: 0, probe: { processes: '"tor.exe","5120"', interfaces: ETH, route: 'Ethernet' } });
-  t.ok(r.active.includes('Tor'), 'and a tor.exe while Shroudly runs none');
+  t.ok(r.passive.includes('Tor') && !r.active.includes('Tor'), 'and a tor.exe while Shroudly runs none, as no conflict');
   r = await D.runningTools({ details: true, ownTor: 1, probe: { processes: '/Applications/Tor Browser.app/Contents/MacOS/firefox\n/Users/x/Library/Application Support/shroudly/tor/tor', interfaces: ETH, route: 'en0' } });
-  t.ok(r.active.includes('Tor'), 'the Tor Browser beside Shroudly\'s own Tor is named');
+  t.ok(r.passive.includes('Tor') && !r.active.includes('Tor'), 'the Tor Browser beside Shroudly\'s own Tor is named, as no conflict');
   r = await D.runningTools({ details: true, probe: { processes: '"goodbyedpi.exe","77"', interfaces: ETH, route: 'Ethernet' } });
   t.ok(r.active.join() === 'GoodbyeDPI', 'a bypass tool counts whenever it runs');
   r = await D.runningTools({ details: true, probe: { processes: '"ByeDPI.exe","9"\nciadpi', interfaces: ETH, route: 'Ethernet' } });
@@ -44,8 +44,10 @@ const TAIL_UP = { ...ETH, Tailscale: [{ address: '100.64.0.5', family: 'IPv4', i
   r = await D.runningTools({ probe: { processes: '"Monitor.exe","1"\n"IntelGraphicsMonitor.exe","2"\n"Navigator.exe","3"\n"qbittorrent.exe","4"\n/usr/bin/motor', interfaces: ETH, route: 'Ethernet' } });
   t.ok(r.length === 0, 'names that merely end in "tor" are not Tor (issue #7)');
   for (const p of ['"tor.exe","5"', '/opt/homebrew/opt/tor/bin/tor', 'tor', '/Applications/Tor Browser.app/Contents/MacOS/firefox']) {
+    r = await D.runningTools({ details: true, probe: { processes: `"chrome.exe","1"\n${p}`, interfaces: ETH, route: 'Ethernet' } });
+    t.ok(r.passive.join() === 'Tor' && r.active.length === 0, `Tor itself is still recognised, and is no conflict (${p})`);
     r = await D.runningTools({ probe: { processes: `"chrome.exe","1"\n${p}`, interfaces: ETH, route: 'Ethernet' } });
-    t.ok(r.join() === 'Tor', `Tor itself is still recognised (${p})`);
+    t.ok(r.length === 0, `so it neither warns nor holds back the last way out (${p})`);
   }
   r = await D.runningTools({ probe: { processes: '"Clash of Clans.exe","1"\n"ClashRoyale.exe","2"\n"NVXRayHelper.exe","3"', interfaces: ETH, route: 'Ethernet' } });
   t.ok(r.length === 0, 'games and tools that only contain "clash" or "xray" are not proxy clients');
