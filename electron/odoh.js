@@ -56,13 +56,15 @@ function labeledExpand(suite, prk, label, info, len) {
 }
 
 /* ── X25519 keys as raw bytes ─────────────────────────────────────────────── */
-const b64u = (b) => Buffer.from(b).toString('base64url');
+// DER, not JWK: newer Node checks a JWK's x against its d, so a private key
+// cannot be read without its public half; the DER forms need nothing else.
+const SPKI_X25519 = Buffer.from('302a300506032b656e032100', 'hex');
+const PKCS8_X25519 = Buffer.from('302e020100300506032b656e04220420', 'hex');
 function publicFromRaw(raw) {
-  return crypto.createPublicKey({ key: { kty: 'OKP', crv: 'X25519', x: b64u(raw) }, format: 'jwk' });
+  return crypto.createPublicKey({ key: Buffer.concat([SPKI_X25519, Buffer.from(raw)]), format: 'der', type: 'spki' });
 }
 function privateFromRaw(raw) {
-  const pub = crypto.createPublicKey(crypto.createPrivateKey({ key: { kty: 'OKP', crv: 'X25519', d: b64u(raw), x: b64u(Buffer.alloc(32)) }, format: 'jwk' }));
-  return crypto.createPrivateKey({ key: { kty: 'OKP', crv: 'X25519', d: b64u(raw), x: pub.export({ format: 'jwk' }).x }, format: 'jwk' });
+  return crypto.createPrivateKey({ key: Buffer.concat([PKCS8_X25519, Buffer.from(raw)]), format: 'der', type: 'pkcs8' });
 }
 const rawPublic = (key) => Buffer.from(key.export({ format: 'jwk' }).x, 'base64url');
 function generateKeyPair() {

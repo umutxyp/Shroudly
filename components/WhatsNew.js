@@ -43,7 +43,9 @@ export function WhatsNewBanner({ show, news }) {
           <p className="text-[13px] font-semibold leading-snug wrap-anywhere" style={{ color: 'var(--text)' }}>
             {t('whatsNewTitle', { version: news.version })}
           </p>
-          <ul className="mt-1 list-disc space-y-0.5 ps-4 text-[12.5px] leading-snug" style={{ color: 'var(--text-dim)' }}>
+          {/* Never taller than a third of the window: a long list scrolls
+              instead of pushing the tabs out of a small window. */}
+          <ul className="mt-1 max-h-[33vh] list-disc space-y-0.5 overflow-y-auto ps-4 text-[12.5px] leading-snug" style={{ color: 'var(--text-dim)' }}>
             {lines.map((line) => (
               <li key={line} className="wrap-anywhere">
                 {/* A command is never broken across lines. */}
