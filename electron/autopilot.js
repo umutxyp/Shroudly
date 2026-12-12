@@ -193,6 +193,7 @@ class Autopilot {
     this.advancedAsked = false;
     this._asking = null;
     this.retries = new Map();      // service id -> a check waiting for its time (_retry)
+    this.aided = new Set();        // services found open with Advanced mode's driver at work (goesAround)
     this.recheckedAt = new Map();  // a service's name the engine told about while the service counted as open -> when it was asked about
     this.toldNotAsked = new Set(); // reasons Advanced mode is not asked for, told this session
     this.quietUntil = 0;           // no checks before this (a wake: resumed())
@@ -205,6 +206,10 @@ class Autopilot {
    * or on the last one and not checked here yet (held). */
   goesAround(id) {
     if (this.blocked.has(id)) return false;
+    // Open only as far as a check beside Advanced mode's driver can tell:
+    // a game whose anti-cheat has the driver unloaded (Vanguard) would be
+    // on the bare network then, so it stays inside Shroudly.
+    if (this.aided.has(id)) return false;
     if (this.clear.has(id)) return true;
     const t = this.held.get(id);
     return t != null && t > this.now();
@@ -375,6 +380,7 @@ class Autopilot {
       if (r.blocked) {
         this.blocked.set(id, { how: r.how, host, at: this.now() });
         this.clear.delete(id);
+        this.aided.delete(id);
         this.held.delete(id);
         try { this.onRouting(); } catch {}
         this.log('info', `Autopilot: ${id} is blocked on this network (${host}: ${r.how}, ${r.detail}${why ? `; after ${why}` : ''})`);
@@ -387,9 +393,15 @@ class Autopilot {
       }
       this.blocked.delete(id);
       this.clear.set(id, this.now());
+      // Found open while Advanced mode's packet driver was at work: the
+      // check's own connection went out with its decoys, so this says "opens
+      // with Advanced mode", not "opens on the bare network" (aided).
+      let aided = false;
+      try { aided = !!(this.advanced && this.advanced.active && this.advanced.active()); } catch {}
+      if (aided) this.aided.add(id); else this.aided.delete(id);
       this.held.delete(id);
       try { this.onRouting(); } catch {}
-      this.log('info', `Autopilot: ${host} works without Shroudly on this network (${r.detail})`);
+      this.log('info', `Autopilot: ${host} works without Shroudly on this network (${r.detail}${aided ? ', with Advanced mode on' : ''})`);
       return false;
     })();
     const entry = { gen, run };

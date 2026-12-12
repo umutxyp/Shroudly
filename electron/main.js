@@ -2679,8 +2679,15 @@ function onAppRequest(host) {
   // found in the usual places, so that, open here, it goes straight.
   if (autopilot && DIRECT_WHEN_CLEAR.includes(Autopilot.familyOf(host))) autopilot.checkSoon(Autopilot.familyOf(host)).catch(() => {});
 }
-function onAppTunnel(host) {
+const riotTold = new Set();
+function onAppTunnel(host, via) {
   if (!appSeen.any) { appSeen.any = true; addLog('info', `Games and apps: the first program connected through Shroudly (${host})`); }
+  // Riot's programs: which of its names they ask for through the mode, and
+  // which way each went (a few, once each: a report shows what the client did).
+  if (Autopilot.familyOf(host) === 'riot' && riotTold.size < 12 && !riotTold.has(host)) {
+    riotTold.add(host);
+    addLog('info', `Games and apps: Riot asked for ${host}; it went ${via === 'direct' ? 'straight out, around Shroudly' : 'through Shroudly'}`);
+  }
   if (RobloxApp.isRobloxHost(host) && !appSeen.roblox) {
     appSeen.roblox = true;
     addLog('success', 'Games and apps: Roblox is connecting through Shroudly');

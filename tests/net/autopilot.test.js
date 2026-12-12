@@ -398,6 +398,21 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise((r) =
       'a name the engine needed a technique for, blocked when asked: the "open" verdict goes, the service goes through Shroudly again');
   }
   {
+    // Found open while Advanced mode's driver was at work: the check went out with its decoys.
+    let on = true;
+    const r = rig({ adv: { available: () => true, active: () => on, session: () => ({}), start: async () => ({ success: true }), antiCheat: async () => null } });
+    await r.ap.survey();
+    t.ok(!r.ap.goesAround('roblox') && !r.ap.isBlocked('roblox') && r.logs.some((l) => /clientsettingscdn\.roblox\.com works without Shroudly on this network \(direct ok, with Advanced mode on\)/.test(l)),
+      'open beside Advanced mode: not blocked, but not sent around Shroudly either (it may not open on the bare network), and the log says how it was found');
+    r.ap.networkChanged();
+    r.tick(Autopilot.HOLD_CLEAR_MS + 2000);
+    t.ok(!r.ap.goesAround('roblox'), 'nor held around Shroudly over a network change');
+    on = false;
+    r.ap.networkChanged();
+    await r.ap.survey();
+    t.ok(r.ap.goesAround('roblox'), 'found open with Advanced mode off: around Shroudly');
+  }
+  {
     // A network change keeps what went around Shroudly going around it until checked again (League of Legends, Vanguard 293).
     const r = rig();
     let routed = 0;
