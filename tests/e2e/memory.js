@@ -20,9 +20,13 @@ function run(cmd, args) {
 
 async function processTable() {
   if (process.platform === 'win32') {
+    // With when each started: Windows hands a process id on once its owner
+    // has ended, and a process keeps the id of the parent it had. The native
+    // watchdog starts itself once more and the first copy ends (W7), so its
+    // "parent" id can later be a new program Shroudly ran (a netstat).
     const out = await run('powershell.exe', ['-NoProfile', '-Command',
-      "Get-CimInstance Win32_Process | ForEach-Object { \"$($_.ProcessId)`t$($_.ParentProcessId)`t$($_.CommandLine)\" }"]);
-    return out.split(/\r?\n/).filter(Boolean).map((l) => { const [pid, ppid, ...c] = l.split('\t'); return { pid: +pid, ppid: +ppid, cmd: c.join('\t') }; });
+      "Get-CimInstance Win32_Process | ForEach-Object { $t = 0; if ($_.CreationDate) { $t = $_.CreationDate.ToFileTimeUtc() }; \"$($_.ProcessId)`t$($_.ParentProcessId)`t$t`t$($_.CommandLine)\" }"]);
+    return out.split(/\r?\n/).filter(Boolean).map((l) => { const [pid, ppid, t, ...c] = l.split('\t'); return { pid: +pid, ppid: +ppid, start: Number(t) || 0, cmd: c.join('\t') }; });
   }
   const out = await run('ps', ['-A', '-o', 'pid=,ppid=,args=']);
   return out.split('\n').filter(Boolean).map((l) => {
@@ -38,7 +42,8 @@ async function tree(rootPid) {
     const p = all.find((x) => x.pid === pid);
     if (!p || keep.has(pid)) return;
     keep.set(pid, p);
-    for (const c of all) if (c.ppid === pid) add(c.pid);
+    // A "parent" that started after the child is a later owner of the id.
+    for (const c of all) if (c.ppid === pid && !(c.start && p.start && c.start < p.start)) add(c.pid);
   };
   add(rootPid);
   return [...keep.values()];

@@ -2674,9 +2674,20 @@ function sendAppState() {
 const appSeen = { any: false, roblox: false, robloxAt: 0 };
 function onAppRequest(host) {
   if (RobloxApp.isRobloxHost(host)) appSeen.robloxAt = Date.now();
+  // A Riot program asking through the mode: whether this network blocks Riot
+  // is found out now (once per network), even where its install was not
+  // found in the usual places, so that, open here, it goes straight.
+  if (autopilot && DIRECT_WHEN_CLEAR.includes(Autopilot.familyOf(host))) autopilot.checkSoon(Autopilot.familyOf(host)).catch(() => {});
 }
-function onAppTunnel(host) {
+const riotTold = new Set();
+function onAppTunnel(host, via) {
   if (!appSeen.any) { appSeen.any = true; addLog('info', `Games and apps: the first program connected through Shroudly (${host})`); }
+  // Riot's programs: which of its names they ask for through the mode, and
+  // which way each went (a few, once each: a report shows what the client did).
+  if (Autopilot.familyOf(host) === 'riot' && riotTold.size < 12 && !riotTold.has(host)) {
+    riotTold.add(host);
+    addLog('info', `Games and apps: Riot asked for ${host}; it went ${via === 'direct' ? 'straight out, around Shroudly' : 'through Shroudly'}`);
+  }
   if (RobloxApp.isRobloxHost(host) && !appSeen.roblox) {
     appSeen.roblox = true;
     addLog('success', 'Games and apps: Roblox is connecting through Shroudly');
@@ -2688,14 +2699,25 @@ function onAppTunnel(host) {
  * takes a proxy amiss go around it entirely, as with no Shroudly at all:
  * Riot's (a TTNet user got a captcha at every sign-in with Shroudly on,
  * though every Riot name went through untouched). Checked again with the
- * network, and back through Shroudly the moment one is found blocked. */
+ * network, and back through Shroudly the moment one is found blocked.
+ * Both ways in are told: the PAC (browsers, and whatever of Riot's follows
+ * the system setting) and the program proxy of Games and apps mode (what
+ * reads HTTPS_PROXY). Up to 2.7.0 only the PAC was, so one name could go two
+ * ways. Which of the two Riot's client takes on Windows no report has shown
+ * yet: onAppTunnel logs its names when it is the program proxy.
+ * "Open" is the autopilot's verdict over the client's own names too
+ * (svc.also), not the website alone: a TTNet line left the website open and
+ * reset clientconfig.rpg.riotgames.com and auth.riotgames.com, so 2.7.0
+ * sent the client straight into the block ("no internet connection"). */
 const DIRECT_WHEN_CLEAR = ['riot'];
 let directSaid = '';
 function applyDirectRoutes() {
-  if (!engine || !engine.proxy || !autopilot) return;
+  if (!autopilot) return;
   const open = DIRECT_WHEN_CLEAR.filter((id) => autopilot.goesAround(id));
   const names = open.flatMap((id) => Autopilot.OWN[id] || []);
-  if (!engine.proxy.setDirect(names)) return;
+  const apps = appProxy ? appProxy.setDirect(names) : false;
+  const pac = engine && engine.proxy ? engine.proxy.setDirect(names) : false;
+  if (!apps && !pac) return;
   const said = open.join();
   if (said === directSaid) return;
   directSaid = said;
@@ -3584,6 +3606,9 @@ function createAutopilot() {
         // proxy). Its app is not needed: someone on the website, about to
         // run the installer, needs it most.
         id: 'riot', name: 'Riot Games', probe: 'www.leagueoflegends.com', mode: 'appMode', needsApp: false,
+        // What the Riot Client itself goes to first (its settings, the
+        // sign-in): a network can leave the website open and cut these.
+        also: ['clientconfig.rpg.riotgames.com', 'auth.riotgames.com'],
         present: () => appModeSupported() && RiotApp.installed(),
         enable: () => (appModeSupported() ? applyAppMode(true) : Promise.resolve({ success: false, code: 'unsupported' })),
         logOn: 'Autopilot: Riot Games is blocked on this network; Games and apps mode turned on',

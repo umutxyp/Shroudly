@@ -17,6 +17,7 @@ const path = require('path');
 const tls = require('tls');
 const { execFileSync } = require('child_process');
 const T = require('./tor-files');
+const Fronting = require('./fronting');
 
 function target(platform = process.platform, arch = process.arch) {
   const a = arch === 'arm64' ? 'arm64' : arch === 'ia32' ? 'ia32' : arch === 'arm' ? 'armv7l' : 'x64';
@@ -24,14 +25,19 @@ function target(platform = process.platform, arch = process.arch) {
 }
 
 /* GET url through the engine (SOCKS on 127.0.0.1:socksPort), following up
- * to five redirects, into file; onProgress(received, total). */
-async function fetchTo(url, file, { socksPort, connect, onProgress = () => {}, timeoutMs = 120000, tlsOptions = {} }) {
+ * to five redirects, into file; onProgress(received, total). front: open
+ * the connection to that name instead (its name in the ClientHello, its
+ * certificate checked) and ask it for url's host (fronting.js); only for
+ * the first host, never carried to a redirect elsewhere. */
+async function fetchTo(url, file, { socksPort, connect, onProgress = () => {}, timeoutMs = 120000, tlsOptions = {}, front = null }) {
   let u = new URL(url);
+  const firstHost = u.hostname;
   for (let hop = 0; hop < 6; hop++) {
     if (u.protocol !== 'https:') throw new Error(`not https: ${u.href}`);
-    const raw = await connect(socksPort, u.hostname, 443);
+    const via = front && u.hostname === firstHost ? front : u.hostname;
+    const raw = await connect(socksPort, via, 443);
     const res = await new Promise((resolve, reject) => {
-      const s = tls.connect({ ...tlsOptions, socket: raw, servername: u.hostname, ALPNProtocols: ['http/1.1'] });
+      const s = tls.connect({ ...tlsOptions, socket: raw, servername: via, ALPNProtocols: ['http/1.1'] });
       let head = Buffer.alloc(0); let out = null; let total = 0; let got = 0; let done = false;
       const timer = setTimeout(() => { s.destroy(); reject(new Error('timed out')); }, timeoutMs);
       // Settled once the file is closed: everything written is on disk.
@@ -93,17 +99,24 @@ async function ensure(dir, opts = {}) {
   try {
     const tgz = path.join(work, 'bundle.tar.gz');
     let last = null;
-    for (const base of opts.sources || T.SOURCES) {
-      try {
-        await fetchTo(base + T.fileName(t.bundle), tgz, {
-          socksPort: opts.socksPort, connect: opts.connect, tlsOptions: opts.tlsOptions,
-          onProgress: (got, total) => { if (total && opts.onProgress) opts.onProgress(Math.floor((got / total) * 100)); },
-        });
-        const got = crypto.createHash('sha256').update(fs.readFileSync(tgz)).digest('hex');
-        if (got !== sha) throw new Error('the download is not the Tor Project\'s file (SHA-256 differs)');
-        last = null;
-        break;
-      } catch (e) { last = e; if (opts.log) opts.log('warning', `The last way out: Tor could not be fetched from ${new URL(base).hostname} (${e.message})`); }
+    const frontsFor = opts.frontsFor || Fronting.frontsFor;
+    fetching: for (const base of opts.sources || T.SOURCES) {
+      const host = new URL(base).hostname;
+      // Directly, then (raw.githubusercontent.com) through each Fastly front.
+      for (const front of [null, ...frontsFor(host)]) {
+        try {
+          await fetchTo(base + T.fileName(t.bundle), tgz, {
+            socksPort: opts.socksPort, connect: opts.connect, tlsOptions: opts.tlsOptions, front,
+            onProgress: (got, total) => { if (total && opts.onProgress) opts.onProgress(Math.floor((got / total) * 100)); },
+          });
+          // Whichever way it came, only the Tor Project's own file is used.
+          const got = crypto.createHash('sha256').update(fs.readFileSync(tgz)).digest('hex');
+          if (got !== sha) throw new Error('the download is not the Tor Project\'s file (SHA-256 differs)');
+          if (front && opts.log) opts.log('info', `The last way out: Tor fetched from ${host} through ${front}`);
+          last = null;
+          break fetching;
+        } catch (e) { last = e; if (opts.log) opts.log('warning', `The last way out: Tor could not be fetched from ${host}${front ? ` through ${front}` : ''} (${e.message})`); }
+      }
     }
     if (last) throw last;
     const x = path.join(work, 'x');
