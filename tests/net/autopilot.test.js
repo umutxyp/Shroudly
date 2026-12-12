@@ -897,7 +897,11 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise((r) =
     t.ok(Autopilot.antiCheatIn(ps('vgc.exe', 'vgtray.exe', 'Riot Client.exe', 'RiotClientServices.exe')) !== null
       && Autopilot.antiCheatIn(ps('vgc.exe', 'LeagueClientUx.exe')) === 'LeagueClientUx.exe',
     "Riot Client or League's client beside Vanguard: counts as a game (#56)");
-    t.ok(Autopilot.antiCheatIn(ps('Riot Client.exe', 'RiotClientServices.exe')) === null, 'Riot Client without Vanguard: not a game with an anti-cheat');
+    t.ok(Autopilot.antiCheatIn(ps('svchost.exe', 'Riot Client.exe', 'RiotClientServices.exe')) === 'Riot Client.exe'
+      && Autopilot.antiCheatIn(ps('svchost.exe', 'RiotClientServices.exe')) === 'RiotClientServices.exe'
+      && Autopilot.antiCheatIn(ps('LeagueClient.exe')) === 'LeagueClient.exe',
+    "Riot's clients without Vanguard's service: Advanced mode steps aside all the same (they go straight out; the Riot Client's update said \"no internet\" beside the packet driver)");
+    t.ok(Autopilot.antiCheatIn(ps('svchost.exe', 'Discord.exe', 'RiotGamesFanSite.exe', 'steam.exe')) === null, 'other programs, a look-alike name: not Riot');
     t.ok(Autopilot.antiCheatIn(ps('EasyAntiCheat_EOS.exe', 'SomeNewGame-Win64-Shipping.exe')) === 'SomeNewGame-Win64-Shipping.exe',
       'an Unreal game not on the list, beside Easy Anti-Cheat: found');
     t.ok(Autopilot.antiCheatIn(ps('BEService.exe', 'DayZ_BE.exe')) === 'DayZ_BE.exe', "a BattlEye game's own program beside its service: found");

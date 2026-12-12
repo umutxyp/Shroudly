@@ -734,6 +734,16 @@ const PROTECTED_GAMES = ['VALORANT-Win64-Shipping.exe', 'VALORANT.exe', 'League 
   'GTA5_Enhanced.exe', 'eldenring.exe', 'DeadByDaylight-Win64-Shipping.exe', 'FallGuys_client_game.exe', 'SoTGame.exe', 'HuntGame.exe',
   'LOSTARK.exe', 'Discovery.exe', 'bf2042.exe', 'bf6.exe', 'FC25.exe', 'FC26.exe', 'cs2.exe', 'cod.exe', 'ArmA3_x64.exe',
   'Overwatch.exe', 'NewWorld.exe', 'SquadGame.exe', 'NarakaBladepoint.exe'];
+// Riot's own programs count by themselves, Vanguard's service or not: they
+// go straight out, never through the proxy, so a packet driver is in the
+// way of every connection they make, and Vanguard's service (vgc) starts
+// only with a game, after the Riot Client has already signed in and fetched
+// its updates. A TTNet report: the Riot Client said "no internet
+// connection" while getting a required update, twice, each time a minute
+// after Advanced mode came on, with no vgc running. A Riot Client left in
+// the tray keeps Advanced mode waiting as long as it runs; the log says so.
+const RIOT_CLIENTS = ['Riot Client.exe', 'RiotClientServices.exe', 'RiotClientUx.exe', 'RiotClientUxRender.exe', 'LeagueClient.exe',
+  'LeagueClientUx.exe', 'League of Legends.exe', 'VALORANT.exe', 'VALORANT-Win64-Shipping.exe'];
 function antiCheatIn(out) {
   const seen = [...String(out || '').matchAll(/^"([^"]+)"/gm)].map((m) => m[1]);
   const has = (list) => { const set = new Set(list.map((n) => n.toLowerCase())); return seen.find((n) => set.has(n.toLowerCase())) || null; };
@@ -741,6 +751,8 @@ function antiCheatIn(out) {
   if (inGame) return inGame;
   const launcher = has(ANTI_CHEAT_LAUNCHERS) || seen.find((n) => ANTI_CHEAT_LAUNCHER_NAME.test(n));
   if (launcher) return launcher;
+  const riot = has(RIOT_CLIENTS);
+  if (riot) return riot;
   const resident = has(RESIDENT_ANTI_CHEAT);
   if (!resident) return null;
   return has(PROTECTED_GAMES) || seen.find((n) => /-Win64-Shipping\.exe$/i.test(n)) || null;
