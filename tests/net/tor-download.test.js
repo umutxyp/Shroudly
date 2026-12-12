@@ -38,13 +38,20 @@ const spec = T.DESKTOP[target];
   const sha = crypto.createHash('sha256').update(body).digest('hex');
   const name = T.fileName(spec.bundle);
 
-  const asked = [];
+  const asked = []; const fronted = [];
   const site = https.createServer(H.testServerOptions(), (req, res) => {
     asked.push(req.url);
     if (req.url === `/a/${name}`) { res.writeHead(302, { Location: `/b/${name}` }); res.end(); return; }
     if (req.url === `/b/${name}`) { res.writeHead(200, { 'Content-Length': body.length }); res.end(body); return; }
     // A network that cuts the name: the connection ends before any answer.
     if (req.url === `/cut/${name}`) { req.socket.destroy(); return; }
+    // A name the network cuts, reached only through a front (#123): the
+    // connection opened to front.example, the request for the cut name.
+    if (req.url === `/fr/${name}`) {
+      fronted.push({ sni: req.socket.servername, host: req.headers.host });
+      if (req.socket.servername !== 'front.example') { req.socket.destroy(); return; }
+      res.writeHead(200, { 'Content-Length': body.length }); res.end(body); return;
+    }
     if (req.url === `/bad/${name}`) { const x = Buffer.from('not the bundle'); res.writeHead(200, { 'Content-Length': x.length }); res.end(x); return; }
     res.writeHead(404); res.end();
   }).listen(0, '127.0.0.1');
@@ -86,9 +93,28 @@ const spec = T.DESKTOP[target];
   const said = [];
   const got3 = await TD.ensure(dir3, { ...opts(['https://tor.example/cut/', 'https://tor.example/b/']), log: (l, m) => said.push(m) });
   t.ok(got3 === dir3 && said.some((m) => /cut before any answer/.test(m)) && !said.some((m) => /ENOENT/.test(m)), `a source cut before any answer is said as such, and the next one used (${said.join(' | ')})`);
+  // github.com and torproject.org cut by address, raw.githubusercontent.com
+  // by name (#123): the copy comes through a Fastly front, and is still
+  // checked; the front is not carried anywhere else.
+  const dir4 = path.join(root, 'tor4');
+  const said4 = [];
+  const frontsFor = (h) => (h === 'raw.example' ? ['front.example'] : []);
+  const got4 = await TD.ensure(dir4, { ...opts(['https://raw.example/fr/']), frontsFor, log: (l, m) => said4.push(m) });
+  t.ok(got4 === dir4 && fronted.length === 2 && fronted[0].sni === 'raw.example' && fronted[1].sni === 'front.example' && fronted[1].host === 'raw.example',
+    `a source whose name is cut is asked for through its front: front's name in the ClientHello, the source's in Host (${JSON.stringify(fronted)})`);
+  t.ok(said4.some((m) => /could not be fetched from raw\.example \(/.test(m)) && said4.some((m) => /fetched from raw\.example through front\.example/.test(m)), `said which way it came (${said4.join(' | ')})`);
+  const dir5 = path.join(root, 'tor5');
+  let err5 = null;
+  try { await TD.ensure(dir5, { ...opts(['https://raw.example/bad/']), frontsFor }); } catch (e) { err5 = e; }
+  t.ok(err5 && /SHA-256/.test(err5.message) && !fs.existsSync(dir5), 'what comes through a front is checked like any other copy');
+  const Fronting = require('../../electron/fronting');
+  t.ok(Fronting.frontsFor('raw.githubusercontent.com').length > 0 && Fronting.frontsFor('github.com').length === 0, 'raw.githubusercontent.com has fronts; github.com none (it refuses a Host that is not its name)');
+
   const hostOf = (u) => new URL(u).hostname;
-  t.ok(T.SOURCES[0].startsWith('https://github.com/umutxyp/Shroudly/releases/download/tor-') && hostOf(T.SOURCES[1]) === 'archive.torproject.org' && T.SOURCES.some((u) => hostOf(u) === 'dist.torproject.org'),
-    'Shroudly\'s own copy first (dist.torproject.org drops old versions), then the Tor Project\'s archive, then dist (all checked by the same SHA-256)');
+  t.ok(T.SOURCES[0].startsWith('https://github.com/umutxyp/Shroudly/releases/download/tor-')
+    && T.SOURCES[1] === `https://raw.githubusercontent.com/umutxyp/Shroudly/tor-files/${T.VERSION}/`
+    && hostOf(T.SOURCES[2]) === 'archive.torproject.org' && T.SOURCES.some((u) => hostOf(u) === 'dist.torproject.org'),
+    'Shroudly\'s own copies first (the release, then the tor-files branch on raw.githubusercontent.com), then the Tor Project\'s archive, then dist (all checked by the same SHA-256)');
 
   site.close(); socks.close();
   fs.rmSync(root, { recursive: true, force: true });

@@ -25,6 +25,12 @@ const sourcesFor = (version) => [
   // checked against the same pinned SHA-256, so only the Tor Project's own
   // file is ever used.
   `https://github.com/umutxyp/Shroudly/releases/download/tor-${version}/`,
+  // The same files in this repository's tor-files branch, from
+  // raw.githubusercontent.com: Fastly, not github.com's own addresses, so
+  // there where a network cuts github.com and torproject.org by address
+  // (#123), and fronted through other Fastly sites when its name is cut
+  // too (fronting.js). scripts/tor-files-branch.sh puts a version there.
+  `https://raw.githubusercontent.com/umutxyp/Shroudly/tor-files/${version}/`,
   // The Tor Project's archive keeps every version.
   `https://archive.torproject.org/tor-package-archive/torbrowser/${version}/`,
   `https://dist.torproject.org/torbrowser/${version}/`,
