@@ -2700,12 +2700,15 @@ function onAppTunnel(host, via) {
  * Riot's (a TTNet user got a captcha at every sign-in with Shroudly on,
  * though every Riot name went through untouched). Checked again with the
  * network, and back through Shroudly the moment one is found blocked.
- * Both ways in: the PAC (browsers, the client's web pages) and the program
- * proxy of Games and apps mode, which is the one Riot's client, patcher and
- * games use (they read HTTPS_PROXY, never the system setting). Up to 2.7.0
- * only the PAC knew, so with the mode on Riot's own programs still went
- * through Shroudly: a TTNet report, "no internet connection" while the Riot
- * Client fetched a required update, right after Advanced mode came on. */
+ * Both ways in are told: the PAC (browsers, and whatever of Riot's follows
+ * the system setting) and the program proxy of Games and apps mode (what
+ * reads HTTPS_PROXY). Up to 2.7.0 only the PAC was, so one name could go two
+ * ways. Which of the two Riot's client takes on Windows no report has shown
+ * yet: onAppTunnel logs its names when it is the program proxy.
+ * "Open" is the autopilot's verdict over the client's own names too
+ * (svc.also), not the website alone: a TTNet line left the website open and
+ * reset clientconfig.rpg.riotgames.com and auth.riotgames.com, so 2.7.0
+ * sent the client straight into the block ("no internet connection"). */
 const DIRECT_WHEN_CLEAR = ['riot'];
 let directSaid = '';
 function applyDirectRoutes() {
