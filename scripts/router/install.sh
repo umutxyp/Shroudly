@@ -106,6 +106,9 @@ if [ "$ACTION" = remove ]; then
         uci commit firewall; /etc/init.d/firewall restart >/dev/null 2>&1
         say "flow offloading set back as it was"
       fi
+      if [ -f "$STATE" ] && grep -q '^glhwnat=1' "$STATE"; then
+        uci set glconfig.general.hwnat=1; uci commit glconfig; say "GL.iNet hardware NAT back on"
+      fi
       if [ -f "$STATE" ] && grep -q '^dns=installed' "$STATE"; then
         /etc/init.d/https-dns-proxy stop >/dev/null 2>&1
         if have apk; then apk del https-dns-proxy luci-app-https-dns-proxy >/dev/null 2>&1; else opkg remove luci-app-https-dns-proxy https-dns-proxy >/dev/null 2>&1; fi
@@ -113,6 +116,12 @@ if [ "$ACTION" = remove ]; then
         say "encrypted DNS (https-dns-proxy) removed, the router's DNS as before"
       fi ;;
     keenetic|merlin|asus)
+      if [ -f "$STATE" ] && grep -q '^ppe=1' "$STATE"; then
+        ndmc -c 'ppe software' >/dev/null 2>&1; ndmc -c 'ppe hardware' >/dev/null 2>&1
+        ndmc -c 'system configuration save' >/dev/null 2>&1; say "NAT acceleration (PPE) back on"
+      fi
+      [ -f "$STATE" ] && grep -q '^fc=1' "$STATE" && have fc && fc enable >/dev/null 2>&1 && say "Broadcom flow cache back on"
+      [ -f "$STATE" ] && grep -q '^runner=1' "$STATE" && have runner && runner enable >/dev/null 2>&1 && say "Broadcom runner back on"
       rm -f /opt/etc/init.d/S99shroudly-router /opt/etc/ndm/netfilter.d/90-shroudly-router.sh
       [ -f /jffs/scripts/firewall-start ] && sed -i '/shroudly-router/d' /jffs/scripts/firewall-start ;;
     *)
@@ -265,15 +274,17 @@ case "$KIND" in
     else say "no flow offloading: good"; fi
     # GL.iNet's own hardware NAT switch
     if uci -q get glconfig.general.hwnat >/dev/null 2>&1 && [ "$(uci -q get glconfig.general.hwnat)" = 1 ]; then
+      grep -q '^glhwnat=' "$STATE" 2>/dev/null || printf 'glhwnat=1\n' >> "$STATE"
       uci set glconfig.general.hwnat=0; uci commit glconfig; say "GL.iNet hardware NAT turned off"
     fi ;;
   keenetic)
+    grep -q '^ppe=' "$STATE" 2>/dev/null || printf 'ppe=1\n' >> "$STATE"
     ndmc -c 'no ppe software' >/dev/null 2>&1; ndmc -c 'no ppe hardware' >/dev/null 2>&1
     ndmc -c 'system configuration save' >/dev/null 2>&1
     say "hardware and software NAT acceleration (PPE) turned off: with them, packets skip the firewall" ;;
   merlin|asus)
-    have fc && fc disable >/dev/null 2>&1 && say "Broadcom flow cache off"
-    have runner && runner disable >/dev/null 2>&1 && say "Broadcom runner off"
+    if have fc && fc disable >/dev/null 2>&1; then say "Broadcom flow cache off"; grep -q '^fc=' "$STATE" 2>/dev/null || printf 'fc=1\n' >> "$STATE"; fi
+    if have runner && runner disable >/dev/null 2>&1; then say "Broadcom runner off"; grep -q '^runner=' "$STATE" 2>/dev/null || printf 'runner=1\n' >> "$STATE"; fi
     say "Also turn off \"NAT Acceleration\" in the web panel (LAN → Switch Control), or some connections will skip the engine." ;;
   *)
     if [ "$(cat /proc/sys/net/ipv4/ip_forward 2>/dev/null)" != 1 ]; then
