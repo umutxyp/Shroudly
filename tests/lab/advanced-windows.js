@@ -85,6 +85,43 @@ function get(url, ms = 15000) {
   });
 }
 
+/* The same request through the app's engine as the system proxy sends it:
+ * CONNECT to the engine, then TLS to the site inside. */
+function getVia(port, url, ms = 15000) {
+  const tls = require('tls');
+  const u = new URL(url);
+  return new Promise((resolve) => {
+    const done = (r) => { clearTimeout(t); resolve(r); };
+    const t = setTimeout(() => done({ error: 'timed out' }), ms);
+    const req = http.request({ host: '127.0.0.1', port, method: 'CONNECT', path: `${u.hostname}:443`, agent: false });
+    req.on('error', (e) => done({ error: e.message }));
+    req.on('connect', (res, sock) => {
+      if (res.statusCode !== 200) { sock.destroy(); return done({ error: `CONNECT ${res.statusCode}` }); }
+      const c = tls.connect({ socket: sock, servername: u.hostname });
+      let head = '', bodyAt = -1, n = 0;
+      c.on('secureConnect', () => c.write(`GET ${u.pathname}${u.search} HTTP/1.1\r\nHost: ${u.hostname}\r\nUser-Agent: shroudly-lab\r\nConnection: close\r\n\r\n`));
+      c.on('data', (d) => {
+        if (bodyAt < 0) { head += d.toString('latin1'); bodyAt = head.indexOf('\r\n\r\n'); if (bodyAt >= 0) n = head.length - bodyAt - 4; } else n += d.length;
+      });
+      c.on('error', (e) => done({ error: e.code || e.message }));
+      c.on('close', () => {
+        const st = Number((/^HTTP\/1\.[01] (\d{3})/.exec(head) || [])[1]) || 0;
+        done(st ? { status: st, bytes: n, complete: true } : { error: `no answer (${head.length} bytes)` });
+      });
+    });
+    req.end();
+  });
+}
+
+/* Bytes a second for one download, or null when it did not finish. */
+async function speed(url, ms = 60000) {
+  const t0 = Date.now();
+  const r = await get(url, ms);
+  if (!loaded(r)) return null;
+  return r.bytes / ((Date.now() - t0) / 1000);
+}
+const BIG = 'https://speed.cloudflare.com/__down?bytes=30000000';
+
 const SITES = ['https://example.com/', 'https://www.cloudflare.com/cdn-cgi/trace', 'https://github.com/', 'https://www.wikipedia.org/', 'http://example.com/'];
 
 const STUN = { host: 'stun.l.google.com', port: 19302 };
@@ -334,6 +371,64 @@ async function loadAll(label) {
   if (after !== GATE_ADDR) ok(`after stop, ${RESOLVER}'s own answer again (${after})`);
   else bad(`after stop, still the forwarder's answer from ${RESOLVER}`);
   fwd.kill();
+
+  // The TLS record split (tlsrec), on by default on Windows since 2.7.2. A
+  // program's own connections get it; the app's engine (the proxy browsers go
+  // through) keeps exactly what it sent: in 2.6.29 its connections were grown
+  // a second time and nearly every site through Shroudly failed.
+  {
+    const before = await speed(BIG);
+    const st = path.join(dir, 'status-tlsrec.log');
+    const ch = spawn(engine, buildAdvancedArgs({ fakeTtl: 4, statusFile: st, parentPid: process.pid, platform: 'win32', opts: { tlsrec: true } }),
+      { stdio: 'ignore', windowsHide: true });
+    let ex = null;
+    ch.on('exit', (code) => { ex = code; });
+    const rd = () => { try { return fs.readFileSync(st, 'utf8'); } catch { return ''; } };
+    for (let i = 0; i < 150 && !/"raw_ready"/.test(rd()) && ex === null; i++) await sleep(100);
+    if (/"raw_ready"[^\n]*"tlsrec":1/.test(rd())) {
+      ok('tlsrec: on');
+      await loadAll('tlsrec, a program of its own');
+      const after = await speed(BIG);
+      if (after == null) bad('tlsrec: a 30 MB download did not finish');
+      else console.log(`  ..  tlsrec: a 30 MB download at ${(after / 1e6).toFixed(1)} MB/s (without the engine ${before ? (before / 1e6).toFixed(1) : '?'} MB/s)`);
+      // Through the app's engine, with the cut it uses by default and with its
+      // own record split.
+      for (const strat of ['split(sni)', 'tlsrec(sni_mid)']) {
+        const port = 41000 + (strat.length % 50);
+        const px = await startProc(engine, ['--listen', '127.0.0.1', '--port', String(port), '--strategy', strat], /"ready"/);
+        if (!px.ok) { bad(`tlsrec: the app's engine (${strat}) did not start: ${px.out.slice(-300)}`); try { px.p.kill(); } catch {} continue; }
+        for (const u of SITES.filter((x) => x.startsWith('https:'))) {
+          let r; const missed = [];
+          for (let i = 0; i < TRIES; i++) {
+            if (i) await sleep(1000);
+            r = await getVia(port, u);
+            if (loaded(r)) break;
+            missed.push(describe(r));
+          }
+          const note = missed.length ? ` (after ${missed.length} failed: ${missed.join('; ')})` : '';
+          if (loaded(r)) ok(`tlsrec, through the app's engine (${strat}): ${u} -> ${r.status}, ${r.bytes} bytes${note}`);
+          else bad(`tlsrec, through the app's engine (${strat}): ${u} -> ${describe(r)}${note}`);
+        }
+        try { px.p.stdin.end(); px.p.kill(); } catch {}
+      }
+      fs.writeFileSync(`${st}.stop`, '');
+      for (let i = 0; i < 100 && ex === null; i++) await sleep(100);
+      const line = (rd().match(/\{"type":"raw_stats"[^\n]*\}/g) || []).pop();
+      if (line) {
+        const x = JSON.parse(line);
+        console.log(`  ..  tlsrec at stop: ${line}`);
+        if (Number(x.grown) >= 3) ok(`tlsrec: a program's own connections were split (grown ${x.grown})`);
+        else bad(`tlsrec: too few connections split (grown ${x.grown})`);
+        if (Number(x.grow_own) >= 1) ok(`tlsrec: the app's engine's connections were left as it sent them (grow_own ${x.grow_own})`);
+        else bad(`tlsrec: the app's engine's connections were not told apart (grow_own ${x.grow_own})`);
+        if (Number(x.grow_split) >= 1) ok(`tlsrec: a ClientHello the engine had split itself was left as it was (grow_split ${x.grow_split})`);
+        else bad(`tlsrec: the engine's own record split was not seen (grow_split ${x.grow_split})`);
+      } else bad(`tlsrec: no raw_stats at stop: ${rd().slice(-300)}`);
+    } else {
+      bad(`tlsrec: the engine did not come up with it (exit ${ex}): ${rd().slice(-300)}`);
+      try { ch.kill(); } catch {}
+    }
+  }
 
   // ...and with --keep-driver 1 (another program uses it) it stays loaded.
   const status2 = path.join(dir, 'status-keep.log');

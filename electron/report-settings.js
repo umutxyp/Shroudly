@@ -28,7 +28,7 @@ const DEFAULTS = {
   storeAppsMode: false,
   advancedAtLaunch: false,
   advancedQuicBlock: true,
-  advancedTlsRec: false,
+  advancedTlsRec: process.platform === 'win32',   // Windows: on since 2.7.2 (main.js)
   advancedUdpFake: true,
   fakeTtl: 4,
   askByItself: true,

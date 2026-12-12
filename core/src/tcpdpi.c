@@ -326,6 +326,14 @@ static int tlsrec_form(uint8_t *pay, const uint8_t *real, int real_len, int cut,
   return o;
 }
 
+int tcpdpi_hello_one_record(const uint8_t *p, int len) {
+  if (!p || len < 9) return 0;
+  if (p[0] != 0x16 || p[1] != 0x03 || p[5] != 0x01) return 0;   /* a handshake record, a ClientHello */
+  uint32_t rl = (uint32_t)rd16(p + 3);
+  uint32_t hl = ((uint32_t)p[6] << 16) | ((uint32_t)p[7] << 8) | p[8];
+  return rl >= hl + 4;
+}
+
 int tcpdpi_build_tlsrec4(uint8_t *dst, size_t dstcap,
                          const uint8_t *ip_tmpl, int ihl,
                          const uint8_t *tcp_tmpl, int tcphl,
@@ -373,17 +381,59 @@ typedef struct {
   int      used;
 } xl_ent;
 static xl_ent g_xl[TCPDPI_XLATE_CAP];
+/* Found by hash: with Advanced mode's record split on, every 443 segment both
+ * ways is looked up here (a download's too), so a walk over all the slots per
+ * packet would cost the packet thread real time. Chains of slot numbers + 1
+ * (0 ends a chain). */
+#define XL_BUCKETS 1024
+static int g_xl_head[XL_BUCKETS];
+static int g_xl_next[TCPDPI_XLATE_CAP];
+static int g_xl_n;                    /* slots in use */
 
 /* Serial-number comparison (RFC 1982): a is at or after b. */
 static int seq_ge(uint32_t a, uint32_t b) { return (int32_t)(a - b) >= 0; }
 
-void tcpdpi_xlate_reset(void) { memset(g_xl, 0, sizeof(g_xl)); }
+static unsigned xl_hash(uint32_t sa, uint32_t da, uint16_t sp, uint16_t dp) {
+  uint32_t h = sa * 2654435761u;
+  h ^= da + 0x9e3779b9u + (h << 6) + (h >> 2);
+  h ^= (((uint32_t)sp << 16) | dp) + 0x9e3779b9u + (h << 6) + (h >> 2);
+  return (h ^ (h >> 16)) & (XL_BUCKETS - 1);
+}
+
+void tcpdpi_xlate_reset(void) {
+  memset(g_xl, 0, sizeof(g_xl));
+  memset(g_xl_head, 0, sizeof(g_xl_head));
+  memset(g_xl_next, 0, sizeof(g_xl_next));
+  g_xl_n = 0;
+}
 
 static xl_ent *xl_find(uint32_t sa, uint32_t da, uint16_t sp, uint16_t dp) {
-  for (int i = 0; i < TCPDPI_XLATE_CAP; i++)
-    if (g_xl[i].used && g_xl[i].sa == sa && g_xl[i].da == da && g_xl[i].sp == sp && g_xl[i].dp == dp)
-      return &g_xl[i];
+  if (!g_xl_n) return NULL;
+  for (int i = g_xl_head[xl_hash(sa, da, sp, dp)]; i; i = g_xl_next[i - 1]) {
+    xl_ent *e = &g_xl[i - 1];
+    if (e->sa == sa && e->da == da && e->sp == sp && e->dp == dp) return e;
+  }
   return NULL;
+}
+
+static void xl_link(int idx) {
+  xl_ent *e = &g_xl[idx];
+  unsigned b = xl_hash(e->sa, e->da, e->sp, e->dp);
+  g_xl_next[idx] = g_xl_head[b];
+  g_xl_head[b] = idx + 1;
+  e->used = 1;
+  g_xl_n++;
+}
+
+static void xl_unlink(int idx) {
+  xl_ent *e = &g_xl[idx];
+  if (!e->used) return;
+  int *p = &g_xl_head[xl_hash(e->sa, e->da, e->sp, e->dp)];
+  while (*p && *p != idx + 1) p = &g_xl_next[*p - 1];
+  if (*p) *p = g_xl_next[idx];
+  g_xl_next[idx] = 0;
+  e->used = 0;
+  g_xl_n--;
 }
 
 int tcpdpi_xlate_begin(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport,
@@ -393,14 +443,19 @@ int tcpdpi_xlate_begin(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t 
   if (e) { e->from = at_seq; e->growth = growth; e->t = now_ms; return 1; } /* refresh */
   int free_slot = -1;
   for (int i = 0; i < TCPDPI_XLATE_CAP; i++) {
-    if (!g_xl[i].used) { free_slot = i; continue; }
-    if (now_ms - g_xl[i].t > TCPDPI_XLATE_TTL_MS) { g_xl[i].used = 0; if (free_slot < 0) free_slot = i; }
+    if (!g_xl[i].used) { if (free_slot < 0) free_slot = i; continue; }
+    if (now_ms - g_xl[i].t > TCPDPI_XLATE_TTL_MS) { xl_unlink(i); if (free_slot < 0) free_slot = i; }
   }
   if (free_slot < 0) return 0;              /* full of live connections: do not grow */
   xl_ent *s = &g_xl[free_slot];
   s->sa = saddr; s->da = daddr; s->sp = sport; s->dp = dport;
-  s->from = at_seq; s->growth = growth; s->t = now_ms; s->used = 1;
+  s->from = at_seq; s->growth = growth; s->t = now_ms;
+  xl_link(free_slot);
   return 1;
+}
+
+int tcpdpi_xlate_has(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport) {
+  return xl_find(saddr, daddr, sport, dport) != NULL;
 }
 
 int tcpdpi_xlate_out(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport,
@@ -427,7 +482,7 @@ int tcpdpi_xlate_in(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dpo
 
 void tcpdpi_xlate_end(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport) {
   xl_ent *e = xl_find(saddr, daddr, sport, dport);
-  if (e) e->used = 0;
+  if (e) xl_unlink((int)(e - g_xl));
 }
 
 int tcpdpi_xlate_live(uint64_t now_ms) {

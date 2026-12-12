@@ -180,6 +180,13 @@ int tcpdpi_build_multisplit4(tcpdpi_seg segs[3], int *nsegs,
  * connection sit five behind what the server now expects: the caller shifts
  * them with the sequence-translation table below. Returns the segment length,
  * or 0 on any error (the caller then sends `real` unchanged). */
+/* 1 when the payload starts with a ClientHello whose first TLS record holds
+ * the whole handshake message, as a TLS library sends it; 0 for anything
+ * else, and for a ClientHello already split into several records (the
+ * engine's own tlsrec techniques: splitting it again at the packet layer is
+ * left alone). */
+int tcpdpi_hello_one_record(const uint8_t *p, int len);
+
 int tcpdpi_build_tlsrec4(uint8_t *dst, size_t dstcap,
                          const uint8_t *ip_tmpl, int ihl,
                          const uint8_t *tcp_tmpl, int tcphl,
@@ -249,6 +256,9 @@ int  tcpdpi_xlate_out(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t d
  * the stored outbound tuple reversed. Returns 1 if changed. */
 int  tcpdpi_xlate_in(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport,
                      uint32_t *ack, uint64_t now_ms);
+
+/* 1 when the connection (its outbound four-tuple) grew and is remembered. */
+int  tcpdpi_xlate_has(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport);
 
 /* Forget a connection (its FIN or RST was seen), by its outbound four-tuple. */
 void tcpdpi_xlate_end(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport);

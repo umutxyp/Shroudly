@@ -3509,14 +3509,16 @@ async function startAdvanced() {
       // answers. Its port stays the same across a Stop and Start.
       dnsGate: engine && engine.dohPort ? engine.dohPort : 0,
       // Split the ClientHello's TLS record for networks that reassemble the TCP
-      // stream before they inspect (Türkiye's Superonline, #48). OPT-IN, not a
-      // default: Advanced mode's broadened capture would otherwise also catch
-      // the engine's own proxy connections — which the engine has already
-      // shaped — and grow them a second time, breaking them (regression seen in
-      // 2.6.29). Until Advanced mode skips the engine's own connections, this
-      // stays off unless the user turns it on for direct-connection cases
-      // (Serein and the like).
-      tlsrec: store.get('advancedTlsRec', false) === true,
+      // stream before they inspect (Türkiye's Superonline and TTNet, #48): the
+      // one thing that gets a program going around the proxy through them (a
+      // TTNet line cut the Riot Client at the handshake with Advanced mode on,
+      // where the engine's own record split opened the same name).
+      // On by default on Windows since 2.7.2, where Advanced mode leaves the
+      // engine's own connections alone (core/src/rawown.h): in 2.6.29 it grew
+      // them a second time and broke nearly every site through Shroudly.
+      // Elsewhere still the user's choice (advancedTlsRec), as the engine's
+      // connections cannot be told apart there.
+      tlsrec: store.get('advancedTlsRec', process.platform === 'win32') === true,
       // Decoys carry the names of large sites in the user's country (a network
       // that lets only allowed sites through keeps those open).
       decoyNames: engine ? engine.decoyNames() : [],

@@ -401,7 +401,54 @@ static void test_xlate(void) {
   CHECK(tcpdpi_xlate_begin(0xdeadbeef, da, sp, dp, 100, 5, T) == 0);
   /* once the live ones age out, there is room again */
   CHECK(tcpdpi_xlate_begin(0xdeadbeef, da, sp, dp, 100, 5, T + TCPDPI_XLATE_TTL_MS + 1) == 1);
+  /* every one of the aged-out ones is gone from the lookup, the new one found */
+  CHECK(tcpdpi_xlate_has(0xdeadbeef, da, sp, dp) == 1);
+  CHECK(tcpdpi_xlate_has(0x0a000000u, da, sp, dp) == 0);
+  CHECK(tcpdpi_xlate_has((uint32_t)(0x0a000000u + TCPDPI_XLATE_CAP - 1), da, sp, dp) == 0);
+  CHECK(tcpdpi_xlate_live(T + TCPDPI_XLATE_TTL_MS + 1) == 1);
   tcpdpi_xlate_reset();
+  CHECK(tcpdpi_xlate_has(0xdeadbeef, da, sp, dp) == 0);
+
+  /* many connections sharing buckets: each keeps its own growth point, and
+   * ending any of them (first, middle or last of a chain) leaves the rest */
+  enum { M = 3000 };
+  for (int i = 0; i < M; i++)
+    CHECK(tcpdpi_xlate_begin(sa, da, (uint16_t)(1000 + i), dp, (uint32_t)(i * 10), 5, T) == 1);
+  for (int i = 0; i < M; i += 3) tcpdpi_xlate_end(sa, da, (uint16_t)(1000 + i), dp);
+  int good = 1;
+  for (int i = 0; i < M; i++) {
+    uint32_t q = (uint32_t)(i * 10);
+    int ch = tcpdpi_xlate_out(sa, da, (uint16_t)(1000 + i), dp, &q, T);
+    if (i % 3 == 0) good &= ch == 0 && q == (uint32_t)(i * 10) && !tcpdpi_xlate_has(sa, da, (uint16_t)(1000 + i), dp);
+    else good &= ch == 1 && q == (uint32_t)(i * 10 + 5);
+  }
+  CHECK(good);
+  CHECK(tcpdpi_xlate_live(T) == M - (M + 2) / 3);
+  /* a slot freed by an end is taken again, and found */
+  CHECK(tcpdpi_xlate_begin(sa, da, 999, dp, 7, 5, T) == 1);
+  s = 7; CHECK(tcpdpi_xlate_out(sa, da, 999, dp, &s, T) == 1 && s == 12);
+  tcpdpi_xlate_reset();
+}
+
+/* A ClientHello in one TLS record (what a TLS library sends) or already in
+ * several (the engine's own record split): only the first is split again. */
+static void test_hello_one_record(void) {
+  uint8_t h[64] = { 0x16, 0x03, 0x01, 0x00, 40, 0x01, 0x00, 0x00, 36 };
+  CHECK(tcpdpi_hello_one_record(h, 45) == 1);               /* record 40 = 4 + 36 */
+  CHECK(tcpdpi_hello_one_record(h, 20) == 1);               /* the rest in later segments */
+  h[4] = 20;                                                /* a record of 20: part of it */
+  CHECK(tcpdpi_hello_one_record(h, 25) == 0);
+  h[4] = 40; h[8] = 200;                                    /* handshake longer than the record */
+  CHECK(tcpdpi_hello_one_record(h, 45) == 0);
+  h[3] = 0x01; h[4] = 0x00; h[6] = 0; h[7] = 0x00; h[8] = 0xfc;   /* 256 = 4 + 252, two-byte length */
+  CHECK(tcpdpi_hello_one_record(h, 45) == 1);
+  h[5] = 0x02;                                              /* a ServerHello */
+  CHECK(tcpdpi_hello_one_record(h, 45) == 0);
+  h[5] = 0x01; h[0] = 0x17;                                 /* application data */
+  CHECK(tcpdpi_hello_one_record(h, 45) == 0);
+  h[0] = 0x16;
+  CHECK(tcpdpi_hello_one_record(h, 8) == 0);                /* too short to tell */
+  CHECK(tcpdpi_hello_one_record(NULL, 45) == 0);
 }
 
 /* ───────── the stronger first segment (ts decoys, seqovl with a ClientHello) ───────── */
@@ -601,6 +648,7 @@ int main(void) {
   test_tlsrec();
   test_tlsrec_pair();
   test_xlate();
+  test_hello_one_record();
   test_ts_offset();
   test_ts_decoy();
   test_seqovl_prefix();

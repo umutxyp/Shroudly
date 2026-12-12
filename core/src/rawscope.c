@@ -229,6 +229,7 @@ typedef struct {
   uint8_t a[16]; uint16_t rport, lport; uint32_t seq; uint64_t t;
   int used;
   int strong;   /* the way it went last time: 1 the stronger one */
+  int ever;     /* it went the stronger way at least once */
   int counted;  /* RAWSCOPE_ESCALATED counted for this flow */
 } first_ent;
 static first_ent g_first[RAWSCOPE_FIRST_CAP];
@@ -276,6 +277,7 @@ int rawscope_escalate_first(const uint8_t *raddr, int alen, uint16_t rport, uint
      * last time, so this time it goes the other way. */
     f->t = now_ms;
     f->strong = !f->strong;
+    if (f->strong) f->ever = 1;
     if (f->strong) {
       if (!f->counted) { f->counted = 1; rawscope_count(RAWSCOPE_ESCALATED); }
       rawscope_escalate_add(raddr, alen, now_ms);
@@ -288,8 +290,22 @@ int rawscope_escalate_first(const uint8_t *raddr, int alen, uint16_t rport, uint
   f->rport = rport; f->lport = lport; f->seq = seq; f->t = now_ms; f->used = 1;
   f->counted = 0;
   f->strong = rawscope_escalated(raddr, alen, now_ms);
+  f->ever = f->strong;
   if (f->strong) rawscope_escalate_add(raddr, alen, now_ms);   /* in use: renewed */
   return f->strong;
+}
+
+int rawscope_first_went_strong(const uint8_t *raddr, int alen, uint16_t rport, uint16_t lport,
+                               uint32_t seq, uint64_t now_ms) {
+  uint8_t key[16];
+  if (!addr_key(raddr, alen, key)) return 0;
+  for (int i = 0; i < RAWSCOPE_FIRST_CAP; i++) {
+    const first_ent *f = &g_first[i];
+    if (f->used && now_ms - f->t <= RAWSCOPE_RETX_WINDOW_MS && f->rport == rport && f->lport == lport
+        && f->seq == seq && !memcmp(f->a, key, 16))
+      return f->ever;
+  }
+  return 0;
 }
 
 /* The app's requests (rawscope.h): a ring of IPv4 addresses, written by one
@@ -376,7 +392,8 @@ int rawscope_stats_json(char *buf, size_t cap) {
     "{\"type\":\"raw_stats\",\"desynced\":%lu,\"skipped\":%lu,\"rst_dropped\":%lu,\"rst_passed\":%lu,"
     "\"nodecoy\":%lu,\"decoy_hurt\":%lu,\"udp_seen\":%lu,\"udp_decoys\":%lu,\"quic_dropped\":%lu,"
     "\"dns_answered\":%lu,\"dns_passed\":%lu,\"grown\":%lu,\"decoy_named\":%lu,"
-    "\"escalated\":%lu,\"strong\":%lu,\"strong_ts\":%lu,\"cut_asked\":%lu}",
+    "\"escalated\":%lu,\"strong\":%lu,\"strong_ts\":%lu,\"cut_asked\":%lu,"
+    "\"grow_split\":%lu,\"grow_own\":%lu}",
     rawscope_counter(RAWSCOPE_DESYNCED), rawscope_counter(RAWSCOPE_SKIPPED),
     rawscope_counter(RAWSCOPE_RST_DROPPED), rawscope_counter(RAWSCOPE_RST_PASSED),
     rawscope_counter(RAWSCOPE_NODECOY), rawscope_counter(RAWSCOPE_DECOY_HURT),
@@ -385,7 +402,8 @@ int rawscope_stats_json(char *buf, size_t cap) {
     rawscope_counter(RAWSCOPE_DNS_ANSWERED), rawscope_counter(RAWSCOPE_DNS_PASSED),
     rawscope_counter(RAWSCOPE_GROWN), rawscope_counter(RAWSCOPE_DECOY_NAMED),
     rawscope_counter(RAWSCOPE_ESCALATED), rawscope_counter(RAWSCOPE_STRONG),
-    rawscope_counter(RAWSCOPE_STRONG_TS), rawscope_counter(RAWSCOPE_CUT_ASKED));
+    rawscope_counter(RAWSCOPE_STRONG_TS), rawscope_counter(RAWSCOPE_CUT_ASKED),
+    rawscope_counter(RAWSCOPE_GROW_SPLIT), rawscope_counter(RAWSCOPE_GROW_OWN));
   if (n < 0 || (size_t)n >= cap) { buf[0] = 0; return 0; }
   return n;
 }

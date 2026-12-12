@@ -26,7 +26,7 @@ ENGINE_DEPS = src/platform.c src/proto.c src/strategy.c src/desync.c src/fake.c 
 # without its main(), and what it needs.
 EMBED_SRC = $(ENGINE_DEPS) src/engine.c src/probe.c src/main.c src/watchdog.c
 
-test: test/test_proto.c test/test_udpdpi.c test/test_desync.c test/test_bogon.c test/test_engine.c test/test_tcpdpi.c test/test_rawscope.c test/test_socksudp.c test/test_embedded.c test/test_adblock.c test/test_dnsgate.c test/test_udpgate.c test/test_nfq.c test/test_advtask.c $(SRC)
+test: test/test_proto.c test/test_udpdpi.c test/test_desync.c test/test_bogon.c test/test_engine.c test/test_tcpdpi.c test/test_rawscope.c test/test_rawown.c test/test_socksudp.c test/test_embedded.c test/test_adblock.c test/test_dnsgate.c test/test_udpgate.c test/test_nfq.c test/test_advtask.c $(SRC)
 	$(CC) -std=c11 -O2 -Wall -o /tmp/shroudly_test_proto src/proto.c src/strategy.c test/test_proto.c
 	/tmp/shroudly_test_proto
 	$(CC) -std=c11 -O2 -Wall -Wextra -o /tmp/shroudly_test_udpdpi src/udpdpi.c test/test_udpdpi.c
@@ -43,6 +43,8 @@ test: test/test_proto.c test/test_udpdpi.c test/test_desync.c test/test_bogon.c 
 	/tmp/shroudly_test_tcpdpi
 	$(CC) -std=c11 -O2 -Wall -Wextra -o /tmp/shroudly_test_rawscope src/rawscope.c test/test_rawscope.c
 	/tmp/shroudly_test_rawscope
+	$(CC) -std=c11 -O2 -Wall -Wextra -o /tmp/shroudly_test_rawown src/rawown.c test/test_rawown.c
+	/tmp/shroudly_test_rawown
 	$(CC) -std=c11 -O2 -Wall -Wextra -o /tmp/shroudly_test_socksudp src/socksudp.c test/test_socksudp.c $(LDLIBS)
 	/tmp/shroudly_test_socksudp
 	$(CC) -std=c11 -O2 -Wall -Wextra -pthread -o /tmp/shroudly_test_adblock src/adblock.c src/platform.c test/test_adblock.c $(LDLIBS)
@@ -60,7 +62,7 @@ test: test/test_proto.c test/test_udpdpi.c test/test_desync.c test/test_bogon.c 
 	/tmp/shroudly_test_embedded
 
 # Sanitizer build of the full test set (memory + UB checks).
-test-asan: test/test_proto.c test/test_udpdpi.c test/test_desync.c test/test_bogon.c test/test_engine.c test/test_tcpdpi.c test/test_rawscope.c test/test_socksudp.c test/test_embedded.c test/test_adblock.c test/test_dnsgate.c test/test_udpgate.c test/test_nfq.c test/test_advtask.c $(SRC)
+test-asan: test/test_proto.c test/test_udpdpi.c test/test_desync.c test/test_bogon.c test/test_engine.c test/test_tcpdpi.c test/test_rawscope.c test/test_rawown.c test/test_socksudp.c test/test_embedded.c test/test_adblock.c test/test_dnsgate.c test/test_udpgate.c test/test_nfq.c test/test_advtask.c $(SRC)
 	$(CC) -std=c11 -O1 -g -fsanitize=address,undefined -pthread \
 		-o /tmp/shroudly_test_asan \
 		src/platform.c src/proto.c src/strategy.c src/desync.c src/fake.c src/doh.c \
@@ -78,6 +80,9 @@ test-asan: test/test_proto.c test/test_udpdpi.c test/test_desync.c test/test_bog
 	$(CC) -std=c11 -O1 -g -fsanitize=address,undefined -Wall -Wextra \
 		-o /tmp/shroudly_test_rawscope_asan src/rawscope.c test/test_rawscope.c
 	ASAN_OPTIONS=halt_on_error=0 /tmp/shroudly_test_rawscope_asan
+	$(CC) -std=c11 -O1 -g -fsanitize=address,undefined -Wall -Wextra \
+		-o /tmp/shroudly_test_rawown_asan src/rawown.c test/test_rawown.c
+	ASAN_OPTIONS=halt_on_error=0 /tmp/shroudly_test_rawown_asan
 	$(CC) -std=c11 -O1 -g -fsanitize=address,undefined -pthread \
 		-o /tmp/shroudly_test_bogon src/platform.c test/test_bogon.c $(LDLIBS)
 	ASAN_OPTIONS=halt_on_error=0 /tmp/shroudly_test_bogon

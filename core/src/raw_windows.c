@@ -71,6 +71,7 @@
 #include "rawscope.h"
 #include "dnsgate.h"
 #include "udpgate.h"
+#include "rawown.h"
 
 /* ── Minimal WinDivert 2.2 declarations (avoid needing the SDK header) ───────
  * Must match include/windivert.h of the bundled release byte for byte. */
@@ -384,10 +385,34 @@ static int decoy_ttl_for(uint32_t daddr) {
 
 /* The stronger first segment can be sent this way: a TLS ClientHello to port
  * 443, in the default decoy mode (the fakedsplit modes are a user's own
- * choice, left as they are), and without tlsrec (whose grown connections the
- * stronger way would leave out of step with the translation table). */
-static int strong_fits(const proto_info *pi, int dport) {
-  return pi->kind == PROTO_TLS && dport == 443 && !g_cfg.tlsrec && g_cfg.desync_mode == RAW_DESYNC_FAKE;
+ * choice, left as they are). With tlsrec, not on a connection whose record
+ * already grew (a resend of its first segment): the stronger way would leave
+ * it out of step with the translation table; it is grown the same way again. */
+static int strong_fits(const proto_info *pi, int dport, const uint8_t *pkt, int ihl) {
+  if (pi->kind != PROTO_TLS || dport != 443 || g_cfg.desync_mode != RAW_DESYNC_FAKE) return 0;
+  if (!g_cfg.tlsrec) return 1;
+  const uint8_t *tcp = pkt + ihl;
+  return !tcpdpi_xlate_has(rd32be(pkt + 12), rd32be(pkt + 16),
+                           (uint16_t)((tcp[0] << 8) | tcp[1]), (uint16_t)((tcp[2] << 8) | tcp[3]));
+}
+
+/* tlsrec grows a ClientHello only as a program's TLS library sent it, on a
+ * connection of a program other than the app's engine (rawown.h): the engine
+ * shapes its own connections with the technique it found for each site, and
+ * growing them again broke nearly every site through Shroudly in 2.6.29. A
+ * ClientHello already in several records (the engine's own split) is left
+ * too, and so is a first segment that went the stronger way before (its
+ * bytes may be at the server cut that way). A connection that grew already
+ * grows the same way again (a resend). */
+static int grow_fits(const uint8_t *pkt, int ihl, int poff, int plen) {
+  const uint8_t *tcp = pkt + ihl;
+  uint16_t sp = (uint16_t)((tcp[0] << 8) | tcp[1]), dp = (uint16_t)((tcp[2] << 8) | tcp[3]);
+  if (tcpdpi_xlate_has(rd32be(pkt + 12), rd32be(pkt + 16), sp, dp)) return 1;
+  uint64_t now = now_ms();
+  if (rawscope_first_went_strong(pkt + 16, 4, dp, sp, rd32be(pkt + ihl + 4), now)) return 0;
+  if (!tcpdpi_hello_one_record(pkt + poff, plen)) { rawscope_count(RAWSCOPE_GROW_SPLIT); return 0; }
+  if (rawown_engine4(pkt, tcp, now)) { rawscope_count(RAWSCOPE_GROW_OWN); return 0; }
+  return 1;
 }
 
 /* The stronger first segment, only for a server the usual way did not open
@@ -451,7 +476,7 @@ static int handle_outbound(const uint8_t *pkt, int len, int ihl, int tcphl, int 
    * grows the connection by five bytes, tracked in the translation table; the
    * loop shifts its later segments. Falls through to the cut if it cannot be
    * built or tracked. */
-  if (g_cfg.tlsrec && pi->kind == PROTO_TLS && pi->host_off >= 1) {
+  if (g_cfg.tlsrec && pi->kind == PROTO_TLS && pi->host_off >= 1 && grow_fits(pkt, ihl, poff, plen)) {
     int cuts[2], nc = tcpdpi_split_points(pkt + poff, plen, pi->host_off, pi->host_len, cuts);
     int cut = nc >= 2 ? cuts[1] : (nc == 1 ? cuts[0] : 0);
     tcpdpi_seg segs[2]; int ns = 0;
@@ -1040,7 +1065,7 @@ int raw_windows_start(const raw_config *cfg) {
          * (rawscope.h, "escalate"). Any other server, or one the decoy
          * upsets (no decoy), goes on below exactly as before. */
         rawscope_escalate_drain(now);   /* the app's cut servers, taken in here (rawscope.h) */
-        if (strong_fits(&pi, dport) && rawscope_escalate_first(pkt + 16, 4, dport, sport, seq, decoy, now))
+        if (strong_fits(&pi, dport, pkt, ihl) && rawscope_escalate_first(pkt + 16, 4, dport, sport, seq, decoy, now))
           handled = send_strong(pkt, (int)len, ihl, tcphl, poff, &pi, &addr);
         if (!handled) handled = handle_outbound(pkt, (int)len, ihl, tcphl, poff, &pi, decoy, &addr);
       }

@@ -168,6 +168,14 @@ int  rawscope_escalated(const uint8_t *addr, int alen, uint64_t now_ms);
 int  rawscope_escalate_first(const uint8_t *raddr, int alen, uint16_t rport, uint16_t lport,
                              uint32_t seq, int decoy, uint64_t now_ms);
 
+/* 1 when this flow's first segment (raddr/rport the server, lport the
+ * client's port, seq its sequence number) went the stronger way at some
+ * point in the last RAWSCOPE_RETX_WINDOW_MS. Its bytes may have reached the
+ * server cut that way, so a resend of it must not be framed anew (tlsrec:
+ * a grown record would no longer match what the server holds). */
+int  rawscope_first_went_strong(const uint8_t *raddr, int alen, uint16_t rport, uint16_t lport,
+                                uint32_t seq, uint64_t now_ms);
+
 /* Servers the app says cut a connection after its handshake was answered
  * (the engine's "cut_addr": a stall or a reset once data had come, the way
  * Russia's filter ends a connection after its first 16 to 20 KB; the decoy
@@ -213,6 +221,8 @@ enum {
   RAWSCOPE_STRONG,       /* first segments sent the stronger way (tcpdpi_build_strong4) */
   RAWSCOPE_STRONG_TS,    /* ... of them, with "ts" decoys (the flow carried timestamps) */
   RAWSCOPE_CUT_ASKED,    /* servers taken into the escalate table because the app saw them cut */
+  RAWSCOPE_GROW_SPLIT,   /* ClientHellos tlsrec left as they were: already in several records */
+  RAWSCOPE_GROW_OWN,     /* ClientHellos tlsrec left as they were: the app's own engine's connection */
   RAWSCOPE_NCOUNTERS
 };
 void          rawscope_count(int which);
@@ -223,7 +233,7 @@ void          rawscope_counters_reset(void);
  *   {"type":"raw_stats","desynced":N,"skipped":N,"rst_dropped":N,"rst_passed":N,
  *    "nodecoy":N,"decoy_hurt":N,"udp_seen":N,"udp_decoys":N,"quic_dropped":N,
  *    "dns_answered":N,"dns_passed":N,"grown":N,"decoy_named":N,
- *    "escalated":N,"strong":N,"strong_ts":N}
+ *    "escalated":N,"strong":N,"strong_ts":N,"cut_asked":N,"grow_split":N,"grow_own":N}
  * ("desynced" counts every first segment the engine cut or decoyed, the
  * no-decoy and the stronger ones included.)
  * Returns its length, or 0 when it does not fit cap. */
