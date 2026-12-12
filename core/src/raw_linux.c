@@ -480,9 +480,9 @@ static void ip6_refuse_on(void) {
   if (!has_v4_default()) return;
   if (ip6_rule("-I", 0) == 0) { ip6_rule("-I", 1); g_v6_refused = 1; return; }
   if (nft("add table ip6 shroudly6") != 0) return;
-  if (nft("add chain ip6 shroudly6 fwd { type filter hook forward priority -150 ; }") == 0 &&
-      nft("add rule ip6 shroudly6 fwd tcp dport { 80, 443 } reject with tcp reset") == 0) {
-    nft("add rule ip6 shroudly6 fwd udp dport 443 reject");
+  if (nft("add chain ip6 shroudly6 sfwd { type filter hook forward priority -150 ; }") == 0 &&
+      nft("add rule ip6 shroudly6 sfwd tcp dport { 80, 443 } reject with tcp reset") == 0) {
+    nft("add rule ip6 shroudly6 sfwd udp dport 443 reject");
     g_v6_refused = 1;
     return;
   }
@@ -558,7 +558,7 @@ static int install_iptables(void) {
   return 0;
 }
 
-/* nft: the outbound rules of chain c (out, or fwd with --router). */
+/* nft: the outbound rules of chain c (out, or sfwd with --router). */
 static int nft_out_rules(const char *c) {
   char rule[400];
   if (g_limited) {
@@ -616,7 +616,7 @@ grown:
   return 0;
 }
 
-/* nft: the inbound rules of chain c (in, or fwd with --router). */
+/* nft: the inbound rules of chain c (in, or sfwd with --router). */
 static int nft_in_rules(const char *c) {
   char rule[400];
   /* The TLS alert rule, best effort: the payload base (@ih) where nft and
@@ -658,7 +658,8 @@ static int install_nft(void) {
   if (nft("add table ip shroudly") != 0) return -1;
   if (nft("add chain ip shroudly out { type filter hook output priority -150 ; }") != 0) goto fail;
   if (nft("add chain ip shroudly in { type filter hook input priority -150 ; }") != 0) goto fail;
-  if (g_cfg.router && nft("add chain ip shroudly fwd { type filter hook forward priority -150 ; }") != 0) goto fail;
+  /* Not "fwd": a keyword of nft's ("fwd to"), refused as a chain name. */
+  if (g_cfg.router && nft("add chain ip shroudly sfwd { type filter hook forward priority -150 ; }") != 0) goto fail;
   /* Grown connections queued by their mark (tlsrec). */
   g_grow_mark = 0;
   if (g_cfg.tlsrec && !g_grow_mark_off) {
@@ -673,7 +674,7 @@ static int install_nft(void) {
   for (int pass = 0; pass < 2; pass++) {
     g_alert_watch = 1;
     int ok = nft_out_rules("out") == 0 && nft_in_rules("in") == 0 &&
-             (!g_cfg.router || (nft_out_rules("fwd") == 0 && nft_in_rules("fwd") == 0));
+             (!g_cfg.router || (nft_out_rules("sfwd") == 0 && nft_in_rules("sfwd") == 0));
     if (g_cfg.dns_gate > 0 && ok) {
       snprintf(rule, sizeof(rule),
         "add rule ip shroudly out udp dport 53 ip daddr != 127.0.0.0/8 meta mark and 0x%x == 0 queue num %d bypass",
@@ -685,7 +686,7 @@ static int install_nft(void) {
     if (pass == 1 || (!g_limited && !g_grow_mark)) break;
     nft("flush chain ip shroudly out");
     nft("flush chain ip shroudly in");
-    if (g_cfg.router) nft("flush chain ip shroudly fwd");
+    if (g_cfg.router) nft("flush chain ip shroudly sfwd");
     g_limited = 0;
     g_grow_mark = 0;
   }
