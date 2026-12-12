@@ -346,7 +346,10 @@ On the router, as root (over SSH), one line:
 wget -O- https://github.com/umutxyp/Shroudly/releases/latest/download/shroudly-router-install.sh | sh
 ```
 
-(or `curl -fsSL … | sh` where there is curl). The script checks which build
+(or `curl -fsSL … | sh` where there is curl). Where github.com is blocked,
+the same files come from Shroudly's own host:
+`wget -O- https://shroudly.codeshare.me/dl/shroudly-router-install.sh | sh`
+(the script then downloads from there too). The script checks which build
 runs on this processor and verifies its SHA-256. It adds the kernel parts the
 packet queue needs and turns off the fast paths that would let packets skip
 the firewall (flow offloading, hardware NAT). It sets up encrypted DNS where

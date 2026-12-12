@@ -30,6 +30,8 @@ set -u
 
 REPO="umutxyp/Shroudly"
 BASE="${SHROUDLY_BASE:-https://github.com/$REPO/releases/latest/download}"
+# The same files from Shroudly's own host, where github.com is blocked.
+MIRROR="https://shroudly.codeshare.me/dl"
 WORKDIR="/tmp/shroudly-router.$$"
 # Sites blocked somewhere (Türkiye, Russia, Iran, …): the self-test tries
 # them before and after, and reports on those this network blocks.
@@ -172,7 +174,13 @@ candidates() {
 ARCHES=$(candidates)
 [ -n "$ARCHES" ] || die "this processor ($(uname -m)) has no Shroudly build. Routers with MIPS, ARM (v6 and later) or x86 processors are supported; ARMv5 and older are not."
 
-fetch "$BASE/shroudly-router.sha256" "$WORKDIR/sums" || die "could not download from GitHub ($BASE). Is the router online? (Its own clock must be right for HTTPS: check it.)"
+if ! fetch "$BASE/shroudly-router.sha256" "$WORKDIR/sums"; then
+  if [ -n "${SHROUDLY_BASE:-}" ] || ! fetch "$MIRROR/shroudly-router.sha256" "$WORKDIR/sums"; then
+    die "could not download from GitHub ($BASE) or from $MIRROR. Is the router online? (Its own clock must be right for HTTPS: check it.)"
+  fi
+  BASE=$MIRROR
+  say "github.com did not answer: downloading from $MIRROR"
+fi
 ARCH=""
 for a in $ARCHES; do
   fetch "$BASE/shroudly-router-$a.gz" "$WORKDIR/e.gz" || die "could not download shroudly-router-$a.gz"
