@@ -58,3 +58,4 @@ dist-legacy/
 /dist-tauri/
 /tauri/target/
 /tauri/gen/
+dist-router/

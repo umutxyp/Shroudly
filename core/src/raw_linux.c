@@ -386,9 +386,42 @@ static void ipt_ugate_drain(void) {
   for (int i = 0; i < 8 && ipt_ugate("-D", 0) == 0; i++) {}
 }
 
+/* The last nft command refused and what nft said, for the error line when
+ * no rule could be made (a router's nft or kernel may lack a part). */
+static char g_nft_fail[512];
+
 static int nft(const char *cmd) {
   char *argv[] = { "nft", (char *)cmd, NULL };
-  return run_quiet(argv);
+  int fds[2];
+  if (pipe(fds) != 0) return run_quiet(argv);
+  pid_t pid = fork();
+  if (pid < 0) { close(fds[0]); close(fds[1]); return -1; }
+  if (pid == 0) {
+    int dn = open("/dev/null", O_WRONLY);
+    if (dn >= 0) dup2(dn, 1);
+    dup2(fds[1], 2);
+    close(fds[0]);
+    execvp(argv[0], argv);
+    _exit(127);
+  }
+  close(fds[1]);
+  char said[256];
+  size_t n = 0;
+  ssize_t r;
+  while ((r = read(fds[0], said + n, sizeof(said) - 1 - n)) > 0 && n < sizeof(said) - 1) n += (size_t)r;
+  while (r > 0) { char sink[256]; r = read(fds[0], sink, sizeof sink); }
+  close(fds[0]);
+  said[n] = 0;
+  int st;
+  if (waitpid(pid, &st, 0) < 0) return -1;
+  int rc = WIFEXITED(st) ? WEXITSTATUS(st) : -1;
+  if (rc != 0) {
+    /* one line: nft's first line, quotes and controls left out */
+    char *nl = strchr(said, '\n'); if (nl) *nl = 0;
+    snprintf(g_nft_fail, sizeof g_nft_fail, "%s -> %s", cmd, rc == 127 ? "nft not found" : said);
+    for (char *p = g_nft_fail; *p; p++) if (*p == '"' || *p == '\\' || (unsigned char)*p < 0x20) *p = '\'';
+  }
+  return rc;
 }
 
 /* The UDP gate's rule in a chain of its own (removed whole), after the
@@ -1282,7 +1315,8 @@ int raw_linux_start(int queue_num, const raw_config *cfg) {
   g_nfq = nfq_open_queue((uint16_t)queue_num, 0xffff);
   if (g_nfq < 0) { fprintf(stderr, "could not open the packet queue: %s\n", strerror(errno)); return -1; }
   if (install_rule() != 0) {
-    fprintf(stderr, "could not install the NFQUEUE rule (need iptables or nft)\n");
+    fprintf(stderr, "could not install the NFQUEUE rule (need iptables or nft)%s%s\n",
+            g_nft_fail[0] ? "; nft: " : "", g_nft_fail);
     return -1;
   }
 
