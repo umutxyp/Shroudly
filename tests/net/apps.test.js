@@ -240,7 +240,14 @@ async function robloxInstaller(proxy, socksPort) {
     t.ok((await r('devbox.example')) === 'direct', 'direct: a name a developer points at this machine (lvh.me style) is left alone');
     listed = ['roblox.com'];
     t.ok((await r('www.roblox.com')) === 'engine' && (await r('public.example')) === 'direct', 'only listed sites: listed ones through the engine, the rest direct');
-    listed = null; on = false;
+    listed = null;
+    t.ok(p.setDirect(['riotgames.com', 'riotcdn.net']) && !p.setDirect(['riotcdn.net', 'RiotGames.com']), 'direct list: set once, the same list again changes nothing');
+    t.ok((await r('auth.riotgames.com')) === 'direct' && (await r('lol.dyn.riotcdn.net')) === 'direct' && (await r('riotgames.com')) === 'direct',
+      'direct list: a service open on this network goes straight from the program proxy too, as from the PAC');
+    t.ok((await r('riotgames.com.evil.example')) === 'engine' && (await r('notriotgames.com')) === 'engine' && (await r('public.example')) === 'engine', 'direct list: look-alikes and other names still through the engine');
+    p.decisions.set('auth.riotgames.com', { via: 'engine', until: Date.now() + 60000 });
+    t.ok(p.setDirect([]) && p.decisions.size === 0 && (await p.route('auth.riotgames.com')) === 'engine', 'direct list emptied (found blocked): back through the engine, no stale decision kept');
+    on = false;
     t.ok((await r('public.example')) === 'direct' && (await r('127.0.0.1')) === 'refuse', 'protection off: direct (and still never to this machine)');
   }
   // Roblox: which tunnels are Roblox's, and what Shroudly may download.

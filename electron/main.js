@@ -2674,6 +2674,10 @@ function sendAppState() {
 const appSeen = { any: false, roblox: false, robloxAt: 0 };
 function onAppRequest(host) {
   if (RobloxApp.isRobloxHost(host)) appSeen.robloxAt = Date.now();
+  // A Riot program asking through the mode: whether this network blocks Riot
+  // is found out now (once per network), even where its install was not
+  // found in the usual places, so that, open here, it goes straight.
+  if (autopilot && DIRECT_WHEN_CLEAR.includes(Autopilot.familyOf(host))) autopilot.checkSoon(Autopilot.familyOf(host)).catch(() => {});
 }
 function onAppTunnel(host) {
   if (!appSeen.any) { appSeen.any = true; addLog('info', `Games and apps: the first program connected through Shroudly (${host})`); }
@@ -2688,14 +2692,22 @@ function onAppTunnel(host) {
  * takes a proxy amiss go around it entirely, as with no Shroudly at all:
  * Riot's (a TTNet user got a captcha at every sign-in with Shroudly on,
  * though every Riot name went through untouched). Checked again with the
- * network, and back through Shroudly the moment one is found blocked. */
+ * network, and back through Shroudly the moment one is found blocked.
+ * Both ways in: the PAC (browsers, the client's web pages) and the program
+ * proxy of Games and apps mode, which is the one Riot's client, patcher and
+ * games use (they read HTTPS_PROXY, never the system setting). Up to 2.7.0
+ * only the PAC knew, so with the mode on Riot's own programs still went
+ * through Shroudly: a TTNet report, "no internet connection" while the Riot
+ * Client fetched a required update, right after Advanced mode came on. */
 const DIRECT_WHEN_CLEAR = ['riot'];
 let directSaid = '';
 function applyDirectRoutes() {
-  if (!engine || !engine.proxy || !autopilot) return;
+  if (!autopilot) return;
   const open = DIRECT_WHEN_CLEAR.filter((id) => autopilot.goesAround(id));
   const names = open.flatMap((id) => Autopilot.OWN[id] || []);
-  if (!engine.proxy.setDirect(names)) return;
+  const apps = appProxy ? appProxy.setDirect(names) : false;
+  const pac = engine && engine.proxy ? engine.proxy.setDirect(names) : false;
+  if (!apps && !pac) return;
   const said = open.join();
   if (said === directSaid) return;
   directSaid = said;

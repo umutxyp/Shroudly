@@ -958,7 +958,7 @@
   "helpNudgeThanks": "谢谢：你现在正在帮助别人。关闭方法：{path}。",
   "whatsNewTitle": "{version} 的新内容",
   "whatsNewOk": "知道了",
-  "whatsNewDesktop": "Tor 能在更多网络上下载：在 github.com 和 torproject.org 都被封锁的地方，Shroudly 会从另一个副本获取 Tor Project 的文件，并且仍会核对它们确实就是 Tor Project 的文件。\n在 Shroudly 旁边打开的 Tor Browser 不再被当作碍事的工具：Shroudly 不再要求你关闭它，并会在网站需要时启动自己的 Tor。\n更新可以再次下载：从 2.6.97 到 2.6.99，Shroudly 无法自行下载更新。如果下载失败，Shroudly 现在会在旁边显示下载页面。\n自有服务器现在可以保存多个服务器：一点即可切换，也可以停用某个而不删除它。\n浏览器中 Roblox 的“开始游戏”按钮又能打开 Roblox 了：自 2.6.97 起它只会把 Shroudly 的窗口调到前面。\n在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。",
+  "whatsNewDesktop": "Tor 能在更多网络上下载：在 github.com 和 torproject.org 都被封锁的地方，Shroudly 会从另一个副本获取 Tor Project 的文件，并且仍会核对它们确实就是 Tor Project 的文件。\n在 Shroudly 旁边打开的 Tor Browser 不再被当作碍事的工具：Shroudly 不再要求你关闭它，并会在网站需要时启动自己的 Tor。\n开启“游戏和应用”模式时，League of Legends 和 VALORANT 又能正常启动了：在 Riot Games 未被封锁的地方，Riot Client、它的更新和游戏现在直接连接，绕过 Shroudly，就像没有它时一样。\n更新可以再次下载：从 2.6.97 到 2.6.99，Shroudly 无法自行下载更新。如果下载失败，Shroudly 现在会在旁边显示下载页面。\n自有服务器现在可以保存多个服务器：一点即可切换，也可以停用某个而不删除它。\n浏览器中 Roblox 的“开始游戏”按钮又能打开 Roblox 了：自 2.6.97 起它只会把 Shroudly 的窗口调到前面。\n在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。",
   "whatsNewTauri": "Shroudly 的下载大小现在约为原来的一半，后台运行时内存占用减少约三分之一。\n它改用系统自带的网页视图，不再自带浏览器。你的设置保持不变。",
   "whatsNewAndroid": "自有服务器现在可以保存多个服务器：一点即可切换，也可以停用某个而不删除它。\n在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。",
   "whatsNewApple": "自有服务器现在可以保存多个服务器：一点即可切换，也可以停用某个而不删除它。\n在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。",
