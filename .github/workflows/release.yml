@@ -83,6 +83,12 @@ jobs:
           bash scripts/ci-linux-advanced.sh arm64
           bash scripts/ci-check-glibc.sh
 
+      # Routers (2.7.3): the same engine, static, for every router processor,
+      # with the script that sets it up (scripts/build-router.js).
+      - name: Build the router engines
+        if: matrix.platform == 'linux'
+        run: node scripts/build-router.js
+
       - name: Build web UI
         run: npm run build
 
@@ -134,6 +140,7 @@ jobs:
             dist/*.rpm
             dist/latest*.yml
             dist/legacy*.yml
+            dist/shroudly-router*
 
   # ── The Tauri build: built, installed and started on every system it is
   # for, an Electron 2.6.95 install updated into it (tauri.yml).

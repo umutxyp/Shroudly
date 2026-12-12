@@ -428,6 +428,21 @@ static void test_xlate(void) {
   CHECK(tcpdpi_xlate_begin(sa, da, 999, dp, 7, 5, T) == 1);
   s = 7; CHECK(tcpdpi_xlate_out(sa, da, 999, dp, &s, T) == 1 && s == 12);
   tcpdpi_xlate_reset();
+
+  /* the grown connections' source ports: each once, in order, aged ones left out */
+  uint16_t ports[8];
+  CHECK(tcpdpi_xlate_sports(ports, 8, T) == 0);
+  CHECK(tcpdpi_xlate_begin(sa, da, 0, dp, 1, 5, T - TCPDPI_XLATE_TTL_MS - 5) == 1); /* long silent */
+  CHECK(tcpdpi_xlate_begin(sa, da, 50001, dp, 1, 5, T) == 1);
+  CHECK(tcpdpi_xlate_begin(sa, da, 443, dp, 1, 5, T) == 1);
+  CHECK(tcpdpi_xlate_begin(sa, 0x0a0a0a0a, 50001, dp, 1, 5, T) == 1);   /* same port, other server */
+  CHECK(tcpdpi_xlate_begin(sa, da, 65535, dp, 1, 5, T) == 1);
+  CHECK(tcpdpi_xlate_sports(ports, 8, T) == 3);
+  CHECK(ports[0] == 443 && ports[1] == 50001 && ports[2] == 65535);
+  CHECK(tcpdpi_xlate_sports(ports, 2, T) == 3 && ports[0] == 443 && ports[1] == 50001); /* more than fit */
+  tcpdpi_xlate_end(sa, da, 443, dp);
+  CHECK(tcpdpi_xlate_sports(ports, 8, T) == 2 && ports[0] == 50001);
+  tcpdpi_xlate_reset();
 }
 
 /* A ClientHello in one TLS record (what a TLS library sends) or already in

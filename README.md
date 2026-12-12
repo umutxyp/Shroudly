@@ -326,6 +326,59 @@ The script is [`scripts/server/install-helper.sh`](scripts/server/install-helper
 each release runs it on a real Ubuntu machine with systemd before it is
 published.
 
+## On a router
+
+Since **2.7.3** Shroudly can run on the router itself, the way zapret does:
+set up once, and every device on the network gets past the blocks with
+nothing installed on it. That means phones, tablets, smart TVs, game consoles,
+PCs and guests. It is the same Advanced mode engine as the desktop app
+(`--router`), built for each router processor as one small static program
+(about 200 KB). On the router it does the same things as on a desktop. It
+sends a decoy ahead of each connection's first request and cuts the real one
+so no packet carries the whole site name. It drops a censor's forged resets.
+On a network that puts the stream back together first, it splits the TLS
+record too. It changes only the start of each connection, so the line keeps
+its speed.
+
+On the router, as root (over SSH), one line:
+
+```sh
+wget -O- https://github.com/umutxyp/Shroudly/releases/latest/download/shroudly-router-install.sh | sh
+```
+
+(or `curl -fsSL … | sh` where there is curl). Where github.com is blocked,
+the same files come from Shroudly's own host:
+`wget -O- https://shroudly.codeshare.me/dl/shroudly-router-install.sh | sh`
+(the script then downloads from there too). The script checks which build
+runs on this processor and verifies its SHA-256. It adds the kernel parts the
+packet queue needs and turns off the fast paths that would let packets skip
+the firewall (flow offloading, hardware NAT). It sets up encrypted DNS where
+it can and starts the engine at every boot. Then it tests sites this network
+blocks, before and after. The TLS record split is turned on only if the
+network needs it. `--status` shows what runs; `--remove` takes everything out
+again and sets the router back as it was.
+
+| Router | Works |
+|---|---|
+| **OpenWrt** 19.07 and later, on any router it runs on (GL.iNet, and TP-Link, Xiaomi, Netgear, Linksys, ASUS… with OpenWrt) | Yes: firewall4 (nft) or firewall3 (iptables); encrypted DNS with https-dns-proxy |
+| **Keenetic** with Entware | Yes, with the "Kernel modules for Netfilter subsystem" component turned on in its web panel |
+| **ASUS** with Asuswrt-Merlin and Entware | Yes; turn off "NAT Acceleration" in its web panel |
+| **Raspberry Pi** or any Linux machine that is the network's gateway (systemd, iptables or nft) | Yes |
+| A modem the internet provider locked (TTNet / Türk Telekom, Superonline, Vodafone, Turkcell… boxes on their own firmware) | **No**: no program can be run on it, zapret's included. Put a small OpenWrt router or a Raspberry Pi behind it and connect the devices to that. |
+
+Processors: MIPS (both byte orders), ARMv6 and later (32 and 64-bit), x86
+(32 and 64-bit). ARMv5 and older are not supported.
+
+The devices' IPv6 web traffic is turned to IPv4 while it runs (the engine
+changes IPv4 packets), only when the router has IPv4 at all. On a line with
+IPv6 alone, IPv6 is left as it is. What the router alone cannot do, the
+Shroudly app on a device still can (its own server, Tor, the automatic
+techniques per site). The two work together: the app on a device behind the
+router simply finds more sites already open.
+The script is [`scripts/router/install.sh`](scripts/router/install.sh); each
+change is tested on a real packet path (a device, a router with NAT running
+the engine, a censor past it: [`tests/lab/router-lab.sh`](tests/lab/router-lab.sh)).
+
 ## Advanced mode (stateful DPI)
 
 Iran's and China's DPI reassemble the whole TCP stream before inspecting it, so

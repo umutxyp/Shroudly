@@ -383,6 +383,275 @@ static int decoy_ttl_for(uint32_t daddr) {
   return g_cfg.fake_ttl;
 }
 
+/* ───────────── tlsrec: the grown connections' own hook ─────────────
+ * A connection whose ClientHello record grew (handle_outbound) is five bytes
+ * ahead of what its program thinks: every later outbound segment's sequence
+ * and every inbound segment's acknowledgement must be shifted, pure ACKs and
+ * a download's data included. Until 2.7.2 the main hook took every 443
+ * segment both ways for that, the app's own (a browser's, through the proxy)
+ * too, and the whole download went up to this process and back: a real cost
+ * on a fast line. Since 2.7.3 only the grown connections' packets come up,
+ * by their local ports, on a hook of their own:
+ *   - outbound to 443 without payload (with payload the main hook takes it);
+ *   - inbound from 443, but not what the main hook takes (resets, SYN-ACKs,
+ *     plaintext alerts).
+ * Its filter names the ports of the connections in the translation table;
+ * when a new one grows, a hook with the new list is opened before the grown
+ * ClientHello leaves, and the old one is shut and read empty by its own
+ * thread, then closed. For the moment both are open a packet could be taken
+ * by both: what was translated is remembered (gsig_*) and not translated
+ * twice. Ports of ended connections stay in the list until some pile up or
+ * none are left. More connections than the filter can name: one hook for
+ * every 443 packet of that kind, as before. The table is shared between the
+ * threads under g_xl_lock. */
+#define GROW_PRIORITY 1          /* above the main hook (0) and the UDP gate (-1) */
+#define GROW_PORTS_MAX 48        /* two tests each: well inside WinDivert's 256 */
+#define GROW_STALE_MAX 16        /* ended connections' ports kept before a new list */
+#define GROW_LOOK_MS 2000        /* how often the main loop looks for ended ones */
+
+static SRWLOCK g_xl_lock = SRWLOCK_INIT;
+static CRITICAL_SECTION g_grow_cs;             /* the hook's swap, from two threads */
+static INIT_ONCE g_grow_once = INIT_ONCE_STATIC_INIT;
+static HANDLE g_grow_handle = INVALID_HANDLE_VALUE;
+static uint16_t g_grow_ports[GROW_PORTS_MAX];
+static int g_grow_n = 0;                       /* ports the open hook names */
+static int g_grow_all = 0;                     /* 1: it takes every grown-like packet */
+static int g_grow_failed = 0;                  /* 1: a hook would not open: no more growing */
+static volatile LONG g_grow_threads = 0;
+static uint64_t g_grow_look = 0;
+
+static BOOL CALLBACK grow_init(PINIT_ONCE o, PVOID p, PVOID *c) {
+  (void)o; (void)p; (void)c;
+  InitializeCriticalSection(&g_grow_cs);
+  return TRUE;
+}
+
+static int xl_has(uint32_t sa, uint32_t da, uint16_t sp, uint16_t dp) {
+  AcquireSRWLockExclusive(&g_xl_lock);
+  int r = tcpdpi_xlate_has(sa, da, sp, dp);
+  ReleaseSRWLockExclusive(&g_xl_lock);
+  return r;
+}
+
+static int xl_begin(uint32_t sa, uint32_t da, uint16_t sp, uint16_t dp, uint32_t at, int growth) {
+  AcquireSRWLockExclusive(&g_xl_lock);
+  int r = tcpdpi_xlate_begin(sa, da, sp, dp, at, growth, now_ms());
+  ReleaseSRWLockExclusive(&g_xl_lock);
+  return r;
+}
+
+static void xl_end(uint32_t sa, uint32_t da, uint16_t sp, uint16_t dp) {
+  AcquireSRWLockExclusive(&g_xl_lock);
+  tcpdpi_xlate_end(sa, da, sp, dp);
+  ReleaseSRWLockExclusive(&g_xl_lock);
+}
+
+/* What was translated lately, by its translated headers (under g_xl_lock). */
+typedef struct { uint32_t sa, da, seq, ack; uint16_t sp, dp, id, len; uint64_t t; } grow_sig;
+#define GSIG_SLOTS 1024
+#define GSIG_MS 3000
+static grow_sig g_gsig[GSIG_SLOTS];
+
+static void gsig_of(const uint8_t *pkt, int ihl, UINT len, grow_sig *g) {
+  const uint8_t *tcp = pkt + ihl;
+  g->sa = rd32be(pkt + 12); g->da = rd32be(pkt + 16);
+  g->sp = (uint16_t)((tcp[0] << 8) | tcp[1]); g->dp = (uint16_t)((tcp[2] << 8) | tcp[3]);
+  g->seq = rd32be(tcp + 4); g->ack = rd32be(tcp + 8);
+  g->id = (uint16_t)((pkt[4] << 8) | pkt[5]); g->len = (uint16_t)len;
+}
+
+static unsigned gsig_slot(const grow_sig *g) {
+  uint32_t h = g->seq * 2654435761u ^ g->ack ^ ((uint32_t)g->sp << 16 | g->dp) ^ g->id;
+  return (h ^ (h >> 15)) & (GSIG_SLOTS - 1);
+}
+
+static int gsig_seen(const grow_sig *g, uint64_t now) {
+  const grow_sig *s = &g_gsig[gsig_slot(g)];
+  return s->t && now - s->t <= GSIG_MS && s->sa == g->sa && s->da == g->da && s->sp == g->sp &&
+         s->dp == g->dp && s->seq == g->seq && s->ack == g->ack && s->id == g->id && s->len == g->len;
+}
+
+/* Shift one IPv4 TCP segment of a grown connection, either way, and forget
+ * the connection at its FIN or RST. 1 when changed (its checksums are then
+ * the caller's to redo). */
+static int grow_xlate(uint8_t *pkt, UINT len, int outbound) {
+  int ihl = (pkt[0] & 0x0f) * 4;
+  if (ihl < 20 || (int)len < ihl + 20 || pkt[9] != 6) return 0;
+  uint8_t *tcp = pkt + ihl;
+  uint64_t now = now_ms();
+  grow_sig g; gsig_of(pkt, ihl, len, &g);
+  int changed = 0;
+  AcquireSRWLockExclusive(&g_xl_lock);
+  if (!gsig_seen(&g, now)) {
+    if (outbound) {
+      uint32_t s = g.seq;
+      changed = tcpdpi_xlate_out(g.sa, g.da, g.sp, g.dp, &s, now);
+      if (changed) { wr32be(tcp + 4, s); g.seq = s; }
+      if (tcp[13] & 0x05) tcpdpi_xlate_end(g.sa, g.da, g.sp, g.dp);           /* FIN or RST */
+    } else {
+      if (tcp[13] & 0x10) {                                                    /* ACK set */
+        uint32_t a = g.ack;
+        changed = tcpdpi_xlate_in(g.sa, g.da, g.sp, g.dp, &a, now);
+        if (changed) { wr32be(tcp + 8, a); g.ack = a; }
+      }
+      if (tcp[13] & 0x05) tcpdpi_xlate_end(g.da, g.sa, g.dp, g.sp);           /* the outbound tuple */
+    }
+    if (changed) { g.t = now; g_gsig[gsig_slot(&g)] = g; }
+  }
+  ReleaseSRWLockExclusive(&g_xl_lock);
+  return changed;
+}
+
+/* A grown-connections hook, read until it is shut, then closed here. */
+static void *grow_loop(void *arg) {
+  HANDLE h = (HANDLE)arg;
+  uint8_t *pkt = (uint8_t *)malloc(65535);
+  WINDIVERT_ADDRESS addr;
+  while (pkt) {
+    UINT len = 0;
+    if (!p_Recv(h, pkt, 65535, &len, &addr)) {
+      DWORD e = GetLastError();
+      if (e == ERROR_NO_DATA || e == ERROR_INVALID_HANDLE || e == ERROR_OPERATION_ABORTED) break;
+      continue;
+    }
+    rawscope_count(RAWSCOPE_GROW_SEEN);
+    if (!addr.IPv6 && len >= 40 && grow_xlate(pkt, len, addr.Outbound)) p_CalcCsum(pkt, len, &addr, 0);
+    UINT s = 0;
+    p_Send(h, pkt, len, &s, &addr);
+  }
+  free(pkt);
+  p_Close(h);
+  InterlockedDecrement(&g_grow_threads);
+  return NULL;
+}
+
+/* The filter for `ports` (n of them), or for every grown-like packet (n < 0).
+ * `skip`: leave out what the main hook takes inbound. */
+static int grow_filter(char *f, size_t cap, const uint16_t *ports, int n, int skip) {
+  char sp[GROW_PORTS_MAX * 24 + 8], dp[GROW_PORTS_MAX * 24 + 8];
+  int a = 0, b = 0;
+  sp[0] = dp[0] = 0;
+  for (int i = 0; i < n; i++) {
+    a += snprintf(sp + a, sizeof sp - (size_t)a, "%stcp.SrcPort == %u", i ? " or " : "", ports[i]);
+    b += snprintf(dp + b, sizeof dp - (size_t)b, "%stcp.DstPort == %u", i ? " or " : "", ports[i]);
+  }
+  char main_in[256]; int m = 0;
+  main_in[0] = 0;
+  if (skip) {
+    if (g_cfg.drop_rst) m += snprintf(main_in + m, sizeof main_in - (size_t)m, "tcp.Rst");
+    if (g_cfg.autottl) m += snprintf(main_in + m, sizeof main_in - (size_t)m, "%s(tcp.Syn and tcp.Ack)", m ? " or " : "");
+    if (g_alert_watch)
+      m += snprintf(main_in + m, sizeof main_in - (size_t)m,
+        "%s(tcp.PayloadLength >= 7 and tcp.Payload[0] == 21 and tcp.Payload[1] == 3)", m ? " or " : "");
+  }
+  int o = snprintf(f, cap,
+    "(outbound and ip and tcp and tcp.DstPort == 443 and tcp.PayloadLength == 0%s%s%s)"
+    " or (inbound and ip and tcp and tcp.SrcPort == 443%s%s%s%s%s%s)",
+    n > 0 ? " and (" : "", n > 0 ? sp : "", n > 0 ? ")" : "",
+    n > 0 ? " and (" : "", n > 0 ? dp : "", n > 0 ? ")" : "",
+    m ? " and !(" : "", main_in, m ? ")" : "");
+  return o > 0 && (size_t)o < cap ? 0 : -1;
+}
+
+/* Shut the open hook (its thread reads it empty and closes it). Under g_grow_cs. */
+static void grow_drop_locked(void) {
+  HANDLE h = g_grow_handle;
+  g_grow_handle = INVALID_HANDLE_VALUE;
+  g_grow_n = 0; g_grow_all = 0;
+  if (h == INVALID_HANDLE_VALUE) return;
+  if (p_Shutdown) p_Shutdown(h, 0x1 /*WINDIVERT_SHUTDOWN_RECV*/);
+  else p_Close(h);   /* an old system copy: its thread ends on the closed handle */
+}
+
+/* The hook made to fit the translation table: opened for new ports, kept
+ * while only a few ended ones are named, shut when none are left. From the
+ * packet loop. 1 when the hook takes every remembered connection's packets. */
+static int grow_sync(void) {
+  if (!g_cfg.tlsrec) return 0;
+  InitOnceExecuteOnce(&g_grow_once, grow_init, NULL, NULL);
+  uint64_t now = now_ms();
+  g_grow_look = now;
+  uint16_t ports[GROW_PORTS_MAX];
+  AcquireSRWLockExclusive(&g_xl_lock);
+  int n = tcpdpi_xlate_sports(ports, GROW_PORTS_MAX, now);
+  ReleaseSRWLockExclusive(&g_xl_lock);
+  /* Without WinDivertShutdown (an old system copy) a hook cannot be swapped
+   * safely: one for everything, opened once. */
+  int all = n > GROW_PORTS_MAX || !p_Shutdown;
+  EnterCriticalSection(&g_grow_cs);
+  int ok = 0;
+  if (!g_run || g_standby || g_handle == INVALID_HANDLE_VALUE) goto out;
+  if (n == 0) { grow_drop_locked(); ok = 1; goto out; }
+  if (g_grow_handle != INVALID_HANDLE_VALUE) {
+    /* One for everything stays until the connections fit a list well again. */
+    if (g_grow_all) { if (all || n > GROW_PORTS_MAX / 2) { ok = 1; goto out; } }
+    else if (!all) {
+      /* Every port named already, and not too many of the named ones ended. */
+      int j = 0, missing = 0;
+      for (int i = 0; i < n; i++) {
+        while (j < g_grow_n && g_grow_ports[j] < ports[i]) j++;
+        if (j >= g_grow_n || g_grow_ports[j] != ports[i]) { missing = 1; break; }
+      }
+      if (!missing && g_grow_n - n <= GROW_STALE_MAX) { ok = 1; goto out; }
+    }
+  }
+  {
+    char filter[GROW_PORTS_MAX * 48 + 1024];
+    HANDLE h = INVALID_HANDLE_VALUE;
+    DWORD err = 0;
+    for (int skip = 1; skip >= 0 && h == INVALID_HANDLE_VALUE; skip--) {
+      if (grow_filter(filter, sizeof filter, ports, all ? 0 : n, skip) != 0) continue;
+      h = p_Open(filter, WINDIVERT_LAYER_NETWORK, GROW_PRIORITY, 0);
+      if (h == INVALID_HANDLE_VALUE) err = GetLastError();
+    }
+    if (h == INVALID_HANDLE_VALUE) {
+      if (!g_grow_failed) {
+        g_grow_failed = 1;
+        printf("{\"type\":\"grow_open\",\"err\":%lu}\n", (unsigned long)err);
+        fflush(stdout);
+      }
+      ok = g_grow_handle != INVALID_HANDLE_VALUE && g_grow_all;
+      goto out;
+    }
+    InterlockedIncrement(&g_grow_threads);
+    if (thread_spawn(grow_loop, (void *)h, 64 * 1024) != 0) {
+      InterlockedDecrement(&g_grow_threads);
+      p_Close(h);
+      ok = g_grow_handle != INVALID_HANDLE_VALUE && g_grow_all;
+      goto out;
+    }
+    grow_drop_locked();             /* the old one, now that the new one takes the packets */
+    g_grow_handle = h;
+    g_grow_all = all;
+    g_grow_n = all ? 0 : n;
+    if (!all) memcpy(g_grow_ports, ports, sizeof(uint16_t) * (size_t)n);
+    ok = 1;
+  }
+out:
+  LeaveCriticalSection(&g_grow_cs);
+  return ok;
+}
+
+/* 1 when the hook takes this local port's packets (from the packet loop,
+ * right after grow_sync). */
+static int grow_covers(uint16_t sport) {
+  EnterCriticalSection(&g_grow_cs);
+  int r = g_grow_handle != INVALID_HANDLE_VALUE && g_grow_all;
+  for (int i = 0; !r && i < g_grow_n; i++) r = g_grow_ports[i] == sport;
+  LeaveCriticalSection(&g_grow_cs);
+  return r;
+}
+
+/* At a stop or standby: the hook shut, its thread given a moment to close it
+ * (the driver is unloaded right after, which waits for its last handle). */
+static void grow_down(void) {
+  InitOnceExecuteOnce(&g_grow_once, grow_init, NULL, NULL);
+  EnterCriticalSection(&g_grow_cs);
+  grow_drop_locked();
+  LeaveCriticalSection(&g_grow_cs);
+  for (int i = 0; i < 30 && g_grow_threads > 0; i++) Sleep(50);
+}
+
 /* The stronger first segment can be sent this way: a TLS ClientHello to port
  * 443, in the default decoy mode (the fakedsplit modes are a user's own
  * choice, left as they are). With tlsrec, not on a connection whose record
@@ -392,8 +661,8 @@ static int strong_fits(const proto_info *pi, int dport, const uint8_t *pkt, int 
   if (pi->kind != PROTO_TLS || dport != 443 || g_cfg.desync_mode != RAW_DESYNC_FAKE) return 0;
   if (!g_cfg.tlsrec) return 1;
   const uint8_t *tcp = pkt + ihl;
-  return !tcpdpi_xlate_has(rd32be(pkt + 12), rd32be(pkt + 16),
-                           (uint16_t)((tcp[0] << 8) | tcp[1]), (uint16_t)((tcp[2] << 8) | tcp[3]));
+  return !xl_has(rd32be(pkt + 12), rd32be(pkt + 16),
+                 (uint16_t)((tcp[0] << 8) | tcp[1]), (uint16_t)((tcp[2] << 8) | tcp[3]));
 }
 
 /* tlsrec grows a ClientHello only as a program's TLS library sent it, on a
@@ -407,7 +676,8 @@ static int strong_fits(const proto_info *pi, int dport, const uint8_t *pkt, int 
 static int grow_fits(const uint8_t *pkt, int ihl, int poff, int plen) {
   const uint8_t *tcp = pkt + ihl;
   uint16_t sp = (uint16_t)((tcp[0] << 8) | tcp[1]), dp = (uint16_t)((tcp[2] << 8) | tcp[3]);
-  if (tcpdpi_xlate_has(rd32be(pkt + 12), rd32be(pkt + 16), sp, dp)) return 1;
+  if (xl_has(rd32be(pkt + 12), rd32be(pkt + 16), sp, dp)) return 1;
+  if (g_grow_failed) return 0;   /* no hook for grown connections: none grows */
   uint64_t now = now_ms();
   if (rawscope_first_went_strong(pkt + 16, 4, dp, sp, rd32be(pkt + ihl + 4), now)) return 0;
   if (!tcpdpi_hello_one_record(pkt + poff, plen)) { rawscope_count(RAWSCOPE_GROW_SPLIT); return 0; }
@@ -483,9 +753,11 @@ static int handle_outbound(const uint8_t *pkt, int len, int ihl, int tcphl, int 
     int ok = cut > 5 && tcpdpi_build_tlsrec_pair(segs, &ns, pkt, ihl, pkt + ihl, tcphl,
                                                  g_ipid, seq, otl, pkt + poff, plen, cut);
     uint32_t saddr = rd32be(pkt + 12);
-    if (ok && tcpdpi_xlate_begin(saddr, daddr, (uint16_t)((pkt[ihl] << 8) | pkt[ihl + 1]),
-                                 (uint16_t)((pkt[ihl + 2] << 8) | pkt[ihl + 3]),
-                                 seq + (uint32_t)plen, TCPDPI_TLSREC_GROWTH, now_ms())) {
+    uint16_t sport = (uint16_t)((pkt[ihl] << 8) | pkt[ihl + 1]), dport = (uint16_t)((pkt[ihl + 2] << 8) | pkt[ihl + 3]);
+    int grown = ok && xl_begin(saddr, daddr, sport, dport, seq + (uint32_t)plen, TCPDPI_TLSREC_GROWTH);
+    /* Its later packets must come up here before the grown record leaves. */
+    if (grown && !(grow_sync() && grow_covers(sport))) { xl_end(saddr, daddr, sport, dport); grown = 0; }
+    if (grown) {
       g_ipid = (uint16_t)(g_ipid + 2);
       if (decoy) send_fake(pkt, len, ihl, tcphl, poff, pi, decoy_ttl_for(daddr), addr);
       for (int i = 0; i < ns; i++) raw_send(segs[i].data, segs[i].len, addr);
@@ -806,13 +1078,9 @@ static int open_hook(void) {
   for (int udp_how = UDP_PREFILTER_PAYLOAD; udp_how >= UDP_PREFILTER_PORTS && g_handle == INVALID_HANDLE_VALUE; udp_how--) {
     char udp[1024];
     if (udp_windivert_clause(udp, sizeof(udp), g_quic_block, g_udp_fake, udp_how) < 0) continue;
-    /* With tlsrec, every outbound 443 segment is taken (pure ACKs too), so a
-     * grown connection's later sequence numbers can all be shifted; 80 stays
-     * payload-only. Otherwise, payload-bearing 80/443 as before. */
-    int base = g_cfg.tlsrec
-      ? snprintf(filter, sizeof(filter),
-          "(outbound and ip and tcp and (tcp.DstPort == 443 or (tcp.DstPort == 80 and tcp.PayloadLength > 0)))")
-      : snprintf(filter, sizeof(filter),
+    /* Payload-bearing 80/443. With tlsrec, a grown connection's other
+     * packets come up on a hook of their own (grow_sync). */
+    int base = snprintf(filter, sizeof(filter),
           "(outbound and ip and tcp and (tcp.DstPort == 443 or tcp.DstPort == 80) and tcp.PayloadLength > 0)");
     if (udp[0])
       base += snprintf(filter + base, sizeof(filter) - base, " or (outbound and ip and udp and %s)", udp);
@@ -821,9 +1089,6 @@ static int open_hook(void) {
       base += snprintf(filter + base, sizeof(filter) - base, " or (outbound and !loopback and udp and udp.DstPort == 53)");
     for (int watch = 1; watch >= 0; watch--) {
       char sub[256]; sub[0] = 0; int so = 0;
-      /* With tlsrec, every inbound 443 segment is taken so its ack can be
-       * brought back for a grown connection. */
-      if (g_cfg.tlsrec) so += snprintf(sub + so, sizeof(sub) - so, "tcp.SrcPort == 443");
       if (g_cfg.drop_rst) so += snprintf(sub + so, sizeof(sub) - so, "%stcp.Rst", so ? " or " : "");
       if (g_cfg.autottl)  so += snprintf(sub + so, sizeof(sub) - so, "%s(tcp.Syn and tcp.Ack)", so ? " or " : "");
       if (watch)
@@ -894,6 +1159,7 @@ int raw_windows_start(const raw_config *cfg) {
       }
       g_gate = g_cfg.dns_gate > 0 && dnsgate_start(g_cfg.dns_gate, gate_send, (int)sizeof(WINDIVERT_ADDRESS)) == 0;
       ugate_locked(1);
+      grow_sync();   /* connections that grew before the standby */
       printf("{\"type\":\"raw_resumed\",\"n\":%ld,\"dns_gate\":%d,\"udpgate\":%d}\n", (long)InterlockedIncrement(&g_resumes), g_gate, g_ugate);
       fflush(stdout);
       continue;
@@ -921,6 +1187,7 @@ int raw_windows_start(const raw_config *cfg) {
       int ihl = (pkt[0] & 0x0f) * 4;
       if (ihl >= 20 && (int)len >= ihl + 20) {
         const uint8_t *tcp = pkt + ihl;
+        rawscope_count(RAWSCOPE_TCP_SEEN);
         if (g_cfg.drop_rst && (tcp[13] & 0x04) && tcpdpi_is_injected_rst4(pkt, (int)len)) {
           if (rawscope_touched(pkt + 12, 4, now_ms())) {
             rawscope_count(RAWSCOPE_RST_DROPPED);
@@ -942,17 +1209,9 @@ int raw_windows_start(const raw_config *cfg) {
                                  pkt + ihl + tcphl, (int)len - ihl - tcphl, now_ms());
         /* tlsrec: bring the acknowledgement back for a grown connection, and
          * forget it when it ends. */
-        if (g_cfg.tlsrec && (tcp[13] & 0x10)) {                 /* ACK set */
-          uint32_t sa = rd32be(pkt + 12), da = rd32be(pkt + 16);
-          uint16_t sp = (uint16_t)((tcp[0] << 8) | tcp[1]), dp = (uint16_t)((tcp[2] << 8) | tcp[3]);
-          uint32_t ack = rd32be(pkt + ihl + 8);
-          int changed = tcpdpi_xlate_in(sa, da, sp, dp, &ack, now_ms());
-          if (tcp[13] & 0x05) tcpdpi_xlate_end(da, sa, dp, sp);  /* FIN or RST (outbound tuple) */
-          if (changed) {
-            wr32be(pkt + ihl + 8, ack);
-            p_CalcCsum(pkt, len, &addr, 0);
-            UINT s; p_Send(g_handle, pkt, len, &s, &addr); continue;
-          }
+        if (g_cfg.tlsrec && grow_xlate(pkt, len, 0)) {
+          p_CalcCsum(pkt, len, &addr, 0);
+          UINT s; p_Send(g_handle, pkt, len, &s, &addr); continue;
         }
       }
       UINT s; p_Send(g_handle, pkt, len, &s, &addr); continue; /* kept unchanged */
@@ -1015,6 +1274,7 @@ int raw_windows_start(const raw_config *cfg) {
 
     /* TCP: the decoy / desync. Any other protocol is re-injected unchanged. */
     if (proto != 6 || (int)len < ihl + 20) { UINT s; p_Send(g_handle, pkt, len, &s, &addr); continue; }
+    rawscope_count(RAWSCOPE_TCP_SEEN);
     int tcphl = ((pkt[ihl + 12] >> 4) & 0x0f) * 4;
     if (tcphl < 20 || ihl + tcphl > (int)len) { UINT s; p_Send(g_handle, pkt, len, &s, &addr); continue; }
     int poff = ihl + tcphl;
@@ -1024,14 +1284,9 @@ int raw_windows_start(const raw_config *cfg) {
      * ClientHello record we grew (the ClientHello itself has no entry yet, so it
      * falls through to the desync below), and forget the connection on FIN/RST. */
     if (g_cfg.tlsrec) {
-      const uint8_t *tcp = pkt + ihl;
-      uint32_t sa = rd32be(pkt + 12), da = rd32be(pkt + 16);
-      uint16_t sp = (uint16_t)((tcp[0] << 8) | tcp[1]), dp = (uint16_t)((tcp[2] << 8) | tcp[3]);
-      uint32_t s = rd32be(pkt + ihl + 4);
-      int changed = tcpdpi_xlate_out(sa, da, sp, dp, &s, now_ms());
-      if (tcp[13] & 0x05) tcpdpi_xlate_end(sa, da, sp, dp);   /* FIN or RST */
-      if (changed) {
-        wr32be(pkt + ihl + 4, s);
+      /* Now and then: a hook naming fewer ended connections' ports. */
+      if (now_ms() - g_grow_look >= GROW_LOOK_MS) grow_sync();
+      if (grow_xlate(pkt, len, 1)) {
         p_CalcCsum(pkt, len, &addr, 0);
         UINT sent; p_Send(g_handle, pkt, len, &sent, &addr);
         continue;
@@ -1125,6 +1380,7 @@ void raw_windows_pause(void) {
   if (InterlockedCompareExchange(&g_standby, 1, 0) != 0) return;
   if (g_gate) { dnsgate_stop(); g_gate = 0; }
   ugate_locked(0);
+  grow_down();
   HANDLE h = (HANDLE)InterlockedExchangePointer((PVOID volatile *)&g_handle, INVALID_HANDLE_VALUE);
   if (h != INVALID_HANDLE_VALUE) {
     if (p_Shutdown) p_Shutdown(h, 0x1 /*WINDIVERT_SHUTDOWN_RECV*/);
@@ -1144,6 +1400,7 @@ void raw_windows_stop(void) {
   g_run = 0;
   if (g_gate) { dnsgate_stop(); g_gate = 0; }
   ugate_locked(0);
+  grow_down();
   HANDLE h = (HANDLE)InterlockedExchangePointer((PVOID volatile *)&g_handle, INVALID_HANDLE_VALUE);
   if (h != INVALID_HANDLE_VALUE) {
     if (p_Shutdown) p_Shutdown(h, 0x1 /*WINDIVERT_SHUTDOWN_RECV*/);

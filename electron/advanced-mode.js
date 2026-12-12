@@ -198,9 +198,10 @@ function buildArgs(o) {
   // stream before it inspects (#48, Superonline and the like). On by default
   // in Advanced mode — it is the technique that actually gets through such
   // networks, and the stronger one (it also does what the TCP cut does). It
-  // costs a little more (every 443 packet of a connection passes through, to
-  // keep its sequence numbers in step); a user can turn it off with
-  // advancedTlsRec:false.
+  // costs a little more: a split connection's packets all pass through the
+  // engine, to keep its sequence numbers in step (since 2.7.3 only those
+  // connections', never the app's own proxied traffic); a user can turn it
+  // off with advancedTlsRec:false.
   if (t.tlsrec) args.push('--tlsrec', '1');
   // Windows: another program uses the WinDivert driver too (rivals.js), so
   // the engine leaves it loaded at stop instead of unloading it (#56).
