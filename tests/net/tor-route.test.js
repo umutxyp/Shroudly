@@ -232,6 +232,57 @@ function fakeSpawn(runs) {
     pr.stop();
   }
 
+  {
+    // One's own bridges (issue #128): pasted as they come; tried first, alone.
+    const P = TorRoute.parseOwnBridges;
+    const fp = '0123456789ABCDEF0123456789ABCDEF01234567';
+    const got = P([
+      `Bridge obfs4 198.51.100.7:443 ${fp} cert=abc+/= iat-mode=0`,
+      '  webtunnel [2001:db8::5]:443 EEEE url=https://w2.example/p ver=0.0.1  ',
+      '',
+      '# from @GetBridgesBot',
+      `meek 192.0.2.20:80 ${fp} url=https://m.example front=f.example`,
+      `203.0.113.9:9001 ${fp}`,
+      'snowflake 192.0.2.3:80 2B28 fingerprint=2B28 url=https://x.example/',
+      'hello world',
+      'vmess://abc',
+      `obfs4 198.51.100.7:443 ${fp} cert=abc+/= iat-mode=0`,
+    ].join('\r\n'));
+    t.ok(got.lines.length === 5 && got.dropped === 2, `kept the 5 bridges, left out the 2 other lines (${got.lines.length}, ${got.dropped})`);
+    t.ok(got.lines[0] === `obfs4 198.51.100.7:443 ${fp} cert=abc+/= iat-mode=0` && got.lines[1].startsWith('webtunnel [2001:db8::5]:443 EEEE')
+      && got.lines[2].startsWith('meek_lite 192.0.2.20:80') && got.lines[3] === `203.0.113.9:9001 ${fp}`,
+    '"Bridge " taken off, spaces tidied, "meek" as meek_lite, a plain bridge kept, a repeat once');
+    t.ok(P('').lines.length === 0 && P(null).lines.length === 0 && P('obfs4 nohost cert=x').dropped === 1 && P('obfs4 1.2.3.4:443\nobfs4 x').lines.length === 1,
+      'nothing, or a line without an address: no bridge');
+    const rc = TorRoute.torrc({ port: 9, dataDir: '/d', lyrebird: './lyrebird', bridges: { snowflake: ['snowflake 192.0.2.3:80 X'] }, stage: 'own', ownerPid: 1,
+      own: [`obfs4 198.51.100.7:443 ${fp} cert=c iat-mode=0`, `203.0.113.9:9001 ${fp}`] });
+    t.ok(/ClientTransportPlugin obfs4 exec \.\/lyrebird\n/.test(rc) && rc.includes('Bridge obfs4 198.51.100.7:443') && rc.includes(`Bridge 203.0.113.9:9001 ${fp}`) && !rc.includes('snowflake'),
+      'the torrc of one\'s own: those bridges alone, the transport of each, none for a plain one');
+    const plain = TorRoute.torrc({ port: 9, dataDir: '/d', lyrebird: './lyrebird', bridges: {}, stage: 'own', ownerPid: 1, own: [`203.0.113.9:9001 ${fp}`] });
+    t.ok(!plain.includes('ClientTransportPlugin'), 'plain bridges alone: no transport line');
+
+    const oruns = []; const ologs = [];
+    let own = [`Bridge obfs4 198.51.100.7:443 ${fp} cert=c iat-mode=0`];
+    const orr = new TorRoute({
+      dataDir: data, dir: bin, platform: 'darwin', spawn: fakeSpawn(oruns), ownerPid: 12, stallMs: 300, idleMs: 60000, retryMs: 500,
+      log: (l, m) => ologs.push(`${l} ${m}`), ownBridges: () => own,
+    });
+    await orr.prepare();
+    orr.need();
+    t.ok(oruns[0] && orr.status().stage === 'own' && oruns[0].torrc.includes('Bridge obfs4 198.51.100.7:443') && !oruns[0].torrc.includes('snowflake'),
+      'one\'s own bridges first, alone');
+    t.ok(ologs.some((l) => /through your own bridges \(1: obfs4\)/.test(l)), 'said, with how many and of which kind');
+    await H.sleep(350);
+    t.ok(oruns[1] && orr.status().stage === 'snowflake' && ologs.some((l) => /your own bridges did not get through/.test(l)),
+      'no progress with them: Snowflake and the usual ways after them');
+    orr.stop();
+    own = [];
+    const nr = []; const n2 = new TorRoute({ dataDir: data, dir: bin, platform: 'darwin', spawn: fakeSpawn(nr), ownerPid: 13, stallMs: 300, idleMs: 60000, retryMs: 500, ownBridges: () => own });
+    await n2.prepare(); n2.need();
+    t.ok(nr[0] && n2.status().stage === 'snowflake', 'none of one\'s own: Snowflake first, as before');
+    n2.stop();
+  }
+
   fs.rmSync(dir, { recursive: true, force: true });
 
   console.log(`tor-route: ${t.count} passed`);

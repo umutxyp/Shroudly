@@ -154,10 +154,41 @@ function mergeBridges(country, bundled) {
   return out;
 }
 
-function torrc({ port, dataDir, lyrebird, bridges, stage, ownerPid, pins = null }) {
+/* The user's own bridges (Settings, issue #128): lines as
+ * bridges.torproject.org, Telegram's @GetBridgesBot or a friend give them,
+ * pasted as they come: "Bridge " in front or not, blank lines and # comments
+ * left out. A pluggable transport this Tor has (obfs4, webtunnel, snowflake,
+ * meek_lite) or a plain bridge (address:port [fingerprint]). Returns
+ * { lines, dropped }: the kept lines, cleaned and without repeats, and how
+ * many were not bridges. Pure. */
+const OWN_TRANSPORTS = ['obfs4', 'webtunnel', 'snowflake', 'meek_lite'];
+const OWN_MAX = 32;
+function parseOwnBridges(input) {
+  const raw = Array.isArray(input) ? input.join('\n') : String(input || '');
+  const lines = [];
+  let dropped = 0;
+  for (let l of raw.split(/\r?\n/)) {
+    l = l.trim().replace(/\s+/g, ' ');
+    if (!l || l.startsWith('#') || l.startsWith('//')) continue;
+    l = l.replace(/^bridge /i, '');
+    if (/^meek /.test(l)) l = `meek_lite ${l.slice(5)}`;
+    const first = l.split(' ')[0];
+    const transport = OWN_TRANSPORTS.includes(first);
+    const plain = /^(\d{1,3}(\.\d{1,3}){3}|\[[0-9a-fA-F:]+\]):\d{1,5}( [0-9A-Fa-f]{40})?$/.test(l);
+    const ok = l.length < 2000 && /^[\x21-\x7e ]+$/.test(l) &&
+      (plain || (transport && /^\S+ (\d{1,3}(\.\d{1,3}){3}|\[[0-9a-fA-F:]+\]):\d{1,5}( |$)/.test(l)));
+    if (!ok) { dropped++; continue; }
+    if (!lines.includes(l) && lines.length < OWN_MAX) lines.push(l);
+  }
+  return { lines, dropped };
+}
+
+function torrc({ port, dataDir, lyrebird, bridges, stage, ownerPid, pins = null, own = null }) {
   const kinds = stage === 'snowflake' ? ['snowflake'] : stage === 'country' ? ['webtunnel', 'obfs4', 'snowflake', 'meek'] : ['snowflake', 'meek', 'obfs4', 'webtunnel'];
-  const lines = bridges ? kinds.flatMap((k) => bridges[k] || []).map(withPeers).map((l) => pinWebtunnel(l, pins)) : [];
-  const transports = [...new Set(lines.map((l) => l.split(' ')[0]))];
+  // The user's own bridges: those alone, as they gave them.
+  const lines = stage === 'own' ? (own || []).map(withPeers).map((l) => pinWebtunnel(l, pins))
+    : bridges ? kinds.flatMap((k) => bridges[k] || []).map(withPeers).map((l) => pinWebtunnel(l, pins)) : [];
+  const transports = [...new Set(lines.map((l) => l.split(' ')[0]).filter((x) => /^[a-z_0-9]+$/.test(x)))];
   const q = (p) => `"${String(p).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
   const out = [
     `SocksPort 127.0.0.1:${port}`,
@@ -172,7 +203,8 @@ function torrc({ port, dataDir, lyrebird, bridges, stage, ownerPid, pins = null 
     // part of it; a user folder with a space in it (Windows) would break it.
     // So lyrebird by its name alone: Tor runs in its own folder (cwd), which
     // is lyrebird's.
-    `ClientTransportPlugin ${transports.join(',')} exec ${lyrebird}`,
+    // Plain bridges alone need no transport.
+    ...(transports.length ? [`ClientTransportPlugin ${transports.join(',')} exec ${lyrebird}`] : []),
     ...lines.map((l) => `Bridge ${l}`),
   ];
   return `${out.join('\n')}\n`;
@@ -199,7 +231,7 @@ class TorRoute {
    *                without it, only a Tor already in place is used
    */
   constructor({ dataDir, log, onChange, dir = null, platform = process.platform, spawn: sp = spawn, ownerPid = process.pid,
-    stallMs = STALL_MS, idleMs = IDLE_MS, retryMs = RETRY_MS, fetch = null, countryBridges = null, remote = null, resolve = null } = {}) {
+    stallMs = STALL_MS, idleMs = IDLE_MS, retryMs = RETRY_MS, fetch = null, countryBridges = null, remote = null, resolve = null, ownBridges = null } = {}) {
     this.dataDir = dataDir;
     // The remote settings (remote-config.js): torAllowed, torBridges.
     this.remote = remote || (() => ({}));
@@ -218,6 +250,9 @@ class TorRoute {
      * these there. Asked once the bundle's did not get through; once they
      * have, the next start goes to them at once. */
     this.countryBridges = countryBridges;
+    // () => the user's own bridge lines (Settings, issue #128): tried first,
+    // alone; the usual ways after them.
+    this.ownBridges = ownBridges;
     // async (name) => [addresses], over encrypted DNS (the engine's); the
     // addresses webtunnel bridges are dialled at (pinWebtunnel).
     this.resolve = resolve;
@@ -300,7 +335,11 @@ class TorRoute {
     }
     this._remoteOffSaid = false;
     if (this.state === 'failed' && Date.now() - this.failedAt < this.retryMs) return;
-    const first = this._countryWorked && this._country ? 'country' : 'snowflake';
+    const first = this._own().length ? 'own' : this._countryWorked && this._country ? 'country' : 'snowflake';
+    if (first === 'own' && this.present() && this._unpinned({ webtunnel: this._own() }).length) {
+      this._pin({ webtunnel: this._own() }).then(() => { if (!this.proc && this.port && !this._fetching) this._start(first); });
+      return;
+    }
     if (first === 'country' && this.present() && this._unpinned(mergeBridges(this._country.bridges, {})).length) {
       this._pin(mergeBridges(this._country.bridges, {})).then(() => { if (!this.proc && this.port && !this._fetching) this._start(first); });
       return;
@@ -332,7 +371,8 @@ class TorRoute {
     try { fs.mkdirSync(data, { recursive: true, mode: 0o700 }); fs.chmodSync(data, 0o700); } catch {}
     const rc = path.join(base, 'torrc');
     const pt = this.platform === 'win32' ? path.basename(f.lyrebird) : `./${path.basename(f.lyrebird)}`;
-    fs.writeFileSync(rc, torrc({ port: this.port, dataDir: data, lyrebird: pt, bridges, stage, ownerPid: this.ownerPid, pins: this._pins }), { mode: 0o600 });
+    const own = stage === 'own' ? this._own() : null;
+    fs.writeFileSync(rc, torrc({ port: this.port, dataDir: data, lyrebird: pt, bridges, stage, ownerPid: this.ownerPid, pins: this._pins, own }), { mode: 0o600 });
     // An empty defaults file: nothing of a Tor installed on this computer.
     fs.writeFileSync(path.join(base, 'torrc-defaults-none'), '', { mode: 0o600 });
     const env = { ...process.env };
@@ -353,7 +393,9 @@ class TorRoute {
     this.stage = stage;
     this.state = 'starting';
     this.progress = 0;
-    this.log('info', stage === 'snowflake'
+    this.log('info', stage === 'own'
+      ? `The last way out: starting Tor through your own bridges (${own.length}: ${[...new Set(own.map((l) => (/^[a-z_0-9]+ /.test(l) ? l.split(' ')[0] : 'plain')))].join(', ')})`
+      : stage === 'snowflake'
       ? 'The last way out: starting Tor through Snowflake, for sites nothing else opened'
       : stage === 'country'
         ? `The last way out: Tor through the bridges the Tor Project gives for this country (${Object.keys(bridges).join(', ')})`
@@ -394,7 +436,7 @@ class TorRoute {
           this._usedAt = Date.now();
           this._armIdle();
           if (this.stage === 'country') this._countryWorked = true;
-          this.log('info', `The last way out is ready: Tor through ${this.stage === 'snowflake' ? 'Snowflake' : this.stage === 'country' ? 'this country\'s bridges' : 'its bridges'}`);
+          this.log('info', `The last way out is ready: Tor through ${this.stage === 'own' ? 'your own bridges' : this.stage === 'snowflake' ? 'Snowflake' : this.stage === 'country' ? 'this country\'s bridges' : 'its bridges'}`);
         }
         this._changed();
       }
@@ -411,7 +453,10 @@ class TorRoute {
     clearTimeout(this._timers.stall);
     this._timers.stall = setTimeout(() => {
       if (gen !== this._gen || this.state !== 'starting') return;
-      if (this.stage === 'snowflake') this._start('all');
+      if (this.stage === 'own') {
+        this.log('info', 'The last way out: your own bridges did not get through; trying Snowflake and Tor\'s other ways');
+        this._start('snowflake');
+      } else if (this.stage === 'snowflake') this._start('all');
       else if (this.stage === 'all') this._tryCountry(gen);
       else { if (this.stage === 'country') this._countryWorked = false; this._fail(`Tor did not get through (${this.progress}%)`); }
     }, this.stallMs);
@@ -459,6 +504,18 @@ class TorRoute {
     };
     await Promise.race([Promise.all(hosts.map(one)), new Promise((r) => { const t = setTimeout(r, PIN_WAIT_MS); if (t.unref) t.unref(); })]);
     if (got) this.log('info', `The last way out: ${got} webtunnel bridge address${got === 1 ? '' : 'es'} looked up over encrypted DNS, not the network's`);
+  }
+
+  _own() {
+    let v = null;
+    try { v = this.ownBridges ? this.ownBridges() : null; } catch {}
+    return v ? parseOwnBridges(v).lines : [];
+  }
+
+  /* The user changed their own bridges: a Tor that failed is tried again at
+   * the next need, not after its wait; one that runs keeps running. */
+  ownChanged() {
+    if (this.state === 'failed') { this.failedAt = 0; this.state = 'off'; this._changed(); }
   }
 
   /* The engine's count of connections it carried (its STATS line). */
@@ -544,6 +601,7 @@ module.exports.asciiDir = asciiDir;
 module.exports.withPeers = withPeers;
 module.exports.SNOWFLAKE_PEERS = SNOWFLAKE_PEERS;
 module.exports.mergeBridges = mergeBridges;
+module.exports.parseOwnBridges = parseOwnBridges;
 module.exports.pinWebtunnel = pinWebtunnel;
 module.exports.webtunnelHost = webtunnelHost;
 module.exports.publicAddr = publicAddr;

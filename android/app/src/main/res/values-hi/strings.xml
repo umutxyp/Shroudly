@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">आपके फ़ोन ने Shroudly बंद कर दिया। सुरक्षा फिर से चालू करने के लिए टैप करें।</string>
     <string name="androidLockdownOffline">इंटरनेट नहीं: Shroudly अभी इस नेटवर्क पर कनेक्ट नहीं कर पा रहा, और Android को बिना VPN के कनेक्शन ब्लॉक करने के लिए सेट किया गया है। Shroudly कोशिश जारी रखे हुए है।</string>
     <string name="androidLockdownStop">Android बिना VPN के कनेक्शन ब्लॉक करने के लिए सेट है, इसलिए जब तक Shroudly बंद है, ऐप्स को इंटरनेट नहीं मिलता।</string>
+    <string name="androidMakerHuawei">सेटिंग्स → बैटरी → ऐप लॉन्च → Shroudly: «अपने आप प्रबंधित करें» बंद करें और तीनों स्विच चालू रखें।</string>
+    <string name="androidMakerKills">Android, Shroudly को चलने देता है, पर इस फ़ोन के अपने बैटरी मैनेजर ने सुरक्षा के दौरान फिर भी इसे बंद कर दिया और गेम व कॉल कट गए। वहाँ भी अनुमति दें:</string>
+    <string name="androidMakerOppo">सेटिंग्स → बैटरी → Shroudly (या ऐप्स → Shroudly → बैटरी): «बैकग्राउंड गतिविधि की अनुमति» और «ऑटो लॉन्च की अनुमति» चालू करें।</string>
+    <string name="androidMakerOther">फ़ोन की बैटरी और ऐप सेटिंग्स में Shroudly को अपने आप शुरू होने और बैकग्राउंड में चलने दें, और इसे हाल के ऐप्स में लॉक करें।</string>
+    <string name="androidMakerSamsung">सेटिंग्स → बैटरी → बैकग्राउंड उपयोग सीमाएँ → कभी न सोने वाले ऐप्स → Shroudly जोड़ें।</string>
+    <string name="androidMakerVivo">सेटिंग्स → बैटरी → बैकग्राउंड बिजली खपत (बैकग्राउंड में ज़्यादा खपत) → Shroudly → अनुमति दें; सेटिंग्स → ऐप्स → ऑटोस्टार्ट → Shroudly चालू; और Shroudly को हाल के ऐप्स में लॉक करें।</string>
+    <string name="androidMakerXiaomi">सेटिंग्स → ऐप्स → Shroudly: ऑटोस्टार्ट चालू, और बैटरी सेवर → कोई प्रतिबंध नहीं; और Shroudly को हाल के ऐप्स में लॉक करें।</string>
     <string name="androidModeProxy">केवल प्रॉक्सी (आपका दूसरा VPN बना रहता है)</string>
     <string name="androidModeProxyDesc">Shroudly 127.0.0.1:{port} पर प्रॉक्सी के रूप में चलता है (SOCKS5 और HTTP) और VPN को किसी दूसरे ऐप के लिए छोड़ देता है। केवल वे ऐप्स Shroudly से गुज़रते हैं जो इसे उपयोग करने के लिए सेट हैं: Wi-Fi नेटवर्क की प्रॉक्सी (होस्ट 127.0.0.1, पोर्ट {port}) या ऐप की अपनी प्रॉक्सी सेटिंग।</string>
     <string name="androidModeSwitching">सुरक्षा नए मोड में फिर से शुरू हो रही है।</string>
@@ -347,7 +354,7 @@
     <string name="upload">अपलोड</string>
     <string name="uptime">सक्रिय समय</string>
     <string name="versionLabel">संस्करण {version}</string>
-    <string name="whatsNewAndroid">आपका अपना सर्वर अब कई सर्वर रखता है: एक टैप से उनके बीच बदलें, या किसी को हटाए बिना उसका इस्तेमाल बंद करें।\nजिन नेटवर्क पर Google के कुछ सर्वर ब्लॉक हैं, वहाँ YouTube की तस्वीरें ज़्यादा बार लोड होती हैं: Shroudly जवाब देने वाले Google के कई सर्वर याद रखता है और उन्हें एक-एक करके आज़माता है।</string>
+    <string name="whatsNewAndroid">अगर फ़ोन का अपना बैटरी मैनेजर फिर भी Shroudly को बंद कर दे (vivo, Xiaomi, Huawei, Samsung, OPPO और अन्य), तो Shroudly अब यह बताता है और दिखाता है कि उस कंपनी की सेटिंग कहाँ है।\nआपका अपना सर्वर अब कई सर्वर रखता है: एक टैप से उनके बीच बदलें, या किसी को हटाए बिना उसका इस्तेमाल बंद करें।\nजिन नेटवर्क पर Google के कुछ सर्वर ब्लॉक हैं, वहाँ YouTube की तस्वीरें ज़्यादा बार लोड होती हैं: Shroudly जवाब देने वाले Google के कई सर्वर याद रखता है और उन्हें एक-एक करके आज़माता है।</string>
     <string name="whatsNewOk">समझ गया</string>
     <string name="whatsNewTitle">{version} में नया क्या है</string>
 </resources>

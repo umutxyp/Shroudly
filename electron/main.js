@@ -1612,6 +1612,8 @@ app.whenReady().then(async () => {
   let torWasReady = false;
   const torRoute = new TorRoute({
     dataDir: app.getPath('userData'), log: addLog, remote: remoteSettings,
+    // The user's own bridges (Settings, issue #128), tried first.
+    ownBridges: () => store.get('torOwnBridges', []),
     // Webtunnel bridges' names over encrypted DNS, never the network's
     // (tor-route.js pinWebtunnel).
     resolve: (name) => (engine && engine.dohPort ? AroundWatch.addrsVia(engine.dohPort)(name) : Promise.resolve([])),
@@ -3957,6 +3959,15 @@ ipcMain.handle('settings:set', (e, key, value) => {
   if (key === 'ownServer') return setOwnServer(value);
   if (key === 'ownServerRemove') return removeOwnServer(value);
   if (key === 'ownServers') return { success: false };
+  // One's own Tor bridges (issue #128): kept cleaned, the lines that are not
+  // bridges said back.
+  if (key === 'torOwnBridges') {
+    const { lines, dropped } = TorRoute.parseOwnBridges(value);
+    if (lines.length) store.set('torOwnBridges', lines); else store.delete('torOwnBridges');
+    addLog('info', lines.length ? `Tor: ${lines.length} bridge${lines.length === 1 ? '' : 's'} of your own, tried first` : 'Tor: no bridges of your own');
+    if (engine && engine.tor) engine.tor.ownChanged();
+    return { success: true, lines, dropped };
+  }
   // No list of one's own: follow the automatic list again.
   if (key === 'siteList' && !Array.isArray(value)) store.delete('siteList');
   else store.set(key, value);

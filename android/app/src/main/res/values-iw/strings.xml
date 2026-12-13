@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">הטלפון סגר את Shroudly. הקישו כדי להפעיל שוב את ההגנה.</string>
     <string name="androidLockdownOffline">אין אינטרנט: Shroudly לא מצליח לעבור ברשת הזו כרגע, ו־Android מוגדרת לחסום חיבורים בלי VPN. Shroudly ממשיך לנסות.</string>
     <string name="androidLockdownStop">Android מוגדר לחסום חיבורים בלי VPN, ולכן כל עוד Shroudly כבוי, לאפליקציות אין אינטרנט.</string>
+    <string name="androidMakerHuawei">הגדרות ← סוללה ← הפעלת אפליקציות ← Shroudly: כבה את «ניהול אוטומטי» והשאר את שלושת המתגים מופעלים.</string>
+    <string name="androidMakerKills">Android מאפשר ל-Shroudly לפעול, אבל מנהל הסוללה של הטלפון עצמו סגר אותו בכל זאת בזמן שהגן עליך, ומשחקים ושיחות נותקו. אפשר לו גם שם:</string>
+    <string name="androidMakerOppo">הגדרות ← סוללה ← Shroudly (או אפליקציות ← Shroudly ← סוללה): הפעל את «אפשר פעילות ברקע» ואת «אפשר הפעלה אוטומטית».</string>
+    <string name="androidMakerOther">בהגדרות הסוללה והאפליקציות של הטלפון אפשר ל-Shroudly להתחיל מעצמו ולפעול ברקע, ונעל אותו ברשימת האפליקציות האחרונות.</string>
+    <string name="androidMakerSamsung">הגדרות ← סוללה ← מגבלות שימוש ברקע ← אפליקציות שלעולם לא נרדמות ← הוסף את Shroudly.</string>
+    <string name="androidMakerVivo">הגדרות ← סוללה ← צריכת חשמל ברקע (צריכה גבוהה ברקע) ← Shroudly ← אפשר; הגדרות ← אפליקציות ← הפעלה אוטומטית ← Shroudly מופעל; ונעל את Shroudly ברשימת האפליקציות האחרונות.</string>
+    <string name="androidMakerXiaomi">הגדרות ← אפליקציות ← Shroudly: הפעלה אוטומטית מופעלת, וחיסכון בסוללה ← ללא הגבלות; ונעל את Shroudly ברשימת האפליקציות האחרונות.</string>
     <string name="androidModeProxy">פרוקסי בלבד (ה-VPN האחר שלך נשאר)</string>
     <string name="androidModeProxyDesc">Shroudly פועל כפרוקסי ב-‎127.0.0.1:{port}‎ ‏(SOCKS5 ו-HTTP) ומשאיר את ה-VPN לאפליקציה אחרת. רק אפליקציות שהוגדרו להשתמש בו עוברות דרך Shroudly: הפרוקסי של רשת ה-Wi-Fi (מארח 127.0.0.1, פורט {port}) או הגדרת הפרוקסי של האפליקציה עצמה.</string>
     <string name="androidModeSwitching">ההגנה מופעלת מחדש במצב החדש.</string>
@@ -347,7 +354,7 @@
     <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
-    <string name="whatsNewAndroid">השרת שלך שומר עכשיו כמה שרתים: עברו ביניהם בנגיעה אחת, או הפסיקו להשתמש באחד בלי למחוק אותו.\nהתמונות של YouTube נטענות לעיתים קרובות יותר ברשתות שחוסמות חלק מהשרתים של Google: Shroudly זוכר כמה שרתים של Google שעונים ומנסה אותם בזה אחר זה.</string>
+    <string name="whatsNewAndroid">אם מנהל הסוללה של הטלפון עצמו סוגר את Shroudly בכל זאת (vivo,‏ Xiaomi,‏ Huawei,‏ Samsung,‏ OPPO ואחרים), Shroudly אומר זאת עכשיו ומראה איפה ההגדרה של אותו יצרן.\nהשרת שלך שומר עכשיו כמה שרתים: עברו ביניהם בנגיעה אחת, או הפסיקו להשתמש באחד בלי למחוק אותו.\nהתמונות של YouTube נטענות לעיתים קרובות יותר ברשתות שחוסמות חלק מהשרתים של Google: Shroudly זוכר כמה שרתים של Google שעונים ומנסה אותם בזה אחר זה.</string>
     <string name="whatsNewOk">הבנתי</string>
     <string name="whatsNewTitle">מה חדש בגרסה {version}</string>
 </resources>

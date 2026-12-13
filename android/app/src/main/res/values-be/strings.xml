@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">Тэлефон закрыў Shroudly. Націсніце, каб зноў уключыць абарону.</string>
     <string name="androidLockdownOffline">Няма інтэрнэту: Shroudly зараз не можа прабіцца ў гэтай сетцы, а Android наладжаны блакаваць злучэнні без VPN. Shroudly працягвае спробы.</string>
     <string name="androidLockdownStop">Android наладжаны блакаваць злучэнні без VPN, таму пакуль Shroudly выключаны, у праграм няма інтэрнэту.</string>
+    <string name="androidMakerHuawei">Налады → Батарэя → Запуск праграм → Shroudly: выключыце «Аўтаматычнае кіраванне» і пакіньце ўсе тры пераключальнікі ўключанымі.</string>
+    <string name="androidMakerKills">Android дазваляе Shroudly працаваць, але ўласны менеджар батарэі гэтага тэлефона ўсё роўна закрыў яго, пакуль ён вас бараніў, і гульні і званкі абрываліся. Дазвольце і там:</string>
+    <string name="androidMakerOppo">Налады → Батарэя → Shroudly (або Праграмы → Shroudly → Батарэя): уключыце «Дазволіць фонавую актыўнасць» і «Дазволіць аўтазапуск».</string>
+    <string name="androidMakerOther">У наладах батарэі і праграм тэлефона дазвольце Shroudly запускацца самому і працаваць у фоне, і замацуйце яго ў спісе нядаўніх праграм.</string>
+    <string name="androidMakerSamsung">Налады → Батарэя → Абмежаванні фонавага выкарыстання → Праграмы без рэжыму сну → дадайце Shroudly.</string>
+    <string name="androidMakerVivo">Налады → Батарэя → Энергаспажыванне ў фоне (Высокае энергаспажыванне ў фоне) → Shroudly → Дазволіць; Налады → Праграмы → Аўтазапуск → Shroudly ўкл.; і замацуйце Shroudly ў спісе нядаўніх праграм.</string>
+    <string name="androidMakerXiaomi">Налады → Праграмы → Shroudly: Аўтазапуск ўкл., Эканомія зараду → Без абмежаванняў; і замацуйце Shroudly ў спісе нядаўніх праграм.</string>
     <string name="androidModeProxy">Толькі проксі (ваш іншы VPN застаецца)</string>
     <string name="androidModeProxyDesc">Shroudly працуе як проксі на 127.0.0.1:{port} (SOCKS5 і HTTP) і пакідае VPN іншай праграме. Праз Shroudly ідуць толькі праграмы, настроеныя на яго: проксі сеткі Wi-Fi (хост 127.0.0.1, порт {port}) або ўласная налада проксі ў праграме.</string>
     <string name="androidModeSwitching">Абарона перазапускаецца ў новым рэжыме.</string>
@@ -347,7 +354,7 @@
     <string name="upload">Запампоўка</string>
     <string name="uptime">Час працы</string>
     <string name="versionLabel">Версія {version}</string>
-    <string name="whatsNewAndroid">Свой сервер цяпер захоўвае некалькі сервераў: пераключайцеся паміж імі адным дотыкам або перастаньце карыстацца адным, не выдаляючы яго.\nВыявы YouTube загружаюцца часцей у сетках, дзе заблакаваная частка сервераў Google: Shroudly запамінае некалькі сервераў Google, якія адказваюць, і спрабуе іх па чарзе.</string>
+    <string name="whatsNewAndroid">Калі ўласны менеджар батарэі тэлефона ўсё роўна закрывае Shroudly (vivo, Xiaomi, Huawei, Samsung, OPPO і іншыя), Shroudly цяпер кажа пра гэта і паказвае, дзе налада гэтага вытворцы.\nСвой сервер цяпер захоўвае некалькі сервераў: пераключайцеся паміж імі адным дотыкам або перастаньце карыстацца адным, не выдаляючы яго.\nВыявы YouTube загружаюцца часцей у сетках, дзе заблакаваная частка сервераў Google: Shroudly запамінае некалькі сервераў Google, якія адказваюць, і спрабуе іх па чарзе.</string>
     <string name="whatsNewOk">Зразумела</string>
     <string name="whatsNewTitle">Што новага ў {version}</string>
 </resources>

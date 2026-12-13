@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">Телефон Shroudly-ро пӯшид. Барои дубора фаъол кардани ҳимоя ламс кунед.</string>
     <string name="androidLockdownOffline">Интернет нест: Shroudly ҳоло дар ин шабака пайваст шуда наметавонад, ва Android барои манъ кардани пайвастҳои бе VPN танзим шудааст. Shroudly кӯшишро идома медиҳад.</string>
     <string name="androidLockdownStop">Android барои манъ кардани пайвастҳои бе VPN танзим шудааст, бинобар ин то вақте Shroudly хомӯш аст, барномаҳо интернет надоранд.</string>
+    <string name="androidMakerHuawei">Танзимот → Батарея → Оғози барнома → Shroudly: «Идоракунии худкор»-ро хомӯш кунед ва ҳар се калидро фаъол гузоред.</string>
+    <string name="androidMakerKills">Android ба Shroudly иҷозати кор медиҳад, аммо мудири батареяи худи ин телефон онро ҳангоми ҳифзи шумо боз пӯшид ва бозиҳо ва зангҳо қатъ шуданд. Дар он ҷо ҳам иҷозат диҳед:</string>
+    <string name="androidMakerOppo">Танзимот → Батарея → Shroudly (ё Барномаҳо → Shroudly → Батарея): «Фаъолият дар замина» ва «Худоғозкунӣ»-ро иҷозат диҳед.</string>
+    <string name="androidMakerOther">Дар танзимоти батарея ва барномаҳои телефон ба Shroudly иҷозат диҳед, ки худ оғоз ёбад ва дар замина кор кунад, ва онро дар барномаҳои охирин қулф кунед.</string>
+    <string name="androidMakerSamsung">Танзимот → Батарея → Маҳдудиятҳои истифода дар замина → Барномаҳое, ки ҳеҷ гоҳ хоб намераванд → Shroudly илова кунед.</string>
+    <string name="androidMakerVivo">Танзимот → Батарея → Масрафи нерӯ дар замина (Масрафи баланди нерӯ дар замина) → Shroudly → Иҷозат; Танзимот → Барномаҳо → Худоғозкунӣ → Shroudly фаъол; ва Shroudly-ро дар барномаҳои охирин қулф кунед.</string>
+    <string name="androidMakerXiaomi">Танзимот → Барномаҳо → Shroudly: Худоғозкунӣ фаъол, Сарфаи батарея → Бе маҳдудият; ва Shroudly-ро дар барномаҳои охирин қулф кунед.</string>
     <string name="androidModeProxy">Танҳо прокси (VPN-и дигаратон мемонад)</string>
     <string name="androidModeProxyDesc">Shroudly дар 127.0.0.1:{port} ҳамчун прокси кор мекунад (SOCKS5 ва HTTP) ва VPN-ро ба барномаи дигар мегузорад. Танҳо барномаҳое, ки барои истифодаи он танзим шудаанд, аз Shroudly мегузаранд: проксии шабакаи Wi-Fi (хост 127.0.0.1, порт {port}) ё танзими проксии худи барнома.</string>
     <string name="androidModeSwitching">Ҳимоя дар реҷаи нав аз нав оғоз мешавад.</string>
@@ -347,7 +354,7 @@
     <string name="upload">Ирсол</string>
     <string name="uptime">Вақти кор</string>
     <string name="versionLabel">Версияи {version}</string>
-    <string name="whatsNewAndroid">Сервери шахсии шумо акнун якчанд серверро нигоҳ медорад: байни онҳо бо як ламс гузаред ё истифодаи якеро бе нест кардан қатъ кунед.\nДар шабакаҳое, ки қисме аз серверҳои Google-ро манъ мекунанд, расмҳои YouTube бештар бор мешаванд: Shroudly якчанд сервери ҷавобдиҳандаи Google-ро дар хотир нигоҳ медорад ва онҳоро паи ҳам месанҷад.</string>
+    <string name="whatsNewAndroid">Агар мудири батареяи худи телефон Shroudly-ро боз пӯшад (vivo, Xiaomi, Huawei, Samsung, OPPO ва дигарон), Shroudly акнун инро мегӯяд ва нишон медиҳад, ки танзими он истеҳсолкунанда куҷост.\nСервери шахсии шумо акнун якчанд серверро нигоҳ медорад: байни онҳо бо як ламс гузаред ё истифодаи якеро бе нест кардан қатъ кунед.\nДар шабакаҳое, ки қисме аз серверҳои Google-ро манъ мекунанд, расмҳои YouTube бештар бор мешаванд: Shroudly якчанд сервери ҷавобдиҳандаи Google-ро дар хотир нигоҳ медорад ва онҳоро паи ҳам месанҷад.</string>
     <string name="whatsNewOk">Фаҳмо</string>
     <string name="whatsNewTitle">Навигариҳои {version}</string>
 </resources>

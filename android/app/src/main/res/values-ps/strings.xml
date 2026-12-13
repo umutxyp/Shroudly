@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">ستاسو تلیفون Shroudly وتړلو. د ساتنې د بیا چالانولو لپاره ټک وکړئ.</string>
     <string name="androidLockdownOffline">انټرنېټ نشته: Shroudly اوس مهال په دې شبکه کې نشي نښلېدای، او Android داسې تنظیم شوی چې له VPN پرته اړیکې بندې کړي. Shroudly هڅې ته دوام ورکوي.</string>
     <string name="androidLockdownStop">Android داسې تنظیم شوی چې له VPN پرته اړیکې بندې کړي، نو تر هغه چې Shroudly بند وي، اپونه انټرنېټ نه لري.</string>
+    <string name="androidMakerHuawei">Settings ← Battery ← App launch ← Shroudly: «اتومات مدیریت» بند کړئ او درې واړه سویچونه روښانه پرېږدئ.</string>
+    <string name="androidMakerKills">Android، Shroudly ته د چلېدو اجازه ورکوي، خو د دې تلیفون خپل بیټرۍ مدیر بیا هم د ساتنې پر مهال وتاړه او لوبې او زنګونه پرې شول. هلته هم اجازه ورکړئ:</string>
+    <string name="androidMakerOppo">Settings ← Battery ← Shroudly (یا Apps ← Shroudly ← Battery): «په شالید کې فعالیت ته اجازه» او «اتومات پیل ته اجازه» روښانه کړئ.</string>
+    <string name="androidMakerOther">د تلیفون د بیټرۍ او اپونو په امستنو کې Shroudly ته اجازه ورکړئ چې پخپله پیل شي او په شالید کې وچلېږي، او په وروستیو اپونو کې یې قفل کړئ.</string>
+    <string name="androidMakerSamsung">Settings ← Battery ← د شالید کارونې حدونه ← هغه اپونه چې هېڅکله نه ویده کېږي ← Shroudly ورزیات کړئ.</string>
+    <string name="androidMakerVivo">Settings ← Battery ← په شالید کې د بریښنا لګښت (په شالید کې لوړ لګښت) ← Shroudly ← اجازه؛ Settings ← Apps ← Autostart ← Shroudly روښانه؛ او Shroudly په وروستیو اپونو کې قفل کړئ.</string>
+    <string name="androidMakerXiaomi">Settings ← Apps ← Shroudly: Autostart روښانه، او Battery saver ← بې محدودیته؛ او Shroudly په وروستیو اپونو کې قفل کړئ.</string>
     <string name="androidModeProxy">یوازې پراکسي (ستاسو بل VPN پاتې کېږي)</string>
     <string name="androidModeProxyDesc">Shroudly په ‎127.0.0.1:{port}‎ کې د پراکسي په توګه کار کوي (SOCKS5 او HTTP) او VPN بل اپ ته پرېږدي. یوازې هغه اپونه له Shroudly تېرېږي چې د دې کارولو لپاره تنظیم شوي وي: د Wi-Fi شبکې پراکسي (کوربه 127.0.0.1، پورټ {port}) یا د اپ خپله پراکسي امستنه.</string>
     <string name="androidModeSwitching">ساتنه په نوي حالت کې بیا پیلېږي.</string>
@@ -347,7 +354,7 @@
     <string name="upload">اپلوډ</string>
     <string name="uptime">د کار موده</string>
     <string name="versionLabel">نسخه {version}</string>
-    <string name="whatsNewAndroid">ستاسو خپل سرور اوس څو سرورونه ساتي: د يوې کېکاږلو سره يې ترمنځ واوړئ، يا د يوه کارول پرته له دې چې ړنګ يې کړئ ودروئ.\nپه هغو شبکو کې چې د Google ځینې سرورونه بندوي، د YouTube انځورونه ډېر ځله پورته کېږي: Shroudly د Google څو ځواب ورکوونکي سرورونه په یاد ساتي او یو په بل پسې یې ازمايي.</string>
+    <string name="whatsNewAndroid">که د تلیفون خپل بیټرۍ مدیر بیا هم Shroudly وتړي (vivo، Xiaomi، Huawei، Samsung، OPPO او نور)، Shroudly اوس دا وايي او ښيي چې د هغه جوړوونکي امستنه چېرته ده.\nستاسو خپل سرور اوس څو سرورونه ساتي: د يوې کېکاږلو سره يې ترمنځ واوړئ، يا د يوه کارول پرته له دې چې ړنګ يې کړئ ودروئ.\nپه هغو شبکو کې چې د Google ځینې سرورونه بندوي، د YouTube انځورونه ډېر ځله پورته کېږي: Shroudly د Google څو ځواب ورکوونکي سرورونه په یاد ساتي او یو په بل پسې یې ازمايي.</string>
     <string name="whatsNewOk">پوه شوم</string>
     <string name="whatsNewTitle">په {version} کې نوي څه</string>
 </resources>

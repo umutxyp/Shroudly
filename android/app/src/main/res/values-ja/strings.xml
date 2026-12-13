@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">スマートフォンが Shroudly を終了しました。タップして保護をもう一度オンにします。</string>
     <string name="androidLockdownOffline">インターネットに接続できません：Shroudly は現在このネットワークで通信できず、Android は VPN なしの接続をブロックするよう設定されています。Shroudly は再試行を続けています。</string>
     <string name="androidLockdownStop">Android は VPN なしの接続をブロックするよう設定されているため、Shroudly がオフの間、アプリはインターネットに接続できません。</string>
+    <string name="androidMakerHuawei">設定 → バッテリー → アプリ起動 → Shroudly：「自動管理」をオフにし、3 つのスイッチをすべてオンに。</string>
+    <string name="androidMakerKills">Android は Shroudly の動作を許可していますが、この端末独自のバッテリー管理が保護中の Shroudly を終了させ、ゲームや通話が切れました。そちらでも許可してください：</string>
+    <string name="androidMakerOppo">設定 → バッテリー → Shroudly（またはアプリ → Shroudly → バッテリー）：「バックグラウンドアクティビティを許可」と「自動起動を許可」をオン。</string>
+    <string name="androidMakerOther">端末のバッテリーとアプリの設定で、Shroudly の自動起動とバックグラウンド動作を許可し、履歴画面でロックしてください。</string>
+    <string name="androidMakerSamsung">設定 → バッテリー → バックグラウンドでの使用制限 → スリープさせないアプリ → Shroudly を追加。</string>
+    <string name="androidMakerVivo">設定 → バッテリー → バックグラウンドの電力消費（バックグラウンドの高い電力消費）→ Shroudly → 許可、設定 → アプリ → 自動起動 → Shroudly をオン、そして履歴画面で Shroudly をロック。</string>
+    <string name="androidMakerXiaomi">設定 → アプリ → Shroudly：自動起動をオン、バッテリーセーバー → 制限なし、そして履歴画面で Shroudly をロック。</string>
     <string name="androidModeProxy">プロキシのみ（ほかの VPN はそのまま）</string>
     <string name="androidModeProxyDesc">Shroudly は 127.0.0.1:{port} でプロキシとして動作し（SOCKS5 と HTTP）、VPN はほかのアプリに任せます。Shroudly を通るのは、使うように設定したアプリだけです：Wi-Fi ネットワークのプロキシ（ホスト 127.0.0.1、ポート {port}）またはアプリ自体のプロキシ設定。</string>
     <string name="androidModeSwitching">新しいモードで保護を再開しています。</string>
@@ -347,7 +354,7 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">自分のサーバーに複数のサーバーを保存できるようになりました。タップで切り替えたり、削除せずに使うのをやめたりできます。\nGoogle の一部のサーバーを遮断するネットワークで、YouTube の画像が読み込まれやすくなりました。Shroudly は応答する Google のサーバーをいくつか覚えておき、順に試します。</string>
+    <string name="whatsNewAndroid">端末独自のバッテリー管理が Shroudly を終了させた場合（vivo、Xiaomi、Huawei、Samsung、OPPO など）、Shroudly がそれを知らせ、そのメーカーの設定の場所を示すようになりました。\n自分のサーバーに複数のサーバーを保存できるようになりました。タップで切り替えたり、削除せずに使うのをやめたりできます。\nGoogle の一部のサーバーを遮断するネットワークで、YouTube の画像が読み込まれやすくなりました。Shroudly は応答する Google のサーバーをいくつか覚えておき、順に試します。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
 </resources>

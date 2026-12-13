@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">آپ کے فون نے Shroudly بند کر دیا۔ تحفظ دوبارہ آن کرنے کے لیے تھپتھپائیں۔</string>
     <string name="androidLockdownOffline">انٹرنیٹ نہیں: Shroudly اس وقت اس نیٹ ورک پر جڑ نہیں پا رہا، اور Android کو VPN کے بغیر کنکشن روکنے کے لیے سیٹ کیا گیا ہے۔ Shroudly کوشش جاری رکھے ہوئے ہے۔</string>
     <string name="androidLockdownStop">Android کو VPN کے بغیر کنکشن بلاک کرنے کے لیے سیٹ کیا گیا ہے، اس لیے جب تک Shroudly بند ہے، ایپس کے پاس انٹرنیٹ نہیں ہوتا۔</string>
+    <string name="androidMakerHuawei">Settings ← Battery ← App launch ← Shroudly: «خودکار انتظام» بند کریں اور تینوں سوئچ آن رکھیں۔</string>
+    <string name="androidMakerKills">Android، Shroudly کو چلنے دیتا ہے، لیکن اس فون کے اپنے بیٹری مینیجر نے حفاظت کے دوران پھر بھی اسے بند کر دیا اور گیمز اور کالز کٹ گئیں۔ وہاں بھی اجازت دیں:</string>
+    <string name="androidMakerOppo">Settings ← Battery ← Shroudly (یا Apps ← Shroudly ← Battery): «پس منظر کی سرگرمی کی اجازت» اور «خودکار آغاز کی اجازت» آن کریں۔</string>
+    <string name="androidMakerOther">فون کی بیٹری اور ایپ ترتیبات میں Shroudly کو خود شروع ہونے اور پس منظر میں چلنے دیں، اور اسے حالیہ ایپس میں لاک کریں۔</string>
+    <string name="androidMakerSamsung">Settings ← Battery ← پس منظر کے استعمال کی حدیں ← کبھی نہ سونے والی ایپس ← Shroudly شامل کریں۔</string>
+    <string name="androidMakerVivo">Settings ← Battery ← پس منظر میں بجلی کا استعمال (پس منظر میں زیادہ استعمال) ← Shroudly ← اجازت؛ Settings ← Apps ← Autostart ← Shroudly آن؛ اور Shroudly کو حالیہ ایپس میں لاک کریں۔</string>
+    <string name="androidMakerXiaomi">Settings ← Apps ← Shroudly: Autostart آن، اور Battery saver ← کوئی پابندی نہیں؛ اور Shroudly کو حالیہ ایپس میں لاک کریں۔</string>
     <string name="androidModeProxy">صرف پراکسی (آپ کا دوسرا VPN رہتا ہے)</string>
     <string name="androidModeProxyDesc">Shroudly ‏127.0.0.1:{port} پر پراکسی کے طور پر چلتا ہے (SOCKS5 اور HTTP) اور VPN کسی دوسری ایپ کے لیے چھوڑ دیتا ہے۔ صرف وہ ایپس Shroudly سے گزرتی ہیں جو اسے استعمال کرنے کے لیے سیٹ ہوں: Wi-Fi نیٹ ورک کی پراکسی (ہوسٹ 127.0.0.1، پورٹ {port}) یا ایپ کی اپنی پراکسی سیٹنگ۔</string>
     <string name="androidModeSwitching">تحفظ نئے موڈ میں دوبارہ شروع ہو رہا ہے۔</string>
@@ -347,7 +354,7 @@
     <string name="upload">اپ لوڈ</string>
     <string name="uptime">چلنے کا دورانیہ</string>
     <string name="versionLabel">ورژن {version}</string>
-    <string name="whatsNewAndroid">آپ کا اپنا سرور اب کئی سرور محفوظ رکھتا ہے: ایک ٹیپ سے ان کے درمیان بدلیں، یا کسی کو حذف کیے بغیر اس کا استعمال روک دیں۔\nجن نیٹ ورکس پر Google کے کچھ سرور بند ہیں وہاں YouTube کی تصویریں زیادہ بار لوڈ ہوتی ہیں: Shroudly جواب دینے والے Google کے کئی سرور یاد رکھتا ہے اور انہیں ایک ایک کر کے آزماتا ہے۔</string>
+    <string name="whatsNewAndroid">اگر فون کا اپنا بیٹری مینیجر پھر بھی Shroudly کو بند کر دے (vivo، Xiaomi، Huawei، Samsung، OPPO اور دیگر)، تو Shroudly اب یہ بتاتا ہے اور دکھاتا ہے کہ اس کمپنی کی ترتیب کہاں ہے۔\nآپ کا اپنا سرور اب کئی سرور محفوظ رکھتا ہے: ایک ٹیپ سے ان کے درمیان بدلیں، یا کسی کو حذف کیے بغیر اس کا استعمال روک دیں۔\nجن نیٹ ورکس پر Google کے کچھ سرور بند ہیں وہاں YouTube کی تصویریں زیادہ بار لوڈ ہوتی ہیں: Shroudly جواب دینے والے Google کے کئی سرور یاد رکھتا ہے اور انہیں ایک ایک کر کے آزماتا ہے۔</string>
     <string name="whatsNewOk">سمجھ گیا</string>
     <string name="whatsNewTitle">{version} میں نیا کیا ہے</string>
 </resources>

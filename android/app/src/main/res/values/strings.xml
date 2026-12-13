@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">Your phone turned Shroudly off. Tap to turn protection back on.</string>
     <string name="androidLockdownOffline">No internet: Shroudly cannot get through on this network right now, and Android is set to block connections without a VPN. Shroudly keeps trying.</string>
     <string name="androidLockdownStop">Android is set to block connections without a VPN, so while Shroudly is off, apps have no internet.</string>
+    <string name="androidMakerHuawei">Settings → Battery → App launch → Shroudly: turn off Manage automatically and keep all three switches on.</string>
+    <string name="androidMakerKills">Android lets Shroudly run, but this phone\'s own battery manager still ended it while it protected you, and games and calls dropped. Allow it there too:</string>
+    <string name="androidMakerOppo">Settings → Battery → Shroudly (or Apps → Shroudly → Battery): Allow background activity and Allow auto launch on.</string>
+    <string name="androidMakerOther">In the phone\'s battery and app settings, let Shroudly start by itself and run in the background, and lock it in the recent apps list.</string>
+    <string name="androidMakerSamsung">Settings → Battery → Background usage limits → Never sleeping apps → add Shroudly.</string>
+    <string name="androidMakerVivo">Settings → Battery → Background power consumption (High background power consumption) → Shroudly → Allow; Settings → Apps → Autostart → Shroudly on; and lock Shroudly in the recent apps list.</string>
+    <string name="androidMakerXiaomi">Settings → Apps → Shroudly: Autostart on, and Battery saver → No restrictions; and lock Shroudly in the recent apps list.</string>
     <string name="androidModeProxy">Proxy only (keeps your other VPN)</string>
     <string name="androidModeProxyDesc">Shroudly runs as a proxy on 127.0.0.1:{port} (SOCKS5 and HTTP) and leaves the VPN to another app. Only apps set to use it go through Shroudly: the Wi-Fi network\'s proxy (host 127.0.0.1, port {port}) or an app\'s own proxy setting.</string>
     <string name="androidModeSwitching">Protection is starting again in the new mode.</string>
@@ -347,7 +354,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Your own server keeps several servers: switch between them with a tap, or stop using one without losing it.\nYouTube\'s pictures load more often on networks that block some of Google\'s servers: Shroudly keeps several of Google\'s servers that answer and tries them one after another.</string>
+    <string name="whatsNewAndroid">When the phone\'s own battery manager ends Shroudly anyway (vivo, Xiaomi, Huawei, Samsung, OPPO and others), Shroudly now says so and shows where that maker\'s setting is.\nYour own server keeps several servers: switch between them with a tap, or stop using one without losing it.\nYouTube\'s pictures load more often on networks that block some of Google\'s servers: Shroudly keeps several of Google\'s servers that answer and tries them one after another.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
 </resources>

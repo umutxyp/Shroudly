@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">أغلق هاتفك Shroudly. اضغط لتشغيل الحماية مجددًا.</string>
     <string name="androidLockdownOffline">لا يوجد إنترنت: لا يستطيع Shroudly الاتصال على هذه الشبكة حاليًا، وAndroid مضبوط على حظر الاتصالات دون VPN. يواصل Shroudly المحاولة.</string>
     <string name="androidLockdownStop">Android مضبوط على حظر الاتصالات دون VPN، لذا لا يكون للتطبيقات إنترنت ما دام Shroudly متوقفًا.</string>
+    <string name="androidMakerHuawei">الإعدادات ← البطارية ← تشغيل التطبيقات ← Shroudly: أوقف «الإدارة التلقائية» واترك المفاتيح الثلاثة مفعّلة.</string>
+    <string name="androidMakerKills">يسمح Android لـ Shroudly بالعمل، لكن مدير البطارية الخاص بهذا الهاتف أغلقه مع ذلك أثناء حمايتك، فانقطعت الألعاب والمكالمات. اسمح له هناك أيضًا:</string>
+    <string name="androidMakerOppo">الإعدادات ← البطارية ← Shroudly (أو التطبيقات ← Shroudly ← البطارية): فعّل «السماح بالنشاط في الخلفية» و«السماح بالتشغيل التلقائي».</string>
+    <string name="androidMakerOther">في إعدادات البطارية والتطبيقات في الهاتف، اسمح لـ Shroudly بالبدء وحده والعمل في الخلفية، وثبّته في قائمة التطبيقات الأخيرة.</string>
+    <string name="androidMakerSamsung">الإعدادات ← البطارية ← حدود الاستخدام في الخلفية ← التطبيقات التي لا تدخل وضع السكون أبدًا ← أضف Shroudly.</string>
+    <string name="androidMakerVivo">الإعدادات ← البطارية ← استهلاك الطاقة في الخلفية (استهلاك عالٍ للطاقة في الخلفية) ← Shroudly ← سماح؛ الإعدادات ← التطبيقات ← التشغيل التلقائي ← Shroudly مفعّل؛ وثبّت Shroudly في قائمة التطبيقات الأخيرة.</string>
+    <string name="androidMakerXiaomi">الإعدادات ← التطبيقات ← Shroudly: التشغيل التلقائي مفعّل، وتوفير البطارية ← بلا قيود؛ وثبّت Shroudly في قائمة التطبيقات الأخيرة.</string>
     <string name="androidModeProxy">وكيل فقط (تبقى شبكتك الافتراضية الأخرى)</string>
     <string name="androidModeProxyDesc">يعمل Shroudly كوكيل على ‎127.0.0.1:{port}‎ ‏(SOCKS5 وHTTP) ويترك الشبكة الافتراضية لتطبيق آخر. تمر عبر Shroudly فقط التطبيقات المضبوطة لاستخدامه: وكيل شبكة Wi-Fi (المضيف 127.0.0.1، المنفذ {port}) أو إعداد الوكيل الخاص بالتطبيق.</string>
     <string name="androidModeSwitching">تعود الحماية للعمل بالوضع الجديد.</string>
@@ -347,7 +354,7 @@
     <string name="upload">الرفع</string>
     <string name="uptime">مدة التشغيل</string>
     <string name="versionLabel">الإصدار {version}</string>
-    <string name="whatsNewAndroid">خادمك الخاص يحفظ الآن عدة خوادم: انتقل بينها بلمسة، أو توقف عن استخدام أحدها دون أن تفقده.\nصور YouTube تُحمَّل أكثر في الشبكات التي تحجب بعض خوادم Google: يحتفظ Shroudly بعدة خوادم من Google تجيب ويجرّبها واحدًا بعد الآخر.</string>
+    <string name="whatsNewAndroid">إذا أغلق مدير البطارية الخاص بالهاتف Shroudly رغم ذلك (vivo وXiaomi وHuawei وSamsung وOPPO وغيرها)، يقول Shroudly ذلك الآن ويُظهر مكان إعداد تلك الشركة.\nخادمك الخاص يحفظ الآن عدة خوادم: انتقل بينها بلمسة، أو توقف عن استخدام أحدها دون أن تفقده.\nصور YouTube تُحمَّل أكثر في الشبكات التي تحجب بعض خوادم Google: يحتفظ Shroudly بعدة خوادم من Google تجيب ويجرّبها واحدًا بعد الآخر.</string>
     <string name="whatsNewOk">حسنًا</string>
     <string name="whatsNewTitle">الجديد في {version}</string>
 </resources>

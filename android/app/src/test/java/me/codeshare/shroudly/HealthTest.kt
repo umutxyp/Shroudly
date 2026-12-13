@@ -431,6 +431,18 @@ class DiagnosticsTest {
         assertFalse(Diagnostics.batteryHint(free, "Xiaomi", "Redmi"))
         assertTrue(Diagnostics.batteryHint(free.copy(backgroundRestricted = true), "Xiaomi", "Redmi"))
         assertFalse(Diagnostics.batteryHint(optimized, null, null))
+        // Android's setting right, the maker's manager ended it anyway lately.
+        assertTrue(Diagnostics.batteryHint(free, "vivo", "vivo", endedLately = true))
+        assertFalse(Diagnostics.batteryHint(free, "Google", "google", endedLately = true))
+        assertTrue(Diagnostics.endedLately(1_000L, 1_000L + Diagnostics.ENDED_LATELY_MS - 1))
+        assertFalse(Diagnostics.endedLately(1_000L, 1_000L + Diagnostics.ENDED_LATELY_MS))
+        assertFalse(Diagnostics.endedLately(0L, 5_000L))
+        assertEquals("vivo", Diagnostics.makerFamily("vivo", "iQOO"))
+        assertEquals("xiaomi", Diagnostics.makerFamily("Xiaomi", "POCO"))
+        assertEquals("huawei", Diagnostics.makerFamily("HONOR", "HONOR"))
+        assertEquals("oppo", Diagnostics.makerFamily("OnePlus", "OnePlus"))
+        assertEquals("samsung", Diagnostics.makerFamily("samsung", "samsung"))
+        assertEquals("other", Diagnostics.makerFamily("Google", null))
     }
 
     @Test

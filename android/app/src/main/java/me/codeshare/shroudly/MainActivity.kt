@@ -1185,8 +1185,11 @@ open class MainActivity : Activity() {
         val now = System.currentTimeMillis()
         val ui = getSharedPreferences("ui", MODE_PRIVATE)
         val days = Usage.days(this)
-        val battery = Diagnostics.batteryDue(Diagnostics.batteryHint(Diagnostics.battery(this), Build.MANUFACTURER, Build.BRAND),
-            days, ui.getLong(KEY_BATTERY_LATER, 0), Usage.endedByAndroidAt(this), now)
+        val b = Diagnostics.battery(this)
+        val endedAt = Usage.endedByAndroidAt(this)
+        val lately = Diagnostics.endedLately(endedAt, now)
+        val battery = Diagnostics.batteryDue(Diagnostics.batteryHint(b, Build.MANUFACTURER, Build.BRAND, lately),
+            days, ui.getLong(KEY_BATTERY_LATER, 0), endedAt, now)
         val notifications = Diagnostics.notificationsDue(notificationsEnabled(), days, ui.getLong(KEY_NOTIFICATIONS_LATER, 0), now)
         noticeShown = when {
             battery -> R.string.androidBatterySettings
@@ -1198,7 +1201,18 @@ open class MainActivity : Activity() {
         if (battery) {
             // The steps for the screen it opens, where the setting is not
             // the first thing in sight.
-            noticeText.text = getString(R.string.androidBatteryHint) + "\n" + getString(R.string.androidBatterySteps)
+            // Android's own setting already right: the maker's manager ended
+            // it anyway; its own setting, for this maker.
+            noticeText.text = if (b.unrestricted && !b.backgroundRestricted) {
+                getString(R.string.androidMakerKills) + "\n" + getString(when (Diagnostics.makerFamily(Build.MANUFACTURER, Build.BRAND)) {
+                    "vivo" -> R.string.androidMakerVivo
+                    "xiaomi" -> R.string.androidMakerXiaomi
+                    "huawei" -> R.string.androidMakerHuawei
+                    "samsung" -> R.string.androidMakerSamsung
+                    "oppo" -> R.string.androidMakerOppo
+                    else -> R.string.androidMakerOther
+                })
+            } else getString(R.string.androidBatteryHint) + "\n" + getString(R.string.androidBatterySteps)
             noticeIcon.setImageResource(R.drawable.ic_battery)
         } else {
             noticeText.setText(R.string.androidNotificationsOff)
