@@ -626,6 +626,48 @@ function TorPrepare({ t }) {
   );
 }
 
+/* One's own Tor bridges (issue #128): pasted as they come, one per line;
+ * the main process keeps what is a bridge (tor-route.js parseOwnBridges)
+ * and says what it left out. Saved when the box is left. */
+function TorOwnBridges({ t, value, onSaved }) {
+  const [text, setText] = useState(null);
+  const [note, setNote] = useState(null);
+  const lines = Array.isArray(value) ? value : [];
+  const id = 'tor-own-bridges';
+  return (
+    <div className="pb-3">
+      <label htmlFor={id} className="mb-1 block text-[12.5px] font-medium" style={{ color: 'var(--text)' }}>{t('torOwnBridges')}</label>
+      <p className="mb-1.5 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('torOwnBridgesDesc')}</p>
+      <textarea
+        id={id}
+        value={text == null ? lines.join('\n') : text}
+        onChange={(e) => setText(e.target.value)}
+        onBlur={async () => {
+          if (text == null) return;
+          try {
+            const r = await window.electron?.setSetting?.('torOwnBridges', text);
+            if (r && r.success) { onSaved(r.lines); setNote({ kept: r.lines.length, dropped: r.dropped || 0 }); }
+          } catch {}
+          setText(null);
+        }}
+        rows={4} spellCheck={false} dir="ltr"
+        placeholder="obfs4 192.0.2.1:443 0123456789ABCDEF0123456789ABCDEF01234567 cert=… iat-mode=0"
+        className="mono w-full resize-y rounded-[var(--radius-sm)] p-2.5 text-[12px] leading-relaxed outline-none"
+        style={{ background: 'var(--surface-2)', border: '1px solid var(--line)', color: 'var(--text)' }}
+      />
+      {note && note.kept > 0 && (
+        <p className="mt-1.5 text-[12px] leading-snug" style={{ color: 'var(--text-dim)' }}>{t('torOwnBridgesSaved', { count: note.kept })}</p>
+      )}
+      {note && note.dropped > 0 && (
+        <p className="mt-1.5 flex items-start gap-2 text-[12px] leading-snug" style={{ color: 'var(--warn)' }}>
+          <AlertTriangleIcon className="mt-[1px] h-3.5 w-3.5 shrink-0" />
+          <span className="min-w-0">{t('torOwnBridgesDropped', { count: note.dropped })}</span>
+        </p>
+      )}
+    </div>
+  );
+}
+
 function DataFolder({ t }) {
   const [info, setInfo] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -1239,6 +1281,10 @@ export default function SettingsPanel({ active = false }) {
                     checked={settings.torLastResort === true}
                     onChange={(v) => save('torLastResort', v)} />
             {settings.torLastResort === true && !settings.ownServer && <TorPrepare t={t} />}
+            {settings.torLastResort === true && !settings.ownServer && typeof window !== 'undefined' && window.electron?.prepareTor && (
+              <TorOwnBridges t={t} value={settings.torOwnBridges}
+                             onSaved={(v) => setSettings((p) => ({ ...p, torOwnBridges: v.length ? v : undefined }))} />
+            )}
           </div>
 
           {active && (

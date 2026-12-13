@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">Telefonun Shroudly-ni bağladı. Qorumanı yenidən açmaq üçün toxun.</string>
     <string name="androidLockdownOffline">İnternet yoxdur: Shroudly hazırda bu şəbəkədə qoşula bilmir və Android VPN olmadan bağlantıları bloklamaq üçün ayarlanıb. Shroudly cəhd etməyə davam edir.</string>
     <string name="androidLockdownStop">Android VPN olmadan bağlantıları bloklamaq üçün ayarlanıb, ona görə Shroudly söndürülü olanda tətbiqlərin interneti olmur.</string>
+    <string name="androidMakerHuawei">Ayarlar → Batareya → Tətbiq başlatma → Shroudly: «Avtomatik idarə et»-i söndürün və üç açarı da açıq saxlayın.</string>
+    <string name="androidMakerKills">Android Shroudly-nin işləməsinə icazə verir, amma bu telefonun öz batareya meneceri onu qoruyarkən yenə bağladı, oyunlar və zənglər kəsildi. Orada da icazə verin:</string>
+    <string name="androidMakerOppo">Ayarlar → Batareya → Shroudly (və ya Tətbiqlər → Shroudly → Batareya): «Arxa fon fəaliyyətinə icazə» və «Avtobaşlatmaya icazə» açıq.</string>
+    <string name="androidMakerOther">Telefonun batareya və tətbiq ayarlarında Shroudly-nin özü başlamasına və arxa fonda işləməsinə icazə verin, son tətbiqlərdə də kilidləyin.</string>
+    <string name="androidMakerSamsung">Ayarlar → Batareya → Arxa fon istifadə məhdudiyyətləri → Heç vaxt yatmayan tətbiqlər → Shroudly əlavə edin.</string>
+    <string name="androidMakerVivo">Ayarlar → Batareya → Arxa fonda enerji sərfi (Arxa fonda yüksək enerji sərfi) → Shroudly → İcazə ver; Ayarlar → Tətbiqlər → Avtobaşlatma → Shroudly açıq; və Shroudly-ni son tətbiqlərdə kilidləyin.</string>
+    <string name="androidMakerXiaomi">Ayarlar → Tətbiqlər → Shroudly: Avtobaşlatma açıq, Batareya qənaəti → Məhdudiyyətsiz; və Shroudly-ni son tətbiqlərdə kilidləyin.</string>
     <string name="androidModeProxy">Yalnız proksi (digər VPN-iniz qalır)</string>
     <string name="androidModeProxyDesc">Shroudly 127.0.0.1:{port} ünvanında proksi kimi işləyir (SOCKS5 və HTTP) və VPN-i başqa tətbiqə buraxır. Yalnız onu istifadə etməyə ayarlanmış tətbiqlər Shroudly-dən keçir: Wi-Fi şəbəkəsinin proksisi (host 127.0.0.1, port {port}) və ya tətbiqin öz proksi ayarı.</string>
     <string name="androidModeSwitching">Qoruma yeni rejimdə yenidən başlayır.</string>
@@ -347,7 +354,7 @@
     <string name="upload">Göndərmə</string>
     <string name="uptime">İş müddəti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Öz serveriniz artıq bir neçə serveri saxlayır: onlar arasında bir toxunuşla keçin və ya birini silmədən istifadəni dayandırın.\nGoogle-un bəzi serverlərini bloklayan şəbəkələrdə YouTube şəkilləri daha tez-tez yüklənir: Shroudly cavab verən bir neçə Google serverini yadda saxlayır və onları növbə ilə sınayır.</string>
+    <string name="whatsNewAndroid">Telefonun öz batareya meneceri Shroudly-ni yenə də bağlasa (vivo, Xiaomi, Huawei, Samsung, OPPO və digərləri), Shroudly indi bunu deyir və həmin istehsalçının ayarının harada olduğunu göstərir.\nÖz serveriniz artıq bir neçə serveri saxlayır: onlar arasında bir toxunuşla keçin və ya birini silmədən istifadəni dayandırın.\nGoogle-un bəzi serverlərini bloklayan şəbəkələrdə YouTube şəkilləri daha tez-tez yüklənir: Shroudly cavab verən bir neçə Google serverini yadda saxlayır və onları növbə ilə sınayır.</string>
     <string name="whatsNewOk">Aydındır</string>
     <string name="whatsNewTitle">{version} versiyasında yeniliklər</string>
 </resources>

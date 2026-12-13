@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">Telefona te Shroudly girt. Ji bo ku parastinê dîsa vekî, bitikîne.</string>
     <string name="androidLockdownOffline">Înternet tune: Shroudly niha li ser vê torê nikare derbas bibe, û Android hatiye mîhengkirin ku girêdanên bê VPN asteng bike. Shroudly hewl didomîne.</string>
     <string name="androidLockdownStop">Android ji bo astengkirina girêdanên bê VPN hatiye mîhengkirin, ji ber vê yekê heta Shroudly girtî be, sepanan înternet tune.</string>
+    <string name="androidMakerHuawei">Mîheng → Baterî → Destpêkirina sepanê → Shroudly: «Rêvebirina xweber» vemirîne û her sê guhêrbaran vekirî bihêle.</string>
+    <string name="androidMakerKills">Android destûr dide ku Shroudly bixebite, lê rêveberê bateriyê yê vê telefonê bi xwe dîsa jî ew girt dema ku te diparast, û lîstik û bang qut bûn. Li wir jî destûr bide:</string>
+    <string name="androidMakerOppo">Mîheng → Baterî → Shroudly (an Sepan → Shroudly → Baterî): «Destûr bide çalakiya paşxanê» û «Destûr bide destpêka xweber» veke.</string>
+    <string name="androidMakerOther">Di mîhengên baterî û sepanên telefonê de destûr bide ku Shroudly bi xwe dest pê bike û li paşxanê bixebite, û wê di sepanên dawî de kilît bike.</string>
+    <string name="androidMakerSamsung">Mîheng → Baterî → Sînorên bikaranîna paşxanê → Sepanên ku qet naxewin → Shroudly lê zêde bike.</string>
+    <string name="androidMakerVivo">Mîheng → Baterî → Bikaranîna enerjiyê li paşxanê (Bikaranîna bilind li paşxanê) → Shroudly → Destûr bide; Mîheng → Sepan → Destpêka xweber → Shroudly vekirî; û Shroudly di sepanên dawî de kilît bike.</string>
+    <string name="androidMakerXiaomi">Mîheng → Sepan → Shroudly: Destpêka xweber vekirî, û Teserûfa baterî → Bê sînor; û Shroudly di sepanên dawî de kilît bike.</string>
     <string name="androidModeProxy">Tenê proksî (VPN-a te ya din dimîne)</string>
     <string name="androidModeProxyDesc">Shroudly li 127.0.0.1:{port} wek proksî dixebite (SOCKS5 û HTTP) û VPN-ê ji sepaneke din re dihêle. Tenê sepanên ku ji bo bikaranîna wê hatine mîhengkirin di Shroudly re derbas dibin: proksiya tora Wi-Fi (host 127.0.0.1, port {port}) an mîhenga proksiyê ya sepanê bi xwe.</string>
     <string name="androidModeSwitching">Parastin bi moda nû ji nû ve dest pê dike.</string>
@@ -347,7 +354,7 @@
     <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
-    <string name="whatsNewAndroid">Pêşkêşkarê te yê xwe niha çend pêşkêşkaran digire: bi yek pêlêkirinê di navbera wan de biguherîne, an bêyî ku jê bibî bikaranîna yekî rawestîne.\nLi ser torên ku hin pêşkêşkarên Google asteng dikin, wêneyên YouTube pirtir bar dibin: Shroudly çend pêşkêşkarên Google yên ku bersiv didin di bîra xwe de digire û yek bi yek diceribîne.</string>
+    <string name="whatsNewAndroid">Heke rêveberê bateriyê yê telefonê bi xwe dîsa jî Shroudly bigire (vivo, Xiaomi, Huawei, Samsung, OPPO û yên din), Shroudly niha vê dibêje û nîşan dide ka mîhenga wî çêkerî li ku ye.\nPêşkêşkarê te yê xwe niha çend pêşkêşkaran digire: bi yek pêlêkirinê di navbera wan de biguherîne, an bêyî ku jê bibî bikaranîna yekî rawestîne.\nLi ser torên ku hin pêşkêşkarên Google asteng dikin, wêneyên YouTube pirtir bar dibin: Shroudly çend pêşkêşkarên Google yên ku bersiv didin di bîra xwe de digire û yek bi yek diceribîne.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
 </resources>

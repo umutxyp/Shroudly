@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">আপনার ফোন Shroudly বন্ধ করে দিয়েছে। সুরক্ষা আবার চালু করতে ট্যাপ করুন।</string>
     <string name="androidLockdownOffline">ইন্টারনেট নেই: Shroudly এই মুহূর্তে এই নেটওয়ার্কে সংযোগ করতে পারছে না, আর Android VPN ছাড়া সংযোগ ব্লক করার জন্য সেট করা আছে। Shroudly চেষ্টা চালিয়ে যাচ্ছে।</string>
     <string name="androidLockdownStop">Android VPN ছাড়া সংযোগ ব্লক করার জন্য সেট করা আছে, তাই Shroudly বন্ধ থাকলে অ্যাপগুলোর ইন্টারনেট থাকে না।</string>
+    <string name="androidMakerHuawei">সেটিংস → ব্যাটারি → অ্যাপ লঞ্চ → Shroudly: «স্বয়ংক্রিয়ভাবে পরিচালনা» বন্ধ করে তিনটি সুইচই চালু রাখুন।</string>
+    <string name="androidMakerKills">Android Shroudly-কে চলতে দেয়, কিন্তু এই ফোনের নিজস্ব ব্যাটারি ম্যানেজার সুরক্ষার সময়ও এটি বন্ধ করে দিয়েছে, ফলে গেম ও কল কেটে গেছে। সেখানেও অনুমতি দিন:</string>
+    <string name="androidMakerOppo">সেটিংস → ব্যাটারি → Shroudly (বা অ্যাপ → Shroudly → ব্যাটারি): «ব্যাকগ্রাউন্ড কার্যকলাপের অনুমতি» ও «অটো লঞ্চের অনুমতি» চালু করুন।</string>
+    <string name="androidMakerOther">ফোনের ব্যাটারি ও অ্যাপ সেটিংসে Shroudly-কে নিজে চালু হতে ও ব্যাকগ্রাউন্ডে চলতে দিন, আর সাম্প্রতিক অ্যাপে এটি লক করুন।</string>
+    <string name="androidMakerSamsung">সেটিংস → ব্যাটারি → ব্যাকগ্রাউন্ড ব্যবহারের সীমা → কখনো না ঘুমানো অ্যাপ → Shroudly যোগ করুন।</string>
+    <string name="androidMakerVivo">সেটিংস → ব্যাটারি → ব্যাকগ্রাউন্ডে বিদ্যুৎ খরচ (ব্যাকগ্রাউন্ডে বেশি খরচ) → Shroudly → অনুমতি দিন; সেটিংস → অ্যাপ → অটোস্টার্ট → Shroudly চালু; আর সাম্প্রতিক অ্যাপে Shroudly লক করুন।</string>
+    <string name="androidMakerXiaomi">সেটিংস → অ্যাপ → Shroudly: অটোস্টার্ট চালু, আর ব্যাটারি সেভার → কোনো সীমাবদ্ধতা নেই; আর সাম্প্রতিক অ্যাপে Shroudly লক করুন।</string>
     <string name="androidModeProxy">শুধু প্রক্সি (আপনার অন্য VPN চালু থাকে)</string>
     <string name="androidModeProxyDesc">Shroudly 127.0.0.1:{port}-এ প্রক্সি হিসেবে চলে (SOCKS5 ও HTTP) এবং VPN অন্য অ্যাপের জন্য ছেড়ে দেয়। শুধু সেই অ্যাপগুলো Shroudly দিয়ে যায় যেগুলো এটি ব্যবহারের জন্য সেট করা: Wi-Fi নেটওয়ার্কের প্রক্সি (হোস্ট 127.0.0.1, পোর্ট {port}) বা অ্যাপের নিজস্ব প্রক্সি সেটিং।</string>
     <string name="androidModeSwitching">নতুন মোডে সুরক্ষা আবার চালু হচ্ছে।</string>
@@ -347,7 +354,7 @@
     <string name="upload">আপলোড</string>
     <string name="uptime">চালু থাকার সময়</string>
     <string name="versionLabel">সংস্করণ {version}</string>
-    <string name="whatsNewAndroid">আপনার নিজের সার্ভার এখন কয়েকটি সার্ভার রাখে: এক ট্যাপে সেগুলোর মধ্যে বদলান, বা কোনোটি না মুছে তার ব্যবহার বন্ধ করুন।\nযেসব নেটওয়ার্কে Google-এর কিছু সার্ভার ব্লক করা, সেখানে YouTube-এর ছবি আরও বেশি লোড হয়: Shroudly উত্তর দেওয়া Google-এর কয়েকটি সার্ভার মনে রাখে এবং একটার পর একটা চেষ্টা করে।</string>
+    <string name="whatsNewAndroid">ফোনের নিজস্ব ব্যাটারি ম্যানেজার যদি তবুও Shroudly বন্ধ করে দেয় (vivo, Xiaomi, Huawei, Samsung, OPPO ও অন্যরা), Shroudly এখন তা জানায় এবং সেই নির্মাতার সেটিং কোথায় তা দেখায়।\nআপনার নিজের সার্ভার এখন কয়েকটি সার্ভার রাখে: এক ট্যাপে সেগুলোর মধ্যে বদলান, বা কোনোটি না মুছে তার ব্যবহার বন্ধ করুন।\nযেসব নেটওয়ার্কে Google-এর কিছু সার্ভার ব্লক করা, সেখানে YouTube-এর ছবি আরও বেশি লোড হয়: Shroudly উত্তর দেওয়া Google-এর কয়েকটি সার্ভার মনে রাখে এবং একটার পর একটা চেষ্টা করে।</string>
     <string name="whatsNewOk">বুঝেছি</string>
     <string name="whatsNewTitle">{version}-এ নতুন যা আছে</string>
 </resources>

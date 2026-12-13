@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">Telefonun Shroudly\'yi kapattı. Korumayı yeniden açmak için dokun.</string>
     <string name="androidLockdownOffline">İnternet yok: Shroudly şu anda bu ağda bağlantı kuramıyor ve Android, VPN olmadan bağlantıları engelleyecek şekilde ayarlı. Shroudly denemeye devam ediyor.</string>
     <string name="androidLockdownStop">Android VPN olmadan bağlantıları engelleyecek şekilde ayarlı, bu yüzden Shroudly kapalıyken uygulamaların interneti olmaz.</string>
+    <string name="androidMakerHuawei">Ayarlar → Pil → Uygulama başlatma → Shroudly: Otomatik yönet\'i kapat, üç anahtarı da açık bırak.</string>
+    <string name="androidMakerKills">Android Shroudly\'nin çalışmasına izin veriyor ama bu telefonun kendi pil yöneticisi onu koruma açıkken yine kapattı; oyunlar ve aramalar koptu. Orada da izin ver:</string>
+    <string name="androidMakerOppo">Ayarlar → Pil → Shroudly (ya da Uygulamalar → Shroudly → Pil): Arka plan etkinliğine izin ver ve Otomatik başlatmaya izin ver açık.</string>
+    <string name="androidMakerOther">Telefonun pil ve uygulama ayarlarında Shroudly\'nin kendiliğinden başlamasına ve arka planda çalışmasına izin ver, son uygulamalarda da kilitle.</string>
+    <string name="androidMakerSamsung">Ayarlar → Pil → Arka plan kullanım sınırları → Hiç uyumayan uygulamalar → Shroudly\'yi ekle.</string>
+    <string name="androidMakerVivo">Ayarlar → Pil → Arka planda güç tüketimi (Arka planda yüksek güç tüketimi) → Shroudly → İzin ver; Ayarlar → Uygulamalar → Otomatik başlatma → Shroudly açık; ve Shroudly\'yi son uygulamalarda kilitle.</string>
+    <string name="androidMakerXiaomi">Ayarlar → Uygulamalar → Shroudly: Otomatik başlatma açık, Pil tasarrufu → Kısıtlama yok; ve Shroudly\'yi son uygulamalarda kilitle.</string>
     <string name="androidModeProxy">Yalnızca proxy (diğer VPN\'in açık kalır)</string>
     <string name="androidModeProxyDesc">Shroudly 127.0.0.1:{port} adresinde proxy olarak çalışır (SOCKS5 ve HTTP) ve VPN\'i başka bir uygulamaya bırakır. Yalnızca bunu kullanacak şekilde ayarlanan uygulamalar Shroudly\'den geçer: Wi-Fi ağının proxy ayarı (sunucu 127.0.0.1, port {port}) ya da bir uygulamanın kendi proxy ayarı.</string>
     <string name="androidModeSwitching">Koruma yeni modda yeniden başlıyor.</string>
@@ -347,7 +354,7 @@
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Kendi sunucunuz artık birden çok sunucu saklıyor: aralarında tek dokunuşla geçin ya da birini silmeden kullanmayı bırakın.\nGoogle\'ın bazı sunucularını engelleyen ağlarda YouTube resimleri daha sık yükleniyor: Shroudly cevap veren birkaç Google sunucusunu aklında tutuyor ve sırayla deniyor.</string>
+    <string name="whatsNewAndroid">Telefonun kendi pil yöneticisi Shroudly\'yi yine de kapatırsa (vivo, Xiaomi, Huawei, Samsung, OPPO ve diğerleri) Shroudly artık bunu söylüyor ve o markanın ayarının yerini gösteriyor.\nKendi sunucunuz artık birden çok sunucu saklıyor: aralarında tek dokunuşla geçin ya da birini silmeden kullanmayı bırakın.\nGoogle\'ın bazı sunucularını engelleyen ağlarda YouTube resimleri daha sık yükleniyor: Shroudly cevap veren birkaç Google sunucusunu aklında tutuyor ve sırayla deniyor.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
 </resources>

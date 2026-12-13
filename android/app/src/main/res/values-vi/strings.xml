@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">Điện thoại đã tắt Shroudly. Chạm để bật lại bảo vệ.</string>
     <string name="androidLockdownOffline">Không có Internet: Shroudly hiện chưa thể kết nối trên mạng này, và Android đang được đặt để chặn kết nối không qua VPN. Shroudly vẫn đang thử lại.</string>
     <string name="androidLockdownStop">Android được đặt để chặn kết nối không qua VPN, nên khi Shroudly tắt, các ứng dụng không có Internet.</string>
+    <string name="androidMakerHuawei">Cài đặt → Pin → Khởi chạy ứng dụng → Shroudly: tắt Quản lý tự động và để cả ba công tắc bật.</string>
+    <string name="androidMakerKills">Android cho phép Shroudly chạy, nhưng trình quản lý pin riêng của điện thoại này vẫn đóng nó khi đang bảo vệ bạn, làm game và cuộc gọi bị ngắt. Hãy cho phép cả ở đó:</string>
+    <string name="androidMakerOppo">Cài đặt → Pin → Shroudly (hoặc Ứng dụng → Shroudly → Pin): bật Cho phép hoạt động nền và Cho phép tự khởi chạy.</string>
+    <string name="androidMakerOther">Trong cài đặt pin và ứng dụng của điện thoại, cho phép Shroudly tự khởi động và chạy nền, và khóa nó trong danh sách ứng dụng gần đây.</string>
+    <string name="androidMakerSamsung">Cài đặt → Pin → Giới hạn sử dụng nền → Ứng dụng không bao giờ ngủ → thêm Shroudly.</string>
+    <string name="androidMakerVivo">Cài đặt → Pin → Tiêu thụ điện nền (Tiêu thụ điện nền cao) → Shroudly → Cho phép; Cài đặt → Ứng dụng → Tự khởi động → bật Shroudly; và khóa Shroudly trong danh sách ứng dụng gần đây.</string>
+    <string name="androidMakerXiaomi">Cài đặt → Ứng dụng → Shroudly: bật Tự khởi động, và Tiết kiệm pin → Không giới hạn; và khóa Shroudly trong danh sách ứng dụng gần đây.</string>
     <string name="androidModeProxy">Chỉ proxy (giữ VPN khác của bạn)</string>
     <string name="androidModeProxyDesc">Shroudly chạy như proxy tại 127.0.0.1:{port} (SOCKS5 và HTTP) và để VPN cho ứng dụng khác. Chỉ các ứng dụng được đặt để dùng nó mới đi qua Shroudly: proxy của mạng Wi-Fi (máy chủ 127.0.0.1, cổng {port}) hoặc cài đặt proxy riêng của ứng dụng.</string>
     <string name="androidModeSwitching">Bảo vệ đang khởi động lại ở chế độ mới.</string>
@@ -347,7 +354,7 @@
     <string name="upload">Tải lên</string>
     <string name="uptime">Thời gian chạy</string>
     <string name="versionLabel">Phiên bản {version}</string>
-    <string name="whatsNewAndroid">Máy chủ riêng của bạn giờ lưu được nhiều máy chủ: chuyển qua lại bằng một chạm, hoặc ngừng dùng một máy chủ mà không mất nó.\nẢnh của YouTube tải được thường xuyên hơn trên các mạng chặn một số máy chủ của Google: Shroudly ghi nhớ vài máy chủ Google có trả lời và thử lần lượt từng cái.</string>
+    <string name="whatsNewAndroid">Nếu trình quản lý pin riêng của điện thoại vẫn đóng Shroudly (vivo, Xiaomi, Huawei, Samsung, OPPO và các hãng khác), Shroudly giờ sẽ báo và chỉ chỗ cài đặt của hãng đó.\nMáy chủ riêng của bạn giờ lưu được nhiều máy chủ: chuyển qua lại bằng một chạm, hoặc ngừng dùng một máy chủ mà không mất nó.\nẢnh của YouTube tải được thường xuyên hơn trên các mạng chặn một số máy chủ của Google: Shroudly ghi nhớ vài máy chủ Google có trả lời và thử lần lượt từng cái.</string>
     <string name="whatsNewOk">Đã hiểu</string>
     <string name="whatsNewTitle">Có gì mới trong {version}</string>
 </resources>

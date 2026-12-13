@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">Seu telefone fechou o Shroudly. Toque para ligar a proteção de novo.</string>
     <string name="androidLockdownOffline">Sem internet: o Shroudly não consegue se conectar nesta rede agora, e o Android está configurado para bloquear conexões sem VPN. O Shroudly continua tentando.</string>
     <string name="androidLockdownStop">O Android está configurado para bloquear conexões sem VPN, então enquanto o Shroudly estiver desligado, os apps ficam sem internet.</string>
+    <string name="androidMakerHuawei">Configurações → Bateria → Inicialização de apps → Shroudly: desative Gerenciar automaticamente e deixe as três chaves ativadas.</string>
+    <string name="androidMakerKills">O Android deixa o Shroudly funcionar, mas o gerenciador de bateria próprio deste telefone o encerrou mesmo assim enquanto ele protegia você, e jogos e chamadas caíram. Permita também lá:</string>
+    <string name="androidMakerOppo">Configurações → Bateria → Shroudly (ou Apps → Shroudly → Bateria): ative Permitir atividade em segundo plano e Permitir inicialização automática.</string>
+    <string name="androidMakerOther">Nas configurações de bateria e de apps do telefone, deixe o Shroudly iniciar sozinho e rodar em segundo plano, e trave-o nos apps recentes.</string>
+    <string name="androidMakerSamsung">Configurações → Bateria → Limites de uso em segundo plano → Apps que nunca são suspensos → adicione o Shroudly.</string>
+    <string name="androidMakerVivo">Configurações → Bateria → Consumo em segundo plano (Alto consumo em segundo plano) → Shroudly → Permitir; Configurações → Apps → Inicialização automática → Shroudly ativado; e trave o Shroudly nos apps recentes.</string>
+    <string name="androidMakerXiaomi">Configurações → Apps → Shroudly: Inicialização automática ativada e Economia de bateria → Sem restrições; e trave o Shroudly nos apps recentes.</string>
     <string name="androidModeProxy">Só proxy (mantém sua outra VPN)</string>
     <string name="androidModeProxyDesc">O Shroudly funciona como proxy em 127.0.0.1:{port} (SOCKS5 e HTTP) e deixa a VPN para outro app. Só passam pelo Shroudly os apps configurados para usá-lo: o proxy da rede Wi-Fi (host 127.0.0.1, porta {port}) ou a configuração de proxy do próprio app.</string>
     <string name="androidModeSwitching">A proteção está reiniciando no novo modo.</string>
@@ -347,7 +354,7 @@
     <string name="upload">Enviado</string>
     <string name="uptime">Tempo ativo</string>
     <string name="versionLabel">Versão {version}</string>
-    <string name="whatsNewAndroid">O seu próprio servidor guarda vários servidores: alterne entre eles com um toque ou pare de usar um sem perdê-lo.\nAs imagens do YouTube carregam com mais frequência em redes que bloqueiam alguns servidores do Google: o Shroudly guarda vários servidores do Google que respondem e tenta um após o outro.</string>
+    <string name="whatsNewAndroid">Se o gerenciador de bateria do próprio telefone encerrar o Shroudly mesmo assim (vivo, Xiaomi, Huawei, Samsung, OPPO e outros), o Shroudly agora avisa e mostra onde fica a configuração desse fabricante.\nO seu próprio servidor guarda vários servidores: alterne entre eles com um toque ou pare de usar um sem perdê-lo.\nAs imagens do YouTube carregam com mais frequência em redes que bloqueiam alguns servidores do Google: o Shroudly guarda vários servidores do Google que respondem e tenta um após o outro.</string>
     <string name="whatsNewOk">Entendi</string>
     <string name="whatsNewTitle">Novidades da {version}</string>
 </resources>

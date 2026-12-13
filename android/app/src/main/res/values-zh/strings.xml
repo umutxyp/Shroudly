@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">手机关闭了 Shroudly。点按即可重新开启保护。</string>
     <string name="androidLockdownOffline">无法上网：Shroudly 目前无法在此网络上连通，而 Android 已设置为阻止不经 VPN 的连接。Shroudly 正在继续尝试。</string>
     <string name="androidLockdownStop">Android 设置为阻止不经过 VPN 的连接，因此 Shroudly 关闭期间，应用无法上网。</string>
+    <string name="androidMakerHuawei">设置 → 电池 → 应用启动管理 → Shroudly：关闭“自动管理”，三个开关都保持打开。</string>
+    <string name="androidMakerKills">Android 允许 Shroudly 运行，但这部手机自带的电池管理仍在它保护你时把它关闭了，游戏和通话因此断开。请在那里也允许它：</string>
+    <string name="androidMakerOppo">设置 → 电池 → Shroudly（或 应用 → Shroudly → 电池）：打开“允许后台活动”和“允许自启动”。</string>
+    <string name="androidMakerOther">在手机的电池和应用设置中，允许 Shroudly 自行启动并在后台运行，并在最近任务中锁定它。</string>
+    <string name="androidMakerSamsung">设置 → 电池 → 后台使用限制 → 永不休眠的应用 → 添加 Shroudly。</string>
+    <string name="androidMakerVivo">设置 → 电池 → 后台耗电管理（允许后台高耗电）→ Shroudly → 允许；设置 → 应用 → 自启动 → 打开 Shroudly；并在最近任务中锁定 Shroudly。</string>
+    <string name="androidMakerXiaomi">设置 → 应用 → Shroudly：打开自启动，省电策略 → 无限制；并在最近任务中锁定 Shroudly。</string>
     <string name="androidModeProxy">仅代理（保留你的其他 VPN）</string>
     <string name="androidModeProxyDesc">Shroudly 作为代理运行在 127.0.0.1:{port}（SOCKS5 和 HTTP），把 VPN 留给其他应用。只有设置为使用它的应用才经过 Shroudly：Wi-Fi 网络的代理（主机 127.0.0.1，端口 {port}）或应用自己的代理设置。</string>
     <string name="androidModeSwitching">保护正在以新模式重新启动。</string>
@@ -347,7 +354,7 @@
     <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">自有服务器现在可以保存多个服务器：一点即可切换，也可以停用某个而不删除它。\n在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。</string>
+    <string name="whatsNewAndroid">如果手机自带的电池管理仍然关闭 Shroudly（vivo、小米、华为、三星、OPPO 等），Shroudly 现在会提示，并指出该厂商设置的位置。\n自有服务器现在可以保存多个服务器：一点即可切换，也可以停用某个而不删除它。\n在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
 </resources>

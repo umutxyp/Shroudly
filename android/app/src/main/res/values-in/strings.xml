@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">Ponsel Anda menutup Shroudly. Ketuk untuk menyalakan perlindungan lagi.</string>
     <string name="androidLockdownOffline">Tidak ada internet: Shroudly belum bisa tersambung di jaringan ini, dan Android diatur untuk memblokir koneksi tanpa VPN. Shroudly terus mencoba.</string>
     <string name="androidLockdownStop">Android diatur untuk memblokir koneksi tanpa VPN, jadi selama Shroudly mati, aplikasi tidak punya internet.</string>
+    <string name="androidMakerHuawei">Setelan → Baterai → Peluncuran aplikasi → Shroudly: matikan Kelola otomatis dan biarkan ketiga sakelar aktif.</string>
+    <string name="androidMakerKills">Android mengizinkan Shroudly berjalan, tetapi pengelola baterai bawaan ponsel ini tetap menutupnya saat sedang melindungimu, sehingga game dan panggilan terputus. Izinkan juga di sana:</string>
+    <string name="androidMakerOppo">Setelan → Baterai → Shroudly (atau Aplikasi → Shroudly → Baterai): aktifkan Izinkan aktivitas latar belakang dan Izinkan mulai otomatis.</string>
+    <string name="androidMakerOther">Di setelan baterai dan aplikasi ponsel, izinkan Shroudly mulai sendiri dan berjalan di latar belakang, lalu kunci di daftar aplikasi terbaru.</string>
+    <string name="androidMakerSamsung">Setelan → Baterai → Batas penggunaan latar belakang → Aplikasi yang tidak pernah tidur → tambahkan Shroudly.</string>
+    <string name="androidMakerVivo">Setelan → Baterai → Konsumsi daya latar belakang (Konsumsi daya latar belakang tinggi) → Shroudly → Izinkan; Setelan → Aplikasi → Mulai otomatis → Shroudly aktif; dan kunci Shroudly di daftar aplikasi terbaru.</string>
+    <string name="androidMakerXiaomi">Setelan → Aplikasi → Shroudly: Mulai otomatis aktif, dan Penghemat baterai → Tanpa batasan; dan kunci Shroudly di daftar aplikasi terbaru.</string>
     <string name="androidModeProxy">Hanya proxy (VPN Anda yang lain tetap)</string>
     <string name="androidModeProxyDesc">Shroudly berjalan sebagai proxy di 127.0.0.1:{port} (SOCKS5 dan HTTP) dan menyerahkan VPN ke aplikasi lain. Hanya aplikasi yang diatur untuk memakainya yang lewat Shroudly: proxy jaringan Wi-Fi (host 127.0.0.1, port {port}) atau pengaturan proxy aplikasi itu sendiri.</string>
     <string name="androidModeSwitching">Perlindungan dimulai ulang dalam mode baru.</string>
@@ -347,7 +354,7 @@
     <string name="upload">Unggah</string>
     <string name="uptime">Waktu aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Server Anda sendiri kini menyimpan beberapa server: beralih di antaranya dengan sekali ketuk, atau berhenti memakai satu tanpa menghapusnya.\nGambar YouTube lebih sering termuat di jaringan yang memblokir sebagian server Google: Shroudly mengingat beberapa server Google yang menjawab dan mencobanya satu per satu.</string>
+    <string name="whatsNewAndroid">Jika pengelola baterai bawaan ponsel tetap menutup Shroudly (vivo, Xiaomi, Huawei, Samsung, OPPO, dan lainnya), Shroudly kini memberi tahu dan menunjukkan letak setelan pembuat ponsel itu.\nServer Anda sendiri kini menyimpan beberapa server: beralih di antaranya dengan sekali ketuk, atau berhenti memakai satu tanpa menghapusnya.\nGambar YouTube lebih sering termuat di jaringan yang memblokir sebagian server Google: Shroudly mengingat beberapa server Google yang menjawab dan mencobanya satu per satu.</string>
     <string name="whatsNewOk">Mengerti</string>
     <string name="whatsNewTitle">Yang baru di {version}</string>
 </resources>

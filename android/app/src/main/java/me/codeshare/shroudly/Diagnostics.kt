@@ -71,9 +71,31 @@ object Diagnostics {
 
     /* Whether the window asks the user to let Shroudly run without battery
      * restrictions: always when they restricted it, and on phones whose maker
-     * stops background apps on its own, until it runs unrestricted. */
-    fun batteryHint(b: Battery, manufacturer: String?, brand: String?): Boolean =
-        b.backgroundRestricted || (!b.unrestricted && strictMaker(manufacturer, brand))
+     * stops background apps on its own, until it runs unrestricted, and
+     * after that again when the maker's own battery manager still ended it
+     * lately (endedLately): a vivo with Android's setting already right lost
+     * Roblox games to it four times in an hour (a December 2026 report). */
+    fun batteryHint(b: Battery, manufacturer: String?, brand: String?, endedLately: Boolean = false): Boolean =
+        b.backgroundRestricted || (strictMaker(manufacturer, brand) && (!b.unrestricted || endedLately))
+
+    const val ENDED_LATELY_MS = 7L * 24 * 60 * 60 * 1000
+
+    fun endedLately(endedAt: Long, now: Long): Boolean = endedAt > 0 && now - endedAt in 0 until ENDED_LATELY_MS
+
+    /* Which maker's own setting to point at, when Android's is already right:
+     * the family's steps (strings androidMaker*), else the general ones. */
+    fun makerFamily(manufacturer: String?, brand: String?): String {
+        val names = listOfNotNull(manufacturer, brand).map { it.trim().lowercase(Locale.ROOT) }
+        fun any(vararg m: String) = names.any { it in m }
+        return when {
+            any("vivo", "iqoo") -> "vivo"
+            any("xiaomi", "redmi", "poco") -> "xiaomi"
+            any("huawei", "honor") -> "huawei"
+            any("samsung") -> "samsung"
+            any("oppo", "realme", "oneplus") -> "oppo"
+            else -> "other"
+        }
+    }
 
     const val NOTICE_AGAIN_MS = 30L * 24 * 60 * 60 * 1000
 

@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">Telefoningiz Shroudlyʼni yopdi. Himoyani qayta yoqish uchun bosing.</string>
     <string name="androidLockdownOffline">Internet yoʻq: Shroudly hozir bu tarmoqda ulana olmayapti, Android esa VPNʼsiz ulanishlarni bloklashga sozlangan. Shroudly urinishda davom etmoqda.</string>
     <string name="androidLockdownStop">Android VPNʼsiz ulanishlarni bloklashga sozlangan, shuning uchun Shroudly oʻchiq turganda ilovalarda internet boʻlmaydi.</string>
+    <string name="androidMakerHuawei">Sozlamalar → Batareya → Ilovani ishga tushirish → Shroudly: «Avtomatik boshqarish»ni o\'chiring va uchala kalitni yoqiq qoldiring.</string>
+    <string name="androidMakerKills">Android Shroudly ishlashiga ruxsat beradi, lekin bu telefonning o\'z batareya boshqaruvchisi uni himoya qilib turganda baribir yopdi, o\'yinlar va qo\'ng\'iroqlar uzildi. U yerda ham ruxsat bering:</string>
+    <string name="androidMakerOppo">Sozlamalar → Batareya → Shroudly (yoki Ilovalar → Shroudly → Batareya): «Fon faolligiga ruxsat» va «Avtoishga tushirishga ruxsat» yoqilgan.</string>
+    <string name="androidMakerOther">Telefonning batareya va ilova sozlamalarida Shroudly\'ga o\'zi ishga tushishi va fonda ishlashiga ruxsat bering, so\'nggi ilovalarda ham qulflang.</string>
+    <string name="androidMakerSamsung">Sozlamalar → Batareya → Fonda foydalanish cheklovlari → Hech qachon uxlamaydigan ilovalar → Shroudly\'ni qo\'shing.</string>
+    <string name="androidMakerVivo">Sozlamalar → Batareya → Fonda quvvat sarfi (Fonda yuqori quvvat sarfi) → Shroudly → Ruxsat berish; Sozlamalar → Ilovalar → Avtoishga tushirish → Shroudly yoqilgan; va Shroudly\'ni so\'nggi ilovalarda qulflang.</string>
+    <string name="androidMakerXiaomi">Sozlamalar → Ilovalar → Shroudly: Avtoishga tushirish yoqilgan, Quvvat tejash → Cheklovsiz; va Shroudly\'ni so\'nggi ilovalarda qulflang.</string>
     <string name="androidModeProxy">Faqat proksi (boshqa VPNʼingiz qoladi)</string>
     <string name="androidModeProxyDesc">Shroudly 127.0.0.1:{port} da proksi sifatida ishlaydi (SOCKS5 va HTTP) va VPNʼni boshqa ilovaga qoldiradi. Faqat uni ishlatishga sozlangan ilovalar Shroudly orqali oʻtadi: Wi-Fi tarmogʻining proksisi (host 127.0.0.1, port {port}) yoki ilovaning oʻz proksi sozlamasi.</string>
     <string name="androidModeSwitching">Himoya yangi rejimda qayta ishga tushmoqda.</string>
@@ -347,7 +354,7 @@
     <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">O‘z serveringiz endi bir nechta serverni saqlaydi: ular orasida bir bosish bilan almashing yoki birini o‘chirmasdan ishlatishni to‘xtating.\nGoogle serverlarining bir qismini bloklaydigan tarmoqlarda YouTube rasmlari tez-tez yuklanadi: Shroudly javob beradigan bir nechta Google serverini eslab qoladi va ularni navbat bilan sinaydi.</string>
+    <string name="whatsNewAndroid">Telefonning o\'z batareya boshqaruvchisi Shroudly\'ni baribir yopsa (vivo, Xiaomi, Huawei, Samsung, OPPO va boshqalar), Shroudly endi buni aytadi va o\'sha ishlab chiqaruvchining sozlamasi qayerdaligini ko\'rsatadi.\nO‘z serveringiz endi bir nechta serverni saqlaydi: ular orasida bir bosish bilan almashing yoki birini o‘chirmasdan ishlatishni to‘xtating.\nGoogle serverlarining bir qismini bloklaydigan tarmoqlarda YouTube rasmlari tez-tez yuklanadi: Shroudly javob beradigan bir nechta Google serverini eslab qoladi va ularni navbat bilan sinaydi.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
 </resources>

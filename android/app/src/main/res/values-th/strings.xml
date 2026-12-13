@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">โทรศัพท์ของคุณปิด Shroudly แตะเพื่อเปิดการป้องกันอีกครั้ง</string>
     <string name="androidLockdownOffline">ไม่มีอินเทอร์เน็ต: ขณะนี้ Shroudly เชื่อมต่อบนเครือข่ายนี้ไม่ได้ และ Android ถูกตั้งค่าให้บล็อกการเชื่อมต่อที่ไม่ผ่าน VPN Shroudly กำลังพยายามต่อไป</string>
     <string name="androidLockdownStop">Android ตั้งค่าให้บล็อกการเชื่อมต่อที่ไม่ผ่าน VPN ระหว่างที่ Shroudly ปิดอยู่ แอปจึงไม่มีอินเทอร์เน็ต</string>
+    <string name="androidMakerHuawei">การตั้งค่า → แบตเตอรี่ → การเปิดแอป → Shroudly: ปิด «จัดการอัตโนมัติ» และเปิดสวิตช์ทั้งสามไว้</string>
+    <string name="androidMakerKills">Android อนุญาตให้ Shroudly ทำงาน แต่ตัวจัดการแบตเตอรี่ของโทรศัพท์เครื่องนี้ยังปิดมันขณะที่กำลังปกป้องคุณ เกมและสายโทรจึงหลุด อนุญาตที่นั่นด้วย:</string>
+    <string name="androidMakerOppo">การตั้งค่า → แบตเตอรี่ → Shroudly (หรือ แอป → Shroudly → แบตเตอรี่): เปิด «อนุญาตกิจกรรมเบื้องหลัง» และ «อนุญาตเริ่มอัตโนมัติ»</string>
+    <string name="androidMakerOther">ในการตั้งค่าแบตเตอรี่และแอปของโทรศัพท์ ให้ Shroudly เริ่มเองและทำงานเบื้องหลังได้ และล็อกไว้ในรายการแอปล่าสุด</string>
+    <string name="androidMakerSamsung">การตั้งค่า → แบตเตอรี่ → ขีดจำกัดการใช้งานเบื้องหลัง → แอปที่ไม่เข้าสู่โหมดสลีปเลย → เพิ่ม Shroudly</string>
+    <string name="androidMakerVivo">การตั้งค่า → แบตเตอรี่ → การใช้พลังงานเบื้องหลัง (การใช้พลังงานเบื้องหลังสูง) → Shroudly → อนุญาต; การตั้งค่า → แอป → เริ่มอัตโนมัติ → เปิด Shroudly; และล็อก Shroudly ในรายการแอปล่าสุด</string>
+    <string name="androidMakerXiaomi">การตั้งค่า → แอป → Shroudly: เปิดเริ่มอัตโนมัติ และโหมดประหยัดแบตเตอรี่ → ไม่จำกัด; และล็อก Shroudly ในรายการแอปล่าสุด</string>
     <string name="androidModeProxy">พร็อกซีเท่านั้น (VPN อื่นของคุณยังอยู่)</string>
     <string name="androidModeProxyDesc">Shroudly ทำงานเป็นพร็อกซีที่ 127.0.0.1:{port} (SOCKS5 และ HTTP) และปล่อย VPN ให้แอปอื่น เฉพาะแอปที่ตั้งค่าให้ใช้เท่านั้นที่ผ่าน Shroudly: พร็อกซีของเครือข่าย Wi-Fi (โฮสต์ 127.0.0.1 พอร์ต {port}) หรือการตั้งค่าพร็อกซีของแอปเอง</string>
     <string name="androidModeSwitching">การป้องกันกำลังเริ่มใหม่ในโหมดใหม่</string>
@@ -347,7 +354,7 @@
     <string name="upload">อัปโหลด</string>
     <string name="uptime">เวลาทำงาน</string>
     <string name="versionLabel">เวอร์ชัน {version}</string>
-    <string name="whatsNewAndroid">เซิร์ฟเวอร์ของคุณเองเก็บเซิร์ฟเวอร์ได้หลายตัวแล้ว: สลับไปมาได้ด้วยการแตะครั้งเดียว หรือเลิกใช้ตัวใดตัวหนึ่งโดยไม่ต้องลบ\nรูปภาพของ YouTube โหลดได้บ่อยขึ้นในเครือข่ายที่บล็อกเซิร์ฟเวอร์บางตัวของ Google: Shroudly จำเซิร์ฟเวอร์ของ Google ที่ตอบกลับไว้หลายตัวและลองทีละตัว</string>
+    <string name="whatsNewAndroid">หากตัวจัดการแบตเตอรี่ของโทรศัพท์ยังปิด Shroudly (vivo, Xiaomi, Huawei, Samsung, OPPO และอื่น ๆ) ตอนนี้ Shroudly จะบอกและแสดงว่าการตั้งค่าของผู้ผลิตนั้นอยู่ที่ไหน\nเซิร์ฟเวอร์ของคุณเองเก็บเซิร์ฟเวอร์ได้หลายตัวแล้ว: สลับไปมาได้ด้วยการแตะครั้งเดียว หรือเลิกใช้ตัวใดตัวหนึ่งโดยไม่ต้องลบ\nรูปภาพของ YouTube โหลดได้บ่อยขึ้นในเครือข่ายที่บล็อกเซิร์ฟเวอร์บางตัวของ Google: Shroudly จำเซิร์ฟเวอร์ของ Google ที่ตอบกลับไว้หลายตัวและลองทีละตัว</string>
     <string name="whatsNewOk">เข้าใจแล้ว</string>
     <string name="whatsNewTitle">มีอะไรใหม่ใน {version}</string>
 </resources>

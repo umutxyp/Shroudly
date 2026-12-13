@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">گوشی شما Shroudly را بست. برای روشن کردن دوبارهٔ محافظت ضربه بزنید.</string>
     <string name="androidLockdownOffline">اینترنت در دسترس نیست: Shroudly فعلاً در این شبکه نمی‌تواند وصل شود و Android طوری تنظیم شده که اتصال‌های بدون VPN را مسدود کند. Shroudly به تلاش ادامه می‌دهد.</string>
     <string name="androidLockdownStop">Android طوری تنظیم شده که اتصال‌های بدون VPN را مسدود کند، پس تا وقتی Shroudly خاموش است، برنامه‌ها اینترنت ندارند.</string>
+    <string name="androidMakerHuawei">تنظیمات ← باتری ← راه‌اندازی برنامه ← Shroudly: «مدیریت خودکار» را خاموش کنید و هر سه کلید را روشن بگذارید.</string>
+    <string name="androidMakerKills">اندروید اجازهٔ کار به Shroudly می‌دهد، اما مدیر باتری خود این گوشی باز هم آن را هنگام محافظت بست و بازی‌ها و تماس‌ها قطع شدند. آنجا هم اجازه بدهید:</string>
+    <string name="androidMakerOppo">تنظیمات ← باتری ← Shroudly (یا برنامه‌ها ← Shroudly ← باتری): «اجازهٔ فعالیت در پس‌زمینه» و «اجازهٔ شروع خودکار» را روشن کنید.</string>
+    <string name="androidMakerOther">در تنظیمات باتری و برنامه‌های گوشی اجازه دهید Shroudly خودش شروع شود و در پس‌زمینه کار کند، و آن را در برنامه‌های اخیر قفل کنید.</string>
+    <string name="androidMakerSamsung">تنظیمات ← باتری ← محدودیت‌های استفاده در پس‌زمینه ← برنامه‌هایی که هرگز نمی‌خوابند ← Shroudly را اضافه کنید.</string>
+    <string name="androidMakerVivo">تنظیمات ← باتری ← مصرف انرژی در پس‌زمینه (مصرف بالای انرژی در پس‌زمینه) ← Shroudly ← اجازه؛ تنظیمات ← برنامه‌ها ← شروع خودکار ← Shroudly روشن؛ و Shroudly را در برنامه‌های اخیر قفل کنید.</string>
+    <string name="androidMakerXiaomi">تنظیمات ← برنامه‌ها ← Shroudly: شروع خودکار روشن و صرفه‌جویی باتری ← بدون محدودیت؛ و Shroudly را در برنامه‌های اخیر قفل کنید.</string>
     <string name="androidModeProxy">فقط پراکسی (VPN دیگرتان می‌ماند)</string>
     <string name="androidModeProxyDesc">Shroudly به‌صورت پراکسی روی ‎127.0.0.1:{port}‎ کار می‌کند (SOCKS5 و HTTP) و VPN را به برنامهٔ دیگری می‌سپارد. فقط برنامه‌هایی که برای استفاده از آن تنظیم شده‌اند از Shroudly می‌گذرند: پراکسی شبکهٔ Wi-Fi (میزبان 127.0.0.1، درگاه {port}) یا تنظیم پراکسی خود برنامه.</string>
     <string name="androidModeSwitching">محافظت در حالت جدید دوباره روشن می‌شود.</string>
@@ -347,7 +354,7 @@
     <string name="upload">آپلود</string>
     <string name="uptime">مدت فعالیت</string>
     <string name="versionLabel">نسخهٔ {version}</string>
-    <string name="whatsNewAndroid">سرور شخصی شما اکنون چند سرور را نگه می‌دارد: با یک لمس بین آن‌ها جابه‌جا شوید یا استفاده از یکی را بدون حذفش متوقف کنید.\nتصویرهای YouTube در شبکه‌هایی که بخشی از سرورهای Google را مسدود می‌کنند بیشتر بارگذاری می‌شوند: Shroudly چند سرور Google را که پاسخ می‌دهند به خاطر می‌سپارد و یکی‌یکی امتحان می‌کند.</string>
+    <string name="whatsNewAndroid">اگر مدیر باتری خود گوشی باز هم Shroudly را ببندد (vivo، Xiaomi، Huawei، Samsung، OPPO و دیگران)، Shroudly حالا این را می‌گوید و نشان می‌دهد تنظیم آن سازنده کجاست.\nسرور شخصی شما اکنون چند سرور را نگه می‌دارد: با یک لمس بین آن‌ها جابه‌جا شوید یا استفاده از یکی را بدون حذفش متوقف کنید.\nتصویرهای YouTube در شبکه‌هایی که بخشی از سرورهای Google را مسدود می‌کنند بیشتر بارگذاری می‌شوند: Shroudly چند سرور Google را که پاسخ می‌دهند به خاطر می‌سپارد و یکی‌یکی امتحان می‌کند.</string>
     <string name="whatsNewOk">متوجه شدم</string>
     <string name="whatsNewTitle">تازه‌های نسخهٔ {version}</string>
 </resources>

@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">Телефон Shroudly-ді жапты. Қорғауды қайта қосу үшін түртіңіз.</string>
     <string name="androidLockdownOffline">Интернет жоқ: Shroudly қазір бұл желіде қосыла алмай тұр, ал Android VPN-сіз қосылымдарды бұғаттайтындай бапталған. Shroudly әрекетін жалғастыруда.</string>
     <string name="androidLockdownStop">Android VPN-сіз қосылымдарды бұғаттауға бапталған, сондықтан Shroudly өшірулі тұрғанда қолданбаларда интернет болмайды.</string>
+    <string name="androidMakerHuawei">Баптаулар → Батарея → Қолданбаны іске қосу → Shroudly: «Автоматты басқару» өшіріп, үш қосқышты да қосулы қалдырыңыз.</string>
+    <string name="androidMakerKills">Android Shroudly-дің жұмысына рұқсат береді, бірақ бұл телефонның өз батарея менеджері оны қорғап тұрғанда бәрібір жапты, ойындар мен қоңыраулар үзілді. Сол жерде де рұқсат беріңіз:</string>
+    <string name="androidMakerOppo">Баптаулар → Батарея → Shroudly (не Қолданбалар → Shroudly → Батарея): «Фондық әрекетке рұқсат ету» және «Автоіске қосуға рұқсат ету» қосулы.</string>
+    <string name="androidMakerOther">Телефонның батарея және қолданба баптауларында Shroudly-ге өздігінен іске қосылуға және фонда жұмыс істеуге рұқсат беріп, соңғы қолданбаларда бекітіңіз.</string>
+    <string name="androidMakerSamsung">Баптаулар → Батарея → Фондық пайдалану шектеулері → Ешқашан ұйықтамайтын қолданбалар → Shroudly қосыңыз.</string>
+    <string name="androidMakerVivo">Баптаулар → Батарея → Фондағы қуат тұтыну (Фондағы жоғары қуат тұтыну) → Shroudly → Рұқсат ету; Баптаулар → Қолданбалар → Автоіске қосу → Shroudly қосулы; және Shroudly-ді соңғы қолданбаларда бекітіңіз.</string>
+    <string name="androidMakerXiaomi">Баптаулар → Қолданбалар → Shroudly: Автоіске қосу қосулы, Батареяны үнемдеу → Шектеусіз; және Shroudly-ді соңғы қолданбаларда бекітіңіз.</string>
     <string name="androidModeProxy">Тек прокси (басқа VPN-іңіз қалады)</string>
     <string name="androidModeProxyDesc">Shroudly 127.0.0.1:{port} мекенжайында прокси ретінде жұмыс істейді (SOCKS5 және HTTP) және VPN-ді басқа қолданбаға қалдырады. Тек оны қолдануға бапталған қолданбалар Shroudly арқылы өтеді: Wi-Fi желісінің проксиі (хост 127.0.0.1, порт {port}) немесе қолданбаның өз прокси баптауы.</string>
     <string name="androidModeSwitching">Қорғаныс жаңа режимде қайта іске қосылуда.</string>
@@ -347,7 +354,7 @@
     <string name="upload">Жүктеп салу</string>
     <string name="uptime">Жұмыс уақыты</string>
     <string name="versionLabel">Нұсқа {version}</string>
-    <string name="whatsNewAndroid">Өз серверіңіз енді бірнеше серверді сақтайды: олардың арасында бір түртумен ауысыңыз немесе біреуін өшірмей қолдануды тоқтатыңыз.\nGoogle серверлерінің бір бөлігін бұғаттайтын желілерде YouTube суреттері жиірек жүктеледі: Shroudly жауап беретін бірнеше Google серверін есте сақтап, оларды кезекпен байқап көреді.</string>
+    <string name="whatsNewAndroid">Телефонның өз батарея менеджері Shroudly-ді бәрібір жапса (vivo, Xiaomi, Huawei, Samsung, OPPO және басқалар), Shroudly енді мұны айтып, сол өндірушінің баптауы қайда екенін көрсетеді.\nӨз серверіңіз енді бірнеше серверді сақтайды: олардың арасында бір түртумен ауысыңыз немесе біреуін өшірмей қолдануды тоқтатыңыз.\nGoogle серверлерінің бір бөлігін бұғаттайтын желілерде YouTube суреттері жиірек жүктеледі: Shroudly жауап беретін бірнеше Google серверін есте сақтап, оларды кезекпен байқап көреді.</string>
     <string name="whatsNewOk">Түсінікті</string>
     <string name="whatsNewTitle">{version} нұсқасындағы жаңалықтар</string>
 </resources>

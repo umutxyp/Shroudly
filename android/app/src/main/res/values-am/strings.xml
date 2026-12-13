@@ -41,6 +41,13 @@
     <string name="androidKeepOnOffer">ስልክዎ Shroudlyን ዘጋው። ጥበቃን እንደገና ለማብራት ይንኩ።</string>
     <string name="androidLockdownOffline">ኢንተርኔት የለም፦ Shroudly አሁን በዚህ አውታረ መረብ ላይ መገናኘት አልቻለም፣ እና Android ያለ VPN ግንኙነቶችን እንዲያግድ ተቀናብሯል። Shroudly መሞከሩን ቀጥሏል።</string>
     <string name="androidLockdownStop">Android ያለ VPN ግንኙነቶችን እንዲያግድ ተቀናብሯል፤ ስለዚህ Shroudly ጠፍቶ እያለ መተግበሪያዎች ኢንተርኔት የላቸውም።</string>
+    <string name="androidMakerHuawei">ቅንብሮች → ባትሪ → የመተግበሪያ ማስጀመሪያ → Shroudly፦ «በራስ-ሰር አስተዳድር»ን ያጥፉ እና ሦስቱንም ማብሪያዎች እንደበሩ ይተዉ።</string>
+    <string name="androidMakerKills">Android Shroudly እንዲሠራ ይፈቅዳል፤ ነገር ግን የዚህ ስልክ የራሱ የባትሪ አስተዳዳሪ እርስዎን እየጠበቀ ሳለ ዘግቶታል፣ ጨዋታዎችና ጥሪዎች ተቋርጠዋል። እዚያም ይፍቀዱ፦</string>
+    <string name="androidMakerOppo">ቅንብሮች → ባትሪ → Shroudly (ወይም መተግበሪያዎች → Shroudly → ባትሪ)፦ «የበስተጀርባ እንቅስቃሴ ፍቀድ» እና «ራስ-ጀምር ፍቀድ»ን ያብሩ።</string>
+    <string name="androidMakerOther">በስልኩ የባትሪ እና የመተግበሪያ ቅንብሮች Shroudly በራሱ እንዲጀምርና በበስተጀርባ እንዲሠራ ይፍቀዱ፣ በቅርብ መተግበሪያዎችም ውስጥ ይቆልፉት።</string>
+    <string name="androidMakerSamsung">ቅንብሮች → ባትሪ → የበስተጀርባ አጠቃቀም ገደቦች → ፈጽሞ የማይተኙ መተግበሪያዎች → Shroudly ያክሉ።</string>
+    <string name="androidMakerVivo">ቅንብሮች → ባትሪ → የበስተጀርባ ኃይል ፍጆታ (ከፍተኛ የበስተጀርባ ፍጆታ) → Shroudly → ፍቀድ፤ ቅንብሮች → መተግበሪያዎች → ራስ-ጀምር → Shroudly አብራ፤ እና Shroudlyን በቅርብ መተግበሪያዎች ውስጥ ቆልፉ።</string>
+    <string name="androidMakerXiaomi">ቅንብሮች → መተግበሪያዎች → Shroudly፦ ራስ-ጀምር አብራ፣ የባትሪ ቆጣቢ → ገደብ የለም፤ እና Shroudlyን በቅርብ መተግበሪያዎች ውስጥ ቆልፉ።</string>
     <string name="androidModeProxy">ፕሮክሲ ብቻ (ሌላው VPNዎ ይቀጥላል)</string>
     <string name="androidModeProxyDesc">Shroudly በ127.0.0.1:{port} እንደ ፕሮክሲ ይሠራል (SOCKS5 እና HTTP) እና VPNን ለሌላ መተግበሪያ ይተዋል። በShroudly የሚያልፉት እሱን እንዲጠቀሙ የተዘጋጁ መተግበሪያዎች ብቻ ናቸው፦ የWi-Fi አውታረ መረቡ ፕሮክሲ (አስተናጋጅ 127.0.0.1፣ ወደብ {port}) ወይም የመተግበሪያው የራሱ የፕሮክሲ ቅንብር።</string>
     <string name="androidModeSwitching">ጥበቃው በአዲሱ ሁነታ እንደገና እየጀመረ ነው።</string>
@@ -347,7 +354,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">የራስዎ አገልጋይ አሁን በርካታ አገልጋዮችን ያስቀምጣል፤ በአንድ መንካት በመካከላቸው ይቀያይሩ፣ ወይም አንዱን ሳይሰርዙ መጠቀም ያቁሙ።\nአንዳንድ የGoogle አገልጋዮችን በሚያግዱ አውታረ መረቦች ላይ የYouTube ምስሎች በብዛት ይጫናሉ፤ Shroudly ምላሽ የሚሰጡ በርካታ የGoogle አገልጋዮችን ያስታውሳል እና አንዱን ከሌላው በኋላ ይሞክራል።</string>
+    <string name="whatsNewAndroid">የስልኩ የራሱ የባትሪ አስተዳዳሪ Shroudlyን ቢዘጋውም (vivo፣ Xiaomi፣ Huawei፣ Samsung፣ OPPO እና ሌሎች) Shroudly አሁን ይህን ይነግራል፣ የዚያ አምራች ቅንብር የት እንዳለም ያሳያል።\nየራስዎ አገልጋይ አሁን በርካታ አገልጋዮችን ያስቀምጣል፤ በአንድ መንካት በመካከላቸው ይቀያይሩ፣ ወይም አንዱን ሳይሰርዙ መጠቀም ያቁሙ።\nአንዳንድ የGoogle አገልጋዮችን በሚያግዱ አውታረ መረቦች ላይ የYouTube ምስሎች በብዛት ይጫናሉ፤ Shroudly ምላሽ የሚሰጡ በርካታ የGoogle አገልጋዮችን ያስታውሳል እና አንዱን ከሌላው በኋላ ይሞክራል።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
 </resources>
