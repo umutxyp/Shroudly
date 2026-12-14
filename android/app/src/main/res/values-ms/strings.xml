@@ -341,6 +341,10 @@
     <string name="torAskTitle">Buka {host} melalui Tor?</string>
     <string name="torAskUnknownApp">pelayan sebuah aplikasi ({addr})</string>
     <string name="torAskYes">Guna Tor</string>
+    <string name="torOwnBridges">Jambatan anda sendiri</string>
+    <string name="torOwnBridgesDesc">Jika Snowflake dan jambatan biasa Tor disekat, tampal jambatan yang anda dapat daripada bridges.torproject.org, bot Telegram @GetBridgesBot atau rakan, satu setiap baris (obfs4, webtunnel, snowflake, meek). Tor mencubanya dahulu.</string>
+    <string name="torOwnBridgesDropped">Baris ditinggalkan (bukan jambatan): {count}</string>
+    <string name="torOwnBridgesSaved">Jambatan disimpan: {count}. Lain kali Tor mencubanya dahulu.</string>
     <string name="torUsedPhone">{host} hanya dibuka melalui rangkaian Tor, jalan terakhir Shroudly: tiada cara lain yang berjaya pada rangkaian ini. Ia lebih perlahan dan sesetengah laman meminta captcha; aplikasi dan laman anda yang lain kekal seperti biasa.</string>
     <string name="torUsedTv">{host} hanya dibuka melalui rangkaian Tor, jalan terakhir Shroudly. Videonya mungkin dimuatkan perlahan atau dengan kualiti lebih rendah; aplikasi anda yang lain kekal seperti biasa.</string>
     <string name="totalCount">Jumlah: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Jika pengurus bateri telefon sendiri tetap menutup Shroudly (vivo, Xiaomi, Huawei, Samsung, OPPO dan lain-lain), Shroudly kini memberitahu dan menunjukkan di mana tetapan pengeluar itu.\nPelayan anda sendiri kini menyimpan beberapa pelayan: tukar antara mereka dengan satu ketikan, atau berhenti menggunakan satu tanpa memadamnya.\nGambar YouTube lebih kerap dimuatkan pada rangkaian yang menyekat sebahagian pelayan Google: Shroudly mengingati beberapa pelayan Google yang menjawab dan mencubanya satu demi satu.</string>
+    <string name="whatsNewAndroid">Tor dengan jambatan anda sendiri: jika Snowflake dan jambatan biasa Tor disekat, tampal jambatan anda dalam Tetapan, di bawah jalan terakhir. Tor mencubanya dahulu.\nJika pengurus bateri telefon sendiri tetap menutup Shroudly (vivo, Xiaomi, Huawei, Samsung, OPPO dan lain-lain), Shroudly kini memberitahu dan menunjukkan di mana tetapan pengeluar itu.\nPelayan anda sendiri kini menyimpan beberapa pelayan: tukar antara mereka dengan satu ketikan, atau berhenti menggunakan satu tanpa memadamnya.\nGambar YouTube lebih kerap dimuatkan pada rangkaian yang menyekat sebahagian pelayan Google: Shroudly mengingati beberapa pelayan Google yang menjawab dan mencubanya satu demi satu.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
 </resources>

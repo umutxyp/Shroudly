@@ -341,6 +341,10 @@
     <string name="torAskTitle">Abrir {host} pelo Tor?</string>
     <string name="torAskUnknownApp">os servidores de um app ({addr})</string>
     <string name="torAskYes">Usar o Tor</string>
+    <string name="torOwnBridges">Suas próprias pontes</string>
+    <string name="torOwnBridgesDesc">Onde o Snowflake e as pontes habituais do Tor estão bloqueados, cole pontes obtidas em bridges.torproject.org, no bot do Telegram @GetBridgesBot ou com um amigo, uma por linha (obfs4, webtunnel, snowflake, meek). O Tor tenta essas primeiro.</string>
+    <string name="torOwnBridgesDropped">Linhas descartadas (não são pontes): {count}</string>
+    <string name="torOwnBridgesSaved">Pontes salvas: {count}. O Tor tenta essas primeiro na próxima vez.</string>
     <string name="torUsedPhone">{host} só abriu pela rede Tor, o último recurso do Shroudly: nada mais funcionou nesta rede. É mais lento e alguns sites pedem um captcha; seus outros apps e sites continuam como antes.</string>
     <string name="torUsedTv">{host} só abriu pela rede Tor, o último recurso do Shroudly. Os vídeos dele podem carregar devagar ou com qualidade menor; seus outros apps continuam como antes.</string>
     <string name="totalCount">Total: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">Enviado</string>
     <string name="uptime">Tempo ativo</string>
     <string name="versionLabel">Versão {version}</string>
-    <string name="whatsNewAndroid">Se o gerenciador de bateria do próprio telefone encerrar o Shroudly mesmo assim (vivo, Xiaomi, Huawei, Samsung, OPPO e outros), o Shroudly agora avisa e mostra onde fica a configuração desse fabricante.\nO seu próprio servidor guarda vários servidores: alterne entre eles com um toque ou pare de usar um sem perdê-lo.\nAs imagens do YouTube carregam com mais frequência em redes que bloqueiam alguns servidores do Google: o Shroudly guarda vários servidores do Google que respondem e tenta um após o outro.</string>
+    <string name="whatsNewAndroid">Tor com suas próprias pontes: onde o Snowflake e as pontes habituais do Tor estão bloqueados, cole suas pontes em Configurações, na última saída. O Tor tenta essas primeiro.\nSe o gerenciador de bateria do próprio telefone encerrar o Shroudly mesmo assim (vivo, Xiaomi, Huawei, Samsung, OPPO e outros), o Shroudly agora avisa e mostra onde fica a configuração desse fabricante.\nO seu próprio servidor guarda vários servidores: alterne entre eles com um toque ou pare de usar um sem perdê-lo.\nAs imagens do YouTube carregam com mais frequência em redes que bloqueiam alguns servidores do Google: o Shroudly guarda vários servidores do Google que respondem e tenta um após o outro.</string>
     <string name="whatsNewOk">Entendi</string>
     <string name="whatsNewTitle">Novidades da {version}</string>
 </resources>

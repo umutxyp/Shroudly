@@ -341,6 +341,10 @@
     <string name="torAskTitle">{host} Tor арқылы ашылсын ба?</string>
     <string name="torAskUnknownApp">қолданба серверлері ({addr})</string>
     <string name="torAskYes">Tor қолдану</string>
+    <string name="torOwnBridges">Өз көпірлеріңіз</string>
+    <string name="torOwnBridgesDesc">Snowflake мен Tor-дың әдеттегі көпірлері бұғатталса, bridges.torproject.org сайтынан, Telegram-дағы @GetBridgesBot ботынан не досыңыздан алған көпірлерді әр жолға бірден қойыңыз (obfs4, webtunnel, snowflake, meek). Tor алдымен соларды байқап көреді.</string>
+    <string name="torOwnBridgesDropped">Алынбаған жолдар (көпір емес): {count}</string>
+    <string name="torOwnBridgesSaved">Сақталған көпірлер: {count}. Келесі жолы Tor алдымен соларды байқайды.</string>
     <string name="torUsedPhone">{host} тек Tor желісі арқылы ашылды — бұл Shroudly-дің соңғы жолы: бұл желіде басқа ештеңе өтпеді. Бұл баяуырақ, кейбір сайттар капча сұрайды; басқа қолданбалар мен сайттар бұрынғыдай жұмыс істейді.</string>
     <string name="torUsedTv">{host} тек Tor желісі арқылы ашылды — бұл Shroudly-дің соңғы жолы. Ондағы бейнелер баяу немесе төмен сапада жүктелуі мүмкін; басқа қолданбалар бұрынғыдай жұмыс істейді.</string>
     <string name="totalCount">Барлығы: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">Жүктеп салу</string>
     <string name="uptime">Жұмыс уақыты</string>
     <string name="versionLabel">Нұсқа {version}</string>
-    <string name="whatsNewAndroid">Телефонның өз батарея менеджері Shroudly-ді бәрібір жапса (vivo, Xiaomi, Huawei, Samsung, OPPO және басқалар), Shroudly енді мұны айтып, сол өндірушінің баптауы қайда екенін көрсетеді.\nӨз серверіңіз енді бірнеше серверді сақтайды: олардың арасында бір түртумен ауысыңыз немесе біреуін өшірмей қолдануды тоқтатыңыз.\nGoogle серверлерінің бір бөлігін бұғаттайтын желілерде YouTube суреттері жиірек жүктеледі: Shroudly жауап беретін бірнеше Google серверін есте сақтап, оларды кезекпен байқап көреді.</string>
+    <string name="whatsNewAndroid">Өз көпірлеріңізбен Tor: Snowflake мен Tor-дың әдеттегі көпірлері бұғатталса, көпірлеріңізді Баптаулардағы соңғы жол бөліміне қойыңыз. Tor алдымен соларды байқайды.\nТелефонның өз батарея менеджері Shroudly-ді бәрібір жапса (vivo, Xiaomi, Huawei, Samsung, OPPO және басқалар), Shroudly енді мұны айтып, сол өндірушінің баптауы қайда екенін көрсетеді.\nӨз серверіңіз енді бірнеше серверді сақтайды: олардың арасында бір түртумен ауысыңыз немесе біреуін өшірмей қолдануды тоқтатыңыз.\nGoogle серверлерінің бір бөлігін бұғаттайтын желілерде YouTube суреттері жиірек жүктеледі: Shroudly жауап беретін бірнеше Google серверін есте сақтап, оларды кезекпен байқап көреді.</string>
     <string name="whatsNewOk">Түсінікті</string>
     <string name="whatsNewTitle">{version} нұсқасындағы жаңалықтар</string>
 </resources>

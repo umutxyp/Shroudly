@@ -341,6 +341,10 @@
     <string name="torAskTitle">{host} тавассути Tor кушода шавад?</string>
     <string name="torAskUnknownApp">серверҳои як барнома ({addr})</string>
     <string name="torAskYes">Истифодаи Tor</string>
+    <string name="torOwnBridges">Пулҳои худатон</string>
+    <string name="torOwnBridgesDesc">Агар Snowflake ва пулҳои муқаррарии Tor масдуд бошанд, пулҳоеро, ки аз bridges.torproject.org, боти Telegram @GetBridgesBot ё аз дӯстатон гирифтаед, ҳар якеро дар як сатр гузоред (obfs4, webtunnel, snowflake, meek). Tor аввал онҳоро месанҷад.</string>
+    <string name="torOwnBridgesDropped">Сатрҳои партофташуда (пул нестанд): {count}</string>
+    <string name="torOwnBridgesSaved">Пулҳои нигоҳдошташуда: {count}. Дафъаи оянда Tor аввал онҳоро месанҷад.</string>
     <string name="torUsedPhone">{host} танҳо тавассути шабакаи Tor кушода шуд — роҳи охирини Shroudly: дар ин шабака чизи дигар кор накард. Ин сусттар аст ва баъзе сайтҳо капча мепурсанд; дигар барномаҳо ва сайтҳо мисли пештара кор мекунанд.</string>
     <string name="torUsedTv">{host} танҳо тавассути шабакаи Tor кушода шуд — роҳи охирини Shroudly. Видеоҳои он метавонанд суст ё бо сифати пасттар бор шаванд; дигар барномаҳо мисли пештара кор мекунанд.</string>
     <string name="totalCount">Ҳамагӣ: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">Ирсол</string>
     <string name="uptime">Вақти кор</string>
     <string name="versionLabel">Версияи {version}</string>
-    <string name="whatsNewAndroid">Агар мудири батареяи худи телефон Shroudly-ро боз пӯшад (vivo, Xiaomi, Huawei, Samsung, OPPO ва дигарон), Shroudly акнун инро мегӯяд ва нишон медиҳад, ки танзими он истеҳсолкунанда куҷост.\nСервери шахсии шумо акнун якчанд серверро нигоҳ медорад: байни онҳо бо як ламс гузаред ё истифодаи якеро бе нест кардан қатъ кунед.\nДар шабакаҳое, ки қисме аз серверҳои Google-ро манъ мекунанд, расмҳои YouTube бештар бор мешаванд: Shroudly якчанд сервери ҷавобдиҳандаи Google-ро дар хотир нигоҳ медорад ва онҳоро паи ҳам месанҷад.</string>
+    <string name="whatsNewAndroid">Tor бо пулҳои худатон: агар Snowflake ва пулҳои муқаррарии Tor масдуд бошанд, пулҳоятонро дар Танзимот, дар қисми роҳи охирин гузоред. Tor аввал онҳоро месанҷад.\nАгар мудири батареяи худи телефон Shroudly-ро боз пӯшад (vivo, Xiaomi, Huawei, Samsung, OPPO ва дигарон), Shroudly акнун инро мегӯяд ва нишон медиҳад, ки танзими он истеҳсолкунанда куҷост.\nСервери шахсии шумо акнун якчанд серверро нигоҳ медорад: байни онҳо бо як ламс гузаред ё истифодаи якеро бе нест кардан қатъ кунед.\nДар шабакаҳое, ки қисме аз серверҳои Google-ро манъ мекунанд, расмҳои YouTube бештар бор мешаванд: Shroudly якчанд сервери ҷавобдиҳандаи Google-ро дар хотир нигоҳ медорад ва онҳоро паи ҳам месанҷад.</string>
     <string name="whatsNewOk">Фаҳмо</string>
     <string name="whatsNewTitle">Навигариҳои {version}</string>
 </resources>

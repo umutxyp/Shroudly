@@ -341,6 +341,10 @@
     <string name="torAskTitle">{host} Tor üzerinden açılsın mı?</string>
     <string name="torAskUnknownApp">bir uygulamanın sunucuları ({addr})</string>
     <string name="torAskYes">Tor\'u kullan</string>
+    <string name="torOwnBridges">Kendi köprülerin</string>
+    <string name="torOwnBridgesDesc">Snowflake ve Tor\'un hazır köprüleri engelliyse, bridges.torproject.org\'dan, Telegram\'daki @GetBridgesBot\'tan ya da bir arkadaştan aldığın köprüleri satır satır yapıştır (obfs4, webtunnel, snowflake, meek). Tor önce onları dener.</string>
+    <string name="torOwnBridgesDropped">Köprü olmadığı için alınmayan satır: {count}</string>
+    <string name="torOwnBridgesSaved">Kaydedilen köprü: {count}. Tor bir dahaki sefere önce bunları dener.</string>
     <string name="torUsedPhone">{host} yalnızca Shroudly\'nin son çaresi olan Tor ağı üzerinden açıldı: bu ağda başka hiçbir yol işe yaramadı. Daha yavaştır ve bazı siteler doğrulama (captcha) ister; diğer uygulamaların ve sitelerin eskisi gibi çalışır.</string>
     <string name="torUsedTv">{host} yalnızca Shroudly\'nin son çaresi olan Tor ağı üzerinden açıldı. Oradaki videolar yavaş ya da düşük kalitede yüklenebilir; diğer uygulamaların eskisi gibi çalışır.</string>
     <string name="totalCount">Toplam: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Telefonun kendi pil yöneticisi Shroudly\'yi yine de kapatırsa (vivo, Xiaomi, Huawei, Samsung, OPPO ve diğerleri) Shroudly artık bunu söylüyor ve o markanın ayarının yerini gösteriyor.\nKendi sunucunuz artık birden çok sunucu saklıyor: aralarında tek dokunuşla geçin ya da birini silmeden kullanmayı bırakın.\nGoogle\'ın bazı sunucularını engelleyen ağlarda YouTube resimleri daha sık yükleniyor: Shroudly cevap veren birkaç Google sunucusunu aklında tutuyor ve sırayla deniyor.</string>
+    <string name="whatsNewAndroid">Kendi köprülerinle Tor: Snowflake ve Tor\'un hazır köprüleri engelliyse elindeki köprüleri Ayarlar\'da, son çare bölümüne yapıştır. Tor önce onları dener.\nTelefonun kendi pil yöneticisi Shroudly\'yi yine de kapatırsa (vivo, Xiaomi, Huawei, Samsung, OPPO ve diğerleri) Shroudly artık bunu söylüyor ve o markanın ayarının yerini gösteriyor.\nKendi sunucunuz artık birden çok sunucu saklıyor: aralarında tek dokunuşla geçin ya da birini silmeden kullanmayı bırakın.\nGoogle\'ın bazı sunucularını engelleyen ağlarda YouTube resimleri daha sık yükleniyor: Shroudly cevap veren birkaç Google sunucusunu aklında tutuyor ve sırayla deniyor.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
 </resources>

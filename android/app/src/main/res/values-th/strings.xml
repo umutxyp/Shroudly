@@ -341,6 +341,10 @@
     <string name="torAskTitle">เปิด {host} ผ่าน Tor ไหม?</string>
     <string name="torAskUnknownApp">เซิร์ฟเวอร์ของแอปหนึ่ง ({addr})</string>
     <string name="torAskYes">ใช้ Tor</string>
+    <string name="torOwnBridges">บริดจ์ของคุณเอง</string>
+    <string name="torOwnBridgesDesc">ในที่ที่ Snowflake และบริดจ์ปกติของ Tor ถูกบล็อก ให้วางบริดจ์ที่ได้จาก bridges.torproject.org บอท Telegram @GetBridgesBot หรือจากเพื่อน บรรทัดละหนึ่งรายการ (obfs4, webtunnel, snowflake, meek) Tor จะลองใช้ก่อน</string>
+    <string name="torOwnBridgesDropped">บรรทัดที่ข้าม (ไม่ใช่บริดจ์): {count}</string>
+    <string name="torOwnBridgesSaved">บันทึกบริดจ์แล้ว: {count} ครั้งหน้า Tor จะลองใช้ก่อน</string>
     <string name="torUsedPhone">{host} เปิดได้ผ่านเครือข่าย Tor เท่านั้น ซึ่งเป็นทางสุดท้ายของ Shroudly: บนเครือข่ายนี้ไม่มีวิธีอื่นใช้ได้ ช้ากว่าปกติและบางเว็บไซต์จะขอ captcha ส่วนแอปและเว็บไซต์อื่นของคุณใช้งานได้ตามเดิม</string>
     <string name="torUsedTv">{host} เปิดได้ผ่านเครือข่าย Tor เท่านั้น ซึ่งเป็นทางสุดท้ายของ Shroudly วิดีโอจากที่นั่นอาจโหลดช้าหรือคุณภาพต่ำลง ส่วนแอปอื่นของคุณใช้งานได้ตามเดิม</string>
     <string name="totalCount">ทั้งหมด: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">อัปโหลด</string>
     <string name="uptime">เวลาทำงาน</string>
     <string name="versionLabel">เวอร์ชัน {version}</string>
-    <string name="whatsNewAndroid">หากตัวจัดการแบตเตอรี่ของโทรศัพท์ยังปิด Shroudly (vivo, Xiaomi, Huawei, Samsung, OPPO และอื่น ๆ) ตอนนี้ Shroudly จะบอกและแสดงว่าการตั้งค่าของผู้ผลิตนั้นอยู่ที่ไหน\nเซิร์ฟเวอร์ของคุณเองเก็บเซิร์ฟเวอร์ได้หลายตัวแล้ว: สลับไปมาได้ด้วยการแตะครั้งเดียว หรือเลิกใช้ตัวใดตัวหนึ่งโดยไม่ต้องลบ\nรูปภาพของ YouTube โหลดได้บ่อยขึ้นในเครือข่ายที่บล็อกเซิร์ฟเวอร์บางตัวของ Google: Shroudly จำเซิร์ฟเวอร์ของ Google ที่ตอบกลับไว้หลายตัวและลองทีละตัว</string>
+    <string name="whatsNewAndroid">Tor ด้วยบริดจ์ของคุณเอง: ในที่ที่ Snowflake และบริดจ์ปกติของ Tor ถูกบล็อก ให้วางบริดจ์ของคุณในการตั้งค่า ใต้ทางออกสุดท้าย Tor จะลองใช้ก่อน\nหากตัวจัดการแบตเตอรี่ของโทรศัพท์ยังปิด Shroudly (vivo, Xiaomi, Huawei, Samsung, OPPO และอื่น ๆ) ตอนนี้ Shroudly จะบอกและแสดงว่าการตั้งค่าของผู้ผลิตนั้นอยู่ที่ไหน\nเซิร์ฟเวอร์ของคุณเองเก็บเซิร์ฟเวอร์ได้หลายตัวแล้ว: สลับไปมาได้ด้วยการแตะครั้งเดียว หรือเลิกใช้ตัวใดตัวหนึ่งโดยไม่ต้องลบ\nรูปภาพของ YouTube โหลดได้บ่อยขึ้นในเครือข่ายที่บล็อกเซิร์ฟเวอร์บางตัวของ Google: Shroudly จำเซิร์ฟเวอร์ของ Google ที่ตอบกลับไว้หลายตัวและลองทีละตัว</string>
     <string name="whatsNewOk">เข้าใจแล้ว</string>
     <string name="whatsNewTitle">มีอะไรใหม่ใน {version}</string>
 </resources>

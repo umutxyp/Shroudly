@@ -341,6 +341,10 @@
     <string name="torAskTitle">{host} কি Tor দিয়ে খুলবে?</string>
     <string name="torAskUnknownApp">একটি অ্যাপের সার্ভার ({addr})</string>
     <string name="torAskYes">Tor ব্যবহার করুন</string>
+    <string name="torOwnBridges">আপনার নিজের ব্রিজ</string>
+    <string name="torOwnBridgesDesc">যেখানে Snowflake আর Tor-এর সাধারণ ব্রিজ বন্ধ, সেখানে bridges.torproject.org, টেলিগ্রাম বট @GetBridgesBot বা কোনো বন্ধুর কাছ থেকে পাওয়া ব্রিজ প্রতি লাইনে একটি করে বসান (obfs4, webtunnel, snowflake, meek)। Tor আগে এগুলো চেষ্টা করে।</string>
+    <string name="torOwnBridgesDropped">বাদ দেওয়া লাইন (ব্রিজ নয়): {count}</string>
+    <string name="torOwnBridgesSaved">সংরক্ষিত ব্রিজ: {count}। পরের বার Tor আগে এগুলো চেষ্টা করবে।</string>
     <string name="torUsedPhone">{host} শুধু Tor নেটওয়ার্কের মাধ্যমে খুলেছে, যা Shroudly-র শেষ উপায়: এই নেটওয়ার্কে আর কিছুই কাজ করেনি। এটি ধীর, আর কিছু সাইট ক্যাপচা চায়; আপনার বাকি অ্যাপ ও সাইট আগের মতোই চলে।</string>
     <string name="torUsedTv">{host} শুধু Tor নেটওয়ার্কের মাধ্যমে খুলেছে, যা Shroudly-র শেষ উপায়। এর ভিডিও ধীরে বা কম মানে লোড হতে পারে; আপনার বাকি অ্যাপ আগের মতোই চলে।</string>
     <string name="totalCount">মোট: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">আপলোড</string>
     <string name="uptime">চালু থাকার সময়</string>
     <string name="versionLabel">সংস্করণ {version}</string>
-    <string name="whatsNewAndroid">ফোনের নিজস্ব ব্যাটারি ম্যানেজার যদি তবুও Shroudly বন্ধ করে দেয় (vivo, Xiaomi, Huawei, Samsung, OPPO ও অন্যরা), Shroudly এখন তা জানায় এবং সেই নির্মাতার সেটিং কোথায় তা দেখায়।\nআপনার নিজের সার্ভার এখন কয়েকটি সার্ভার রাখে: এক ট্যাপে সেগুলোর মধ্যে বদলান, বা কোনোটি না মুছে তার ব্যবহার বন্ধ করুন।\nযেসব নেটওয়ার্কে Google-এর কিছু সার্ভার ব্লক করা, সেখানে YouTube-এর ছবি আরও বেশি লোড হয়: Shroudly উত্তর দেওয়া Google-এর কয়েকটি সার্ভার মনে রাখে এবং একটার পর একটা চেষ্টা করে।</string>
+    <string name="whatsNewAndroid">নিজের ব্রিজ দিয়ে Tor: যেখানে Snowflake আর Tor-এর সাধারণ ব্রিজ বন্ধ, সেখানে নিজের ব্রিজ সেটিংসে শেষ উপায়ের নিচে বসান। Tor আগে এগুলো চেষ্টা করে।\nফোনের নিজস্ব ব্যাটারি ম্যানেজার যদি তবুও Shroudly বন্ধ করে দেয় (vivo, Xiaomi, Huawei, Samsung, OPPO ও অন্যরা), Shroudly এখন তা জানায় এবং সেই নির্মাতার সেটিং কোথায় তা দেখায়।\nআপনার নিজের সার্ভার এখন কয়েকটি সার্ভার রাখে: এক ট্যাপে সেগুলোর মধ্যে বদলান, বা কোনোটি না মুছে তার ব্যবহার বন্ধ করুন।\nযেসব নেটওয়ার্কে Google-এর কিছু সার্ভার ব্লক করা, সেখানে YouTube-এর ছবি আরও বেশি লোড হয়: Shroudly উত্তর দেওয়া Google-এর কয়েকটি সার্ভার মনে রাখে এবং একটার পর একটা চেষ্টা করে।</string>
     <string name="whatsNewOk">বুঝেছি</string>
     <string name="whatsNewTitle">{version}-এ নতুন যা আছে</string>
 </resources>

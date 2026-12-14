@@ -341,6 +341,10 @@
     <string name="torAskTitle">هل تريد فتح {host} عبر Tor؟</string>
     <string name="torAskUnknownApp">خوادم أحد التطبيقات ({addr})</string>
     <string name="torAskYes">استخدام Tor</string>
+    <string name="torOwnBridges">جسورك الخاصة</string>
+    <string name="torOwnBridgesDesc">حيث يُحجب Snowflake وجسور Tor المعتادة، الصق الجسور التي حصلت عليها من bridges.torproject.org أو بوت تيليجرام ‎@GetBridgesBot أو من صديق، جسرًا في كل سطر (obfs4، webtunnel، snowflake، meek). يجرّبها Tor أولًا.</string>
+    <string name="torOwnBridgesDropped">أسطر مُستبعدة (ليست جسورًا): {count}</string>
+    <string name="torOwnBridgesSaved">الجسور المحفوظة: {count}. سيجرّبها Tor أولًا في المرة القادمة.</string>
     <string name="torUsedPhone">لم يُفتح {host} إلا عبر شبكة Tor، آخر طريق لدى Shroudly: لم ينجح شيء آخر على هذه الشبكة. الاتصال أبطأ وبعض المواقع تطلب اختبار captcha؛ وبقية تطبيقاتك ومواقعك تعمل كما كانت.</string>
     <string name="torUsedTv">لم يُفتح {host} إلا عبر شبكة Tor، آخر طريق لدى Shroudly. قد تُحمَّل مقاطع الفيديو منه ببطء أو بجودة أقل؛ وبقية تطبيقاتك تعمل كما كانت.</string>
     <string name="totalCount">الإجمالي: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">الرفع</string>
     <string name="uptime">مدة التشغيل</string>
     <string name="versionLabel">الإصدار {version}</string>
-    <string name="whatsNewAndroid">إذا أغلق مدير البطارية الخاص بالهاتف Shroudly رغم ذلك (vivo وXiaomi وHuawei وSamsung وOPPO وغيرها)، يقول Shroudly ذلك الآن ويُظهر مكان إعداد تلك الشركة.\nخادمك الخاص يحفظ الآن عدة خوادم: انتقل بينها بلمسة، أو توقف عن استخدام أحدها دون أن تفقده.\nصور YouTube تُحمَّل أكثر في الشبكات التي تحجب بعض خوادم Google: يحتفظ Shroudly بعدة خوادم من Google تجيب ويجرّبها واحدًا بعد الآخر.</string>
+    <string name="whatsNewAndroid">Tor بجسورك الخاصة: حيث يُحجب Snowflake وجسور Tor المعتادة، الصق جسورك في الإعدادات تحت المخرج الأخير. يجرّبها Tor أولًا.\nإذا أغلق مدير البطارية الخاص بالهاتف Shroudly رغم ذلك (vivo وXiaomi وHuawei وSamsung وOPPO وغيرها)، يقول Shroudly ذلك الآن ويُظهر مكان إعداد تلك الشركة.\nخادمك الخاص يحفظ الآن عدة خوادم: انتقل بينها بلمسة، أو توقف عن استخدام أحدها دون أن تفقده.\nصور YouTube تُحمَّل أكثر في الشبكات التي تحجب بعض خوادم Google: يحتفظ Shroudly بعدة خوادم من Google تجيب ويجرّبها واحدًا بعد الآخر.</string>
     <string name="whatsNewOk">حسنًا</string>
     <string name="whatsNewTitle">الجديد في {version}</string>
 </resources>

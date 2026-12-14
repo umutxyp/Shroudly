@@ -341,6 +341,10 @@
     <string name="torAskTitle">{host} Tor arkaly açylsynmy?</string>
     <string name="torAskUnknownApp">bir programmanyň serwerleri ({addr})</string>
     <string name="torAskYes">Tor ulan</string>
+    <string name="torOwnBridges">Öz köprüleriňiz</string>
+    <string name="torOwnBridgesDesc">Snowflake we Tor-yň adaty köprüleri bökdelen bolsa, bridges.torproject.org saýtyndan, Telegram-daky @GetBridgesBot botundan ýa-da dostuňyzdan alan köprüleriňizi her setire birden goýuň (obfs4, webtunnel, snowflake, meek). Tor ilki olary synap görýär.</string>
+    <string name="torOwnBridgesDropped">Alynmadyk setirler (köpri däl): {count}</string>
+    <string name="torOwnBridgesSaved">Saklanan köprüler: {count}. Indiki gezek Tor ilki olary synaýar.</string>
     <string name="torUsedPhone">{host} diňe Tor tory arkaly açyldy — bu Shroudly-niň iň soňky ýoly: bu torda başga hiç zat geçmedi. Bu haýalrak, käbir saýtlar kapça soraýar; beýleki programmalaryňyz we saýtlar öňküsi ýaly işleýär.</string>
     <string name="torUsedTv">{host} diňe Tor tory arkaly açyldy — bu Shroudly-niň iň soňky ýoly. Ondaky wideolar haýal ýa-da pes hilde ýüklenip biler; beýleki programmalaryňyz öňküsi ýaly işleýär.</string>
     <string name="totalCount">Jemi: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">Iberiş</string>
     <string name="uptime">Işlän wagty</string>
     <string name="versionLabel">Wersiýa {version}</string>
-    <string name="whatsNewAndroid">Telefonyň öz batareýa dolandyryjysy Shroudly-ni ýene ýapsa (vivo, Xiaomi, Huawei, Samsung, OPPO we beýlekiler), Shroudly indi muny aýdýar we şol öndürijiniň sazlamasynyň nirededigini görkezýär.\nÖz serweriňiz indi birnäçe serweri saklaýar: olaryň arasynda bir basyş bilen geçiň ýa-da birini pozman ulanmagy bes ediň.\nGoogle-yň käbir serwerlerini petikleýän torlarda YouTube suratlary has ýygy ýüklenýär: Shroudly jogap berýän birnäçe Google serwerini ýatda saklaýar we olary yzly-yzyna synap görýär.</string>
+    <string name="whatsNewAndroid">Öz köprüleriňiz bilen Tor: Snowflake we Tor-yň adaty köprüleri bökdelen bolsa, köprüleriňizi Sazlamalardaky soňky ýol bölümine goýuň. Tor ilki olary synaýar.\nTelefonyň öz batareýa dolandyryjysy Shroudly-ni ýene ýapsa (vivo, Xiaomi, Huawei, Samsung, OPPO we beýlekiler), Shroudly indi muny aýdýar we şol öndürijiniň sazlamasynyň nirededigini görkezýär.\nÖz serweriňiz indi birnäçe serweri saklaýar: olaryň arasynda bir basyş bilen geçiň ýa-da birini pozman ulanmagy bes ediň.\nGoogle-yň käbir serwerlerini petikleýän torlarda YouTube suratlary has ýygy ýüklenýär: Shroudly jogap berýän birnäçe Google serwerini ýatda saklaýar we olary yzly-yzyna synap görýär.</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
 </resources>

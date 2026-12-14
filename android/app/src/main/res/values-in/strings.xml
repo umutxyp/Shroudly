@@ -341,6 +341,10 @@
     <string name="torAskTitle">Buka {host} lewat Tor?</string>
     <string name="torAskUnknownApp">server sebuah aplikasi ({addr})</string>
     <string name="torAskYes">Pakai Tor</string>
+    <string name="torOwnBridges">Bridge milikmu sendiri</string>
+    <string name="torOwnBridgesDesc">Jika Snowflake dan bridge Tor yang biasa diblokir, tempel bridge yang kamu dapat dari bridges.torproject.org, bot Telegram @GetBridgesBot, atau teman, satu per baris (obfs4, webtunnel, snowflake, meek). Tor mencobanya lebih dulu.</string>
+    <string name="torOwnBridgesDropped">Baris yang dilewati (bukan bridge): {count}</string>
+    <string name="torOwnBridgesSaved">Bridge tersimpan: {count}. Lain kali Tor mencobanya lebih dulu.</string>
     <string name="torUsedPhone">{host} hanya terbuka lewat jaringan Tor, jalan terakhir Shroudly: tidak ada cara lain yang tembus di jaringan ini. Lebih lambat, dan beberapa situs meminta captcha; aplikasi dan situs Anda yang lain tetap seperti biasa.</string>
     <string name="torUsedTv">{host} hanya terbuka lewat jaringan Tor, jalan terakhir Shroudly. Videonya bisa dimuat lambat atau dengan kualitas lebih rendah; aplikasi Anda yang lain tetap seperti biasa.</string>
     <string name="totalCount">Total: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">Unggah</string>
     <string name="uptime">Waktu aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Jika pengelola baterai bawaan ponsel tetap menutup Shroudly (vivo, Xiaomi, Huawei, Samsung, OPPO, dan lainnya), Shroudly kini memberi tahu dan menunjukkan letak setelan pembuat ponsel itu.\nServer Anda sendiri kini menyimpan beberapa server: beralih di antaranya dengan sekali ketuk, atau berhenti memakai satu tanpa menghapusnya.\nGambar YouTube lebih sering termuat di jaringan yang memblokir sebagian server Google: Shroudly mengingat beberapa server Google yang menjawab dan mencobanya satu per satu.</string>
+    <string name="whatsNewAndroid">Tor dengan bridge milikmu: jika Snowflake dan bridge Tor yang biasa diblokir, tempel bridge-mu di Setelan, di bagian jalan terakhir. Tor mencobanya lebih dulu.\nJika pengelola baterai bawaan ponsel tetap menutup Shroudly (vivo, Xiaomi, Huawei, Samsung, OPPO, dan lainnya), Shroudly kini memberi tahu dan menunjukkan letak setelan pembuat ponsel itu.\nServer Anda sendiri kini menyimpan beberapa server: beralih di antaranya dengan sekali ketuk, atau berhenti memakai satu tanpa menghapusnya.\nGambar YouTube lebih sering termuat di jaringan yang memblokir sebagian server Google: Shroudly mengingat beberapa server Google yang menjawab dan mencobanya satu per satu.</string>
     <string name="whatsNewOk">Mengerti</string>
     <string name="whatsNewTitle">Yang baru di {version}</string>
 </resources>

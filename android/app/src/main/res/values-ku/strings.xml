@@ -341,6 +341,10 @@
     <string name="torAskTitle">{host} bi rêya Tor vebe?</string>
     <string name="torAskUnknownApp">serverên sepanekê ({addr})</string>
     <string name="torAskYes">Tor bi kar bîne</string>
+    <string name="torOwnBridges">Pirên te yên xwe</string>
+    <string name="torOwnBridgesDesc">Li cihê ku Snowflake û pirên asayî yên Tor hatine astengkirin, pirên ku te ji bridges.torproject.org, bota Telegramê @GetBridgesBot an ji hevalekî wergirtine, her rêzekê yek, li vir bixe (obfs4, webtunnel, snowflake, meek). Tor pêşî wan diceribîne.</string>
+    <string name="torOwnBridgesDropped">Rêzên hatine derxistin (ne pir in): {count}</string>
+    <string name="torOwnBridgesSaved">Pirên tomarkirî: {count}. Cara din Tor dê pêşî wan biceribîne.</string>
     <string name="torUsedPhone">{host} tenê bi tora Tor vebû — riya dawî ya Shroudly: li ser vê torê tiştekî din derbas nebû. Ev hêdîtir e û hin malper captcha dixwazin; sepan û malperên te yên din wek berê dixebitin.</string>
     <string name="torUsedTv">{host} tenê bi tora Tor vebû — riya dawî ya Shroudly. Vîdyoyên wê dibe ku hêdî an bi kalîteya kêmtir bar bibin; sepanên te yên din wek berê dixebitin.</string>
     <string name="totalCount">Bi giştî: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
-    <string name="whatsNewAndroid">Heke rêveberê bateriyê yê telefonê bi xwe dîsa jî Shroudly bigire (vivo, Xiaomi, Huawei, Samsung, OPPO û yên din), Shroudly niha vê dibêje û nîşan dide ka mîhenga wî çêkerî li ku ye.\nPêşkêşkarê te yê xwe niha çend pêşkêşkaran digire: bi yek pêlêkirinê di navbera wan de biguherîne, an bêyî ku jê bibî bikaranîna yekî rawestîne.\nLi ser torên ku hin pêşkêşkarên Google asteng dikin, wêneyên YouTube pirtir bar dibin: Shroudly çend pêşkêşkarên Google yên ku bersiv didin di bîra xwe de digire û yek bi yek diceribîne.</string>
+    <string name="whatsNewAndroid">Tor bi pirên te yên xwe: li cihê ku Snowflake û pirên asayî yên Tor hatine astengkirin, pirên xwe di Mîhengan de, li bin riya dawî bixe. Tor pêşî wan diceribîne.\nHeke rêveberê bateriyê yê telefonê bi xwe dîsa jî Shroudly bigire (vivo, Xiaomi, Huawei, Samsung, OPPO û yên din), Shroudly niha vê dibêje û nîşan dide ka mîhenga wî çêkerî li ku ye.\nPêşkêşkarê te yê xwe niha çend pêşkêşkaran digire: bi yek pêlêkirinê di navbera wan de biguherîne, an bêyî ku jê bibî bikaranîna yekî rawestîne.\nLi ser torên ku hin pêşkêşkarên Google asteng dikin, wêneyên YouTube pirtir bar dibin: Shroudly çend pêşkêşkarên Google yên ku bersiv didin di bîra xwe de digire û yek bi yek diceribîne.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
 </resources>

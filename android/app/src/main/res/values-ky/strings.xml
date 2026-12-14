@@ -341,6 +341,10 @@
     <string name="torAskTitle">{host} Tor аркылуу ачылсынбы?</string>
     <string name="torAskUnknownApp">колдонмонун серверлери ({addr})</string>
     <string name="torAskYes">Tor колдонуу</string>
+    <string name="torOwnBridges">Өз көпүрөлөрүңүз</string>
+    <string name="torOwnBridgesDesc">Snowflake жана Tor\'дун кадимки көпүрөлөрү бөгөттөлсө, bridges.torproject.org сайтынан, Telegram\'дагы @GetBridgesBot ботунан же досуңуздан алган көпүрөлөрдү ар бир сапка бирден коюңуз (obfs4, webtunnel, snowflake, meek). Tor адегенде ошолорду сынайт.</string>
+    <string name="torOwnBridgesDropped">Алынбаган саптар (көпүрө эмес): {count}</string>
+    <string name="torOwnBridgesSaved">Сакталган көпүрөлөр: {count}. Кийинки жолу Tor адегенде ошолорду сынайт.</string>
     <string name="torUsedPhone">{host} Tor тармагы аркылуу гана ачылды — бул Shroudly\'нин акыркы жолу: бул тармакта башка эч нерсе өткөн жок. Бул жайыраак, кээ бир сайттар капча сурайт; башка колдонмолор жана сайттар мурдагыдай иштейт.</string>
     <string name="torUsedTv">{host} Tor тармагы аркылуу гана ачылды — бул Shroudly\'нин акыркы жолу. Андагы видеолор жай же төмөн сапатта жүктөлүшү мүмкүн; башка колдонмолор мурдагыдай иштейт.</string>
     <string name="totalCount">Бардыгы: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">Жөнөтүү</string>
     <string name="uptime">Иштөө убактысы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="whatsNewAndroid">Телефондун өз батарея башкаргычы Shroudly\'ни баары бир жапса (vivo, Xiaomi, Huawei, Samsung, OPPO жана башкалар), Shroudly эми муну айтып, ошол өндүрүүчүнүн жөндөөсү кайда экенин көрсөтөт.\nӨз сервериңиз эми бир нече серверди сактайт: алардын ортосунда бир басуу менен которулуңуз же бирин өчүрбөй колдонууну токтотуңуз.\nGoogle серверлеринин бир бөлүгүн бөгөттөгөн тармактарда YouTube сүрөттөрү көбүрөөк жүктөлөт: Shroudly жооп берген бир нече Google серверин эстеп калып, аларды кезек менен сынайт.</string>
+    <string name="whatsNewAndroid">Өз көпүрөлөрүңүз менен Tor: Snowflake жана Tor\'дун кадимки көпүрөлөрү бөгөттөлсө, көпүрөлөрүңүздү Жөндөөлөрдөгү акыркы жол бөлүгүнө коюңуз. Tor адегенде ошолорду сынайт.\nТелефондун өз батарея башкаргычы Shroudly\'ни баары бир жапса (vivo, Xiaomi, Huawei, Samsung, OPPO жана башкалар), Shroudly эми муну айтып, ошол өндүрүүчүнүн жөндөөсү кайда экенин көрсөтөт.\nӨз сервериңиз эми бир нече серверди сактайт: алардын ортосунда бир басуу менен которулуңуз же бирин өчүрбөй колдонууну токтотуңуз.\nGoogle серверлеринин бир бөлүгүн бөгөттөгөн тармактарда YouTube сүрөттөрү көбүрөөк жүктөлөт: Shroudly жооп берген бир нече Google серверин эстеп калып, аларды кезек менен сынайт.</string>
     <string name="whatsNewOk">Түшүнүктүү</string>
     <string name="whatsNewTitle">{version} версиясындагы жаңылыктар</string>
 </resources>

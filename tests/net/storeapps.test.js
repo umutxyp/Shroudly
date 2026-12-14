@@ -457,6 +457,15 @@ const decode = (b64) => Buffer.from(b64, 'base64').toString('utf16le');
       "signs: a program in an app container with a window; not Windows' own, not a desktop program in a package, not one in an app container running before by itself");
     const later = StoreApps.parseProcs([P(2, true, false, XBOX_APP, 1000), P(5, false, true, XBOX_ID, 1500), P(6, false, true, 'microsoft.aad.brokerplugin_cw5n1h2txyewy', 1600)].join('\n'));
     t.ok([...StoreApps.openSigns(later)].join() === XBOXID, "…and one in an app container started after a desktop Store app was opened (its sign-in), Windows' own excepted");
+    // Windows' sign-in window (#132): a desktop program that is no package
+    // (a game launcher, Office) opened it; the broker with a window is a sign,
+    // the same broker in the background is not, nor other Windows parts.
+    const AAD = 'microsoft.aad.brokerplugin_cw5n1h2txyewy';
+    const ACC = 'microsoft.accountscontrol_cw5n1h2txyewy';
+    const signIn = StoreApps.parseProcs([P(7, true, true, AAD, 2000), P(8, true, true, 'microsoft.windows.startmenuexperiencehost_cw5n1h2txyewy', 100)].join('\n'));
+    t.ok([...StoreApps.openSigns(signIn)].join() === containerSid(AAD), "Windows' sign-in window on screen is a sign (work or school account broker), Start is not");
+    t.ok([...StoreApps.openSigns(StoreApps.parseProcs(P(9, true, true, ACC, 2000)))].join() === containerSid(ACC), "…the Microsoft account one too");
+    t.ok(StoreApps.openSigns(StoreApps.parseProcs([P(7, false, true, AAD, 2000), P(9, false, true, ACC, 2000)].join('\n'))).size === 0, '…but not the sign-in brokers running with no window');
   }
 
   {

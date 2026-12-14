@@ -116,10 +116,41 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
                 (x == 172 && y in 16..31) || (x == 192 && y == 168) || (x == 198 && (y == 18 || y == 19)))
         }
 
-        fun torrc(port: Int, dataDir: String, lyrebird: String, bridges: Map<String, List<String>>, stage: String, ownerPid: Int, pins: Map<String, String> = emptyMap()): String {
+        /* The user's own bridges (Settings, under the last way out; issue
+         * #133), as on the desktop (tor-route.js parseOwnBridges): one a line,
+         * "Bridge " in front or not, # comments skipped, "meek " read as
+         * meek_lite, a plain "address:port [fingerprint]" kept too; anything
+         * else is dropped (counted). At most OWN_MAX, no repeats. Pure. */
+        val OWN_TRANSPORTS = listOf("obfs4", "webtunnel", "snowflake", "meek_lite")
+        const val OWN_MAX = 32
+        private val OWN_ADDR = "(\\d{1,3}(\\.\\d{1,3}){3}|\\[[0-9a-fA-F:]+\\]):\\d{1,5}"
+        private val OWN_PLAIN = Regex("^$OWN_ADDR( [0-9A-Fa-f]{40})?$")
+        private val OWN_WITH = Regex("^\\S+ $OWN_ADDR( |$)")
+        private val OWN_CHARS = Regex("^[\\x21-\\x7e ]+$")
+        fun parseOwnBridges(text: String): Pair<List<String>, Int> {
+            val lines = ArrayList<String>()
+            var dropped = 0
+            for (raw in text.split(Regex("\\r?\\n"))) {
+                var l = raw.trim().replace(Regex("\\s+"), " ")
+                if (l.isEmpty() || l.startsWith("#") || l.startsWith("//")) continue
+                l = l.replace(Regex("^bridge ", RegexOption.IGNORE_CASE), "")
+                if (l.startsWith("meek ")) l = "meek_lite " + l.substring(5)
+                val ok = l.length < 2000 && OWN_CHARS.matches(l) &&
+                    (OWN_PLAIN.matches(l) || (l.substringBefore(' ') in OWN_TRANSPORTS && OWN_WITH.containsMatchIn(l)))
+                if (!ok) { dropped++; continue }
+                if (l !in lines && lines.size < OWN_MAX) lines.add(l)
+            }
+            return lines to dropped
+        }
+        fun ownBridges(ctx: Context): List<String> =
+            parseOwnBridges(ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).getString("torOwnBridges", "") ?: "").first
+
+        fun torrc(port: Int, dataDir: String, lyrebird: String, bridges: Map<String, List<String>>, stage: String, ownerPid: Int, pins: Map<String, String> = emptyMap(), own: List<String> = emptyList()): String {
             val kinds = when (stage) { "snowflake" -> listOf("snowflake"); "country" -> COUNTRY_ORDER; else -> TRANSPORTS }
-            val lines = kinds.flatMap { bridges[it] ?: emptyList() }.map(::withPeers).map { pinWebtunnel(it, pins) }
-            val transports = lines.map { it.substringBefore(' ') }.distinct()
+            // The user's own bridges: those alone, as they gave them.
+            val lines = (if (stage == "own") own else kinds.flatMap { bridges[it] ?: emptyList() }).map(::withPeers).map { pinWebtunnel(it, pins) }
+            // Plain bridges ("address:port") need no transport.
+            val transports = lines.map { it.substringBefore(' ') }.filter { Regex("^[a-z_0-9]+$").matches(it) && !it[0].isDigit() }.distinct()
             return (listOf(
                 "SocksPort 127.0.0.1:$port",
                 "DataDirectory $dataDir",
@@ -128,8 +159,8 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
                 "ClientOnly 1",
                 "__OwningControllerProcess $ownerPid",
                 "UseBridges 1",
-                "ClientTransportPlugin ${transports.joinToString(",")} exec $lyrebird",
-            ) + lines.map { "Bridge $it" }).joinToString("\n") + "\n"
+            ) + (if (transports.isEmpty()) emptyList() else listOf("ClientTransportPlugin ${transports.joinToString(",")} exec $lyrebird")) +
+                lines.map { "Bridge $it" }).joinToString("\n") + "\n"
         }
 
         /* Off until the user allows it (owner, 2026-11-23): with nothing
@@ -227,9 +258,10 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
         }
         remoteOffSaid = false
         if (state == "failed" && System.currentTimeMillis() - failedAt < RETRY_MS) return@synchronized
-        val first = if (countryWorked && country != null) "country" else "snowflake"
-        val theirs = mergeBridges(country, emptyMap())
-        if (first == "country" && unpinned(theirs).isNotEmpty()) {
+        val own = ownBridges(ctx)
+        val first = if (own.isNotEmpty()) "own" else if (countryWorked && country != null) "country" else "snowflake"
+        val theirs = if (first == "own") mapOf("webtunnel" to own.filter { it.startsWith("webtunnel ") }) else mergeBridges(country, emptyMap())
+        if ((first == "country" || first == "own") && unpinned(theirs).isNotEmpty()) {
             Thread({ pin(theirs); synchronized(lock) { if (proc == null && port != 0) start(first) } }, "tor-pin").apply { isDaemon = true }.start()
             return@synchronized
         }
@@ -243,12 +275,14 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
         val base = if (s == "country") mergeBridges(country, bundled) else bundled
         // Bridges the remote settings name come first (RemoteConfig).
         val bridges = mergeBridges(RemoteConfig.torBridges(RemoteConfig.settings(ctx)), base)
-        stage = if (s == "snowflake" && bridges["snowflake"] == null) "all" else s
+        val own = if (s == "own") ownBridges(ctx) else emptyList()
+        stage = if (s == "own" && own.isEmpty()) "snowflake" else s
+        if (stage == "snowflake" && bridges["snowflake"] == null) stage = "all"
         // While Snowflake is tried, the names of the bridges tried after it
         // are looked up, so the next stage has their addresses.
         if (stage == "snowflake" && unpinned(bridges).isNotEmpty()) Thread({ pin(bridges) }, "tor-pin").apply { isDaemon = true }.start()
         val data = File(ctx.filesDir, "tor").apply { mkdirs(); setReadable(false, false); setReadable(true, true); setExecutable(false, false); setExecutable(true, true); setWritable(false, false); setWritable(true, true) }
-        val rc = File(ctx.filesDir, "torrc").apply { writeText(torrc(port, data.path, lyrebird.path, bridges, stage, android.os.Process.myPid(), pinMap())) }
+        val rc = File(ctx.filesDir, "torrc").apply { writeText(torrc(port, data.path, lyrebird.path, bridges, stage, android.os.Process.myPid(), pinMap(), own)) }
         val none = File(ctx.filesDir, "torrc-defaults-none").apply { writeText("") }
         val p = try {
             ProcessBuilder(tor.path, "-f", rc.path, "--defaults-torrc", none.path)
@@ -260,6 +294,7 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
         said = 0
         state = "starting"; progress = 0
         log(when (stage) {
+            "own" -> "The last way out: starting Tor through your own bridges (${own.size}: ${own.map { it.substringBefore(' ').let { k -> if (k[0].isDigit() || k[0] == '[') "plain" else k } }.distinct().joinToString(", ")})"
             "snowflake" -> "The last way out: starting Tor through Snowflake, for sites nothing else opened"
             "country" -> "The last way out: Tor through the bridges the Tor Project gives for this country (${bridges.keys.joinToString(", ")})"
             else -> "The last way out: Snowflake did not get through; trying Tor's other ways (meek, obfs4) with it"
@@ -296,7 +331,7 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
                     usedAt = System.currentTimeMillis()
                     armIdle()
                     if (stage == "country") countryWorked = true
-                    log("The last way out is ready: Tor through ${when (stage) { "snowflake" -> "Snowflake"; "country" -> "this country's bridges"; else -> "its bridges" }}")
+                    log("The last way out is ready: Tor through ${when (stage) { "own" -> "your own bridges"; "snowflake" -> "Snowflake"; "country" -> "this country's bridges"; else -> "its bridges" }}")
                     // What the user sends through Tor and opened while it
                     // started: connected again, through it (a browser keeps a
                     // connection made the usual way for minutes).
@@ -316,6 +351,7 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
             synchronized(lock) {
                 if (g != gen || state != "starting") return@synchronized
                 when (stage) {
+                    "own" -> { log("The last way out: your own bridges did not get through; trying Snowflake and Tor's other ways"); start("snowflake") }
                     "snowflake" -> start("all")
                     "all" -> tryCountry(g)
                     else -> { countryWorked = false; fail("Tor did not get through ($progress%)") }
@@ -386,6 +422,12 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
         kill()
         state = "off"; progress = 0; used = 0
         if (was) onChange()
+    }
+
+    /* The user changed their own bridges: a Tor that failed may try again
+     * at once, and a running one is left as it is (the next start uses them). */
+    fun ownChanged() = synchronized(lock) {
+        if (state == "failed") { state = "off"; failedAt = 0L; onChange() }
     }
 
     /* With protection: Tor too. The port is kept for the next start. */

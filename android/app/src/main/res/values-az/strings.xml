@@ -341,6 +341,10 @@
     <string name="torAskTitle">{host} Tor vasitəsilə açılsın?</string>
     <string name="torAskUnknownApp">bir tətbiqin serverləri ({addr})</string>
     <string name="torAskYes">Tor-dan istifadə et</string>
+    <string name="torOwnBridges">Öz körpüləriniz</string>
+    <string name="torOwnBridgesDesc">Snowflake və Tor-un adi körpüləri bloklanıbsa, bridges.torproject.org saytından, Telegram-dakı @GetBridgesBot botundan və ya dostunuzdan aldığınız körpüləri hər sətirə bir dənə yapışdırın (obfs4, webtunnel, snowflake, meek). Tor əvvəlcə onları yoxlayır.</string>
+    <string name="torOwnBridgesDropped">Götürülməyən sətirlər (körpü deyil): {count}</string>
+    <string name="torOwnBridgesSaved">Saxlanan körpülər: {count}. Növbəti dəfə Tor əvvəlcə onları yoxlayacaq.</string>
     <string name="torUsedPhone">{host} yalnız Tor şəbəkəsi ilə açıldı — Shroudly-nin son yolu: bu şəbəkədə başqa heç nə keçmədi. Bu daha yavaşdır və bəzi saytlar captcha istəyir; digər tətbiqləriniz və saytlar əvvəlki kimi işləyir.</string>
     <string name="torUsedTv">{host} yalnız Tor şəbəkəsi ilə açıldı — Shroudly-nin son yolu. Oradakı videolar yavaş və ya aşağı keyfiyyətdə yüklənə bilər; digər tətbiqləriniz əvvəlki kimi işləyir.</string>
     <string name="totalCount">Cəmi: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">Göndərmə</string>
     <string name="uptime">İş müddəti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Telefonun öz batareya meneceri Shroudly-ni yenə də bağlasa (vivo, Xiaomi, Huawei, Samsung, OPPO və digərləri), Shroudly indi bunu deyir və həmin istehsalçının ayarının harada olduğunu göstərir.\nÖz serveriniz artıq bir neçə serveri saxlayır: onlar arasında bir toxunuşla keçin və ya birini silmədən istifadəni dayandırın.\nGoogle-un bəzi serverlərini bloklayan şəbəkələrdə YouTube şəkilləri daha tez-tez yüklənir: Shroudly cavab verən bir neçə Google serverini yadda saxlayır və onları növbə ilə sınayır.</string>
+    <string name="whatsNewAndroid">Öz körpülərinizlə Tor: Snowflake və Tor-un adi körpüləri bloklanıbsa, körpülərinizi Ayarlarda son çıxış yolu bölməsinə yapışdırın. Tor əvvəlcə onları yoxlayır.\nTelefonun öz batareya meneceri Shroudly-ni yenə də bağlasa (vivo, Xiaomi, Huawei, Samsung, OPPO və digərləri), Shroudly indi bunu deyir və həmin istehsalçının ayarının harada olduğunu göstərir.\nÖz serveriniz artıq bir neçə serveri saxlayır: onlar arasında bir toxunuşla keçin və ya birini silmədən istifadəni dayandırın.\nGoogle-un bəzi serverlərini bloklayan şəbəkələrdə YouTube şəkilləri daha tez-tez yüklənir: Shroudly cavab verən bir neçə Google serverini yadda saxlayır və onları növbə ilə sınayır.</string>
     <string name="whatsNewOk">Aydındır</string>
     <string name="whatsNewTitle">{version} versiyasında yeniliklər</string>
 </resources>

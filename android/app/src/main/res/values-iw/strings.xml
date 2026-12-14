@@ -341,6 +341,10 @@
     <string name="torAskTitle">לפתוח את {host} דרך Tor?</string>
     <string name="torAskUnknownApp">השרתים של אפליקציה ({addr})</string>
     <string name="torAskYes">להשתמש ב-Tor</string>
+    <string name="torOwnBridges">הגשרים שלך</string>
+    <string name="torOwnBridgesDesc">היכן ש-Snowflake והגשרים הרגילים של Tor חסומים, הדבק גשרים שקיבלת מ-bridges.torproject.org, מבוט הטלגרם ‎@GetBridgesBot או מחבר, אחד בכל שורה (obfs4,‏ webtunnel,‏ snowflake,‏ meek). Tor מנסה אותם קודם.</string>
+    <string name="torOwnBridgesDropped">שורות שהושמטו (לא גשר): {count}</string>
+    <string name="torOwnBridgesSaved">גשרים שנשמרו: {count}. בפעם הבאה Tor ינסה אותם קודם.</string>
     <string name="torUsedPhone">{host} נפתח רק דרך רשת Tor, הדרך האחרונה של Shroudly: שום דבר אחר לא עבר ברשת הזו. זה איטי יותר, ויש אתרים שמבקשים captcha; שאר האפליקציות והאתרים שלך ממשיכים כרגיל.</string>
     <string name="torUsedTv">{host} נפתח רק דרך רשת Tor, הדרך האחרונה של Shroudly. סרטונים ממנו עלולים להיטען לאט או באיכות נמוכה יותר; שאר האפליקציות שלך ממשיכות כרגיל.</string>
     <string name="totalCount">סה״כ: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
-    <string name="whatsNewAndroid">אם מנהל הסוללה של הטלפון עצמו סוגר את Shroudly בכל זאת (vivo,‏ Xiaomi,‏ Huawei,‏ Samsung,‏ OPPO ואחרים), Shroudly אומר זאת עכשיו ומראה איפה ההגדרה של אותו יצרן.\nהשרת שלך שומר עכשיו כמה שרתים: עברו ביניהם בנגיעה אחת, או הפסיקו להשתמש באחד בלי למחוק אותו.\nהתמונות של YouTube נטענות לעיתים קרובות יותר ברשתות שחוסמות חלק מהשרתים של Google: Shroudly זוכר כמה שרתים של Google שעונים ומנסה אותם בזה אחר זה.</string>
+    <string name="whatsNewAndroid">Tor עם הגשרים שלך: היכן ש-Snowflake והגשרים הרגילים של Tor חסומים, הדבק את הגשרים שלך בהגדרות, תחת הדרך האחרונה. Tor מנסה אותם קודם.\nאם מנהל הסוללה של הטלפון עצמו סוגר את Shroudly בכל זאת (vivo,‏ Xiaomi,‏ Huawei,‏ Samsung,‏ OPPO ואחרים), Shroudly אומר זאת עכשיו ומראה איפה ההגדרה של אותו יצרן.\nהשרת שלך שומר עכשיו כמה שרתים: עברו ביניהם בנגיעה אחת, או הפסיקו להשתמש באחד בלי למחוק אותו.\nהתמונות של YouTube נטענות לעיתים קרובות יותר ברשתות שחוסמות חלק מהשרתים של Google: Shroudly זוכר כמה שרתים של Google שעונים ומנסה אותם בזה אחר זה.</string>
     <string name="whatsNewOk">הבנתי</string>
     <string name="whatsNewTitle">מה חדש בגרסה {version}</string>
 </resources>

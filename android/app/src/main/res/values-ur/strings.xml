@@ -341,6 +341,10 @@
     <string name="torAskTitle">کیا {host} کو Tor کے ذریعے کھولا جائے؟</string>
     <string name="torAskUnknownApp">ایک ایپ کے سرور ({addr})</string>
     <string name="torAskYes">Tor استعمال کریں</string>
+    <string name="torOwnBridges">آپ کے اپنے برج</string>
+    <string name="torOwnBridgesDesc">جہاں Snowflake اور Tor کے عام برج بند ہوں، وہاں bridges.torproject.org، ٹیلیگرام بوٹ ‎@GetBridgesBot یا کسی دوست سے ملے برج، ہر سطر میں ایک، چسپاں کریں (obfs4، webtunnel، snowflake، meek)۔ Tor پہلے انہیں آزماتا ہے۔</string>
+    <string name="torOwnBridgesDropped">چھوڑی گئی سطریں (برج نہیں): {count}</string>
+    <string name="torOwnBridgesSaved">محفوظ برج: {count}۔ اگلی بار Tor پہلے انہیں آزمائے گا۔</string>
     <string name="torUsedPhone">{host} صرف Tor نیٹ ورک کے ذریعے کھلا، جو Shroudly کا آخری راستہ ہے: اس نیٹ ورک پر اور کچھ کام نہیں آیا۔ یہ سست ہے اور کچھ سائٹس کیپچا مانگتی ہیں؛ آپ کی باقی ایپس اور سائٹس پہلے کی طرح چلتی ہیں۔</string>
     <string name="torUsedTv">{host} صرف Tor نیٹ ورک کے ذریعے کھلا، جو Shroudly کا آخری راستہ ہے۔ اس کی ویڈیوز آہستہ یا کم معیار میں لوڈ ہو سکتی ہیں؛ آپ کی باقی ایپس پہلے کی طرح چلتی ہیں۔</string>
     <string name="totalCount">کل: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">اپ لوڈ</string>
     <string name="uptime">چلنے کا دورانیہ</string>
     <string name="versionLabel">ورژن {version}</string>
-    <string name="whatsNewAndroid">اگر فون کا اپنا بیٹری مینیجر پھر بھی Shroudly کو بند کر دے (vivo، Xiaomi، Huawei، Samsung، OPPO اور دیگر)، تو Shroudly اب یہ بتاتا ہے اور دکھاتا ہے کہ اس کمپنی کی ترتیب کہاں ہے۔\nآپ کا اپنا سرور اب کئی سرور محفوظ رکھتا ہے: ایک ٹیپ سے ان کے درمیان بدلیں، یا کسی کو حذف کیے بغیر اس کا استعمال روک دیں۔\nجن نیٹ ورکس پر Google کے کچھ سرور بند ہیں وہاں YouTube کی تصویریں زیادہ بار لوڈ ہوتی ہیں: Shroudly جواب دینے والے Google کے کئی سرور یاد رکھتا ہے اور انہیں ایک ایک کر کے آزماتا ہے۔</string>
+    <string name="whatsNewAndroid">اپنے برج کے ساتھ Tor: جہاں Snowflake اور Tor کے عام برج بند ہوں، اپنے برج ترتیبات میں آخری راستے کے تحت چسپاں کریں۔ Tor پہلے انہیں آزماتا ہے۔\nاگر فون کا اپنا بیٹری مینیجر پھر بھی Shroudly کو بند کر دے (vivo، Xiaomi، Huawei، Samsung، OPPO اور دیگر)، تو Shroudly اب یہ بتاتا ہے اور دکھاتا ہے کہ اس کمپنی کی ترتیب کہاں ہے۔\nآپ کا اپنا سرور اب کئی سرور محفوظ رکھتا ہے: ایک ٹیپ سے ان کے درمیان بدلیں، یا کسی کو حذف کیے بغیر اس کا استعمال روک دیں۔\nجن نیٹ ورکس پر Google کے کچھ سرور بند ہیں وہاں YouTube کی تصویریں زیادہ بار لوڈ ہوتی ہیں: Shroudly جواب دینے والے Google کے کئی سرور یاد رکھتا ہے اور انہیں ایک ایک کر کے آزماتا ہے۔</string>
     <string name="whatsNewOk">سمجھ گیا</string>
     <string name="whatsNewTitle">{version} میں نیا کیا ہے</string>
 </resources>

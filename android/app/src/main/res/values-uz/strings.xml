@@ -341,6 +341,10 @@
     <string name="torAskTitle">{host} Tor orqali ochilsinmi?</string>
     <string name="torAskUnknownApp">ilova serverlari ({addr})</string>
     <string name="torAskYes">Tor\'dan foydalanish</string>
+    <string name="torOwnBridges">O\'z ko\'priklaringiz</string>
+    <string name="torOwnBridgesDesc">Snowflake va Tor\'ning odatiy ko\'priklari bloklangan bo\'lsa, bridges.torproject.org saytidan, Telegram\'dagi @GetBridgesBot botidan yoki do\'stingizdan olgan ko\'priklarni har qatorga bittadan qo\'ying (obfs4, webtunnel, snowflake, meek). Tor avval ularni sinab ko\'radi.</string>
+    <string name="torOwnBridgesDropped">Olinmagan qatorlar (ko\'prik emas): {count}</string>
+    <string name="torOwnBridgesSaved">Saqlangan ko\'priklar: {count}. Keyingi safar Tor avval ularni sinaydi.</string>
     <string name="torUsedPhone">{host} faqat Tor tarmogʻi orqali ochildi — bu Shroudly’ning soʻnggi yoʻli: bu tarmoqda boshqa hech narsa oʻtmadi. Bu sekinroq va ayrim saytlar kapcha soʻraydi; boshqa ilovalar va saytlar avvalgidek ishlaydi.</string>
     <string name="torUsedTv">{host} faqat Tor tarmogʻi orqali ochildi — bu Shroudly’ning soʻnggi yoʻli. Undagi videolar sekin yoki pastroq sifatda yuklanishi mumkin; boshqa ilovalar avvalgidek ishlaydi.</string>
     <string name="totalCount">Jami: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Telefonning o\'z batareya boshqaruvchisi Shroudly\'ni baribir yopsa (vivo, Xiaomi, Huawei, Samsung, OPPO va boshqalar), Shroudly endi buni aytadi va o\'sha ishlab chiqaruvchining sozlamasi qayerdaligini ko\'rsatadi.\nO‘z serveringiz endi bir nechta serverni saqlaydi: ular orasida bir bosish bilan almashing yoki birini o‘chirmasdan ishlatishni to‘xtating.\nGoogle serverlarining bir qismini bloklaydigan tarmoqlarda YouTube rasmlari tez-tez yuklanadi: Shroudly javob beradigan bir nechta Google serverini eslab qoladi va ularni navbat bilan sinaydi.</string>
+    <string name="whatsNewAndroid">O\'z ko\'priklaringiz bilan Tor: Snowflake va Tor\'ning odatiy ko\'priklari bloklangan bo\'lsa, ko\'priklaringizni Sozlamalardagi so\'nggi yo\'l bo\'limiga qo\'ying. Tor avval ularni sinaydi.\nTelefonning o\'z batareya boshqaruvchisi Shroudly\'ni baribir yopsa (vivo, Xiaomi, Huawei, Samsung, OPPO va boshqalar), Shroudly endi buni aytadi va o\'sha ishlab chiqaruvchining sozlamasi qayerdaligini ko\'rsatadi.\nO‘z serveringiz endi bir nechta serverni saqlaydi: ular orasida bir bosish bilan almashing yoki birini o‘chirmasdan ishlatishni to‘xtating.\nGoogle serverlarining bir qismini bloklaydigan tarmoqlarda YouTube rasmlari tez-tez yuklanadi: Shroudly javob beradigan bir nechta Google serverini eslab qoladi va ularni navbat bilan sinaydi.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
 </resources>
