@@ -341,6 +341,10 @@
     <string name="torAskTitle">{host} በTor በኩል ይከፈት?</string>
     <string name="torAskUnknownApp">የአንድ መተግበሪያ አገልጋዮች ({addr})</string>
     <string name="torAskYes">Torን ተጠቀም</string>
+    <string name="torOwnBridges">የራስዎ ድልድዮች</string>
+    <string name="torOwnBridgesDesc">Snowflake እና የTor የተለመዱ ድልድዮች በተዘጉበት ቦታ ከbridges.torproject.org፣ ከቴሌግራም ቦት @GetBridgesBot ወይም ከጓደኛ ያገኟቸውን ድልድዮች በእያንዳንዱ መስመር አንድ አንድ ይለጥፉ (obfs4፣ webtunnel፣ snowflake፣ meek)። Tor መጀመሪያ እነሱን ይሞክራል።</string>
+    <string name="torOwnBridgesDropped">የተተዉ መስመሮች (ድልድይ ያልሆኑ)፦ {count}</string>
+    <string name="torOwnBridgesSaved">የተቀመጡ ድልድዮች፦ {count}። በሚቀጥለው ጊዜ Tor መጀመሪያ እነሱን ይሞክራል።</string>
     <string name="torUsedPhone">{host} የተከፈተው በ Shroudly የመጨረሻ መንገድ፣ በ Tor አውታረ መረብ ብቻ ነው፦ በዚህ አውታረ መረብ ሌላ ምንም አልሰራም። ይህ ቀርፋፋ ነው፣ አንዳንድ ድረ-ገጾችም captcha ይጠይቃሉ፤ ሌሎች መተግበሪያዎችዎና ድረ-ገጾች እንደቀድሞው ይሰራሉ።</string>
     <string name="torUsedTv">{host} የተከፈተው በ Shroudly የመጨረሻ መንገድ፣ በ Tor አውታረ መረብ ብቻ ነው። ከዚያ የሚመጡ ቪዲዮዎች በዝግታ ወይም በዝቅተኛ ጥራት ሊጫኑ ይችላሉ፤ ሌሎች መተግበሪያዎችዎ እንደቀድሞው ይሰራሉ።</string>
     <string name="totalCount">ጠቅላላ: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">የስልኩ የራሱ የባትሪ አስተዳዳሪ Shroudlyን ቢዘጋውም (vivo፣ Xiaomi፣ Huawei፣ Samsung፣ OPPO እና ሌሎች) Shroudly አሁን ይህን ይነግራል፣ የዚያ አምራች ቅንብር የት እንዳለም ያሳያል።\nየራስዎ አገልጋይ አሁን በርካታ አገልጋዮችን ያስቀምጣል፤ በአንድ መንካት በመካከላቸው ይቀያይሩ፣ ወይም አንዱን ሳይሰርዙ መጠቀም ያቁሙ።\nአንዳንድ የGoogle አገልጋዮችን በሚያግዱ አውታረ መረቦች ላይ የYouTube ምስሎች በብዛት ይጫናሉ፤ Shroudly ምላሽ የሚሰጡ በርካታ የGoogle አገልጋዮችን ያስታውሳል እና አንዱን ከሌላው በኋላ ይሞክራል።</string>
+    <string name="whatsNewAndroid">Tor በራስዎ ድልድዮች፦ Snowflake እና የTor የተለመዱ ድልድዮች በተዘጉበት ቦታ ድልድዮችዎን በቅንብሮች ውስጥ ከመጨረሻው መውጫ ስር ይለጥፉ። Tor መጀመሪያ እነሱን ይሞክራል።\nየስልኩ የራሱ የባትሪ አስተዳዳሪ Shroudlyን ቢዘጋውም (vivo፣ Xiaomi፣ Huawei፣ Samsung፣ OPPO እና ሌሎች) Shroudly አሁን ይህን ይነግራል፣ የዚያ አምራች ቅንብር የት እንዳለም ያሳያል።\nየራስዎ አገልጋይ አሁን በርካታ አገልጋዮችን ያስቀምጣል፤ በአንድ መንካት በመካከላቸው ይቀያይሩ፣ ወይም አንዱን ሳይሰርዙ መጠቀም ያቁሙ።\nአንዳንድ የGoogle አገልጋዮችን በሚያግዱ አውታረ መረቦች ላይ የYouTube ምስሎች በብዛት ይጫናሉ፤ Shroudly ምላሽ የሚሰጡ በርካታ የGoogle አገልጋዮችን ያስታውሳል እና አንዱን ከሌላው በኋላ ይሞክራል።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
 </resources>

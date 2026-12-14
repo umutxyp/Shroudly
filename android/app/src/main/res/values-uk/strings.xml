@@ -341,6 +341,10 @@
     <string name="torAskTitle">Відкрити {host} через Tor?</string>
     <string name="torAskUnknownApp">сервери застосунку ({addr})</string>
     <string name="torAskYes">Використати Tor</string>
+    <string name="torOwnBridges">Власні мости</string>
+    <string name="torOwnBridgesDesc">Якщо Snowflake і звичайні мости Tor заблоковані, вставте мости з bridges.torproject.org, від Telegram-бота @GetBridgesBot або від знайомих, по одному в рядку (obfs4, webtunnel, snowflake, meek). Tor спробує їх першими.</string>
+    <string name="torOwnBridgesDropped">Пропущено рядків (не мости): {count}</string>
+    <string name="torOwnBridgesSaved">Збережено мостів: {count}. Наступного разу Tor спробує їх першими.</string>
     <string name="torUsedPhone">{host} відкрився лише через мережу Tor — останній спосіб Shroudly: у цій мережі більше нічого не спрацювало. Це повільніше, і деякі сайти просять капчу; інші застосунки й сайти працюють як раніше.</string>
     <string name="torUsedTv">{host} відкрився лише через мережу Tor — останній спосіб Shroudly. Відео звідти можуть вантажитися повільно або в гіршій якості; інші застосунки працюють як раніше.</string>
     <string name="totalCount">Усього: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">Вивантаження</string>
     <string name="uptime">Час роботи</string>
     <string name="versionLabel">Версія {version}</string>
-    <string name="whatsNewAndroid">Якщо власний менеджер батареї телефона все одно закриває Shroudly (vivo, Xiaomi, Huawei, Samsung, OPPO та інші), Shroudly тепер каже про це й показує, де налаштування цього виробника.\nВласний сервер тепер зберігає кілька серверів: перемикайтеся між ними одним дотиком або перестаньте використовувати один, не видаляючи його.\nЗображення YouTube завантажуються частіше в мережах, де заблоковано частину серверів Google: Shroudly запам\'ятовує кілька серверів Google, що відповідають, і пробує їх по черзі.</string>
+    <string name="whatsNewAndroid">Tor із власними мостами: якщо Snowflake і звичайні мости Tor заблоковані, вставте свої мости в налаштуваннях, у розділі останнього виходу. Tor спробує їх першими.\nЯкщо власний менеджер батареї телефона все одно закриває Shroudly (vivo, Xiaomi, Huawei, Samsung, OPPO та інші), Shroudly тепер каже про це й показує, де налаштування цього виробника.\nВласний сервер тепер зберігає кілька серверів: перемикайтеся між ними одним дотиком або перестаньте використовувати один, не видаляючи його.\nЗображення YouTube завантажуються частіше в мережах, де заблоковано частину серверів Google: Shroudly запам\'ятовує кілька серверів Google, що відповідають, і пробує їх по черзі.</string>
     <string name="whatsNewOk">Зрозуміло</string>
     <string name="whatsNewTitle">Що нового у {version}</string>
 </resources>

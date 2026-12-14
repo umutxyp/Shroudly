@@ -53,3 +53,44 @@ class WebtunnelPinTest {
         org.junit.Assert.assertTrue(TorRoute.publicAddr("198.51.100.9"))
     }
 }
+
+/* The user's own bridges (issue #133), read as the desktop reads them
+ * (tests/net/tor-route.test.js, own bridges). */
+class OwnBridgesTest {
+    @Test
+    fun linesKeptAndDropped() {
+        val (lines, dropped) = TorRoute.parseOwnBridges(
+            "# from the bot\r\n" +
+            "Bridge obfs4 203.0.113.5:443 AAAA cert=x iat-mode=0\n" +
+            "obfs4  203.0.113.5:443   AAAA cert=x iat-mode=0\n" +
+            "meek 192.0.2.10:80 url=https://m.example/ front=f.example\n" +
+            "webtunnel [2001:db8::5]:443 BBBB url=https://w.example/p ver=0.0.1\n" +
+            "198.51.100.20:9001 0123456789ABCDEF0123456789ABCDEF01234567\n" +
+            "hello world\n" +
+            "vmess://abc\n" +
+            "\n")
+        assertEquals(listOf(
+            "obfs4 203.0.113.5:443 AAAA cert=x iat-mode=0",
+            "meek_lite 192.0.2.10:80 url=https://m.example/ front=f.example",
+            "webtunnel [2001:db8::5]:443 BBBB url=https://w.example/p ver=0.0.1",
+            "198.51.100.20:9001 0123456789ABCDEF0123456789ABCDEF01234567"), lines)
+        assertEquals(2, dropped)
+        val many = (1..40).joinToString("\n") { "obfs4 203.0.113.$it:443 A cert=x iat-mode=0" }
+        assertEquals(TorRoute.OWN_MAX, TorRoute.parseOwnBridges(many).first.size)
+    }
+
+    @Test
+    fun theOwnStageUsesThemAlone() {
+        val own = listOf("obfs4 203.0.113.5:443 AAAA cert=x iat-mode=0", "198.51.100.20:9001")
+        val bundled = mapOf("snowflake" to listOf("snowflake 192.0.2.3:80 X"))
+        val rc = TorRoute.torrc(9050, "/d", "/l", bundled, "own", 1, emptyMap(), own)
+        assertTrue(rc, rc.contains("ClientTransportPlugin obfs4 exec /l"))
+        assertTrue(rc.contains("Bridge obfs4 203.0.113.5:443") && rc.contains("Bridge 198.51.100.20:9001"))
+        assertTrue(!rc.contains("snowflake"))
+        // Plain bridges alone: no transport line at all.
+        val plain = TorRoute.torrc(9050, "/d", "/l", bundled, "own", 1, emptyMap(), listOf("198.51.100.20:9001"))
+        assertTrue(plain, !plain.contains("ClientTransportPlugin"))
+        // Other stages are as before.
+        assertTrue(TorRoute.torrc(9050, "/d", "/l", bundled, "snowflake", 1).contains("Bridge snowflake 192.0.2.3:80"))
+    }
+}

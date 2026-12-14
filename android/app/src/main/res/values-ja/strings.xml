@@ -341,6 +341,10 @@
     <string name="torAskTitle">{host} を Tor 経由で開きますか？</string>
     <string name="torAskUnknownApp">あるアプリのサーバー（{addr}）</string>
     <string name="torAskYes">Tor を使う</string>
+    <string name="torOwnBridges">自分のブリッジ</string>
+    <string name="torOwnBridgesDesc">Snowflake や Tor の通常のブリッジがブロックされている場合は、bridges.torproject.org、Telegram ボット @GetBridgesBot、または知人から入手したブリッジを 1 行に 1 つずつ貼り付けてください（obfs4、webtunnel、snowflake、meek）。Tor はまずこれらを試します。</string>
+    <string name="torOwnBridgesDropped">除外した行（ブリッジではない）：{count}</string>
+    <string name="torOwnBridgesSaved">保存したブリッジ：{count}。次回 Tor はまずこれらを試します。</string>
     <string name="torUsedPhone">{host} は Shroudly の最後の手段である Tor ネットワーク経由でしか開けませんでした。このネットワークでは他の方法が通りませんでした。速度が遅くなり、一部のサイトでは CAPTCHA が求められます。他のアプリやサイトはこれまでどおりです。</string>
     <string name="torUsedTv">{host} は Shroudly の最後の手段である Tor ネットワーク経由でしか開けませんでした。そこからの動画は読み込みが遅くなったり画質が下がったりすることがあります。他のアプリはこれまでどおりです。</string>
     <string name="totalCount">合計：{count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">端末独自のバッテリー管理が Shroudly を終了させた場合（vivo、Xiaomi、Huawei、Samsung、OPPO など）、Shroudly がそれを知らせ、そのメーカーの設定の場所を示すようになりました。\n自分のサーバーに複数のサーバーを保存できるようになりました。タップで切り替えたり、削除せずに使うのをやめたりできます。\nGoogle の一部のサーバーを遮断するネットワークで、YouTube の画像が読み込まれやすくなりました。Shroudly は応答する Google のサーバーをいくつか覚えておき、順に試します。</string>
+    <string name="whatsNewAndroid">自分のブリッジで Tor：Snowflake や Tor の通常のブリッジがブロックされている場所では、設定の「最後の手段」にブリッジを貼り付けてください。Tor はまずそれを試します。\n端末独自のバッテリー管理が Shroudly を終了させた場合（vivo、Xiaomi、Huawei、Samsung、OPPO など）、Shroudly がそれを知らせ、そのメーカーの設定の場所を示すようになりました。\n自分のサーバーに複数のサーバーを保存できるようになりました。タップで切り替えたり、削除せずに使うのをやめたりできます。\nGoogle の一部のサーバーを遮断するネットワークで、YouTube の画像が読み込まれやすくなりました。Shroudly は応答する Google のサーバーをいくつか覚えておき、順に試します。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
 </resources>

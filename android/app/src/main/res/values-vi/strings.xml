@@ -341,6 +341,10 @@
     <string name="torAskTitle">Mở {host} qua Tor?</string>
     <string name="torAskUnknownApp">máy chủ của một ứng dụng ({addr})</string>
     <string name="torAskYes">Dùng Tor</string>
+    <string name="torOwnBridges">Cầu nối của riêng bạn</string>
+    <string name="torOwnBridgesDesc">Nơi Snowflake và các cầu nối thường dùng của Tor bị chặn, hãy dán các cầu nối bạn lấy từ bridges.torproject.org, bot Telegram @GetBridgesBot hoặc từ bạn bè, mỗi dòng một cầu nối (obfs4, webtunnel, snowflake, meek). Tor sẽ thử chúng trước.</string>
+    <string name="torOwnBridgesDropped">Dòng bị bỏ qua (không phải cầu nối): {count}</string>
+    <string name="torOwnBridgesSaved">Đã lưu cầu nối: {count}. Lần tới Tor sẽ thử chúng trước.</string>
     <string name="torUsedPhone">{host} chỉ mở được qua mạng Tor, đường cuối cùng của Shroudly: trên mạng này không cách nào khác vượt qua được. Tốc độ chậm hơn và một số trang yêu cầu captcha; các ứng dụng và trang khác của bạn vẫn như cũ.</string>
     <string name="torUsedTv">{host} chỉ mở được qua mạng Tor, đường cuối cùng của Shroudly. Video từ đó có thể tải chậm hoặc chất lượng thấp hơn; các ứng dụng khác của bạn vẫn như cũ.</string>
     <string name="totalCount">Tổng: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">Tải lên</string>
     <string name="uptime">Thời gian chạy</string>
     <string name="versionLabel">Phiên bản {version}</string>
-    <string name="whatsNewAndroid">Nếu trình quản lý pin riêng của điện thoại vẫn đóng Shroudly (vivo, Xiaomi, Huawei, Samsung, OPPO và các hãng khác), Shroudly giờ sẽ báo và chỉ chỗ cài đặt của hãng đó.\nMáy chủ riêng của bạn giờ lưu được nhiều máy chủ: chuyển qua lại bằng một chạm, hoặc ngừng dùng một máy chủ mà không mất nó.\nẢnh của YouTube tải được thường xuyên hơn trên các mạng chặn một số máy chủ của Google: Shroudly ghi nhớ vài máy chủ Google có trả lời và thử lần lượt từng cái.</string>
+    <string name="whatsNewAndroid">Tor với cầu nối của riêng bạn: nơi Snowflake và các cầu nối thường dùng của Tor bị chặn, hãy dán cầu nối của bạn trong Cài đặt, ở mục lối thoát cuối cùng. Tor thử chúng trước.\nNếu trình quản lý pin riêng của điện thoại vẫn đóng Shroudly (vivo, Xiaomi, Huawei, Samsung, OPPO và các hãng khác), Shroudly giờ sẽ báo và chỉ chỗ cài đặt của hãng đó.\nMáy chủ riêng của bạn giờ lưu được nhiều máy chủ: chuyển qua lại bằng một chạm, hoặc ngừng dùng một máy chủ mà không mất nó.\nẢnh của YouTube tải được thường xuyên hơn trên các mạng chặn một số máy chủ của Google: Shroudly ghi nhớ vài máy chủ Google có trả lời và thử lần lượt từng cái.</string>
     <string name="whatsNewOk">Đã hiểu</string>
     <string name="whatsNewTitle">Có gì mới trong {version}</string>
 </resources>

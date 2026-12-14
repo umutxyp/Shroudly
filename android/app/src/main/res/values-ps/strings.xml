@@ -341,6 +341,10 @@
     <string name="torAskTitle">آیا {host} د Tor له لارې پرانیستل شي؟</string>
     <string name="torAskUnknownApp">د یوه اپ سرورونه ({addr})</string>
     <string name="torAskYes">Tor وکاروئ</string>
+    <string name="torOwnBridges">خپل پلونه</string>
+    <string name="torOwnBridgesDesc">چېرې چې Snowflake او د Tor عادي پلونه بند وي، هغه پلونه چې مو له bridges.torproject.org، د ټیلیګرام بوټ ‎@GetBridgesBot یا له یوه ملګري اخیستي، په هره کرښه کې یو، دلته ولګوئ (obfs4، webtunnel، snowflake، meek). Tor لومړی دوی ازمیي.</string>
+    <string name="torOwnBridgesDropped">پرېښودل شوې کرښې (پل نه دي): {count}</string>
+    <string name="torOwnBridgesSaved">خوندي شوي پلونه: {count}. بله ځل به Tor لومړی دوی وازمیي.</string>
     <string name="torUsedPhone">{host} یوازې د Tor شبکې له لارې پرانیستل شو، چې د Shroudly وروستۍ لار ده: په دې شبکه کې بل هېڅ شی کار ونه کړ. دا ورو ده او ځینې سایټونه کیپچا غواړي؛ ستاسو نور اپونه او سایټونه لکه پخوا کار کوي.</string>
     <string name="torUsedTv">{host} یوازې د Tor شبکې له لارې پرانیستل شو، چې د Shroudly وروستۍ لار ده. د هغه ویډیوګانې ښايي ورو یا په ټیټ کیفیت پورته شي؛ ستاسو نور اپونه لکه پخوا کار کوي.</string>
     <string name="totalCount">ټول: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">اپلوډ</string>
     <string name="uptime">د کار موده</string>
     <string name="versionLabel">نسخه {version}</string>
-    <string name="whatsNewAndroid">که د تلیفون خپل بیټرۍ مدیر بیا هم Shroudly وتړي (vivo، Xiaomi، Huawei، Samsung، OPPO او نور)، Shroudly اوس دا وايي او ښيي چې د هغه جوړوونکي امستنه چېرته ده.\nستاسو خپل سرور اوس څو سرورونه ساتي: د يوې کېکاږلو سره يې ترمنځ واوړئ، يا د يوه کارول پرته له دې چې ړنګ يې کړئ ودروئ.\nپه هغو شبکو کې چې د Google ځینې سرورونه بندوي، د YouTube انځورونه ډېر ځله پورته کېږي: Shroudly د Google څو ځواب ورکوونکي سرورونه په یاد ساتي او یو په بل پسې یې ازمايي.</string>
+    <string name="whatsNewAndroid">Tor د خپلو پلونو سره: چېرې چې Snowflake او د Tor عادي پلونه بند وي، خپل پلونه په امستنو کې د وروستۍ لارې لاندې ولګوئ. Tor لومړی دوی ازمیي.\nکه د تلیفون خپل بیټرۍ مدیر بیا هم Shroudly وتړي (vivo، Xiaomi، Huawei، Samsung، OPPO او نور)، Shroudly اوس دا وايي او ښيي چې د هغه جوړوونکي امستنه چېرته ده.\nستاسو خپل سرور اوس څو سرورونه ساتي: د يوې کېکاږلو سره يې ترمنځ واوړئ، يا د يوه کارول پرته له دې چې ړنګ يې کړئ ودروئ.\nپه هغو شبکو کې چې د Google ځینې سرورونه بندوي، د YouTube انځورونه ډېر ځله پورته کېږي: Shroudly د Google څو ځواب ورکوونکي سرورونه په یاد ساتي او یو په بل پسې یې ازمايي.</string>
     <string name="whatsNewOk">پوه شوم</string>
     <string name="whatsNewTitle">په {version} کې نوي څه</string>
 </resources>

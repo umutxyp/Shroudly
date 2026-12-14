@@ -28,6 +28,7 @@ import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
+import android.widget.Toast
 import android.widget.Toolbar
 
 /*
@@ -83,6 +84,22 @@ class SettingsActivity : Activity() {
     private fun ifOpen(section: Int, text: CharSequence): CharSequence? = if (section in open) text else null
 
     // A sideways swipe goes to the tab beside it (Chrome.Swipe).
+    /* "Your own bridges" (issue #133), under the last way out while it is
+     * on: Tor tries them first (TorRoute). Made here, not in the layout
+     * (lint's 80-view limit), and moved with the switch into its card. */
+    private val ownBridgesRow by lazy {
+        TextView(this, null, 0, R.style.AboutRowText).apply {
+            id = View.generateViewId()
+            setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.row_link, 0, 0, 0)
+            setOnClickListener { editOwnBridges() }
+        }
+    }
+    private fun showOwnBridges() {
+        val n = TorRoute.ownBridges(this).size
+        ownBridgesRow.text = if (n > 0) "${getString(R.string.torOwnBridges)} ($n)" else getString(R.string.torOwnBridges)
+        ownBridgesRow.visibility = if (BuildConfig.APK_VARIANT != "lite" && TorRoute.enabled(this) && AppSettings.ownServer(this) == null) View.VISIBLE else View.GONE
+    }
+
     private val swipe by lazy { Chrome.Swipe(this, { Chrome.Tab.SETTINGS }) { Chrome.go(this, it) } }
 
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
@@ -290,6 +307,7 @@ class SettingsActivity : Activity() {
                 TorRoute.setEnabled(this@SettingsActivity, on)
                 if (!on) TorAsk.rest(this@SettingsActivity)
                 tell("torLastResort")
+                showOwnBridges()
             }
         }
         // Only in the copy from GitHub (AdBlock.offered).
@@ -321,6 +339,49 @@ class SettingsActivity : Activity() {
             titled(getString(R.string.lastResort), ifOpen(R.id.appTitle,
                 if (AppSettings.ownServer(this) != null) getString(R.string.lastResortOwnServer)
                 else getString(R.string.lastResortDesc) + " " + getString(R.string.lastResortAsks)))
+    }
+
+    /* The user's own bridges: one a line, cleaned on save (TorRoute
+     * parseOwnBridges); what was kept and left out is said. */
+    private fun editOwnBridges() {
+        val pad = (20 * resources.displayMetrics.density).toInt()
+        val prefs = getSharedPreferences("settings", MODE_PRIVATE)
+        val field = EditText(this).apply {
+            setText(TorRoute.ownBridges(this@SettingsActivity).joinToString("\n"))
+            hint = "obfs4 1.2.3.4:443 FINGERPRINT cert=… iat-mode=0"
+            setHintTextColor(getColor(R.color.text_faint))
+            minLines = 4
+            textDirection = View.TEXT_DIRECTION_LTR
+            typeface = android.graphics.Typeface.MONOSPACE
+            textSize = 13f
+        }
+        val hintText = TextView(this).apply {
+            text = getString(R.string.torOwnBridgesDesc)
+            setTextColor(getColor(R.color.text_dim))
+            textSize = 13f
+        }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad / 2, pad, 0)
+            addView(hintText)
+            addView(field)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.torOwnBridges)
+            .setView(ScrollView(this).apply { addView(box) })
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val (lines, dropped) = TorRoute.parseOwnBridges(field.text.toString())
+                prefs.edit().apply { if (lines.isEmpty()) remove("torOwnBridges") else putString("torOwnBridges", lines.joinToString("\n")) }.apply()
+                TorRoute.shared(this).ownChanged()
+                ShroudlyVpnService.log(if (lines.isEmpty()) "Tor: your own bridges removed" else "Tor: ${lines.size} bridges of your own, tried first")
+                val said = mutableListOf<String>()
+                if (lines.isNotEmpty()) said.add(text(R.string.torOwnBridgesSaved, "count" to lines.size))
+                if (dropped > 0) said.add(text(R.string.torOwnBridgesDropped, "count" to dropped))
+                if (said.isNotEmpty()) Toast.makeText(this, said.joinToString("\n"), Toast.LENGTH_LONG).show()
+                showOwnBridges()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     /* "Sites never to block": one domain per line, cleaned on save. */
@@ -1330,6 +1391,7 @@ class SettingsActivity : Activity() {
                 val v = findViewById<View>(id) ?: continue
                 (v.parent as? LinearLayout)?.removeView(v)
                 c.addView(v)
+                if (id == R.id.torLastResort) { (ownBridgesRow.parent as? LinearLayout)?.removeView(ownBridgesRow); c.addView(ownBridgesRow); showOwnBridges() }
             }
             findViewById<View>(R.id.torDivider)?.let { d -> d.layoutParams = d.layoutParams.apply { height = 0 } }
             connection.addView(c, 0, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpx(20f) })

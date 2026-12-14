@@ -341,6 +341,10 @@
     <string name="torAskTitle">Адкрыць {host} праз Tor?</string>
     <string name="torAskUnknownApp">серверы праграмы ({addr})</string>
     <string name="torAskYes">Выкарыстаць Tor</string>
+    <string name="torOwnBridges">Свае масты</string>
+    <string name="torOwnBridgesDesc">Калі Snowflake і звычайныя масты Tor заблакаваныя, устаўце масты з bridges.torproject.org, ад Telegram-бота @GetBridgesBot або ад знаёмых, па адным у радку (obfs4, webtunnel, snowflake, meek). Tor паспрабуе іх першымі.</string>
+    <string name="torOwnBridgesDropped">Прапушчана радкоў (не масты): {count}</string>
+    <string name="torOwnBridgesSaved">Захавана мастоў: {count}. Наступным разам Tor паспрабуе іх першымі.</string>
     <string name="torUsedPhone">{host} адкрыўся толькі праз сетку Tor — апошні спосаб Shroudly: у гэтай сетцы больш нічога не спрацавала. Гэта павольней, і некаторыя сайты просяць капчу; іншыя праграмы і сайты працуюць як раней.</string>
     <string name="torUsedTv">{host} адкрыўся толькі праз сетку Tor — апошні спосаб Shroudly. Відэа адтуль могуць грузіцца павольна або ў горшай якасці; іншыя праграмы працуюць як раней.</string>
     <string name="totalCount">Усяго: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">Запампоўка</string>
     <string name="uptime">Час працы</string>
     <string name="versionLabel">Версія {version}</string>
-    <string name="whatsNewAndroid">Калі ўласны менеджар батарэі тэлефона ўсё роўна закрывае Shroudly (vivo, Xiaomi, Huawei, Samsung, OPPO і іншыя), Shroudly цяпер кажа пра гэта і паказвае, дзе налада гэтага вытворцы.\nСвой сервер цяпер захоўвае некалькі сервераў: пераключайцеся паміж імі адным дотыкам або перастаньце карыстацца адным, не выдаляючы яго.\nВыявы YouTube загружаюцца часцей у сетках, дзе заблакаваная частка сервераў Google: Shroudly запамінае некалькі сервераў Google, якія адказваюць, і спрабуе іх па чарзе.</string>
+    <string name="whatsNewAndroid">Tor са сваімі мастамі: калі Snowflake і звычайныя масты Tor заблакаваныя, устаўце свае масты ў наладах, у раздзеле апошняга выйсця. Tor паспрабуе іх першымі.\nКалі ўласны менеджар батарэі тэлефона ўсё роўна закрывае Shroudly (vivo, Xiaomi, Huawei, Samsung, OPPO і іншыя), Shroudly цяпер кажа пра гэта і паказвае, дзе налада гэтага вытворцы.\nСвой сервер цяпер захоўвае некалькі сервераў: пераключайцеся паміж імі адным дотыкам або перастаньце карыстацца адным, не выдаляючы яго.\nВыявы YouTube загружаюцца часцей у сетках, дзе заблакаваная частка сервераў Google: Shroudly запамінае некалькі сервераў Google, якія адказваюць, і спрабуе іх па чарзе.</string>
     <string name="whatsNewOk">Зразумела</string>
     <string name="whatsNewTitle">Што новага ў {version}</string>
 </resources>

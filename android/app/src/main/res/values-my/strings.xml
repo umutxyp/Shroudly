@@ -341,6 +341,10 @@
     <string name="torAskTitle">{host} ကို Tor မှတစ်ဆင့် ဖွင့်မလား။</string>
     <string name="torAskUnknownApp">အက်ပ်တစ်ခု၏ ဆာဗာများ ({addr})</string>
     <string name="torAskYes">Tor သုံးမည်</string>
+    <string name="torOwnBridges">သင့်ကိုယ်ပိုင် bridge များ</string>
+    <string name="torOwnBridgesDesc">Snowflake နှင့် Tor ၏ ပုံမှန် bridge များ ပိတ်ထားသည့်နေရာတွင် bridges.torproject.org၊ Telegram bot @GetBridgesBot သို့မဟုတ် သူငယ်ချင်းထံမှ ရသော bridge များကို တစ်ကြောင်းလျှင် တစ်ခု ထည့်ပါ (obfs4, webtunnel, snowflake, meek)။ Tor က ၎င်းတို့ကို အရင်စမ်းသည်။</string>
+    <string name="torOwnBridgesDropped">ချန်ထားသော စာကြောင်း (bridge မဟုတ်): {count}</string>
+    <string name="torOwnBridgesSaved">သိမ်းထားသော bridge: {count}။ နောက်တစ်ကြိမ် Tor က ၎င်းတို့ကို အရင်စမ်းမည်။</string>
     <string name="torUsedPhone">{host} ကို Shroudly ၏ နောက်ဆုံးနည်းလမ်းဖြစ်သော Tor ကွန်ရက်မှတစ်ဆင့်သာ ဖွင့်နိုင်ခဲ့သည်- ဤကွန်ရက်တွင် အခြားဘာမျှ မအောင်မြင်ခဲ့ပါ။ ပိုနှေးပြီး ဆိုက်အချို့က captcha တောင်းသည်။ သင်၏ အခြားအက်ပ်နှင့် ဆိုက်များ ယခင်အတိုင်း အလုပ်လုပ်သည်။</string>
     <string name="torUsedTv">{host} ကို Shroudly ၏ နောက်ဆုံးနည်းလမ်းဖြစ်သော Tor ကွန်ရက်မှတစ်ဆင့်သာ ဖွင့်နိုင်ခဲ့သည်။ ၎င်းမှ ဗီဒီယိုများ နှေးကွေးစွာ သို့မဟုတ် အရည်အသွေးနိမ့်စွာ ဖွင့်နိုင်သည်။ သင်၏ အခြားအက်ပ်များ ယခင်အတိုင်း အလုပ်လုပ်သည်။</string>
     <string name="totalCount">စုစုပေါင်း: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">အပ်လုဒ်</string>
     <string name="uptime">လုပ်ဆောင်ချိန်</string>
     <string name="versionLabel">ဗားရှင်း {version}</string>
-    <string name="whatsNewAndroid">ဖုန်း၏ ကိုယ်ပိုင် ဘက်ထရီ စီမံခန့်ခွဲသူက Shroudly ကို ပိတ်ပြန်လျှင် (vivo, Xiaomi, Huawei, Samsung, OPPO နှင့် အခြား) Shroudly က ယခု ထိုအကြောင်းပြောပြီး ထိုထုတ်လုပ်သူ၏ ဆက်တင်နေရာကို ပြသည်။\nသင့်ကိုယ်ပိုင်ဆာဗာသည် ယခု ဆာဗာအများအပြားကို သိမ်းထားပါသည်- တစ်ချက်နှိပ်၍ ၎င်းတို့ကြား ပြောင်းပါ၊ သို့မဟုတ် တစ်ခုကို မဖျက်ဘဲ အသုံးပြုခြင်းကို ရပ်ပါ။\nGoogle ဆာဗာအချို့ကို ပိတ်ထားသော ကွန်ရက်များတွင် YouTube ပုံများ ပိုမကြာခဏ ပေါ်လာပါသည်- Shroudly သည် တုံ့ပြန်သော Google ဆာဗာအများအပြားကို မှတ်ထားပြီး တစ်ခုပြီးတစ်ခု စမ်းကြည့်ပါသည်။</string>
+    <string name="whatsNewAndroid">သင့်ကိုယ်ပိုင် bridge များဖြင့် Tor- Snowflake နှင့် Tor ၏ ပုံမှန် bridge များ ပိတ်ထားလျှင် သင့် bridge များကို Settings ရှိ နောက်ဆုံးလမ်းကြောင်း အောက်တွင် ထည့်ပါ။ Tor က ၎င်းတို့ကို အရင်စမ်းသည်။\nဖုန်း၏ ကိုယ်ပိုင် ဘက်ထရီ စီမံခန့်ခွဲသူက Shroudly ကို ပိတ်ပြန်လျှင် (vivo, Xiaomi, Huawei, Samsung, OPPO နှင့် အခြား) Shroudly က ယခု ထိုအကြောင်းပြောပြီး ထိုထုတ်လုပ်သူ၏ ဆက်တင်နေရာကို ပြသည်။\nသင့်ကိုယ်ပိုင်ဆာဗာသည် ယခု ဆာဗာအများအပြားကို သိမ်းထားပါသည်- တစ်ချက်နှိပ်၍ ၎င်းတို့ကြား ပြောင်းပါ၊ သို့မဟုတ် တစ်ခုကို မဖျက်ဘဲ အသုံးပြုခြင်းကို ရပ်ပါ။\nGoogle ဆာဗာအချို့ကို ပိတ်ထားသော ကွန်ရက်များတွင် YouTube ပုံများ ပိုမကြာခဏ ပေါ်လာပါသည်- Shroudly သည် တုံ့ပြန်သော Google ဆာဗာအများအပြားကို မှတ်ထားပြီး တစ်ခုပြီးတစ်ခု စမ်းကြည့်ပါသည်။</string>
     <string name="whatsNewOk">နားလည်ပါပြီ</string>
     <string name="whatsNewTitle">{version} တွင် အသစ်များ</string>
 </resources>

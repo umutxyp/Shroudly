@@ -341,6 +341,10 @@
     <string name="torAskTitle">Open {host} through Tor?</string>
     <string name="torAskUnknownApp">an app\'s servers ({addr})</string>
     <string name="torAskYes">Use Tor</string>
+    <string name="torOwnBridges">Your own bridges</string>
+    <string name="torOwnBridgesDesc">Where Snowflake and Tor\'s usual bridges are blocked, paste bridges you got from bridges.torproject.org, the Telegram bot @GetBridgesBot or a friend, one per line (obfs4, webtunnel, snowflake, meek). Tor tries them first.</string>
+    <string name="torOwnBridgesDropped">Lines left out (not a bridge): {count}</string>
+    <string name="torOwnBridgesSaved">Bridges kept: {count}. Tor tries them first the next time it is needed.</string>
     <string name="torUsedPhone">{host} opened only through the Tor network, Shroudly\'s last way out: nothing else got through on this network. It is slower, and some sites ask for a captcha; your other apps and sites go as before.</string>
     <string name="torUsedTv">{host} opened only through the Tor network, Shroudly\'s last way out. Videos from it can load slowly or in lower quality; your other apps go as before.</string>
     <string name="totalCount">Total: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">When the phone\'s own battery manager ends Shroudly anyway (vivo, Xiaomi, Huawei, Samsung, OPPO and others), Shroudly now says so and shows where that maker\'s setting is.\nYour own server keeps several servers: switch between them with a tap, or stop using one without losing it.\nYouTube\'s pictures load more often on networks that block some of Google\'s servers: Shroudly keeps several of Google\'s servers that answer and tries them one after another.</string>
+    <string name="whatsNewAndroid">Tor with your own bridges: where Snowflake and Tor\'s usual bridges are blocked, paste bridges you have in Settings, under the last way out. Tor tries them first.\nWhen the phone\'s own battery manager ends Shroudly anyway (vivo, Xiaomi, Huawei, Samsung, OPPO and others), Shroudly now says so and shows where that maker\'s setting is.\nYour own server keeps several servers: switch between them with a tap, or stop using one without losing it.\nYouTube\'s pictures load more often on networks that block some of Google\'s servers: Shroudly keeps several of Google\'s servers that answer and tries them one after another.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
 </resources>

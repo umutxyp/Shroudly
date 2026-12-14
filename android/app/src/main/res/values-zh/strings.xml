@@ -341,6 +341,10 @@
     <string name="torAskTitle">通过 Tor 打开 {host}？</string>
     <string name="torAskUnknownApp">某个应用的服务器（{addr}）</string>
     <string name="torAskYes">使用 Tor</string>
+    <string name="torOwnBridges">你自己的网桥</string>
+    <string name="torOwnBridgesDesc">如果 Snowflake 和 Tor 的常用网桥被封锁，请粘贴你从 bridges.torproject.org、Telegram 机器人 @GetBridgesBot 或朋友那里获得的网桥，每行一个（obfs4、webtunnel、snowflake、meek）。Tor 会先尝试它们。</string>
+    <string name="torOwnBridgesDropped">已忽略的行（不是网桥）：{count}</string>
+    <string name="torOwnBridgesSaved">已保存网桥：{count}。下次 Tor 会先尝试它们。</string>
     <string name="torUsedPhone">{host} 只能通过 Tor 网络打开，这是 Shroudly 的最后一招：在这个网络上其他方法都不行。速度较慢，有些网站会要求验证码；你的其他应用和网站照常。</string>
     <string name="torUsedTv">{host} 只能通过 Tor 网络打开，这是 Shroudly 的最后一招。它的视频可能加载较慢或画质较低；你的其他应用照常。</string>
     <string name="totalCount">总计：{count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">如果手机自带的电池管理仍然关闭 Shroudly（vivo、小米、华为、三星、OPPO 等），Shroudly 现在会提示，并指出该厂商设置的位置。\n自有服务器现在可以保存多个服务器：一点即可切换，也可以停用某个而不删除它。\n在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。</string>
+    <string name="whatsNewAndroid">用你自己的网桥连接 Tor：在 Snowflake 和 Tor 常用网桥被封锁的地方，把你的网桥粘贴到设置中的“最后手段”下。Tor 会先尝试它们。\n如果手机自带的电池管理仍然关闭 Shroudly（vivo、小米、华为、三星、OPPO 等），Shroudly 现在会提示，并指出该厂商设置的位置。\n自有服务器现在可以保存多个服务器：一点即可切换，也可以停用某个而不删除它。\n在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
 </resources>

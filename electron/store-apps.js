@@ -216,16 +216,24 @@ function parseProcs(out) {
  *  - a program in an app container, window or not, started after a desktop
  *    program in a package was opened (a window of it on screen): what that
  *    one called on, such as the Xbox app's sign-in (XboxIdentityProvider).
- * Never Windows' own parts (Start, search, the sign-in broker of Windows,
- * which run whatever anyone opens), nor a program in an app container that
- * was already running before, by itself. */
+ *  - Windows' sign-in window on screen (SIGN_IN: "Sign in with your
+ *    Microsoft account", work or school account), whatever program opened
+ *    it: a desktop program that is no package at all (a game launcher,
+ *    Office) gets its sign-in from Windows' broker in an app container, and
+ *    without an exemption the window only says "You'll need the Internet for
+ *    this" (0x800704cf, #132).
+ * Never Windows' own parts otherwise (Start, search, the sign-in brokers
+ * running with no window, which run whatever anyone opens), nor a program in
+ * an app container that was already running before, by itself. */
+const SIGN_IN = new Set(['microsoft.aad.brokerplugin', 'microsoft.accountscontrol'].map((n) => `${n}_${WINDOWS_PUBLISHER}`));
 function openSigns(procs) {
   const own = (p) => p.family && p.family.endsWith(`_${WINDOWS_PUBLISHER}`);
   const opened = procs.filter((p) => p.window && p.family && !p.appContainer && !own(p)).map((p) => p.start);
   const since = opened.length ? Math.min(...opened) : Infinity;
   const sids = new Set();
   for (const p of procs) {
-    if (!p.appContainer || !SID_RE.test(p.sid) || own(p)) continue;
+    if (!p.appContainer || !SID_RE.test(p.sid)) continue;
+    if (own(p)) { if (p.window && SIGN_IN.has(p.family)) sids.add(p.sid); continue; }
     if (p.window || p.start >= since) sids.add(p.sid);
   }
   return sids;

@@ -341,6 +341,10 @@
     <string name="torAskTitle">{host} über Tor öffnen?</string>
     <string name="torAskUnknownApp">die Server einer App ({addr})</string>
     <string name="torAskYes">Tor nutzen</string>
+    <string name="torOwnBridges">Eigene Bridges</string>
+    <string name="torOwnBridgesDesc">Wo Snowflake und Tors übliche Bridges gesperrt sind, füge Bridges ein, die du von bridges.torproject.org, dem Telegram-Bot @GetBridgesBot oder von Freunden hast, eine pro Zeile (obfs4, webtunnel, snowflake, meek). Tor probiert sie zuerst.</string>
+    <string name="torOwnBridgesDropped">Ausgelassene Zeilen (keine Bridge): {count}</string>
+    <string name="torOwnBridgesSaved">Gespeicherte Bridges: {count}. Tor probiert sie beim nächsten Mal zuerst.</string>
     <string name="torUsedPhone">{host} ließ sich nur über das Tor-Netz öffnen, Shroudlys letzten Ausweg: Sonst kam in diesem Netz nichts durch. Das ist langsamer, und manche Seiten verlangen ein Captcha; deine anderen Apps und Seiten laufen wie bisher.</string>
     <string name="torUsedTv">{host} ließ sich nur über das Tor-Netz öffnen, Shroudlys letzten Ausweg. Videos von dort laden womöglich langsam oder in geringerer Qualität; deine anderen Apps laufen wie bisher.</string>
     <string name="totalCount">Gesamt: {count}</string>
@@ -354,7 +358,7 @@
     <string name="upload">Gesendet</string>
     <string name="uptime">Laufzeit</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Beendet die eigene Akkuverwaltung des Telefons Shroudly trotzdem (vivo, Xiaomi, Huawei, Samsung, OPPO und andere), sagt Shroudly das jetzt und zeigt, wo die Einstellung dieses Herstellers ist.\nDein eigener Server merkt sich mehrere Server: Wechsle mit einem Tipp zwischen ihnen oder nutze einen nicht mehr, ohne ihn zu verlieren.\nYouTube-Bilder laden öfter in Netzen, die einige Server von Google sperren: Shroudly merkt sich mehrere Google-Server, die antworten, und probiert sie nacheinander.</string>
+    <string name="whatsNewAndroid">Tor mit eigenen Bridges: Wo Snowflake und Tors übliche Bridges gesperrt sind, füge deine Bridges in den Einstellungen beim letzten Ausweg ein. Tor probiert sie zuerst.\nBeendet die eigene Akkuverwaltung des Telefons Shroudly trotzdem (vivo, Xiaomi, Huawei, Samsung, OPPO und andere), sagt Shroudly das jetzt und zeigt, wo die Einstellung dieses Herstellers ist.\nDein eigener Server merkt sich mehrere Server: Wechsle mit einem Tipp zwischen ihnen oder nutze einen nicht mehr, ohne ihn zu verlieren.\nYouTube-Bilder laden öfter in Netzen, die einige Server von Google sperren: Shroudly merkt sich mehrere Google-Server, die antworten, und probiert sie nacheinander.</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
 </resources>
