@@ -823,7 +823,9 @@ directly. That list maintains itself:
 - **Share my connection** — off until you turn it on: people you give its link to use your connection through Shroudly, from Shroudly's *Your own server* or any Shadowsocks app, on the same network or (where the router opens a port by UPnP) over the internet. They reach only sites, never your computer or home network; nothing is recorded of what they open. Desktop.
 - **Help people in censored countries** — off until you turn it on: on a computer, a Snowflake proxy for the Tor network, so people where Tor is blocked reach it through your connection (strangers using Tor: what they open stays encrypted, they cannot reach your computer or network, and nothing is recorded); on Android while protection is on and the phone charges on Wi-Fi, and on iPhone, iPad and the Mac while the app is open or running, the same proxy inside Shroudly (or the apps made for it, Psiphon's Conduit and Orbot's Kindness Mode). Now and then, while protection works, the main window asks whether you would like to; each "Not now" doubles the wait, from a week, and it is never asked where Tor itself is blocked. A server can help too ([details](#on-a-server)).
 - **Decoys a whitelist lets through** — where a shutdown lets only a list of allowed sites through, Shroudly's decoys carry the names of large sites of your own country, so the real connection behind them gets through ([what it cannot fix](#what-shroudly-cannot-fix)).
-- **Tor, only as the very last way, and only if you say yes** — a site that every technique failed to open can go through the Tor network (via Snowflake). Tor is much slower, so Shroudly asks first: a notification (a message on the screen on Android TV) and a card in the app with **Use Tor** and **No**, never a window of its own; the answer is kept and Settings changes it. Once allowed, a site reaches Tor in about 18 seconds instead of 45, and its other names (images, API) sooner still ([#77](https://github.com/umutxyp/Shroudly/issues/77)). Shroudly tells you when a site opened only through Tor, in words for the device (slower; videos on a TV may load slowly); when Advanced mode comes on, those sites try it first.
+- **Tor, only as the very last way, and only if you say yes** — a site that every technique failed to open can go through the Tor network (via Snowflake). Tor is much slower, so Shroudly asks first: a notification (a message on the screen on Android TV) and a card in the app with **Use Tor** and **No**, never a window of its own; the answer is kept and Settings changes it. Once allowed, a site reaches Tor in about 18 seconds instead of 45, and its other names (images, API) sooner still ([#77](https://github.com/umutxyp/Shroudly/issues/77)). Shroudly tells you when a site opened only through Tor, in words for the device (slower; videos on a TV may load slowly); when Advanced mode comes on, those sites try it first. Where Snowflake and Tor's usual bridges are blocked, bridges you have (from bridges.torproject.org, the Telegram bot @GetBridgesBot or a friend) can be pasted under *Your own bridges*, and Tor tries them first; *Apps always through Tor* sends a chosen app through Tor as a whole (desktop and Android).
+- **Oblivious DNS (ODoH)** — as your DNS server on the desktop: each question goes encrypted through a relay, so no single server knows both who you are and what you look up.
+- **On a router** — one line on OpenWrt, Keenetic, ASUS Merlin or a Linux gateway such as a Raspberry Pi, and every device on the network gets past the blocks with nothing installed on it ([details](#on-a-router)).
 - **Says what is in the way on phones** — a DNS profile or app (AdGuard, NextDNS, 1.1.1.1, Android's Private DNS) that answers apps' lookups before Shroudly is noticed and named, with where to turn it off; right after a start it reminds that an app already open may need to be reopened once.
 - **Its own lists where GitHub is blocked** — the site list and the ad list come through a CDN front (another site on GitHub's CDN) when GitHub does not answer.
 - **iPhone, iPad, Mac and Apple TV** — the same engine as a VPN on the device: live stats, ad blocking, a DNS server and a server of your own, widgets and Control Center ([details](#iphone-ipad-mac-and-apple-tv)).
@@ -850,6 +852,7 @@ directly. That list maintains itself:
 | Old Linux | **glibc 2.17+** — CentOS/RHEL 7, Debian 9, Ubuntu 16.04 and their like (64-bit Intel/AMD) | The same app and engine on Electron 22, as `...-OldLinux-x86_64.AppImage`, `-OldLinux-amd64.deb` and `-OldLinux-x86_64.rpm`; it updates from its own feed. Advanced mode and Tor work there too. Debian 9 first needs a newer libgbm1 from stretch-backports (`apt install -t stretch-backports libgbm1`). On a server it runs on a virtual display (Xvfb), which the server script installs. |
 | iPhone, iPad, Mac, Apple TV | **iOS 16**, **macOS 13**, **tvOS 17** or newer | The [App Store](https://apps.apple.com/app/id6830329471) (iPhone, iPad and Mac); an `.ipa` on the releases page for TrollStore or a paid developer account (not a free Apple ID) where the App Store is not an option ([details](#iphone-ipad-mac-and-apple-tv)). |
 | Android | **Android 8** or newer (phones, tablets, Android TV and Google TV; ARM 64/32-bit, x86_64) | [Google Play](https://play.google.com/store/apps/details?id=me.codeshare.shroudly), or an APK from the releases page: the main APK runs on every device, 32-bit ARM phones included; the smaller *arm64* APK on 64-bit ARM phones only. It works as a VPN on the phone, so every app goes through Shroudly; no root needed. To keep another VPN app connected, Settings → Advanced → Mode → Proxy only. |
+| Routers | **OpenWrt 19.07+**, Keenetic or ASUS Asuswrt-Merlin with Entware, or a Linux machine that is the network's gateway (a Raspberry Pi) | The engine alone, as one small static program per processor (MIPS, ARMv6 and later, x86), set up with one line; every device on the network then gets past the blocks. A modem the provider locked cannot run it ([details](#on-a-router)). |
 
 Advanced mode needs administrator rights, and is available on Windows and Linux only.
 
@@ -1309,6 +1312,30 @@ Shroudly does not collect personal data; the only personal data that ever reache
   helped send. Those people connect to this computer over WebRTC, so they see
   its address, as a Tor bridge's; never anything else of it. Nothing is
   recorded of them; the window counts them, in memory.
+- **The Tor network** (the last way out; on the desktop, on Android and in
+  the Mac App Store app, not on iPhone, iPad or Apple TV), only once you
+  allowed it (it is off until then), and only for a site no technique opened
+  on your network, or a site or app you chose to send through Tor: Shroudly
+  starts the Tor Project's own Tor, which reaches the Tor network through
+  Snowflake, through Tor's bridges or through bridges you pasted under
+  *Your own bridges*. As always with Tor, the site sees a Tor exit's address,
+  never yours, and no single Tor relay knows both who you are and what you
+  open. The bridges the Tor Project gives out for your country are asked of
+  `shroudly.codeshare.me/v1/bridges`, through the protected connection: the
+  country comes from Cloudflare's view of the connection, and nothing about
+  the asker is kept. On a computer, the Tor Project's files are downloaded
+  the first time a site needs Tor, through the protected connection, from this
+  repository's releases (`github.com/umutxyp/Shroudly/releases/download/tor-…`),
+  its `tor-files` branch on `raw.githubusercontent.com`,
+  `archive.torproject.org` or `dist.torproject.org`, and used only if their
+  SHA-256 is the one pinned in the app.
+- **An ODoH relay**, only if you chose *Oblivious DNS over HTTPS* as your DNS
+  server (on the desktop): each question goes encrypted to the relay you typed
+  (or, without one, `odoh-relay.edgecompute.app` or `ibksturm.synology.me`),
+  which passes it on to the server you named. The relay sees your address but
+  cannot read the question; the server reads the question but sees only the
+  relay's address. The server's public key is fetched from it now and then
+  (`/.well-known/odohconfigs`); that request holds no question.
 - **A site on GitHub's CDN** (`www.python.org`, `pypi.org`, `www.fastly.com`
   or `www.ted.com`), only when GitHub does not answer for the site list or the
   ad list: the same request, through that site's connection. Nothing about you.
@@ -1367,7 +1394,9 @@ server you chose in Settings), while protection is on; GitHub for update checks,
 Play installed or updates it); the ad list above, only in the APK from GitHub
 and only with *Block ads and trackers* on; Tor's Snowflake servers as above,
 only with *Help through this device* on (Settings), and only while protection
-is on and the phone is charging on Wi-Fi; and, to find what opens a blocked
+is on and the phone is charging on Wi-Fi; the Tor network as above, only
+once you allowed it (Tor is part of the app, so nothing is downloaded for it;
+the Lite APK has no Tor); and, to find what opens a blocked
 site, that same site (a few TLS handshakes, nothing about you). What worked for which
 site is kept in the app's private storage on the phone for 30 days at most,
 is never backed up or copied to another device, and is deleted with the app.
@@ -1395,7 +1424,8 @@ only when none answers, the same sites inside the country as above;
 a day, only to know whether its App Store page is up before it asks for a
 rating (nothing but the request); and your own server if you set one,
 through which it asks Cloudflare's trace page which address sites see, as
-above. What worked for which site stays on the device. The settings, the
+above; and on the Mac, the Tor network as above, only once you allowed it
+(Tor is part of the Mac app). What worked for which site stays on the device. The settings, the
 widgets' on or off, the card asking for help and the version last seen are
 kept in the app's own storage on the device.
 
@@ -1403,6 +1433,18 @@ kept in the app's own storage on the device.
 Tor's Snowflake broker, its NAT probe and its relays, as for *Help people in
 censored countries* above, and nothing else; the install script asks GitHub
 for the newest release once a week.
+
+**On a router** ([On a router](#on-a-router)): the installer downloads the
+router's build and its checksums from GitHub, or from
+`shroudly.codeshare.me/dl` where GitHub is blocked; the router's own package
+manager fetches the kernel parts it needs from its usual package server; and,
+to test the network before and after, it opens `www.cloudflare.com`,
+`www.google.com` and a few sites networks often block (`discord.com`,
+`www.roblox.com`, `x.com`, `www.instagram.com`, `rutracker.org`,
+`www.wattpad.com`). On OpenWrt it sets up encrypted DNS (https-dns-proxy,
+Cloudflare and Google over HTTPS), which the router's lookups then go to.
+The engine on the router contacts nothing itself and sends nothing about the
+devices behind it; it only reshapes the start of their connections.
 
 The privacy policies of the services involved:
 [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
@@ -1413,6 +1455,7 @@ The privacy policies of the services involved:
 [Amazon SES](https://aws.amazon.com/privacy/) (which carries our mail, a report's email included),
 [Google](https://policies.google.com/privacy) (Gmail, where the developer's mailbox is),
 [Team Cymru](https://www.team-cymru.com/privacy) (which internet provider a report came from),
+[the Tor Project](https://www.torproject.org/about/privacy_policy/) (Tor, Snowflake, the bridges),
 and the encrypted DNS resolvers:
 [Cloudflare 1.1.1.1](https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/),
 [Google Public DNS](https://developers.google.com/speed/public-dns/privacy),
