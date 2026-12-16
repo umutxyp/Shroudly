@@ -238,7 +238,7 @@
 "upload" = "Muat naik";
 "uptime" = "Masa aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Pelayan anda sendiri kini menyimpan beberapa pelayan: tukar antara mereka dengan satu ketikan, atau berhenti menggunakan satu tanpa memadamnya.\nGambar YouTube lebih kerap dimuatkan pada rangkaian yang menyekat sebahagian pelayan Google: Shroudly mengingati beberapa pelayan Google yang menjawab dan mencubanya satu demi satu.";
-"whatsNewMac" = "Pelayan anda sendiri kini menyimpan beberapa pelayan: tukar antara mereka dengan satu ketikan, atau berhenti menggunakan satu tanpa memadamnya.\nGambar YouTube lebih kerap dimuatkan pada rangkaian yang menyekat sebahagian pelayan Google: Shroudly mengingati beberapa pelayan Google yang menjawab dan mencubanya satu demi satu.";
+"whatsNewApple" = "Nama tapak yang disekat rangkaian mengikut alamatnya kini dibuka melalui pelayan lain tapak yang sama yang menjawab di sana (contohnya Roblox Studio di TTNet).\nPelayan anda sendiri kini menyimpan beberapa pelayan: tukar antara mereka dengan satu ketikan, atau berhenti menggunakan satu tanpa memadamnya.\nGambar YouTube lebih kerap dimuatkan pada rangkaian yang menyekat sebahagian pelayan Google: Shroudly mengingati beberapa pelayan Google yang menjawab dan mencubanya satu demi satu.";
+"whatsNewMac" = "Nama tapak yang disekat rangkaian mengikut alamatnya kini dibuka melalui pelayan lain tapak yang sama yang menjawab di sana (contohnya Roblox Studio di TTNet).\nPelayan anda sendiri kini menyimpan beberapa pelayan: tukar antara mereka dengan satu ketikan, atau berhenti menggunakan satu tanpa memadamnya.\nGambar YouTube lebih kerap dimuatkan pada rangkaian yang menyekat sebahagian pelayan Google: Shroudly mengingati beberapa pelayan Google yang menjawab dan mencubanya satu demi satu.";
 "whatsNewOk" = "Faham";
 "whatsNewTitle" = "Apa yang baharu dalam {version}";

@@ -358,7 +358,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Tor with your own bridges: where Snowflake and Tor\'s usual bridges are blocked, paste bridges you have in Settings, under the last way out. Tor tries them first.\nWhen the phone\'s own battery manager ends Shroudly anyway (vivo, Xiaomi, Huawei, Samsung, OPPO and others), Shroudly now says so and shows where that maker\'s setting is.\nYour own server keeps several servers: switch between them with a tap, or stop using one without losing it.\nYouTube\'s pictures load more often on networks that block some of Google\'s servers: Shroudly keeps several of Google\'s servers that answer and tries them one after another.</string>
+    <string name="whatsNewAndroid">A site\'s names that a network blocks by their address now open at another of that site\'s servers that answers there (Roblox Studio on TTNet, for one).\nTor with your own bridges: where Snowflake and Tor\'s usual bridges are blocked, paste bridges you have in Settings, under the last way out. Tor tries them first.\nWhen the phone\'s own battery manager ends Shroudly anyway (vivo, Xiaomi, Huawei, Samsung, OPPO and others), Shroudly now says so and shows where that maker\'s setting is.\nYour own server keeps several servers: switch between them with a tap, or stop using one without losing it.\nYouTube\'s pictures load more often on networks that block some of Google\'s servers: Shroudly keeps several of Google\'s servers that answer and tries them one after another.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
 </resources>

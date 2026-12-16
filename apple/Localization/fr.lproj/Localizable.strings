@@ -238,7 +238,7 @@
 "upload" = "Envoi";
 "uptime" = "Durée d’activité";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Votre propre serveur garde plusieurs serveurs : passez de l'un à l'autre d'un geste, ou arrêtez d'en utiliser un sans le perdre.\nLes images de YouTube se chargent plus souvent sur les réseaux qui bloquent certains serveurs de Google : Shroudly garde plusieurs serveurs de Google qui répondent et les essaie l'un après l'autre.";
-"whatsNewMac" = "Votre propre serveur garde plusieurs serveurs : passez de l'un à l'autre d'un geste, ou arrêtez d'en utiliser un sans le perdre.\nLes images de YouTube se chargent plus souvent sur les réseaux qui bloquent certains serveurs de Google : Shroudly garde plusieurs serveurs de Google qui répondent et les essaie l'un après l'autre.";
+"whatsNewApple" = "Les noms d'un site qu'un réseau bloque par leur adresse s'ouvrent désormais sur un autre serveur du même site qui y répond (Roblox Studio chez TTNet, par exemple).\nVotre propre serveur garde plusieurs serveurs : passez de l'un à l'autre d'un geste, ou arrêtez d'en utiliser un sans le perdre.\nLes images de YouTube se chargent plus souvent sur les réseaux qui bloquent certains serveurs de Google : Shroudly garde plusieurs serveurs de Google qui répondent et les essaie l'un après l'autre.";
+"whatsNewMac" = "Les noms d'un site qu'un réseau bloque par leur adresse s'ouvrent désormais sur un autre serveur du même site qui y répond (Roblox Studio chez TTNet, par exemple).\nVotre propre serveur garde plusieurs serveurs : passez de l'un à l'autre d'un geste, ou arrêtez d'en utiliser un sans le perdre.\nLes images de YouTube se chargent plus souvent sur les réseaux qui bloquent certains serveurs de Google : Shroudly garde plusieurs serveurs de Google qui répondent et les essaie l'un après l'autre.";
 "whatsNewOk" = "Compris";
 "whatsNewTitle" = "Nouveautés de la {version}";

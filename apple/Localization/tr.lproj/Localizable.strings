@@ -238,7 +238,7 @@
 "upload" = "Yükleme";
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
-"whatsNewApple" = "Kendi sunucunuz artık birden çok sunucu saklıyor: aralarında tek dokunuşla geçin ya da birini silmeden kullanmayı bırakın.\nGoogle'ın bazı sunucularını engelleyen ağlarda YouTube resimleri daha sık yükleniyor: Shroudly cevap veren birkaç Google sunucusunu aklında tutuyor ve sırayla deniyor.";
-"whatsNewMac" = "Kendi sunucunuz artık birden çok sunucu saklıyor: aralarında tek dokunuşla geçin ya da birini silmeden kullanmayı bırakın.\nGoogle'ın bazı sunucularını engelleyen ağlarda YouTube resimleri daha sık yükleniyor: Shroudly cevap veren birkaç Google sunucusunu aklında tutuyor ve sırayla deniyor.";
+"whatsNewApple" = "Ağın adresinden engellediği site adları artık o sitenin orada cevap veren başka bir sunucusundan açılıyor (örneğin TTNet'te Roblox Studio).\nKendi sunucunuz artık birden çok sunucu saklıyor: aralarında tek dokunuşla geçin ya da birini silmeden kullanmayı bırakın.\nGoogle'ın bazı sunucularını engelleyen ağlarda YouTube resimleri daha sık yükleniyor: Shroudly cevap veren birkaç Google sunucusunu aklında tutuyor ve sırayla deniyor.";
+"whatsNewMac" = "Ağın adresinden engellediği site adları artık o sitenin orada cevap veren başka bir sunucusundan açılıyor (örneğin TTNet'te Roblox Studio).\nKendi sunucunuz artık birden çok sunucu saklıyor: aralarında tek dokunuşla geçin ya da birini silmeden kullanmayı bırakın.\nGoogle'ın bazı sunucularını engelleyen ağlarda YouTube resimleri daha sık yükleniyor: Shroudly cevap veren birkaç Google sunucusunu aklında tutuyor ve sırayla deniyor.";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";

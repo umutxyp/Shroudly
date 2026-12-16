@@ -238,7 +238,7 @@
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Öz serveriniz artıq bir neçə serveri saxlayır: onlar arasında bir toxunuşla keçin və ya birini silmədən istifadəni dayandırın.\nGoogle-un bəzi serverlərini bloklayan şəbəkələrdə YouTube şəkilləri daha tez-tez yüklənir: Shroudly cavab verən bir neçə Google serverini yadda saxlayır və onları növbə ilə sınayır.";
-"whatsNewMac" = "Öz serveriniz artıq bir neçə serveri saxlayır: onlar arasında bir toxunuşla keçin və ya birini silmədən istifadəni dayandırın.\nGoogle-un bəzi serverlərini bloklayan şəbəkələrdə YouTube şəkilləri daha tez-tez yüklənir: Shroudly cavab verən bir neçə Google serverini yadda saxlayır və onları növbə ilə sınayır.";
+"whatsNewApple" = "Şəbəkənin ünvanına görə blokladığı sayt adları indi həmin saytın orada cavab verən başqa serverindən açılır (məsələn, TTNet-də Roblox Studio).\nÖz serveriniz artıq bir neçə serveri saxlayır: onlar arasında bir toxunuşla keçin və ya birini silmədən istifadəni dayandırın.\nGoogle-un bəzi serverlərini bloklayan şəbəkələrdə YouTube şəkilləri daha tez-tez yüklənir: Shroudly cavab verən bir neçə Google serverini yadda saxlayır və onları növbə ilə sınayır.";
+"whatsNewMac" = "Şəbəkənin ünvanına görə blokladığı sayt adları indi həmin saytın orada cavab verən başqa serverindən açılır (məsələn, TTNet-də Roblox Studio).\nÖz serveriniz artıq bir neçə serveri saxlayır: onlar arasında bir toxunuşla keçin və ya birini silmədən istifadəni dayandırın.\nGoogle-un bəzi serverlərini bloklayan şəbəkələrdə YouTube şəkilləri daha tez-tez yüklənir: Shroudly cavab verən bir neçə Google serverini yadda saxlayır və onları növbə ilə sınayır.";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";
