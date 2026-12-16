@@ -189,6 +189,11 @@ object NetDnsText {
         "try" -> "${ev.host}: its addresses get nowhere here; trying another of Google's servers that answers here (${ev.addr})"
         "ok" -> "${ev.host}: opened at another of Google's servers (${ev.addr})"
         else -> "${ev.host}: another of Google's servers (${ev.addr}) gets nowhere either"
+    } else if (ev.via == "kin") when (ev.stage) {
+        // At another server of the same site, in the same network as its own.
+        "try" -> "${ev.host}: its addresses get nowhere here; trying another of its site's servers that answers here (${ev.addr})"
+        "ok" -> "${ev.host}: opened at another of its site's servers (${ev.addr})"
+        else -> "${ev.host}: another of its site's servers (${ev.addr}) gets nowhere either"
     } else when (ev.stage) {
         "try" -> "${ev.host}: the addresses encrypted DNS gives get nowhere here; trying the one this network's DNS gives (${ev.addr})"
         "ok" -> "${ev.host}: opened at the address this network's DNS gives (${ev.addr})"

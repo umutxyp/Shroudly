@@ -404,6 +404,7 @@ static void ok_key(const char *h, char *out, size_t cap) {
 }
 
 static void front_put(const char *host, const uint8_t a[4]);   /* see "Google's front ends" */
+static void kin_put(const char *host, const uint8_t a[4]);     /* see "a site's other servers" */
 
 static void ok_put(const char *h) {
   char k[256];
@@ -2061,6 +2062,7 @@ typedef struct {
   int rtt_ms;     /* how long the connect that won took: about one round trip */
   int local;      /* how many of those tried are on this computer or its network */
   int noroute;    /* how many of those failed for want of a route from here */
+  uint32_t first4; /* the first IPv4 address tried (host order), 0 for none (see "a site's other servers") */
 } dial_info;
 static int udp_dst_forbidden(const struct sockaddr_storage *ss);
 static int udp_dst_private(const struct sockaddr_storage *ss);
@@ -2336,6 +2338,12 @@ static sock_t dial(const char *host, uint16_t port, int prefer6, int use_doh,
       tries++;
       if (udp_dst_forbidden(&d->sa) || udp_dst_private(&d->sa)) di->local++;
       if (!first_try) first_try = d;
+      if (!di->first4 && d->sa.ss_family == AF_INET)
+        di->first4 = ntohl(((const struct sockaddr_in *)&d->sa)->sin_addr.s_addr);
+      else if (!di->first4 && d->sa.ss_family == AF_INET6 && IN6_IS_ADDR_V4MAPPED(&((const struct sockaddr_in6 *)&d->sa)->sin6_addr)) {
+        const uint8_t *m = ((const struct sockaddr_in6 *)&d->sa)->sin6_addr.s6_addr + 12;
+        di->first4 = ((uint32_t)m[0] << 24) | ((uint32_t)m[1] << 16) | ((uint32_t)m[2] << 8) | m[3];
+      }
       sock_t s = socket(d->sa.ss_family, SOCK_STREAM, IPPROTO_TCP);
       int r = s == SOCK_INVALID ? -1 : sock_connect_start(s, (struct sockaddr *)&d->sa, (int)d->sl);
       if (r == 0) { won = s; won_fam = d->sa.ss_family; won_addr = d; break; }
@@ -2516,8 +2524,11 @@ static void report(const char *ev, const char *host, const char *strat, int atte
 static void note_peer4(sock_t b, cut_watch *cw) {
   struct sockaddr_storage ss; socklen_t sl = sizeof(ss);
   cw->has_peer4 = 0;
-  if (getpeername(b, (struct sockaddr *)&ss, &sl) != 0 || ss.ss_family != AF_INET) return;
-  memcpy(cw->peer4, &((struct sockaddr_in *)&ss)->sin_addr, 4);
+  if (getpeername(b, (struct sockaddr *)&ss, &sl) != 0) return;
+  if (ss.ss_family == AF_INET) memcpy(cw->peer4, &((struct sockaddr_in *)&ss)->sin_addr, 4);
+  else if (ss.ss_family == AF_INET6 && IN6_IS_ADDR_V4MAPPED(&((struct sockaddr_in6 *)&ss)->sin6_addr))
+    memcpy(cw->peer4, ((struct sockaddr_in6 *)&ss)->sin6_addr.s6_addr + 12, 4);   /* an IPv4 server all the same */
+  else return;
   cw->has_peer4 = 1;
 }
 static void report_cut_addr(const cut_watch *cw) {
@@ -2595,7 +2606,7 @@ static void relay(sock_t a, sock_t b, cut_watch *cw) {
         /* Past the size a filter freezes a transfer at: this one got through. */
         if (cw->host && cw->answered && !reported && cw->down >= CUT_MAX_BYTES && !cw->site_marked) {
           ok_put(cw->host); cw->site_marked = 1;
-          if (cw->has_peer4) front_put(cw->host, cw->peer4);
+          if (cw->has_peer4) { front_put(cw->host, cw->peer4); kin_put(cw->host, cw->peer4); }
         }
       }
     }
@@ -2603,7 +2614,7 @@ static void relay(sock_t a, sock_t b, cut_watch *cw) {
   /* A connection that answered a request and was never cut: the site works. */
   if (cw && cw->host && cw->answered && !reported && !cw->site_marked) {
     ok_put(cw->host);
-    if (cw->has_peer4) front_put(cw->host, cw->peer4);
+    if (cw->has_peer4) { front_put(cw->host, cw->peer4); kin_put(cw->host, cw->peer4); }
   }
   free(buf);
 }
@@ -4685,6 +4696,156 @@ static int front_is(const char *host, const char *addr) {
   return 0;
 }
 
+/* ── a site's other servers, for a name whose own get nowhere ────────────
+ * A network that blocks a site by its addresses often blocks only those its
+ * censor's list was made from: TTNet in Turkey cuts the address roblox.com
+ * itself has (128.116.121.3 there), and the Roblox names that share it with
+ * roblox.com (pulsar.roblox.com, silver.roblox.com: Roblox Studio waits on
+ * them) went nowhere, every try "could not be reached", while www.roblox.com
+ * and apis.roblox.com opened at 128.116.50.3. A company's edge servers in one
+ * network block answer for all of its names, by the name in the TLS
+ * handshake, as Google's front ends do (see there) — but not every name of a
+ * site is on them (create.roblox.com is on CloudFront and gets a 404 there).
+ * So an address a TLS connection to one of a site's names was answered at is
+ * kept for the site (KIN_TTL_MS), and a name of it whose every IPv4 address
+ * got nowhere at all is tried at one of them in the same /16 as its own
+ * (the same company's network, not another CDN's): if that connects, the
+ * name goes there for KIN_GOOD_MS from its last success, and its TLS
+ * handshake is still checked by the app against the name, so a server that
+ * is not the site's own cannot pass for it. One that does not get through is
+ * not tried for that name again for a while. Only port 443 (any under
+ * --raw-local, for the tests), for names, not with "Only this server"
+ * (doh_strict): the user wants that server's answers. */
+#define KIN_SLOTS   64
+#define KIN_KEEP    4
+#define KIN_TTL_MS  (10 * 60 * 1000)
+#define KIN_GOOD_MS (30 * 60 * 1000)
+static struct { char site[256]; uint32_t ip[KIN_KEEP]; uint64_t t[KIN_KEEP]; } g_kin[KIN_SLOTS];
+/* Per name: the server of its site it goes to (good), and those it got
+ * nowhere at (bad, BAD_KEEP of them, kept as long). */
+#define KIN_BAD_KEEP 4
+static struct { char host[256]; uint32_t good; uint64_t t; uint32_t bad[KIN_BAD_KEEP]; int nbad; } g_kinr[KIN_SLOTS];
+static mutex_t g_kin_mx;
+
+static int kin_ip_ok(uint32_t ip) {
+  if ((ip >> 24) == 127) return g_cfg.raw_local;   /* the tests' servers */
+  return front_ip_ok(ip);
+}
+
+/* A TLS connection to host was answered at the IPv4 address a. */
+static void kin_put(const char *host, const uint8_t a[4]) {
+  if (!host || !host[0] || ip_literal(host)) return;
+  uint32_t ip = ((uint32_t)a[0] << 24) | ((uint32_t)a[1] << 16) | ((uint32_t)a[2] << 8) | a[3];
+  if (!kin_ip_ok(ip)) return;
+  char k[256];
+  ok_key(host, k, sizeof(k));
+  if (!k[0]) return;
+  mutex_lock(&g_kin_mx);
+  uint64_t t = now_ms();
+  int slot = -1, oldest = 0;
+  for (int i = 0; i < KIN_SLOTS; i++) {
+    if (g_kin[i].site[0] && strcmp(g_kin[i].site, k) == 0) { slot = i; break; }
+    if (g_kin[i].t[0] < g_kin[oldest].t[0]) oldest = i;
+  }
+  if (slot < 0) {
+    slot = oldest;
+    memset(&g_kin[slot], 0, sizeof(g_kin[slot]));
+    snprintf(g_kin[slot].site, sizeof(g_kin[slot].site), "%s", k);
+  }
+  int at = KIN_KEEP - 1;   /* the oldest makes way, unless it is there already */
+  for (int i = 0; i < KIN_KEEP; i++) if (g_kin[slot].ip[i] == ip) { at = i; break; }
+  for (int i = at; i > 0; i--) { g_kin[slot].ip[i] = g_kin[slot].ip[i - 1]; g_kin[slot].t[i] = g_kin[slot].t[i - 1]; }
+  g_kin[slot].ip[0] = ip;
+  g_kin[slot].t[0] = t;
+  mutex_unlock(&g_kin_mx);
+}
+
+/* host's own entry (under g_kin_mx), made when make is set; -1 without. */
+static int kinr_slot(const char *host, int make) {
+  int oldest = 0;
+  for (int i = 0; i < KIN_SLOTS; i++) {
+    if (g_kinr[i].host[0] && strcmp(g_kinr[i].host, host) == 0) return i;
+    if (g_kinr[i].t < g_kinr[oldest].t) oldest = i;
+  }
+  if (!make) return -1;
+  memset(&g_kinr[oldest], 0, sizeof(g_kinr[oldest]));
+  snprintf(g_kinr[oldest].host, sizeof(g_kinr[oldest].host), "%s", host);
+  return oldest;
+}
+
+static int kin_usable(const char *host, uint16_t port) {
+  return (port == 443 || g_cfg.raw_local) && host && host[0] && !ip_literal(host) && g_cfg.use_doh && !doh_strict() && !doh_local_name(host);
+}
+
+/* The server of its site host went to lately and got through at: 1 with it
+ * in out. */
+static int kin_get(const char *host, char *out, size_t cap) {
+  uint32_t ip = 0;
+  mutex_lock(&g_kin_mx);
+  int i = kinr_slot(host, 0);
+  if (i >= 0 && g_kinr[i].good && age_ms(now_ms(), g_kinr[i].t) < KIN_GOOD_MS) ip = g_kinr[i].good;
+  mutex_unlock(&g_kin_mx);
+  if (!ip) return 0;
+  front_text(ip, out, cap);
+  return 1;
+}
+
+/* A server of host's site in the same /16 as own (an address of host's that
+ * got nowhere), not own itself and not one host got nowhere at lately: 1
+ * with it in out. */
+static int kin_pick(const char *host, uint32_t own, char *out, size_t cap) {
+  if (!own) return 0;
+  char k[256];
+  ok_key(host, k, sizeof(k));
+  if (!k[0]) return 0;
+  uint32_t ip = 0;
+  mutex_lock(&g_kin_mx);
+  uint64_t t = now_ms();
+  int r = kinr_slot(host, 0);
+  if (r >= 0 && age_ms(t, g_kinr[r].t) >= KIN_GOOD_MS) { memset(&g_kinr[r], 0, sizeof(g_kinr[r])); r = -1; }
+  for (int i = 0; i < KIN_SLOTS && !ip; i++) {
+    if (!g_kin[i].site[0] || strcmp(g_kin[i].site, k) != 0) continue;
+    for (int j = 0; j < KIN_KEEP && !ip; j++) {
+      uint32_t c = g_kin[i].ip[j];
+      if (!c || age_ms(t, g_kin[i].t[j]) >= KIN_TTL_MS || c == own || (c >> 16) != (own >> 16)) continue;
+      int bad = 0;
+      for (int b = 0; r >= 0 && b < g_kinr[r].nbad && !bad; b++) bad = g_kinr[r].bad[b] == c;
+      if (!bad) ip = c;
+    }
+  }
+  mutex_unlock(&g_kin_mx);
+  if (!ip) return 0;
+  front_text(ip, out, cap);
+  return 1;
+}
+
+/* host got through at addr (good) or did not. */
+static void kin_mark(const char *host, const char *addr, int good) {
+  uint32_t ip;
+  if (!front_parse(addr, &ip)) return;
+  mutex_lock(&g_kin_mx);
+  int i = kinr_slot(host, 1);
+  g_kinr[i].t = now_ms();
+  if (good) g_kinr[i].good = ip;
+  else {
+    if (g_kinr[i].good == ip) g_kinr[i].good = 0;
+    int seen = 0;
+    for (int b = 0; b < g_kinr[i].nbad && !seen; b++) seen = g_kinr[i].bad[b] == ip;
+    if (!seen) {
+      if (g_kinr[i].nbad == KIN_BAD_KEEP) { memmove(g_kinr[i].bad, g_kinr[i].bad + 1, sizeof(uint32_t) * (KIN_BAD_KEEP - 1)); g_kinr[i].nbad--; }
+      g_kinr[i].bad[g_kinr[i].nbad++] = ip;
+    }
+  }
+  mutex_unlock(&g_kin_mx);
+}
+
+static void kin_tell(const char *host, const char *addr, const char *stage) {
+  char h[256], a[80];
+  json_host(h, sizeof(h), host);
+  json_host(a, sizeof(a), addr);
+  engine_printf("{\"type\":\"netdns\",\"host\":\"%s\",\"addr\":\"%s\",\"stage\":\"%s\",\"via\":\"kin\"}\n", h, a, stage);
+}
+
 /* ── the network's own DNS, for a site encrypted DNS's addresses fail ────
  * In some countries a site's servers get through only at the addresses the
  * network's own DNS gives: a CDN's cache inside the country (Google's caches,
@@ -6201,6 +6362,7 @@ static void handle(sock_t client) {
   char dial_host[256];
   int dial_doh = g_cfg.use_doh;
   int nd = 0;   /* connected where the network's own DNS says (see netdns) */
+  int kin = 0;  /* ... at another server of the name's site (see "a site's other servers") */
   int cdn_near = 0; /* ... to a CDN's copy it gives (see "a CDN's nearest copy"); not "near": a macro on Windows */
   dial_info di;
   uint64_t waiting = 0;   /* the first payload went out and is still unanswered */
@@ -6303,7 +6465,21 @@ static void handle(sock_t client) {
         } else near_failed(rq.host);
       }
     }
-    if (!nd) up = dial(rq.host, rq.port, g_cfg.prefer_ipv6, dial_doh, 0, &fam, &di);
+    /* A name whose own servers got nowhere, that another of its site's got
+     * through at lately: there (see "a site's other servers"). */
+    if (!nd && dial_doh && kin_usable(rq.host, rq.port)) {
+      char alt[64];
+      if (kin_get(rq.host, alt, sizeof(alt))) {
+        dial_info di2;
+        memset(&di2, 0, sizeof(di2));
+        up = dial(alt, rq.port, g_cfg.prefer_ipv6, 0, 0, &fam, &di2);
+        if (up != SOCK_INVALID) {
+          kin = 1; dial_doh = 0; di = di2;
+          snprintf(dial_host, sizeof(dial_host), "%s", alt);
+        } else kin_mark(rq.host, alt, 0);
+      }
+    }
+    if (!nd && !kin) up = dial(rq.host, rq.port, g_cfg.prefer_ipv6, dial_doh, 0, &fam, &di);
     /* A name our resolver has no address for, which only this computer's DNS
      * knows (an intranet, a VPN's split DNS, a hosts file): where the system
      * says (see osdns_follow). A public name never gets here, so the
@@ -6331,6 +6507,26 @@ static void handle(sock_t client) {
         if (alt[0]) nd_tell(rq.host, alt, r == 1 ? "bad" : "same");
       }
       /* No answer in time: still ND_TRY, so the next connection asks again. */
+    }
+    /* Every address of its own got nowhere, nor the network DNS's: another
+     * server of its site, in the same network as its own, that answered
+     * lately (see "a site's other servers"). Not when time ran out first:
+     * that says nothing about the addresses. */
+      if (up == SOCK_INVALID && dial_doh && di.resolved > 0 && !di.cut && di.first4 && kin_usable(rq.host, rq.port)) {
+      char alt[64];
+      if (kin_pick(rq.host, di.first4, alt, sizeof(alt))) {
+        dial_info di2;
+        memset(&di2, 0, sizeof(di2));
+        up = dial(alt, rq.port, g_cfg.prefer_ipv6, 0, 0, &fam, &di2);
+        if (up != SOCK_INVALID) {
+          kin = 1; dial_doh = 0; di = di2;
+          snprintf(dial_host, sizeof(dial_host), "%s", alt);
+          kin_tell(rq.host, alt, "try");
+        } else {
+          kin_mark(rq.host, alt, 0);
+          kin_tell(rq.host, alt, "bad");
+        }
+      }
     }
     /* No address of it reachable at all (a site blocked by its addresses):
      * the last way out, where there is one. Not for a name encrypted DNS
@@ -6804,6 +7000,17 @@ static void handle(sock_t client) {
       } else if (watch_tls && gave_up && win < 0 && dial_doh) {
         nd_failed(rq.host);
       }
+      /* Another server of its site (see there): it got through, or not. */
+      if (watch_tls && kin) {
+        if (win >= 0) {
+          char was[64];
+          if (!kin_get(rq.host, was, sizeof(was)) || strcmp(was, dial_host) != 0) kin_tell(rq.host, dial_host, "ok");
+          kin_mark(rq.host, dial_host, 1);
+        } else if (gave_up) {
+          kin_mark(rq.host, dial_host, 0);
+          kin_tell(rq.host, dial_host, "bad");
+        }
+      }
       leg cur = { SOCK_INVALID, fam, 0, 0, ATT_PLAIN, 0, 0 };
       if (pick >= 0) { cur = legs_take(&st.L, pick); used_cand = cur.cand; }
       legs_close(&st.L);
@@ -6985,6 +7192,7 @@ static void engine_init_once(void) {
   mutex_init(&g_osdns_mx);
   mutex_init(&g_nd_mx);
   mutex_init(&g_front_mx);
+  mutex_init(&g_kin_mx);
   mutex_init(&g_near_mx);
   strategy_raw_count();   /* the raw list built before any thread reads it */
   mutex_init(&g_out_mx);

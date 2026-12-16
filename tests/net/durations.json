@@ -28,6 +28,7 @@
 "engine-hostile.test.js": 11,
 "engine-http-blockpage.test.js": 1,
 "engine-http-open.test.js": 0,
+"engine-kin.test.js": 30,
 "engine-late-reset.test.js": 29,
 "engine-manager.test.js": 21,
 "engine-netdns.test.js": 44,

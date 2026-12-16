@@ -1556,7 +1556,8 @@ class EngineManager {
         // The engine asked the system's DNS about this site itself: its
         // names in the system's DNS cache are no sign of a program going
         // around Shroudly (around-watch.js).
-        try { this.onHostEvent('netdns', msg.host, msg.stage || null); } catch {}
+        // (Not at another server of the site: the system's DNS is not asked.)
+        if (msg.via !== 'kin') try { this.onHostEvent('netdns', msg.host, msg.stage || null); } catch {}
         // The same name, address and outcome again (each of a page's
         // connections asks): said once in NETDNS_AGAIN_MS.
         if (!this._netdnsOnce(msg)) break;
@@ -1565,6 +1566,14 @@ class EngineManager {
           if (msg.stage === 'try') this.log('info', `${msg.host}: its addresses get nowhere here; trying another of Google's servers that answers here (${msg.addr})`);
           else if (msg.stage === 'ok') this.log('success', `${msg.host}: opened at another of Google's servers (${msg.addr})`);
           else this.log('info', `${msg.host}: another of Google's servers (${msg.addr}) gets nowhere either`);
+          break;
+        }
+        // At another server of the same site, in the same network as its
+        // own (a name blocked by its address, its site's other servers not).
+        if (msg.via === 'kin') {
+          if (msg.stage === 'try') this.log('info', `${msg.host}: its addresses get nowhere here; trying another of its site's servers that answers here (${msg.addr})`);
+          else if (msg.stage === 'ok') this.log('success', `${msg.host}: opened at another of its site's servers (${msg.addr})`);
+          else this.log('info', `${msg.host}: another of its site's servers (${msg.addr}) gets nowhere either`);
           break;
         }
         if (msg.stage === 'try') this.log('info', `${msg.host}: the addresses encrypted DNS gives get nowhere here; trying the one this network's DNS gives (${msg.addr})`);
