@@ -238,7 +238,7 @@
 "upload" = "Tải lên";
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
-"whatsNewApple" = "Máy chủ riêng của bạn giờ lưu được nhiều máy chủ: chuyển qua lại bằng một chạm, hoặc ngừng dùng một máy chủ mà không mất nó.\nẢnh của YouTube tải được thường xuyên hơn trên các mạng chặn một số máy chủ của Google: Shroudly ghi nhớ vài máy chủ Google có trả lời và thử lần lượt từng cái.";
-"whatsNewMac" = "Máy chủ riêng của bạn giờ lưu được nhiều máy chủ: chuyển qua lại bằng một chạm, hoặc ngừng dùng một máy chủ mà không mất nó.\nẢnh của YouTube tải được thường xuyên hơn trên các mạng chặn một số máy chủ của Google: Shroudly ghi nhớ vài máy chủ Google có trả lời và thử lần lượt từng cái.";
+"whatsNewApple" = "Các tên của một trang bị mạng chặn theo địa chỉ giờ mở qua một máy chủ khác của chính trang đó có trả lời ở đó (chẳng hạn Roblox Studio trên TTNet).\nMáy chủ riêng của bạn giờ lưu được nhiều máy chủ: chuyển qua lại bằng một chạm, hoặc ngừng dùng một máy chủ mà không mất nó.\nẢnh của YouTube tải được thường xuyên hơn trên các mạng chặn một số máy chủ của Google: Shroudly ghi nhớ vài máy chủ Google có trả lời và thử lần lượt từng cái.";
+"whatsNewMac" = "Các tên của một trang bị mạng chặn theo địa chỉ giờ mở qua một máy chủ khác của chính trang đó có trả lời ở đó (chẳng hạn Roblox Studio trên TTNet).\nMáy chủ riêng của bạn giờ lưu được nhiều máy chủ: chuyển qua lại bằng một chạm, hoặc ngừng dùng một máy chủ mà không mất nó.\nẢnh của YouTube tải được thường xuyên hơn trên các mạng chặn một số máy chủ của Google: Shroudly ghi nhớ vài máy chủ Google có trả lời và thử lần lượt từng cái.";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";

@@ -124,6 +124,17 @@ class EngineEventTest {
         assertEquals("googlevideo.com: this network's DNS gives the same addresses (5.160.12.34); they get nowhere here", NetDnsText.line(e.copy(stage = "same")))
     }
 
+    /* A name tried at another server of its site (a name blocked by its own
+     * address, as Roblox Studio's pulsar.roblox.com on TTNet). */
+    @Test
+    fun netDnsAtTheSitesOtherServer() {
+        val e = EngineEvent.parse("{\"type\":\"netdns\",\"host\":\"pulsar.roblox.com\",\"addr\":\"128.116.50.3\",\"stage\":\"try\",\"via\":\"kin\"}")
+        assertEquals(EngineEvent.NetDns("pulsar.roblox.com", "128.116.50.3", "try", "kin"), e)
+        assertEquals("pulsar.roblox.com: its addresses get nowhere here; trying another of its site's servers that answers here (128.116.50.3)", NetDnsText.line(e as EngineEvent.NetDns))
+        assertEquals("pulsar.roblox.com: opened at another of its site's servers (128.116.50.3)", NetDnsText.line(e.copy(stage = "ok")))
+        assertEquals("pulsar.roblox.com: another of its site's servers (128.116.50.3) gets nowhere either", NetDnsText.line(e.copy(stage = "bad")))
+    }
+
     @Test
     fun theSameNetworkDnsLineOnceInTenMinutes() {
         val ev = EngineEvent.NetDns("googleapis.com", "2001:4188:2:600:10:10:34:36", "bad")
