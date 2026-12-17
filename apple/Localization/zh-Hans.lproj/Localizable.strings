@@ -238,7 +238,7 @@
 "upload" = "上传";
 "uptime" = "运行时长";
 "versionLabel" = "版本 {version}";
-"whatsNewApple" = "网络按地址封锁的网站名称，现在会通过同一网站在当地有响应的另一台服务器打开（例如 TTNet 上的 Roblox Studio）。\n自有服务器现在可以保存多个服务器：一点即可切换，也可以停用某个而不删除它。\n在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。";
-"whatsNewMac" = "网络按地址封锁的网站名称，现在会通过同一网站在当地有响应的另一台服务器打开（例如 TTNet 上的 Roblox Studio）。\n自有服务器现在可以保存多个服务器：一点即可切换，也可以停用某个而不删除它。\n在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。";
+"whatsNewApple" = "切换网络后（Wi-Fi 与移动数据之间），网站打开得更快：Shroudly 不再从旧网络上有效的方法开始。\n网络按地址封锁的网站名称，现在会通过同一网站在当地有响应的另一台服务器打开（例如 TTNet 上的 Roblox Studio）。\n自有服务器现在可以保存多个服务器：一点即可切换，也可以停用某个而不删除它。\n在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。";
+"whatsNewMac" = "切换网络后，网站打开得更快，Tor 也会立即重新连接，而不是几分钟后。\n网络按地址封锁的网站名称，现在会通过同一网站在当地有响应的另一台服务器打开（例如 TTNet 上的 Roblox Studio）。\n自有服务器现在可以保存多个服务器：一点即可切换，也可以停用某个而不删除它。\n在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。";
 "whatsNewOk" = "知道了";
 "whatsNewTitle" = "{version} 的新内容";

@@ -358,7 +358,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">አውታረ መረቡ በአድራሻቸው የሚያግዳቸው የድረ ገጽ ስሞች አሁን እዚያ በሚመልስ የዚያው ድረ ገጽ ሌላ አገልጋይ ይከፈታሉ (ለምሳሌ በTTNet ላይ Roblox Studio)።\nTor በራስዎ ድልድዮች፦ Snowflake እና የTor የተለመዱ ድልድዮች በተዘጉበት ቦታ ድልድዮችዎን በቅንብሮች ውስጥ ከመጨረሻው መውጫ ስር ይለጥፉ። Tor መጀመሪያ እነሱን ይሞክራል።\nየስልኩ የራሱ የባትሪ አስተዳዳሪ Shroudlyን ቢዘጋውም (vivo፣ Xiaomi፣ Huawei፣ Samsung፣ OPPO እና ሌሎች) Shroudly አሁን ይህን ይነግራል፣ የዚያ አምራች ቅንብር የት እንዳለም ያሳያል።\nየራስዎ አገልጋይ አሁን በርካታ አገልጋዮችን ያስቀምጣል፤ በአንድ መንካት በመካከላቸው ይቀያይሩ፣ ወይም አንዱን ሳይሰርዙ መጠቀም ያቁሙ።\nአንዳንድ የGoogle አገልጋዮችን በሚያግዱ አውታረ መረቦች ላይ የYouTube ምስሎች በብዛት ይጫናሉ፤ Shroudly ምላሽ የሚሰጡ በርካታ የGoogle አገልጋዮችን ያስታውሳል እና አንዱን ከሌላው በኋላ ይሞክራል።</string>
+    <string name="whatsNewAndroid">Tor ስልኩ አውታረ መረብ ሲቀይር (ከWi-Fi ወደ የሞባይል ዳታ እና መልሶ) ከደቂቃዎች በኋላ ሳይሆን ወዲያውኑ እንደገና ይገናኛል።\nአውታረ መረቡ በአድራሻቸው የሚያግዳቸው የድረ ገጽ ስሞች አሁን እዚያ በሚመልስ የዚያው ድረ ገጽ ሌላ አገልጋይ ይከፈታሉ (ለምሳሌ በTTNet ላይ Roblox Studio)።\nTor በራስዎ ድልድዮች፦ Snowflake እና የTor የተለመዱ ድልድዮች በተዘጉበት ቦታ ድልድዮችዎን በቅንብሮች ውስጥ ከመጨረሻው መውጫ ስር ይለጥፉ። Tor መጀመሪያ እነሱን ይሞክራል።\nየስልኩ የራሱ የባትሪ አስተዳዳሪ Shroudlyን ቢዘጋውም (vivo፣ Xiaomi፣ Huawei፣ Samsung፣ OPPO እና ሌሎች) Shroudly አሁን ይህን ይነግራል፣ የዚያ አምራች ቅንብር የት እንዳለም ያሳያል።\nየራስዎ አገልጋይ አሁን በርካታ አገልጋዮችን ያስቀምጣል፤ በአንድ መንካት በመካከላቸው ይቀያይሩ፣ ወይም አንዱን ሳይሰርዙ መጠቀም ያቁሙ።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
 </resources>
