@@ -229,7 +229,7 @@
   "advancedActive": "Kengaytirilgan rejim faol (paketlar darajasida desinxronizatsiya)",
   "advancedTurnOff": "Oʻchirish",
   "advancedAtLaunch": "Kengaytirilgan rejimni Shroudly bilan ishga tushirish",
-  "advancedAtLaunchDesc": "Shroudly har safar ishga tushganda (Windows bilan ham) kengaytirilgan rejim himoya bilan birga yoqiladi. Windows har safar ruxsat so‘raydi; to‘liq ekrandagi o‘yin ustiga hech qachon chiqmaydi.",
+  "advancedAtLaunchDesc": "Shroudly har safar ishga tushganda (kompyuter bilan ham) kengaytirilgan rejim himoya bilan birga yoqiladi. Kengaytirilgan rejimni yoqish yoki o‘chirish buni ham yoqadi yoki o‘chiradi. Windows faqat birinchi marta ruxsat so‘raydi; to‘liq ekrandagi o‘yin ustiga hech qachon chiqmaydi.",
   "advancedUnavailable": "Bu tizimda Kengaytirilgan rejim mavjud emas.",
   "advReasonMacUnsupported": "macOS tizimida Kengaytirilgan rejim mavjud emas: buning uchun imzolangan tizim tarmoq kengaytmasi kerak boʻlardi. Standart dvigatel baribir ishlaydi.",
   "advReasonArchUnsupported": "Kengaytirilgan rejim bu protsessor arxitekturasi uchun mavjud emas (masalan, WinDivert drayveri qoʻllab-quvvatlamaydigan ARM protsessorli Windows).",

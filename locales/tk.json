@@ -229,7 +229,7 @@
   "advancedActive": "Giňişleýin tertip işjeň (paket derejesinde sinhronlamany bozmak)",
   "advancedTurnOff": "Öçüriň",
   "advancedAtLaunch": "Giňeldilen tertibi Shroudly bilen başlat",
-  "advancedAtLaunchDesc": "Shroudly her gezek başlanda (Windows bilen hem) giňeldilen tertip gorag bilen bile açylýar. Windows her gezek rugsat soraýar; doly ekranly oýnuň üstüne hiç haçan çykmaýar.",
+  "advancedAtLaunchDesc": "Shroudly her gezek başlanda (kompýuter bilen hem) giňeldilen tertip gorag bilen bile açylýar. Giňeldilen tertibi açmak ýa-da ýapmak muny hem açýar ýa-da ýapýar. Windows rugsady diňe ilkinji gezek soraýar; doly ekranly oýnuň üstüne hiç haçan çykmaýar.",
   "advancedUnavailable": "Giňişleýin tertip bu ulgamda elýeterli däl.",
   "advReasonMacUnsupported": "Giňişleýin tertip macOS-da elýeterli däl: oňa gol çekilen ulgam tor giňeltmesi gerek bolardy. Adaty hereketlendiriji öňküsi ýaly işleýär.",
   "advReasonArchUnsupported": "Giňişleýin tertip bu prosessor arhitekturasy üçin elýeterli däl (meselem, WinDivert draýweriniň goldamaýan ARM-daky Windows-y).",

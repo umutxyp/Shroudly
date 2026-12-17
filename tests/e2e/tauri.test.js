@@ -2,7 +2,8 @@
 
 /* The Tauri build, started as a person's computer starts it, on this OS:
  *
- *   1. at login (--autostart): the shell and its Node part up and talking,
+ *   1. at login (--autostart; on macOS as a login item started with no
+ *      argument): the shell and its Node part up and talking,
  *      the tray icon set, no window, the memory both use;
  *   2. a second start: the first one opens its window (the one-copy lock
  *      hands it over), the page loads and calls the app (IPC), synchronous
@@ -88,7 +89,13 @@ async function memory(label, root, keep = () => true) {
   const outs = (op) => lines().filter((l) => /^\[link out(-sync)?\]/.test(l) && l.includes(`"op":"${op}"`)).length;
   const ins = (re) => lines().filter((l) => l.startsWith('[link in]') && re.test(l)).length;
 
-  const app = spawn(BIN, [`--user-data-dir=${ud}`, '--autostart'], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+  // macOS: started as SMAppService starts a login item (macOS 13 and
+  // later): no --autostart and no Apple event saying so, the item on,
+  // launchd the parent, the session a minute old (tauri/src/login.rs).
+  // Every login start once opened the window, whose process put Shroudly in
+  // the Dock at each start of the Mac.
+  const loginEnv = MAC ? { SHROUDLY_TEST_LOGIN_ITEM: '1', SHROUDLY_TEST_PARENT_LAUNCHD: '1', SHROUDLY_TEST_SESSION_AGE: '60' } : {};
+  const app = spawn(BIN, [`--user-data-dir=${ud}`, ...(MAC ? [] : ['--autostart'])], { env: { ...env, ...loginEnv }, stdio: ['ignore', 'pipe', 'pipe'] });
   app.stdout.on('data', (d) => { log += d; });
   app.stderr.on('data', (d) => { log += d; });
   let ended = null;
@@ -101,6 +108,7 @@ async function memory(label, root, keep = () => true) {
     await sleep(4000);
     ok(!ended, 'still running');
     ok(outs('win.create') === 0, 'no window at login, only the tray');
+    if (MAC) ok(/login start: event [^,]*, item true, launchd true: true/.test(log), 'macOS: a login item started without the Apple event is known as a login start');
     ok(!/\[link down\]/.test(log), 'the line between shell and Node part held');
     const kids = tree(app.pid).filter((p) => p.pid !== app.pid && /node/i.test(path.basename(p.name)));
     node = kids.length ? kids[0].pid : 0;

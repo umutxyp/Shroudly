@@ -229,7 +229,7 @@
   "advancedActive": "מצב מתקדם פעיל (שיבוש סנכרון ברמת החבילות)",
   "advancedTurnOff": "לכבות",
   "advancedAtLaunch": "הפעלת המצב המתקדם עם Shroudly",
-  "advancedAtLaunchDesc": "בכל הפעלה של Shroudly (גם עם Windows) המצב המתקדם נדלק יחד עם ההגנה. Windows מבקש הרשאה בכל פעם; אף פעם לא מעל משחק במסך מלא.",
+  "advancedAtLaunchDesc": "בכל הפעלה של Shroudly (גם עם הפעלת המחשב) המצב המתקדם נדלק יחד עם ההגנה. הפעלה או כיבוי של המצב המתקדם מפעילים או מכבים גם את זה. Windows מבקש הרשאה רק בפעם הראשונה; אף פעם לא מעל משחק במסך מלא.",
   "advancedUnavailable": "המצב המתקדם לא זמין במערכת הזו.",
   "advReasonMacUnsupported": "המצב המתקדם לא זמין ב-macOS: הוא היה דורש הרחבת רשת חתומה של המערכת. מנוע ברירת המחדל עדיין עובד.",
   "advReasonArchUnsupported": "המצב המתקדם לא זמין לארכיטקטורת המעבד הזו (לדוגמה Windows על ARM, שמנהל ההתקן WinDivert לא תומך בה).",

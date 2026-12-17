@@ -229,7 +229,7 @@
   "advancedActive": "Təkmil rejim aktivdir (paket səviyyəsində desinxronizasiya)",
   "advancedTurnOff": "Söndür",
   "advancedAtLaunch": "Qabaqcıl rejimi Shroudly ilə başlat",
-  "advancedAtLaunchDesc": "Shroudly hər açılanda (Windows açılanda da) qabaqcıl rejim qorumayla birlikdə işə düşür. Windows hər dəfə icazə istəyir; tam ekran oyunun üstünə heç vaxt çıxmır.",
+  "advancedAtLaunchDesc": "Shroudly hər açılanda (kompüter açılanda da) qabaqcıl rejim qorumayla birlikdə işə düşür. Qabaqcıl rejimi açmaq və ya bağlamaq bunu da açır və ya bağlayır. Windows yalnız ilk dəfə icazə istəyir; tam ekran oyunun üstünə heç vaxt çıxmır.",
   "advancedUnavailable": "Təkmil rejim bu sistemdə mövcud deyil.",
   "advReasonMacUnsupported": "Təkmil rejim macOS sistemində mövcud deyil: bunun üçün imzalanmış sistem şəbəkə genişlənməsi lazım olardı. Standart mühərrik yenə də işləyir.",
   "advReasonArchUnsupported": "Təkmil rejim bu prosessor arxitekturası üçün mövcud deyil (məsələn, WinDivert drayverinin dəstəkləmədiyi ARM əsaslı Windows).",

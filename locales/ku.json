@@ -229,7 +229,7 @@
   "advancedActive": "Moda pêşketî çalak e (nehevdemkirin di asta pakêtan de)",
   "advancedTurnOff": "Neçalak bike",
   "advancedAtLaunch": "Moda pêşketî bi Shroudly re dest pê bike",
-  "advancedAtLaunchDesc": "Her car ku Shroudly dest pê dike (bi Windowsê re jî), moda pêşketî bi parastinê re vedibe. Windows her car destûr dixwaze; qet li ser lîstikeke dîmendera tijî dernakeve.",
+  "advancedAtLaunchDesc": "Her car ku Shroudly dest pê dike (bi komputerê re jî), moda pêşketî bi parastinê re vedibe. Vekirin an girtina moda pêşketî vê jî vedike an digire. Windows tenê cara yekem destûr dixwaze; qet li ser lîstikeke dîmendera tijî dernakeve.",
   "advancedUnavailable": "Moda pêşketî li ser vê pergalê ne berdest e.",
   "advReasonMacUnsupported": "Moda pêşketî li macOS ne berdest e: ji bo wê pêvekeke tora pergalê ya îmzekirî hewce ye. Motora standard hîn jî dixebite.",
   "advReasonArchUnsupported": "Moda pêşketî ji bo mîmariya vê pêvajokerê ne berdest e (bo nimûne Windows li ser ARM, ku ajokarê WinDivert piştgiriya wê nake).",

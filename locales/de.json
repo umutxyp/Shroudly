@@ -229,7 +229,7 @@
   "advancedActive": "Erweiterter Modus aktiv (Desynchronisierung auf Paketebene)",
   "advancedTurnOff": "Deaktivieren",
   "advancedAtLaunch": "Erweiterten Modus mit Shroudly starten",
-  "advancedAtLaunchDesc": "Bei jedem Start von Shroudly (auch mit Windows) kommt der erweiterte Modus mit dem Schutz. Windows fragt jedes Mal um Erlaubnis; nie über einem Vollbildspiel.",
+  "advancedAtLaunchDesc": "Bei jedem Start von Shroudly (auch mit dem Computer) kommt der erweiterte Modus mit dem Schutz. Den erweiterten Modus ein- oder auszuschalten schaltet auch dies ein oder aus. Windows fragt nur beim ersten Mal um Erlaubnis; nie über einem Vollbildspiel.",
   "advancedUnavailable": "Der erweiterte Modus ist auf diesem System nicht verfügbar.",
   "advReasonMacUnsupported": "Der erweiterte Modus ist unter macOS nicht verfügbar, da er eine signierte System-Netzwerkerweiterung erfordern würde. Die Standard-Engine funktioniert weiterhin.",
   "advReasonArchUnsupported": "Der erweiterte Modus ist für diese Prozessorarchitektur nicht verfügbar (z. B. Windows auf ARM, das vom WinDivert-Treiber nicht unterstützt wird).",

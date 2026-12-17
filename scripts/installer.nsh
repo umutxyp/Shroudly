@@ -636,6 +636,13 @@ Bu Shroudly Windows 10 ve 11 içindir. Windows 7 ve 8 için olanı şimdi indirm
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Shroudly"
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "electron.app.Shroudly"
     DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "me.codeshare.shroudly"
+    ; The sign-in task (electron/login-task.js): this user's own, so this
+    ; uninstaller removes it without elevation.
+    ReadEnvStr $2 USERNAME
+    ${If} $2 != ""
+      nsExec::Exec `"$SYSDIR\schtasks.exe" /Delete /TN "Shroudly sign-in ($2)" /F`
+      Pop $0
+    ${EndIf}
     !insertmacro shroudlyCacheCleanup
   ${endIf}
 !macroend

@@ -229,7 +229,7 @@
   "advancedActive": "Chế độ nâng cao đang hoạt động (lệch đồng bộ ở tầng gói tin)",
   "advancedTurnOff": "Tắt",
   "advancedAtLaunch": "Bật chế độ Nâng cao cùng Shroudly",
-  "advancedAtLaunchDesc": "Mỗi lần Shroudly khởi động (cả khi Windows khởi động), chế độ Nâng cao bật cùng bảo vệ. Windows hỏi quyền mỗi lần; không bao giờ đè lên trò chơi toàn màn hình.",
+  "advancedAtLaunchDesc": "Mỗi lần Shroudly khởi động (cả khi máy tính khởi động), chế độ Nâng cao bật cùng bảo vệ. Bật hoặc tắt chế độ Nâng cao cũng bật hoặc tắt mục này. Windows chỉ hỏi quyền lần đầu; không bao giờ đè lên trò chơi toàn màn hình.",
   "advancedUnavailable": "Chế độ nâng cao không có trên hệ thống này.",
   "advReasonMacUnsupported": "Chế độ nâng cao không có trên macOS vì cần một tiện ích mở rộng mạng hệ thống có chữ ký. Lõi mặc định vẫn hoạt động.",
   "advReasonArchUnsupported": "Chế độ nâng cao không có cho kiến trúc bộ xử lý này (ví dụ Windows trên ARM, vốn không được trình điều khiển WinDivert hỗ trợ).",

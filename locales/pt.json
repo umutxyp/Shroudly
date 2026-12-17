@@ -229,7 +229,7 @@
   "advancedActive": "Modo Avançado ativo (dessincronização em nível de pacote)",
   "advancedTurnOff": "Desativar",
   "advancedAtLaunch": "Iniciar o modo avançado com o Shroudly",
-  "advancedAtLaunchDesc": "Sempre que o Shroudly inicia (também com o Windows), o modo avançado liga junto com a proteção. O Windows pede permissão toda vez; nunca por cima de um jogo em tela cheia.",
+  "advancedAtLaunchDesc": "Sempre que o Shroudly inicia (também com o computador), o modo avançado liga junto com a proteção. Ligar ou desligar o modo avançado também liga ou desliga isto. O Windows pede permissão só na primeira vez; nunca por cima de um jogo em tela cheia.",
   "advancedUnavailable": "O modo Avançado não está disponível neste sistema.",
   "advReasonMacUnsupported": "O modo Avançado não está disponível no macOS: ele exigiria uma extensão de rede do sistema assinada. O mecanismo padrão continua funcionando.",
   "advReasonArchUnsupported": "O modo Avançado não está disponível para esta arquitetura de processador (por exemplo, Windows em ARM, que o driver WinDivert não suporta).",

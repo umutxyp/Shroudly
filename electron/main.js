@@ -253,7 +253,13 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
   return;
 }
-app.on('second-instance', () => showWindow());
+// A start at sign-in that finds Shroudly already running (the sign-in task
+// started it a moment earlier, login-task.js; then the Run value's start
+// comes): nothing to show. Any other second start brings the window up.
+app.on('second-instance', (e, argv) => {
+  if (Array.isArray(argv) && argv.includes(AUTOSTART_ARG)) return;
+  showWindow();
+});
 
 /* ── crash / hard-exit safety: restore the system proxy synchronously ─────── */
 process.on('exit', () => {
@@ -1364,6 +1370,20 @@ if (process.platform === 'win32') {
   }, 5000).unref();
 }
 
+/* Advanced mode turned on by the user (the switch, or yes to the
+ * autopilot's question) comes back with Shroudly at its next start, at
+ * sign-in too; turned off by hand, it does not. People turned it on, set
+ * Shroudly to start with the computer, and found it off after every restart
+ * (a separate "Start Advanced mode with Shroudly" switch, off unless found
+ * and turned on). That switch still decides: once the user has set it by
+ * hand (advancedAtLaunchByHand), the mode's on and off leave it as it is. */
+function rememberAdvanced(on) {
+  if (store.get('advancedAtLaunchByHand', false) === true) return;
+  if (store.get('advancedAtLaunch', false) === on) return;
+  store.set('advancedAtLaunch', on);
+  if (on) addLog('info', 'Advanced mode will start with Shroudly from now on (Settings)');
+}
+
 /* Settings: "Start Advanced mode with Shroudly". Once protection is up at
  * launch (at sign-in too), Advanced mode comes on as after the user's own
  * Start: one permission prompt, never beside a game's anti-cheat, never over
@@ -1458,6 +1478,8 @@ function shutdownAndQuit() {
  * AppUserModelId; that entry is removed so it can't keep starting the app. */
 const WIN_LOGIN_ITEM = { path: process.execPath, args: [AUTOSTART_ARG], name: 'Shroudly' };
 const WIN_LEGACY_LOGIN_NAMES = ['electron.app.Shroudly', 'me.codeshare.shroudly'];
+const LoginTask = require('./login-task');
+let loginTaskSaid = false;
 
 /* The real executable on disk: inside an AppImage, process.execPath is a
  * temporary mount that is gone after a reboot. */
@@ -1480,6 +1502,11 @@ function setAutoStart(enable, exe = launcherPath()) {
     if (process.platform === 'win32') {
       for (const name of WIN_LEGACY_LOGIN_NAMES) app.setLoginItemSettings({ openAtLogin: false, path: process.execPath, name });
       app.setLoginItemSettings({ ...WIN_LOGIN_ITEM, openAtLogin: enable });
+      // Ahead of the programs Explorer starts a few seconds after sign-in
+      // (login-task.js). Said once a run when Windows would not have it.
+      LoginTask.set(enable, { exe: process.execPath }).then((r) => {
+        if (enable && !r.ok && !loginTaskSaid) { loginTaskSaid = true; addLog('info', `Start at sign-in: Windows would not take Shroudly's own sign-in task (${String(r.why).slice(0, 160)}); it starts with the other programs instead`); }
+      }).catch(() => {});
       return true;
     }
     if (process.platform === 'darwin') {
@@ -2232,6 +2259,7 @@ ipcMain.handle('advanced:start', async () => {
   }
   const r = await startAdvanced();
   if (autopilot && r && r.success) autopilot.userSet('advancedMode', true);
+  if (r && r.success) rememberAdvanced(true);
   // Declined at a prompt the user started: the autopilot does not ask again.
   if (autopilot && r && r.code === 'declined') autopilot.recordDecline();
   return r;
@@ -2239,6 +2267,7 @@ ipcMain.handle('advanced:start', async () => {
 ipcMain.handle('advanced:stop', async () => {
   advancedProtection.offByHand();
   if (autopilot) autopilot.userSet('advancedMode', false);
+  rememberAdvanced(false);
   try { await advanced.stop(); advancedState(false); return { success: true }; }
   catch (e) { return { success: false, error: e.message }; }
 });
@@ -3973,6 +4002,7 @@ ipcMain.handle('settings:set', (e, key, value) => {
   else store.set(key, value);
   // The Tor toggle turned on by hand is the user's yes to it (issue #77);
   // off, it asks again the next time it is turned on.
+  if (key === 'advancedAtLaunch') store.set('advancedAtLaunchByHand', true);
   if (key === 'torLastResort') { store.set('torApproved', value === true); if (value === false) store.set('torAskRest', Date.now()); torAsk = null; }
   if (ENGINE_SETTINGS.has(key)) scheduleEngineRestart();
   if (PROXY_SETTINGS.has(key)) { routing = null; scheduleProxyReapply(); scheduleSiteListCheck(5000); }

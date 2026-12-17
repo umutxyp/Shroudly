@@ -229,7 +229,7 @@
   "advancedActive": "高级模式已启用（数据包级去同步）",
   "advancedTurnOff": "关闭",
   "advancedAtLaunch": "随 Shroudly 启动高级模式",
-  "advancedAtLaunchDesc": "每次 Shroudly 启动时（包括随 Windows 启动），高级模式都会随保护一起开启。Windows 每次都会请求权限；不会在全屏游戏上方弹出。",
+  "advancedAtLaunchDesc": "每次 Shroudly 启动时（包括随电脑启动），高级模式都会随保护一起开启。开启或关闭高级模式也会同时开启或关闭此项。Windows 只在第一次请求权限；不会在全屏游戏上方弹出。",
   "advancedUnavailable": "此系统不支持高级模式。",
   "advReasonMacUnsupported": "高级模式在 macOS 上不可用：它需要经过签名的系统网络扩展。默认引擎仍可正常使用。",
   "advReasonArchUnsupported": "高级模式不支持此处理器架构（例如 ARM 版 Windows，WinDivert 驱动程序不支持该平台）。",

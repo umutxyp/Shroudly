@@ -113,6 +113,30 @@ const t = suite('launch');
   t.ok(/store\.get\('autoStart', false\) === true && windowsStartupOff\(\)/.test(mainSrc) && /discordLineOutlivesSession\(\) \{ return store\.get\('autoStart', false\) === true && !windowsStartupOff\(\); \}/.test(mainSrc),
     '…then Shroudly\'s switch is off too (not turned back on at the next launch), and Discord\'s line is not kept for a login at which Shroudly will not start');
 
+  // Windows: Shroudly's own sign-in task (login-task.js), ahead of the
+  // programs Explorer starts a few seconds after sign-in.
+  const LoginTask = require(path.join(ROOT, 'electron', 'login-task.js'));
+  const x = LoginTask.xml({ exe: 'C:\\Program Files\\Shroudly\\Shroudly.exe', user: 'Ayşe & Co', env: { USERDOMAIN: 'PC-1' } });
+  t.ok(/<LogonTrigger>\s*<Enabled>true<\/Enabled>\s*<UserId>PC-1\\Ayşe &amp; Co<\/UserId>/.test(x), 'the sign-in task: this user\'s sign-in only, the name written safely');
+  t.ok(/<LogonType>InteractiveToken<\/LogonType>\s*<RunLevel>LeastPrivilege<\/RunLevel>/.test(x), '…run as them, in their session, with no more rights than they have (no administrator needed)');
+  t.ok(/<ExecutionTimeLimit>PT0S<\/ExecutionTimeLimit>/.test(x) && /<DisallowStartIfOnBatteries>false/.test(x) && /<StopIfGoingOnBatteries>false/.test(x),
+    '…never ended by Task Scheduler (no 72-hour limit) and started on battery too');
+  t.ok(/<Command>C:\\Program Files\\Shroudly\\Shroudly.exe<\/Command>\s*<Arguments>--autostart<\/Arguments>\s*<WorkingDirectory>C:\\Program Files\\Shroudly<\/WorkingDirectory>/.test(x),
+    '…starts this Shroudly as a sign-in start (--autostart), from its own folder');
+  t.ok(LoginTask.account('ali', {}) === 'ali' && LoginTask.account('ali', { USERDOMAIN: 'bad"name' }) === 'ali', 'no domain, or one that cannot be written: the bare user name');
+  t.ok(/app\.on\('second-instance', \(e, argv\) => \{\s*if \(Array\.isArray\(argv\) && argv\.includes\(AUTOSTART_ARG\)\) return;/.test(mainSrc),
+    'the Run value\'s start after the task\'s finds Shroudly running: no window comes up');
+  t.ok(/LoginTask\.set\(enable, \{ exe: process\.execPath \}\)/.test(mainSrc), 'the task follows start at login: made with it, taken away with it (and with Task Manager\'s off)');
+  const nsh = require('fs').readFileSync(path.join(ROOT, 'scripts', 'installer.nsh'), 'utf8');
+  t.ok(/schtasks\.exe" \/Delete \/TN "Shroudly sign-in \(\$2\)" \/F/.test(nsh) && LoginTask.taskName('$2') === 'Shroudly sign-in ($2)', 'the uninstaller removes the same task');
+
+  // Advanced mode turned on by the user comes back after a restart; off
+  // by hand, it does not; the Settings switch set by hand wins.
+  t.ok(/if \(r && r\.success\) rememberAdvanced\(true\);/.test(mainSrc) && /autopilot\.userSet\('advancedMode', false\);\s*rememberAdvanced\(false\);/.test(mainSrc),
+    'Advanced mode on by the user: on at the next start; off by hand: off');
+  t.ok(/if \(key === 'advancedAtLaunch'\) store\.set\('advancedAtLaunchByHand', true\);/.test(mainSrc) && /store\.get\('advancedAtLaunchByHand', false\) === true\) return;/.test(mainSrc),
+    '…unless the user set "Start Advanced mode with Shroudly" by hand');
+
   console.log(`launch: ${t.count} passed`);
   process.exit(0);
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });
