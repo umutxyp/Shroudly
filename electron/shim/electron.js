@@ -195,7 +195,13 @@ class BrowserWindow extends EventEmitter {
         show: this._wantShow, backgroundColor: o.backgroundColor, icon,
         frameless, trafficX: o.trafficLightPosition && o.trafficLightPosition.x, trafficY: o.trafficLightPosition && o.trafficLightPosition.y,
       },
-    }).then(() => { if (this._wantShow) { this._visible = true; this.emit('show'); } }, (e) => { this._created = false; this.emit('load-failed', e); });
+    }).then(() => { if (this._wantShow) { this._visible = true; this.emit('show'); } }, (e) => {
+      // Not answered in time: its process may still make it (a slow web
+      // view start), so the window stays ours to show, close and hear
+      // from; its end comes as a 'closed' event either way.
+      if (!/did not answer/.test(String(e && e.message))) this._created = false;
+      this.emit('load-failed', e);
+    });
     return this._loadedPromise();
   }
   /* What the preload asks synchronously (ipcRenderer.sendSync, answered by

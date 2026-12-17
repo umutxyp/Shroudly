@@ -25,12 +25,22 @@ use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
 use std::process::{ChildStdin, Command, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::mpsc::{channel, Sender};
+use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 pub const ARG: &str = "--window-host";
 const ANSWER_WAIT: Duration = Duration::from_secs(10);
+/// How long a new window may take to be made. A web view's first start on
+/// a slow or busy PC (WebView2 at sign-in, a security program scanning it)
+/// took 22 s on a CI runner: given up on after 10 s, the app thought it had
+/// no window while one was open, and could neither close it when left
+/// unused nor show it again. Waited for on a thread of its own (ops.rs), so
+/// nothing else on the line waits with it.
+const MAKE_WAIT: Duration = Duration::from_secs(120);
+
+/// The answer to win.create, waited for apart from the line's other requests.
+pub type Made = Box<dyn FnOnce() -> Result<Value, String> + Send>;
 const IPC_WAIT: Duration = Duration::from_secs(900);
 
 /// Where a window's events and the page's questions go: the bridge to the
@@ -79,12 +89,19 @@ impl Host {
     fn send(&self, v: &Value) -> Result<(), String> {
         line(&mut *self.stdin.lock().unwrap(), v).map_err(|_| "the window is gone".to_string())
     }
-    fn ask(&self, mut v: Value, wait: Duration) -> Result<Value, String> {
+    fn ask(&self, v: Value, wait: Duration) -> Result<Value, String> {
+        let (id, rx) = self.start(v)?;
+        self.finish(id, rx, wait)
+    }
+    fn start(&self, mut v: Value) -> Result<(u64, Receiver<Result<Value, String>>), String> {
         let id = self.next.fetch_add(1, Ordering::SeqCst);
         v["id"] = json!(id);
         let (tx, rx) = channel();
         self.waiters.lock().unwrap().insert(id, tx);
         if let Err(e) = self.send(&v) { self.waiters.lock().unwrap().remove(&id); return Err(e); }
+        Ok((id, rx))
+    }
+    fn finish(&self, id: u64, rx: Receiver<Result<Value, String>>, wait: Duration) -> Result<Value, String> {
         rx.recv_timeout(wait).unwrap_or_else(|_| { self.waiters.lock().unwrap().remove(&id); Err("the window did not answer".into()) })
     }
 }
@@ -106,7 +123,7 @@ fn hosts() -> &'static Hosts {
 fn host(label: &str) -> Option<Arc<Host>> { hosts().by_label.lock().unwrap().get(label).cloned() }
 
 /// win.create: a window process for this window, started and asked to make it.
-pub fn create(bridge: &Arc<Bridge>, m: &Value) -> Result<Value, String> {
+pub fn create(bridge: &Arc<Bridge>, m: &Value) -> Result<Made, String> {
     let label = m.get("label").and_then(Value::as_str).ok_or("no label")?.to_string();
     if host(&label).is_some() { return Err("a window of that name is open".into()); }
     #[cfg(windows)]
@@ -168,9 +185,12 @@ pub fn create(bridge: &Arc<Bridge>, m: &Value) -> Result<Value, String> {
     first["op"] = json!("win.create");
     if let Some(menu) = hosts().menu.lock().unwrap().clone() { first["menu"] = menu; }
     if let Some(icon) = hosts().dock_icon.lock().unwrap().clone() { first["dockIcon"] = icon; }
-    let r = h.ask(first, ANSWER_WAIT);
-    crate::trace(&format!("win.create {label}: {}", if r.is_ok() { "made" } else { "no answer" }));
-    r
+    let (id, rx) = h.start(first)?;
+    Ok(Box::new(move || {
+        let r = h.finish(id, rx, MAKE_WAIT);
+        crate::trace(&format!("win.create {label}: {}", if r.is_ok() { "made" } else { "no answer" }));
+        r
+    }))
 }
 
 fn forget(label: &str, h: &Arc<Host>) {
