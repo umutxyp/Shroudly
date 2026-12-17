@@ -2166,9 +2166,10 @@ static void winner_drop(const char *host, const struct sockaddr_storage *sa) {
 static struct { char host[256]; int fam; uint64_t t; int used; } g_fambad[FAMBAD_SLOTS];
 static mutex_t g_fambad_mx;
 
+static int same_ci(const char *a, const char *b);
 static int fambad_find(const char *host) {
   for (int i = 0; i < FAMBAD_SLOTS; i++)
-    if (g_fambad[i].used && !strcasecmp(g_fambad[i].host, host)) return i;
+    if (g_fambad[i].used && same_ci(g_fambad[i].host, host)) return i;
   return -1;
 }
 
