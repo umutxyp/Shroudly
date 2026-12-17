@@ -435,8 +435,8 @@ final class VlessTests: XCTestCase {
                 let label = "\(kind) over \(net)"
                 try through(kind, net) { port, auth, server, errors in
                     let a = TestNet.associate(port, user: auth.user, pass: auth.pass)
-                    XCTAssertGreaterThan(a.port, 0, label)
-                    defer { close(a.fd) }
+                    defer { if a.fd >= 0 { close(a.fd) } }
+                    guard a.port > 0 else { XCTFail("no UDP association (\(label))"); return }
                     let u = TestNet.udp()
                     defer { close(u) }
                     func round(_ host: String, _ p: Int, _ text: String) -> String? {

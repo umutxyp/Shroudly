@@ -27,25 +27,43 @@ final class SocksUdpRelay {
      * failure), and ends with it; `ended` then. */
     func start(control c: NWConnection, ended: @escaping () -> Void) {
         self.ended = ended
+        listen(c, tries: 3)
+    }
+
+    /* A machine under load (a busy test runner, a phone waking up) has
+     * refused a fresh port on 127.0.0.1 for a moment, as ShadowsocksClient's
+     * listener saw ("can't assign requested address"): the engine then had
+     * no UDP through the server for the whole session. Tried again first. */
+    private func listen(_ c: NWConnection, tries: Int) {
         let params = NWParameters.udp
         params.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
-        guard let l = try? NWListener(using: params) else { fail(c); return }
+        guard let l = try? NWListener(using: params) else { again(c, tries); return }
         listener = l
         l.newConnectionHandler = { [weak self] d in self?.take(d) }
         l.stateUpdateHandler = { [weak self] state in
-            guard let self else { return }
+            guard let self, self.listener === l else { return }
             switch state {
             case .ready:
-                guard let p = l.port?.rawValue else { self.fail(c); return }
+                guard let p = l.port?.rawValue, p > 0 else { l.cancel(); self.again(c, tries); return }
                 c.send(content: Data([5, 0, 0, 1, 127, 0, 0, 1, UInt8(p >> 8), UInt8(p & 0xff)]), completion: .idempotent)
                 self.watch(c)
             case .failed:
-                self.fail(c)
+                l.cancel()
+                self.again(c, tries)
             default:
                 break
             }
         }
         l.start(queue: queue)
+    }
+
+    private func again(_ c: NWConnection, _ tries: Int) {
+        listener = nil
+        guard tries > 1, !over else { fail(c); return }
+        queue.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            guard let self, !self.over else { return }
+            self.listen(c, tries: tries - 1)
+        }
     }
 
     func toApp(_ m: [UInt8]) {
