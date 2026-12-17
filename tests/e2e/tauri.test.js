@@ -178,9 +178,20 @@ async function memory(label, root, keep = () => true) {
     await sleep(2000);
     ok(ins(/"type":"second-instance"/) === toldBefore && outs('win.create') === madeBefore, '…the running copy was not handed it: no window came up');
 
-    // ── 4. the shell killed: the Node part follows ──
+    // ── 4. the shell killed, with the window open again: the Node part and
+    // the window's own process follow (a window process left would keep
+    // Shroudly on the Dock, a tile that opens a new copy) ──
+    const madeNow = outs('win.create');
+    const third = spawn(BIN, [`--user-data-dir=${ud}`], { env: { ...env, SHROUDLY_LINK_TRACE: '' }, stdio: 'ignore' });
+    third.on('error', () => {});
+    ok(await until(() => outs('win.create') > madeNow, 30000), 'the window made again (a second start)');
+    await sleep(3000);
+    const nodeNow = new Set(tree(node).map((p) => p.pid));
+    const hosts = tree(app.pid).filter((p) => p.pid !== app.pid && !nodeNow.has(p.pid) && path.basename(p.name) === path.basename(BIN));
+    console.log(`  ·   the window's own processes: ${hosts.length ? hosts.map((p) => p.pid).join(', ') : 'none (the window is in the shell)'}`);
     if (WIN) execFileSync('taskkill', ['/F', '/PID', String(app.pid)], { stdio: 'ignore' }); else process.kill(app.pid, 'SIGKILL');
     ok(await until(() => ended, 10000), 'the shell is gone');
+    ok(await until(() => hosts.every((p) => !alive(p.pid)), 15000), `the open window's process ended with the shell${hosts.some((p) => alive(p.pid)) ? ` (left: ${hosts.filter((p) => alive(p.pid)).map((p) => p.pid).join(', ')})` : ''}`);
     ok(await until(() => !alive(node), 15000), 'the Node part ended by itself once the shell was gone');
     await sleep(1000);
     const left = processes().filter((p) => p.pid === node || p.ppid === node);

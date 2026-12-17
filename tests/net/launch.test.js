@@ -84,6 +84,21 @@ const t = suite('launch');
   'a restart by Reset: without --autostart (or an update\'s arguments), so the window comes back where the button was pressed');
   t.ok(Launch.startWindow({ autoStart: false, minimizeToTray: true, trayShown: true }) === 'shown', '…and that start shows the window');
 
+  // macOS hands a login item a second launch 0.7 s after its start (a reopen
+  // to the copy running already): its window put Shroudly on the Dock at
+  // every login. 20 s of quiet after a start at login into the tray, and none
+  // after any other start.
+  t.ok(Launch.activateQuietUntil('tray', true, 1000) === 1000 + Launch.LOGIN_REOPEN_QUIET_MS && Launch.LOGIN_REOPEN_QUIET_MS === 20000,
+    'a start at login into the tray: an activate in the next 20 s is macOS\'s, the window stays closed');
+  t.ok(Launch.activateQuietUntil('shown', true, 1000) === 0 && Launch.activateQuietUntil('tray', false, 1000) === 0 && Launch.activateQuietUntil('minimised', true, 1000) === 0,
+    '…and a start by hand, or one with its window, opens it at once, as before');
+  {
+    const main = require('fs').readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8');
+    t.ok(/activateQuietUntil = Launch\.activateQuietUntil\(how, atLogin, Date\.now\(\)\)/.test(main)
+      && /app\.on\('activate', \(\) => \{\n\s+if \(Date\.now\(\) < activateQuietUntil\) \{[\s\S]{0,200}return;\n\s+\}\n\s+showWindow\(\);/.test(main),
+    'main.js: the activate handler waits out that quiet');
+  }
+
   // W9: never taller than the screen above the taskbar.
   const h = Launch.windowHeights;
   t.ok(JSON.stringify(h(1040)) === '{"height":760,"minHeight":560}' && JSON.stringify(h(0)) === '{"height":760,"minHeight":560}',

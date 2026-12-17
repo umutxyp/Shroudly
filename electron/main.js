@@ -332,6 +332,8 @@ WinReg.setLog(addLog);
 // line) is no longer started for every question (ps-host.js): said once.
 require('./ps-host').setOnRest(() => addLog('warning', 'PowerShell does not answer on this computer (a security program may be blocking it), so Shroudly stops starting it for a while; what it is asked for (which Roblox program runs since when, whether a game is full-screen) goes without until it answers again'));
 
+let activateQuietUntil = 0;
+
 function isAutoStartLaunch() {
   if (process.argv.includes(AUTOSTART_ARG)) return true;
   // macOS login items get no arguments
@@ -1958,10 +1960,12 @@ app.whenReady().then(async () => {
   // version still: as after an update, not as a start by hand.
   const updateFailed = process.argv.includes(Updater.UPDATE_FAILED_ARG);
   const relaunched = Launch.isUpdateRelaunch(afterUpdate, appVersion(), Date.now(), { failed: updateFailed });
+  const atLogin = isAutoStartLaunch();
   const how = Launch.startWindow({
-    autoStart: isAutoStartLaunch(), minimizeToTray: store.get('minimizeToTray', true),
+    autoStart: atLogin, minimizeToTray: store.get('minimizeToTray', true),
     afterUpdate: relaunched ? afterUpdate : null, trayShown: canLeave(),
   });
+  activateQuietUntil = Launch.activateQuietUntil(how, atLogin, Date.now());
   if (how === 'tray') { setDockIcon(false); addLog('info', 'Auto-started in tray'); }
   // Back from an update with the window that was open: shown where it was,
   // without taking the screen from a game or film in front.
@@ -2045,7 +2049,15 @@ app.whenReady().then(async () => {
     globalShortcut.register('F12', () => mainWindow && mainWindow.webContents.toggleDevTools());
   }
 
-  app.on('activate', () => showWindow());
+  // Right after a start at login, an "activate" is macOS's second launch of
+  // the login item, not the user's (launch.js activateQuietUntil).
+  app.on('activate', () => {
+    if (Date.now() < activateQuietUntil) {
+      addLog('info', 'macOS started Shroudly a second time right after the login; the window stays closed (it opens from the menu bar icon)');
+      return;
+    }
+    showWindow();
+  });
   // The chosen logo back on the Dock whenever macOS may have made its tile
   // anew (reapplyLogoSoon).
   app.on('did-become-active', () => reapplyLogoSoon());

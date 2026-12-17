@@ -67,6 +67,17 @@ function startWindow({ autoStart, minimizeToTray, afterUpdate, trayShown }) {
   return trayShown ? 'tray' : 'minimised';
 }
 
+/* A start at login into the tray (startWindow 'tray'): how long an
+ * "activate" after it is macOS's, not the user's. macOS hands a login item a
+ * second launch a moment after its start (0.7 s on a Mac in December 2026,
+ * with Shroudly running already: a reopen), and the window it brought up put
+ * Shroudly on the Dock at every login. Nobody opens it by hand that soon: the
+ * login start has no Dock icon to click. */
+const LOGIN_REOPEN_QUIET_MS = 20000;
+function activateQuietUntil(how, autoStart, now) {
+  return how === 'tray' && autoStart ? now + LOGIN_REOPEN_QUIET_MS : 0;
+}
+
 /* What Shroudly starts itself again with (Settings > Reset all settings):
  * this start's arguments without the ones that said how this start came
  * about. app.relaunch() kept them all, so a copy started at login came back
@@ -116,4 +127,4 @@ function startupTurnedOff(settings, name = 'Shroudly') {
   return settings.executableWillLaunchAtLogin === false;
 }
 
-module.exports = { trayVisible, afterUpdateRecord, isUpdateRelaunch, startWindow, relaunchArgs, windowHeights, grayPixels, startupTurnedOff, AFTER_UPDATE_MS };
+module.exports = { trayVisible, afterUpdateRecord, isUpdateRelaunch, startWindow, activateQuietUntil, relaunchArgs, windowHeights, grayPixels, startupTurnedOff, AFTER_UPDATE_MS, LOGIN_REOPEN_QUIET_MS };
