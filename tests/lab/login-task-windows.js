@@ -97,7 +97,11 @@ async function asUser(password, on) {
     ok(made.ok === true && made.why === 'made', `the standard user registered their own sign-in task without an administrator (${made.why})`);
     const x = run(SCHTASKS, ['/Query', '/TN', name, '/XML']);
     ok(new RegExp(`<LogonTrigger>[\\s\\S]*<UserId>[^<]*${USER}</UserId>`, 'i').test(x), '…triggered by that user\'s sign-in only');
-    ok(/<RunLevel>LeastPrivilege<\/RunLevel>/.test(x) && /<LogonType>InteractiveToken<\/LogonType>/.test(x), '…run as them, in their session, with no more rights than they have');
+    // Task Scheduler may leave out RunLevel when it is the default (LeastPrivilege).
+    const pr = (x.match(/<Principals>[\s\S]*?<\/Principals>/) || [''])[0];
+    const least = /<RunLevel>LeastPrivilege<\/RunLevel>/.test(pr) || !/<RunLevel>/.test(pr);
+    ok(least && /<LogonType>InteractiveToken<\/LogonType>/.test(pr),
+      `…run as them, in their session, with no more rights than they have${least && /InteractiveToken/.test(pr) ? '' : `: ${pr.replace(/\s+/g, ' ')}`}`);
     ok(/<ExecutionTimeLimit>PT0S<\/ExecutionTimeLimit>/.test(x), '…never ended by Task Scheduler');
     ok(x.includes(`<Command>${EXE}</Command>`) && /<Arguments>--autostart<\/Arguments>/.test(x), '…starting the program with --autostart');
 

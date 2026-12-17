@@ -74,14 +74,14 @@ function driverState() {
 function get(url, ms = 15000) {
   return new Promise((resolve) => {
     const lib = url.startsWith('https:') ? https : http;
+    let n = 0;
     const req = lib.get(url, { headers: { 'user-agent': 'shroudly-lab', connection: 'close' }, agent: false }, (res) => {
-      let n = 0;
       res.on('data', (d) => { n += d.length; });
       res.on('end', () => resolve({ status: res.statusCode, bytes: n, complete: res.complete }));
-      res.on('error', (e) => resolve({ error: e.message }));
+      res.on('error', (e) => resolve({ error: e.message, bytes: n }));
     });
     req.setTimeout(ms, () => req.destroy(new Error('timed out')));
-    req.on('error', (e) => resolve({ error: e.message }));
+    req.on('error', (e) => resolve({ error: e.message, bytes: n }));
   });
 }
 
@@ -113,12 +113,20 @@ function getVia(port, url, ms = 15000) {
   });
 }
 
-/* Bytes a second for one download, or null when it did not finish. */
+/* Bytes a second for one download, or null when it did not finish. A server
+ * that hardly answered (an error page, refused, under 1 MB) is tried once
+ * more, and said; a download that got going and then stopped is not tried
+ * again: that is the engine's to answer for. */
 async function speed(url, ms = 60000) {
-  const t0 = Date.now();
-  const r = await get(url, ms);
-  if (!loaded(r)) return null;
-  return r.bytes / ((Date.now() - t0) / 1000);
+  for (let i = 0; i < 2; i++) {
+    const t0 = Date.now();
+    const r = await get(url, ms);
+    if (loaded(r)) return r.bytes / ((Date.now() - t0) / 1000);
+    const why = `${r.error || `HTTP ${r.status}`}, ${r.bytes || 0} bytes`;
+    console.log(`  ..  ${url}: did not finish (${why})${i ? '' : ', once more'}`);
+    if (r.bytes > 1e6) return null;   /* it started: an engine stall, not the server */
+  }
+  return null;
 }
 const BIG = 'https://speed.cloudflare.com/__down?bytes=30000000';
 

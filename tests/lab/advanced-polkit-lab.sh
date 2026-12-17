@@ -31,8 +31,10 @@ LAB=/opt/shroudly-polkit-lab
 U=shrpolkit
 U2=shrpolkit2
 KEPT=/var/lib/shroudly-advanced
+NOSEAT=/etc/polkit-1/rules.d/48-shroudly-lab-noseat.rules
 cleanup() {
   rm -f /etc/polkit-1/rules.d/00-shroudly-lab-log.rules
+  rm -f "$NOSEAT"
   rm -f /etc/polkit-1/rules.d/49-shroudly-advanced-*.rules /usr/share/polkit-1/actions/me.codeshare.shroudly.advanced-kept.policy
   rm -rf "$KEPT" /run/shroudly-advanced "$LAB"
   loginctl terminate-user "$U" 2>/dev/null || true
@@ -77,6 +79,19 @@ cmp -s "$ENGINE" "$KEPT/shroudly-core-adv" || fail "no copy of the engine in $KE
 grep -q '"ok":1' "$KEPT/install-$UID1.log" || fail "not kept: $(cat "$KEPT/install-$UID1.log" 2>/dev/null)"
 [ -f "/etc/polkit-1/rules.d/49-shroudly-advanced-$UID1.rules" ] || fail "no rule written"
 echo "ok  kept: $(cat "$KEPT/install-$UID1.log")"
+RULE="/etc/polkit-1/rules.d/49-shroudly-advanced-$UID1.rules"
+grep -q 'subject.local && subject.active' "$RULE" || fail "the rule does not ask for the user's own active session at the computer"
+# polkit's "local" is a session with a seat (a screen and keyboard at the
+# computer); a desktop session has one (seat0). The session su -l makes here
+# has none, so the lab gives polkit the same rule without that one condition,
+# just before it: everything else (who, which program, which arguments) is
+# still the installed rule's own.
+SEAT=$(as "$U" 'loginctl show-session "$XDG_SESSION_ID" -p Seat --value 2>/dev/null')
+if [ -z "$SEAT" ]; then
+  sed 's/ && subject.local && subject.active//' "$RULE" > "$NOSEAT"
+  grep -q 'subject.local' "$NOSEAT" && fail "could not make the lab's copy of the rule"
+  echo "    (no seat in this session: the rule's local/active condition is left out in the lab)"
+fi
 sleep 2   # polkit reads the new rule
 
 # The app, as the user: on with no password, through the copy, then off.
