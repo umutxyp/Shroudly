@@ -113,6 +113,18 @@ static int root_dir(const char *p, mode_t mode) {
   return 0;
 }
 
+/* polkit's own folder for rules: made when it is not there, and taken as it
+ * is when root or polkit's user owns it (Debian gives rules.d to polkitd,
+ * mode 700) and no one else can write it. Its rights are never changed. */
+static int polkit_dir(const char *p) {
+  if (mkdir(p, 0755) != 0 && errno != EEXIST) return -1;
+  struct stat st;
+  if (lstat(p, &st) != 0 || !S_ISDIR(st.st_mode) || (st.st_mode & 022)) return -1;
+  if (st.st_uid == 0) return 0;
+  struct passwd *pw = getpwuid(st.st_uid);
+  return pw && (strcmp(pw->pw_name, "polkitd") == 0 || strcmp(pw->pw_name, "polkit") == 0) ? 0 : -1;
+}
+
 static int write_all(int fd, const void *buf, size_t len) {
   const char *p = buf;
   while (len > 0) {
@@ -198,12 +210,12 @@ static void install(const char *user, long uid) {
   if (is_dir("/usr/share/polkit-1/actions") && write_file(ACTION_FILE, ACTION_TEXT, sizeof(ACTION_TEXT) - 1, 0644) == 0) action = 1;
   char text[2048], path[256];
   int n;
-  if (is_dir("/etc/polkit-1") && root_dir(RULES_DIR, 0755) == 0 && (n = advpolkit_rules_text(text, sizeof(text), user)) > 0) {
+  if (is_dir("/etc/polkit-1") && polkit_dir(RULES_DIR) == 0 && (n = advpolkit_rules_text(text, sizeof(text), user)) > 0) {
     snprintf(path, sizeof(path), RULES_DIR "/49-shroudly-advanced-%ld.rules", uid);
     rules = write_file(path, text, (size_t)n, 0644) == 0;
   }
   /* polkit 0.105 has the localauthority folder; it needs the action too. */
-  if (action && is_dir(PKLA_BASE) && root_dir(PKLA_DIR, 0755) == 0 && (n = advpolkit_pkla_text(text, sizeof(text), user)) > 0) {
+  if (action && is_dir(PKLA_BASE) && polkit_dir(PKLA_DIR) == 0 && (n = advpolkit_pkla_text(text, sizeof(text), user)) > 0) {
     snprintf(path, sizeof(path), PKLA_DIR "/shroudly-advanced-%ld.pkla", uid);
     pkla = write_file(path, text, (size_t)n, 0644) == 0;
   }

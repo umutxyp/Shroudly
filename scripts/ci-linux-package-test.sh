@@ -112,11 +112,11 @@ if [ -x "$CORE/shroudly-core-adv" ] && command -v useradd >/dev/null 2>&1; then
   id shrkept >/dev/null 2>&1 || useradd -m shrkept
   KUID=$(id -u shrkept)
   PKEXEC_UID=$KUID "$CORE/shroudly-core-adv" --polkit-install shrkept --help >/dev/null 2>&1 || true
-  cmp -s "$CORE/shroudly-core-adv" "$KEPT/shroudly-core-adv" || fail "the kept permission: no copy of the engine in $KEPT"
+  [ -f "$KEPT/shroudly-core-adv" ] && [ "$(sha256sum < "$CORE/shroudly-core-adv")" = "$(sha256sum < "$KEPT/shroudly-core-adv")" ] || fail "the kept permission: no copy of the engine in $KEPT"
   [ "$(stat -c '%u %a' "$KEPT/shroudly-core-adv")" = "0 755" ] || fail "the kept copy is not root's alone: $(stat -c '%u %a' "$KEPT/shroudly-core-adv")"
   LOG=$(cat "$KEPT/install-$KUID.log" 2>/dev/null || true)
   if [ -d /etc/polkit-1 ]; then
-    echo "$LOG" | grep -q '"ok":1' || fail "the kept permission was not written: $LOG"
+    echo "$LOG" | grep -q '"ok":1' || { ls -ld /etc/polkit-1 /etc/polkit-1/* 2>&1; fail "the kept permission was not written: $LOG"; }
     if [ -d /etc/polkit-1/localauthority ]; then
       grep -q '^Identity=unix-user:shrkept$' "/etc/polkit-1/localauthority/50-local.d/shroudly-advanced-$KUID.pkla" || fail "polkit 0.105: no .pkla for the user"
       grep -q "exec.path\">$KEPT/shroudly-core-adv<" /usr/share/polkit-1/actions/me.codeshare.shroudly.advanced-kept.policy || fail "polkit 0.105: no action for the copy"
