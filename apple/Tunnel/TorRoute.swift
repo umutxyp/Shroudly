@@ -657,6 +657,22 @@ final class TorRoute: @unchecked Sendable {  // its state is touched on `queue` 
     }
 
     /* With the tunnel: Tor's network off (Tor itself ends with the process). */
+    /* Another network underneath: Tor's bridge connection went with the old
+     * one (a Snowflake's WebRTC session, an obfs4 or webtunnel connection),
+     * and Tor finds that out only minutes later, while every site that
+     * needs it waits ("after the network reconnects, the bypass and Tor
+     * stop": a report from Russia, 2.7.6). Its network off and on again: it
+     * drops those connections and makes new ones over this network, the
+     * same way, at once (as the desktop and Android start it again). */
+    func networkChanged() {
+        queue.async { [self] in
+            guard started, state == .ready || state == .starting else { return }
+            log("The last way out: the network changed; Tor connects again over the new one")
+            send("SETCONF DisableNetwork=1")
+            send("SETCONF DisableNetwork=0")
+        }
+    }
+
     func stop() {
         queue.sync {
             // Names still being looked up before Tor's first start (start).

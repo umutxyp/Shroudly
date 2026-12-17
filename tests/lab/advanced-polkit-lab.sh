@@ -98,14 +98,21 @@ chmod a+r "$LAB/run-app.js"
 OUT=$(as "$U" "$NODE $LAB/run-app.js" 2>&1 || true)
 echo "$OUT" | sed 's/^/    app: /'
 RES=$(echo "$OUT" | tail -n 1)
-echo "$RES" | grep -q '"success":true' || { journalctl -u polkit --no-pager -n 30 | grep -i shroudly || true; fail "the app could not turn Advanced mode on with the kept permission"; }
+diag() {
+  echo "--- polkit: $(systemctl is-active polkit 2>&1) / rules:"; ls -la /etc/polkit-1/rules.d 2>&1 | sed 's/^/    /'
+  echo "--- the rule:"; sed 's/^/    /' "/etc/polkit-1/rules.d/49-shroudly-advanced-$UID1.rules" 2>&1
+  echo "--- pkexec of the copy as $U:"; as "$U" "pkexec $KEPT/shroudly-core-adv --polkit-task </dev/null; echo exit=\$?" 2>&1 | sed 's/^/    /'
+  echo "--- polkit's log:"; journalctl --since "-10min" --no-pager 2>/dev/null | grep -iE "polkit|SHROUDLY-LAB" | tail -n 40 | sed 's/^/    /'
+  echo "--- sessions:"; loginctl list-sessions --no-pager 2>&1 | sed 's/^/    /'
+}
+echo "$RES" | grep -q '"success":true' || { diag; fail "the app could not turn Advanced mode on with the kept permission"; }
 echo "$RES" | grep -q '"viaTask":true' && echo "$RES" | grep -q '"noPassword":true' || fail "not started through the copy: $RES"
 echo "$RES" | grep -q "\"status\":\"/run/shroudly-advanced/$UID1/" || fail "its status not in root's folder: $RES"
 iptables -S 2>/dev/null | grep -q NFQUEUE && fail "NFQUEUE rules left after the stop"
 echo "ok  the app turned Advanced mode on with no password, through the copy, and off"
 
-journalctl -u polkit --no-pager -n 200 2>/dev/null | grep -o 'SHROUDLY-LAB .*' | tail -n 3 | sed 's/^/    polkit saw: /' || true
-journalctl -u polkit --no-pager -n 200 2>/dev/null | grep -q "SHROUDLY-LAB .*program=$KEPT/shroudly-core-adv command_line=$KEPT/shroudly-core-adv --polkit-task user=$U local=true active=true" \
+journalctl --since "-10min" --no-pager 2>/dev/null | grep -o 'SHROUDLY-LAB .*' | tail -n 3 | sed 's/^/    polkit saw: /' || true
+journalctl --since "-10min" --no-pager 2>/dev/null | grep -q "SHROUDLY-LAB .*program=$KEPT/shroudly-core-adv command_line=$KEPT/shroudly-core-adv --polkit-task user=$U local=true active=true" \
   || echo "    (polkit's log did not show the line; the start above is what counts)"
 
 # Nothing else without a password.

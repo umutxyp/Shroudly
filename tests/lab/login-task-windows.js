@@ -43,6 +43,23 @@ const run = (file, args, opts = {}) => execFileSync(file, args, { encoding: 'utf
 const quiet = (file, args) => { try { return run(file, args, { stdio: ['ignore', 'pipe', 'pipe'] }); } catch { return null; } };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/* The right to run as a task with a password ("Log on as a batch job"):
+ * a new standard user on the runner has none, and the helper task below
+ * never started ("Batch logon privilege needs to be enabled"). Given
+ * through the local security policy (secedit); the runner is thrown away. */
+function grantBatchLogon(user) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shr-sec-'));
+  const inf = path.join(dir, 'rights.inf');
+  run('secedit', ['/export', '/cfg', inf, '/areas', 'USER_RIGHTS']);
+  let text = fs.readFileSync(inf, 'utf16le');
+  if (/^SeBatchLogonRight\s*=/m.test(text)) text = text.replace(/^(SeBatchLogonRight\s*=[^\r\n]*)/m, `$1,${user}`);
+  else text = text.replace(/(\[Privilege Rights\]\r?\n)/, `$1SeBatchLogonRight = ${user}\r\n`);
+  fs.writeFileSync(inf, text, 'utf16le');
+  // Exit 3: done, with warnings about rights this machine does not have.
+  try { run('secedit', ['/configure', '/db', path.join(dir, 'rights.sdb'), '/cfg', inf, '/areas', 'USER_RIGHTS', '/quiet']); } catch (e) { if (e.status !== 3) throw e; }
+  fs.rmSync(dir, { recursive: true, force: true });
+}
+
 /* This file's inner part as the standard user, through a one-off task. */
 async function asUser(password, on) {
   try { fs.rmSync(RESULT, { force: true }); } catch {}
@@ -74,6 +91,7 @@ async function asUser(password, on) {
     run('net', ['user', USER, password, '/add']);
     const admins = run('net', ['localgroup', 'Administrators']);
     ok(!new RegExp(`^${USER}\\s*$`, 'mi').test(admins), `a standard user made for the test (${USER}, not an administrator)`);
+    grantBatchLogon(USER);
 
     const made = await asUser(password, true);
     ok(made.ok === true && made.why === 'made', `the standard user registered their own sign-in task without an administrator (${made.why})`);

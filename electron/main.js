@@ -3243,6 +3243,9 @@ setInterval(() => {
     const was = ifNames(networkPrint), is = ifNames(now);
     const added = [...is].filter((n) => !was.has(n)), gone = [...was].filter((n) => !is.has(n));
     addLog('info', `Network changed${added.length ? `; now on ${added.join(', ')}` : ''}${gone.length ? `; left ${gone.join(', ')}` : ''}${!added.length && !gone.length ? ' (a new address on the same adapter)' : ''}`);
+    // An adapter gone or its address changed: Tor's bridge connection went
+    // with it (tor-route.js networkChanged). One only added ends nothing.
+    if ((gone.length || !added.length) && engine && engine.tor) engine.tor.networkChanged();
   }
   // Encrypted DNS: connections and rests from the old network say nothing
   // about the new one (doh-forwarder.js).

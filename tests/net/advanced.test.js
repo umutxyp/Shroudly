@@ -862,6 +862,34 @@ echo '{"type":"stopped"}' >> "${k.run}/$id.log"
   }
   fs.rmSync(tmp, { recursive: true, force: true });
 
+  // The kept permission (core/src/advpolkit.h) goes with the package: each
+  // of deb, rpm and pacman runs the remove script, which is electron-builder's
+  // own (its link and AppArmor profile) followed by ours, and the builders'
+  // settings are ones electron-builder takes (afterRemove under "linux" was
+  // refused, and no Linux package got built).
+  {
+    const pkg = require(path.join(ROOT, 'package.json'));
+    const tpl = fs.readFileSync(path.join(ROOT, 'scripts', 'linux', 'after-remove.tpl'), 'utf8');
+    let stock = null;
+    try { stock = fs.readFileSync(require.resolve('app-builder-lib/templates/linux/after-remove.tpl'), 'utf8'); } catch {}
+    t.ok(['deb', 'rpm', 'pacman'].every((k) => pkg.build[k].afterRemove === 'scripts/linux/after-remove.tpl') && !pkg.build.linux.afterRemove,
+      'deb, rpm and pacman run the remove script');
+    t.ok(/upgrade\|failed-upgrade\|abort-install\|abort-upgrade\|\[1-9\]\) ;;/.test(tpl) && tpl.includes('rm -rf /var/lib/shroudly-advanced /run/shroudly-advanced')
+      && tpl.includes('/etc/polkit-1/rules.d/49-shroudly-advanced-*.rules') && tpl.includes('shroudly-advanced-*.pkla'),
+    'it removes the copy and the rules on a removal, never on an upgrade');
+    if (stock) t.ok(tpl.startsWith(stock), 'it begins with electron-builder\'s own remove script, word for word (a new electron-builder changed it: copy it again)');
+    let validate = null;
+    try { ({ validateConfiguration: validate } = require('app-builder-lib/out/util/config/config')); } catch {}
+    if (validate) {
+      const bad = [];
+      for (const f of ['electron-builder-tauri.js', 'electron-builder-legacy.js']) {
+        try { await validate(JSON.parse(JSON.stringify(require(path.join(ROOT, f)))), { isEnabled: false, add() {}, save() {} }); } catch (e) { bad.push(`${f}: ${e.message.split('\n').slice(0, 2).join(' ')}`); }
+      }
+      try { await validate(JSON.parse(JSON.stringify(pkg.build)), { isEnabled: false, add() {}, save() {} }); } catch (e) { bad.push(`package.json: ${e.message.split('\n').slice(0, 2).join(' ')}`); }
+      t.ok(bad.length === 0, `electron-builder takes every builder's settings${bad.length ? `: ${bad.join('; ')}` : ''}`);
+    }
+  }
+
   // VML-4: the polkit action the deb, rpm and pacman packages install.
   {
     const { ENGINE, ENGINES, render } = require(path.join(ROOT, 'scripts', 'gen-polkit.js'));

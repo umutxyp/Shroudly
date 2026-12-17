@@ -79,6 +79,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     private var port = 0
     private var dohPort = 0
     private var v6 = false
+    /* The network underneath now (its interface's name), as the path monitor last said. */
+    private var underlying: String?
     private var engineRestarts = 0
     /* The oldest STATS not answered yet: when (the clock, for comparing with
      * the engine's output) and how long the device had been awake then
@@ -585,6 +587,19 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
 
     /* On the queue (the monitor runs there). */
     private func pathChanged(_ path: Network.NWPath) {
+        // Another network underneath (Wi-Fi to mobile data and back): the
+        // engine no longer tries first what opened sites on the old one
+        // (engine.c, net_best), and Tor connects again over the new one
+        // (TorRoute.networkChanged), as on the desktop and Android.
+        if path.status == .satisfied, let now = path.availableInterfaces.first?.name, now != underlying {
+            let was = underlying
+            underlying = now
+            if let was, !stopping {
+                log("Network underneath: \(now) (was \(was))")
+                engine?.send("NET-CHANGED")
+                torRoute.networkChanged()
+            }
+        }
         let want = !settings.ipv6Off && path.status == .satisfied && path.supportsIPv6
         pathChange?.cancel()
         guard want != v6, !stopping else { return }

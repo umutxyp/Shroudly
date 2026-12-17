@@ -163,7 +163,6 @@
     "linux": {
       "icon": "public/icon.png",
       "category": "Network",
-      "afterRemove": "scripts/linux/after-remove.tpl",
       "target": [
         {
           "target": "AppImage",
@@ -200,6 +199,7 @@
       "artifactName": "${productName}-${version}-Linux-Compat-${arch}.${ext}"
     },
     "deb": {
+      "afterRemove": "scripts/linux/after-remove.tpl",
       "depends": [
         "libgtk-3-0",
         "libnotify4",
@@ -233,6 +233,7 @@
       "writeUpdateInfo": false
     },
     "pacman": {
+      "afterRemove": "scripts/linux/after-remove.tpl",
       "depends": [
         "gtk3",
         "libnotify",
@@ -253,6 +254,7 @@
       ]
     },
     "rpm": {
+      "afterRemove": "scripts/linux/after-remove.tpl",
       "depends": [
         "libgtk-3.so.0()(64bit)",
         "libnotify.so.4()(64bit)",

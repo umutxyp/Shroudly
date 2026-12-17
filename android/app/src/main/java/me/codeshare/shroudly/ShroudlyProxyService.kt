@@ -626,6 +626,8 @@ class ShroudlyProxyService : Service() {
     private fun endOldConnections(line: String) {
         kept.clear()
         log(line)
+        // Tor's bridge connection went with the old network too.
+        torRoute.networkChanged()
         restartEngine("restarted on its port, so apps' connections end")
     }
 
