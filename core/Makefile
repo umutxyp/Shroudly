@@ -55,7 +55,7 @@ test: test/test_proto.c test/test_udpdpi.c test/test_desync.c test/test_bogon.c 
 	/tmp/shroudly_test_udpgate
 	$(CC) -std=c11 -O2 -Wall -Wextra -o /tmp/shroudly_test_nfq src/nfq.c test/test_nfq.c
 	/tmp/shroudly_test_nfq
-	$(CC) -std=c11 -O2 -Wall -Wextra -o /tmp/shroudly_test_advtask src/advtask.c test/test_advtask.c
+	$(CC) -std=c11 -O2 -Wall -Wextra -o /tmp/shroudly_test_advtask src/advtask.c src/advpolkit.c test/test_advtask.c
 	/tmp/shroudly_test_advtask
 	$(CC) -std=c11 -O2 -Wall -Wextra -pthread -DSHROUDLY_NO_MAIN -o /tmp/shroudly_test_embedded \
 		$(EMBED_SRC) test/test_embedded.c $(LDLIBS)
@@ -99,7 +99,7 @@ test-asan: test/test_proto.c test/test_udpdpi.c test/test_desync.c test/test_bog
 		-o /tmp/shroudly_test_nfq_asan src/nfq.c test/test_nfq.c
 	ASAN_OPTIONS=halt_on_error=0 /tmp/shroudly_test_nfq_asan
 	$(CC) -std=c11 -g -O1 -fsanitize=address,undefined -fno-omit-frame-pointer -Wall -Wextra \
-		-o /tmp/shroudly_test_advtask_asan src/advtask.c test/test_advtask.c
+		-o /tmp/shroudly_test_advtask_asan src/advtask.c src/advpolkit.c test/test_advtask.c
 	ASAN_OPTIONS=halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 /tmp/shroudly_test_advtask_asan
 	$(CC) -std=c11 -O1 -g -fsanitize=address,undefined -Wall -Wextra \
 		-o /tmp/shroudly_test_socksudp_asan src/socksudp.c test/test_socksudp.c $(LDLIBS)

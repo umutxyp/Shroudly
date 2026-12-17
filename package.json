@@ -1,7 +1,7 @@
 {
   "name": "shroudly",
-  "version": "2.7.6",
-  "whatsNewFor": "2.7.6",
+  "version": "2.7.7",
+  "whatsNewFor": "2.7.7",
   "description": "Shroudly - Unseen. Unstoppable. | Cross-platform DPI bypass (self-contained engine)",
   "main": "electron/main.js",
   "private": true,
@@ -199,6 +199,7 @@
       "artifactName": "${productName}-${version}-Linux-Compat-${arch}.${ext}"
     },
     "deb": {
+      "afterRemove": "scripts/linux/after-remove.tpl",
       "depends": [
         "libgtk-3-0",
         "libnotify4",
@@ -232,6 +233,7 @@
       "writeUpdateInfo": false
     },
     "pacman": {
+      "afterRemove": "scripts/linux/after-remove.tpl",
       "depends": [
         "gtk3",
         "libnotify",
@@ -252,6 +254,7 @@
       ]
     },
     "rpm": {
+      "afterRemove": "scripts/linux/after-remove.tpl",
       "depends": [
         "libgtk-3.so.0()(64bit)",
         "libnotify.so.4()(64bit)",

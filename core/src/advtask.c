@@ -47,13 +47,13 @@ static int host(const char *s) {
 }
 
 /* What a request may carry: the packet options of electron/advanced-mode.js
- * buildArgs, and the app's process id. f: no value; n: a number; w: a word;
+ * buildArgs (Linux's NFQUEUE number too, advpolkit.h), and the app's process id. f: no value; n: a number; w: a word;
  * h: a host name. Nothing that names a file. */
 static const struct { const char *name; char kind; } OPTS[] = {
   { "--advanced", 'f' }, { "--no-quic-block", 'f' }, { "--no-udp-fake", 'f' },
   { "--fake-ttl", 'n' }, { "--parent-pid", 'n' }, { "--drop-rst", 'n' }, { "--autottl", 'n' },
   { "--seqovl", 'n' }, { "--tlsrec", 'n' }, { "--keep-driver", 'n' }, { "--fake-repeats", 'n' },
-  { "--dns-gate", 'n' },
+  { "--dns-gate", 'n' }, { "--queue", 'n' },
   { "--split", 'w' }, { "--desync-mode", 'w' },
   { "--decoy-name", 'h' },
 };

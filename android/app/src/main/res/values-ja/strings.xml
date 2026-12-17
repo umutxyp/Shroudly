@@ -358,7 +358,7 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">ネットワークがアドレスで遮断しているサイトの名前を、そこで応答する同じサイトの別のサーバーで開くようになりました（例：TTNet での Roblox Studio）。\n自分のブリッジで Tor：Snowflake や Tor の通常のブリッジがブロックされている場所では、設定の「最後の手段」にブリッジを貼り付けてください。Tor はまずそれを試します。\n端末独自のバッテリー管理が Shroudly を終了させた場合（vivo、Xiaomi、Huawei、Samsung、OPPO など）、Shroudly がそれを知らせ、そのメーカーの設定の場所を示すようになりました。\n自分のサーバーに複数のサーバーを保存できるようになりました。タップで切り替えたり、削除せずに使うのをやめたりできます。\nGoogle の一部のサーバーを遮断するネットワークで、YouTube の画像が読み込まれやすくなりました。Shroudly は応答する Google のサーバーをいくつか覚えておき、順に試します。</string>
+    <string name="whatsNewAndroid">スマートフォンがネットワークを切り替えたとき（Wi-Fi とモバイルデータの間）、Tor が数分後ではなくすぐに再接続するようになりました。\nネットワークがアドレスで遮断しているサイトの名前を、そこで応答する同じサイトの別のサーバーで開くようになりました（例：TTNet での Roblox Studio）。\n自分のブリッジで Tor：Snowflake や Tor の通常のブリッジがブロックされている場所では、設定の「最後の手段」にブリッジを貼り付けてください。Tor はまずそれを試します。\n端末独自のバッテリー管理が Shroudly を終了させた場合（vivo、Xiaomi、Huawei、Samsung、OPPO など）、Shroudly がそれを知らせ、そのメーカーの設定の場所を示すようになりました。\n自分のサーバーに複数のサーバーを保存できるようになりました。タップで切り替えたり、削除せずに使うのをやめたりできます。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
 </resources>

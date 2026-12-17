@@ -512,7 +512,8 @@ function windowsArgv(line) {
     t.ok(Array.isArray(req) && !req.includes('--status-file') && !req.some((a) => /status\.log/.test(a)) && req.length === full.length - 2
       && argval(req, '--parent-pid') === '4242' && argval(req, '--decoy-name') === 'www.turkiye.gov.tr' && req.includes('--no-quic-block'),
     'a request: every option of the engine\'s command line, without the status file');
-    t.ok(AdvTask.requestArgs([...full, '--queue', '200']) === null && AdvTask.requestArgs(['--auth-file', 'x']) === null && AdvTask.requestArgs(['--fake-ttl']) === null,
+    t.ok(argval(AdvTask.requestArgs([...full, '--queue', '200']), '--queue') === '200', 'Linux\'s NFQUEUE number goes in a request too (advpolkit.h)');
+    t.ok(AdvTask.requestArgs([...full, '--fake-net', '10.0.0.0/8']) === null && AdvTask.requestArgs(['--auth-file', 'x']) === null && AdvTask.requestArgs(['--fake-ttl']) === null,
       'an option the engine would refuse from a request: no request (the prompt as before)');
     const id = AdvTask.newId();
     t.ok(/^[0-9a-f]{32}$/.test(id) && AdvTask.newId() !== id, 'an id: 32 hex digits, new each time');
@@ -525,7 +526,7 @@ function windowsArgv(line) {
       const inC = [...table.matchAll(/\{ "(--[a-z-]+)", '([fnwh])' \}/g)].map((m) => [m[1], m[2]]);
       const flags = inC.filter((o) => o[1] === 'f').map((o) => o[0]);
       const values = inC.filter((o) => o[1] !== 'f').map((o) => o[0]);
-      t.ok(inC.length === 15 && flags.every((f) => AdvTask.requestArgs([f]) !== null) && values.every((v) => AdvTask.requestArgs([v, '1']) !== null && AdvTask.requestArgs([v]) === null)
+      t.ok(inC.length === 16 && flags.every((f) => AdvTask.requestArgs([f]) !== null) && values.every((v) => AdvTask.requestArgs([v, '1']) !== null && AdvTask.requestArgs([v]) === null)
         && req.filter((a) => a.startsWith('--')).every((a) => inC.some((o) => o[0] === a)),
       `the engine's list of what a request may carry is the app's (${inC.length} options), and covers every option the app sends`);
       t.ok(!inC.some((o) => /file|base|task|listen|auth|adblock|upstream|fallback/.test(o[0])), 'nothing in it names a file');
@@ -672,6 +673,108 @@ function windowsArgv(line) {
     t.ok(lin._task() === null && bare._task() === null && JSON.stringify(bare._withInstall(['--advanced'])) === '["--advanced"]', 'Linux, or no folders named: nothing of this is used');
   }
 
+  // Linux: the permission given once, kept by root's copy of the engine and
+  // a polkit rule (core/src/advpolkit.h). Until 2.7.7 every start was a
+  // password window: at every start of the computer with Advanced mode on.
+  if (typeof process.getuid === 'function' && process.getuid() !== 0) {
+    const uid = process.getuid();
+    const me = os.userInfo().username;
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'shr-kept-'));
+    const runUser = path.join(tmp, 'run-user');
+    fs.mkdirSync(path.join(runUser, String(uid)), { recursive: true });
+    const kdir = path.join(tmp, 'var');
+    fs.mkdirSync(kdir);
+    const engine = path.join(tmp, 'engine');
+    fs.writeFileSync(engine, 'engine v1');
+    const said = [];
+    const mk = () => {
+      const a = new AdvancedMode((l, m) => said.push(m));
+      a.platform = 'linux';
+      a.runUserBase = runUser;
+      a.keptPaths = { dir: kdir, bin: path.join(kdir, 'shroudly-core-adv'), run: path.join(tmp, 'run-adv') };
+      a.enginePath = () => engine;
+      a.readyTimeoutMs = 8000;
+      return a;
+    };
+    let am = mk();
+    const k = am._kept();
+    t.ok(k && k.uid === uid && k.user === me && k.userDir === path.join(runUser, String(uid), 'shroudly-advanced')
+      && k.run === path.join(tmp, 'run-adv', String(uid)) && k.log === path.join(kdir, `install-${uid}.log`),
+    'Linux: the request in the user\'s session folder, the status in root\'s, one install log per user');
+    t.ok(argval(am._withInstall(['--advanced']), '--polkit-install') === me, 'never kept: the start with the password keeps it, for this user (--polkit-install)');
+    const OK = '{"type":"polkit_install","ok":1,"why":"","rules":1,"pkla":0,"action":1}\n';
+    fs.writeFileSync(k.bin, 'engine v1');
+    fs.writeFileSync(k.log, OK);
+    t.ok(am._keptReady(k) && JSON.stringify(am._withInstall(['--advanced'])) === '["--advanced"]', 'kept, the same engine: used, and nothing kept again');
+    fs.writeFileSync(engine, 'engine v2');
+    t.ok(!am._keptReady(k) && am._withInstall(['--advanced']).includes('--polkit-install'), 'an update changed the engine: the password once more, kept again');
+    fs.writeFileSync(engine, 'engine v1');
+    fs.writeFileSync(k.log, '{"type":"polkit_install","ok":0,"why":"rule","rules":0,"pkla":0,"action":0}\n');
+    said.length = 0;
+    am._noteInstall();
+    t.ok(!am._keptReady(k) && said.length === 1 && /could not be kept for the next start \(rule\); the password will be asked for again/.test(said[0]), 'no rule could be written: not used, and said why');
+    fs.writeFileSync(k.log, OK);
+    am = mk();
+    said.length = 0;
+    am._noteInstall();
+    am._noteInstall();
+    t.ok(said.length === 1 && /kept from now on: it turns on without asking for the password again/.test(said[0]), 'kept: said once');
+
+    // The start through the copy: a stand-in for pkexec that does what the
+    // copy does with the request (the real one: tests/lab/advanced-polkit-lab.sh).
+    const bin = path.join(tmp, 'bin');
+    fs.mkdirSync(bin);
+    fs.writeFileSync(path.join(bin, 'pkexec'), `#!/bin/sh
+[ "$1" = "${k.bin}" ] && [ "$2" = "--polkit-task" ] && [ $# -eq 2 ] || exit 9
+req="${k.userDir}/request"
+id=$(sed -n 2p "$req" | cut -c4-)
+grep -qx -- "--parent-pid" "$req" || exit 8
+grep -q -- "status" "$req" && exit 7
+mkdir -p "${k.run}"
+echo '{"type":"raw_ready","ttl":4}' > "${k.run}/$id.log"
+i=0; while [ ! -f "${k.userDir}/$id.stop" ] && [ $i -lt 100 ]; do sleep 0.1; i=$((i+1)); done
+echo '{"type":"stopped"}' >> "${k.run}/$id.log"
+`, { mode: 0o755 });
+    const PATH0 = process.env.PATH;
+    process.env.PATH = `${bin}${path.delimiter}${PATH0}`;
+    try {
+      am = mk();
+      const argsFor = (statusFile) => buildArgs({ ttl: 4, statusFile, parentPid: process.pid, platform: 'linux', queueNum: 200, opts: {} });
+      const ready = await am._startByKept(argsFor);
+      const reqText = fs.readFileSync(path.join(k.userDir, 'request'), 'utf8');
+      t.ok(ready && ready.ttl === 4 && am.viaTask && am.statusFile.startsWith(k.run + path.sep) && am.ctl.startsWith(k.userDir + path.sep),
+        'the copy started with no password: ready, its status read from root\'s folder');
+      t.ok(/^shroudly-advanced 1\nid [0-9a-f]{32}\n--advanced\n/.test(reqText) && reqText.includes('\n--queue\n200\n') && !reqText.includes('status'),
+        'the request: the engine\'s options with the queue, never where it writes');
+      t.ok((fs.statSync(k.userDir).mode & 0o777) === 0o700, 'the request folder is the user\'s alone');
+      await am._requestStop();
+      t.ok(am._readStatus().stopped, 'stopped by the file in the user\'s folder, as before');
+      am._removeDir();
+      // A copy that refuses (or a pkexec that never runs it): the password way.
+      fs.writeFileSync(path.join(bin, 'pkexec'), '#!/bin/sh\necho "request refused" >&2\nexit 2\n', { mode: 0o755 });
+      am = mk();
+      said.length = 0;
+      t.ok(await am._startByKept(argsFor) === null && am.dir === null && !am.viaTask && said.some((m) => /could not be used this time \(request refused\), so it is asked for again/.test(m)),
+        'the copy did not start the engine: back to the password, said why');
+      // The user's no to a password window (a polkit that does not take the rule): no second window.
+      fs.writeFileSync(path.join(bin, 'pkexec'), '#!/bin/sh\necho "Error executing command as another user: Request dismissed" >&2\nexit 126\n', { mode: 0o755 });
+      am = mk();
+      let err = null;
+      try { await am._startByKept(argsFor); } catch (e) { err = e; }
+      t.ok(err && err.code === 'declined', 'a no to the password window is the answer: not asked twice');
+    } finally {
+      process.env.PATH = PATH0;
+    }
+    fs.rmSync(k.bin);
+    t.ok(await mk()._startByKept(() => ['--advanced', '--parent-pid', '1']) === null, 'no copy: the password way');
+    const nr = mk();
+    nr.runUserBase = path.join(tmp, 'none');
+    const wn = mk();
+    wn.platform = 'win32';
+    t.ok(nr._kept() === null && wn._kept() === null, 'no session folder of the user\'s, or not Linux: not used');
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+
   // A prompt nobody answered, and PowerShell's own records, are told as what they are.
   {
     const { plainErr } = require(path.join(ROOT, 'electron', 'advanced-mode.js'));
@@ -758,6 +861,36 @@ function windowsArgv(line) {
     t.ok(/node tests\/lab\/advanced-windows-repair\.js/.test(wf), 'and tried on the real driver in CI');
   }
   fs.rmSync(tmp, { recursive: true, force: true });
+
+  // The kept permission (core/src/advpolkit.h) goes with the package: each
+  // of deb, rpm and pacman runs the remove script, which is electron-builder's
+  // own (its link and AppArmor profile) followed by ours, and the builders'
+  // settings are ones electron-builder takes (afterRemove under "linux" was
+  // refused, and no Linux package got built).
+  {
+    const pkg = require(path.join(ROOT, 'package.json'));
+    // As text, whatever line ends a Windows checkout gave either file.
+    const lf = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
+    const tpl = lf(path.join(ROOT, 'scripts', 'linux', 'after-remove.tpl'));
+    let stock = null;
+    try { stock = lf(require.resolve('app-builder-lib/templates/linux/after-remove.tpl')); } catch {}
+    t.ok(['deb', 'rpm', 'pacman'].every((k) => pkg.build[k].afterRemove === 'scripts/linux/after-remove.tpl') && !pkg.build.linux.afterRemove,
+      'deb, rpm and pacman run the remove script');
+    t.ok(/upgrade\|failed-upgrade\|abort-install\|abort-upgrade\|\[1-9\]\) ;;/.test(tpl) && tpl.includes('rm -rf /var/lib/shroudly-advanced /run/shroudly-advanced')
+      && tpl.includes('/etc/polkit-1/rules.d/49-shroudly-advanced-*.rules') && tpl.includes('shroudly-advanced-*.pkla'),
+    'it removes the copy and the rules on a removal, never on an upgrade');
+    if (stock) t.ok(tpl.startsWith(stock), 'it begins with electron-builder\'s own remove script, word for word (a new electron-builder changed it: copy it again)');
+    let validate = null;
+    try { ({ validateConfiguration: validate } = require('app-builder-lib/out/util/config/config')); } catch {}
+    if (validate) {
+      const bad = [];
+      for (const f of ['electron-builder-tauri.js', 'electron-builder-legacy.js']) {
+        try { await validate(JSON.parse(JSON.stringify(require(path.join(ROOT, f)))), { isEnabled: false, add() {}, save() {} }); } catch (e) { bad.push(`${f}: ${e.message.split('\n').slice(0, 2).join(' ')}`); }
+      }
+      try { await validate(JSON.parse(JSON.stringify(pkg.build)), { isEnabled: false, add() {}, save() {} }); } catch (e) { bad.push(`package.json: ${e.message.split('\n').slice(0, 2).join(' ')}`); }
+      t.ok(bad.length === 0, `electron-builder takes every builder's settings${bad.length ? `: ${bad.join('; ')}` : ''}`);
+    }
+  }
 
   // VML-4: the polkit action the deb, rpm and pacman packages install.
   {

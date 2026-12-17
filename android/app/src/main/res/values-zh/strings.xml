@@ -358,7 +358,7 @@
     <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">网络按地址封锁的网站名称，现在会通过同一网站在当地有响应的另一台服务器打开（例如 TTNet 上的 Roblox Studio）。\n用你自己的网桥连接 Tor：在 Snowflake 和 Tor 常用网桥被封锁的地方，把你的网桥粘贴到设置中的“最后手段”下。Tor 会先尝试它们。\n如果手机自带的电池管理仍然关闭 Shroudly（vivo、小米、华为、三星、OPPO 等），Shroudly 现在会提示，并指出该厂商设置的位置。\n自有服务器现在可以保存多个服务器：一点即可切换，也可以停用某个而不删除它。\n在封锁部分 Google 服务器的网络上，YouTube 的图片更常能加载：Shroudly 会记住几台有响应的 Google 服务器，并逐一尝试。</string>
+    <string name="whatsNewAndroid">手机切换网络时（Wi-Fi 与移动数据之间），Tor 会立即重新连接，而不是几分钟后。\n网络按地址封锁的网站名称，现在会通过同一网站在当地有响应的另一台服务器打开（例如 TTNet 上的 Roblox Studio）。\n用你自己的网桥连接 Tor：在 Snowflake 和 Tor 常用网桥被封锁的地方，把你的网桥粘贴到设置中的“最后手段”下。Tor 会先尝试它们。\n如果手机自带的电池管理仍然关闭 Shroudly（vivo、小米、华为、三星、OPPO 等），Shroudly 现在会提示，并指出该厂商设置的位置。\n自有服务器现在可以保存多个服务器：一点即可切换，也可以停用某个而不删除它。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
 </resources>

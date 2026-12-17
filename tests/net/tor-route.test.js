@@ -157,6 +157,35 @@ function fakeSpawn(runs) {
     t.ok(idle.status().state === 'off' && !idle._timers.linger, 'nothing running: nothing kept');
   }
 
+  // Another network (the old one's connections gone): Tor's bridge
+  // connection went with them, so Tor starts again at once, the same way and
+  // on the same port; nothing running, or failed: nothing started.
+  {
+    const nruns = [];
+    const nlogs = [];
+    const nr = new TorRoute({ dataDir: data, dir: bin, platform: 'darwin', spawn: fakeSpawn(nruns), ownerPid: 8, stallMs: 60000, idleMs: 60000, log: (l, m) => nlogs.push(m) });
+    nr.networkChanged();
+    t.ok(nruns.length === 0, 'network changed with no Tor running: nothing started');
+    await nr.prepare();
+    nr.need();
+    const n1 = nruns[0];
+    n1.say('[notice] Bootstrapped 100% (done): Done');
+    t.ok(nr.status().state === 'ready', 'Tor ready');
+    const port = /SocksPort 127\.0\.0\.1:(\d+)/.exec(n1.torrc);
+    nr.networkChanged();
+    const n2 = nruns[1];
+    t.ok(n1.killed && n2 && !n2.killed && nr.status().state === 'starting' && nr.status().stage === 'snowflake'
+      && (!port || n2.torrc.includes(`SocksPort 127.0.0.1:${port[1]}`)) && nlogs.some((m) => /the network changed; Tor starts again over the new one/.test(m)),
+    'network changed: Tor started again at once, the same way, on the same port, and said so');
+    n2.say('[notice] Bootstrapped 100% (done): Done');
+    t.ok(nr.status().state === 'ready', '…and ready again');
+    nr._fail('test');
+    const before = nruns.length;
+    nr.networkChanged();
+    t.ok(nruns.length === before, 'a Tor that failed is not started by a network change (it waits for a site, as before)');
+    nr.stop();
+  }
+
   // Windows reads Tor's paths in its ANSI code page: a user folder in
   // another alphabet goes to an ASCII one (short name, else ProgramData).
   {

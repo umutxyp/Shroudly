@@ -100,6 +100,42 @@ grep -q "<annotate key=\"org.freedesktop.policykit.exec.path\">$CORE/shroudly-co
   || fail "the polkit action does not name the installed Advanced mode engine ($CORE/shroudly-core-adv)"
 echo "ok  polkit action installed for the Advanced mode engine"
 
+# Advanced mode's permission given once (core/src/advpolkit.h): the engine
+# started with the password (pkexec, as root, PKEXEC_UID set) keeps it: root's
+# copy of itself, a polkit rule for that user (a .pkla where polkit is 0.105:
+# Ubuntu 22.04), and its log. That copy, run by pkexec, takes nothing but
+# --polkit-task. Here as root with pkexec's variable, on each distribution's
+# own polkit layout; the rule itself is tried by real pkexec in
+# tests/lab/advanced-polkit-lab.sh.
+KEPT=/var/lib/shroudly-advanced
+if [ -x "$CORE/shroudly-core-adv" ] && command -v useradd >/dev/null 2>&1; then
+  id shrkept >/dev/null 2>&1 || useradd -m shrkept
+  KUID=$(id -u shrkept)
+  PKEXEC_UID=$KUID "$CORE/shroudly-core-adv" --polkit-install shrkept --help >/dev/null 2>&1 || true
+  [ -f "$KEPT/shroudly-core-adv" ] && [ "$(sha256sum < "$CORE/shroudly-core-adv")" = "$(sha256sum < "$KEPT/shroudly-core-adv")" ] || fail "the kept permission: no copy of the engine in $KEPT"
+  [ "$(stat -c '%u %a' "$KEPT/shroudly-core-adv")" = "0 755" ] || fail "the kept copy is not root's alone: $(stat -c '%u %a' "$KEPT/shroudly-core-adv")"
+  LOG=$(cat "$KEPT/install-$KUID.log" 2>/dev/null || true)
+  if [ -d /etc/polkit-1 ]; then
+    echo "$LOG" | grep -q '"ok":1' || { ls -ld /etc/polkit-1 /etc/polkit-1/* 2>&1; fail "the kept permission was not written: $LOG"; }
+    if [ -d /etc/polkit-1/localauthority ]; then
+      grep -q '^Identity=unix-user:shrkept$' "/etc/polkit-1/localauthority/50-local.d/shroudly-advanced-$KUID.pkla" || fail "polkit 0.105: no .pkla for the user"
+      grep -q "exec.path\">$KEPT/shroudly-core-adv<" /usr/share/polkit-1/actions/me.codeshare.shroudly.advanced-kept.policy || fail "polkit 0.105: no action for the copy"
+    fi
+    if [ -f "/etc/polkit-1/rules.d/49-shroudly-advanced-$KUID.rules" ]; then
+      grep -q 'subject.user == "shrkept" && subject.local && subject.active' "/etc/polkit-1/rules.d/49-shroudly-advanced-$KUID.rules" || fail "the rule does not name the user"
+    fi
+    echo "ok  Advanced mode's permission kept for a user ($LOG)"
+  else
+    echo "$LOG" | grep -q '"why":"rule"' || fail "no polkit here, yet the permission was said to be kept: $LOG"
+    echo "ok  no polkit installed: the permission is not kept, and the log says why"
+  fi
+  rc=0; PKEXEC_UID=$KUID "$KEPT/shroudly-core-adv" --advanced --status-file /etc/shroudly-x >/dev/null 2>&1 || rc=$?
+  [ "$rc" = 2 ] && [ ! -e /etc/shroudly-x ] || fail "the kept copy run by pkexec took other arguments (exit $rc)"
+  rc=0; PKEXEC_UID=$KUID "$KEPT/shroudly-core-adv" --polkit-task >/dev/null 2>&1 || rc=$?
+  [ "$rc" = 2 ] || fail "the kept copy started with no request (exit $rc)"
+  echo "ok  the kept copy takes nothing but the request"
+fi
+
 ls /usr/share/applications | grep -qi shroudly || fail "no desktop entry"
 echo "ok  desktop entry installed"
 [ -f /usr/share/icons/hicolor/256x256/apps/shroudly.png ] || ls /usr/share/icons/hicolor/*/apps/ | grep -qi shroudly || fail "no icon"
@@ -108,5 +144,18 @@ echo "ok  icon installed"
 # scripts/ci-helper-test.sh); root in this container, so without Chromium's
 # sandbox, which the service keeps (scripts/server/install-helper.sh).
 sh "$(dirname "$0")/ci-helper-test.sh" "$APP/shroudly" --no-sandbox
+
+# Removed: nothing of the kept permission stays (scripts/linux/after-remove.tpl).
+if [ -z "${SHROUDLY_PKG_INSTALLED:-}" ] && [ -d "$KEPT" ]; then
+  case "$PKG" in
+    *.deb)    DEBIAN_FRONTEND=noninteractive apt-get remove -y "$(dpkg -S "$APP/shroudly" | cut -d: -f1)" >/dev/null ;;
+    *.rpm)    if command -v zypper >/dev/null; then zypper --non-interactive rm "$(rpm -qf "$APP/shroudly")" >/dev/null; else dnf remove -y "$(rpm -qf "$APP/shroudly")" >/dev/null; fi ;;
+    *.pacman) pacman -R --noconfirm "$(pacman -Qqo "$APP/shroudly")" >/dev/null ;;
+  esac
+  [ ! -e "$APP/shroudly" ] || fail "the package was not removed"
+  [ ! -e "$KEPT" ] || fail "removed, yet $KEPT stays"
+  ls /etc/polkit-1/rules.d/49-shroudly-advanced-* /etc/polkit-1/localauthority/50-local.d/shroudly-advanced-* 2>/dev/null && fail "removed, yet a polkit rule of Shroudly's stays"
+  echo "ok  removed: the kept permission went with it"
+fi
 
 echo "== $PKG passed"

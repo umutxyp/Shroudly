@@ -1228,6 +1228,8 @@ class ShroudlyVpnService : VpnService() {
         kept.clear()
         if (!tunnelRunning || engine == null) return
         log(line)
+        // Tor's bridge connection went with the old network too.
+        torRoute.networkChanged()
         // IPv6 the network gained meanwhile comes with it (onNetworkSettled).
         if (routesV6(underlyingV6) != v6Routed) {
             renewInterface(routesV6(underlyingV6))

@@ -84,6 +84,21 @@ const t = suite('launch');
   'a restart by Reset: without --autostart (or an update\'s arguments), so the window comes back where the button was pressed');
   t.ok(Launch.startWindow({ autoStart: false, minimizeToTray: true, trayShown: true }) === 'shown', '…and that start shows the window');
 
+  // macOS hands a login item a second launch 0.7 s after its start (a reopen
+  // to the copy running already): its window put Shroudly on the Dock at
+  // every login. 20 s of quiet after a start at login into the tray, and none
+  // after any other start.
+  t.ok(Launch.activateQuietUntil('tray', true, 1000) === 1000 + Launch.LOGIN_REOPEN_QUIET_MS && Launch.LOGIN_REOPEN_QUIET_MS === 20000,
+    'a start at login into the tray: an activate in the next 20 s is macOS\'s, the window stays closed');
+  t.ok(Launch.activateQuietUntil('shown', true, 1000) === 0 && Launch.activateQuietUntil('tray', false, 1000) === 0 && Launch.activateQuietUntil('minimised', true, 1000) === 0,
+    '…and a start by hand, or one with its window, opens it at once, as before');
+  {
+    const main = require('fs').readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8').replace(/\r\n/g, '\n');
+    t.ok(/activateQuietUntil = Launch\.activateQuietUntil\(how, atLogin, Date\.now\(\)\)/.test(main)
+      && /app\.on\('activate', \(\) => \{\n\s+if \(Date\.now\(\) < activateQuietUntil\) \{[\s\S]{0,200}return;\n\s+\}\n\s+showWindow\(\);/.test(main),
+    'main.js: the activate handler waits out that quiet');
+  }
+
   // W9: never taller than the screen above the taskbar.
   const h = Launch.windowHeights;
   t.ok(JSON.stringify(h(1040)) === '{"height":760,"minHeight":560}' && JSON.stringify(h(0)) === '{"height":760,"minHeight":560}',
@@ -96,7 +111,7 @@ const t = suite('launch');
   const px = Launch.grayPixels(Buffer.from([0, 128, 255, 255, 10, 20, 30, 0]));
   t.ok(px[0] === 128 && px[1] === 128 && px[2] === 128 && px[3] === 153 && px[4] === 20 && px[7] === 0,
     'protection off: the icon in gray, a little faded (see-through stays see-through)');
-  const main = require('fs').readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8');
+  const main = require('fs').readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8').replace(/\r\n/g, '\n');
   t.ok(/tray\.setImage\(makeTrayIcon\((active|look)\)\);/.test(main) && !/if \(process\.platform === 'darwin'\) tray\.setImage/.test(main)
     && /tray-\$\{active \? 'on' : 'off'\}/.test(main),
     '…switched with protection on every system (the eye open or shut), not only macOS');
@@ -112,6 +127,30 @@ const t = suite('launch');
   const mainSrc = require('fs').readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8');
   t.ok(/store\.get\('autoStart', false\) === true && windowsStartupOff\(\)/.test(mainSrc) && /discordLineOutlivesSession\(\) \{ return store\.get\('autoStart', false\) === true && !windowsStartupOff\(\); \}/.test(mainSrc),
     '…then Shroudly\'s switch is off too (not turned back on at the next launch), and Discord\'s line is not kept for a login at which Shroudly will not start');
+
+  // Windows: Shroudly's own sign-in task (login-task.js), ahead of the
+  // programs Explorer starts a few seconds after sign-in.
+  const LoginTask = require(path.join(ROOT, 'electron', 'login-task.js'));
+  const x = LoginTask.xml({ exe: 'C:\\Program Files\\Shroudly\\Shroudly.exe', user: 'Ayşe & Co', env: { USERDOMAIN: 'PC-1' } });
+  t.ok(/<LogonTrigger>\s*<Enabled>true<\/Enabled>\s*<UserId>PC-1\\Ayşe &amp; Co<\/UserId>/.test(x), 'the sign-in task: this user\'s sign-in only, the name written safely');
+  t.ok(/<LogonType>InteractiveToken<\/LogonType>\s*<RunLevel>LeastPrivilege<\/RunLevel>/.test(x), '…run as them, in their session, with no more rights than they have (no administrator needed)');
+  t.ok(/<ExecutionTimeLimit>PT0S<\/ExecutionTimeLimit>/.test(x) && /<DisallowStartIfOnBatteries>false/.test(x) && /<StopIfGoingOnBatteries>false/.test(x),
+    '…never ended by Task Scheduler (no 72-hour limit) and started on battery too');
+  t.ok(/<Command>C:\\Program Files\\Shroudly\\Shroudly.exe<\/Command>\s*<Arguments>--autostart<\/Arguments>\s*<WorkingDirectory>C:\\Program Files\\Shroudly<\/WorkingDirectory>/.test(x),
+    '…starts this Shroudly as a sign-in start (--autostart), from its own folder');
+  t.ok(LoginTask.account('ali', {}) === 'ali' && LoginTask.account('ali', { USERDOMAIN: 'bad"name' }) === 'ali', 'no domain, or one that cannot be written: the bare user name');
+  t.ok(/app\.on\('second-instance', \(e, argv\) => \{\s*if \(Array\.isArray\(argv\) && argv\.includes\(AUTOSTART_ARG\)\) return;/.test(mainSrc),
+    'the Run value\'s start after the task\'s finds Shroudly running: no window comes up');
+  t.ok(/LoginTask\.set\(enable, \{ exe: process\.execPath \}\)/.test(mainSrc), 'the task follows start at login: made with it, taken away with it (and with Task Manager\'s off)');
+  const nsh = require('fs').readFileSync(path.join(ROOT, 'scripts', 'installer.nsh'), 'utf8');
+  t.ok(/schtasks\.exe" \/Delete \/TN "Shroudly sign-in \(\$2\)" \/F/.test(nsh) && LoginTask.taskName('$2') === 'Shroudly sign-in ($2)', 'the uninstaller removes the same task');
+
+  // Advanced mode turned on by the user comes back after a restart; off
+  // by hand, it does not; the Settings switch set by hand wins.
+  t.ok(/if \(r && r\.success\) rememberAdvanced\(true\);/.test(mainSrc) && /autopilot\.userSet\('advancedMode', false\);\s*rememberAdvanced\(false\);/.test(mainSrc),
+    'Advanced mode on by the user: on at the next start; off by hand: off');
+  t.ok(/if \(key === 'advancedAtLaunch'\) store\.set\('advancedAtLaunchByHand', true\);/.test(mainSrc) && /store\.get\('advancedAtLaunchByHand', false\) === true\) return;/.test(mainSrc),
+    '…unless the user set "Start Advanced mode with Shroudly" by hand');
 
   console.log(`launch: ${t.count} passed`);
   process.exit(0);

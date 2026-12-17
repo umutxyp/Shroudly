@@ -32,7 +32,7 @@ const FILES = ['shroudly-core-adv.exe', 'WinDivert.dll', 'WinDivert64.sys'];
 // What a request may carry (advtask.c OPTS), by whether a value follows.
 const FLAGS = new Set(['--advanced', '--no-quic-block', '--no-udp-fake']);
 const VALUES = new Set(['--fake-ttl', '--parent-pid', '--drop-rst', '--autottl', '--seqovl', '--tlsrec', '--keep-driver',
-  '--fake-repeats', '--dns-gate', '--split', '--desync-mode', '--decoy-name']);
+  '--fake-repeats', '--dns-gate', '--queue', '--split', '--desync-mode', '--decoy-name']);
 
 const absolute = (p) => typeof p === 'string' && /^[A-Za-z]:\\/.test(p);
 

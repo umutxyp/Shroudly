@@ -419,7 +419,18 @@ async function shot(locator, name) {
       await page.waitForLoadState('domcontentloaded');
       await page.getByText(t.navProtection, { exact: true }).first().click();
       await closeNoteAhead(page, help);
-      ok(!!(await until(() => help.isVisible(), 10000)), 'a week on: asked again');
+      // As long as the first time (a slow runner reloads slowly).
+      const again = await until(() => help.isVisible(), 15000);
+      if (!again) {
+        const why = await page.evaluate(async () => ({
+          status: await window.electron.getDPIStatus().then((x) => ({ active: x.active, notRouting: x.notRouting, offline: x.offline })),
+          nudge: await window.electron.getSetting('helpNudge'),
+          notices: [...(document.querySelector('.notices')?.children || [])].map((c) => `${c.tagName}.${c.className}:${(c.textContent || '').slice(0, 60)}`),
+        })).catch((e) => ({ error: e.message }));
+        console.log(`    (the window: ${JSON.stringify(why)})`);
+        await page.screenshot({ path: path.join(SHOTS, `help-banner-again-missing-${tag}.png`) });
+      }
+      ok(!!again, 'a week on: asked again');
       const t1 = Date.now();
       await help.getByRole('button', { name: t.helpNudgeYes, exact: true }).click();
       ok(!!(await until(async () => (await app.evaluate(() => global.shroudlyE2E.snowflake.status().on)) === true, 10000)), '"Turn on": the help is on');

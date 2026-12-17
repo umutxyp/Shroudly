@@ -559,6 +559,19 @@ class TorRoute {
     if (p) { try { p.kill(); } catch {} }
   }
 
+  /* Another network, the old one's connections gone: Tor's bridge
+   * connection went with them (a Snowflake's WebRTC session, an obfs4 or
+   * webtunnel connection), and Tor finds that out only minutes later, while
+   * every site that needs it waits ("after the network reconnects, the
+   * bypass and Tor stop": a report from Russia, 2.7.6). Started again at
+   * once, the same way and on the same port, over the new network; its
+   * cached directory makes that quick. */
+  networkChanged() {
+    if (!this.proc || (this.state !== 'ready' && this.state !== 'starting')) return;
+    this.log('info', 'The last way out: the network changed; Tor starts again over the new one');
+    this._start(this.stage);
+  }
+
   /* Protection off: Tor stopped in `ms` unless protection starts again
    * first (prepare). One not running, or failed, stops at once. Tor itself
    * ends with Shroudly in any case (__OwningControllerProcess). */

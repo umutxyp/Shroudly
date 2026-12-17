@@ -42,6 +42,9 @@ const fs = require('fs');
 const os = require('os');
 
 const QUEUE_NUM = 200;
+// Linux: the permission kept (core/src/advpolkit.h): root's copy of the
+// engine, the status files of its starts, and what its install said.
+const KEPT = { dir: '/var/lib/shroudly-advanced', bin: '/var/lib/shroudly-advanced/shroudly-core-adv', run: '/run/shroudly-advanced' };
 const READY_TIMEOUT_MS = 120000; // includes the time the user spends on the prompt
 const STOP_TIMEOUT_MS = 4000;
 // While it runs, whether its process is still there is looked at this often:
@@ -321,6 +324,7 @@ class AdvancedMode {
     this.runTool = run;     // the tests bring their own
     this.env = process.env;
     this.bundledDir = () => path.dirname(advBinaryPath());
+    this.enginePath = advBinaryPath;   // the tests bring their own
     this.alive = alive;     // the tests bring their own
     this.aliveCheckMs = ALIVE_CHECK_MS;
     this.monitor = null;
@@ -556,6 +560,12 @@ class AdvancedMode {
   /* Windows: the engine started through the prompt also keeps the
    * permission for the next starts (--task-install, core/src/advtask.h). */
   _withInstall(args) {
+    // Linux: the engine started with the password keeps it the same way
+    // (--polkit-install, core/src/advpolkit.h).
+    if (this.platform === 'linux') {
+      const k = this._kept();
+      return k && !this._keptReady(k) ? [...args, '--polkit-install', k.user] : args;
+    }
     const t = this._task();
     return t ? [...args, '--task-install', t.user] : args;
   }
@@ -564,6 +574,20 @@ class AdvancedMode {
    * permission is kept now. Looked at a few times (the installer is a
    * process of its own, and an antivirus may hold it up). */
   _noteInstall(waits = [this.installNoteMs || 6000, 15000, 45000]) {
+    // Linux: kept before the engine started, so known at once.
+    if (this.platform === 'linux') {
+      const k = this._kept();
+      const res = k && !this._installTold ? this._keptResult(k) : null;
+      if (!res) return;
+      if (res.ok && this._keptReady(k)) {
+        this._installTold = true;
+        this.log('info', 'Advanced mode: the permission is kept from now on: it turns on without asking for the password again (asked once more only after an update that changes its engine)');
+      } else if (!res.ok) {
+        this._installTold = true;
+        this.log('info', `Advanced mode: the permission could not be kept for the next start (${res.why}); the password will be asked for again`);
+      }
+      return;
+    }
     const t = this._task();
     if (!t || this._installTold || !waits.length) return;
     const timer = setTimeout(() => {
@@ -610,15 +634,18 @@ class AdvancedMode {
       fs.chmodSync(exe, 0o755);
     }
     const isRoot = typeof process.getuid === 'function' && process.getuid() === 0;
-    const [cmd, argv] = isRoot ? [exe, args] : ['pkexec', [exe, ...args]];
+    return isRoot ? this._spawnLinux(exe, args, false) : this._spawnLinux('pkexec', [exe, ...args], true);
+  }
+
+  _spawnLinux(cmd, argv, viaPkexec) {
     return new Promise((resolve, reject) => {
       // pkexec's own words tell its endings apart (_pkexecEnd).
-      const child = spawn(cmd, argv, { stdio: ['ignore', 'ignore', isRoot ? 'ignore' : 'pipe'] });
+      const child = spawn(cmd, argv, { stdio: ['ignore', 'ignore', viaPkexec ? 'pipe' : 'ignore'] });
       this.childErr = '';
-      this.viaPkexec = !isRoot;
+      this.viaPkexec = viaPkexec;
       if (child.stderr) child.stderr.on('data', (d) => { this.childErr = (this.childErr + d).slice(-2000); });
       child.once('error', (e) => {
-        if (e.code === 'ENOENT' && !isRoot) reject(new AdvError('elevation_unavailable', 'pkexec (polkit) was not found. Install the polkit package (pkexec), then try again.'));
+        if (e.code === 'ENOENT' && viaPkexec) reject(new AdvError('elevation_unavailable', 'pkexec (polkit) was not found. Install the polkit package (pkexec), then try again.'));
         else reject(new AdvError('start_failed', e.message));
       });
       child.once('spawn', () => {
@@ -628,6 +655,79 @@ class AdvancedMode {
         resolve();
       });
     });
+  }
+
+  /* Linux: where the permission kept for this user lives
+   * (core/src/advpolkit.h), or null where it cannot be used: root (no
+   * password asked anyway), no session folder of the user's
+   * (/run/user/UID), a name that could not go into a polkit rule. */
+  _kept() {
+    if (this.platform !== 'linux' || this.taskOff || typeof process.getuid !== 'function') return null;
+    const uid = process.getuid();
+    if (uid === 0) return null;
+    const base = path.join(this.runUserBase || '/run/user', String(uid));
+    try {
+      const st = fs.lstatSync(base);
+      if (!st.isDirectory() || st.uid !== uid) return null;
+    } catch { return null; }
+    let user = '';
+    try { user = os.userInfo().username; } catch {}
+    if (!/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,31}$/.test(user)) return null;
+    const k = this.keptPaths || KEPT;
+    return { uid, user, userDir: path.join(base, 'shroudly-advanced'), run: path.join(k.run, String(uid)), bin: k.bin, log: path.join(k.dir, `install-${uid}.log`) };
+  }
+
+  /* What the engine wrote when it kept the permission: { ok, why }, or null. */
+  _keptResult(k) {
+    try {
+      const m = JSON.parse(fs.readFileSync(k.log, 'utf8').trim().split(/\r?\n/).pop());
+      if (m && m.type === 'polkit_install') return { ok: m.ok === 1, why: String(m.why || '') };
+    } catch {}
+    return null;
+  }
+
+  /* The copy is this Shroudly's own engine, byte for byte, and its rule was
+   * written: an update that changed the engine asks for the password once. */
+  _keptReady(k) {
+    const res = this._keptResult(k);
+    if (!res || !res.ok) return false;
+    try { return fs.readFileSync(k.bin).equals(fs.readFileSync(this.enginePath())); } catch { return false; }
+  }
+
+  /* Linux: the engine started by its copy with the permission given before:
+   * no password. null when that way is not there, or when the copy did not
+   * start the engine at all (the password is asked for as before then);
+   * otherwise what the engine said when ready. The user's no to a password
+   * window (a polkit that does not take the rule shows one) and an engine
+   * that started and failed are its answer, as they would be the other
+   * way's too. argsFor(statusFile): the engine's arguments. */
+  async _startByKept(argsFor) {
+    const k = this._kept();
+    if (!k || !this._keptReady(k)) return null;
+    const args = AdvTask.requestArgs(argsFor(''));
+    if (!args) return null;
+    const id = AdvTask.newId();
+    try {
+      fs.rmSync(k.userDir, { recursive: true, force: true });
+      fs.mkdirSync(k.userDir, { recursive: true, mode: 0o700 });
+      fs.writeFileSync(path.join(k.userDir, 'request'), AdvTask.requestText(id, args), { mode: 0o600 });
+    } catch { return null; }
+    this.dir = k.userDir;
+    this.statusFile = path.join(k.run, `${id}.log`);
+    this.ctl = path.join(k.userDir, id);
+    this.viaTask = true;
+    try {
+      await this._spawnLinux('pkexec', [k.bin, '--polkit-task'], true);
+      return await this._waitReady();
+    } catch (e) {
+      const code = e && e.code;
+      if (code === 'declined' || code === 'no_agent' || code === 'elevation_unavailable' || fs.existsSync(this.statusFile)) throw e;
+      await this._requestStop();
+      this._removeDir();
+      this.viaTask = false;
+      this.log('info', `Advanced mode: the permission given before could not be used this time (${String(this.childErr || (e && e.message) || '').trim().split('\n').pop().slice(0, 120)}), so it is asked for again`);
+      return null;
+    }
   }
 
   /* What pkexec's ending means. 126: the password window was dismissed, the
@@ -714,9 +814,15 @@ class AdvancedMode {
     try {
       // Windows: with the permission given before, when there is one.
       let byTask = false;
+      let ready = null;
       try { byTask = this.platform === 'win32' && await this._launchByTask(argsFor); } catch { byTask = false; }
+      // Linux: the same with its copy and polkit rule (advpolkit.h).
+      if (this.platform === 'linux') {
+        ready = await this._startByKept(argsFor);
+        byTask = !!ready;
+      }
       if (byTask) {
-        this.log('info', 'Advanced mode: starting with the administrator permission given before (no prompt)');
+        this.log('info', `Advanced mode: starting with the administrator permission given before (no ${this.platform === 'linux' ? 'password' : 'prompt'})`);
       } else {
         this.viaTask = false;
         this.dir = fs.mkdtempSync(path.join(workBase(this.platform), 'shroudly-adv-'));
@@ -725,11 +831,11 @@ class AdvancedMode {
         const args = argsFor(this.statusFile);
         this.log('info', 'Advanced mode: asking for administrator permission');
         if (this.platform === 'win32') await this._launchWindows(advBinaryPath(), this._withInstall(args));
-        else await this._launchLinux(advBinaryPath(), args);
+        else await this._launchLinux(this.enginePath(), this._withInstall(args));
       }
-      const ready = await this._waitReady();
+      if (!ready) ready = await this._waitReady();
       this.active = true;
-      if (this.platform === 'win32' && !byTask) this._noteInstall();
+      if (!byTask) this._noteInstall();
       const fixedBy = this._readStatus();
       if (fixedBy.stale === 1) this.log('info', 'Advanced mode: a WinDivert service that could not start (left behind by another program, or by an earlier try) was removed, so Shroudly\'s own driver could start');
       if (fixedBy.copy === 1) this.log('info', 'Advanced mode: Windows could not load the driver from Shroudly\'s folder, so it now starts from a copy in Common Files\\Shroudly');

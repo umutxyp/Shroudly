@@ -98,6 +98,14 @@ jobs:
         run: |
           sudo env "PATH=$PATH" bash tests/lab/advanced-lab.sh electron/tools/core/linux-x64/shroudly-core-adv
 
+      # Advanced mode's permission given once (core/src/advpolkit.h): the real
+      # pkexec and polkit, a user in a login session, the app turning it on
+      # with no password (tests/lab/advanced-polkit-lab.sh).
+      - name: Advanced mode permission lab (Linux, polkit)
+        if: matrix.part == '1' && (matrix.os == 'ubuntu-latest')
+        run: |
+          sudo env "PATH=$PATH" bash tests/lab/advanced-polkit-lab.sh
+
       # The same engine on a router (--router): a device behind it, the
       # router's NAT, a censor past it; iptables' rules and nft's, tlsrec
       # past a reassembling censor (tests/lab/router-lab.sh).
@@ -153,6 +161,14 @@ jobs:
         if: matrix.part == '1' && (matrix.os == 'windows-latest')
         shell: bash
         run: node tests/lab/advanced-windows-task.js electron/tools/core/win32-x64/shroudly-core-adv.exe
+
+      # Start at sign-in ahead of the other programs (electron/login-task.js):
+      # a standard user, not an administrator, registers Shroudly's own
+      # sign-in task, which runs as them with no more rights, and takes it
+      # away again (tests/lab/login-task-windows.js).
+      - name: Sign-in task lab (Windows, a standard user)
+        if: matrix.part == '1' && (runner.os == 'Windows')
+        run: node tests/lab/login-task-windows.js
 
       # Microsoft Store apps and the loopback proxy (issue #26): a process in
       # an app container of our own reaches the internet but not 127.0.0.1

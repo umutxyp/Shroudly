@@ -426,6 +426,19 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
 
     /* The user changed their own bridges: a Tor that failed may try again
      * at once, and a running one is left as it is (the next start uses them). */
+    /* Another network, and apps' connections over the old one ended: Tor's
+     * bridge connection went with them (a Snowflake's WebRTC session, an
+     * obfs4 or webtunnel connection), and Tor finds that out only minutes
+     * later, while every site that needs it waits ("after the network
+     * reconnects, the bypass and Tor stop": a report from Russia, 2.7.6).
+     * Started again at once, the same way and on the same port, over the
+     * new network; its cached directory makes that quick. */
+    fun networkChanged() = synchronized(lock) {
+        if (proc == null || (state != "ready" && state != "starting")) return@synchronized
+        log("The last way out: the network changed; Tor starts again over the new one")
+        start(stage)
+    }
+
     fun ownChanged() = synchronized(lock) {
         if (state == "failed") { state = "off"; failedAt = 0L; onChange() }
     }

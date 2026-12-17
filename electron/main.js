@@ -253,7 +253,13 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
   return;
 }
-app.on('second-instance', () => showWindow());
+// A start at sign-in that finds Shroudly already running (the sign-in task
+// started it a moment earlier, login-task.js; then the Run value's start
+// comes): nothing to show. Any other second start brings the window up.
+app.on('second-instance', (e, argv) => {
+  if (Array.isArray(argv) && argv.includes(AUTOSTART_ARG)) return;
+  showWindow();
+});
 
 /* ── crash / hard-exit safety: restore the system proxy synchronously ─────── */
 process.on('exit', () => {
@@ -325,6 +331,8 @@ WinReg.setLog(addLog);
 // PowerShell that never answers here (an antivirus blocking its command
 // line) is no longer started for every question (ps-host.js): said once.
 require('./ps-host').setOnRest(() => addLog('warning', 'PowerShell does not answer on this computer (a security program may be blocking it), so Shroudly stops starting it for a while; what it is asked for (which Roblox program runs since when, whether a game is full-screen) goes without until it answers again'));
+
+let activateQuietUntil = 0;
 
 function isAutoStartLaunch() {
   if (process.argv.includes(AUTOSTART_ARG)) return true;
@@ -1364,6 +1372,20 @@ if (process.platform === 'win32') {
   }, 5000).unref();
 }
 
+/* Advanced mode turned on by the user (the switch, or yes to the
+ * autopilot's question) comes back with Shroudly at its next start, at
+ * sign-in too; turned off by hand, it does not. People turned it on, set
+ * Shroudly to start with the computer, and found it off after every restart
+ * (a separate "Start Advanced mode with Shroudly" switch, off unless found
+ * and turned on). That switch still decides: once the user has set it by
+ * hand (advancedAtLaunchByHand), the mode's on and off leave it as it is. */
+function rememberAdvanced(on) {
+  if (store.get('advancedAtLaunchByHand', false) === true) return;
+  if (store.get('advancedAtLaunch', false) === on) return;
+  store.set('advancedAtLaunch', on);
+  if (on) addLog('info', 'Advanced mode will start with Shroudly from now on (Settings)');
+}
+
 /* Settings: "Start Advanced mode with Shroudly". Once protection is up at
  * launch (at sign-in too), Advanced mode comes on as after the user's own
  * Start: one permission prompt, never beside a game's anti-cheat, never over
@@ -1458,6 +1480,8 @@ function shutdownAndQuit() {
  * AppUserModelId; that entry is removed so it can't keep starting the app. */
 const WIN_LOGIN_ITEM = { path: process.execPath, args: [AUTOSTART_ARG], name: 'Shroudly' };
 const WIN_LEGACY_LOGIN_NAMES = ['electron.app.Shroudly', 'me.codeshare.shroudly'];
+const LoginTask = require('./login-task');
+let loginTaskSaid = false;
 
 /* The real executable on disk: inside an AppImage, process.execPath is a
  * temporary mount that is gone after a reboot. */
@@ -1480,6 +1504,11 @@ function setAutoStart(enable, exe = launcherPath()) {
     if (process.platform === 'win32') {
       for (const name of WIN_LEGACY_LOGIN_NAMES) app.setLoginItemSettings({ openAtLogin: false, path: process.execPath, name });
       app.setLoginItemSettings({ ...WIN_LOGIN_ITEM, openAtLogin: enable });
+      // Ahead of the programs Explorer starts a few seconds after sign-in
+      // (login-task.js). Said once a run when Windows would not have it.
+      LoginTask.set(enable, { exe: process.execPath }).then((r) => {
+        if (enable && !r.ok && !loginTaskSaid) { loginTaskSaid = true; addLog('info', `Start at sign-in: Windows would not take Shroudly's own sign-in task (${String(r.why).slice(0, 160)}); it starts with the other programs instead`); }
+      }).catch(() => {});
       return true;
     }
     if (process.platform === 'darwin') {
@@ -1931,10 +1960,12 @@ app.whenReady().then(async () => {
   // version still: as after an update, not as a start by hand.
   const updateFailed = process.argv.includes(Updater.UPDATE_FAILED_ARG);
   const relaunched = Launch.isUpdateRelaunch(afterUpdate, appVersion(), Date.now(), { failed: updateFailed });
+  const atLogin = isAutoStartLaunch();
   const how = Launch.startWindow({
-    autoStart: isAutoStartLaunch(), minimizeToTray: store.get('minimizeToTray', true),
+    autoStart: atLogin, minimizeToTray: store.get('minimizeToTray', true),
     afterUpdate: relaunched ? afterUpdate : null, trayShown: canLeave(),
   });
+  activateQuietUntil = Launch.activateQuietUntil(how, atLogin, Date.now());
   if (how === 'tray') { setDockIcon(false); addLog('info', 'Auto-started in tray'); }
   // Back from an update with the window that was open: shown where it was,
   // without taking the screen from a game or film in front.
@@ -2018,7 +2049,15 @@ app.whenReady().then(async () => {
     globalShortcut.register('F12', () => mainWindow && mainWindow.webContents.toggleDevTools());
   }
 
-  app.on('activate', () => showWindow());
+  // Right after a start at login, an "activate" is macOS's second launch of
+  // the login item, not the user's (launch.js activateQuietUntil).
+  app.on('activate', () => {
+    if (Date.now() < activateQuietUntil) {
+      addLog('info', 'macOS started Shroudly a second time right after the login; the window stays closed (it opens from the menu bar icon)');
+      return;
+    }
+    showWindow();
+  });
   // The chosen logo back on the Dock whenever macOS may have made its tile
   // anew (reapplyLogoSoon).
   app.on('did-become-active', () => reapplyLogoSoon());
@@ -2232,6 +2271,7 @@ ipcMain.handle('advanced:start', async () => {
   }
   const r = await startAdvanced();
   if (autopilot && r && r.success) autopilot.userSet('advancedMode', true);
+  if (r && r.success) rememberAdvanced(true);
   // Declined at a prompt the user started: the autopilot does not ask again.
   if (autopilot && r && r.code === 'declined') autopilot.recordDecline();
   return r;
@@ -2239,6 +2279,7 @@ ipcMain.handle('advanced:start', async () => {
 ipcMain.handle('advanced:stop', async () => {
   advancedProtection.offByHand();
   if (autopilot) autopilot.userSet('advancedMode', false);
+  rememberAdvanced(false);
   try { await advanced.stop(); advancedState(false); return { success: true }; }
   catch (e) { return { success: false, error: e.message }; }
 });
@@ -3202,6 +3243,9 @@ setInterval(() => {
     const was = ifNames(networkPrint), is = ifNames(now);
     const added = [...is].filter((n) => !was.has(n)), gone = [...was].filter((n) => !is.has(n));
     addLog('info', `Network changed${added.length ? `; now on ${added.join(', ')}` : ''}${gone.length ? `; left ${gone.join(', ')}` : ''}${!added.length && !gone.length ? ' (a new address on the same adapter)' : ''}`);
+    // An adapter gone or its address changed: Tor's bridge connection went
+    // with it (tor-route.js networkChanged). One only added ends nothing.
+    if ((gone.length || !added.length) && engine && engine.tor) engine.tor.networkChanged();
   }
   // Encrypted DNS: connections and rests from the old network say nothing
   // about the new one (doh-forwarder.js).
@@ -3973,6 +4017,7 @@ ipcMain.handle('settings:set', (e, key, value) => {
   else store.set(key, value);
   // The Tor toggle turned on by hand is the user's yes to it (issue #77);
   // off, it asks again the next time it is turned on.
+  if (key === 'advancedAtLaunch') store.set('advancedAtLaunchByHand', true);
   if (key === 'torLastResort') { store.set('torApproved', value === true); if (value === false) store.set('torAskRest', Date.now()); torAsk = null; }
   if (ENGINE_SETTINGS.has(key)) scheduleEngineRestart();
   if (PROXY_SETTINGS.has(key)) { routing = null; scheduleProxyReapply(); scheduleSiteListCheck(5000); }

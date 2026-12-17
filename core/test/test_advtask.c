@@ -4,6 +4,7 @@
  * else is refused whole. Pure: runs on any system; the task itself runs in
  * the Windows lab (tests/lab/advanced-windows.js). */
 #include "../src/advtask.h"
+#include "../src/advpolkit.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -48,6 +49,36 @@ static void test_accepts(void) {
   CHECK(n == 4 && !strcmp(argv[1], "77") && !strcmp(argv[3], "disorder"));
   /* The least there is: who to end with. */
   CHECK(parse(HEAD "--parent-pid\n1\n") == 2);
+}
+
+/* Linux: the NFQUEUE number (advpolkit.h). */
+static void test_queue(void) {
+  int n = parse(HEAD "--advanced\n--parent-pid\n4242\n--queue\n200\n");
+  CHECK(n == 5 && !strcmp(argv[3], "--queue") && !strcmp(argv[4], "200"));
+  CHECK(parse(HEAD "--parent-pid\n4242\n--queue\n2x0\n") == -1);
+}
+
+/* Linux: the polkit rule and the .pkla for the kept permission
+ * (advpolkit.h): exactly the copy, with exactly its one argument, for
+ * exactly this user, who must be at the computer; nothing else let in. */
+static void test_polkit_texts(void) {
+  static char t[2048];
+  CHECK(advpolkit_user_ok("umut") && advpolkit_user_ok("ali.veli") && advpolkit_user_ok("a_b-1") && advpolkit_user_ok("Admin"));
+  CHECK(!advpolkit_user_ok("") && !advpolkit_user_ok(NULL) && !advpolkit_user_ok("-x") && !advpolkit_user_ok(".x"));
+  CHECK(!advpolkit_user_ok("a\"b") && !advpolkit_user_ok("a b") && !advpolkit_user_ok("a\nb") && !advpolkit_user_ok("a/b"));
+  CHECK(!advpolkit_user_ok("abcdefghijabcdefghijabcdefghijabc"));
+  int n = advpolkit_rules_text(t, sizeof(t), "umut");
+  CHECK(n > 0 && (size_t)n == strlen(t));
+  CHECK(strstr(t, "subject.user == \"umut\" && subject.local && subject.active") != NULL);
+  CHECK(strstr(t, "action.lookup(\"program\") == \"" ADVPOLKIT_BIN "\"") != NULL);
+  CHECK(strstr(t, "action.lookup(\"command_line\") == \"" ADVPOLKIT_BIN " --polkit-task\"") != NULL);
+  CHECK(strstr(t, "return polkit.Result.YES;") != NULL && strstr(t, "polkit.addRule(") != NULL);
+  CHECK(advpolkit_rules_text(t, sizeof(t), "a\"||true||\"") == -1);
+  CHECK(advpolkit_rules_text(t, 64, "umut") == -1);
+  n = advpolkit_pkla_text(t, sizeof(t), "umut");
+  CHECK(n > 0 && strstr(t, "\nIdentity=unix-user:umut\n") && strstr(t, "\nAction=" ADVPOLKIT_ACTION "\n")
+        && strstr(t, "\nResultActive=yes\n") && strstr(t, "\nResultInactive=no\n") && strstr(t, "\nResultAny=no\n"));
+  CHECK(advpolkit_pkla_text(t, sizeof(t), "x\ny") == -1);
 }
 
 static void test_uninstall(void) {
@@ -127,6 +158,8 @@ static void test_refuses(void) {
 int main(void) {
   test_accepts();
   test_uninstall();
+  test_queue();
+  test_polkit_texts();
   test_refuses();
   if (fails) { printf("advtask: %d FAILED\n", fails); return 1; }
   printf("advtask: the request an elevated engine reads is taken only when it is exactly the app's: OK\n");
