@@ -46,6 +46,18 @@ pub fn handle(app: &AppHandle, bridge: &Arc<Bridge>, msg: Value) {
         bridge.answered(rid, r);
         return;
     }
+    if op == "win.create" {
+        // The window's process is started here, in order with the requests
+        // after it; its answer is waited for on a thread of its own.
+        match crate::winhost::create(bridge, &msg) {
+            Err(e) => { if id != 0 { bridge.reply(id, Err(e)); } }
+            Ok(made) => {
+                let bridge = bridge.clone();
+                std::thread::spawn(move || { let r = made(); if id != 0 { bridge.reply(id, r); } });
+            }
+        }
+        return;
+    }
     if op.starts_with("dialog.") || op == "notify" {
         let (app, bridge) = (app.clone(), bridge.clone());
         std::thread::spawn(move || {
@@ -85,7 +97,7 @@ fn run(app: &AppHandle, bridge: &Arc<Bridge>, op: &str, m: &Value) -> Result<Val
         "app.theme" => Ok(json!({ "dark": dark() })),
 
         // ── windows: each in a process of its own (winhost.rs) ───────────
-        "win.create" => crate::winhost::create(bridge, m),
+        "win.create" => crate::winhost::create(bridge, m).and_then(|made| made()),
         "win.call" => crate::winhost::call(s(m, "label").ok_or("no window")?, m),
         "win.state" => crate::winhost::state(s(m, "label").ok_or("no window")?, m),
         "win.send" => { crate::winhost::tell(s(m, "label").ok_or("no window")?, m); Ok(Value::Null) }
