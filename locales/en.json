@@ -229,7 +229,7 @@
   "advancedActive": "Advanced mode active (packet-level desync)",
   "advancedTurnOff": "Turn off",
   "advancedAtLaunch": "Start Advanced mode with Shroudly",
-  "advancedAtLaunchDesc": "Every time Shroudly starts (with the computer too), Advanced mode comes on with protection. Turning Advanced mode on or off sets this too. Windows asks for permission only the first time; never over a full-screen game.",
+  "advancedAtLaunchDesc": "Every time Shroudly starts (with the computer too), Advanced mode comes on with protection. Turning Advanced mode on or off sets this too. Windows/Linux asks for permission only the first time; never over a full-screen game.",
   "advancedUnavailable": "Advanced mode isn't available on this system.",
   "advReasonMacUnsupported": "Advanced mode isn't available on macOS: it would need a signed system network extension. The default engine still works.",
   "advReasonArchUnsupported": "Advanced mode isn't available for this processor architecture (for example Windows on ARM, which the WinDivert driver doesn't support).",

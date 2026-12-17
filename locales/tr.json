@@ -229,7 +229,7 @@
   "advancedActive": "Gelişmiş mod etkin (paket düzeyinde senkron bozma)",
   "advancedTurnOff": "Kapat",
   "advancedAtLaunch": "Gelişmiş modu Shroudly ile başlat",
-  "advancedAtLaunchDesc": "Shroudly her açıldığında (bilgisayar açılışında da) Gelişmiş mod korumayla birlikte açılır. Gelişmiş modu açmak ya da kapatmak bunu da açar ya da kapatır. Windows yalnızca ilk seferde izin ister; tam ekran oyunun üstüne çıkmaz.",
+  "advancedAtLaunchDesc": "Shroudly her açıldığında (bilgisayar açılışında da) Gelişmiş mod korumayla birlikte açılır. Gelişmiş modu açmak ya da kapatmak bunu da açar ya da kapatır. Windows/Linux yalnızca ilk seferde izin ister; tam ekran oyunun üstüne çıkmaz.",
   "advancedUnavailable": "Gelişmiş mod bu sistemde kullanılamıyor.",
   "advReasonMacUnsupported": "Gelişmiş mod macOS üzerinde kullanılamaz; imzalı bir sistem ağ uzantısı gerektirir. Varsayılan motor çalışmaya devam eder.",
   "advReasonArchUnsupported": "Gelişmiş mod bu işlemci mimarisinde kullanılamaz (örneğin WinDivert sürücüsünün desteklemediği ARM tabanlı Windows).",

@@ -65,7 +65,9 @@ async function asUser(password, on) {
 
 (async () => {
   if (process.platform !== 'win32') { console.log('login-task-windows: Windows only, nothing checked'); return; }
-  const password = `Aa1!${crypto.randomBytes(12).toString('hex')}`;
+  // 14 characters: a longer one makes "net user" ask whether to go on (for
+  // Windows before 2000), and with no one to answer it fails.
+  const password = `Aa1!${crypto.randomBytes(5).toString('hex')}`;
   const name = LoginTask.taskName(USER);
   try {
     quiet('net', ['user', USER, '/delete']);

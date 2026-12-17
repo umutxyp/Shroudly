@@ -229,7 +229,7 @@
   "advancedActive": "高度なモードが有効（パケットレベルのデシンク）",
   "advancedTurnOff": "オフにする",
   "advancedAtLaunch": "Shroudly と一緒に詳細モードを開始",
-  "advancedAtLaunchDesc": "Shroudly が起動するたびに（コンピューターの起動時も）、詳細モードが保護と一緒にオンになります。詳細モードをオン・オフすると、これもオン・オフになります。Windows が許可を求めるのは最初の 1 回だけです。全画面のゲーム中には表示しません。",
+  "advancedAtLaunchDesc": "Shroudly が起動するたびに（コンピューターの起動時も）、詳細モードが保護と一緒にオンになります。詳細モードをオン・オフすると、これもオン・オフになります。Windows/Linux が許可を求めるのは最初の 1 回だけです。全画面のゲーム中には表示しません。",
   "advancedUnavailable": "このシステムでは高度なモードを利用できません。",
   "advReasonMacUnsupported": "macOS では高度なモードを利用できません。署名済みのシステムネットワーク拡張機能が必要になるためです。標準のエンジンは引き続き使用できます。",
   "advReasonArchUnsupported": "このプロセッサアーキテクチャでは高度なモードを利用できません（例：ARM 版 Windows。WinDivert ドライバーが対応していません）。",

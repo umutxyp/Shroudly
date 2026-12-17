@@ -163,6 +163,7 @@
     "linux": {
       "icon": "public/icon.png",
       "category": "Network",
+      "afterRemove": "scripts/linux/after-remove.tpl",
       "target": [
         {
           "target": "AppImage",

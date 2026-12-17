@@ -229,7 +229,7 @@
   "advancedActive": "Mod Lanjutan aktif (penyahsegerakan peringkat paket)",
   "advancedTurnOff": "Matikan",
   "advancedAtLaunch": "Mulakan mod Lanjutan bersama Shroudly",
-  "advancedAtLaunchDesc": "Setiap kali Shroudly bermula (juga bersama komputer), mod Lanjutan dihidupkan bersama perlindungan. Menghidupkan atau mematikan mod Lanjutan turut menghidupkan atau mematikan ini. Windows meminta kebenaran hanya kali pertama; tidak sekali-kali di atas permainan skrin penuh.",
+  "advancedAtLaunchDesc": "Setiap kali Shroudly bermula (juga bersama komputer), mod Lanjutan dihidupkan bersama perlindungan. Menghidupkan atau mematikan mod Lanjutan turut menghidupkan atau mematikan ini. Windows/Linux meminta kebenaran hanya kali pertama; tidak sekali-kali di atas permainan skrin penuh.",
   "advancedUnavailable": "Mod Lanjutan tidak tersedia pada sistem ini.",
   "advReasonMacUnsupported": "Mod Lanjutan tidak tersedia pada macOS kerana ia memerlukan sambungan rangkaian sistem (network extension) yang ditandatangani. Enjin lalai masih berfungsi.",
   "advReasonArchUnsupported": "Mod Lanjutan tidak tersedia untuk seni bina pemproses ini (contohnya Windows pada ARM, yang tidak disokong oleh pemacu WinDivert).",

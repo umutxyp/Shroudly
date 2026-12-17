@@ -98,6 +98,14 @@ jobs:
         run: |
           sudo env "PATH=$PATH" bash tests/lab/advanced-lab.sh electron/tools/core/linux-x64/shroudly-core-adv
 
+      # Advanced mode's permission given once (core/src/advpolkit.h): the real
+      # pkexec and polkit, a user in a login session, the app turning it on
+      # with no password (tests/lab/advanced-polkit-lab.sh).
+      - name: Advanced mode permission lab (Linux, polkit)
+        if: matrix.part == '1' && (matrix.os == 'ubuntu-latest')
+        run: |
+          sudo env "PATH=$PATH" bash tests/lab/advanced-polkit-lab.sh
+
       # The same engine on a router (--router): a device behind it, the
       # router's NAT, a censor past it; iptables' rules and nft's, tlsrec
       # past a reassembling censor (tests/lab/router-lab.sh).

@@ -42,6 +42,7 @@
 #include "winprocs.h"
 #include "advtask.h"
 #endif
+#include "advpolkit.h"
 #if defined(SHROUDLY_RAW) && defined(__linux__)
 #include "raw_linux.h"
 #endif
@@ -582,6 +583,11 @@ static void open_missing_streams(void) {
 int main(int argc, char **argv) {
 #ifdef _WIN32
   open_missing_streams();
+#endif
+#if defined(__linux__) && defined(SHROUDLY_RAW)
+  /* Advanced mode with the permission given once (advpolkit.h): first, so
+   * that its copy run by pkexec does nothing but that. */
+  { int rc = advpolkit_main(&argc, &argv); if (rc >= 0) return rc; }
 #endif
   if (argc > 1 && !strcmp(argv[1], "--watchdog")) return watchdog_main(argc, argv);
   if (argc > 1 && !strcmp(argv[1], "--broadcast-env")) return broadcast_env();

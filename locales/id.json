@@ -229,7 +229,7 @@
   "advancedActive": "Mode Lanjutan berjalan (desinkronisasi tingkat paket)",
   "advancedTurnOff": "Matikan",
   "advancedAtLaunch": "Mulai mode Lanjutan bersama Shroudly",
-  "advancedAtLaunchDesc": "Setiap kali Shroudly dimulai (juga bersama komputer), mode Lanjutan menyala bersama perlindungan. Menyalakan atau mematikan mode Lanjutan juga menyalakan atau mematikan ini. Windows meminta izin hanya pertama kali; tidak pernah di atas game layar penuh.",
+  "advancedAtLaunchDesc": "Setiap kali Shroudly dimulai (juga bersama komputer), mode Lanjutan menyala bersama perlindungan. Menyalakan atau mematikan mode Lanjutan juga menyalakan atau mematikan ini. Windows/Linux meminta izin hanya pertama kali; tidak pernah di atas game layar penuh.",
   "advancedUnavailable": "Mode Lanjutan tidak tersedia di sistem ini.",
   "advReasonMacUnsupported": "Mode Lanjutan tidak tersedia di macOS karena memerlukan ekstensi jaringan sistem yang ditandatangani. Mesin bawaan tetap berfungsi.",
   "advReasonArchUnsupported": "Mode Lanjutan tidak tersedia untuk arsitektur prosesor ini (misalnya Windows di ARM, yang tidak didukung oleh driver WinDivert).",

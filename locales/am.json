@@ -229,7 +229,7 @@
   "advancedActive": "የላቀ ሁነታ ንቁ ነው (በፓኬት ደረጃ ማዛባት)",
   "advancedTurnOff": "ያጥፉ",
   "advancedAtLaunch": "የላቀ ሁነታን ከShroudly ጋር ጀምር",
-  "advancedAtLaunchDesc": "Shroudly በተጀመረ ቁጥር (ከኮምፒውተሩ ጋርም) የላቀ ሁነታ ከጥበቃው ጋር ይበራል። የላቀ ሁነታን ማብራት ወይም ማጥፋት ይህንንም ያበራል ወይም ያጠፋል። Windows ፈቃድ የሚጠይቀው የመጀመሪያ ጊዜ ብቻ ነው፤ ሙሉ ማያ ገጽ ጨዋታ ላይ በፍጹም አይወጣም።",
+  "advancedAtLaunchDesc": "Shroudly በተጀመረ ቁጥር (ከኮምፒውተሩ ጋርም) የላቀ ሁነታ ከጥበቃው ጋር ይበራል። የላቀ ሁነታን ማብራት ወይም ማጥፋት ይህንንም ያበራል ወይም ያጠፋል። Windows/Linux ፈቃድ የሚጠይቀው የመጀመሪያ ጊዜ ብቻ ነው፤ ሙሉ ማያ ገጽ ጨዋታ ላይ በፍጹም አይወጣም።",
   "advancedUnavailable": "የላቀ ሁነታ በዚህ ሲስተም ላይ አይገኝም።",
   "advReasonMacUnsupported": "የላቀ ሁነታ በmacOS ላይ አይገኝም፤ የተፈረመ የሲስተም አውታረ መረብ ቅጥያ ያስፈልገዋል። ነባሪው ሞተር አሁንም ይሰራል።",
   "advReasonArchUnsupported": "የላቀ ሁነታ ለዚህ የፕሮሰሰር አርክቴክቸር አይገኝም (ለምሳሌ WinDivert ድራይቨር የማይደግፈው Windows on ARM)።",
