@@ -91,19 +91,21 @@ function getVia(port, url, ms = 15000) {
   const tls = require('tls');
   const u = new URL(url);
   return new Promise((resolve) => {
-    const done = (r) => { clearTimeout(t); resolve(r); };
-    const t = setTimeout(() => done({ error: 'timed out' }), ms);
+    let n = 0, head = '', sock = null, over = false;
+    const done = (r) => { if (over) return; over = true; clearTimeout(t); if (sock) sock.destroy(); resolve(r); };
+    const t = setTimeout(() => done({ error: `timed out (${(/^HTTP\/1\.[01] \d{3}/.exec(head) || ['no answer'])[0]})`, bytes: n }), ms);
     const req = http.request({ host: '127.0.0.1', port, method: 'CONNECT', path: `${u.hostname}:443`, agent: false });
     req.on('error', (e) => done({ error: e.message }));
-    req.on('connect', (res, sock) => {
-      if (res.statusCode !== 200) { sock.destroy(); return done({ error: `CONNECT ${res.statusCode}` }); }
-      const c = tls.connect({ socket: sock, servername: u.hostname });
-      let head = '', bodyAt = -1, n = 0;
+    req.on('connect', (res, s) => {
+      sock = s;
+      if (res.statusCode !== 200) return done({ error: `CONNECT ${res.statusCode}` });
+      const c = tls.connect({ socket: s, servername: u.hostname });
+      let bodyAt = -1;
       c.on('secureConnect', () => c.write(`GET ${u.pathname}${u.search} HTTP/1.1\r\nHost: ${u.hostname}\r\nUser-Agent: shroudly-lab\r\nConnection: close\r\n\r\n`));
       c.on('data', (d) => {
         if (bodyAt < 0) { head += d.toString('latin1'); bodyAt = head.indexOf('\r\n\r\n'); if (bodyAt >= 0) n = head.length - bodyAt - 4; } else n += d.length;
       });
-      c.on('error', (e) => done({ error: e.code || e.message }));
+      c.on('error', (e) => done({ error: e.code || e.message, bytes: n }));
       c.on('close', () => {
         const st = Number((/^HTTP\/1\.[01] (\d{3})/.exec(head) || [])[1]) || 0;
         done(st ? { status: st, bytes: n, complete: true } : { error: `no answer (${head.length} bytes)` });
@@ -422,10 +424,15 @@ async function loadAll(label) {
         // Since 2.7.3 a download through the app's engine does not come up to
         // the packet layer at all (only grown connections' packets do).
         if (strat === 'none') {
-          const t0 = Date.now();
-          const r = await getVia(port, BIG, 90000);
+          // A server that hardly answered is asked once more (as speed()).
+          let t0 = Date.now();
+          let r = await getVia(port, BIG, 90000);
+          if (!(loaded(r) && r.bytes >= 29e6) && !(r.bytes > 1e6)) {
+            console.log(`  ..  30 MB through the app's engine: ${describe(r)}, ${r.bytes || 0} bytes, once more`);
+            t0 = Date.now(); r = await getVia(port, BIG, 90000);
+          }
           if (loaded(r) && r.bytes >= 29e6) ok(`tlsrec: 30 MB through the app's engine at ${(r.bytes / ((Date.now() - t0) / 1000) / 1e6).toFixed(1)} MB/s`);
-          else bad(`tlsrec: 30 MB through the app's engine: ${describe(r)}`);
+          else bad(`tlsrec: 30 MB through the app's engine: ${describe(r)}, ${r.bytes || 0} bytes`);
         }
         try { px.p.stdin.end(); px.p.kill(); } catch {}
       }

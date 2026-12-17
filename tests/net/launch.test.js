@@ -93,7 +93,7 @@ const t = suite('launch');
   t.ok(Launch.activateQuietUntil('shown', true, 1000) === 0 && Launch.activateQuietUntil('tray', false, 1000) === 0 && Launch.activateQuietUntil('minimised', true, 1000) === 0,
     '…and a start by hand, or one with its window, opens it at once, as before');
   {
-    const main = require('fs').readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8');
+    const main = require('fs').readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8').replace(/\r\n/g, '\n');
     t.ok(/activateQuietUntil = Launch\.activateQuietUntil\(how, atLogin, Date\.now\(\)\)/.test(main)
       && /app\.on\('activate', \(\) => \{\n\s+if \(Date\.now\(\) < activateQuietUntil\) \{[\s\S]{0,200}return;\n\s+\}\n\s+showWindow\(\);/.test(main),
     'main.js: the activate handler waits out that quiet');
@@ -111,7 +111,7 @@ const t = suite('launch');
   const px = Launch.grayPixels(Buffer.from([0, 128, 255, 255, 10, 20, 30, 0]));
   t.ok(px[0] === 128 && px[1] === 128 && px[2] === 128 && px[3] === 153 && px[4] === 20 && px[7] === 0,
     'protection off: the icon in gray, a little faded (see-through stays see-through)');
-  const main = require('fs').readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8');
+  const main = require('fs').readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8').replace(/\r\n/g, '\n');
   t.ok(/tray\.setImage\(makeTrayIcon\((active|look)\)\);/.test(main) && !/if \(process\.platform === 'darwin'\) tray\.setImage/.test(main)
     && /tray-\$\{active \? 'on' : 'off'\}/.test(main),
     '…switched with protection on every system (the eye open or shut), not only macOS');

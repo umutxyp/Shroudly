@@ -869,9 +869,11 @@ echo '{"type":"stopped"}' >> "${k.run}/$id.log"
   // refused, and no Linux package got built).
   {
     const pkg = require(path.join(ROOT, 'package.json'));
-    const tpl = fs.readFileSync(path.join(ROOT, 'scripts', 'linux', 'after-remove.tpl'), 'utf8');
+    // As text, whatever line ends a Windows checkout gave either file.
+    const lf = (f) => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
+    const tpl = lf(path.join(ROOT, 'scripts', 'linux', 'after-remove.tpl'));
     let stock = null;
-    try { stock = fs.readFileSync(require.resolve('app-builder-lib/templates/linux/after-remove.tpl'), 'utf8'); } catch {}
+    try { stock = lf(require.resolve('app-builder-lib/templates/linux/after-remove.tpl')); } catch {}
     t.ok(['deb', 'rpm', 'pacman'].every((k) => pkg.build[k].afterRemove === 'scripts/linux/after-remove.tpl') && !pkg.build.linux.afterRemove,
       'deb, rpm and pacman run the remove script');
     t.ok(/upgrade\|failed-upgrade\|abort-install\|abort-upgrade\|\[1-9\]\) ;;/.test(tpl) && tpl.includes('rm -rf /var/lib/shroudly-advanced /run/shroudly-advanced')

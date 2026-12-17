@@ -4,3 +4,5 @@ scripts/linux/*.policy text eol=lf
 # Signed bytes: never changed by a checkout (Windows CRLF broke the signature).
 remote.json -text
 remote.json.sig -text
+# A shell script the Linux packages run as is.
+scripts/linux/*.tpl text eol=lf
