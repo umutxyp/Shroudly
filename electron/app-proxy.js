@@ -183,6 +183,16 @@ function direct(host, port) {
   });
 }
 
+/* Without the dots at either end ("..example.com." → "example.com"),
+ * counted by hand: /^\.+|\.+$/ takes time growing with the square of a
+ * long run of dots inside a name (CodeQL js/polynomial-redos). */
+function trimDots(s) {
+  let a = 0, b = s.length;
+  while (a < b && s[a] === '.') a++;
+  while (b > a && s[b - 1] === '.') b--;
+  return s.slice(a, b);
+}
+
 class AppProxy {
   /*
    * getSocksPort(): the engine's port while protection is on, else null.
@@ -230,7 +240,7 @@ class AppProxy {
   /* The domains to send straight out (with their subdomains); true when
    * that changed anything. */
   setDirect(list) {
-    const next = [...new Set((Array.isArray(list) ? list : []).map((d) => String(d).trim().toLowerCase().replace(/^\.+|\.+$/g, '')).filter(Boolean))].sort();
+    const next = [...new Set((Array.isArray(list) ? list : []).map((d) => trimDots(String(d).trim().toLowerCase())).filter(Boolean))].sort();
     if (next.join() === this.directNames.join()) return false;
     this.directNames = next;
     this.decisions.clear();
