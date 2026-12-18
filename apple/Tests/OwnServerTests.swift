@@ -224,8 +224,10 @@ final class OwnServerTests: XCTestCase {
             let port = try client.start()
             defer { client.stop() }
             let s = TestNet.associate(port, user: auth.user, pass: auth.pass)
-            XCTAssertGreaterThan(s.port, 0, method)
-            defer { close(s.fd) }
+            defer { if s.fd >= 0 { close(s.fd) } }
+            // No port is a failure to report, not a port to send to (a
+            // negative one stops the whole test run).
+            guard s.port > 0 else { XCTFail("no UDP association (\(method), control \(s.fd))"); continue }
             let u = TestNet.udp()
             defer { close(u) }
             let h = TestNet.udpHead("voice.example", 3478)
