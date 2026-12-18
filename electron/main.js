@@ -281,7 +281,7 @@ function uncaught(err) {
   const now = Date.now();
   if (now - (uncaughtSeen.get(what) || 0) < 60000) return;
   uncaughtSeen.set(what, now);
-  try { addLog('error', `Unexpected error, Shroudly keeps running: ${what}`); } catch {}
+  try { addLog('error', `Unexpected error${startedUp ? '' : ' while starting'}, Shroudly keeps running: ${what}`); } catch {}
 }
 process.on('uncaughtException', (err) => {
   console.error('[Shroudly] uncaught:', err);
@@ -291,7 +291,11 @@ process.on('uncaughtException', (err) => {
 });
 process.on('unhandledRejection', (r) => {
   console.error('[Shroudly] rejection:', r);
-  if (startedUp && !exitInProgress) uncaught(r);
+  // Before the start is through too: the start (app.whenReady's chain)
+  // stopping on an error left a Shroudly without its later parts (Advanced
+  // mode, the Discord and apps relays, the autopilot) and nothing in its
+  // log to say why (report SR-SV5E: "Advanced mode: not loaded").
+  if (!exitInProgress) uncaught(r);
 });
 
 /* ── helpers ─────────────────────────────────────────────────────────────── */
