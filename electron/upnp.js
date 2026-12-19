@@ -84,6 +84,7 @@ function request(url, { method = 'GET', headers = {}, body = null, timeout = 400
       res.setEncoding('utf8');
       res.on('data', (d) => { data += d; if (data.length > 256 * 1024) req.destroy(); });
       res.on('end', () => resolve({ status: res.statusCode, body: data, local: req.socket && req.socket.localAddress }));
+      res.on('error', reject);
     });
     req.on('timeout', () => req.destroy(new Error('timeout')));
     req.on('error', reject);
