@@ -83,6 +83,21 @@ ditto -x -k "$ZIP" "$T/z"
 codesign --verify --deep --strict "$T/z/Shroudly.app" || fail "the zip's app fails the updater's signature check"
 check_app "$T/z/Shroudly.app" "update zip"
 ok "update zip: its app passes codesign --verify --deep --strict"
+# Signed with the Developer ID (tauri.yml, once its secrets are set): the
+# packing kept Apple's notarization ticket, and a copy downloaded with a
+# browser (quarantined) opens with no "cannot be verified" warning.
+SIG=$(codesign -dv --verbose=2 "$T/z/Shroudly.app" 2>&1)
+if grep -q '^Authority=Developer ID Application:' <<<"$SIG"; then
+  grep -q 'flags=0x10000(runtime)' <<<"$SIG" || fail "the Developer ID copy is not on the hardened runtime"
+  xcrun stapler validate "$T/z/Shroudly.app" >/dev/null || fail "the zip's app lost its notarization ticket"
+  xattr -w com.apple.quarantine "0081;00000000;Chrome;" "$T/z/Shroudly.app"
+  GK=$(spctl -a -vvv -t exec "$T/z/Shroudly.app" 2>&1 || true)
+  grep -q 'source=Notarized Developer ID' <<<"$GK" || fail "Gatekeeper does not accept the downloaded copy: $GK"
+  xattr -d com.apple.quarantine "$T/z/Shroudly.app"
+  ok "update zip: Developer ID, hardened runtime, notarized and stapled; Gatekeeper accepts it downloaded"
+else
+  echo "    (signed ad hoc: no Developer ID secrets in this build)"
+fi
 
 # 3. The last Electron release, as installed, swapped for it.
 mkdir -p "$T/Applications" "$T/dl"
