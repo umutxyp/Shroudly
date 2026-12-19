@@ -733,6 +733,10 @@ function getJson(url, timeout) {
       res.setEncoding('utf8');
       res.on('data', (d) => { body += d; if (body.length > 1 << 20) req.destroy(new Error('too large')); });
       res.on('end', () => { try { resolve(JSON.parse(body)); } catch (e) { reject(e); } });
+      // The connection closed half-way through the answer ("aborted"): an
+      // error of the answer's own, which reached nobody and was logged as
+      // an unexpected error (report SR-WMGC, 2.7.7).
+      res.on('error', reject);
     });
     req.setTimeout(timeout, () => req.destroy(new Error('timed out')));
     req.on('error', reject);
