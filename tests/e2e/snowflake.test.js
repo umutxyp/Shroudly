@@ -342,8 +342,12 @@ const hiddenWindow = (app) => app.evaluate(async ({ BrowserWindow }) => {
       try {
         ok(!(await hiddenWindow(app)), 'the other Shroudly helps no one itself: only the server is asked');
         const conns = relay.conns.length;
+        const polls0 = broker.polls.length; const answers0 = broker.answers.length;
         const title2 = await person(app, brokerUrl);
-        ok(title2 === 'GOT:relay:hello-from-tor-client', `server: a person's bytes reach Tor's relay through it and the answer comes back (${title2})`);
+        // Said when it fails: did the server keep asking, was the person
+        // paired with it, and did an answer come back (NOANSWER: none in time).
+        const seen = `polls while waiting ${broker.polls.length - polls0}, paired ${broker.matchedSid() ? 'yes' : 'no'}, answers ${broker.answers.length - answers0}`;
+        ok(title2 === 'GOT:relay:hello-from-tor-client', `server: a person's bytes reach Tor's relay through it and the answer comes back (${title2}${title2 === 'GOT:relay:hello-from-tor-client' ? '' : `; ${seen}`})`);
         ok(relay.conns.length === conns + 1 && relay.conns[conns].got.includes('hello-from-tor-client'), 'server: the relay got what the person sent');
         ok(!!(await until(() => /someone reached Tor through this computer \(1 since/.test(out), 20000)), 'server: says so on its output');
         await app.evaluate(() => { global.__sfPerson.destroy(); });
