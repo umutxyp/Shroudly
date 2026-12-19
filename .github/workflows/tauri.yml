@@ -180,14 +180,22 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          # Notarization's own App Store Connect key when it is set (the
+          # team's key for it); the upload key above otherwise.
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_ISSUER_ID }}
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_KEY_P8 }}
         run: |
           set -euo pipefail
+          if [ -n "$NOTARY_KEY_ID" ] && [ -n "$NOTARY_ISSUER_ID" ] && [ -n "$NOTARY_KEY_P8" ]; then
+            ASC_KEY_ID="$NOTARY_KEY_ID"; ASC_ISSUER_ID="$NOTARY_ISSUER_ID"; ASC_KEY_P8="$NOTARY_KEY_P8"
+          fi
           node scripts/tauri-stage.js --platform darwin --arch ${{ matrix.arch }}
           (cd tauri && npx -y @tauri-apps/cli@2.13.0 build --bundles app --target ${{ matrix.target }} --ci)
           APP="tauri/target/${{ matrix.target }}/release/bundle/macos/Shroudly.app"
           if [ -n "$MAC_CERT_P12" ] && [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ]; then
             KC="$RUNNER_TEMP/sign.keychain-db"; KP=$(openssl rand -hex 16)
-            printf '%s' "$MAC_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+            (umask 077; printf '%s' "$MAC_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12")
             security create-keychain -p "$KP" "$KC"
             security set-keychain-settings -lut 3600 "$KC"
             security unlock-keychain -p "$KP" "$KC"
@@ -198,7 +206,7 @@ jobs:
             ID=$(security find-identity -v -p codesigning "$KC" | sed -n 's/.*"\(Developer ID Application: [^"]*\)".*/\1/p' | head -n 1)
             [ -n "$ID" ] || { echo "no Developer ID Application identity in the certificate"; exit 1; }
             MAC_SIGN_IDENTITY="$ID" MAC_KEYCHAIN="$KC" bash scripts/mac-sign.sh "$APP"
-            printf '%s' "$ASC_KEY_P8" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
+            (umask 077; printf '%s' "$ASC_KEY_P8" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8")
             ASC_KEY_PATH="$RUNNER_TEMP/AuthKey.p8" bash scripts/mac-notarize.sh "$APP"
             rm -f "$RUNNER_TEMP/AuthKey.p8"
             security delete-keychain "$KC"
