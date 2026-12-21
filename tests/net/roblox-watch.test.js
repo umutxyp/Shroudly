@@ -144,7 +144,8 @@ function world({ probeMs = 1200, warmInfoMs = 150, sigMs = 1500, listMs = 120, s
     },
     log: (level, msg) => w.logs.push(msg),
     tell: (id, params) => { w.told.push(id); w.toldWith.push({ id, params }); },
-    needAdvanced: () => {},
+    needAdvanced: () => { w.advAsked = (w.advAsked || 0) + 1; },
+    aided: () => !!w.aided,
     studioReopen: (at, note) => { w.studioLine = at ? { at, ...(note || { id: 'autoStudioReopen' }) } : null; },
     parent: async (pid) => { await sleep(400); return w.parents.get(pid) || null; },
     reannounce: () => { w.reannounced++; },
@@ -444,6 +445,26 @@ async function steady(opts) {
     t.ok(w.procs.get(pid).alive && w.procs.get(player).alive && !w.started.length && w.told.includes('autoInstallerAround') && w.told.includes('autoRobloxAround')
       && w.logs.filter((l) => /left running \(it could not be stopped\)/.test(l)).length === 2 && !w.logs.some((l) => /started it again|restarted it/.test(l)),
     'one that could not be stopped: nothing started beside it, the user told, nothing said to be started again');
+    t.ok(w.advAsked >= 1, `... and Advanced mode, which carries it as it is, asked for (issue #149; ${w.advAsked || 0} asks, the autopilot's rules decide)`);
+  }
+  {
+    // Advanced mode on (issue #149): a player that goes around the proxy is
+    // carried by it, so it is neither restarted nor reported, however long
+    // it runs; once Advanced mode is off it is judged as before.
+    const w = world();
+    w.aided = true;
+    w.watch.start(); await w.modeOn(); w.engineOn(); w.verdict();
+    await w.run(60000);
+    const player = w.start('player', 'player');
+    await w.run(w.now + 3 * 60000);
+    t.ok(w.procs.get(player).alive && !w.killed.length && !w.started.length && !w.told.length
+      && !w.logs.some((l) => /went around Shroudly/.test(l)) && !w.advAsked,
+    `Advanced mode on: a player around the proxy is left alone, nothing said (${w.logs.length} lines, ${w.told.length} told)`);
+    w.aided = false;
+    w.watch.poke();
+    await w.run(w.now + 60000);
+    t.ok(!w.procs.get(player).alive && w.started.length === 1,
+      'Advanced mode off again: the same player is restarted through Shroudly as before');
   }
   {
     // Two installers around Shroudly, and only one can be stopped: the one

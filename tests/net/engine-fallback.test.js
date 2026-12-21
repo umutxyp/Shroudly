@@ -17,7 +17,10 @@
  *     needed it, which is what asks the user (issue #77) or starts it
  *   - Tor up but nothing carried yet (issue #77): a silent site reaches it
  *     without waiting 30 s more for a late answer, and another name of a
- *     site it carries walks a short ladder before it */
+ *     site it carries walks a short ladder before it
+ *   - a Tor that does not reach a name: two misses send the name the usual
+ *     way for a while; a Tor that went away under the request (started
+ *     again) is not a miss */
 
 const fs = require('fs');
 const os = require('os');
@@ -270,6 +273,43 @@ async function get(P, host, port, timeoutMs = 40000) {
     await get(P, 'studio.example', site.address().port, 15000);
     t.ok(asked.length === a2 + 1, 'the last way out forgotten (a new start of Tor): tried for it again');
     eng.stop(); blind.close(); site.close(); dns5.close();
+  }
+
+  // A Tor that goes away under the request (started again over a new
+  // network: it greets, takes the request, then the connection just ends):
+  // that says nothing about the site, so the name is not sent the usual way
+  // for 10 minutes; Tor is asked again for it (China: TikTok's names all
+  // skipped at two network changes while Tor was starting, and nothing went
+  // to Tor once it was ready).
+  {
+    const asked = [];
+    const gone = net.createServer((c) => {
+      c.on('error', () => {});
+      let st = 0, b = Buffer.alloc(0);
+      c.on('data', (d) => {
+        b = Buffer.concat([b, d]);
+        if (st === 0 && b.length >= 2 + b[1]) { b = b.subarray(2 + b[1]); c.write(Buffer.from([5, 0])); st = 1; }
+        if (st === 1 && b.length >= 7) { asked.push(1); st = 2; setTimeout(() => c.destroy(), 100); }   // gone, no answer
+      });
+    });
+    await listening(gone.listen(0, '127.0.0.1'));
+    const goneFile = file('gone-tor.txt', `socks5://127.0.0.1:${gone.address().port}\n`);
+    const site = tls.createServer(H.testServerOptions(), (s) => {
+      s.on('error', () => {});
+      s.once('data', () => s.end('HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok'));
+    });
+    await new Promise((r) => site.listen({ port: 0, host: '::1', ipv6Only: true }, r));
+    const dns6 = await H.dnsStub({ 'restart.example': { AAAA: ['::1'] } });
+    const P = await H.freePort();
+    const eng = await H.startEngine(P, ['--auto', '--doh', '--doh-port', String(dns6.port), '--ipv6', '--fallback-file', goneFile]);
+    eng.proc.stdin.write('TOR restart.example\n');
+    await H.sleep(200);
+    const r = [];
+    for (let i = 0; i < 3; i++) r.push(await get(P, 'restart.example', site.address().port, 15000));
+    const told = (eng.out.match(/"type":"fallback_skip","host":"restart\.example"/g) || []).length;
+    t.ok(r.every((x) => x === 'HTTP/1.1 200 OK') && asked.length === 3 && told === 0,
+      `a Tor that went away under the request: not a miss, asked again each time (${r.join(', ')}; Tor asked ${asked.length}, skipped ${told})`);
+    eng.stop(); gone.close(); site.close(); dns6.close();
   }
 
   // The same with Advanced mode beside the engine (ADVANCED 1): it sends

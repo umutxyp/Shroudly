@@ -2922,6 +2922,7 @@ const robloxWatch = new RobloxWatch({
   log: (level, msg) => addLog(level, msg),
   tell: (id, params) => autoTell(id, params),
   needAdvanced: () => { if (autopilot) autopilot.needAdvanced('www.roblox.com', { label: 'Roblox', why: 'Roblox does not get through' }).catch(() => {}); },
+  aided: () => !!(advanced && advanced.active),
   studioReopen: setStudioReopen,
   // What started a Studio that went around Shroudly again (Windows).
   parent: process.platform === 'win32' ? (pid) => RobloxApp.parentOf(pid) : null,
