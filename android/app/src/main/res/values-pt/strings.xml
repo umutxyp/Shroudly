@@ -349,7 +349,7 @@
     <string name="upload">Enviado</string>
     <string name="uptime">Tempo ativo</string>
     <string name="versionLabel">Versão {version}</string>
-    <string name="whatsNewAndroid">Pequenas correções de estabilidade no motor compartilhado.\nO Tor reconecta na hora quando o celular troca de rede (do Wi-Fi para dados móveis e vice-versa), em vez de minutos depois.\nNomes de um site que uma rede bloqueia pelo endereço agora abrem em outro servidor do mesmo site que responde ali (o Roblox Studio na TTNet, por exemplo).\nTor com suas próprias pontes: onde o Snowflake e as pontes habituais do Tor estão bloqueados, cole suas pontes em Configurações, na última saída. O Tor tenta essas primeiro.\nSe o gerenciador de bateria do próprio telefone encerrar o Shroudly mesmo assim (vivo, Xiaomi, Huawei, Samsung, OPPO e outros), o Shroudly agora avisa e mostra onde fica a configuração desse fabricante.</string>
+    <string name="whatsNewAndroid">Quando o Tor reinicia numa rede nova, os sites que esperam por ele passam por ele assim que fica pronto, em vez de irem 10 minutos pelo caminho bloqueado.\nPequenas correções de estabilidade no motor compartilhado.\nO Tor reconecta na hora quando o celular troca de rede (do Wi-Fi para dados móveis e vice-versa), em vez de minutos depois.\nNomes de um site que uma rede bloqueia pelo endereço agora abrem em outro servidor do mesmo site que responde ali (o Roblox Studio na TTNet, por exemplo).\nTor com suas próprias pontes: onde o Snowflake e as pontes habituais do Tor estão bloqueados, cole suas pontes em Configurações, na última saída. O Tor tenta essas primeiro.</string>
     <string name="whatsNewOk">Entendi</string>
     <string name="whatsNewTitle">Novidades da {version}</string>
 </resources>
