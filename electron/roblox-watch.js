@@ -183,6 +183,7 @@ class RobloxWatch {
    * d.restart(pids)            quit these players and open Roblox again:
    *                            { success, pid } or { success: false, code, left, stopped }
    * d.log(level, msg), d.tell(id, params), d.needAdvanced()
+   * d.channelFailure()        newest Player startup has a confirmed channel failure (Promise), optional
    * d.aided()                 Advanced mode is on: what goes around the proxy is carried by it, optional
    * d.studioReopen(at, note)   the line about Studio in the window ({ id, params }), 0: none
    * d.parent(pid)              the program that started it: { exe, name } or null (Windows), optional
@@ -516,12 +517,7 @@ class RobloxWatch {
     // the verdict is not fresh)?
     if (!(await d.stillBlocked()) || !this._may(gen) || this._aided()) return;
     const jobs = ['player', 'studio'].filter((kind) => dec.installers[kind].length).map((kind) => this._replace(kind, dec.installers[kind], gen));
-    if (dec.restartPlayers.length) jobs.push(this._restartPlayers(dec.restartPlayers, gen));
-    if (dec.stuckPlayers.length) {
-      dec.stuckPlayers.forEach((pid) => this.handled.add(pid));
-      d.log('warning', 'Autopilot: Roblox still does not get through after being restarted through Shroudly');
-      d.needAdvanced();
-    }
+    if (dec.restartPlayers.length || dec.stuckPlayers.length) jobs.push(this._players(dec, gen));
 
     if (dec.tellStudios.length) {
       const at = d.now();
@@ -536,6 +532,24 @@ class RobloxWatch {
       } else jobs.push(this._studioAgain(dec.tellStudios, at, gen));
     }
     await Promise.all(jobs);
+  }
+
+  // A bad settings bucket needs a fresh launch by the user. Never make
+  // Studio or an installer wait for the Player's settings check.
+  async _players(dec, gen) {
+    const d = this.d;
+    const hold = d.channelFailure && await d.channelFailure();
+    if (!this._may(gen) || this._aided()) return;
+    if (hold) {
+      for (const pid of [...dec.restartPlayers, ...dec.stuckPlayers]) {
+        if (this.procs.has(pid)) this.handled.add(pid);
+      }
+      return;
+    }
+    if (dec.restartPlayers.length) return this._restartPlayers(dec.restartPlayers, gen);
+    dec.stuckPlayers.forEach((pid) => this.handled.add(pid));
+    d.log('warning', 'Autopilot: Roblox still does not get through after being restarted through Shroudly');
+    d.needAdvanced();
   }
 
   /* A Studio went around Shroudly after the user was asked to reopen one:

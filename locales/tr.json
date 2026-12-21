@@ -162,6 +162,7 @@
   "discordEditFailedOff": "Discord'un ayar dosyası eski haline getirilemedi. Kendin yapmak için {file} dosyasını aç ve \"{key}\" ile başlayan satırı sil.",
   "logDiscordOn": "Discord uygulama modu açık: Discord güncellemeleri Shroudly'den geçiyor",
   "logDiscordOff": "Discord uygulama modu kapalı: Discord ayarları eski haline döndü",
+  "robloxChannelFixed": "Roblox varsayılan kanala döndü. Roblox’u yeniden açın.",
   "appModeLabel": "Oyunlar ve uygulamalar (Roblox)",
   "appModeDesc": "Roblox'u, kurulum programını ve sistem proxy'sini yok sayan diğer programları da Shroudly'den geçirir. Roblox engellendiğinde Shroudly bunu kendiliğinden açar.",
   "appForeign": "Bu bilgisayarda programlar için zaten bir proxy (HTTPS_PROXY) ayarlı, Shroudly ona dokunmadı. Oyunlar ve uygulamalar modu ancak o kaldırılınca çalışabilir.",

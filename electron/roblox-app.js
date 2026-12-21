@@ -485,10 +485,13 @@ const MAX_BYTES = 128 * 1024 * 1024;
  * will not check or rename a file that is still open). A download that fails
  * (cut off, too large, too slow) closes its file and removes it before the
  * error comes back, so nothing is left open or half-written. */
-function get(url, { socksPort, connect, toFile, timeoutMs = 60000, redirects = 3, tlsOptions, maxBytes = MAX_BYTES } = {}) {
+function get(url, { socksPort, connect, toFile, timeoutMs = 60000, redirects = 3, tlsOptions, maxBytes = MAX_BYTES, settingsProbe = false } = {}) {
   return new Promise((resolve, reject) => {
     let u;
     try { u = new URL(url); } catch (e) { reject(e); return; }
+    if (settingsProbe && (!socksPort || !connect || toFile || redirects !== 0 || u.hostname !== 'clientsettingscdn.roblox.com')) {
+      reject(new Error('settings probes require the engine and the settings CDN')); return;
+    }
     if (u.protocol !== 'https:' || !ALLOWED_HOSTS.test(u.hostname)) { reject(new Error(`refused ${u.hostname}`)); return; }
     const timer = setTimeout(() => fail(new Error('timed out')), timeoutMs);
     let req = null;
@@ -505,6 +508,8 @@ function get(url, { socksPort, connect, toFile, timeoutMs = 60000, redirects = 3
     };
     const ok = (v) => { if (done) return; done = true; clearTimeout(timer); resolve(v); };
     const start = (sock) => {
+      if (done) { if (sock) sock.destroy(); return; }
+      if (settingsProbe && !sock) { fail(new Error('settings probe requires an engine connection')); return; }
       req = https.request({
         host: u.hostname, path: `${u.pathname}${u.search}`, method: 'GET',
         port: 443,
@@ -521,7 +526,7 @@ function get(url, { socksPort, connect, toFile, timeoutMs = 60000, redirects = 3
           get(new URL(res.headers.location, u).toString(), { socksPort, connect, toFile, timeoutMs, redirects: redirects - 1, tlsOptions, maxBytes }).then(resolve, reject);
           return;
         }
-        if (res.statusCode !== 200) { res.resume(); fail(new Error(`HTTP ${res.statusCode}`)); return; }
+        if (res.statusCode !== 200 && !(settingsProbe && res.statusCode === 403)) { res.resume(); fail(new Error(`HTTP ${res.statusCode}`)); return; }
         let got = 0;
         if (toFile) {
           out = fs.createWriteStream(toFile, { mode: 0o600 });
@@ -535,7 +540,12 @@ function get(url, { socksPort, connect, toFile, timeoutMs = 60000, redirects = 3
         }
         const parts = [];
         res.on('data', (d) => { got += d.length; if (got > 1024 * 1024) fail(new Error('too large')); else parts.push(d); });
-        res.on('end', () => ok({ status: 200, body: Buffer.concat(parts).toString('utf8') }));
+        res.on('end', () => {
+          if (done) return;
+          const data = Buffer.concat(parts);
+          ok({ status: res.statusCode, body: settingsProbe ? data : data.toString('utf8'),
+            ...(settingsProbe ? { type: (res.headers['content-type'] || '').split(';')[0].trim() } : {}) });
+        });
         res.on('error', fail);
       });
       req.on('error', fail);

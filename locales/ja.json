@@ -162,6 +162,7 @@
   "discordEditFailedOff": "Discord の設定ファイルを元に戻せませんでした。手動で行う場合は、{file} を開いて \"{key}\" で始まる行を削除してください。",
   "logDiscordOn": "Discord アプリモード オン：Discord の更新は Shroudly を経由します",
   "logDiscordOff": "Discord アプリモード オフ：Discord の設定を元に戻しました",
+  "robloxChannelFixed": "Roblox のチャンネルを既定に戻しました。Roblox を開き直してください。",
   "appModeLabel": "ゲームとアプリ（Roblox）",
   "appModeDesc": "Roblox とそのインストーラー、そのほかシステムプロキシを無視するプログラムも Shroudly を経由させます。Roblox がブロックされると、Shroudly が自動でオンにします。",
   "appForeign": "このコンピューターにはすでにプログラム用のプロキシ（HTTPS_PROXY）が設定されているため、Shroudly は変更しませんでした。ゲームとアプリモードは、それを削除するまで動作しません。",

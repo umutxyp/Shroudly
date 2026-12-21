@@ -162,6 +162,7 @@
   "discordEditFailedOff": "לא ניתן היה להחזיר את קובץ ההגדרות של Discord למצבו. כדי לעשות זאת ידנית, יש לפתוח את {file} ולמחוק את השורה שמתחילה ב-\"{key}\".",
   "logDiscordOn": "מצב אפליקציית Discord פועל: Discord מתעדכן דרך Shroudly",
   "logDiscordOff": "מצב אפליקציית Discord כבוי: הגדרות Discord שוחזרו",
+  "robloxChannelFixed": "ערוץ Roblox אופס לברירת המחדל. יש לפתוח שוב את Roblox.",
   "appModeLabel": "משחקים ואפליקציות (Roblox)",
   "appModeDesc": "מעביר דרך Shroudly גם את Roblox, את תוכנת ההתקנה שלו ותוכנות אחרות שמתעלמות משרת ה-Proxy של המערכת. Shroudly מפעיל את זה בעצמו כש-Roblox חסום.",
   "appForeign": "במחשב הזה כבר מוגדר שרת פרוקסי לתוכנות (HTTPS_PROXY), ולכן Shroudly השאיר אותו כמו שהוא. מצב משחקים ואפליקציות יוכל לפעול רק אחרי שהוא יוסר.",

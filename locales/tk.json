@@ -162,6 +162,7 @@
   "discordEditFailedOff": "Discord-yň sazlamalar faýlyny öňki ýagdaýyna getirip bolmady. Muny özüňiz etmek üçin {file} faýlyny açyň we \"{key}\" bilen başlaýan setiri pozuň.",
   "logDiscordOn": "Discord programmasynyň tertibi açyk: Discord Shroudly arkaly täzelenýär",
   "logDiscordOff": "Discord programmasynyň tertibi öçük: Discord sazlamalary dikeldildi",
+  "robloxChannelFixed": "Roblox-yň adaty kanaly dikeldildi. Roblox-y täzeden açyň.",
   "appModeLabel": "Oýunlar we programmalar (Roblox)",
   "appModeDesc": "Roblox-y, onuň gurnaýjysyny we ulgam proksisine üns bermeýän beýleki programmalary hem Shroudly arkaly iberýär. Roblox petiklenende Shroudly muny özi açýar.",
   "appForeign": "Bu kompýuterde programmalar üçin proksi (HTTPS_PROXY) eýýäm sazlanan, şonuň üçin Shroudly ony şol bolşy ýaly galdyrdy. Oýunlar we programmalar tertibi diňe ol aýrylandan soň işläp biler.",

@@ -162,6 +162,7 @@
   "discordEditFailedOff": "File pengaturan Discord tidak bisa dikembalikan. Untuk melakukannya sendiri, buka {file} dan hapus baris yang diawali \"{key}\".",
   "logDiscordOn": "Mode aplikasi Discord aktif: pembaruan Discord lewat Shroudly",
   "logDiscordOff": "Mode aplikasi Discord mati: pengaturan Discord dipulihkan",
+  "robloxChannelFixed": "Saluran bawaan Roblox dipulihkan. Buka kembali Roblox.",
   "appModeLabel": "Game dan aplikasi (Roblox)",
   "appModeDesc": "Meneruskan Roblox, penginstalnya, dan program lain yang mengabaikan proxy sistem lewat Shroudly juga. Shroudly mengaktifkannya sendiri saat Roblox diblokir.",
   "appForeign": "Komputer ini sudah memiliki proxy untuk program (HTTPS_PROXY), jadi Shroudly membiarkannya. Mode Game dan aplikasi baru bisa berfungsi setelah proxy itu dihapus.",

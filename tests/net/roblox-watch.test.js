@@ -447,6 +447,24 @@ async function steady(opts) {
     'one that could not be stopped: nothing started beside it, the user told, nothing said to be started again');
     t.ok(w.advAsked >= 1, `... and Advanced mode, which carries it as it is, asked for (issue #149; ${w.advAsked || 0} asks, the autopilot's rules decide)`);
   }
+  for (const stuck of [false, true]) {
+    const w = world();
+    w.watch.d.channelFailure = async () => true;
+    w.watch.start(); await w.modeOn(); w.engineOn(); w.verdict();
+    if (stuck) w.watch.restarts.push(w.now, w.now);
+    const pid = w.start('player', 'player');
+    await w.run(90000);
+    t.ok(w.procs.get(pid).alive && !w.started.length && !w.advAsked && !w.told.length,
+      'confirmed channel failure: no ' + (stuck ? 'escalation' : 'restart'));
+  }
+  {
+    const w = world();
+    w.watch.d.channelFailure = async () => { await w.sleep(500); w.aided = true; return false; };
+    w.watch.start(); await w.modeOn(); w.engineOn(); w.verdict();
+    const pid = w.start('player', 'player');
+    await w.run(90000);
+    t.ok(w.aided && w.procs.get(pid).alive && !w.advAsked, 'Advanced mode came on during the channel check');
+  }
   {
     // Advanced mode on (issue #149): a player that goes around the proxy is
     // carried by it, so it is neither restarted nor reported, however long

@@ -162,6 +162,7 @@
   "discordEditFailedOff": "Impossible de remettre le fichier de réglages de Discord comme avant. Pour le faire vous-même, ouvrez {file} et supprimez la ligne qui commence par \"{key}\".",
   "logDiscordOn": "Mode app Discord activé : Discord se met à jour via Shroudly",
   "logDiscordOff": "Mode app Discord désactivé : réglages de Discord rétablis",
+  "robloxChannelFixed": "Le canal par défaut de Roblox a été rétabli. Rouvrez Roblox.",
   "appModeLabel": "Jeux et applis (Roblox)",
   "appModeDesc": "Fait aussi passer par Shroudly Roblox, son installateur et les autres programmes qui ignorent le proxy du système. Shroudly l’active de lui-même quand Roblox est bloqué.",
   "appForeign": "Un proxy pour les programmes (HTTPS_PROXY) est déjà défini sur cet ordinateur ; Shroudly l’a laissé tel quel. Le mode Jeux et applis ne peut fonctionner qu’une fois celui-ci retiré.",

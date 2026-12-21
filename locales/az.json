@@ -162,6 +162,7 @@
   "discordEditFailedOff": "Discord-un ayarlar faylını əvvəlki halına qaytarmaq mümkün olmadı. Bunu özün etmək üçün {file} faylını aç və \"{key}\" ilə başlayan sətri sil.",
   "logDiscordOn": "Discord tətbiqi rejimi aktivdir: Discord Shroudly üzərindən yenilənir",
   "logDiscordOff": "Discord tətbiqi rejimi söndürülüb: Discord ayarları bərpa edildi",
+  "robloxChannelFixed": "Standart Roblox kanalı bərpa edildi. Roblox-u yenidən açın.",
   "appModeLabel": "Oyunlar və tətbiqlər (Roblox)",
   "appModeDesc": "Roblox-u, onun quraşdırıcısını və sistem proksisinə məhəl qoymayan digər proqramları da Shroudly üzərindən keçirir. Roblox bloklananda Shroudly bunu özü aktiv edir.",
   "appForeign": "Bu kompüterdə proqramlar üçün artıq proksi (HTTPS_PROXY) təyin edilib, ona görə Shroudly ona toxunmadı. Oyunlar və tətbiqlər rejimi yalnız o silindikdən sonra işləyə bilər.",

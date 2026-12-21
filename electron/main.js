@@ -43,6 +43,7 @@ const Rivals = require('./rivals');
 const FlatpakEnv = require('./flatpak-env');
 const LinkHandlers = require('./link-handlers');
 const RobloxApp = require('./roblox-app');
+const RobloxChannel = require('./roblox-channel');
 const RiotApp = require('./riot-app');
 const { RobloxWatch } = require('./roblox-watch');
 const Autopilot = require('./autopilot');
@@ -1436,6 +1437,7 @@ async function safeStart({ user = false } = {}) {
     setTimeout(() => { ensureAdblock().catch(() => {}); }, 5000);
     setTimeout(() => { if (storeApps) storeApps.survey().catch(() => {}); }, 3000);
     robloxWatch.warm();
+    if (channelRepair) channelRepair.start();
     return { ...(r || { success: true }), routed };
   } catch (e) {
     // An antivirus block has its own line already (securityBlocked).
@@ -1450,6 +1452,7 @@ async function safeStop({ user = false } = {}) {
   if (user) { store.set(PROTECTION_KEY, false); lastStartFailed = false; addLog('info', 'Stop pressed by the user'); }
   // Nothing of Roblox's is stopped or started once protection is going off.
   robloxWatch.halt();
+  if (channelRepair) channelRepair.stop();
   // A question about Tor belongs to this session: a new one asks again.
   torAsk = null;
   // A settings change still waiting to be applied belongs to the session
@@ -2894,12 +2897,26 @@ function setStudioReopen(at, note) {
 }
 
 function soonProxy(r) { if (r && engine) engine.checkProxySoon(); return r; }
+const gamesOn = () => store.get('appMode') === true && !!appProxy && appProxy.running;
+const channelRepair = process.platform === 'win32' && process.env.LOCALAPPDATA ? new RobloxChannel.ChannelRepair({
+  now: Date.now,
+  port: () => !app.isQuitting && gamesOn() && engine && engine.isActive() ? engine.port : null,
+  dir: path.join(process.env.LOCALAPPDATA, 'Roblox', 'logs'),
+  read: RobloxChannel.readChannel,
+  reset: RobloxChannel.resetChannel,
+  get: (url, socksPort) => RobloxApp.get(url, {
+    socksPort, connect: DiscordRelay.socksConnect, settingsProbe: true, timeoutMs: 5000, redirects: 0,
+  }),
+  log: addLog, tell: autoTell,
+}) : null;
+
 const robloxWatch = new RobloxWatch({
   now: () => Date.now(),
   setTimeout: (fn, ms) => { const h = setTimeout(fn, ms); if (h.unref) h.unref(); return h; },
   clearTimeout: (h) => clearTimeout(h),
   watched: RobloxApp.routeWatched(),
-  on: () => store.get('appMode') === true && !!appProxy && appProxy.running,
+  on: gamesOn,
+  channelFailure: channelRepair ? () => channelRepair.run() : null,
   active: () => !!(engine && engine.isActive()),
   blocked: () => !!(autopilot && autopilot.isBlocked('roblox')),
   stillBlocked: () => (autopilot ? autopilot.stillBlocked('roblox') : Promise.resolve(false)),
@@ -2930,7 +2947,11 @@ const robloxWatch = new RobloxWatch({
   reannounce: () => { try { if (appEnv) appEnv.announce(); } catch {} },
   // A program of Roblox's started: it, or its installer, may have written
   // its links again (link-handlers.js).
-  newProcess: () => checkLinksSoon(),
+  newProcess: () => {
+    checkLinksSoon();
+    // The logs directory may have appeared with the first Player install.
+    if (channelRepair) channelRepair.start();
+  },
 });
 robloxWatch.start();
 
@@ -3036,6 +3057,7 @@ async function applyAppModeNow(on) {
     appState.studioReopenParams = null;
     linksSaid = '';
     robloxWatch.modeOff();
+    if (channelRepair) channelRepair.stop();
     addLog('success', 'Games and apps mode off: settings restored');
     sendAppState();
     return { success: true };
@@ -3114,6 +3136,7 @@ async function applyAppModeNow(on) {
     robloxWatch.modeOn(await RobloxApp.processes(), setAt);
     addLog('success', 'Games and apps mode on: Roblox and similar programs go through Shroudly');
   } else robloxWatch.warm();
+  if (channelRepair) channelRepair.start();
   sendAppState();
   await applyLinks();
   return { success: true };

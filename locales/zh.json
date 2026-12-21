@@ -162,6 +162,7 @@
   "discordEditFailedOff": "无法将 Discord 的设置文件恢复原样。如需手动修改，请打开 {file}，删除以 \"{key}\" 开头的那一行。",
   "logDiscordOn": "Discord 应用模式已开启：Discord 的更新经由 Shroudly",
   "logDiscordOff": "Discord 应用模式已关闭：Discord 设置已恢复",
+  "robloxChannelFixed": "已恢复 Roblox 默认频道。请重新打开 Roblox。",
   "appModeLabel": "游戏和应用（Roblox）",
   "appModeDesc": "让 Roblox、它的安装程序以及其他忽略系统代理的程序也经由 Shroudly 连接。Roblox 被封锁时，Shroudly 会自动开启此项。",
   "appForeign": "这台电脑已经为程序设置了代理（HTTPS_PROXY），Shroudly 没有改动它。只有移除它之后，游戏和应用模式才能生效。",

@@ -162,6 +162,7 @@
   "discordEditFailedOff": "تعذّرت إعادة ملف إعدادات Discord إلى ما كان عليه. لتفعل ذلك بنفسك، افتح {file} واحذف السطر الذي يبدأ بـ \"{key}\".",
   "logDiscordOn": "وضع تطبيق Discord مفعّل: تحديثات Discord تمرّ عبر Shroudly",
   "logDiscordOff": "وضع تطبيق Discord متوقف: أُعيدت إعدادات Discord",
+  "robloxChannelFixed": "أُعيد ضبط قناة Roblox إلى الوضع الافتراضي. أعد فتح Roblox.",
   "appModeLabel": "الألعاب والتطبيقات (Roblox)",
   "appModeDesc": "يمرّر عبر Shroudly أيضًا Roblox ومثبّته وغيرهما من البرامج التي تتجاهل وكيل النظام. ويفعّله Shroudly من تلقاء نفسه عندما يُحجب Roblox.",
   "appForeign": "يوجد بالفعل وكيل للبرامج (HTTPS_PROXY) على هذا الحاسوب، فتركه Shroudly كما هو. لا يعمل وضع الألعاب والتطبيقات إلا بعد إزالته.",
