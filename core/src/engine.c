@@ -5401,6 +5401,13 @@ static void proxy_report(const proxy_ref *x, const char *why, const char *host) 
  * CONNECT), so a failure after that is the server not reaching the site,
  * not a server that is not there (via_fallback, fbmiss_note). */
 static _Thread_local int t_proxy_greeted;
+/* Set by proxy_open when the server, having greeted us, broke off before
+ * its answer and before its time was up: it went away (Tor started again
+ * over a new network, or stopped), which says nothing about the site. */
+static _Thread_local int t_proxy_gone;
+/* Set by proxy_open when the server answered that the site cannot be
+ * reached (a SOCKS reply other than success, an HTTP status other than 200). */
+static _Thread_local int t_proxy_said;
 
 /* SOCKS5's greeting on s, and the user name and password when the server
  * asks for them. 0: it took us. 1: it spoke SOCKS and turned us away (said
@@ -5434,7 +5441,9 @@ static sock_t proxy_open(const proxy_ref *x, const char *host, uint16_t port) {
   /* Tor through bridges takes longer to reach a site than a server of the
    * user's own (Russia: webtunnel or meek, a new circuit): 15 s cut it off,
    * every time, and nothing went through it. */
-  sock_set_timeouts(s, x->fallback ? 45000 : 15000);
+  int wait_ms = x->fallback ? 45000 : 15000;
+  sock_set_timeouts(s, wait_ms);
+  uint64_t t0 = now_ms();
   int greeted = 0;
   sock_set_nodelay(s, 1);
   size_t hl = strlen(host);
@@ -5453,7 +5462,7 @@ static sock_t proxy_open(const proxy_ref *x, const char *host, uint16_t port) {
     else { b[k++] = 3; b[k++] = (uint8_t)hl; memcpy(b + k, host, hl); k += hl; }
     b[k++] = (uint8_t)(port >> 8); b[k++] = (uint8_t)port;
     if (sock_send_all(s, b, k, 0) != 0 || recv_exact(s, b, 4) != 0 || b[0] != 5) goto bad;
-    if (b[1] != 0) { sock_close(s); return SOCK_INVALID; }   /* the site, not the server */
+    if (b[1] != 0) { t_proxy_said = 1; sock_close(s); return SOCK_INVALID; }   /* the site, not the server */
     int rest = b[3] == 1 ? 4 : b[3] == 4 ? 16 : -1;
     if (rest < 0 && b[3] == 3) { if (recv_exact(s, b, 1) != 0) goto bad; rest = b[0]; }
     if (rest < 0 || recv_exact(s, b, rest + 2) != 0) goto bad;
@@ -5485,14 +5494,16 @@ static sock_t proxy_open(const proxy_ref *x, const char *host, uint16_t port) {
     int code = 0;
     if (sscanf((const char *)b, "HTTP/1.%*d %d", &code) != 1) goto bad;
     if (code == 407) { proxy_report(x, "asks for a user name and password", host); goto quiet; }
-    if (code != 200) { sock_close(s); return SOCK_INVALID; }
+    if (code != 200) { t_proxy_said = 1; sock_close(s); return SOCK_INVALID; }
   }
   sock_set_timeouts(s, 0);
   if (x->fallback) atomic_store(&g_fb_ok_at, now_ms());
   return s;
 bad:
   /* It spoke SOCKS, then gave no answer to the site in time (or broke off):
-   * slow, not a server of another protocol. */
+   * slow, not a server of another protocol. Broken off well before its time
+   * is up: the server went away (t_proxy_gone). */
+  if (greeted && age_ms(now_ms(), t0) + 2000 < (uint64_t)wait_ms) t_proxy_gone = 1;
   proxy_report(x, greeted ? "did not reach the site in time" : "does not speak the protocol chosen", host);
 quiet:
   sock_close(s);
@@ -6061,9 +6072,24 @@ static int via_fallback(sock_t client, socks_req *rq, const char *again) {
    * once, instead of waiting out its 45 s again (fbmiss). */
   if (fbmiss_skip(rq->host)) return -1;
   proxy_ref x = fallback_ref();
-  t_proxy_greeted = 0;
+  t_proxy_greeted = 0; t_proxy_gone = 0; t_proxy_said = 0;
+  uint64_t asked_at = now_ms();
   sock_t up = proxy_open(&x, rq->host, rq->port);
-  if (up == SOCK_INVALID) { if (t_proxy_greeted) fbmiss_note(rq->host); fb_drop(rq->host); return -1; }
+  if (up == SOCK_INVALID) {
+    /* A miss is the last way out not reaching this name: it said so, or it
+     * gave no answer in its time while it was carrying other names. Not a
+     * Tor that went away under the request (started again over a new
+     * network), nor one still starting (nothing carried yet, or not since
+     * it went away): every name waiting on it then was sent the usual way
+     * for 10 minutes, and when Tor was ready a moment later nothing went
+     * to it (China: TikTok, "even with Tor connected"). */
+    uint64_t ok_at = atomic_load(&g_fb_ok_at);
+    int proven = ok_at && age_ms(asked_at, ok_at) < 10 * 60 * 1000;
+    if (t_proxy_gone) atomic_store(&g_fb_ok_at, 0);
+    else if (t_proxy_greeted && (t_proxy_said || proven)) fbmiss_note(rq->host);
+    fb_drop(rq->host);
+    return -1;
+  }
   fbmiss_clear(rq->host);
   if (socks_reply(client, rq, 1) != 0) { sock_close(up); return 0; }
   if (rq->head && rq->head_len > 0 && sock_send_all(up, (const uint8_t *)rq->head, (size_t)rq->head_len, 0) != 0) { sock_close(up); return 0; }

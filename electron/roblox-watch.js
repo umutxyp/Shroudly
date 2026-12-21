@@ -183,6 +183,7 @@ class RobloxWatch {
    * d.restart(pids)            quit these players and open Roblox again:
    *                            { success, pid } or { success: false, code, left, stopped }
    * d.log(level, msg), d.tell(id, params), d.needAdvanced()
+   * d.aided()                 Advanced mode is on: what goes around the proxy is carried by it, optional
    * d.studioReopen(at, note)   the line about Studio in the window ({ id, params }), 0: none
    * d.parent(pid)              the program that started it: { exe, name } or null (Windows), optional
    * d.reannounce()             tell Explorer the setting again, optional
@@ -449,6 +450,8 @@ class RobloxWatch {
   /* Still allowed to touch anything: the same mode, protection on. */
   _may(gen) { const d = this.d; return gen === this.gen && !!d.on() && !!d.active(); }
 
+  _aided() { try { return !!(this.d.aided && this.d.aided()); } catch { return false; } }
+
   async _tick() {
     const d = this.d;
     if (!d.on()) { this._reset(); await this._offLook(); return; }
@@ -467,6 +470,12 @@ class RobloxWatch {
     const latest = [...this.studioTold.values()].reduce((a, b) => (!a || b.at > a.at ? b : a), null);
     d.studioReopen(latest ? latest.at : 0, latest ? { id: latest.id, params: latest.params } : null);
     if (!d.active()) return;
+    // Advanced mode on: a program of Roblox's that goes around the proxy is
+    // carried by it all the same (its DNS answered with encrypted DNS, its
+    // connections changed on the way out), so there is nothing to restart
+    // and nothing to tell (issue #149: "Roblox went around Shroudly" again
+    // and again while Roblox played through Advanced mode).
+    if (this._aided()) return;
     if (d.watched) this._probe();
     const dec = decide({
       players: list.players, studios: list.studios, installers: list.installers,
@@ -505,7 +514,7 @@ class RobloxWatch {
     const d = this.d;
     // Before touching a program: still blocked right now (checked again if
     // the verdict is not fresh)?
-    if (!(await d.stillBlocked()) || !this._may(gen)) return;
+    if (!(await d.stillBlocked()) || !this._may(gen) || this._aided()) return;
     const jobs = ['player', 'studio'].filter((kind) => dec.installers[kind].length).map((kind) => this._replace(kind, dec.installers[kind], gen));
     if (dec.restartPlayers.length) jobs.push(this._restartPlayers(dec.restartPlayers, gen));
     if (dec.stuckPlayers.length) {
@@ -592,7 +601,11 @@ class RobloxWatch {
 
   /* It goes around Shroudly, and Shroudly cannot make sure that stopping it
    * is safe and that it can be started again: it is left running, and the
-   * user is asked to close it and start it again. */
+   * user is asked to close it and start it again. Advanced mode carries it
+   * as it is, without a restart: asked for too, by the autopilot's rules
+   * (never against the user's no), since a program that could not be
+   * stopped (issue #149: Roblox's player, which protects itself) often
+   * cannot be closed by the user either. */
   _leave(ps, role, why) {
     if (!ps.length) return;
     const d = this.d;
@@ -600,6 +613,7 @@ class RobloxWatch {
     if (role === 'installer') d.log('warning', `Autopilot: a Roblox installer went around Shroudly; it was left running (${why}) and the user was asked to start it again`);
     else d.log('warning', `Autopilot: Roblox went around Shroudly; it was left running (${why}) and the user was asked to open it again`);
     this._tell(role === 'installer' ? 'autoInstallerAround' : 'autoRobloxAround');
+    try { d.needAdvanced(); } catch {}
   }
 
   /* The same line to the user at most every TELL_EVERY_MS. */
