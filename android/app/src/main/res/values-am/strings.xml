@@ -349,7 +349,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">በጋራ ሞተሩ ላይ ትናንሽ የመረጋጋት ማስተካከያዎች።\nTor ስልኩ አውታረ መረብ ሲቀይር (ከWi-Fi ወደ የሞባይል ዳታ እና መልሶ) ከደቂቃዎች በኋላ ሳይሆን ወዲያውኑ እንደገና ይገናኛል።\nአውታረ መረቡ በአድራሻቸው የሚያግዳቸው የድረ ገጽ ስሞች አሁን እዚያ በሚመልስ የዚያው ድረ ገጽ ሌላ አገልጋይ ይከፈታሉ (ለምሳሌ በTTNet ላይ Roblox Studio)።\nTor በራስዎ ድልድዮች፦ Snowflake እና የTor የተለመዱ ድልድዮች በተዘጉበት ቦታ ድልድዮችዎን በቅንብሮች ውስጥ ከመጨረሻው መውጫ ስር ይለጥፉ። Tor መጀመሪያ እነሱን ይሞክራል።\nየስልኩ የራሱ የባትሪ አስተዳዳሪ Shroudlyን ቢዘጋውም (vivo፣ Xiaomi፣ Huawei፣ Samsung፣ OPPO እና ሌሎች) Shroudly አሁን ይህን ይነግራል፣ የዚያ አምራች ቅንብር የት እንዳለም ያሳያል።</string>
+    <string name="whatsNewAndroid">Tor በአዲስ አውታረ መረብ ላይ እንደገና ሲጀምር፣ እሱን የሚጠብቁ ጣቢያዎች ለ10 ደቂቃ በታገደው መንገድ ከመላክ ይልቅ Tor እንደተዘጋጀ በእሱ በኩል ያልፋሉ።\nበጋራ ሞተሩ ላይ ትናንሽ የመረጋጋት ማስተካከያዎች።\nTor ስልኩ አውታረ መረብ ሲቀይር (ከWi-Fi ወደ የሞባይል ዳታ እና መልሶ) ከደቂቃዎች በኋላ ሳይሆን ወዲያውኑ እንደገና ይገናኛል።\nአውታረ መረቡ በአድራሻቸው የሚያግዳቸው የድረ ገጽ ስሞች አሁን እዚያ በሚመልስ የዚያው ድረ ገጽ ሌላ አገልጋይ ይከፈታሉ (ለምሳሌ በTTNet ላይ Roblox Studio)።\nTor በራስዎ ድልድዮች፦ Snowflake እና የTor የተለመዱ ድልድዮች በተዘጉበት ቦታ ድልድዮችዎን በቅንብሮች ውስጥ ከመጨረሻው መውጫ ስር ይለጥፉ። Tor መጀመሪያ እነሱን ይሞክራል።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
 </resources>

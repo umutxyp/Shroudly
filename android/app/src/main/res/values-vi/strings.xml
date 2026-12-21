@@ -349,7 +349,7 @@
     <string name="upload">Tải lên</string>
     <string name="uptime">Thời gian chạy</string>
     <string name="versionLabel">Phiên bản {version}</string>
-    <string name="whatsNewAndroid">Sửa lỗi nhỏ về độ ổn định trong bộ máy dùng chung.\nTor kết nối lại ngay khi điện thoại đổi mạng (từ Wi-Fi sang dữ liệu di động và ngược lại), thay vì vài phút sau.\nCác tên của một trang bị mạng chặn theo địa chỉ giờ mở qua một máy chủ khác của chính trang đó có trả lời ở đó (chẳng hạn Roblox Studio trên TTNet).\nTor với cầu nối của riêng bạn: nơi Snowflake và các cầu nối thường dùng của Tor bị chặn, hãy dán cầu nối của bạn trong Cài đặt, ở mục lối thoát cuối cùng. Tor thử chúng trước.\nNếu trình quản lý pin riêng của điện thoại vẫn đóng Shroudly (vivo, Xiaomi, Huawei, Samsung, OPPO và các hãng khác), Shroudly giờ sẽ báo và chỉ chỗ cài đặt của hãng đó.</string>
+    <string name="whatsNewAndroid">Khi Tor khởi động lại trên mạng mới, các trang đang chờ nó sẽ đi qua Tor ngay khi sẵn sàng, thay vì bị gửi theo đường bị chặn trong 10 phút.\nSửa lỗi nhỏ về độ ổn định trong bộ máy dùng chung.\nTor kết nối lại ngay khi điện thoại đổi mạng (từ Wi-Fi sang dữ liệu di động và ngược lại), thay vì vài phút sau.\nCác tên của một trang bị mạng chặn theo địa chỉ giờ mở qua một máy chủ khác của chính trang đó có trả lời ở đó (chẳng hạn Roblox Studio trên TTNet).\nTor với cầu nối của riêng bạn: nơi Snowflake và các cầu nối thường dùng của Tor bị chặn, hãy dán cầu nối của bạn trong Cài đặt, ở mục lối thoát cuối cùng. Tor thử chúng trước.</string>
     <string name="whatsNewOk">Đã hiểu</string>
     <string name="whatsNewTitle">Có gì mới trong {version}</string>
 </resources>

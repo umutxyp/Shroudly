@@ -349,7 +349,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Small reliability fixes in the shared engine.\nTor connects again right away when your phone switches networks (Wi-Fi to mobile data and back), instead of minutes later.\nA site\'s names that a network blocks by their address now open at another of that site\'s servers that answers there (Roblox Studio on TTNet, for one).\nTor with your own bridges: where Snowflake and Tor\'s usual bridges are blocked, paste bridges you have in Settings, under the last way out. Tor tries them first.\nWhen the phone\'s own battery manager ends Shroudly anyway (vivo, Xiaomi, Huawei, Samsung, OPPO and others), Shroudly now says so and shows where that maker\'s setting is.</string>
+    <string name="whatsNewAndroid">When Tor starts again on a new network, the sites waiting for it now go through it as soon as it is ready, instead of being sent the blocked way for 10 minutes.\nSmall reliability fixes in the shared engine.\nTor connects again right away when your phone switches networks (Wi-Fi to mobile data and back), instead of minutes later.\nA site\'s names that a network blocks by their address now open at another of that site\'s servers that answers there (Roblox Studio on TTNet, for one).\nTor with your own bridges: where Snowflake and Tor\'s usual bridges are blocked, paste bridges you have in Settings, under the last way out. Tor tries them first.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
 </resources>

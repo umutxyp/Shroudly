@@ -349,7 +349,7 @@
     <string name="upload">Gesendet</string>
     <string name="uptime">Laufzeit</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Kleine Stabilitätskorrekturen in der gemeinsamen Engine.\nTor verbindet sich sofort neu, wenn das Telefon das Netz wechselt (WLAN zu Mobilfunk und zurück), statt erst Minuten später.\nNamen einer Website, die ein Netz an ihrer Adresse sperrt, öffnen jetzt über einen anderen Server derselben Website, der dort antwortet (etwa Roblox Studio bei TTNet).\nTor mit eigenen Bridges: Wo Snowflake und Tors übliche Bridges gesperrt sind, füge deine Bridges in den Einstellungen beim letzten Ausweg ein. Tor probiert sie zuerst.\nBeendet die eigene Akkuverwaltung des Telefons Shroudly trotzdem (vivo, Xiaomi, Huawei, Samsung, OPPO und andere), sagt Shroudly das jetzt und zeigt, wo die Einstellung dieses Herstellers ist.</string>
+    <string name="whatsNewAndroid">Startet Tor in einem neuen Netz neu, gehen die Seiten, die darauf warten, jetzt über Tor, sobald es bereit ist, statt 10 Minuten lang über den gesperrten Weg.\nKleine Stabilitätskorrekturen in der gemeinsamen Engine.\nTor verbindet sich sofort neu, wenn das Telefon das Netz wechselt (WLAN zu Mobilfunk und zurück), statt erst Minuten später.\nNamen einer Website, die ein Netz an ihrer Adresse sperrt, öffnen jetzt über einen anderen Server derselben Website, der dort antwortet (etwa Roblox Studio bei TTNet).\nTor mit eigenen Bridges: Wo Snowflake und Tors übliche Bridges gesperrt sind, füge deine Bridges in den Einstellungen beim letzten Ausweg ein. Tor probiert sie zuerst.</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
 </resources>

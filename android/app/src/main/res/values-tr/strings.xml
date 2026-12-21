@@ -349,7 +349,7 @@
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Ortak motorda küçük kararlılık düzeltmeleri.\nTor, telefonunuz ağ değiştirdiğinde (Wi-Fi\'dan mobil veriye ve geri) dakikalar sonra değil, hemen yeniden bağlanıyor.\nAğın adresinden engellediği site adları artık o sitenin orada cevap veren başka bir sunucusundan açılıyor (örneğin TTNet\'te Roblox Studio).\nKendi köprülerinle Tor: Snowflake ve Tor\'un hazır köprüleri engelliyse elindeki köprüleri Ayarlar\'da, son çare bölümüne yapıştır. Tor önce onları dener.\nTelefonun kendi pil yöneticisi Shroudly\'yi yine de kapatırsa (vivo, Xiaomi, Huawei, Samsung, OPPO ve diğerleri) Shroudly artık bunu söylüyor ve o markanın ayarının yerini gösteriyor.</string>
+    <string name="whatsNewAndroid">Tor yeni bir ağda yeniden başladığında, onu bekleyen siteler artık 10 dakika boyunca engelli yoldan gönderilmiyor; Tor hazır olur olmaz ondan geçiyor.\nOrtak motorda küçük kararlılık düzeltmeleri.\nTor, telefonunuz ağ değiştirdiğinde (Wi-Fi\'dan mobil veriye ve geri) dakikalar sonra değil, hemen yeniden bağlanıyor.\nAğın adresinden engellediği site adları artık o sitenin orada cevap veren başka bir sunucusundan açılıyor (örneğin TTNet\'te Roblox Studio).\nKendi köprülerinle Tor: Snowflake ve Tor\'un hazır köprüleri engelliyse elindeki köprüleri Ayarlar\'da, son çare bölümüne yapıştır. Tor önce onları dener.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
 </resources>

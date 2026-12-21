@@ -349,7 +349,7 @@
     <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
-    <string name="whatsNewAndroid">Di motora hevpar de sererastkirinên piçûk ên îstîqrarê.\nDema ku telefon torê diguhere (ji Wi-Fi bo daneyên mobîl û berevajî), Tor ne piştî çend deqeyan, yekser dîsa girê dide.\nNavên malperekê yên ku tor bi navnîşana wan asteng dike, êdî ji serverekî din ê heman malperê yê ku li wir bersiv dide vedibin (wek Roblox Studio li ser TTNet).\nTor bi pirên te yên xwe: li cihê ku Snowflake û pirên asayî yên Tor hatine astengkirin, pirên xwe di Mîhengan de, li bin riya dawî bixe. Tor pêşî wan diceribîne.\nHeke rêveberê bateriyê yê telefonê bi xwe dîsa jî Shroudly bigire (vivo, Xiaomi, Huawei, Samsung, OPPO û yên din), Shroudly niha vê dibêje û nîşan dide ka mîhenga wî çêkerî li ku ye.</string>
+    <string name="whatsNewAndroid">Dema Tor li ser torek nû ji nû ve dest pê dike, malperên ku li benda wê ne, hema ku Tor amade bû di ser wê re derbas dibin, li şûna ku 10 deqeyan ji riya astengkirî werin şandin.\nDi motora hevpar de sererastkirinên piçûk ên îstîqrarê.\nDema ku telefon torê diguhere (ji Wi-Fi bo daneyên mobîl û berevajî), Tor ne piştî çend deqeyan, yekser dîsa girê dide.\nNavên malperekê yên ku tor bi navnîşana wan asteng dike, êdî ji serverekî din ê heman malperê yê ku li wir bersiv dide vedibin (wek Roblox Studio li ser TTNet).\nTor bi pirên te yên xwe: li cihê ku Snowflake û pirên asayî yên Tor hatine astengkirin, pirên xwe di Mîhengan de, li bin riya dawî bixe. Tor pêşî wan diceribîne.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
 </resources>

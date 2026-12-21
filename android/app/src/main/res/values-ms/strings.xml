@@ -349,7 +349,7 @@
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Pembaikan kecil kestabilan dalam enjin dikongsi.\nTor bersambung semula serta-merta apabila telefon menukar rangkaian (Wi-Fi ke data mudah alih dan sebaliknya), bukan beberapa minit kemudian.\nNama tapak yang disekat rangkaian mengikut alamatnya kini dibuka melalui pelayan lain tapak yang sama yang menjawab di sana (contohnya Roblox Studio di TTNet).\nTor dengan jambatan anda sendiri: jika Snowflake dan jambatan biasa Tor disekat, tampal jambatan anda dalam Tetapan, di bawah jalan terakhir. Tor mencubanya dahulu.\nJika pengurus bateri telefon sendiri tetap menutup Shroudly (vivo, Xiaomi, Huawei, Samsung, OPPO dan lain-lain), Shroudly kini memberitahu dan menunjukkan di mana tetapan pengeluar itu.</string>
+    <string name="whatsNewAndroid">Apabila Tor bermula semula pada rangkaian baharu, laman yang menunggunya kini melaluinya sebaik sahaja ia sedia, bukan dihantar melalui laluan yang disekat selama 10 minit.\nPembaikan kecil kestabilan dalam enjin dikongsi.\nTor bersambung semula serta-merta apabila telefon menukar rangkaian (Wi-Fi ke data mudah alih dan sebaliknya), bukan beberapa minit kemudian.\nNama tapak yang disekat rangkaian mengikut alamatnya kini dibuka melalui pelayan lain tapak yang sama yang menjawab di sana (contohnya Roblox Studio di TTNet).\nTor dengan jambatan anda sendiri: jika Snowflake dan jambatan biasa Tor disekat, tampal jambatan anda dalam Tetapan, di bawah jalan terakhir. Tor mencubanya dahulu.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
 </resources>
