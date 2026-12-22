@@ -103,9 +103,9 @@ const t = suite('national-net');
   const page = fs.readFileSync(path.join(ROOT, 'app', 'page.js'), 'utf8');
   const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'locales', 'en.json'), 'utf8'));
   t.ok(/nationalOnly \? t\('nationalOnlyTitle'\)/.test(panel) && /t\('nationalOnlyBody'\)/.test(panel)
-    && /wiki\/Shutdowns-\$\{language\}/.test(panel) && /nationalOnly \? t\('nationalOnlyShort'\)/.test(page)
-    && ['nationalOnlyTitle', 'nationalOnlyShort', 'nationalOnlyBody', 'nationalOnlyHelp', 'logNationalOnly'].every((k) => en[k]),
-  'the window says it in its own words, links the guide in the user\'s language, and the header says it short');
+    && /wiki\/Shutdowns-\$\{language\}/.test(panel)
+    && ['nationalOnlyTitle', 'nationalOnlyBody', 'nationalOnlyHelp', 'logNationalOnly'].every((k) => en[k]),
+  'the window says it in its own words and links the guide in the user\'s language (the B design has no header: the Protection screen says it)');
 
   console.log(`national-net: ${t.count} passed`);
   process.exit(0);

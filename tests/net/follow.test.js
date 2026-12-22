@@ -43,7 +43,7 @@ const F = JSON.parse(read('components', 'follow.json'));
 
   const info = read('components', 'InfoPanel.js');
   const page = read('app', 'page.js');
-  t.ok(/import FOLLOW from '\.\/follow\.json'/.test(info) && /\{ id: 'follow', +label: t\('navFollow'\)/.test(page) && /activeTab === 'follow' +&& <div[^>]*><FollowSection \/><\/div>/.test(page) && /grid-cols-6/.test(page),
+  t.ok(/import FOLLOW from '\.\/follow\.json'/.test(info) && /\{ id: 'follow', +label: t\('navFollow'\)/.test(page) && /activeTab === 'follow' +&& <div[^>]*><h1[^>]*>\{t\('navFollow'\)\}<\/h1><FollowSection \/><\/div>/.test(page) && /className="nav-capsule/.test(page),
     'desktop: a tab of its own');
   const layout = read('android', 'app', 'src', 'main', 'res', 'layout', 'activity_main.xml');
   const main = read('android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly', 'MainActivity.kt');

@@ -55,7 +55,6 @@
   "ownProxyTitle": "このネットワークでは使えません",
   "noInternetBody": "このネットワークは現在インターネットにつながっていません。戻れば Shroudly は自動で続けます。",
   "nationalOnlyTitle": "この国のネットワークしか使えません",
-  "nationalOnlyShort": "国内ネットワークのみ",
   "nationalOnlyBody": "世界のほかの地域との接続が切断されています。国内のサイトはまだ開けます。アプリや VPN でもこれは回避できません。接続が戻れば Shroudly は自動で続けます。",
   "nationalOnlyHelp": "まだ役立つこと",
   "noInternet": "インターネットなし",

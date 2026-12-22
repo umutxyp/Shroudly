@@ -55,7 +55,6 @@
   "ownProxyTitle": "Tidak berfungsi pada rangkaian ini",
   "noInternetBody": "Rangkaian ini tiada internet sekarang. Shroudly akan teruskan sendiri apabila ia kembali.",
   "nationalOnlyTitle": "Hanya rangkaian negara ini yang berfungsi",
-  "nationalOnlyShort": "Rangkaian nasional sahaja",
   "nationalOnlyBody": "Sambungan ke seluruh dunia terputus; laman dalam negara masih terbuka. Tiada aplikasi atau VPN yang dapat melepasinya. Shroudly akan meneruskan sendiri apabila sambungan kembali.",
   "nationalOnlyHelp": "Apa yang masih boleh membantu",
   "noInternet": "Tiada internet",

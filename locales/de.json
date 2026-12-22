@@ -55,7 +55,6 @@
   "ownProxyTitle": "In diesem Netz geht es nicht",
   "noInternetBody": "Dieses Netz hat gerade kein Internet. Shroudly macht von selbst weiter, sobald es wieder da ist.",
   "nationalOnlyTitle": "Nur das Netz dieses Landes funktioniert",
-  "nationalOnlyShort": "Nur nationales Netz",
   "nationalOnlyBody": "Die Verbindung zum Rest der Welt ist gekappt; Seiten im eigenen Land öffnen sich noch. Keine App und kein VPN kommt daran vorbei. Shroudly macht von selbst weiter, sobald sie wieder da ist.",
   "nationalOnlyHelp": "Was noch helfen kann",
   "noInternet": "Kein Internet",

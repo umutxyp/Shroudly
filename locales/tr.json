@@ -55,7 +55,6 @@
   "ownProxyTitle": "Bu ağda çalışmıyor",
   "noInternetBody": "Bu ağda şu anda internet yok. Geri geldiğinde Shroudly kendiliğinden devam eder.",
   "nationalOnlyTitle": "Sadece ülkenin kendi ağı çalışıyor",
-  "nationalOnlyShort": "Sadece ulusal ağ",
   "nationalOnlyBody": "Dünyanın geri kalanıyla bağlantı kesik; ülke içindeki siteler hâlâ açılıyor. Hiçbir uygulama ya da VPN bunu aşamaz. Bağlantı geri geldiğinde Shroudly kendiliğinden devam eder.",
   "nationalOnlyHelp": "Yine de işe yarayabilecekler",
   "noInternet": "İnternet yok",

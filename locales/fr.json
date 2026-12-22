@@ -55,7 +55,6 @@
   "ownProxyTitle": "Ne fonctionne pas sur ce réseau",
   "noInternetBody": "Ce réseau n’a pas d’Internet pour le moment. Shroudly reprendra tout seul quand il reviendra.",
   "nationalOnlyTitle": "Seul le réseau de ce pays fonctionne",
-  "nationalOnlyShort": "Réseau national seulement",
   "nationalOnlyBody": "La connexion avec le reste du monde est coupée ; les sites du pays s’ouvrent encore. Aucune appli ni aucun VPN ne passe outre. Shroudly reprendra tout seul quand elle reviendra.",
   "nationalOnlyHelp": "Ce qui peut encore aider",
   "noInternet": "Pas d’Internet",

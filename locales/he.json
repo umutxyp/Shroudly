@@ -55,7 +55,6 @@
   "ownProxyTitle": "לא עובד ברשת הזו",
   "noInternetBody": "ברשת הזו אין כרגע אינטרנט. Shroudly ימשיך מעצמו כשהוא יחזור.",
   "nationalOnlyTitle": "רק הרשת של המדינה הזו עובדת",
-  "nationalOnlyShort": "רשת לאומית בלבד",
   "nationalOnlyBody": "החיבור לשאר העולם מנותק; אתרים בתוך המדינה עדיין נפתחים. אף אפליקציה או VPN לא יכולים לעקוף את זה. Shroudly ימשיך מעצמו כשהחיבור יחזור.",
   "nationalOnlyHelp": "מה עוד יכול לעזור",
   "noInternet": "אין אינטרנט",

@@ -55,7 +55,6 @@
   "ownProxyTitle": "Không hoạt động trên mạng này",
   "noInternetBody": "Mạng này hiện không có Internet. Shroudly sẽ tự tiếp tục khi có lại.",
   "nationalOnlyTitle": "Chỉ mạng trong nước hoạt động",
-  "nationalOnlyShort": "Chỉ mạng quốc gia",
   "nationalOnlyBody": "Kết nối với phần còn lại của thế giới đã bị cắt; các trang trong nước vẫn mở được. Không ứng dụng hay VPN nào vượt qua được điều này. Shroudly sẽ tự tiếp tục khi kết nối trở lại.",
   "nationalOnlyHelp": "Điều gì vẫn có thể giúp",
   "noInternet": "Không có Internet",

@@ -55,7 +55,6 @@
   "ownProxyTitle": "Bu tarmoqda ishlamayapti",
   "noInternetBody": "Bu tarmoqda hozir internet yoʻq. U qaytganda Shroudly oʻzi davom etadi.",
   "nationalOnlyTitle": "Faqat shu mamlakat tarmogʻi ishlayapti",
-  "nationalOnlyShort": "Faqat milliy tarmoq",
   "nationalOnlyBody": "Dunyoning qolgan qismi bilan aloqa uzilgan; mamlakat ichidagi saytlar hali ochilmoqda. Buni hech bir ilova yoki VPN chetlab oʻta olmaydi. Aloqa qaytganda Shroudly oʻzi davom etadi.",
   "nationalOnlyHelp": "Yana nima yordam berishi mumkin",
   "noInternet": "Internet yoʻq",
