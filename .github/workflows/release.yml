@@ -697,7 +697,7 @@ jobs:
           ver=$(node -p "require('./package.json').version")
 
           # The APK on GitHub: the app signing key, GitHub update check.
-          (cd android && ANDROID_KEYSTORE="$ks" ./gradlew --no-daemon testDebugUnitTest assembleRelease)
+          (cd android && ANDROID_KEYSTORE="$ks" bash scripts/gradle-retry.sh --no-daemon testDebugUnitTest assembleRelease)
           mkdir -p dist
           cp android/app/build/outputs/apk/release/app-release.apk "dist/Shroudly-$ver-Android.apk"
           bt="$ANDROID_HOME/build-tools/36.0.0"
@@ -706,7 +706,7 @@ jobs:
           # The same app for 64-bit ARM phones only, and without Tor (issue #75):
           # each looks for updates of its own kind (Versions.apkUrl).
           for v in arm64 lite; do
-            (cd android && ANDROID_KEYSTORE="$ks" ./gradlew --no-daemon -Pshroudly.variant=$v assembleRelease)
+            (cd android && ANDROID_KEYSTORE="$ks" bash scripts/gradle-retry.sh --no-daemon -Pshroudly.variant=$v assembleRelease)
             cp android/app/build/outputs/apk/release/app-release.apk "dist/Shroudly-$ver-Android-$v.apk"
             "$bt/apksigner" verify --print-certs "dist/Shroudly-$ver-Android-$v.apk" | grep -qi "Signer #1 certificate SHA-256 digest: $CERT_SHA256"
           done
@@ -724,7 +724,7 @@ jobs:
             ANDROID_UPLOAD_KEY_ALIAS="$ANDROID_KEY_ALIAS"
             ANDROID_UPLOAD_KEY_PASSWORD="$ANDROID_KEY_PASSWORD"
           fi
-          (cd android && ANDROID_UPLOAD_KEYSTORE="$uks" ./gradlew --no-daemon -Pshroudly.store=play bundleRelease)
+          (cd android && ANDROID_UPLOAD_KEYSTORE="$uks" bash scripts/gradle-retry.sh --no-daemon -Pshroudly.store=play bundleRelease)
           mkdir -p play
           cp android/app/build/outputs/bundle/release/app-release.aab "play/Shroudly-$ver.aab"
           # Signed, and by which key (jarsigner's many warnings about the

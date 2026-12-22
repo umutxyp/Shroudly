@@ -117,7 +117,6 @@
     <string name="appSection">ऐप्लिकेशन</string>
     <string name="autoRawBlocked">यह नेटवर्क {app} के कनेक्शन रोक देता है, और Shroudly की कोई भी तकनीक पार नहीं हो पाई। {app} की अपनी प्रॉक्सी सेटिंग या कोई VPN इस्तेमाल करें।</string>
     <string name="autoRawUnreachable">{app} अपने सर्वर तक नहीं पहुँच पा रहा: यह नेटवर्क उनके पते ब्लॉक करता है, और कहीं और मौजूद सर्वर के बिना Shroudly इसे पार नहीं कर सकता। {app} की अपनी प्रॉक्सी सेटिंग या कोई VPN इस्तेमाल करें।</string>
-    <string name="bypassed">बायपास किए गए</string>
     <string name="connections">कनेक्शन</string>
     <string name="connsAdAllow">जाने दें</string>
     <string name="connsAdStopped">{count} बार रोका गया</string>
@@ -167,7 +166,6 @@
     <string name="dnsServerStrictDesc">जवाब न देने पर भी किसी और से नहीं पूछा जाता: तब नाम खोज तब तक विफल रहती है जब तक यह जवाब न दे। किसी सर्वर को परखने के लिए, या जब कोई और आपकी खोजें न देखे।</string>
     <string name="dnsServerUse">इस्तेमाल करें</string>
     <string name="dnsServerUseAnyway">फिर भी इस्तेमाल करें</string>
-    <string name="download">डाउनलोड</string>
     <string name="excludedApps">Shroudly को छोड़कर चलने वाले ऐप्स</string>
     <string name="excludedAppsCount">Shroudly को छोड़कर चलने वाले ऐप्स: {count}</string>
     <string name="excludedAppsDesc">इनका ट्रैफ़िक Shroudly से गुज़रे बिना सीधे बाहर जाता है: जैसे कोई गेम जिसे इसकी ज़रूरत नहीं।</string>
@@ -184,9 +182,13 @@
     <string name="helpOthersBody">जिन देशों में इंटरनेट सेंसर होता है वहाँ के लोग रुकावटें पार करने के लिए इस फ़ोन के कनेक्शन का थोड़ा-सा हिस्सा इस्तेमाल कर सकते हैं। फ़ोन पर यह काम इसी के लिए बना एक मुफ़्त ऐप करता है, और उसे वहीं चालू और बंद किया जाता है: Psiphon का Conduit, या Orbot का Kindness Mode। यह आपके लिए सुरक्षित है: वे आपके फ़ोन या नेटवर्क तक नहीं पहुँच सकते, और जो साइटें वे खोलते हैं वे कभी आपका पता नहीं देखतीं।</string>
     <string name="helpOthersConduit">Conduit (Psiphon)</string>
     <string name="helpOthersOrbot">Orbot (Tor)</string>
+    <string name="homeSitesOpened">खुली साइटें</string>
     <string name="inactive">निष्क्रिय</string>
     <string name="language">भाषा</string>
     <string name="languageSystem">सिस्टम डिफ़ॉल्ट</string>
+    <string name="lastOpenedKnown">ब्लॉक थी · {strategy} से</string>
+    <string name="lastOpenedTitle">{host} खुल गई</string>
+    <string name="lastOpenedVia">ब्लॉक थी · {strategy} से, {time}</string>
     <string name="lastResort">जब कुछ और काम न करे: Tor नेटवर्क</string>
     <string name="lastResortAsks">पहली बार इस्तेमाल से पहले Shroudly आपसे पूछता है।</string>
     <string name="lastResortDesc">जिस साइट को कोई तकनीक नहीं खोल पाती, वह Tor से होकर खुलती है, और Tor तक Snowflake से पहुँचा जाता है: स्वयंसेवकों के कनेक्शन, जिनमें वे सब शामिल हैं जिन्होंने “सेंसर वाले देशों के लोगों की मदद करें” चालू किया है। यह धीमा है, और कुछ साइटें Tor से आने वालों से कैप्चा माँगती हैं। Tor तभी शुरू होता है जब किसी साइट को उसकी ज़रूरत हो।</string>
@@ -201,6 +203,7 @@
     <string name="liteOfferGet">पूरा संस्करण पाएँ</string>
     <string name="liteOfferNotice">इस नेटवर्क पर कोई भी तरीका {host} को नहीं खोल पाता। Tor वाला Shroudly का पूरा संस्करण इसे खोल सकता है। उसे पाने के लिए Shroudly खोलें।</string>
     <string name="liteOfferTitle">{host} यहाँ ब्लॉक ही रहता है</string>
+    <string name="logAll">सभी</string>
     <string name="logEntries">प्रविष्टियाँ: {count}</string>
     <string name="logoAccent">रंग आइकन के अनुसार</string>
     <string name="logoAccentDesc">ऐप का रंग चुने गए आइकन से मेल खाता है। ऊपर कोई रंग चुनने पर यह बंद हो जाता है।</string>
@@ -211,6 +214,10 @@
     <string name="logoStyles">शैलियाँ</string>
     <string name="logoSwatch">लोगो {total} में से {n}</string>
     <string name="logsCopied">कॉपी हो गया</string>
+    <string name="logsOpened">खुली हुई</string>
+    <string name="logsSearch">लॉग में खोजें</string>
+    <string name="logsTries">{count} कोशिशें</string>
+    <string name="logsWarnings">चेतावनियाँ</string>
     <string name="madeBy">Codeshare Technology Ltd का एक उत्पाद</string>
     <string name="nationalOnlyBody">बाकी दुनिया से कनेक्शन कटा हुआ है; देश के अंदर की साइटें अब भी खुलती हैं। कोई ऐप या VPN इसे पार नहीं कर सकता। कनेक्शन लौटने पर Shroudly अपने-आप जारी रखेगा।</string>
     <string name="nationalOnlyHelp">अब भी क्या मदद कर सकता है</string>
@@ -221,6 +228,8 @@
     <string name="navProtection">सुरक्षा</string>
     <string name="navSettings">सेटिंग्स</string>
     <string name="navStats">आँकड़े</string>
+    <string name="netMobile">मोबाइल डेटा</string>
+    <string name="netWired">वायर्ड</string>
     <string name="noLogs">अभी तक कोई लॉग प्रविष्टि नहीं</string>
     <string name="notProtected">सुरक्षित नहीं</string>
     <string name="noticeClose">बंद करें</string>
@@ -229,6 +238,8 @@
     <string name="onlineNowDesc">दुनिया भर में इस समय Shroudly इस्तेमाल कर रहे लोग</string>
     <string name="openSourceDesc">Shroudly मुफ़्त है और MIT लाइसेंस के तहत ओपन सोर्स है: कोई भी इसका कोड पढ़, जाँच और बिल्ड कर सकता है।</string>
     <string name="openSourceTitle">ओपन सोर्स</string>
+    <string name="orbOff">बंद</string>
+    <string name="orbOn">चालू</string>
     <string name="ownServer">अपना सर्वर</string>
     <string name="ownServerDesc">हर साइट आपके बताए सर्वर से होकर जाती है: उसका SOCKS5, HTTP, Shadowsocks, VLESS या Trojan लिंक यहाँ चिपकाएँ। इंटरनेट बंद होने पर देश के अंदर का ऐसा सर्वर जो अब भी दुनिया तक पहुँचता हो, बाहर निकलने का रास्ता है। वह सर्वर देखता है कि आप कौन-सी साइटें खोलते हैं: केवल ऐसा सर्वर इस्तेमाल करें जिस पर आपको भरोसा हो।</string>
     <string name="ownServerDown">आपका अपना सर्वर काम नहीं कर रहा</string>
@@ -298,7 +309,15 @@
     <string name="start">सुरक्षा शुरू करें</string>
     <string name="startFailed">सुरक्षा शुरू नहीं की जा सकी</string>
     <string name="starting">शुरू हो रहा है…</string>
+    <string name="statsDaily">रोज़ का ट्रैफ़िक</string>
+    <string name="statsDays">{count} दिन</string>
+    <string name="statsFirstTry">पहली कोशिश में</string>
     <string name="statsInactiveHint">लाइव ट्रैफ़िक देखने के लिए सुरक्षा शुरू करें।</string>
+    <string name="statsNoneYet">जो साइटें Shroudly रोक के बावजूद खोलता है, वे यहाँ दिखेंगी।</string>
+    <string name="statsSites">साइटें</string>
+    <string name="statsSpan">अवधि</string>
+    <string name="statsToday">आज</string>
+    <string name="statsTopSites">सबसे ज़्यादा खुली साइटें</string>
     <string name="stop">सुरक्षा बंद करें</string>
     <string name="stopping">बंद हो रहा है…</string>
     <string name="stratAuto">स्वचालित (अनुशंसित)</string>
@@ -323,8 +342,6 @@
     <string name="tabGeneral">सामान्य</string>
     <string name="tabSharing">सर्वर और साझा करना</string>
     <string name="tagline">अदृश्य। अजेय।</string>
-    <string name="tapToStart">शुरू करने के लिए टैप करें</string>
-    <string name="tapToStop">रोकने के लिए टैप करें</string>
     <string name="testing">परीक्षण हो रहा है…</string>
     <string name="theme">थीम</string>
     <string name="themeDark">डार्क</string>
@@ -350,10 +367,10 @@
     <string name="updLater">बाद में</string>
     <string name="updReady">संस्करण {version} इंस्टॉल होने के लिए तैयार है</string>
     <string name="updRestartNow">अभी फिर से शुरू करें</string>
-    <string name="upload">अपलोड</string>
     <string name="uptime">सक्रिय समय</string>
     <string name="versionLabel">संस्करण {version}</string>
-    <string name="whatsNewAndroid">नया रूप: शांत रंग और लाइट थीम जो आपके डिवाइस के अनुसार चलती है (या इसे सेटिंग्स में चुनें)।\nजब Tor नए नेटवर्क पर फिर से शुरू होता है, तो उसका इंतज़ार कर रही साइटें 10 मिनट तक ब्लॉक रास्ते से भेजे जाने के बजाय, Tor तैयार होते ही उससे जाती हैं।\nसाझा इंजन में स्थिरता के छोटे सुधार।\nफ़ोन के नेटवर्क बदलने पर (Wi-Fi से मोबाइल डेटा और वापस) Tor कुछ मिनट बाद नहीं, तुरंत फिर से जुड़ता है।\nकिसी साइट के जिन नामों को नेटवर्क उनके पते से रोकता है, वे अब उसी साइट के किसी दूसरे सर्वर से खुलते हैं जो वहाँ जवाब देता है (जैसे TTNet पर Roblox Studio)।</string>
+    <string name="wasBlocked">ब्लॉक थी</string>
+    <string name="whatsNewAndroid">कंप्यूटर की तरह हर स्क्रीन नए सिरे से: सुरक्षा स्क्रीन आपका नेटवर्क, खुली साइटें और आख़िरी साइट दिखाती है; आँकड़े आज, इस हफ़्ते या इस महीने को आपकी मुख्य साइटों के साथ दिखाते हैं; लॉग पढ़ना और खोजना आसान है।</string>
     <string name="whatsNewOk">समझ गया</string>
     <string name="whatsNewTitle">{version} में नया क्या है</string>
 </resources>

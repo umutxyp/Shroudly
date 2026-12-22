@@ -117,7 +117,6 @@
     <string name="appSection">အပလီကေးရှင်း</string>
     <string name="autoRawBlocked">ဤကွန်ရက်က {app} ၏ ချိတ်ဆက်မှုများကို တားဆီးထားပြီး Shroudly ၏ နည်းလမ်းများထဲမှ တစ်ခုမျှ မဖြတ်ကျော်နိုင်ခဲ့ပါ။ {app} ၏ ကိုယ်ပိုင် proxy ဆက်တင် သို့မဟုတ် VPN ကို သုံးပါ။</string>
     <string name="autoRawUnreachable">{app} သည် ၎င်း၏ ဆာဗာများထံ မရောက်နိုင်ပါ။ ဤကွန်ရက်က ၎င်းတို့၏ လိပ်စာများကို ပိတ်ဆို့ထားပြီး အခြားနေရာရှိ ဆာဗာတစ်ခု မရှိဘဲ Shroudly က ထိုပိတ်ဆို့မှုကို မကျော်ဖြတ်နိုင်ပါ။ {app} ၏ ကိုယ်ပိုင် proxy ဆက်တင် သို့မဟုတ် VPN ကို သုံးပါ။</string>
-    <string name="bypassed">ကျော်ဖြတ်ပြီး</string>
     <string name="connections">ချိတ်ဆက်မှုများ</string>
     <string name="connsAdAllow">ခွင့်ပြုရန်</string>
     <string name="connsAdStopped">{count} ကြိမ် ရပ်ထားသည်</string>
@@ -167,7 +166,6 @@
     <string name="dnsServerStrictDesc">၎င်း မဖြေကြားသည့်အခါပင် အခြားဆာဗာကို မမေးပါ။ ထိုအခါ ၎င်း ဖြေကြားသည်အထိ အမည်ရှာဖွေမှုများ မအောင်မြင်ပါ။ ဆာဗာတစ်ခုကို စမ်းသပ်ရန် သို့မဟုတ် သင့်ရှာဖွေမှုများကို အခြားမည်သူမျှ မမြင်သင့်သည့်အခါ အသုံးပြုပါ။</string>
     <string name="dnsServerUse">အသုံးပြုရန်</string>
     <string name="dnsServerUseAnyway">မည်သို့ပင်ဖြစ်စေ အသုံးပြုရန်</string>
-    <string name="download">ဒေါင်းလုဒ်</string>
     <string name="excludedApps">Shroudly ကို ကျော်သွားသော အက်ပ်များ</string>
     <string name="excludedAppsCount">Shroudly ကို ကျော်သွားသော အက်ပ်များ: {count}</string>
     <string name="excludedAppsDesc">၎င်းတို့၏ ဒေတာသွားလာမှုသည် Shroudly ကို မဖြတ်ဘဲ တိုက်ရိုက်ထွက်သည်- ဥပမာ မလိုအပ်သော ဂိမ်းတစ်ခု။</string>
@@ -184,9 +182,13 @@
     <string name="helpOthersBody">အင်တာနက်ကို ဆင်ဆာလုပ်သော နိုင်ငံများရှိ လူများသည် ပိတ်ဆို့မှုများကို ကျော်ဖြတ်ရန် ဤဖုန်း၏ ချိတ်ဆက်မှု အနည်းငယ်ကို အသုံးပြုနိုင်သည်။ ဖုန်းပေါ်တွင် ဤအလုပ်ကို ယင်းအတွက် ပြုလုပ်ထားသော အခမဲ့ အက်ပ်က လုပ်ဆောင်ပြီး ဖွင့်ပိတ်ကိုလည်း ထိုနေရာတွင် လုပ်ရသည်- Psiphon ၏ Conduit သို့မဟုတ် Orbot ၏ Kindness Mode။ သင့်အတွက် ဘေးကင်းသည်- ၎င်းတို့သည် သင့်ဖုန်း သို့မဟုတ် ကွန်ရက်ထဲသို့ မရောက်နိုင်ဘဲ ၎င်းတို့ဖွင့်သော ဝဘ်ဆိုက်များသည် သင့်လိပ်စာကို ဘယ်တော့မှ မမြင်ရပါ။</string>
     <string name="helpOthersConduit">Conduit (Psiphon)</string>
     <string name="helpOthersOrbot">Orbot (Tor)</string>
+    <string name="homeSitesOpened">ဖွင့်ခဲ့သော ဆိုက်များ</string>
     <string name="inactive">ပိတ်ထားသည်</string>
     <string name="language">ဘာသာစကား</string>
     <string name="languageSystem">စနစ်မူလ</string>
+    <string name="lastOpenedKnown">ပိတ်ဆို့ခံထားရသည် · {strategy} ဖြင့်</string>
+    <string name="lastOpenedTitle">{host} ပွင့်ပြီ</string>
+    <string name="lastOpenedVia">ပိတ်ဆို့ခံထားရသည် · {strategy} ဖြင့်၊ {time}</string>
     <string name="lastResort">အခြားနည်းလမ်း မရတော့သည့်အခါ - Tor ကွန်ရက်</string>
     <string name="lastResortAsks">ပထမဆုံး အသုံးမပြုမီ Shroudly က သင့်ကို မေးပါမည်။</string>
     <string name="lastResortDesc">မည်သည့်နည်းလမ်းဖြင့်မျှ မဖွင့်နိုင်သော ဝဘ်ဆိုက်ကို Tor မှတစ်ဆင့် ဖွင့်ပါသည်။ Tor သို့ Snowflake ဖြင့် ရောက်ပါသည် - စေတနာ့ဝန်ထမ်းများ၏ ချိတ်ဆက်မှုများဖြစ်ပြီး “ဆင်ဆာဖြတ်ခံရသော နိုင်ငံများမှ လူများကို ကူညီပါ” ကို ဖွင့်ထားသူအားလုံး ပါဝင်ပါသည်။ ပိုနှေးပြီး အချို့ဝဘ်ဆိုက်များက Tor မှလာသူများကို captcha တောင်းပါသည်။ ဝဘ်ဆိုက်တစ်ခု လိုအပ်မှသာ Tor စတင်ပါသည်။</string>
@@ -201,6 +203,7 @@
     <string name="liteOfferGet">ဗားရှင်းအပြည့် ရယူရန်</string>
     <string name="liteOfferNotice">ဤကွန်ရက်တွင် မည်သည့်နည်းလမ်းကမျှ {host} ကို မဖွင့်နိုင်ပါ။ Tor ပါသော Shroudly ဗားရှင်းအပြည့်က ဖွင့်ပေးနိုင်သည်။ ရယူရန် Shroudly ကို ဖွင့်ပါ။</string>
     <string name="liteOfferTitle">{host} ကို ဤနေရာတွင် ပိတ်ထားဆဲဖြစ်သည်</string>
+    <string name="logAll">အားလုံး</string>
     <string name="logEntries">မှတ်တမ်း: {count}</string>
     <string name="logoAccent">အရောင်က အိုင်ကွန်ကို လိုက်သည်</string>
     <string name="logoAccentDesc">အက်ပ်၏ အရောင်သည် ရွေးထားသော အိုင်ကွန်နှင့် ကိုက်ညီသည်။ အပေါ်က အရောင်ရွေးလျှင် ဤအရာ ပိတ်သည်။</string>
@@ -211,6 +214,10 @@
     <string name="logoStyles">ပုံစံများ</string>
     <string name="logoSwatch">လိုဂို {total} ခုအနက် {n}</string>
     <string name="logsCopied">ကူးယူပြီး</string>
+    <string name="logsOpened">ဖွင့်ပြီး</string>
+    <string name="logsSearch">မှတ်တမ်းတွင် ရှာရန်</string>
+    <string name="logsTries">{count} ကြိမ် ကြိုးစား</string>
+    <string name="logsWarnings">သတိပေးချက်များ</string>
     <string name="madeBy">Codeshare Technology Ltd ၏ ထုတ်ကုန်</string>
     <string name="nationalOnlyBody">ကမ္ဘာ့ကျန်အပိုင်းနှင့် ချိတ်ဆက်မှု ပြတ်တောက်နေသည်။ နိုင်ငံတွင်းဆိုက်များ ဖွင့်၍ရဆဲဖြစ်သည်။ မည်သည့်အက်ပ် သို့မဟုတ် VPN မျှ ၎င်းကို မကျော်နိုင်ပါ။ ချိတ်ဆက်မှု ပြန်ရလာသောအခါ Shroudly ကိုယ်တိုင် ဆက်လုပ်မည်။</string>
     <string name="nationalOnlyHelp">အခြား ဘာက ကူညီနိုင်သနည်း</string>
@@ -221,6 +228,8 @@
     <string name="navProtection">ကာကွယ်မှု</string>
     <string name="navSettings">ဆက်တင်များ</string>
     <string name="navStats">စာရင်းအင်း</string>
+    <string name="netMobile">မိုဘိုင်းဒေတာ</string>
+    <string name="netWired">ကြိုးဖြင့်</string>
     <string name="noLogs">မှတ်တမ်း မရှိသေးပါ</string>
     <string name="notProtected">ကာကွယ်မထားပါ</string>
     <string name="noticeClose">ပိတ်မည်</string>
@@ -229,6 +238,8 @@
     <string name="onlineNowDesc">ယခုအချိန် Shroudly ကို သုံးနေသူများ (ကမ္ဘာတစ်ဝှမ်း)</string>
     <string name="openSourceDesc">Shroudly သည် MIT လိုင်စင်ဖြင့် အခမဲ့ ပွင့်လင်းရင်းမြစ် ဆော့ဖ်ဝဲ ဖြစ်သည်: မည်သူမဆို ၎င်း၏ ကုဒ်ကို ဖတ်ရှု၊ စစ်ဆေး၊ တည်ဆောက်နိုင်သည်။</string>
     <string name="openSourceTitle">ပွင့်လင်းရင်းမြစ်</string>
+    <string name="orbOff">ပိတ်ထား</string>
+    <string name="orbOn">ဖွင့်ထား</string>
     <string name="ownServer">ကိုယ်ပိုင် ဆာဗာ</string>
     <string name="ownServerDesc">ဆိုက်တိုင်းသည် သင်သတ်မှတ်သော ဆာဗာမှတစ်ဆင့် သွားသည်- ၎င်း၏ SOCKS5၊ HTTP၊ Shadowsocks၊ VLESS သို့မဟုတ် Trojan လင့်ခ်ကို ကူးထည့်ပါ။ အင်တာနက် ဖြတ်တောက်ခံရချိန်တွင် ကမ္ဘာကို ရောက်နိုင်ဆဲဖြစ်သော နိုင်ငံတွင်း ဆာဗာသည် ထွက်ပေါက်တစ်ခု ဖြစ်သည်။ ထိုဆာဗာသည် သင်ဖွင့်သော ဆိုက်များကို မြင်သည်- သင်ယုံကြည်သော ဆာဗာကိုသာ အသုံးပြုပါ။</string>
     <string name="ownServerDown">ကိုယ်ပိုင် ဆာဗာ အလုပ်မလုပ်ပါ</string>
@@ -298,7 +309,15 @@
     <string name="start">ကာကွယ်မှု စတင်ရန်</string>
     <string name="startFailed">ကာကွယ်မှု စတင်၍ မရပါ</string>
     <string name="starting">စတင်နေသည်…</string>
+    <string name="statsDaily">နေ့စဉ် traffic</string>
+    <string name="statsDays">{count} ရက်</string>
+    <string name="statsFirstTry">ပထမအကြိမ်တွင်</string>
     <string name="statsInactiveHint">တိုက်ရိုက် ဒေတာအသွားအလာကို ကြည့်ရန် ကာကွယ်မှု စတင်ပါ။</string>
+    <string name="statsNoneYet">Shroudly က ပိတ်ဆို့မှုကို ကျော်ပြီး ဖွင့်ပေးသည့် ဆိုက်များ ဤနေရာတွင် ပေါ်လာမည်။</string>
+    <string name="statsSites">ဆိုက်</string>
+    <string name="statsSpan">ကာလ</string>
+    <string name="statsToday">ယနေ့</string>
+    <string name="statsTopSites">အများဆုံး ဖွင့်ခဲ့သည့် ဆိုက်များ</string>
     <string name="stop">ကာကွယ်မှု ရပ်ရန်</string>
     <string name="stopping">ရပ်နေသည်…</string>
     <string name="stratAuto">အလိုအလျောက် (အကြံပြု)</string>
@@ -323,8 +342,6 @@
     <string name="tabGeneral">အထွေထွေ</string>
     <string name="tabSharing">ဆာဗာနှင့် မျှဝေခြင်း</string>
     <string name="tagline">မမြင်ရ။ မတားဆီးနိုင်။</string>
-    <string name="tapToStart">စတင်ရန် နှိပ်ပါ</string>
-    <string name="tapToStop">ရပ်ရန် နှိပ်ပါ</string>
     <string name="testing">စမ်းသပ်နေသည်…</string>
     <string name="theme">အပြင်အဆင်</string>
     <string name="themeDark">အမှောင်</string>
@@ -350,10 +367,10 @@
     <string name="updLater">နောက်မှ</string>
     <string name="updReady">ဗားရှင်း {version} ကို ထည့်သွင်းရန် အသင့်ဖြစ်ပါပြီ</string>
     <string name="updRestartNow">ယခု ပြန်စတင်ရန်</string>
-    <string name="upload">အပ်လုဒ်</string>
     <string name="uptime">လုပ်ဆောင်ချိန်</string>
     <string name="versionLabel">ဗားရှင်း {version}</string>
-    <string name="whatsNewAndroid">အသွင်အပြင်အသစ်- ပိုငြိမ်သက်သော အရောင်များနှင့် သင့်စက်အတိုင်း လိုက်ပြောင်းသော အလင်းအပြင်အဆင် (သို့မဟုတ် ဆက်တင်များတွင် ရွေးပါ)။\nကွန်ရက်အသစ်တွင် Tor ပြန်စသည့်အခါ ၎င်းကိုစောင့်နေသော ဆိုက်များသည် ပိတ်ဆို့ထားသောလမ်းဖြင့် ၁၀ မိနစ်ကြာ မပို့တော့ဘဲ Tor အသင့်ဖြစ်သည်နှင့် ၎င်းမှတစ်ဆင့် သွားသည်။\nမျှဝေထားသော အင်ဂျင်တွင် တည်ငြိမ်မှုဆိုင်ရာ ပြင်ဆင်ချက်အသေးများ။\nဖုန်းက ကွန်ရက်ပြောင်းသည့်အခါ (Wi-Fi မှ မိုဘိုင်းဒေတာသို့ နှင့် ပြန်) Tor သည် မိနစ်အနည်းငယ်ကြာမှမဟုတ်ဘဲ ချက်ချင်း ပြန်ချိတ်ဆက်သည်။\nကွန်ရက်က လိပ်စာဖြင့် ပိတ်ထားသော ဆိုက်အမည်များကို ယခု ထိုနေရာတွင် တုံ့ပြန်သော တူညီသည့်ဆိုက်၏ အခြားဆာဗာမှတစ်ဆင့် ဖွင့်နိုင်ပါပြီ (ဥပမာ TTNet ပေါ်ရှိ Roblox Studio)။</string>
+    <string name="wasBlocked">ပိတ်ဆို့ခံထားရသည်</string>
+    <string name="whatsNewAndroid">ကွန်ပျူတာကဲ့သို့ မျက်နှာပြင်အားလုံး ပြန်လည်ဒီဇိုင်းဆွဲထားသည်- ကာကွယ်မှုတွင် သင့်ကွန်ရက်၊ ဖွင့်ခဲ့သည့် ဆိုက်များနှင့် နောက်ဆုံးတစ်ခုကို ပြသည်။ စာရင်းအင်းတွင် ယနေ့၊ ဤအပတ် သို့မဟုတ် ဤလကို သင်အသုံးအများဆုံး ဆိုက်များနှင့်အတူ ပြသည်။ မှတ်တမ်းများ ဖတ်ရှာရ ပိုလွယ်သည်။</string>
     <string name="whatsNewOk">နားလည်ပါပြီ</string>
     <string name="whatsNewTitle">{version} တွင် အသစ်များ</string>
 </resources>

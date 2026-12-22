@@ -117,7 +117,6 @@
     <string name="appSection">应用程序</string>
     <string name="autoRawBlocked">此网络阻断了 {app} 的连接，Shroudly 的所有技术都未能突破。请使用 {app} 自带的代理设置或 VPN。</string>
     <string name="autoRawUnreachable">{app} 无法连接到其服务器：此网络封锁了这些服务器的地址，而没有位于别处的服务器，Shroudly 无法绕过这一点。请使用 {app} 自带的代理设置或 VPN。</string>
-    <string name="bypassed">已绕过</string>
     <string name="connections">连接</string>
     <string name="connsAdAllow">放行</string>
     <string name="connsAdStopped">已阻止 {count} 次</string>
@@ -167,7 +166,6 @@
     <string name="dnsServerStrictDesc">即使它不响应，也不会询问其他服务器：此时域名解析会失败，直到它响应。适用于测试服务器，或不希望其他任何人看到你的查询时。</string>
     <string name="dnsServerUse">使用</string>
     <string name="dnsServerUseAnyway">仍然使用</string>
-    <string name="download">下载</string>
     <string name="excludedApps">绕过 Shroudly 的应用</string>
     <string name="excludedAppsCount">绕过 Shroudly 的应用：{count}</string>
     <string name="excludedAppsDesc">它们的流量直接出去，不经过 Shroudly：例如不需要它的游戏。</string>
@@ -184,9 +182,13 @@
     <string name="helpOthersBody">互联网受审查国家的人们可以借用这部手机的一小部分网络连接来绕过封锁。在手机上，这由专门为此打造的免费应用完成，开关也在应用里：Psiphon 的 Conduit，或 Orbot 的 Kindness Mode。这对你是安全的：他们无法访问你的手机或网络，他们打开的网站也永远看不到你的地址。</string>
     <string name="helpOthersConduit">Conduit（Psiphon）</string>
     <string name="helpOthersOrbot">Orbot（Tor）</string>
+    <string name="homeSitesOpened">已打开网站</string>
     <string name="inactive">未启用</string>
     <string name="language">语言</string>
     <string name="languageSystem">跟随系统</string>
+    <string name="lastOpenedKnown">曾被封锁 · 使用 {strategy}</string>
+    <string name="lastOpenedTitle">已打开 {host}</string>
+    <string name="lastOpenedVia">曾被封锁 · 使用 {strategy}，{time}</string>
     <string name="lastResort">其他方法都无效时:Tor 网络</string>
     <string name="lastResortAsks">Shroudly 首次使用它之前会先问你。</string>
     <string name="lastResortDesc">任何技术都打不开的网站会经由 Tor 打开,而 Tor 通过 Snowflake 连接:也就是志愿者的连接,其中包括所有开启了“帮助受审查国家的人”的用户。速度较慢,有些网站会要求来自 Tor 的访客完成验证码。只有当某个网站需要时,Tor 才会启动。</string>
@@ -201,6 +203,7 @@
     <string name="liteOfferGet">获取完整版</string>
     <string name="liteOfferNotice">在此网络上，没有任何技术能打开 {host}。带有 Tor 的 Shroudly 完整版可以打开它。打开 Shroudly 即可获取。</string>
     <string name="liteOfferTitle">{host} 在这里仍被封锁</string>
+    <string name="logAll">全部</string>
     <string name="logEntries">条目：{count}</string>
     <string name="logoAccent">颜色跟随图标</string>
     <string name="logoAccentDesc">应用颜色与所选图标相配。在上方选择颜色会关闭此项。</string>
@@ -211,6 +214,10 @@
     <string name="logoStyles">风格</string>
     <string name="logoSwatch">标志 {n}/{total}</string>
     <string name="logsCopied">已复制</string>
+    <string name="logsOpened">已打开</string>
+    <string name="logsSearch">搜索日志</string>
+    <string name="logsTries">尝试 {count} 次</string>
+    <string name="logsWarnings">警告</string>
     <string name="madeBy">Codeshare Technology Ltd 出品</string>
     <string name="nationalOnlyBody">与世界其他地区的连接已被切断；国内网站仍可打开。任何应用或 VPN 都无法绕过。连接恢复后，Shroudly 会自动继续。</string>
     <string name="nationalOnlyHelp">还有什么能帮上忙</string>
@@ -221,6 +228,8 @@
     <string name="navProtection">保护</string>
     <string name="navSettings">设置</string>
     <string name="navStats">统计</string>
+    <string name="netMobile">移动数据</string>
+    <string name="netWired">有线</string>
     <string name="noLogs">暂无日志条目</string>
     <string name="notProtected">未受保护</string>
     <string name="noticeClose">关闭</string>
@@ -229,6 +238,8 @@
     <string name="onlineNowDesc">全球此刻正在使用 Shroudly 的人数</string>
     <string name="openSourceDesc">Shroudly 免费且基于 MIT 许可证开源：任何人都可以阅读、审查和编译其代码。</string>
     <string name="openSourceTitle">开源</string>
+    <string name="orbOff">关</string>
+    <string name="orbOn">开</string>
     <string name="ownServer">自己的服务器</string>
     <string name="ownServerDesc">所有网站都经过你指定的服务器：粘贴它的 SOCKS5、HTTP、Shadowsocks、VLESS 或 Trojan 链接。断网期间，位于国内但仍能连到外部世界的服务器就是出路。该服务器能看到你打开了哪些网站：只使用你信任的服务器。</string>
     <string name="ownServerDown">自己的服务器无法使用</string>
@@ -298,7 +309,15 @@
     <string name="start">启动保护</string>
     <string name="startFailed">无法启动保护</string>
     <string name="starting">正在启动…</string>
+    <string name="statsDaily">每日流量</string>
+    <string name="statsDays">{count} 天</string>
+    <string name="statsFirstTry">首次即成功</string>
     <string name="statsInactiveHint">启动保护后即可查看实时流量。</string>
+    <string name="statsNoneYet">Shroudly 绕过封锁打开的网站会显示在这里。</string>
+    <string name="statsSites">个网站</string>
+    <string name="statsSpan">时间段</string>
+    <string name="statsToday">今天</string>
+    <string name="statsTopSites">打开最多的网站</string>
     <string name="stop">停止保护</string>
     <string name="stopping">正在停止…</string>
     <string name="stratAuto">自动（推荐）</string>
@@ -323,8 +342,6 @@
     <string name="tabGeneral">常规</string>
     <string name="tabSharing">服务器与共享</string>
     <string name="tagline">隐形。不可阻挡。</string>
-    <string name="tapToStart">轻点开始</string>
-    <string name="tapToStop">轻点停止</string>
     <string name="testing">正在测试…</string>
     <string name="theme">主题</string>
     <string name="themeDark">深色</string>
@@ -350,10 +367,10 @@
     <string name="updLater">稍后</string>
     <string name="updReady">版本 {version} 已可安装</string>
     <string name="updRestartNow">立即重启</string>
-    <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">全新外观：更柔和的配色，以及跟随设备的浅色主题（也可在设置中选择）。\nTor 在新网络上重新启动时，等待它的网站会在它就绪后立即通过它，而不是在 10 分钟内走被封锁的路径。\n共享引擎中的小幅稳定性修复。\n手机切换网络时（Wi-Fi 与移动数据之间），Tor 会立即重新连接，而不是几分钟后。\n网络按地址封锁的网站名称，现在会通过同一网站在当地有响应的另一台服务器打开（例如 TTNet 上的 Roblox Studio）。</string>
+    <string name="wasBlocked">曾被封锁</string>
+    <string name="whatsNewAndroid">所有界面与电脑版统一设计：保护页显示你的网络、已打开的网站和最近一个；统计页显示今天、本周或本月及你最常用的网站；日志更易阅读和搜索。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
 </resources>

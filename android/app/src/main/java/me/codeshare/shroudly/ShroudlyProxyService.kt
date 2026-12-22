@@ -186,6 +186,7 @@ class ShroudlyProxyService : Service() {
 
     private fun startAll() {
         Conns.newSession()
+        Protection.newSession()
         if (active) return
         // The VPN mode runs (the mode was changed in Settings while on): it
         // stays as it is; this one leaves the foreground it was owed.
@@ -324,6 +325,10 @@ class ShroudlyProxyService : Service() {
                 if (ev.bytesDown > 0 && !workedToday && active && Protection.troubleRes == 0) { workedToday = true; Usage.worked(this) }
                 torRoute.noteUse(ev.fallback)
                 Protection.stats = ev
+                // The Connections list every 10 samples: the Statistics page's
+                // history (SiteHistory) and the sites opened (Protection.openedFrom);
+                // written down every 300.
+                if (active && ++historyTicks % 10 == 0) { work.execute { if (active) engine?.send("CONNS") }; if (historyTicks % 300 == 0) SiteHistory.save(this) }
                 Protection.changed()
             }
             is EngineEvent.Adblock -> when {
@@ -361,6 +366,7 @@ class ShroudlyProxyService : Service() {
         when (ev.kind) {
             "bypass" -> {
                 val raw = ev.strategy.startsWith("raw-")
+                if (!raw) Protection.siteOpened(this, ev.host, ev.strategy, ev.attempts, ev.ms)
                 val store = if (raw) learnedRaw else learned
                 synchronized(store) {
                     store.remember(ev.host, ev.strategy, System.currentTimeMillis())
@@ -534,11 +540,17 @@ class ShroudlyProxyService : Service() {
 
     // The last way out (TorRoute): Tor, for sites nothing else opened.
     private val torRoute by lazy { TorRoute.shared(this) }
-    private val connsCollector = Conns.Collector()
+    private val connsCollector = Conns.Collector { rows ->
+        SiteHistory.sample(this, rows)
+        val now = System.currentTimeMillis()
+        Protection.openedFrom(this, rows) { h -> if (::learned.isInitialized) synchronized(learned) { learned.techniqueFor(h, now) } else "" }
+    }
+    private var historyTicks = 0
 
     private fun cleanup() {
         // What went through, for a report sent after this stop (Conns.lastSession).
         engine?.let { e -> Conns.keepLastSession({ e.send("CONNS") }) }
+        SiteHistory.save(this)
         active = false
         // Kept a few minutes: a quick Stop and Start goes on with it.
         torRoute.linger()

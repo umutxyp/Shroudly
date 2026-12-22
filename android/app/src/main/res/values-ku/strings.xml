@@ -117,7 +117,6 @@
     <string name="appSection">Sepan</string>
     <string name="autoRawBlocked">Ev tor girêdanên sepana {app} radiwestîne, û ti teknîkeke Shroudly nikarîbû derbas bibe. Mîhenga proksiyê ya sepana {app} bi xwe an VPN-ekê bi kar bîne.</string>
     <string name="autoRawUnreachable">Sepana {app} nikare bigihîje rajekarên xwe: ev tor navnîşanên wan asteng dike, û Shroudly bêyî rajekarekî li cihekî din nikare vê derbas bike. Mîhenga proksiyê ya sepana {app} bi xwe an VPN-ekê bi kar bîne.</string>
-    <string name="bypassed">Derbaskirî</string>
     <string name="connections">Girêdan</string>
     <string name="connsAdAllow">Destûr bide</string>
     <string name="connsAdStopped">{count} car hat rawestandin</string>
@@ -167,7 +166,6 @@
     <string name="dnsServerStrictDesc">Tu yekî din nayê pirsîn, heta dema ku bersiv nede jî: wê demê lêgerînên navan heta ku bersiv bide têk diçin. Ji bo ceribandina pêşkêşkarekê, an dema ku divê kesekî din lêgerînên te nebîne.</string>
     <string name="dnsServerUse">Bi kar bîne</string>
     <string name="dnsServerUseAnyway">Dîsa jî bi kar bîne</string>
-    <string name="download">Daxistin</string>
     <string name="excludedApps">Sepanên ku di Shroudly re derbas nabin</string>
     <string name="excludedAppsCount">Sepanên ku di Shroudly re derbas nabin: {count}</string>
     <string name="excludedAppsDesc">Seyrûsefera wan rasterast derdikeve, bê ku di Shroudly re derbas bibe: mînak lîstikek ku hewcedariya wê pê tune.</string>
@@ -184,9 +182,13 @@
     <string name="helpOthersBody">Mirovên li welatên ku înternetê sansûr dikin dikarin beşek piçûk ji girêdana vê telefonê bi kar bînin da ku astengan derbas bikin. Li ser telefonê sepaneke belaş a ji bo vê hatî çêkirin vî karî dike, û tu wê li wir vedikî û digirî: Conduit ya Psiphon, an Kindness Mode ya Orbot. Ji bo te ewle ye: ew nagihîjin telefon an tora te, û malperên ku ew vedikin qet navnîşana te nabînin.</string>
     <string name="helpOthersConduit">Conduit (Psiphon)</string>
     <string name="helpOthersOrbot">Orbot (Tor)</string>
+    <string name="homeSitesOpened">Malperên vekirî</string>
     <string name="inactive">Neçalak</string>
     <string name="language">Ziman</string>
     <string name="languageSystem">Zimanê pergalê</string>
+    <string name="lastOpenedKnown">Astengkirî bû · bi {strategy}</string>
+    <string name="lastOpenedTitle">{host} vebû</string>
+    <string name="lastOpenedVia">Astengkirî bû · bi {strategy}, {time}</string>
     <string name="lastResort">Gava tiştekî din bi kar neyê: tora Tor</string>
     <string name="lastResortAsks">Shroudly berî ku cara yekem bi kar bîne ji te dipirse.</string>
     <string name="lastResortDesc">Malperek ku tu teknîk venake bi riya Tor vedibe; Tor bi Snowflake tê gihîştin, ango girêdanên dilxwazan (di nav wan de her kesê ku “Alîkariya mirovên li welatên sansûrkirî bike” vekiriye). Hêdîtir e, û hin malper ji kesên ku ji Tor tên captcha dixwazin. Tor tenê dema ku malperek hewcedarê wê be dest pê dike.</string>
@@ -201,6 +203,7 @@
     <string name="liteOfferGet">Guhertoya tevahî bistîne</string>
     <string name="liteOfferNotice">Li ser vê torê tu teknîk {host} venake. Guhertoya tevahî ya Shroudly, bi Tor, dikare wê veke. Ji bo wergirtinê Shroudly veke.</string>
     <string name="liteOfferTitle">{host} li vir hê jî astengkirî ye</string>
+    <string name="logAll">Hemû</string>
     <string name="logEntries">Tomar: {count}</string>
     <string name="logoAccent">Reng li dû îkonê here</string>
     <string name="logoAccentDesc">Rengê sepanê li gorî îkona hilbijartî ye. Hilbijartina rengekî li jor vê digire.</string>
@@ -211,6 +214,10 @@
     <string name="logoStyles">Şêwaz</string>
     <string name="logoSwatch">Logo {n} ji {total}</string>
     <string name="logsCopied">Hat kopîkirin</string>
+    <string name="logsOpened">Vekirî</string>
+    <string name="logsSearch">Di tomaran de bigere</string>
+    <string name="logsTries">{count} ceribandin</string>
+    <string name="logsWarnings">Hişyarî</string>
     <string name="madeBy">Berhemeke Codeshare Technology Ltd</string>
     <string name="nationalOnlyBody">Girêdana bi cîhana mayî re qut bûye; malperên hundirê welat hîn vedibin. Tu sepan an VPN nikare vê derbas bike. Dema girêdan vegere, Shroudly bi xwe berdewam dike.</string>
     <string name="nationalOnlyHelp">Hîn çi dikare alîkariyê bike</string>
@@ -221,6 +228,8 @@
     <string name="navProtection">Parastin</string>
     <string name="navSettings">Mîheng</string>
     <string name="navStats">Amar</string>
+    <string name="netMobile">Daneyên mobîl</string>
+    <string name="netWired">Bi kablo</string>
     <string name="noLogs">Hîn tomar tune ne</string>
     <string name="notProtected">Ne parastî</string>
     <string name="noticeClose">Bigire</string>
@@ -229,6 +238,8 @@
     <string name="onlineNowDesc">Kesên ku niha li seranserê cîhanê Shroudly bi kar tînin</string>
     <string name="openSourceDesc">Shroudly belaş e û bi lîsansa MIT çavkaniya vekirî ye: her kes dikare koda wê bixwîne, kontrol bike û ava bike.</string>
     <string name="openSourceTitle">Çavkaniya vekirî</string>
+    <string name="orbOff">Vemirî</string>
+    <string name="orbOn">Pêketî</string>
     <string name="ownServer">Pêşkêşkara te ya xwe</string>
     <string name="ownServerDesc">Hemû malper di ser pêşkêşkareke ku tu destnîşan dikî re derbas dibin: girêdana wê ya SOCKS5, HTTP, Shadowsocks, VLESS an Trojan bi cih bike. Dema ku înternet tê birîn, pêşkêşkareke li hundirê welat ku hîn digihîje cîhanê rêyeke derketinê ye. Ew pêşkêşkar dibîne tu kîjan malperan vedikî: tenê yeke ku tu pê bawer dikî bi kar bîne.</string>
     <string name="ownServerDown">Pêşkêşkara te ya xwe naxebite</string>
@@ -298,7 +309,15 @@
     <string name="start">Parastinê dest pê bike</string>
     <string name="startFailed">Parastin nehat destpêkirin</string>
     <string name="starting">Dest pê dike…</string>
+    <string name="statsDaily">Trafîka rojane</string>
+    <string name="statsDays">{count} roj</string>
+    <string name="statsFirstTry">di ceribandina yekem de</string>
     <string name="statsInactiveHint">Ji bo dîtina trafîka zindî parastinê dest pê bike.</string>
+    <string name="statsNoneYet">Malperên ku Shroudly asteng derbas dike û vedike li vir xuya dibin.</string>
+    <string name="statsSites">malper</string>
+    <string name="statsSpan">Dem</string>
+    <string name="statsToday">Îro</string>
+    <string name="statsTopSites">Malperên herî zêde vekirî</string>
     <string name="stop">Parastinê rawestîne</string>
     <string name="stopping">Radiweste…</string>
     <string name="stratAuto">Xweber (tê pêşniyarkirin)</string>
@@ -323,8 +342,6 @@
     <string name="tabGeneral">Giştî</string>
     <string name="tabSharing">Pêşkêşkar û parvekirin</string>
     <string name="tagline">Nayê dîtin. Nayê rawestandin.</string>
-    <string name="tapToStart">Ji bo destpêkirinê bitikîne</string>
-    <string name="tapToStop">Ji bo rawestandinê bitikîne</string>
     <string name="testing">Tê ceribandin…</string>
     <string name="theme">Rûkar</string>
     <string name="themeDark">Tarî</string>
@@ -350,10 +367,10 @@
     <string name="updLater">Paşê</string>
     <string name="updReady">Guhertoya {version} ji bo sazkirinê amade ye</string>
     <string name="updRestartNow">Niha ji nû ve veke</string>
-    <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
-    <string name="whatsNewAndroid">Xuyangeke nû: rengên aramtir û rûkareke ronî ya li gorî amûra te (an jî wê ji Mîhengan hilbijêre).\nDema Tor li ser torek nû ji nû ve dest pê dike, malperên ku li benda wê ne, hema ku Tor amade bû di ser wê re derbas dibin, li şûna ku 10 deqeyan ji riya astengkirî werin şandin.\nDi motora hevpar de sererastkirinên piçûk ên îstîqrarê.\nDema ku telefon torê diguhere (ji Wi-Fi bo daneyên mobîl û berevajî), Tor ne piştî çend deqeyan, yekser dîsa girê dide.\nNavên malperekê yên ku tor bi navnîşana wan asteng dike, êdî ji serverekî din ê heman malperê yê ku li wir bersiv dide vedibin (wek Roblox Studio li ser TTNet).</string>
+    <string name="wasBlocked">Astengkirî bû</string>
+    <string name="whatsNewAndroid">Hemû ekran wek li ser komputerê ji nû ve hatin sêwirandin: Parastin tora te, malperên vekirî û ya dawî nîşan dide; Statîstîk îro, hefte an mehê bi malperên te yên herî zêde nîşan dide; xwendin û lêgerîna tomaran hêsantir e.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
 </resources>

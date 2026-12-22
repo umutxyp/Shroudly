@@ -44,6 +44,16 @@ class Learned(text: String?, private val max: Int = MAX) {
         for ((h, s, t) in keep) entries[h] = s to t
     }
 
+    /* The technique learned for a name, or for a name it is under. */
+    fun techniqueFor(host: String, now: Long): String {
+        var h = host.lowercase()
+        while (h.isNotEmpty()) {
+            entries[h]?.let { (s, t) -> if (now - t < TTL_MS) return s }
+            h = h.substringAfter('.', "")
+        }
+        return ""
+    }
+
     /* The engine's LEARN commands. */
     fun commands(now: Long): List<String> =
         current(now).map { (h, s, t) -> "LEARN $h $s ${maxOf(0L, (now - t) / 1000)}" }

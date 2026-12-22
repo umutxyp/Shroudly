@@ -206,7 +206,7 @@ function useHistory(span, active) {
 }
 
 /* Bytes in the language's own number style ("1,8 GB" in Turkish). */
-function bytesIn(n, locale) {
+export function bytesIn(n, locale) {
   if (!n) return `0 MB`;
   const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0, v = n;
   while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
@@ -268,7 +268,7 @@ export default function StatsPanel({ active }) {
       )}
 
       <div className="b-card flex gap-3 p-4" data-stats-totals>
-        {[[bytesIn(h ? h.bytes : 0, locale), t('statsOpenedTraffic')],
+        {[[bytesIn(h ? (h.traffic != null ? h.traffic : h.bytes) : 0, locale), t('dataTransferred')],
           [h ? h.sites.toLocaleString(locale) : '0', t('statsSites')],
           [pct, t('statsFirstTry')]].map(([v, l]) => (
           <div key={l} className="flex min-w-0 flex-1 flex-col gap-1">

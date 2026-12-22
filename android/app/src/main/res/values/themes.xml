@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Light or dark by its parent (themes_base.xml, values-night). -->
     <style name="Theme.Shroudly" parent="@style/ShroudlyBase">
         <item name="android:colorPrimary">@color/bg</item>
@@ -30,6 +30,20 @@
     </style>
 
     <!-- A small heading over a group, like the desktop's section titles. -->
+    <!-- A page's own title (the B design's 32px bold, as on the desktop). -->
+    <style name="PageTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:layout_marginBottom">14dp</item>
+        <!-- Android 9 and later; older ones leave the attribute alone. -->
+        <item name="android:accessibilityHeading" tools:targetApi="28">true</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">30sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <style name="SectionTitle">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -39,8 +53,7 @@
         <item name="android:paddingEnd">6dp</item>
         <item name="android:textAlignment">viewStart</item>
         <item name="android:textColor">@color/text_dim</item>
-        <item name="android:textSize">16sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">13sp</item>
     </style>
 
     <!-- A section title with an (i) at its end: a tap shows or hides the

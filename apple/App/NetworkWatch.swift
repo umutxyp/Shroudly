@@ -1,4 +1,5 @@
 import Foundation
+import Network
 
 /*
  * What the main screen says beside "Protected", while protection is on and
@@ -20,6 +21,10 @@ final class NetworkWatch: ObservableObject {
     @Published private(set) var ownServerDown: Down?
     @Published private(set) var national: String?
     @Published private(set) var exit: String?
+    /* The network underneath, for the top of Protection (the B design):
+     * "wifi", "cellular" or "wired"; nil when none or another kind. */
+    @Published private(set) var kind: String?
+    private let path = NWPathMonitor()
     private var nationalAt = Date.distantPast
     private var exitAt = Date.distantPast
     /* Debug builds: a warning shown as if protection were on, for
@@ -27,16 +32,24 @@ final class NetworkWatch: ObservableObject {
     private(set) var preview = false
 
     init() {
+        path.pathUpdateHandler = { [weak self] p in
+            let types = p.availableInterfaces.map(\.type)
+            let k: String? = types.contains(.wifi) ? "wifi" : types.contains(.cellular) ? "cellular" : types.contains(.wiredEthernet) ? "wired" : nil
+            Task { @MainActor [weak self] in if self?.kind != k { self?.kind = k } }
+        }
+        path.start(queue: DispatchQueue(label: "shroudly.netkind"))
         #if DEBUG
         switch UserDefaults.standard.string(forKey: "ShroudlyScreen") {
         case "warn-server": ownServerDown = Down(server: "SOCKS5 203.0.113.5:1080", why: "noAnswer"); preview = true
         case "warn-national": national = "IR"; preview = true
         case "exit": exit = "203.0.113.7"; preview = true
-        case "help", "whatsnew", "on": preview = true
+        case "help", "whatsnew", "on": preview = true; SiteHistory.shared.seedPreview()
         default: break
         }
         #endif
     }
+
+    deinit { path.cancel() }
 
     func refresh(protected: Bool) async {
         if preview { return }

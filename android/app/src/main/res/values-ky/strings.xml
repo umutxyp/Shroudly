@@ -117,7 +117,6 @@
     <string name="appSection">Колдонмо</string>
     <string name="autoRawBlocked">Бул тармак {app} колдонмосунун туташууларын үзөт, ал эми Shroudly колдонгон ыкмалардын бири да өткөн жок. {app} колдонмосунун өз прокси жөндөөсүн же VPN колдонуңуз.</string>
     <string name="autoRawUnreachable">{app} колдонмосу өз серверлерине туташа албайт: бул тармак алардын даректерин бөгөттөйт, ал эми башка жердеги серверсиз Shroudly муну айланып өтө албайт. {app} колдонмосунун өз прокси жөндөөсүн же VPN колдонуңуз.</string>
-    <string name="bypassed">Айланып өтүлдү</string>
     <string name="connections">Туташуулар</string>
     <string name="connsAdAllow">Өткөрүү</string>
     <string name="connsAdStopped">{count} жолу токтотулду</string>
@@ -167,7 +166,6 @@
     <string name="dnsServerStrictDesc">Ал жооп бербесе да, башкасынан суралбайт: анда ат суроолору ал жооп бергенче ишке ашпайт. Серверди сыноо үчүн же сурооңузду башка эч ким көрбөшү керек болсо.</string>
     <string name="dnsServerUse">Колдонуу</string>
     <string name="dnsServerUseAnyway">Баары бир колдонуу</string>
-    <string name="download">Жүктөп алуу</string>
     <string name="excludedApps">Shroudly\'ди айланып өткөн колдонмолор</string>
     <string name="excludedAppsCount">Shroudly\'ди айланып өткөн колдонмолор: {count}</string>
     <string name="excludedAppsDesc">Алардын трафиги Shroudly аркылуу өтпөй, түз чыгат: мисалы, ага муктаж эмес оюн.</string>
@@ -184,9 +182,13 @@
     <string name="helpOthersBody">Интернетке цензура койгон өлкөлөрдөгү адамдар бөгөттөрдөн өтүү үчүн бул телефондун туташуусунун бир аз бөлүгүн колдоно алышат. Телефондо муну ушул максатта жасалган акысыз колдонмо аткарат, күйгүзүп-өчүрүү да ошол жерде: Psiphon\'дун Conduit\'и же Orbot\'тун Kindness Mode\'у. Бул сиз үчүн коопсуз: алар телефонуңузга да, тармагыңызга да жете алышпайт, ал эми алар ачкан сайттар сиздин дарегиңизди эч качан көрбөйт.</string>
     <string name="helpOthersConduit">Conduit (Psiphon)</string>
     <string name="helpOthersOrbot">Orbot (Tor)</string>
+    <string name="homeSitesOpened">Ачылган сайттар</string>
     <string name="inactive">Активдүү эмес</string>
     <string name="language">Тил</string>
     <string name="languageSystem">Системадагыдай</string>
+    <string name="lastOpenedKnown">Бөгөттөлгөн эле · {strategy} аркылуу</string>
+    <string name="lastOpenedTitle">{host} ачылды</string>
+    <string name="lastOpenedVia">Бөгөттөлгөн эле · {strategy} аркылуу, {time}</string>
     <string name="lastResort">Башка эч нерсе жардам бербесе: Tor тармагы</string>
     <string name="lastResortAsks">Shroudly аны биринчи жолу колдонуудан мурун сизден сурайт.</string>
     <string name="lastResortDesc">Эч бир ыкма ача албаган сайт Tor аркылуу ачылат, ал эми Tor\'го Snowflake аркылуу, башкача айтканда ыктыярчылардын туташуулары аркылуу жетет (алардын арасында «Цензура бар өлкөлөрдөгү адамдарга жардам берүү» функциясын күйгүзгөндөрдүн баары бар). Жайыраак, айрым сайттар Tor\'дон келгендерден капча сурайт. Tor сайтка керек болгондо гана иштей баштайт.</string>
@@ -201,6 +203,7 @@
     <string name="liteOfferGet">Толук версияны алуу</string>
     <string name="liteOfferNotice">Бул тармакта эч бир ыкма {host} үчүн иштебейт. Shroudly\'дин Tor бар толук версиясы аны ача алат. Аны алуу үчүн Shroudly\'ди ачыңыз.</string>
     <string name="liteOfferTitle">{host} бул жерде бөгөттөлгөн бойдон калууда</string>
+    <string name="logAll">Баары</string>
     <string name="logEntries">Жазуулар: {count}</string>
     <string name="logoAccent">Түс сөлөкөткө ылайыкташсын</string>
     <string name="logoAccentDesc">Колдонмонун түсү тандалган сөлөкөткө туура келет. Жогорудан түс тандасаңыз, бул өчөт.</string>
@@ -211,6 +214,10 @@
     <string name="logoStyles">Стилдер</string>
     <string name="logoSwatch">Логотип: {total} ичинен {n}</string>
     <string name="logsCopied">Көчүрүлдү</string>
+    <string name="logsOpened">Ачылгандар</string>
+    <string name="logsSearch">Журналдан издөө</string>
+    <string name="logsTries">{count} аракет</string>
+    <string name="logsWarnings">Эскертүүлөр</string>
     <string name="madeBy">Codeshare Technology Ltd продуктусу</string>
     <string name="nationalOnlyBody">Дүйнөнүн калган бөлүгү менен байланыш үзүлгөн; өлкө ичиндеги сайттар дагы эле ачылат. Муну эч бир колдонмо же VPN айланып өтө албайт. Байланыш кайтканда Shroudly өзү улантат.</string>
     <string name="nationalOnlyHelp">Дагы эмне жардам берет</string>
@@ -221,6 +228,8 @@
     <string name="navProtection">Коргоо</string>
     <string name="navSettings">Жөндөөлөр</string>
     <string name="navStats">Статистика</string>
+    <string name="netMobile">Мобилдик маалымат</string>
+    <string name="netWired">Зымдуу</string>
     <string name="noLogs">Журналда азырынча жазуулар жок</string>
     <string name="notProtected">Корголгон эмес</string>
     <string name="noticeClose">Жабуу</string>
@@ -229,6 +238,8 @@
     <string name="onlineNowDesc">Дүйнө жүзү боюнча азыр Shroudly колдонуп жаткан адамдар</string>
     <string name="openSourceDesc">Shroudly акысыз жана MIT лицензиясы боюнча ачык булактуу: анын кодун ар ким окуй, текшере жана кура алат.</string>
     <string name="openSourceTitle">Ачык булак</string>
+    <string name="orbOff">Өчүрүлгөн</string>
+    <string name="orbOn">Күйгүзүлгөн</string>
     <string name="ownServer">Өз сервериңиз</string>
     <string name="ownServerDesc">Бардык сайттар сиз көрсөткөн сервер аркылуу өтөт: анын SOCKS5, HTTP, Shadowsocks, VLESS же Trojan шилтемесин коюңуз. Интернет өчүрүлгөндө дүйнө менен байланышы дагы эле бар өлкө ичиндеги сервер чыгуучу жол боло алат. Бул сервер кайсы сайттарды ачканыңызды көрөт: өзүңүз ишенген серверди гана колдонуңуз.</string>
     <string name="ownServerDown">Өз сервериңиз иштебей жатат</string>
@@ -298,7 +309,15 @@
     <string name="start">Коргоону баштоо</string>
     <string name="startFailed">Коргоону баштоо мүмкүн болгон жок</string>
     <string name="starting">Башталууда…</string>
+    <string name="statsDaily">Күндүк трафик</string>
+    <string name="statsDays">{count} күн</string>
+    <string name="statsFirstTry">биринчи аракетте</string>
     <string name="statsInactiveHint">Учурдагы трафикти көрүү үчүн коргоону баштаңыз.</string>
+    <string name="statsNoneYet">Shroudly бөгөттү айланып ачкан сайттар ушул жерде көрүнөт.</string>
+    <string name="statsSites">сайт</string>
+    <string name="statsSpan">Мезгил</string>
+    <string name="statsToday">Бүгүн</string>
+    <string name="statsTopSites">Эң көп ачылган сайттар</string>
     <string name="stop">Коргоону токтотуу</string>
     <string name="stopping">Токтотулууда…</string>
     <string name="stratAuto">Авто (сунушталат)</string>
@@ -323,8 +342,6 @@
     <string name="tabGeneral">Жалпы</string>
     <string name="tabSharing">Сервер жана бөлүшүү</string>
     <string name="tagline">Көрүнбөйт. Токтобойт.</string>
-    <string name="tapToStart">Баштоо үчүн басыңыз</string>
-    <string name="tapToStop">Токтотуу үчүн басыңыз</string>
     <string name="testing">Текшерилүүдө…</string>
     <string name="theme">Тема</string>
     <string name="themeDark">Күңүрт</string>
@@ -350,10 +367,10 @@
     <string name="updLater">Кийинчерээк</string>
     <string name="updReady">{version} версиясы орнотууга даяр</string>
     <string name="updRestartNow">Азыр кайра иштетүү</string>
-    <string name="upload">Жөнөтүү</string>
     <string name="uptime">Иштөө убактысы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="whatsNewAndroid">Жаңы көрүнүш: тынч түстөр жана түзмөгүңүзгө ылайык ачык тема (же аны жөндөөлөрдөн тандаңыз).\nTor жаңы тармакта кайра башталганда, аны күтүп турган сайттар 10 мүнөт бөгөттөлгөн жол менен эмес, Tor даяр болоору менен ал аркылуу өтөт.\nЖалпы кыймылдаткычтагы майда туруктуулук оңдоолору.\nТелефон тармакты алмаштырганда (Wi-Fi\'дан мобилдик интернетке жана кайра) Tor бир нече мүнөттөн кийин эмес, дароо кайра туташат.\nТармак дареги боюнча бөгөттөгөн сайт аттары эми ошол сайттын ал жерде жооп берген башка серверинен ачылат (мисалы, TTNet\'теги Roblox Studio).</string>
+    <string name="wasBlocked">Бөгөттөлгөн эле</string>
+    <string name="whatsNewAndroid">Бардык экрандар компьютердегидей жаңыланды: «Коргоо» тармагыңызды, ачылган сайттарды жана акыркысын көрсөтөт; «Статистика» бүгүндү, жуманы же айды эң көп колдонгон сайттарыңыз менен көрсөтөт; журналды окуу жана издөө жеңилирээк.</string>
     <string name="whatsNewOk">Түшүнүктүү</string>
     <string name="whatsNewTitle">{version} версиясындагы жаңылыктар</string>
 </resources>

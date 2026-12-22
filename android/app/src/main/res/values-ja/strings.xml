@@ -117,7 +117,6 @@
     <string name="appSection">アプリケーション</string>
     <string name="autoRawBlocked">このネットワークが {app} の接続を止めており、Shroudly のどの手法でも通れませんでした。{app} 自体のプロキシ設定か VPN を使ってください。</string>
     <string name="autoRawUnreachable">{app} がサーバーに接続できません。このネットワークがサーバーのアドレスをブロックしており、別の場所にあるサーバーなしでは Shroudly でも回避できません。{app} 自体のプロキシ設定か VPN を使ってください。</string>
-    <string name="bypassed">バイパス済み</string>
     <string name="connections">接続</string>
     <string name="connsAdAllow">通す</string>
     <string name="connsAdStopped">{count} 回止めました</string>
@@ -167,7 +166,6 @@
     <string name="dnsServerStrictDesc">応答がないときでも他のサーバーには問い合わせません。その間、名前の解決は応答があるまで失敗します。サーバーを試すときや、他の誰にも問い合わせを見せたくないときに。</string>
     <string name="dnsServerUse">使う</string>
     <string name="dnsServerUseAnyway">それでも使う</string>
-    <string name="download">ダウンロード</string>
     <string name="excludedApps">Shroudly を通さないアプリ</string>
     <string name="excludedAppsCount">Shroudly を通さないアプリ：{count}</string>
     <string name="excludedAppsDesc">これらのアプリの通信は Shroudly を通らず直接出ていきます（例: 不要なゲームなど）。</string>
@@ -184,9 +182,13 @@
     <string name="helpOthersBody">インターネットが検閲されている国の人々は、この電話の接続をほんの少し使ってブロックを回避できます。電話では、そのために作られた無料アプリがこれを行い、オンとオフもそのアプリで切り替えます：Psiphon の Conduit、または Orbot の Kindness Mode。あなたにとって安全です：相手はあなたの電話やネットワークに入れず、相手が開くサイトにあなたのアドレスが見えることもありません。</string>
     <string name="helpOthersConduit">Conduit（Psiphon）</string>
     <string name="helpOthersOrbot">Orbot（Tor）</string>
+    <string name="homeSitesOpened">開いたサイト</string>
     <string name="inactive">無効</string>
     <string name="language">言語</string>
     <string name="languageSystem">システムの既定</string>
+    <string name="lastOpenedKnown">ブロックされていました · {strategy}</string>
+    <string name="lastOpenedTitle">{host} を開きました</string>
+    <string name="lastOpenedVia">ブロックされていました · {strategy}、{time}</string>
     <string name="lastResort">ほかに何も効かないとき: Tor ネットワーク</string>
     <string name="lastResortAsks">初めて使う前に Shroudly が確認します。</string>
     <string name="lastResortDesc">どの手法でも開けないサイトは Tor を通ります。Tor には Snowflake、つまりボランティアの接続を通じてつながります(「検閲されている国の人を助ける」をオンにした人たちもその一部です)。速度は遅く、Tor から来た訪問者に CAPTCHA を求めるサイトもあります。Tor はサイトが必要としたときだけ起動します。</string>
@@ -201,6 +203,7 @@
     <string name="liteOfferGet">完全版を入手</string>
     <string name="liteOfferNotice">このネットワークでは、どの手法でも {host} を開けません。Tor を含む Shroudly の完全版なら開けます。Shroudly を開いて入手してください。</string>
     <string name="liteOfferTitle">{host} はここでブロックされたままです</string>
+    <string name="logAll">すべて</string>
     <string name="logEntries">項目数：{count}</string>
     <string name="logoAccent">色をアイコンに合わせる</string>
     <string name="logoAccentDesc">アプリの色を選んだアイコンに合わせます。上で色を選ぶとオフになります。</string>
@@ -211,6 +214,10 @@
     <string name="logoStyles">スタイル</string>
     <string name="logoSwatch">ロゴ {n}/{total}</string>
     <string name="logsCopied">コピーしました</string>
+    <string name="logsOpened">開いたもの</string>
+    <string name="logsSearch">ログを検索</string>
+    <string name="logsTries">{count}回の試行</string>
+    <string name="logsWarnings">警告</string>
     <string name="madeBy">Codeshare Technology Ltd の製品</string>
     <string name="nationalOnlyBody">世界のほかの地域との接続が切断されています。国内のサイトはまだ開けます。アプリや VPN でもこれは回避できません。接続が戻れば Shroudly は自動で続けます。</string>
     <string name="nationalOnlyHelp">まだ役立つこと</string>
@@ -221,6 +228,8 @@
     <string name="navProtection">保護</string>
     <string name="navSettings">設定</string>
     <string name="navStats">統計</string>
+    <string name="netMobile">モバイルデータ</string>
+    <string name="netWired">有線</string>
     <string name="noLogs">ログはまだありません</string>
     <string name="notProtected">保護されていません</string>
     <string name="noticeClose">閉じる</string>
@@ -229,6 +238,8 @@
     <string name="onlineNowDesc">いま世界中で Shroudly を使っている人の数</string>
     <string name="openSourceDesc">Shroudly は MIT ライセンスの無料オープンソースソフトウェアです。誰でもコードを読み、検証し、ビルドできます。</string>
     <string name="openSourceTitle">オープンソース</string>
+    <string name="orbOff">オフ</string>
+    <string name="orbOn">オン</string>
     <string name="ownServer">自分のサーバー</string>
     <string name="ownServerDesc">すべてのサイトが、指定したサーバーを経由します。そのサーバーの SOCKS5、HTTP、Shadowsocks、VLESS、または Trojan のリンクを貼り付けてください。インターネットが遮断されたとき、国内にあってまだ世界につながっているサーバーが抜け道になります。そのサーバーには、どのサイトを開いたかが見えます。信頼できるサーバーだけを使ってください。</string>
     <string name="ownServerDown">自分のサーバーが動いていません</string>
@@ -298,7 +309,15 @@
     <string name="start">保護を開始</string>
     <string name="startFailed">保護を開始できませんでした</string>
     <string name="starting">開始しています…</string>
+    <string name="statsDaily">1日ごとの通信量</string>
+    <string name="statsDays">{count}日間</string>
+    <string name="statsFirstTry">1回目で成功</string>
     <string name="statsInactiveHint">保護を開始すると、リアルタイムのトラフィックが表示されます。</string>
+    <string name="statsNoneYet">Shroudly がブロックを越えて開いたサイトがここに表示されます。</string>
+    <string name="statsSites">サイト</string>
+    <string name="statsSpan">期間</string>
+    <string name="statsToday">今日</string>
+    <string name="statsTopSites">よく開いたサイト</string>
     <string name="stop">保護を停止</string>
     <string name="stopping">停止しています…</string>
     <string name="stratAuto">自動（推奨）</string>
@@ -323,8 +342,6 @@
     <string name="tabGeneral">一般</string>
     <string name="tabSharing">サーバーと共有</string>
     <string name="tagline">見えない。止められない。</string>
-    <string name="tapToStart">タップして開始</string>
-    <string name="tapToStop">タップして停止</string>
     <string name="testing">テスト中…</string>
     <string name="theme">テーマ</string>
     <string name="themeDark">ダーク</string>
@@ -350,10 +367,10 @@
     <string name="updLater">後で</string>
     <string name="updReady">バージョン {version} をインストールする準備ができました</string>
     <string name="updRestartNow">今すぐ再起動</string>
-    <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">新しいデザイン：落ち着いた色合いと、デバイスに合わせて切り替わるライトテーマ（設定で選ぶこともできます）。\n新しいネットワークで Tor が再起動したとき、待っているサイトは 10 分間ブロックされた経路に回されることなく、Tor の準備ができしだい Tor を通るようになりました。\n共通エンジンの安定性に関する小さな修正。\nスマートフォンがネットワークを切り替えたとき（Wi-Fi とモバイルデータの間）、Tor が数分後ではなくすぐに再接続するようになりました。\nネットワークがアドレスで遮断しているサイトの名前を、そこで応答する同じサイトの別のサーバーで開くようになりました（例：TTNet での Roblox Studio）。</string>
+    <string name="wasBlocked">ブロックされていました</string>
+    <string name="whatsNewAndroid">すべての画面をパソコン版と同じデザインに一新：保護画面にはネットワーク、開いたサイトと最後のサイトを表示。統計では今日・今週・今月とよく使うサイトを確認できます。ログも読みやすく、検索できるようになりました。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
 </resources>

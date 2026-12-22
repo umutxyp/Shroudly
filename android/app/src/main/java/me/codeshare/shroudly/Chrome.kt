@@ -45,6 +45,18 @@ object Chrome {
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, a.resources.displayMetrics).toInt()
 
     /* The logo, name and tagline, and the pill (returned, for updatePill). */
+    /* A page's own title (the B design, as the desktop's b-title: large,
+     * bold, at the start). The pages have it instead of the old top bar. */
+    fun pageTitle(a: Activity, res: Int): TextView = TextView(a).apply {
+        setText(res)
+        setTextColor(a.getColor(R.color.text))
+        textSize = 30f
+        setTypeface(typeface, Typeface.BOLD)
+        textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        if (android.os.Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true
+        setPadding(0, dp(a, 6f), 0, dp(a, 10f))
+    }
+
     fun header(a: Activity): Pair<View, TextView> {
         val row = LinearLayout(a).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -171,6 +183,14 @@ object Chrome {
                 isClickable = true
                 isFocusable = true
                 contentDescription = a.getString(t.label)
+                id = when (t) {
+                    Tab.PROTECTION -> R.id.tabProtection
+                    Tab.STATS -> R.id.tabStats
+                    Tab.SETTINGS -> R.id.tabSettings
+                    Tab.LOGS -> R.id.tabLogs
+                    Tab.FOLLOW -> R.id.tabFollow
+                    Tab.ABOUT -> R.id.tabAbout
+                }
                 isSelected = t == lit
                 setOnClickListener { if (t != lit) onTab(t) }
             }

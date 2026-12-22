@@ -127,7 +127,7 @@ async function record(label, pid) {
     let page = await open();
     let stop = keepOpen(page);
     const tr = JSON.parse(fs.readFileSync(path.join(ROOT, 'locales', 'tr.json'), 'utf8'));
-    const shown = await until(() => page.getByText(tr.navSettings, { exact: true }).first().isVisible(), 15000);
+    const shown = await until(() => page.locator(`[data-tour="nav-settings"][aria-label="${tr.navSettings}"]`).isVisible(), 15000);
     ok(!!shown, `window opened from the tray, in Turkish ("${tr.navSettings}" shown)`);
     if (mac) ok(await dock(), 'macOS: the Dock icon is back with the window');
     if (!BASELINE) ok(await onScreen() > 0, 'the window is on screen and in the taskbar');
@@ -150,7 +150,7 @@ async function record(label, pid) {
     // ── 4. sent to the tray: closed at once ──
     page = await open();
     stop = keepOpen(page);
-    await until(() => page.getByText(tr.navSettings, { exact: true }).first().isVisible(), 15000);
+    await until(() => page.locator(`[data-tour="nav-settings"][aria-label="${tr.navSettings}"]`).isVisible(), 15000);
     stop();
     await page.evaluate(() => window.electron.closeWindow());
     ok(!!(await until(async () => (await windows()) === 0, 5000)), 'sent to the tray: the window is closed, not just hidden');
@@ -159,7 +159,7 @@ async function record(label, pid) {
     if (process.env.CI) {
       page = await open();
       stop = keepOpen(page);
-      await until(() => page.getByText(tr.navSettings, { exact: true }).first().isVisible(), 15000);
+      await until(() => page.locator(`[data-tour="nav-settings"][aria-label="${tr.navSettings}"]`).isVisible(), 15000);
       const r = await page.evaluate(() => window.electron.startDPI());
       const active = await until(() => page.evaluate(() => window.electron.getDPIStatus().then((s) => s.active)), 20000);
       ok(!!active, `protection started (${JSON.stringify(r).slice(0, 80)})`);
@@ -199,8 +199,15 @@ async function record(label, pid) {
         const saveBtn = page.locator('[data-testid="save-logs"]');
         ok((await saveBtn.innerText()).includes(tr.saveLogs), `the Logs panel has "${tr.saveLogs}"`);
         const savedFrom = Date.now() - 2000;
-        await saveBtn.evaluate((el) => el.click());
-        ok(!!(await until(async () => (await saveBtn.innerText()).includes(tr.logsSaved), 5000)), `pressed: it says "${tr.logsSaved}"`);
+        // The word stays 3 s: watched from before the click, so a slow
+        // runner that looks late still sees that it was said.
+        await saveBtn.evaluate((el, word) => {
+          window.__savedSeen = false;
+          const look = () => { if (el.innerText.includes(word)) window.__savedSeen = true; };
+          new MutationObserver(look).observe(el, { subtree: true, childList: true, characterData: true });
+          el.click();
+        }, tr.logsSaved);
+        ok(!!(await until(() => page.evaluate(() => window.__savedSeen), 20000)), `pressed: it says "${tr.logsSaved}"`);
         const saved = await app.evaluate(({ app: a }, from) => {
           const fs = global.shroudlyE2E.require('fs');
           const p = global.shroudlyE2E.require('path');

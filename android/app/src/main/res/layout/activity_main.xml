@@ -40,26 +40,54 @@
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
             android:orientation="vertical">
-        <!-- ── the switch: halo, running arc, the circle with the logo ── -->
+        <!-- The B design (as on the desktop): the page's name and the
+             network on top, then the round switch with the power sign. -->
+        <LinearLayout
+            android:id="@+id/homeTop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/homeTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/navProtection"
+                android:textColor="@color/text"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/homeNet"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:textColor="@color/text_dim"
+                android:textSize="12sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
         <FrameLayout
-            android:layout_width="224dp"
-            android:layout_height="224dp"
-            android:layout_marginTop="14dp"
+            android:layout_width="212dp"
+            android:layout_height="212dp"
+            android:layout_marginTop="18dp"
             >
 
-            <!-- 212dp in a 224dp frame: room to breathe (scale 1.04). -->
             <View
                 android:id="@+id/halo"
-                android:layout_width="212dp"
-                android:layout_height="212dp"
+                android:layout_width="208dp"
+                android:layout_height="208dp"
                 android:layout_gravity="center"
                 android:alpha="0"
                 android:importantForAccessibility="no" />
 
             <View
                 android:id="@+id/ring"
-                android:layout_width="196dp"
-                android:layout_height="196dp"
+                android:layout_width="152dp"
+                android:layout_height="152dp"
                 android:layout_gravity="center"
                 android:background="@drawable/orb_ring"
                 android:importantForAccessibility="no"
@@ -67,33 +95,49 @@
 
             <FrameLayout
                 android:id="@+id/toggle"
-                android:layout_width="172dp"
-                android:layout_height="172dp"
+                android:layout_width="140dp"
+                android:layout_height="140dp"
                 android:layout_gravity="center"
                 android:background="@drawable/orb"
                 android:clickable="true"
                 android:focusable="true"
                 android:stateListAnimator="@animator/press">
 
-                <!-- Shroudly's logo, as at the top left: shut and grey while
-                     off, open in its colours once on (Orb fades one into the
-                     other; scripts/logo makes both). -->
+                <!-- The power sign, grey while off and in the accent once on
+                     (Orb fades one into the other), and On / Off under it. -->
                 <ImageView
                     android:id="@+id/toggleIconClosed"
-                    android:layout_width="98dp"
-                    android:layout_height="98dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:layout_gravity="center"
+                    android:layout_marginBottom="14dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/mark_closed" />
+                    android:src="@drawable/ic_power"
+                    android:tint="@color/text_dim" />
 
                 <ImageView
                     android:id="@+id/toggleIcon"
-                    android:layout_width="98dp"
-                    android:layout_height="98dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
                     android:layout_gravity="center"
+                    android:layout_marginBottom="14dp"
                     android:alpha="0"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/mark_open" />
+                    android:src="@drawable/ic_power"
+                    android:tint="?attr/accent" />
+
+                <TextView
+                    android:id="@+id/toggleLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:layout_marginTop="30dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:importantForAccessibility="no"
+                    android:letterSpacing="0.06"
+                    android:textAllCaps="true"
+                    android:textColor="@color/text_dim"
+                    android:textSize="13sp" />
             </FrameLayout>
         </FrameLayout>
 
@@ -114,13 +158,13 @@
             android:id="@+id/status"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="14dp"
             android:accessibilityLiveRegion="polite"
-            android:fontFamily="sans-serif-medium"
             android:gravity="center"
             android:letterSpacing="-0.01"
             android:textColor="@color/text"
-            android:textSize="24sp" />
+            android:textSize="30sp"
+            android:textStyle="bold" />
 
         <!-- What a tap on the switch does, and a tap here does the same (it
              looks like a link); the switch says it to TalkBack. -->
@@ -178,6 +222,83 @@
             style="@style/Link"
             android:text="@string/androidDetails"
             android:visibility="gone" />
+
+        <!-- While it works: blocked sites opened, time on, traffic carried
+             (MainActivity.renderTiles fills it). -->
+        <LinearLayout
+            android:id="@+id/homeTiles"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/card"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="14dp"
+            android:visibility="gone" />
+
+        <!-- The last blocked site opened (the B design): its name, the
+             technique and the time it took, how long ago. -->
+        <LinearLayout
+            android:id="@+id/lastOpenedCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="14dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/tick_circle"
+                android:importantForAccessibility="no"
+                android:padding="9dp"
+                android:src="@drawable/ic_check"
+                android:tint="?attr/accent" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/lastOpenedTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:textColor="@color/text"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/lastOpenedVia"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/text_dim"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/lastOpenedAgo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textColor="@color/text_faint"
+                android:textSize="12sp" />
+        </LinearLayout>
 
         <!-- "Something not working?", under the switch (ReportActivity):
              always, but in Iran only for a day after Shroudly itself went
@@ -693,11 +814,11 @@
             android:gravity="center_horizontal"
             android:orientation="vertical"
             android:visibility="gone">
-        <!-- ── the counters ───────────────────────────────────────────── -->
-        <!-- The tab says it: no title over the counters (the desktop's). -->
-        <Space
-            android:layout_width="match_parent"
-            android:layout_height="16dp" />
+        <!-- ── the B design's Statistics (StatsPage): the title, then the
+             last day, week or month of what Shroudly opened ── -->
+        <TextView
+            style="@style/PageTitle"
+            android:text="@string/navStats" />
 
         <LinearLayout
             android:id="@+id/statsHint"
@@ -730,13 +851,58 @@
                 android:textSize="13.5sp" />
         </LinearLayout>
 
+        <LinearLayout
+            android:id="@+id/statsB"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <LinearLayout
+            android:id="@+id/connectionsTile"
+            style="@style/StatTile"
+            android:layout_width="match_parent"
+            android:layout_weight="0"
+            android:layout_marginTop="14dp"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true">
+
+            <LinearLayout style="@style/StatHead">
+
+                <ImageView
+                    android:importantForAccessibility="no"
+                    style="@style/StatIcon"
+                    android:src="@drawable/ic_link" />
+
+                <TextView
+                    style="@style/StatLabel"
+                    android:text="@string/connections" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/connections"
+                style="@style/StatValue" />
+
+            <TextView
+                android:id="@+id/connectionsTotal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textAlignment="viewStart"
+                android:textColor="@color/text_faint"
+                android:textSize="12sp" />
+        </LinearLayout>
+
         <!-- The live count, as the desktop's "Online now": while protection
              is on and "Count me in" (Settings) is on (OnlineCount). -->
         <LinearLayout
             android:id="@+id/onlineCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
+            android:layout_marginTop="14dp"
             android:background="@drawable/card"
             android:gravity="center_vertical"
             android:orientation="horizontal"
@@ -793,215 +959,6 @@
                 android:textSize="24sp" />
         </LinearLayout>
 
-        <!-- The speeds now, each with its last minute drawn under it (the
-             desktop's StatsPanel). -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:background="@drawable/card"
-            android:orientation="vertical"
-            android:padding="14dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_arrow_down"
-                    android:tint="@color/text_dim" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:text="@string/download"
-                    android:textAlignment="viewStart"
-                    android:textColor="@color/text_dim"
-                    android:textSize="13.5sp" />
-
-                <TextView
-                    android:id="@+id/rateDown"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:fontFeatureSettings="tnum"
-                    android:textColor="?attr/accentLight"
-                    android:textSize="15sp" />
-            </LinearLayout>
-
-            <me.codeshare.shroudly.Spark
-                android:id="@+id/sparkDown"
-                android:layout_width="match_parent"
-                android:layout_height="34dp"
-                android:layout_marginTop="6dp"
-                android:importantForAccessibility="no" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="10dp"
-                android:background="@color/line" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_arrow_up"
-                    android:tint="@color/text_dim" />
-
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:text="@string/upload"
-                    android:textAlignment="viewStart"
-                    android:textColor="@color/text_dim"
-                    android:textSize="13.5sp" />
-
-                <TextView
-                    android:id="@+id/rateUp"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:fontFeatureSettings="tnum"
-                    android:textColor="@color/text"
-                    android:textSize="15sp" />
-            </LinearLayout>
-
-            <me.codeshare.shroudly.Spark
-                android:id="@+id/sparkUp"
-                android:layout_width="match_parent"
-                android:layout_height="34dp"
-                android:layout_marginTop="6dp"
-                android:importantForAccessibility="no" />
-        </LinearLayout>
-
-        <!-- Two by two, as the desktop: connections and how many got past
-             the block; the data carried and the time on. -->
-        <me.codeshare.shroudly.AutoRow
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:id="@+id/connectionsTile"
-                style="@style/StatTile"
-                android:foreground="?android:attr/selectableItemBackground"
-                android:clickable="true"
-                android:focusable="true">
-
-                <LinearLayout style="@style/StatHead">
-
-                    <ImageView
-                        android:importantForAccessibility="no"
-                        style="@style/StatIcon"
-                        android:src="@drawable/ic_link" />
-
-                    <TextView
-                        style="@style/StatLabel"
-                        android:text="@string/connections" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/connections"
-                    style="@style/StatValue" />
-
-                <TextView
-                    android:id="@+id/connectionsTotal"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:fontFeatureSettings="tnum"
-                    android:maxLines="1"
-                    android:ellipsize="end"
-                    android:textAlignment="viewStart"
-                    android:textColor="@color/text_faint"
-                    android:textSize="12sp" />
-            </LinearLayout>
-            <LinearLayout
-                style="@style/StatTile"
-                android:layout_marginStart="12dp">
-
-                <LinearLayout style="@style/StatHead">
-
-                    <ImageView
-                        android:importantForAccessibility="no"
-                        style="@style/StatIcon"
-                        android:src="@drawable/ic_shield" />
-
-                    <TextView
-                        style="@style/StatLabel"
-                        android:text="@string/bypassed" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/bypassed"
-                    style="@style/StatValue" />
-            </LinearLayout>
-        </me.codeshare.shroudly.AutoRow>
-
-        <me.codeshare.shroudly.AutoRow
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                style="@style/StatTile">
-
-                <LinearLayout style="@style/StatHead">
-
-                    <ImageView
-                        android:importantForAccessibility="no"
-                        style="@style/StatIcon"
-                        android:src="@drawable/ic_download" />
-
-                    <TextView
-                        style="@style/StatLabel"
-                        android:text="@string/dataTransferred" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/transferred"
-                    style="@style/StatValue" />
-            </LinearLayout>
-
-            <LinearLayout
-                style="@style/StatTile"
-                android:layout_marginStart="12dp">
-
-                <LinearLayout style="@style/StatHead">
-
-                    <ImageView
-                        android:importantForAccessibility="no"
-                        style="@style/StatIcon"
-                        android:src="@drawable/ic_clock" />
-
-                    <TextView
-                        style="@style/StatLabel"
-                        android:text="@string/uptime" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/uptime"
-                    style="@style/StatValue" />
-            </LinearLayout>
-        </me.codeshare.shroudly.AutoRow>
 
         </LinearLayout>
 
@@ -1055,8 +1012,7 @@
             android:visibility="gone">
         <!-- ── about ──────────────────────────────────────────────────── -->
         <TextView
-            style="@style/SectionTitle"
-            android:accessibilityHeading="true"
+            style="@style/PageTitle"
             android:text="@string/navInfo" />
 
         <LinearLayout
@@ -1238,16 +1194,15 @@
             android:visibility="gone">
 
             <TextView
-                android:id="@+id/logsText"
+                style="@style/PageTitle"
+                android:text="@string/navLogs" />
+
+            <!-- Search, filters and the lines as cards (LogsPage). -->
+            <LinearLayout
+                android:id="@+id/logsB"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/card"
-                android:fontFamily="monospace"
-                android:lineSpacingMultiplier="1.15"
-                android:padding="14dp"
-                android:textColor="@color/text_dim"
-                android:textIsSelectable="true"
-                android:textSize="11.5sp" />
+                android:orientation="vertical" />
 
             <LinearLayout
                 android:layout_width="match_parent"

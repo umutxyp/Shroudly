@@ -223,7 +223,7 @@ object Conns {
     fun adAllowed(host: String) { ads = ads.filter { it.host != host && !it.host.endsWith(".$host") } }
 
     /* The engine's lines: rows until conns_end (one collector per service). */
-    class Collector {
+    class Collector(private val onRows: ((List<Row>) -> Unit)? = null) {
         private val pending = ArrayList<Row>()
         private val pendingAds = ArrayList<AdRow>()
         fun take(ev: EngineEvent): Boolean = when (ev) {
@@ -234,7 +234,7 @@ object Conns {
                     rows = pending.toList(); pending.clear()
                     ads = pendingAds.sortedBy { it.ago }; pendingAds.clear()
                 }
-                rowsGen++; Protection.changed(); true
+                rowsGen++; onRows?.invoke(rows); Protection.changed(); true
             }
             else -> false
         }

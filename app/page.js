@@ -172,8 +172,8 @@ export default function Home() {
       </main>
 
       {/* Bottom navigation: a capsule floating over the bottom edge, each tab
-          its icon over its name (the B design), the same on the phones and
-          the Mac App Store app. */}
+          its icon (the name shows on hover), the same on the phones and the
+          Mac App Store app. */}
       <div className="dock no-drag shrink-0 px-4 pt-1 sm:px-5"
            style={{ paddingBottom: 'calc(18px + env(safe-area-inset-bottom, 0px))' }}>
       <nav className="nav-capsule mx-auto flex w-full max-w-[560px]" aria-label={t('navSections')}>
@@ -187,10 +187,12 @@ export default function Home() {
               data-tour={`nav-${id}`}
               aria-current={on ? 'page' : undefined}
               title={label}
-              className="nav-btn flex min-w-0 flex-1 flex-col items-center justify-center px-1"
+              aria-label={label}
+              className="nav-btn flex min-w-0 flex-1 items-center justify-center px-1"
             >
-              <Icon className="h-[18px] w-[18px]" aria-hidden />
-              <span className="w-full truncate text-center">{label}</span>
+              {/* Icons only (owner, 2.7.12): the name is the tooltip and what a
+                  screen reader says. */}
+              <Icon className="h-[22px] w-[22px]" aria-hidden />
             </button>
           );
         })}

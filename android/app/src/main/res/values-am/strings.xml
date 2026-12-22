@@ -117,7 +117,6 @@
     <string name="appSection">መተግበሪያ</string>
     <string name="autoRawBlocked">ይህ አውታረ መረብ የ{app} መተግበሪያን ግንኙነቶች ያስቆማል፣ ከShroudly ዘዴዎችም አንዱም አላለፈም። በ{app} መተግበሪያ ውስጥ ያለውን የፕሮክሲ ቅንብር ወይም VPN ይጠቀሙ።</string>
     <string name="autoRawUnreachable">የ{app} መተግበሪያ ወደ አገልጋዮቹ መድረስ አይችልም፤ ይህ አውታረ መረብ አድራሻዎቻቸውን ያግዳል፣ Shroudly ደግሞ ሌላ ቦታ ያለ አገልጋይ ከሌለው ይህን ማለፍ አይችልም። በ{app} መተግበሪያ ውስጥ ያለውን የፕሮክሲ ቅንብር ወይም VPN ይጠቀሙ።</string>
-    <string name="bypassed">የታለፉ</string>
     <string name="connections">ግንኙነቶች</string>
     <string name="connsAdAllow">ፍቀድ</string>
     <string name="connsAdStopped">{count} ጊዜ ቆሟል</string>
@@ -167,7 +166,6 @@
     <string name="dnsServerStrictDesc">ምላሽ ባይሰጥም እንኳ ሌላ አይጠየቅም፤ ያኔ ምላሽ እስኪሰጥ ድረስ የስም ፍለጋዎች አይሳኩም። አገልጋይን ለመሞከር፣ ወይም ፍለጋዎችዎን ሌላ ማንም ማየት በማይገባበት ጊዜ።</string>
     <string name="dnsServerUse">ተጠቀም</string>
     <string name="dnsServerUseAnyway">ቢሆንም ተጠቀም</string>
-    <string name="download">ማውረድ</string>
     <string name="excludedApps">Shroudlyን የሚያልፉ መተግበሪያዎች</string>
     <string name="excludedAppsCount">Shroudlyን የሚያልፉ መተግበሪያዎች: {count}</string>
     <string name="excludedAppsDesc">ትራፊካቸው በShroudly ሳያልፍ በቀጥታ ይወጣል፦ ለምሳሌ የማያስፈልገው ጨዋታ።</string>
@@ -184,9 +182,13 @@
     <string name="helpOthersBody">ኢንተርኔትን ሳንሱር በሚያደርጉ አገሮች ያሉ ሰዎች እገዳዎችን ለማለፍ የዚህን ስልክ ግንኙነት ትንሽ ክፍል መጠቀም ይችላሉ። በስልክ ላይ ይህን የሚሰራው ለዚሁ የተሰራ ነጻ መተግበሪያ ነው፣ ማብራትና ማጥፋትም እዚያው ነው፦ የPsiphon Conduit፣ ወይም የOrbot Kindness Mode። ለእርስዎ ደህንነቱ የተጠበቀ ነው፦ ወደ ስልክዎ ወይም ወደ አውታረ መረብዎ መድረስ አይችሉም፣ የሚከፍቷቸው ድረ-ገጾችም አድራሻዎን ፈጽሞ አያዩም።</string>
     <string name="helpOthersConduit">Conduit (Psiphon)</string>
     <string name="helpOthersOrbot">Orbot (Tor)</string>
+    <string name="homeSitesOpened">የተከፈቱ ጣቢያዎች</string>
     <string name="inactive">ንቁ አይደለም</string>
     <string name="language">ቋንቋ</string>
     <string name="languageSystem">የሥርዓቱ ነባሪ</string>
+    <string name="lastOpenedKnown">ታግዶ ነበር · በ{strategy}</string>
+    <string name="lastOpenedTitle">{host} ተከፍቷል</string>
+    <string name="lastOpenedVia">ታግዶ ነበር · በ{strategy}፣ {time}</string>
     <string name="lastResort">ሌላ ምንም ካልሰራ፦ የTor አውታረ መረብ</string>
     <string name="lastResortAsks">Shroudly ለመጀመሪያ ጊዜ ከመጠቀሙ በፊት ይጠይቅዎታል።</string>
     <string name="lastResortDesc">ምንም ዘዴ ሊከፍተው ያልቻለ ድር ጣቢያ በTor በኩል ይከፈታል፤ ወደ Tor የሚደረሰው በSnowflake፣ ማለትም በበጎ ፈቃደኞች ግንኙነቶች ነው (“ሳንሱር በሚደረግባቸው አገሮች ያሉ ሰዎችን እርዳ”ን ያበሩ ሁሉ ከነሱ መካከል ናቸው)። ቀርፋፋ ነው፤ አንዳንድ ጣቢያዎችም ከTor ለሚመጡ ጎብኚዎች captcha ይጠይቃሉ። Tor የሚጀምረው አንድ ጣቢያ ሲፈልገው ብቻ ነው።</string>
@@ -201,6 +203,7 @@
     <string name="liteOfferGet">ሙሉውን ስሪት ያግኙ</string>
     <string name="liteOfferNotice">በዚህ አውታረ መረብ ላይ ምንም ዘዴ {host}ን አይከፍትም። Tor ያለው የShroudly ሙሉ ስሪት ሊከፍተው ይችላል። ለማግኘት Shroudlyን ይክፈቱ።</string>
     <string name="liteOfferTitle">{host} እዚህ እንደታገደ ነው</string>
+    <string name="logAll">ሁሉም</string>
     <string name="logEntries">ግቤቶች: {count}</string>
     <string name="logoAccent">ቀለሙ አዶውን ይከተል</string>
     <string name="logoAccentDesc">የመተግበሪያው ቀለም ከተመረጠው አዶ ጋር ይስማማል። ከላይ ቀለም መምረጥ ይህን ያጠፋል።</string>
@@ -211,6 +214,10 @@
     <string name="logoStyles">ቅጦች</string>
     <string name="logoSwatch">አርማ {n} ከ{total}</string>
     <string name="logsCopied">ተቀድቷል</string>
+    <string name="logsOpened">የተከፈቱ</string>
+    <string name="logsSearch">በመዝገቡ ውስጥ ፈልግ</string>
+    <string name="logsTries">{count} ሙከራዎች</string>
+    <string name="logsWarnings">ማስጠንቀቂያዎች</string>
     <string name="madeBy">የCodeshare Technology Ltd ምርት</string>
     <string name="nationalOnlyBody">ከቀረው ዓለም ጋር ያለው ግንኙነት ተቋርጧል፤ በአገር ውስጥ ያሉ ጣቢያዎች አሁንም ይከፈታሉ። ይህን ማንኛውም መተግበሪያ ወይም VPN ሊያልፈው አይችልም። ግንኙነቱ ሲመለስ Shroudly በራሱ ይቀጥላል።</string>
     <string name="nationalOnlyHelp">አሁንም ምን ሊረዳ ይችላል</string>
@@ -221,6 +228,8 @@
     <string name="navProtection">ጥበቃ</string>
     <string name="navSettings">ቅንብሮች</string>
     <string name="navStats">ስታቲስቲክስ</string>
+    <string name="netMobile">የሞባይል ዳታ</string>
+    <string name="netWired">ባለገመድ</string>
     <string name="noLogs">እስካሁን የመዝገብ ግቤቶች የሉም</string>
     <string name="notProtected">አልተጠበቀም</string>
     <string name="noticeClose">ዝጋ</string>
@@ -229,6 +238,8 @@
     <string name="onlineNowDesc">በአሁኑ ጊዜ በዓለም ዙሪያ Shroudlyን የሚጠቀሙ ሰዎች</string>
     <string name="openSourceDesc">Shroudly በMIT ፈቃድ ስር ነፃ እና ክፍት ምንጭ ነው፤ ማንኛውም ሰው ኮዱን ማንበብ፣ መመርመር እና መገንባት ይችላል።</string>
     <string name="openSourceTitle">ክፍት ምንጭ</string>
+    <string name="orbOff">ጠፍቷል</string>
+    <string name="orbOn">በርቷል</string>
     <string name="ownServer">የራስዎ አገልጋይ</string>
     <string name="ownServerDesc">ሁሉም ጣቢያዎች እርስዎ በሚሰጡት አገልጋይ በኩል ያልፋሉ፤ የSOCKS5፣ HTTP፣ Shadowsocks፣ VLESS ወይም Trojan ማገናኛውን ይለጥፉ። ኢንተርኔት ሲቋረጥ፣ በአገር ውስጥ ያለና አሁንም ዓለምን የሚደርስ አገልጋይ መውጫ መንገድ ነው። ያ አገልጋይ የትኞቹን ጣቢያዎች እንደሚከፍቱ ያያል፤ የሚያምኑትን አገልጋይ ብቻ ይጠቀሙ።</string>
     <string name="ownServerDown">የራስዎ አገልጋይ እየሠራ አይደለም</string>
@@ -298,7 +309,15 @@
     <string name="start">ጥበቃ ይጀምሩ</string>
     <string name="startFailed">ጥበቃን መጀመር አልተቻለም</string>
     <string name="starting">በመጀመር ላይ…</string>
+    <string name="statsDaily">በቀን ትራፊክ</string>
+    <string name="statsDays">{count} ቀናት</string>
+    <string name="statsFirstTry">በመጀመሪያ ሙከራ</string>
     <string name="statsInactiveHint">የቀጥታ ትራፊክን ለማየት ጥበቃ ይጀምሩ።</string>
+    <string name="statsNoneYet">Shroudly እገዳውን አልፎ የሚከፍታቸው ገጾች እዚህ ይታያሉ።</string>
+    <string name="statsSites">ገጾች</string>
+    <string name="statsSpan">ጊዜ</string>
+    <string name="statsToday">ዛሬ</string>
+    <string name="statsTopSites">በብዛት የተከፈቱ ገጾች</string>
     <string name="stop">ጥበቃ ያቁሙ</string>
     <string name="stopping">በማቆም ላይ…</string>
     <string name="stratAuto">ራስ-ሰር (የሚመከር)</string>
@@ -323,8 +342,6 @@
     <string name="tabGeneral">አጠቃላይ</string>
     <string name="tabSharing">አገልጋይና ማጋራት</string>
     <string name="tagline">የማይታይ። የማይቆም።</string>
-    <string name="tapToStart">ለመጀመር ይንኩ</string>
-    <string name="tapToStop">ለማቆም ይንኩ</string>
     <string name="testing">በመሞከር ላይ…</string>
     <string name="theme">ገጽታ</string>
     <string name="themeDark">ጨለማ</string>
@@ -350,10 +367,10 @@
     <string name="updLater">በኋላ</string>
     <string name="updReady">ስሪት {version} ለመጫን ዝግጁ ነው</string>
     <string name="updRestartNow">አሁን ዳግም ያስጀምሩ</string>
-    <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">አዲስ ገጽታ፦ ይበልጥ የተረጋጉ ቀለሞች እና መሣሪያዎን የሚከተል ብሩህ ገጽታ (ወይም በቅንብሮች ውስጥ ይምረጡት)።\nTor በአዲስ አውታረ መረብ ላይ እንደገና ሲጀምር፣ እሱን የሚጠብቁ ጣቢያዎች ለ10 ደቂቃ በታገደው መንገድ ከመላክ ይልቅ Tor እንደተዘጋጀ በእሱ በኩል ያልፋሉ።\nበጋራ ሞተሩ ላይ ትናንሽ የመረጋጋት ማስተካከያዎች።\nTor ስልኩ አውታረ መረብ ሲቀይር (ከWi-Fi ወደ የሞባይል ዳታ እና መልሶ) ከደቂቃዎች በኋላ ሳይሆን ወዲያውኑ እንደገና ይገናኛል።\nአውታረ መረቡ በአድራሻቸው የሚያግዳቸው የድረ ገጽ ስሞች አሁን እዚያ በሚመልስ የዚያው ድረ ገጽ ሌላ አገልጋይ ይከፈታሉ (ለምሳሌ በTTNet ላይ Roblox Studio)።</string>
+    <string name="wasBlocked">ታግዶ ነበር</string>
+    <string name="whatsNewAndroid">ሁሉም ገጾች እንደ ኮምፒውተሩ እንደገና ተነድፈዋል፦ የጥበቃ ገጹ አውታረ መረብዎን፣ የተከፈቱ ገጾችንና በመጨረሻ የተከፈተውን ያሳያል፤ ስታቲስቲክስ ዛሬን፣ ሳምንቱን ወይም ወሩን ከብዙ የተጠቀሙባቸው ገጾች ጋር ያሳያል፤ መዝገቦች ለማንበብና ለመፈለግ ቀላል ሆነዋል።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
 </resources>

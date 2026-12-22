@@ -103,13 +103,13 @@ async function launch(language, extra = {}, moreEnv = {}) {
   await page.reload();
   await page.waitForLoadState('domcontentloaded');
   const t = lang(language);
-  ok(!!(await until(() => page.getByText(t.navSettings, { exact: true }).first().isVisible(), 20000)), `${language}: the window is up`);
+  ok(!!(await until(() => page.locator(`[data-tour="nav-settings"][aria-label="${t.navSettings}"]`).isVisible(), 20000)), `${language}: the window is up`);
   return { app, page, t, ud };
 }
 
 /* Settings, and one of its tabs (data-settings-tab), with `expect` seen. */
 async function openTab(page, t, id, expect) {
-  await page.getByText(t.navSettings, { exact: true }).first().click();
+  await page.locator(`[data-tour="nav-settings"][aria-label="${t.navSettings}"]`).click();
   const tab = page.locator(`[data-settings-tab="${id}"]`);
   await tab.waitFor({ timeout: 10000 });
   for (let i = 0; i < 3; i++) {
@@ -176,8 +176,8 @@ async function shot(locator, name) {
         `the ${id} tab: ${want.join(', ')}, and nothing of the others (${seen.join(' | ')})`);
       await page.screenshot({ path: path.join(SHOTS, `settings-tab-${id}-${tag}.png`) });
     }
-    await page.getByText(t.navProtection, { exact: true }).first().click();
-    await page.getByText(t.navSettings, { exact: true }).first().click();
+    await page.locator(`[data-tour="nav-control"][aria-label="${t.navProtection}"]`).click();
+    await page.locator(`[data-tour="nav-settings"][aria-label="${t.navSettings}"]`).click();
     ok((await page.locator('[data-settings-tab="general"]').getAttribute('aria-selected')) === 'true' && await page.getByText(t.testSite, { exact: true }).first().isVisible(),
       'Settings opens on its first tab, where the tour points at the site test');
     await openMore(page, t);
@@ -321,7 +321,7 @@ async function shot(locator, name) {
       });
       ok(/^HTTP\/1\.[01] \d{3}/.test(viaEngine) && ssServer.stats().total >= 1,
         `a site through the engine, the app's Shadowsocks client and the server (${viaEngine.split('\r\n')[0]}; ${ssServer.stats().total} at the server)`);
-      await page.getByText(t.navProtection, { exact: true }).first().click();
+      await page.locator(`[data-tour="nav-control"][aria-label="${t.navProtection}"]`).click();
       const exitShown = await until(async () => {
         const txt = await page.locator('[aria-live="polite"]').first().innerText().catch(() => '');
         return pattern(t.ownServerExit).test(txt) ? txt : null;
@@ -339,7 +339,7 @@ async function shot(locator, name) {
         const s = net.connect(port, '127.0.0.1', () => { const h = Buffer.from('example.com'); s.write(Buffer.concat([Buffer.from([5, 1, 0, 5, 1, 0, 3, h.length]), h, Buffer.from([1, 187])])); });
         s.on('error', resolve); s.on('close', resolve); setTimeout(() => { s.destroy(); resolve(); }, 8000);
       });
-      await page.getByText(t.navProtection, { exact: true }).first().click();
+      await page.locator(`[data-tour="nav-control"][aria-label="${t.navProtection}"]`).click();
       const down = await until(() => page.getByText(t.ownServerDown, { exact: true }).first().isVisible(), 15000);
       ok(!!down, 'protection on, the server dead: the main window says so');
       await page.screenshot({ path: path.join(SHOTS, `own-server-down-${tag}.png`) });
@@ -356,7 +356,7 @@ async function shot(locator, name) {
     { SHROUDLY_E2E_WHATS_NEW: '1', SHROUDLY_SNOWFLAKE_TEST: JSON.stringify({ broker: 'http://127.0.0.1:9/', relay: 'ws://127.0.0.1:9/', relayPattern: '^127.0.0.1', pollMs: 500 }) }));
   try {
     const version = require(path.join(ROOT, 'package.json')).version;
-    await page.getByText(t.navProtection, { exact: true }).first().click();
+    await page.locator(`[data-tour="nav-control"][aria-label="${t.navProtection}"]`).click();
     const news = page.locator('[data-testid="whats-new"]');
     ok(!!(await until(() => news.isVisible(), 10000)), 'after an update: the card says what changed');
     const newsText = await news.innerText();
@@ -370,7 +370,7 @@ async function shot(locator, name) {
       && (await app.evaluate(() => global.shroudlyE2E.store.get('lastVersionSeen'))) === version, 'closed: gone, and kept as seen');
     await page.reload();
     await page.waitForLoadState('domcontentloaded');
-    await page.getByText(t.navProtection, { exact: true }).first().click();
+    await page.locator(`[data-tour="nav-control"][aria-label="${t.navProtection}"]`).click();
     await sleep(1500);
     ok(!(await news.isVisible()), 'and not shown again');
 
@@ -417,7 +417,7 @@ async function shot(locator, name) {
       await app.evaluate((_, x) => global.shroudlyE2E.store.set('helpNudge', x), { ...n1, next: 1 });
       await page.reload();
       await page.waitForLoadState('domcontentloaded');
-      await page.getByText(t.navProtection, { exact: true }).first().click();
+      await page.locator(`[data-tour="nav-control"][aria-label="${t.navProtection}"]`).click();
       await closeNoteAhead(page, help);
       // As long as the first time (a slow runner reloads slowly).
       const again = await until(() => help.isVisible(), 15000);

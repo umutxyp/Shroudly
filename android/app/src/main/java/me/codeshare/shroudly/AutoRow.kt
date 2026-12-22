@@ -56,38 +56,3 @@ class AutoRow(context: Context, attrs: AttributeSet?) : LinearLayout(context, at
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
     }
 }
-
-/*
- * Settings' four tabs: all on one line while every name fits whole at its
- * size, else two by two, else one under the other; never shrunk or cut.
- */
-class FitTabs(context: Context, private val items: List<View>) : LinearLayout(context) {
-    private val gap = (4 * resources.displayMetrics.density).toInt()
-    private var cols = 0
-
-    init {
-        orientation = VERTICAL
-    }
-
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        if (MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED) {
-            val room = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
-            val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-            val widest = items.maxOf { it.measure(free, free); it.measuredWidth }
-            val c = listOf(items.size, 2, 1).firstOrNull { n -> (room - gap * (n - 1)) / n >= widest } ?: 1
-            if (c != cols) {
-                cols = c
-                for (i in 0 until childCount) (getChildAt(i) as? LinearLayout)?.removeAllViews()
-                removeAllViews()
-                items.chunked(c).forEachIndexed { r, rowItems ->
-                    val row = LinearLayout(context).apply { orientation = HORIZONTAL }
-                    rowItems.forEachIndexed { i, v ->
-                        row.addView(v, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { if (i > 0) marginStart = gap })
-                    }
-                    addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { if (r > 0) topMargin = gap })
-                }
-            }
-        }
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-    }
-}

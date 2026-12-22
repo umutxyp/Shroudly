@@ -3,7 +3,9 @@
 /* What Shroudly opened, day by day, for the Statistics screen: the traffic of
  * sites it carried past a block (a technique, Tor or the user's own server;
  * not what went straight out), how many sites it opened, how many of those
- * on the first try, and each site's bytes with the technique that worked.
+ * on the first try, and each site's bytes with the technique that worked;
+ * and, as one number a day with no names, all the traffic that went through
+ * it, so the screen moves on a network that blocks little.
  * Kept in the settings store for 30 days, nothing ever sent anywhere.
  *
  * Bytes come from the engine's Connections counters (connsList), which run
@@ -34,7 +36,7 @@ class SiteHistory {
   _day() {
     const k = dayKey(this.now());
     if (!this.days[k]) {
-      this.days[k] = { b: 0, o: 0, f: 0, s: {} };
+      this.days[k] = { a: 0, b: 0, o: 0, f: 0, s: {} };
       // Older than the longest view: dropped, by date (a computer off for
       // weeks leaves few days, all of them old).
       const oldest = dayKey(this.now() - DAYS * 86400000);
@@ -72,17 +74,21 @@ class SiteHistory {
   /* The engine started again: its counters start from zero. */
   restarted() { this.seen.clear(); }
 
-  /* Rows from connsList: the growth of each carried site's bytes. */
+  /* Rows from connsList: the growth of each site's bytes; all of it into the
+   * day's total, a carried site's also under its name. */
   sample(rows) {
     if (!Array.isArray(rows)) return;
     const day = this._day();
     for (const r of rows) {
-      if (!r || !r.host || !r.route || r.route === 'direct' || r.blocked) continue;
+      if (!r || !r.host || r.blocked) continue;
       const total = (Number(r.up) || 0) + (Number(r.down) || 0);
       const before = this.seen.get(r.host);
       this.seen.set(r.host, total);
       const grew = before === undefined ? total : total - before;
       if (!(grew > 0)) continue;
+      day.a = (day.a || 0) + grew;
+      this.dirty = true;
+      if (!r.route || r.route === 'direct') continue;
       const s = this._site(day, r.host);
       day.b += grew;
       if (s) s.b += grew;
@@ -103,15 +109,17 @@ class SiteHistory {
     const n = [1, 7, 30].includes(Number(span)) ? Number(span) : 7;
     const bars = [];
     const sites = new Map();
-    let bytes = 0; let opened = 0; let first = 0;
+    let bytes = 0; let traffic = 0; let opened = 0; let first = 0;
     const today = this.now();
     for (let i = n - 1; i >= 0; i--) {
       const at = today - i * 86400000;
       const k = dayKey(at);
       const d = this.days[k];
-      bars.push({ day: k, at: new Date(k + 'T12:00:00').getTime(), bytes: d ? d.b : 0 });
+      // A day from before the total was kept: its carried bytes.
+      const all = d ? Math.max(d.a || 0, d.b || 0) : 0;
+      bars.push({ day: k, at: new Date(k + 'T12:00:00').getTime(), bytes: all });
       if (!d) continue;
-      bytes += d.b; opened += d.o; first += d.f;
+      bytes += d.b; traffic += all; opened += d.o; first += d.f;
       for (const [host, s] of Object.entries(d.s || {})) {
         const was = sites.get(host) || { host, bytes: 0, technique: '' };
         was.bytes += s.b || 0;
@@ -123,6 +131,7 @@ class SiteHistory {
     return {
       span: n,
       bytes,
+      traffic,
       sites: [...sites.values()].filter((s) => s.bytes > 0 || s.technique).length,
       firstTry: opened ? Math.round((first / opened) * 100) : null,
       bars,

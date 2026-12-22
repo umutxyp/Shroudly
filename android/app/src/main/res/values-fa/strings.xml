@@ -117,7 +117,6 @@
     <string name="appSection">برنامه</string>
     <string name="autoRawBlocked">این شبکه اتصال‌های برنامهٔ {app} را متوقف می‌کند و هیچ‌یک از روش‌های Shroudly از آن عبور نکرد. از تنظیم پراکسی خودِ برنامهٔ {app} یا یک VPN استفاده کنید.</string>
     <string name="autoRawUnreachable">برنامهٔ {app} نمی‌تواند به سرورهایش برسد: این شبکه نشانی‌های آن‌ها را مسدود کرده و Shroudly بدون سروری در جای دیگر نمی‌تواند از این مانع بگذرد. از تنظیم پراکسی خودِ برنامهٔ {app} یا یک VPN استفاده کنید.</string>
-    <string name="bypassed">دورزده‌شده</string>
     <string name="connections">اتصال‌ها</string>
     <string name="connsAdAllow">اجازه دادن</string>
     <string name="connsAdStopped">{count} بار متوقف شد</string>
@@ -167,7 +166,6 @@
     <string name="dnsServerStrictDesc">حتی وقتی پاسخ نمی‌دهد از هیچ سرور دیگری پرسیده نمی‌شود: در آن صورت جست‌وجوی نام‌ها تا پاسخ دادنش ناموفق می‌ماند. برای آزمودن یک سرور، یا وقتی کس دیگری نباید جست‌وجوهای شما را ببیند.</string>
     <string name="dnsServerUse">استفاده</string>
     <string name="dnsServerUseAnyway">با این حال استفاده شود</string>
-    <string name="download">دانلود</string>
     <string name="excludedApps">برنامه‌هایی که از Shroudly عبور نمی‌کنند</string>
     <string name="excludedAppsCount">برنامه‌هایی که از Shroudly عبور نمی‌کنند: {count}</string>
     <string name="excludedAppsDesc">ترافیک آن‌ها مستقیم و بدون گذر از Shroudly بیرون می‌رود: مثلاً بازی‌ای که به آن نیازی ندارد.</string>
@@ -184,9 +182,13 @@
     <string name="helpOthersBody">مردم کشورهایی که اینترنت را سانسور می‌کنند می‌توانند از بخش کوچکی از اتصال این گوشی برای عبور از فیلترها استفاده کنند. روی گوشی این کار را یک برنامهٔ رایگان که برای همین ساخته شده انجام می‌دهد و روشن و خاموش کردنش هم همان‌جاست: Conduit از Psiphon، یا Kindness Mode در Orbot. برای شما امن است: به گوشی یا شبکه‌تان دسترسی ندارند و سایت‌هایی که باز می‌کنند هرگز نشانی شما را نمی‌بینند.</string>
     <string name="helpOthersConduit">Conduit (Psiphon)</string>
     <string name="helpOthersOrbot">Orbot (Tor)</string>
+    <string name="homeSitesOpened">سایت‌های بازشده</string>
     <string name="inactive">غیرفعال</string>
     <string name="language">زبان</string>
     <string name="languageSystem">پیش‌فرض سیستم</string>
+    <string name="lastOpenedKnown">مسدود بود · با {strategy}</string>
+    <string name="lastOpenedTitle">{host} باز شد</string>
+    <string name="lastOpenedVia">مسدود بود · با {strategy}، {time}</string>
     <string name="lastResort">وقتی هیچ راه دیگری جواب نمی‌دهد: شبکهٔ تور</string>
     <string name="lastResortAsks">Shroudly پیش از نخستین استفاده از شما می‌پرسد.</string>
     <string name="lastResortDesc">سایتی که هیچ روشی بازش نمی‌کند از راه تور باز می‌شود؛ تور از راه اسنوفلیک در دسترس است، یعنی اتصال داوطلبان، از جمله همهٔ کسانی که «کمک به مردم کشورهای سانسورشده» را روشن کرده‌اند. کندتر است و بعضی سایت‌ها از کسانی که از تور می‌آیند کپچا می‌خواهند. تور فقط وقتی شروع می‌شود که سایتی به آن نیاز داشته باشد.</string>
@@ -201,6 +203,7 @@
     <string name="liteOfferGet">دریافت نسخهٔ کامل</string>
     <string name="liteOfferNotice">هیچ روشی {host} را در این شبکه باز نمی‌کند. نسخهٔ کامل Shroudly که Tor دارد می‌تواند آن را باز کند. برای دریافتش Shroudly را باز کنید.</string>
     <string name="liteOfferTitle">{host} اینجا همچنان مسدود است</string>
+    <string name="logAll">همه</string>
     <string name="logEntries">موارد: {count}</string>
     <string name="logoAccent">رنگ از نماد پیروی کند</string>
     <string name="logoAccentDesc">رنگ برنامه با نماد انتخاب‌شده هماهنگ می‌شود. انتخاب یک رنگ در بالا این را خاموش می‌کند.</string>
@@ -211,6 +214,10 @@
     <string name="logoStyles">سبک‌ها</string>
     <string name="logoSwatch">لوگو {n} از {total}</string>
     <string name="logsCopied">کپی شد</string>
+    <string name="logsOpened">بازشده‌ها</string>
+    <string name="logsSearch">جستجو در گزارش‌ها</string>
+    <string name="logsTries">{count} تلاش</string>
+    <string name="logsWarnings">هشدارها</string>
     <string name="madeBy">محصولی از Codeshare Technology Ltd</string>
     <string name="nationalOnlyBody">ارتباط با بقیهٔ جهان قطع است؛ سایت‌های داخل کشور هنوز باز می‌شوند. هیچ برنامه یا VPNی از این عبور نمی‌کند. وقتی ارتباط برگردد، Shroudly خودش ادامه می‌دهد.</string>
     <string name="nationalOnlyHelp">چه چیزی هنوز کمک می‌کند</string>
@@ -221,6 +228,8 @@
     <string name="navProtection">محافظت</string>
     <string name="navSettings">تنظیمات</string>
     <string name="navStats">آمار</string>
+    <string name="netMobile">اینترنت همراه</string>
+    <string name="netWired">سیمی</string>
     <string name="noLogs">هنوز گزارشی ثبت نشده است</string>
     <string name="notProtected">محافظت‌نشده</string>
     <string name="noticeClose">بستن</string>
@@ -229,6 +238,8 @@
     <string name="onlineNowDesc">کسانی که هم‌اکنون در سراسر جهان از Shroudly استفاده می‌کنند</string>
     <string name="openSourceDesc">Shroudly رایگان و متن‌باز با مجوز MIT است: هر کسی می‌تواند کد آن را بخواند، بررسی کند و بسازد.</string>
     <string name="openSourceTitle">متن‌باز</string>
+    <string name="orbOff">خاموش</string>
+    <string name="orbOn">روشن</string>
     <string name="ownServer">سرور خودتان</string>
     <string name="ownServerDesc">همهٔ سایت‌ها از سروری که شما تعیین می‌کنید می‌گذرند: پیوند SOCKS5، HTTP، Shadowsocks، VLESS یا Trojan آن را بچسبانید. هنگام قطع اینترنت، سروری در داخل کشور که هنوز به دنیا دسترسی دارد یک راه خروج است. آن سرور می‌بیند چه سایت‌هایی باز می‌کنید: فقط از سروری استفاده کنید که به آن اعتماد دارید.</string>
     <string name="ownServerDown">سرور خودتان کار نمی‌کند</string>
@@ -298,7 +309,15 @@
     <string name="start">شروع محافظت</string>
     <string name="startFailed">شروع محافظت ممکن نشد</string>
     <string name="starting">در حال شروع…</string>
+    <string name="statsDaily">ترافیک روزانه</string>
+    <string name="statsDays">{count} روز</string>
+    <string name="statsFirstTry">در تلاش اول</string>
     <string name="statsInactiveHint">برای دیدن ترافیک زنده، محافظت را شروع کنید.</string>
+    <string name="statsNoneYet">سایت‌هایی که Shroudly با دور زدن فیلتر باز می‌کند اینجا دیده می‌شوند.</string>
+    <string name="statsSites">سایت</string>
+    <string name="statsSpan">بازه</string>
+    <string name="statsToday">امروز</string>
+    <string name="statsTopSites">سایت‌هایی که بیشتر باز شدند</string>
     <string name="stop">توقف محافظت</string>
     <string name="stopping">در حال توقف…</string>
     <string name="stratAuto">خودکار (توصیه‌شده)</string>
@@ -323,8 +342,6 @@
     <string name="tabGeneral">عمومی</string>
     <string name="tabSharing">سرور و اشتراک‌گذاری</string>
     <string name="tagline">نامرئی. توقف‌ناپذیر.</string>
-    <string name="tapToStart">برای شروع ضربه بزنید</string>
-    <string name="tapToStop">برای توقف ضربه بزنید</string>
     <string name="testing">در حال آزمایش…</string>
     <string name="theme">پوسته</string>
     <string name="themeDark">تیره</string>
@@ -350,10 +367,10 @@
     <string name="updLater">بعداً</string>
     <string name="updReady">نسخهٔ {version} آمادهٔ نصب است</string>
     <string name="updRestartNow">اکنون راه‌اندازی دوباره</string>
-    <string name="upload">آپلود</string>
     <string name="uptime">مدت فعالیت</string>
     <string name="versionLabel">نسخهٔ {version}</string>
-    <string name="whatsNewAndroid">ظاهر تازه: رنگ‌های آرام‌تر و پوستهٔ روشنی که از دستگاه شما پیروی می‌کند (یا آن را در تنظیمات انتخاب کنید).\nوقتی Tor در شبکهٔ تازه دوباره راه می‌افتد، سایت‌هایی که منتظرش هستند به‌محض آماده شدنش از آن می‌روند، نه اینکه ۱۰ دقیقه از راه مسدود فرستاده شوند.\nاصلاحات کوچک پایداری در موتور مشترک.\nTor وقتی گوشی شبکه را عوض می‌کند (از Wi-Fi به دادهٔ همراه و برعکس) فوراً دوباره وصل می‌شود، نه چند دقیقه بعد.\nنام‌های یک سایت که شبکه آن‌ها را از روی نشانی‌شان مسدود می‌کند، اکنون از سرور دیگری از همان سایت که آنجا پاسخ می‌دهد باز می‌شوند (برای نمونه Roblox Studio در TTNet).</string>
+    <string name="wasBlocked">مسدود بود</string>
+    <string name="whatsNewAndroid">همه صفحه‌ها مثل نسخه کامپیوتر از نو طراحی شدند: صفحه محافظت شبکه‌ات، سایت‌های بازشده و آخرینشان را نشان می‌دهد؛ آمار امروز، این هفته یا این ماه را با سایت‌های پراستفاده‌ات نشان می‌دهد؛ گزارش‌ها راحت‌تر خوانده و جست‌وجو می‌شوند.</string>
     <string name="whatsNewOk">متوجه شدم</string>
     <string name="whatsNewTitle">تازه‌های نسخهٔ {version}</string>
 </resources>

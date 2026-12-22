@@ -69,19 +69,14 @@ open class MainActivity : Activity() {
     private var tab = Chrome.Tab.PROTECTION
     private lateinit var connections: TextView
     private lateinit var connectionsTotal: TextView
-    private lateinit var rateUp: TextView
-    private lateinit var rateDown: TextView
-    private lateinit var sparkUp: Spark
-    private lateinit var sparkDown: Spark
-    private lateinit var bypassed: TextView
-    private lateinit var transferred: TextView
     private lateinit var onlineCard: View
-    // The last counters the speeds were worked out from.
-    private var rateAt = 0L
-    private var rateBytes = longArrayOf(-1, -1)
-    private lateinit var uptime: TextView
     private lateinit var statsHint: View
     private lateinit var onlineNow: TextView
+    private lateinit var statsPage: StatsPage
+    private val logsPage by lazy { LogsPage(this, findViewById(R.id.logsB)) }
+    private lateinit var homeNet: TextView
+    private lateinit var toggleLabel: TextView
+    private var statsReadAt = 0L
     private lateinit var update: View
     private lateinit var updateText: TextView
     private lateinit var releases: View
@@ -168,7 +163,11 @@ open class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
         val (header, p) = Chrome.header(this)
         pill = p
-        findViewById<android.widget.FrameLayout>(R.id.headerHost).addView(header)
+        findViewById<android.widget.FrameLayout>(R.id.headerHost).apply {
+            addView(header)
+            // The B design: no bar over the pages, each page has its title.
+            visibility = View.GONE
+        }
         tab = intent?.getStringExtra(Chrome.EXTRA_TAB)?.let { n -> Chrome.Tab.values().firstOrNull { it.name == n } } ?: Chrome.Tab.PROTECTION
         showTab(tab)
         edgeToEdge()
@@ -186,17 +185,12 @@ open class MainActivity : Activity() {
         // Connections by site, with blocking (issue #74).
         findViewById<View>(R.id.connectionsTile).setOnClickListener { startActivity(android.content.Intent(this, ConnectionsActivity::class.java)) }
         connectionsTotal = findViewById(R.id.connectionsTotal)
-        rateUp = findViewById(R.id.rateUp)
-        rateDown = findViewById(R.id.rateDown)
-        sparkUp = findViewById(R.id.sparkUp)
-        sparkDown = findViewById(R.id.sparkDown)
-        sparkUp.color = getColor(R.color.text_dim)
-        bypassed = findViewById(R.id.bypassed)
-        transferred = findViewById(R.id.transferred)
         onlineCard = findViewById(R.id.onlineCard)
-        uptime = findViewById(R.id.uptime)
         statsHint = findViewById(R.id.statsHint)
         onlineNow = findViewById(R.id.onlineNow)
+        statsPage = StatsPage(this, findViewById(R.id.statsB))
+        homeNet = findViewById(R.id.homeNet)
+        toggleLabel = findViewById(R.id.toggleLabel)
         update = findViewById(R.id.update)
         updateText = findViewById(R.id.updateText)
         releases = findViewById(R.id.releases)
@@ -872,7 +866,10 @@ open class MainActivity : Activity() {
                     !on -> getString(R.string.androidOffHint)
                     // Proxy only: where apps are to be pointed.
                     Protection.proxyOnly -> ProxyPort.onText(this, Protection.socksPort)
-                    else -> coverage
+                    // What VPN mode covers, when that is not simply every app
+                    // (only some, some skipped, the work profile, the
+                    // technique off); the numbers are in the tiles under it.
+                    else -> coverage.takeIf { it != getString(R.string.androidAllApps) } ?: ""
                 })
                 detail.setTextColor(getColor(R.color.text_dim))
             }
@@ -898,8 +895,13 @@ open class MainActivity : Activity() {
         // the remote; nothing while it works. Filled in the accent to start,
         // quieter to stop.
         val tv = Tv.isTv(this)
-        tapHint.visibility = if (tv) View.GONE else View.VISIBLE
-        tapHint.show(if (busy) " " else getString(if (on) R.string.tapToStop else R.string.tapToStart))
+        // The B design: On / Off in the circle, no "Tap to start" under it.
+        tapHint.visibility = View.GONE
+        toggleLabel.show(if (busy) "" else getString(if (on) R.string.orbOn else R.string.orbOff))
+        toggleLabel.setTextColor(if (on && !proxyIdle) Accent.color(this, R.attr.accent) else getColor(R.color.text_dim))
+        renderOpened(on && !proxyIdle)
+        renderTiles(on && !proxyIdle && !busy)
+        renderNet()
         if (!tv && lastFelt != null && lastFelt != Protection.state && (on || Protection.state == Protection.State.OFF)) {
             toggle.performHapticFeedback(
                 if (android.os.Build.VERSION.SDK_INT >= 30) {
@@ -917,6 +919,11 @@ open class MainActivity : Activity() {
         Chrome.updatePill(this, pill)
         if (tab == Chrome.Tab.LOGS) renderLogs()
 
+        if (tab == Chrome.Tab.STATS && SystemClock.elapsedRealtime() - statsReadAt > 15_000) {
+            statsReadAt = SystemClock.elapsedRealtime()
+            statsPage.refresh()
+        }
+
         val s = Protection.stats
         if (on && s != null) {
             val n = NumberFormat.getIntegerInstance()
@@ -925,27 +932,6 @@ open class MainActivity : Activity() {
             val total = text(R.string.totalCount, "count" to n.format(s.connsTotal))
             // With "Block ads and trackers": how many it ended, beside it.
             connectionsTotal.show(if (s.blocked > 0) "$total · ${getString(R.string.adsBlocked)}: ${n.format(s.blocked)}" else total)
-            bypassed.show(n.format(s.desync))
-            transferred.show(Format.bytes(s.bytesUp + s.bytesDown))
-            uptime.show(Format.duration(android.os.SystemClock.elapsedRealtime() - Protection.startedAt))
-            // The speeds: what the counters grew by since the last look.
-            val now = android.os.SystemClock.elapsedRealtime()
-            if (rateBytes[0] < 0) {
-                rateBytes = longArrayOf(s.bytesDown, s.bytesUp)
-                rateAt = now
-                rateDown.show("0 B/s")
-                rateUp.show("0 B/s")
-            } else if (now - rateAt >= 900) {
-                val dt = (now - rateAt) / 1000f
-                val down = maxOf(0L, s.bytesDown - rateBytes[0]) / dt
-                val up = maxOf(0L, s.bytesUp - rateBytes[1]) / dt
-                rateBytes = longArrayOf(s.bytesDown, s.bytesUp)
-                rateAt = now
-                rateDown.show("${Format.bytes(down.toLong())}/s")
-                rateUp.show("${Format.bytes(up.toLong())}/s")
-                sparkDown.push(down)
-                sparkUp.push(up)
-            }
             statsHint.visibility = View.GONE
             // The live total this phone is counted in ("Count me in", Settings).
             val online = OnlineCount.online()
@@ -954,19 +940,96 @@ open class MainActivity : Activity() {
         } else {
             // Set only when it changes: the window redraws every second, and a
             // text set again is announced to accessibility services again.
-            for (v in listOf(connections, bypassed, transferred, uptime)) v.show("–")
-            rateDown.show("0 B/s")
-            rateUp.show("0 B/s")
-            if (rateBytes[0] >= 0) {
-                rateBytes = longArrayOf(-1, -1)
-                sparkDown.clear()
-                sparkUp.clear()
-            }
+            connections.show("–")
             onlineCard.visibility = View.GONE
             connectionsTotal.show(text(R.string.totalCount, "count" to "–"))
             // "Start protection to see live traffic": while it is off, not
             // while it starts or stops.
             statsHint.visibility = if (off) View.VISIBLE else View.GONE
+        }
+    }
+
+    /* While it works, three numbers that move, as on the desktop: blocked
+     * sites opened, how long it has been on, the traffic it carried. */
+    private val tileValues = arrayOfNulls<TextView>(3)
+    private fun renderTiles(working: Boolean) {
+        val box = findViewById<android.widget.LinearLayout>(R.id.homeTiles)
+        box.visibility = if (working) View.VISIBLE else View.GONE
+        // The line under the state keeps two lines' room only while there
+        // are no tiles under it to jump.
+        val room = if (working && detail.text.isEmpty()) 0 else 2
+        if (detail.minLines != room) detail.minLines = room
+        if (!working) return
+        if (box.childCount == 0) {
+            listOf(R.string.homeSitesOpened, R.string.uptime, R.string.dataTransferred).forEachIndexed { i, label ->
+                val col = android.widget.LinearLayout(this).apply {
+                    orientation = android.widget.LinearLayout.VERTICAL
+                    gravity = android.view.Gravity.CENTER_HORIZONTAL
+                }
+                val v = TextView(this).apply {
+                    textSize = 17f; maxLines = 1; gravity = android.view.Gravity.CENTER
+                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    setTextColor(getColor(R.color.text)); textDirection = View.TEXT_DIRECTION_LTR
+                }
+                val l = TextView(this).apply {
+                    textSize = 12f; gravity = android.view.Gravity.CENTER
+                    setTextColor(getColor(R.color.text_dim)); setText(label)
+                    setPadding(0, (3 * resources.displayMetrics.density).toInt(), 0, 0)
+                }
+                col.addView(v); col.addView(l)
+                box.addView(col, android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                tileValues[i] = v
+            }
+        }
+        val loc = resources.configuration.locales[0]
+        val s = Protection.stats
+        tileValues[0]?.show(NumberFormat.getIntegerInstance(loc).format(Protection.openedCount))
+        tileValues[1]?.show(if (Protection.startedAt > 0) Format.spoken(SystemClock.elapsedRealtime() - Protection.startedAt, loc) else "–")
+        tileValues[2]?.show(Format.bytes((s?.bytesUp ?: 0L) + (s?.bytesDown ?: 0L), loc))
+    }
+
+    /* The last blocked site that opened: its name, the technique and the
+     * time it took, how long ago (the B design's card). */
+    private fun renderOpened(working: Boolean) {
+        val last = if (working) Protection.lastOpened else null
+        findViewById<View>(R.id.lastOpenedCard).visibility = if (last != null) View.VISIBLE else View.GONE
+        if (last == null) return
+        val took = Format.seconds(last.ms, resources.configuration.locales[0])
+        findViewById<TextView>(R.id.lastOpenedTitle).show(text(R.string.lastOpenedTitle, "host" to last.host))
+        // A site opened with a technique already known has no time of its own (ms -1).
+        findViewById<TextView>(R.id.lastOpenedVia).show(when {
+            last.ms >= 0 -> text(R.string.lastOpenedVia, "strategy" to last.technique.ifEmpty { "—" }, "time" to took)
+            last.technique.isNotEmpty() -> text(R.string.lastOpenedKnown, "strategy" to last.technique)
+            else -> getString(R.string.wasBlocked)
+        })
+        findViewById<TextView>(R.id.lastOpenedAgo).show(
+            android.text.format.DateUtils.getRelativeTimeSpanString(last.at, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString(),
+        )
+    }
+
+    /* The network on top of the page: Wi-Fi, mobile data or wired. */
+    private fun renderNet() {
+        val kind = try {
+            val cm = getSystemService(android.net.ConnectivityManager::class.java)
+            val caps = cm?.getNetworkCapabilities(cm.activeNetwork)
+            when {
+                caps == null -> null
+                caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
+                caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) -> getString(R.string.netMobile)
+                caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET) -> getString(R.string.netWired)
+                else -> null
+            }
+        } catch (_: Exception) { null }
+        homeNet.visibility = if (kind != null) View.VISIBLE else View.GONE
+        if (kind != null && homeNet.text.toString() != kind) {
+            homeNet.text = kind
+            // The Wi-Fi sign beside Wi-Fi, as on the desktop.
+            val icon = if (kind == "Wi-Fi") getDrawable(R.drawable.ic_wifi)?.mutate()?.apply {
+                val px = (14 * resources.displayMetrics.density).toInt()
+                setBounds(0, 0, px, px)
+                setTint(getColor(R.color.text_dim))
+            } else null
+            homeNet.setCompoundDrawablesRelative(icon, null, null, null)
         }
     }
 
@@ -1288,6 +1351,7 @@ open class MainActivity : Activity() {
             page.animate().translationX(0f).alpha(1f).setDuration(200).start()
         }
         tab = t
+        statsReadAt = 0L
         findViewById<View>(R.id.pageHome).visibility = if (t == Chrome.Tab.PROTECTION) View.VISIBLE else View.GONE
         findViewById<View>(R.id.pageStats).visibility = if (t == Chrome.Tab.STATS) View.VISIBLE else View.GONE
         findViewById<View>(R.id.pageLogs).visibility = if (t == Chrome.Tab.LOGS) View.VISIBLE else View.GONE
@@ -1302,11 +1366,11 @@ open class MainActivity : Activity() {
         }
     }
 
-    /* The Logs page: the app's own log, the last 400 lines. */
+    /* The Logs page: the app's own log, the last 400 lines, as cards (LogsPage). */
     private fun renderLogs() {
         val lines = AppLog.snapshot(sites = true).takeLast(400)
-        findViewById<TextView>(R.id.logsText).text = if (lines.isEmpty()) getString(R.string.noLogs) else lines.joinToString("\n")
-        findViewById<TextView>(R.id.logsCount).text = text(R.string.logEntries, "count" to lines.size)
+        logsPage.set(lines)
+        findViewById<TextView>(R.id.logsCount).show(text(R.string.logEntries, "count" to lines.size))
     }
 
     private fun shareLogs() {

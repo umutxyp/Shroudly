@@ -27,4 +27,24 @@ object Format {
         val sec = s % 60
         return if (h > 0) String.format(Locale.ROOT, "%d:%02d:%02d", h, m, sec) else String.format(Locale.ROOT, "%d:%02d", m, sec)
     }
+
+    /* "2 h 14 min", "9.9 s" in the user's language (the desktop's unit()):
+     * short units; Turkish and Azerbaijani without the closing dot. */
+    fun unit(n: Number, u: android.icu.util.MeasureUnit, locale: Locale): String {
+        val f = android.icu.text.MeasureFormat.getInstance(locale, android.icu.text.MeasureFormat.FormatWidth.SHORT,
+            android.icu.text.NumberFormat.getInstance(locale).apply { maximumFractionDigits = 1 })
+        val s = try { f.format(android.icu.util.Measure(n, u)) } catch (_: Exception) { "$n" }
+        return if (locale.language == "tr" || locale.language == "az") s.removeSuffix(".") else s
+    }
+
+    fun spoken(ms: Long, locale: Locale): String {
+        val min = maxOf(0L, ms / 60_000)
+        val h = min / 60
+        val m = min % 60
+        val mm = unit(m, android.icu.util.MeasureUnit.MINUTE, locale)
+        return if (h > 0) "${unit(h, android.icu.util.MeasureUnit.HOUR, locale)} $mm" else mm
+    }
+
+    fun seconds(ms: Long, locale: Locale): String =
+        if (ms >= 0) unit(Math.round(ms / 100.0) / 10.0, android.icu.util.MeasureUnit.SECOND, locale) else "—"
 }

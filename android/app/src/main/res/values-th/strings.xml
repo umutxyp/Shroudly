@@ -117,7 +117,6 @@
     <string name="appSection">แอปพลิเคชัน</string>
     <string name="autoRawBlocked">เครือข่ายนี้หยุดการเชื่อมต่อของ {app} และไม่มีเทคนิคใดของ Shroudly ผ่านได้ ให้ใช้การตั้งค่าพร็อกซีของ {app} เองหรือ VPN</string>
     <string name="autoRawUnreachable">{app} เข้าถึงเซิร์ฟเวอร์ของตัวเองไม่ได้: เครือข่ายนี้บล็อกที่อยู่ของเซิร์ฟเวอร์เหล่านั้น และ Shroudly เลี่ยงสิ่งนี้ไม่ได้หากไม่มีเซิร์ฟเวอร์ที่อยู่ที่อื่น ให้ใช้การตั้งค่าพร็อกซีของ {app} เองหรือ VPN</string>
-    <string name="bypassed">เลี่ยงการบล็อกแล้ว</string>
     <string name="connections">การเชื่อมต่อ</string>
     <string name="connsAdAllow">ให้ผ่าน</string>
     <string name="connsAdStopped">หยุดไว้ {count} ครั้ง</string>
@@ -167,7 +166,6 @@
     <string name="dnsServerStrictDesc">จะไม่ถามเซิร์ฟเวอร์อื่นเลย แม้เซิร์ฟเวอร์นี้ไม่ตอบ: การค้นหาชื่อจะล้มเหลวจนกว่าเซิร์ฟเวอร์นี้จะตอบ ใช้สำหรับทดสอบเซิร์ฟเวอร์ หรือเมื่อไม่ควรให้ผู้อื่นเห็นการค้นหาของคุณ</string>
     <string name="dnsServerUse">ใช้</string>
     <string name="dnsServerUseAnyway">ใช้ต่อไป</string>
-    <string name="download">ดาวน์โหลด</string>
     <string name="excludedApps">แอปที่ไม่ผ่าน Shroudly</string>
     <string name="excludedAppsCount">แอปที่ไม่ผ่าน Shroudly: {count}</string>
     <string name="excludedAppsDesc">ทราฟฟิกของแอปเหล่านี้ออกไปตรง ๆ โดยไม่ผ่าน Shroudly เช่น เกมที่ไม่จำเป็นต้องใช้</string>
@@ -184,9 +182,13 @@
     <string name="helpOthersBody">ผู้คนในประเทศที่เซ็นเซอร์อินเทอร์เน็ตสามารถใช้การเชื่อมต่อของโทรศัพท์เครื่องนี้เพียงเล็กน้อยเพื่อผ่านการบล็อก บนโทรศัพท์ แอปฟรีที่สร้างมาเพื่อสิ่งนี้จะทำหน้าที่นี้ และคุณเปิดปิดได้ในแอปนั้น: Conduit ของ Psiphon หรือ Kindness Mode ของ Orbot ปลอดภัยสำหรับคุณ: พวกเขาเข้าถึงโทรศัพท์หรือเครือข่ายของคุณไม่ได้ และเว็บไซต์ที่พวกเขาเปิดจะไม่มีวันเห็นที่อยู่ของคุณ</string>
     <string name="helpOthersConduit">Conduit (Psiphon)</string>
     <string name="helpOthersOrbot">Orbot (Tor)</string>
+    <string name="homeSitesOpened">เว็บที่เปิดได้</string>
     <string name="inactive">ไม่ทำงาน</string>
     <string name="language">ภาษา</string>
     <string name="languageSystem">ค่าเริ่มต้นของระบบ</string>
+    <string name="lastOpenedKnown">เคยถูกบล็อก · ด้วย {strategy}</string>
+    <string name="lastOpenedTitle">เปิด {host} แล้ว</string>
+    <string name="lastOpenedVia">เคยถูกบล็อก · ด้วย {strategy}, {time}</string>
     <string name="lastResort">เมื่อวิธีอื่นใช้ไม่ได้: เครือข่าย Tor</string>
     <string name="lastResortAsks">Shroudly จะถามคุณก่อนใช้ครั้งแรก</string>
     <string name="lastResortDesc">เว็บไซต์ที่ไม่มีเทคนิคใดเปิดได้จะผ่าน Tor ซึ่งเข้าถึงผ่าน Snowflake: การเชื่อมต่อของอาสาสมัคร รวมถึงทุกคนที่เปิด “ช่วยผู้คนในประเทศที่ถูกเซ็นเซอร์” ช้ากว่า และบางเว็บไซต์ขอแคปต์ชาจากผู้ที่มาจาก Tor โดย Tor จะเริ่มทำงานเมื่อมีเว็บไซต์ต้องการเท่านั้น</string>
@@ -201,6 +203,7 @@
     <string name="liteOfferGet">รับรุ่นเต็ม</string>
     <string name="liteOfferNotice">ไม่มีวิธีใดเปิด {host} ได้บนเครือข่ายนี้ Shroudly รุ่นเต็มที่มี Tor เปิดได้ เปิด Shroudly เพื่อรับรุ่นเต็ม</string>
     <string name="liteOfferTitle">{host} ยังถูกบล็อกอยู่ที่นี่</string>
+    <string name="logAll">ทั้งหมด</string>
     <string name="logEntries">รายการ: {count}</string>
     <string name="logoAccent">สีตามไอคอน</string>
     <string name="logoAccentDesc">สีของแอปจะเข้ากับไอคอนที่เลือก การเลือกสีด้านบนจะปิดตัวเลือกนี้</string>
@@ -211,6 +214,10 @@
     <string name="logoStyles">สไตล์</string>
     <string name="logoSwatch">โลโก้ {n} จาก {total}</string>
     <string name="logsCopied">คัดลอกแล้ว</string>
+    <string name="logsOpened">เปิดได้</string>
+    <string name="logsSearch">ค้นหาในบันทึก</string>
+    <string name="logsTries">ลอง {count} ครั้ง</string>
+    <string name="logsWarnings">คำเตือน</string>
     <string name="madeBy">ผลิตภัณฑ์ของ Codeshare Technology Ltd</string>
     <string name="nationalOnlyBody">การเชื่อมต่อกับส่วนอื่นของโลกถูกตัด เว็บไซต์ในประเทศยังเปิดได้ ไม่มีแอปหรือ VPN ใดผ่านสิ่งนี้ได้ Shroudly จะทำงานต่อเองเมื่อการเชื่อมต่อกลับมา</string>
     <string name="nationalOnlyHelp">อะไรยังช่วยได้บ้าง</string>
@@ -221,6 +228,8 @@
     <string name="navProtection">การป้องกัน</string>
     <string name="navSettings">การตั้งค่า</string>
     <string name="navStats">สถิติ</string>
+    <string name="netMobile">อินเทอร์เน็ตมือถือ</string>
+    <string name="netWired">แบบใช้สาย</string>
     <string name="noLogs">ยังไม่มีรายการบันทึก</string>
     <string name="notProtected">ไม่ได้รับการป้องกัน</string>
     <string name="noticeClose">ปิด</string>
@@ -229,6 +238,8 @@
     <string name="onlineNowDesc">จำนวนผู้ที่กำลังใช้ Shroudly อยู่ในขณะนี้ทั่วโลก</string>
     <string name="openSourceDesc">Shroudly เป็นซอฟต์แวร์ฟรีและโอเพนซอร์สภายใต้สัญญาอนุญาต MIT ทุกคนสามารถอ่าน ตรวจสอบ และสร้างจากโค้ดได้</string>
     <string name="openSourceTitle">โอเพนซอร์ส</string>
+    <string name="orbOff">ปิด</string>
+    <string name="orbOn">เปิด</string>
     <string name="ownServer">เซิร์ฟเวอร์ของคุณเอง</string>
     <string name="ownServerDesc">ทุกเว็บไซต์จะผ่านเซิร์ฟเวอร์ที่คุณระบุ: วางลิงก์ SOCKS5, HTTP, Shadowsocks, VLESS หรือ Trojan ของเซิร์ฟเวอร์นั้น เมื่ออินเทอร์เน็ตถูกตัด เซิร์ฟเวอร์ในประเทศที่ยังเชื่อมต่อกับโลกได้คือทางออก เซิร์ฟเวอร์นั้นเห็นว่าคุณเปิดเว็บไซต์ใดบ้าง: ใช้เฉพาะเซิร์ฟเวอร์ที่คุณไว้ใจ</string>
     <string name="ownServerDown">เซิร์ฟเวอร์ของคุณเองใช้งานไม่ได้</string>
@@ -298,7 +309,15 @@
     <string name="start">เริ่มการป้องกัน</string>
     <string name="startFailed">ไม่สามารถเริ่มการป้องกันได้</string>
     <string name="starting">กำลังเริ่ม…</string>
+    <string name="statsDaily">ทราฟฟิกต่อวัน</string>
+    <string name="statsDays">{count} วัน</string>
+    <string name="statsFirstTry">ได้ในครั้งแรก</string>
     <string name="statsInactiveHint">เริ่มการป้องกันเพื่อดูการรับส่งข้อมูลแบบเรียลไทม์</string>
+    <string name="statsNoneYet">เว็บไซต์ที่ Shroudly เปิดผ่านการบล็อกจะแสดงที่นี่</string>
+    <string name="statsSites">เว็บไซต์</string>
+    <string name="statsSpan">ช่วงเวลา</string>
+    <string name="statsToday">วันนี้</string>
+    <string name="statsTopSites">เว็บไซต์ที่เปิดบ่อยที่สุด</string>
     <string name="stop">หยุดการป้องกัน</string>
     <string name="stopping">กำลังหยุด…</string>
     <string name="stratAuto">อัตโนมัติ (แนะนำ)</string>
@@ -323,8 +342,6 @@
     <string name="tabGeneral">ทั่วไป</string>
     <string name="tabSharing">เซิร์ฟเวอร์และการแชร์</string>
     <string name="tagline">มองไม่เห็น ไม่มีใครหยุดได้</string>
-    <string name="tapToStart">แตะเพื่อเริ่ม</string>
-    <string name="tapToStop">แตะเพื่อหยุด</string>
     <string name="testing">กำลังทดสอบ…</string>
     <string name="theme">ธีม</string>
     <string name="themeDark">มืด</string>
@@ -350,10 +367,10 @@
     <string name="updLater">ภายหลัง</string>
     <string name="updReady">เวอร์ชัน {version} พร้อมติดตั้งแล้ว</string>
     <string name="updRestartNow">เริ่มใหม่เลย</string>
-    <string name="upload">อัปโหลด</string>
     <string name="uptime">เวลาทำงาน</string>
     <string name="versionLabel">เวอร์ชัน {version}</string>
-    <string name="whatsNewAndroid">หน้าตาใหม่: สีที่สบายตาขึ้น และธีมสว่างที่เปลี่ยนตามอุปกรณ์ของคุณ (หรือเลือกได้ในการตั้งค่า)\nเมื่อ Tor เริ่มใหม่บนเครือข่ายใหม่ เว็บไซต์ที่รออยู่จะผ่าน Tor ทันทีที่พร้อม แทนที่จะถูกส่งไปทางที่ถูกบล็อกนาน 10 นาที\nแก้ไขความเสถียรเล็กน้อยในเอนจินที่ใช้ร่วมกัน\nTor เชื่อมต่อใหม่ทันทีเมื่อโทรศัพท์เปลี่ยนเครือข่าย (Wi-Fi เป็นข้อมูลมือถือและกลับกัน) แทนที่จะเป็นอีกหลายนาที\nชื่อของเว็บไซต์ที่เครือข่ายบล็อกตามที่อยู่ ตอนนี้เปิดผ่านเซิร์ฟเวอร์อื่นของเว็บไซต์เดียวกันที่ตอบสนองได้ที่นั่น (เช่น Roblox Studio บน TTNet)</string>
+    <string name="wasBlocked">เคยถูกบล็อก</string>
+    <string name="whatsNewAndroid">ออกแบบใหม่ทุกหน้าจอเหมือนบนคอมพิวเตอร์: หน้าการป้องกันแสดงเครือข่ายของคุณ เว็บไซต์ที่เปิดได้ และเว็บล่าสุด หน้าสถิติแสดงวันนี้ สัปดาห์นี้ หรือเดือนนี้พร้อมเว็บที่ใช้บ่อย บันทึกอ่านและค้นหาง่ายขึ้น</string>
     <string name="whatsNewOk">เข้าใจแล้ว</string>
     <string name="whatsNewTitle">มีอะไรใหม่ใน {version}</string>
 </resources>

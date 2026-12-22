@@ -543,6 +543,7 @@ class ShroudlyVpnService : VpnService() {
 
     private fun startAll() {
         Conns.newSession()
+        Protection.newSession()
         try {
             val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
             if (prefs.contains(OLD_PID_KEY)) prefs.edit().remove(OLD_PID_KEY).apply()
@@ -1362,6 +1363,10 @@ class ShroudlyVpnService : VpnService() {
                 lastBytesDown = ev.bytesDown
                 torRoute.noteUse(ev.fallback)
                 Protection.stats = ev
+                // The Connections list every 10 samples: the Statistics page's
+                // history (SiteHistory) and the sites opened (Protection.openedFrom);
+                // written down every 300.
+                if (active && ++historyTicks % 10 == 0) { later { engine?.send("CONNS") }; if (historyTicks % 300 == 0) SiteHistory.save(this) }
                 Protection.changed()
             }
             is EngineEvent.Conn, is EngineEvent.Ad, is EngineEvent.ConnsEnd -> connsCollector.take(ev)
@@ -1411,6 +1416,7 @@ class ShroudlyVpnService : VpnService() {
         when (ev.kind) {
             "bypass" -> {
                 val raw = ev.strategy.startsWith("raw-")
+                if (!raw) Protection.siteOpened(this, ev.host, ev.strategy, ev.attempts, ev.ms)
                 val store = if (raw) learnedRaw else learned
                 synchronized(store) {
                     store.remember(ev.host, ev.strategy, System.currentTimeMillis())
@@ -1721,7 +1727,12 @@ class ShroudlyVpnService : VpnService() {
     private val snowflake by lazy { Snowflake(this) { log(it) } }
     // The last way out (TorRoute): Tor, for sites nothing else opened.
     private val torRoute by lazy { TorRoute.shared(this) }
-    private val connsCollector = Conns.Collector()
+    private val connsCollector = Conns.Collector { rows ->
+        SiteHistory.sample(this, rows)
+        val now = System.currentTimeMillis()
+        Protection.openedFrom(this, rows) { h -> if (::learned.isInitialized) synchronized(learned) { learned.techniqueFor(h, now) } else "" }
+    }
+    private var historyTicks = 0
 
     /* hev stopped and its thread waited for, then the VPN interface closed:
      * Android takes its address, routes and DNS away with it. Safe twice. */
@@ -1734,6 +1745,7 @@ class ShroudlyVpnService : VpnService() {
     private fun teardown() {
         // What went through, for a report sent after this stop (Conns.lastSession).
         engine?.let { e -> Conns.keepLastSession({ e.send("CONNS") }) }
+        SiteHistory.save(this)
         val wasActive = active
         active = false
         snowflake.stop()

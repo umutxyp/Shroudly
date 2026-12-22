@@ -2,4 +2,11 @@
 <resources>
     <!-- Tv.rings: a view that has its focus ring. -->
     <item name="tvRing" type="id" />
+    <!-- The bottom bar's tabs (Chrome.bottomBar), for the emulator's screenshots. -->
+    <item name="tabProtection" type="id" />
+    <item name="tabStats" type="id" />
+    <item name="tabSettings" type="id" />
+    <item name="tabLogs" type="id" />
+    <item name="tabFollow" type="id" />
+    <item name="tabAbout" type="id" />
 </resources>

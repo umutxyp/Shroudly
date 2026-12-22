@@ -117,7 +117,6 @@
     <string name="appSection">Праграма</string>
     <string name="autoRawBlocked">Гэтая сетка абрывае злучэнні праграмы {app}, і ніводны з метадаў Shroudly не прайшоў. Скарыстайцеся наладай проксі ў самой праграме {app} або VPN.</string>
     <string name="autoRawUnreachable">Праграма {app} не можа звязацца са сваімі серверамі: гэтая сетка блакуе іх адрасы, і без сервера ў іншым месцы Shroudly не можа гэта абысці. Скарыстайцеся наладай проксі ў самой праграме {app} або VPN.</string>
-    <string name="bypassed">Абыдзена</string>
     <string name="connections">Злучэнні</string>
     <string name="connsAdAllow">Прапусціць</string>
     <string name="connsAdStopped">спынена {count} разоў</string>
@@ -167,7 +166,6 @@
     <string name="dnsServerStrictDesc">Іншыя не пытаюцца, нават калі ён не адказвае: тады запыты імёнаў не праходзяць, пакуль ён не адкажа. Для праверкі сервера або калі ніхто іншы не павінен бачыць вашы запыты.</string>
     <string name="dnsServerUse">Выкарыстаць</string>
     <string name="dnsServerUseAnyway">Усё роўна выкарыстаць</string>
-    <string name="download">Спампоўка</string>
     <string name="excludedApps">Праграмы ў абыход Shroudly</string>
     <string name="excludedAppsCount">Праграмы ў абыход Shroudly: {count}</string>
     <string name="excludedAppsDesc">Іх трафік ідзе наўпрост, міма Shroudly: напрыклад, гульня, якой ён не патрэбны.</string>
@@ -184,9 +182,13 @@
     <string name="helpOthersBody">Людзі ў краінах, дзе цэнзуруюць інтэрнэт, могуць выкарыстоўваць крыху падключэння гэтага тэлефона, каб абыходзіць блакіроўкі. На тэлефоне гэта робіць бясплатная праграма, зробленая для гэтага, і ўключаецца яна там жа: Conduit ад Psiphon або Kindness Mode у Orbot. Для вас гэта бяспечна: яны не могуць трапіць ні на ваш тэлефон, ні ў вашу сетку, а сайты, якія яны адкрываюць, ніколі не бачаць ваш адрас.</string>
     <string name="helpOthersConduit">Conduit (Psiphon)</string>
     <string name="helpOthersOrbot">Orbot (Tor)</string>
+    <string name="homeSitesOpened">Адкрыта сайтаў</string>
     <string name="inactive">Неактыўна</string>
     <string name="language">Мова</string>
     <string name="languageSystem">Як у сістэме</string>
+    <string name="lastOpenedKnown">Быў заблакаваны · праз {strategy}</string>
+    <string name="lastOpenedTitle">{host} адкрыты</string>
+    <string name="lastOpenedVia">Быў заблакаваны · праз {strategy}, {time}</string>
     <string name="lastResort">Калі нічога іншае не дапамагае: сетка Tor</string>
     <string name="lastResortAsks">Shroudly спытае вас перад першым выкарыстаннем.</string>
     <string name="lastResortDesc">Сайт, які не адкрыла ніводная тэхніка, ідзе праз Tor, а да Tor — праз Snowflake: злучэнні валанцёраў, сярод іх усіх, хто ўключыў «Дапамагаць людзям у краінах з цэнзурай». Павольней, і некаторыя сайты просяць у наведвальнікаў з Tor прайсці капчу. Tor запускаецца толькі тады, калі ён патрэбны сайту.</string>
@@ -201,6 +203,7 @@
     <string name="liteOfferGet">Атрымаць поўную версію</string>
     <string name="liteOfferNotice">Ніводны спосаб не адкрывае {host} у гэтай сетцы. Поўная версія Shroudly з Tor можа яго адкрыць. Адкрыйце Shroudly, каб атрымаць яе.</string>
     <string name="liteOfferTitle">{host} тут застаецца заблакаваным</string>
+    <string name="logAll">Усе</string>
     <string name="logEntries">Запісаў: {count}</string>
     <string name="logoAccent">Колер паводле значка</string>
     <string name="logoAccentDesc">Колер праграмы адпавядае абранаму значку. Выбар колеру вышэй выключае гэта.</string>
@@ -211,6 +214,10 @@
     <string name="logoStyles">Стылі</string>
     <string name="logoSwatch">Лагатып {n} з {total}</string>
     <string name="logsCopied">Скапіявана</string>
+    <string name="logsOpened">Адкрытыя</string>
+    <string name="logsSearch">Пошук у журнале</string>
+    <string name="logsTries">спроб: {count}</string>
+    <string name="logsWarnings">Папярэджанні</string>
     <string name="madeBy">Прадукт Codeshare Technology Ltd</string>
     <string name="nationalOnlyBody">Сувязь з астатнім светам адрэзаная; сайты ўнутры краіны яшчэ адкрываюцца. Ніводная праграма ці VPN гэтага не абыдзе. Калі сувязь вернецца, Shroudly працягне сам.</string>
     <string name="nationalOnlyHelp">Што яшчэ можа дапамагчы</string>
@@ -221,6 +228,8 @@
     <string name="navProtection">Абарона</string>
     <string name="navSettings">Налады</string>
     <string name="navStats">Статыстыка</string>
+    <string name="netMobile">Мабільныя даныя</string>
+    <string name="netWired">Кабель</string>
     <string name="noLogs">Запісаў у журнале пакуль няма</string>
     <string name="notProtected">Не абаронена</string>
     <string name="noticeClose">Закрыць</string>
@@ -229,6 +238,8 @@
     <string name="onlineNowDesc">Колькі людзей карыстаецца Shroudly прама зараз ва ўсім свеце</string>
     <string name="openSourceDesc">Shroudly — бясплатная праграма з адкрытым кодам пад ліцэнзіяй MIT: кожны можа чытаць, правяраць і збіраць яе код.</string>
     <string name="openSourceTitle">Адкрыты код</string>
+    <string name="orbOff">Выкл.</string>
+    <string name="orbOn">Укл.</string>
     <string name="ownServer">Уласны сервер</string>
     <string name="ownServerDesc">Усе сайты ідуць праз сервер, які вы ўкажаце: устаўце яго спасылку SOCKS5, HTTP, Shadowsocks, VLESS або Trojan. Пры адключэнні інтэрнэту выйсцем можа стаць сервер унутры краіны, у якога яшчэ ёсць сувязь са светам. Гэты сервер бачыць, якія сайты вы адкрываеце: карыстайцеся толькі тым, якому давяраеце.</string>
     <string name="ownServerDown">Уласны сервер не працуе</string>
@@ -298,7 +309,15 @@
     <string name="start">Уключыць абарону</string>
     <string name="startFailed">Не ўдалося ўключыць абарону</string>
     <string name="starting">Уключэнне…</string>
+    <string name="statsDaily">Трафік па днях</string>
+    <string name="statsDays">{count} дз.</string>
+    <string name="statsFirstTry">з першай спробы</string>
     <string name="statsInactiveHint">Уключыце абарону, каб бачыць трафік у рэальным часе.</string>
+    <string name="statsNoneYet">Тут з\'явяцца сайты, якія Shroudly адкрыў у абыход блакавання.</string>
+    <string name="statsSites">сайтаў</string>
+    <string name="statsSpan">Перыяд</string>
+    <string name="statsToday">Сёння</string>
+    <string name="statsTopSites">Найчасцей адкрытыя сайты</string>
     <string name="stop">Выключыць абарону</string>
     <string name="stopping">Выключэнне…</string>
     <string name="stratAuto">Аўта (рэкамендуецца)</string>
@@ -323,8 +342,6 @@
     <string name="tabGeneral">Агульныя</string>
     <string name="tabSharing">Сервер і агульны доступ</string>
     <string name="tagline">Незаўважны. Нястрымны.</string>
-    <string name="tapToStart">Націсніце, каб уключыць</string>
-    <string name="tapToStop">Націсніце, каб спыніць</string>
     <string name="testing">Праверка…</string>
     <string name="theme">Тэма</string>
     <string name="themeDark">Цёмная</string>
@@ -350,10 +367,10 @@
     <string name="updLater">Пазней</string>
     <string name="updReady">Версія {version} гатовая да ўсталявання</string>
     <string name="updRestartNow">Перазапусціць</string>
-    <string name="upload">Запампоўка</string>
     <string name="uptime">Час працы</string>
     <string name="versionLabel">Версія {version}</string>
-    <string name="whatsNewAndroid">Новы выгляд: спакайнейшыя колеры і светлая тэма, якая адпавядае тэме прылады (або выберыце яе ў наладах).\nКалі Tor перазапускаецца ў новай сетцы, сайты, што яго чакаюць, ідуць праз яго, як толькі ён гатовы, а не 10 хвілін заблакаваным шляхам.\nНевялікія выпраўленні надзейнасці ў агульным рухавіку.\nTor зноў падключаецца адразу, калі тэлефон мяняе сетку (з Wi-Fi на мабільныя даныя і назад), а не праз некалькі хвілін.\nІмёны сайта, якія сетка блакуе па адрасе, цяпер адкрываюцца праз іншы сервер таго ж сайта, які там адказвае (напрыклад, Roblox Studio у TTNet).</string>
+    <string name="wasBlocked">Быў заблакаваны</string>
+    <string name="whatsNewAndroid">Усе экраны абноўлены, як на камп\'ютары: «Абарона» паказвае вашу сетку, адкрытыя сайты і апошні з іх; «Статыстыка» — сёння, тыдзень ці месяц з вашымі галоўнымі сайтамі; журнал лягчэй чытаць і шукаць у ім.</string>
     <string name="whatsNewOk">Зразумела</string>
     <string name="whatsNewTitle">Што новага ў {version}</string>
 </resources>

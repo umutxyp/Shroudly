@@ -947,6 +947,10 @@ if [ "${SHROUDLY_SHOTS:-0}" = 1 ]; then
       sh_ "cmd statusbar collapse" >/dev/null 2>&1
       sh_ "am start -W -n $PKG/.MainActivity" >/dev/null; tag="${size%%:*}-$lang-$([ $look = yes ] && echo dark || echo light)"
       shot "$tag-main"; scroll_down; shot "$tag-main-scrolled"
+      # The other tabs of the bottom bar (Statistics, Logs), then back.
+      tap_id "tabStats" && shot "$tag-stats"
+      tap_id "tabLogs" && shot "$tag-logs"
+      tap_id "tabProtection"
       # The other screens are not exported: opened from the window, as a person would.
       tap_id "connectionsTile" && shot "$tag-connections"; sh_ "input keyevent KEYCODE_BACK" >/dev/null; sleep 1
       ui_seek "resource-id=\"$PKG:id/followRow\"" && tap_id "followRow" && shot "$tag-follow"; sh_ "input keyevent KEYCODE_BACK" >/dev/null; sleep 1

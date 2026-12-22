@@ -183,13 +183,13 @@ async function launch(language, snowflakeTest, extra = {}) {
   await page.reload();
   await page.waitForLoadState('domcontentloaded');
   const t = lang(language);
-  ok(!!(await until(() => page.getByText(t.navSettings, { exact: true }).first().isVisible(), 20000)), `${language}: the window is up`);
+  ok(!!(await until(() => page.locator(`[data-tour="nav-settings"][aria-label="${t.navSettings}"]`).isVisible(), 20000)), `${language}: the window is up`);
   return { app, page, t, ud };
 }
 
 /* Settings → Server and sharing, where the help is. */
 async function openMore(page, t) {
-  await page.getByText(t.navSettings, { exact: true }).first().click();
+  await page.locator(`[data-tour="nav-settings"][aria-label="${t.navSettings}"]`).click();
   const tab = page.locator('[data-settings-tab="sharing"]');
   await tab.waitFor({ timeout: 10000 });
   for (let i = 0; i < 3; i++) {

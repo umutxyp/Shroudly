@@ -117,7 +117,6 @@
     <string name="appSection">Aplikasi</string>
     <string name="autoRawBlocked">Rangkaian ini menghentikan sambungan {app}, dan tiada satu pun teknik Shroudly yang berjaya menembusinya. Gunakan tetapan proksi {app} sendiri atau VPN.</string>
     <string name="autoRawUnreachable">{app} tidak dapat mencapai pelayannya: rangkaian ini menyekat alamat pelayan tersebut, dan Shroudly tidak dapat memintasnya tanpa pelayan di tempat lain. Gunakan tetapan proksi {app} sendiri atau VPN.</string>
-    <string name="bypassed">Dipintas</string>
     <string name="connections">Sambungan</string>
     <string name="connsAdAllow">Benarkan</string>
     <string name="connsAdStopped">dihentikan {count} kali</string>
@@ -167,7 +166,6 @@
     <string name="dnsServerStrictDesc">Tiada pelayan lain ditanya, walaupun pelayan ini tidak menjawab: carian nama kemudian gagal sehingga pelayan ini menjawab. Untuk menguji pelayan, atau apabila tiada pihak lain boleh melihat carian anda.</string>
     <string name="dnsServerUse">Guna</string>
     <string name="dnsServerUseAnyway">Guna juga</string>
-    <string name="download">Muat turun</string>
     <string name="excludedApps">Aplikasi yang memintas Shroudly</string>
     <string name="excludedAppsCount">Aplikasi yang memintas Shroudly: {count}</string>
     <string name="excludedAppsDesc">Trafiknya keluar terus tanpa melalui Shroudly: contohnya permainan yang tidak memerlukannya.</string>
@@ -184,9 +182,13 @@
     <string name="helpOthersBody">Orang di negara yang menapis internet boleh menggunakan sedikit sambungan telefon ini untuk melepasi sekatan. Di telefon, ini dilakukan oleh aplikasi percuma yang dibuat untuknya, dan anda menghidupkan serta mematikannya di sana: Conduit daripada Psiphon, atau Kindness Mode dalam Orbot. Ia selamat untuk anda: mereka tidak boleh sampai ke telefon atau rangkaian anda, dan laman web yang mereka buka tidak pernah melihat alamat anda.</string>
     <string name="helpOthersConduit">Conduit (Psiphon)</string>
     <string name="helpOthersOrbot">Orbot (Tor)</string>
+    <string name="homeSitesOpened">Laman dibuka</string>
     <string name="inactive">Tidak aktif</string>
     <string name="language">Bahasa</string>
     <string name="languageSystem">Lalai sistem</string>
+    <string name="lastOpenedKnown">Tadinya disekat · dengan {strategy}</string>
+    <string name="lastOpenedTitle">{host} dibuka</string>
+    <string name="lastOpenedVia">Tadinya disekat · dengan {strategy}, {time}</string>
     <string name="lastResort">Apabila tiada yang lain berjaya: rangkaian Tor</string>
     <string name="lastResortAsks">Shroudly bertanya dahulu sebelum menggunakannya kali pertama.</string>
     <string name="lastResortDesc">Laman yang tidak dapat dibuka oleh sebarang teknik melalui Tor, yang dicapai melalui Snowflake: sambungan sukarelawan, termasuk semua yang menghidupkan “Bantu orang di negara yang ditapis”. Lebih perlahan, dan sesetengah laman meminta captcha daripada pelawat dari Tor. Tor hanya bermula apabila sesebuah laman memerlukannya.</string>
@@ -201,6 +203,7 @@
     <string name="liteOfferGet">Dapatkan versi penuh</string>
     <string name="liteOfferNotice">Tiada teknik yang membuka {host} di rangkaian ini. Shroudly versi penuh, dengan Tor, boleh membukanya. Buka Shroudly untuk mendapatkannya.</string>
     <string name="liteOfferTitle">{host} masih disekat di sini</string>
+    <string name="logAll">Semua</string>
     <string name="logEntries">Catatan: {count}</string>
     <string name="logoAccent">Warna ikut ikon</string>
     <string name="logoAccentDesc">Warna aplikasi sepadan dengan ikon yang dipilih. Memilih warna di atas mematikan ini.</string>
@@ -211,6 +214,10 @@
     <string name="logoStyles">Gaya</string>
     <string name="logoSwatch">Logo {n} daripada {total}</string>
     <string name="logsCopied">Disalin</string>
+    <string name="logsOpened">Dibuka</string>
+    <string name="logsSearch">Cari dalam log</string>
+    <string name="logsTries">{count} cubaan</string>
+    <string name="logsWarnings">Amaran</string>
     <string name="madeBy">Produk Codeshare Technology Ltd</string>
     <string name="nationalOnlyBody">Sambungan ke seluruh dunia terputus; laman dalam negara masih terbuka. Tiada aplikasi atau VPN yang dapat melepasinya. Shroudly akan meneruskan sendiri apabila sambungan kembali.</string>
     <string name="nationalOnlyHelp">Apa yang masih boleh membantu</string>
@@ -221,6 +228,8 @@
     <string name="navProtection">Perlindungan</string>
     <string name="navSettings">Tetapan</string>
     <string name="navStats">Statistik</string>
+    <string name="netMobile">Data mudah alih</string>
+    <string name="netWired">Berwayar</string>
     <string name="noLogs">Belum ada catatan log</string>
     <string name="notProtected">Tidak dilindungi</string>
     <string name="noticeClose">Tutup</string>
@@ -229,6 +238,8 @@
     <string name="onlineNowDesc">Orang yang sedang menggunakan Shroudly sekarang, di seluruh dunia</string>
     <string name="openSourceDesc">Shroudly percuma dan bersumber terbuka di bawah lesen MIT: sesiapa sahaja boleh membaca, mengaudit dan membina kodnya.</string>
     <string name="openSourceTitle">Sumber terbuka</string>
+    <string name="orbOff">Mati</string>
+    <string name="orbOn">Hidup</string>
     <string name="ownServer">Pelayan sendiri</string>
     <string name="ownServerDesc">Setiap laman melalui pelayan yang anda tetapkan: tampal pautan SOCKS5, HTTP, Shadowsocks, VLESS atau Trojan miliknya. Semasa internet diputuskan, pelayan dalam negara yang masih sampai ke dunia ialah jalan keluar. Pelayan itu nampak laman yang anda buka: guna hanya pelayan yang anda percayai.</string>
     <string name="ownServerDown">Pelayan sendiri anda tidak berfungsi</string>
@@ -298,7 +309,15 @@
     <string name="start">Mulakan perlindungan</string>
     <string name="startFailed">Tidak dapat memulakan perlindungan</string>
     <string name="starting">Memulakan…</string>
+    <string name="statsDaily">Trafik setiap hari</string>
+    <string name="statsDays">{count} hari</string>
+    <string name="statsFirstTry">pada cubaan pertama</string>
     <string name="statsInactiveHint">Mulakan perlindungan untuk melihat trafik secara langsung.</string>
+    <string name="statsNoneYet">Laman yang dibuka Shroudly melepasi sekatan dipaparkan di sini.</string>
+    <string name="statsSites">laman</string>
+    <string name="statsSpan">Tempoh</string>
+    <string name="statsToday">Hari ini</string>
+    <string name="statsTopSites">Laman paling kerap dibuka</string>
     <string name="stop">Hentikan perlindungan</string>
     <string name="stopping">Menghentikan…</string>
     <string name="stratAuto">Auto (disyorkan)</string>
@@ -323,8 +342,6 @@
     <string name="tabGeneral">Umum</string>
     <string name="tabSharing">Pelayan dan perkongsian</string>
     <string name="tagline">Tidak kelihatan. Tidak terhalang.</string>
-    <string name="tapToStart">Ketik untuk mula</string>
-    <string name="tapToStop">Ketik untuk berhenti</string>
     <string name="testing">Menguji…</string>
     <string name="theme">Tema</string>
     <string name="themeDark">Gelap</string>
@@ -350,10 +367,10 @@
     <string name="updLater">Kemudian</string>
     <string name="updReady">Versi {version} sedia untuk dipasang</string>
     <string name="updRestartNow">Mula semula kini</string>
-    <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Penampilan baharu: warna yang lebih tenang dan tema cerah yang mengikut peranti anda (atau pilih dalam Tetapan).\nApabila Tor bermula semula pada rangkaian baharu, laman yang menunggunya kini melaluinya sebaik sahaja ia sedia, bukan dihantar melalui laluan yang disekat selama 10 minit.\nPembaikan kecil kestabilan dalam enjin dikongsi.\nTor bersambung semula serta-merta apabila telefon menukar rangkaian (Wi-Fi ke data mudah alih dan sebaliknya), bukan beberapa minit kemudian.\nNama tapak yang disekat rangkaian mengikut alamatnya kini dibuka melalui pelayan lain tapak yang sama yang menjawab di sana (contohnya Roblox Studio di TTNet).</string>
+    <string name="wasBlocked">Tadinya disekat</string>
+    <string name="whatsNewAndroid">Semua skrin direka semula, seperti di komputer: Perlindungan menunjukkan rangkaian anda, laman yang dibuka dan yang terakhir; Statistik menunjukkan hari ini, minggu ini atau bulan ini bersama laman utama anda; log lebih mudah dibaca dan dicari.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
 </resources>

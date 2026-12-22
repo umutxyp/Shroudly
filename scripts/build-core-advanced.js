@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
+const { runZig } = require('./zig-run');
 const { versionRcFile } = require('./core-version-info');
 
 const root = path.join(__dirname, '..');
@@ -53,7 +54,7 @@ function buildZig(zig, key) {
   const rc = t.zig.includes('windows') ? versionRcFile(t.bin) : null;
   const args = [...parts.slice(1), 'cc', '-target', t.zig, '-std=c11', '-O2', '-DSHROUDLY_RAW',
     ...t.feat, '-o', out, ...sources, ...(rc ? [rc.file] : []), ...t.libs];
-  try { execFileSync(parts[0], args, { stdio: 'inherit' }); console.log(`[core-adv] built ${key} -> ${out}`); }
+  try { runZig(parts[0], args); console.log(`[core-adv] built ${key} -> ${out}`); }
   catch (e) { console.error(`[core-adv] ${key} failed: ${e.message}`); }
   finally { if (rc) rc.remove(); }
 }

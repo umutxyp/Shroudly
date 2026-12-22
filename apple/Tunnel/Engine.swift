@@ -49,6 +49,9 @@ final class Engine {
     var onBlocked: ((String) -> Void)?
     /* The engine's verdict on a fetched ad list (ADBLOCK-CHECK): ok, error. */
     var onAdblockCheck: ((Bool, String?) -> Void)?
+    /* A blocked site opened (bypass): its name, the technique, the tries
+     * and the ms it took (-1 when not said). */
+    var onOpened: ((String, String, Int, Int) -> Void)?
     private(set) var lastError: String?
     /* What the run returned; nil while it runs. */
     private(set) var exitCode: Int32?
@@ -251,6 +254,10 @@ final class Engine {
         default:
             // Events about one site (bypass, seen...) name it.
             logSite("engine: \(line)")
+            if type == "bypass", let host = obj["host"] as? String, !host.isEmpty,
+               let strategy = obj["strategy"] as? String, !strategy.hasPrefix("raw-") {
+                onOpened?(host, strategy, (obj["attempts"] as? NSNumber)?.intValue ?? 0, (obj["ms"] as? NSNumber)?.intValue ?? -1)
+            }
         }
     }
 

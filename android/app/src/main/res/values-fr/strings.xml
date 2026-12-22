@@ -117,7 +117,6 @@
     <string name="appSection">Application</string>
     <string name="autoRawBlocked">Ce réseau interrompt les connexions de l’application {app}, et aucune des techniques de Shroudly n’est passée. Utilisez le réglage proxy intégré à {app} ou un VPN.</string>
     <string name="autoRawUnreachable">L’application {app} ne parvient pas à joindre ses serveurs : ce réseau bloque leurs adresses, et Shroudly ne peut pas contourner cela sans un serveur situé ailleurs. Utilisez le réglage proxy intégré à {app} ou un VPN.</string>
-    <string name="bypassed">Contournées</string>
     <string name="connections">Connexions</string>
     <string name="connsAdAllow">Laisser passer</string>
     <string name="connsAdStopped">arrêté {count} fois</string>
@@ -167,7 +166,6 @@
     <string name="dnsServerStrictDesc">Aucun autre n\'est interrogé, même s\'il ne répond pas : les résolutions échouent alors jusqu\'à ce qu\'il réponde. Pour tester un serveur, ou quand personne d\'autre ne doit voir vos requêtes.</string>
     <string name="dnsServerUse">Utiliser</string>
     <string name="dnsServerUseAnyway">Utiliser quand même</string>
-    <string name="download">Réception</string>
     <string name="excludedApps">Applis qui contournent Shroudly</string>
     <string name="excludedAppsCount">Applis qui contournent Shroudly : {count}</string>
     <string name="excludedAppsDesc">Leur trafic sort directement, sans passer par Shroudly : par exemple un jeu qui n’en a pas besoin.</string>
@@ -184,9 +182,13 @@
     <string name="helpOthersBody">Les personnes des pays qui censurent internet peuvent utiliser un peu de la connexion de ce téléphone pour passer les blocages. Sur un téléphone, c’est une application gratuite faite pour cela qui s’en charge, et c’est là qu’on l’active ou la désactive : Conduit de Psiphon, ou le Kindness Mode d’Orbot. C’est sans risque pour vous : elles ne peuvent atteindre ni votre téléphone ni votre réseau, et les sites qu’elles ouvrent ne voient jamais votre adresse.</string>
     <string name="helpOthersConduit">Conduit (Psiphon)</string>
     <string name="helpOthersOrbot">Orbot (Tor)</string>
+    <string name="homeSitesOpened">Sites ouverts</string>
     <string name="inactive">Inactif</string>
     <string name="language">Langue</string>
     <string name="languageSystem">Langue du système</string>
+    <string name="lastOpenedKnown">Était bloqué · avec {strategy}</string>
+    <string name="lastOpenedTitle">{host} ouvert</string>
+    <string name="lastOpenedVia">Était bloqué · avec {strategy}, {time}</string>
     <string name="lastResort">Quand rien d\'autre ne marche : le réseau Tor</string>
     <string name="lastResortAsks">Shroudly te demande avant de l\'utiliser pour la première fois.</string>
     <string name="lastResortDesc">Un site qu\'aucune technique n\'ouvre passe par Tor, joint via Snowflake : les connexions de bénévoles, dont tous ceux qui ont activé « Aider les personnes des pays censurés ». C\'est plus lent, et certains sites demandent un captcha aux visiteurs venant de Tor. Tor ne démarre que lorsqu\'un site en a besoin.</string>
@@ -201,6 +203,7 @@
     <string name="liteOfferGet">Obtenir la version complète</string>
     <string name="liteOfferNotice">Aucune technique n\'ouvre {host} sur ce réseau. La version complète de Shroudly, avec Tor, peut l\'ouvrir. Ouvre Shroudly pour l\'obtenir.</string>
     <string name="liteOfferTitle">{host} reste bloqué ici</string>
+    <string name="logAll">Tout</string>
     <string name="logEntries">Entrées : {count}</string>
     <string name="logoAccent">La couleur suit l\'icône</string>
     <string name="logoAccentDesc">La couleur de l\'app s\'accorde à l\'icône choisie. Choisir une couleur ci-dessus désactive cela.</string>
@@ -211,6 +214,10 @@
     <string name="logoStyles">Styles</string>
     <string name="logoSwatch">Logo {n} sur {total}</string>
     <string name="logsCopied">Copié</string>
+    <string name="logsOpened">Débloqués</string>
+    <string name="logsSearch">Rechercher dans le journal</string>
+    <string name="logsTries">{count} essais</string>
+    <string name="logsWarnings">Alertes</string>
     <string name="madeBy">Un produit Codeshare Technology Ltd</string>
     <string name="nationalOnlyBody">La connexion avec le reste du monde est coupée ; les sites du pays s’ouvrent encore. Aucune appli ni aucun VPN ne passe outre. Shroudly reprendra tout seul quand elle reviendra.</string>
     <string name="nationalOnlyHelp">Ce qui peut encore aider</string>
@@ -221,6 +228,8 @@
     <string name="navProtection">Protection</string>
     <string name="navSettings">Réglages</string>
     <string name="navStats">Statistiques</string>
+    <string name="netMobile">Données mobiles</string>
+    <string name="netWired">Filaire</string>
     <string name="noLogs">Aucune entrée pour le moment</string>
     <string name="notProtected">Non protégé</string>
     <string name="noticeClose">Fermer</string>
@@ -229,6 +238,8 @@
     <string name="onlineNowDesc">Personnes utilisant Shroudly en ce moment dans le monde</string>
     <string name="openSourceDesc">Shroudly est gratuit et open source sous licence MIT : chacun peut lire, vérifier et compiler son code.</string>
     <string name="openSourceTitle">Open source</string>
+    <string name="orbOff">Désactivé</string>
+    <string name="orbOn">Activé</string>
     <string name="ownServer">Votre propre serveur</string>
     <string name="ownServerDesc">Chaque site passe par un serveur que vous indiquez : collez son lien SOCKS5, HTTP, Shadowsocks, VLESS ou Trojan. Lors d’une coupure, un serveur situé dans le pays qui atteint encore le reste du monde est une issue. Ce serveur voit quels sites vous ouvrez : n’utilisez qu’un serveur de confiance.</string>
     <string name="ownServerDown">Votre propre serveur ne fonctionne pas</string>
@@ -298,7 +309,15 @@
     <string name="start">Activer la protection</string>
     <string name="startFailed">Impossible d’activer la protection</string>
     <string name="starting">Activation…</string>
+    <string name="statsDaily">Trafic par jour</string>
+    <string name="statsDays">{count} jours</string>
+    <string name="statsFirstTry">du premier coup</string>
     <string name="statsInactiveHint">Activez la protection pour voir le trafic en direct.</string>
+    <string name="statsNoneYet">Les sites que Shroudly débloque s\'affichent ici.</string>
+    <string name="statsSites">sites</string>
+    <string name="statsSpan">Période</string>
+    <string name="statsToday">Aujourd\'hui</string>
+    <string name="statsTopSites">Sites les plus débloqués</string>
     <string name="stop">Désactiver la protection</string>
     <string name="stopping">Désactivation…</string>
     <string name="stratAuto">Auto (recommandé)</string>
@@ -323,8 +342,6 @@
     <string name="tabGeneral">Général</string>
     <string name="tabSharing">Serveur et partage</string>
     <string name="tagline">Invisible. Imparable.</string>
-    <string name="tapToStart">Touchez pour démarrer</string>
-    <string name="tapToStop">Touchez pour arrêter</string>
     <string name="testing">Test en cours…</string>
     <string name="theme">Thème</string>
     <string name="themeDark">Sombre</string>
@@ -350,10 +367,10 @@
     <string name="updLater">Plus tard</string>
     <string name="updReady">La version {version} est prête à être installée</string>
     <string name="updRestartNow">Redémarrer maintenant</string>
-    <string name="upload">Envoi</string>
     <string name="uptime">Durée d’activité</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Nouvel aspect : des couleurs plus calmes et un thème clair qui suit celui de votre appareil (ou choisissez-le dans les Réglages).\nQuand Tor redémarre sur un nouveau réseau, les sites qui l\'attendent passent par lui dès qu\'il est prêt, au lieu de prendre la voie bloquée pendant 10 minutes.\nPetites corrections de stabilité dans le moteur commun.\nTor se reconnecte aussitôt quand le téléphone change de réseau (du Wi-Fi aux données mobiles et inversement), au lieu de quelques minutes plus tard.\nLes noms d\'un site qu\'un réseau bloque par leur adresse s\'ouvrent désormais sur un autre serveur du même site qui y répond (Roblox Studio chez TTNet, par exemple).</string>
+    <string name="wasBlocked">Était bloqué</string>
+    <string name="whatsNewAndroid">Tous les écrans repensés, comme sur l\'ordinateur : Protection affiche votre réseau, les sites débloqués et le dernier ; Statistiques montre aujourd\'hui, la semaine ou le mois avec vos sites les plus utilisés ; le journal se lit et se fouille plus facilement.</string>
     <string name="whatsNewOk">Compris</string>
     <string name="whatsNewTitle">Nouveautés de la {version}</string>
 </resources>

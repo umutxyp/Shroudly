@@ -21,6 +21,42 @@ object Protection {
     @Volatile var troubleRes = 0
         private set
     @Volatile var stats: EngineEvent.Stats? = null
+    /* While on, for the Protection page (the B design): how many blocked
+     * sites were opened since it came on, and the last one (its name, the
+     * technique, ms it took or -1, when). */
+    data class Opened(val host: String, val technique: String, val ms: Long, val at: Long)
+    @Volatile var openedCount = 0
+    @Volatile var lastOpened: Opened? = null
+    private val openedHosts = java.util.Collections.synchronizedSet(HashSet<String>())
+    fun siteOpened(ctx: android.content.Context, host: String, technique: String, attempts: Int, ms: Long) {
+        lastOpened = Opened(host, technique, ms, System.currentTimeMillis())
+        if (openedHosts.size > 400) openedHosts.clear()
+        if (openedHosts.add(host)) openedCount += 1
+        SiteHistory.opened(ctx, host, technique, attempts)
+    }
+    /* A site opened with a technique the engine already knew says nothing on
+     * its own (the engine tells only what it newly learns), so after the
+     * first visit the count stayed at 0. Those are counted from the
+     * Connections list, as on the desktop (engine-manager.js _openedFrom): a
+     * name that got an answer through a technique, Tor or the user's own
+     * server, once while protection runs. ms -1: no time of its own. */
+    fun openedFrom(ctx: android.content.Context, rows: List<Conns.Row>, techniqueOf: (String) -> String) {
+        val now = System.currentTimeMillis()
+        for (r in rows) {
+            if (r.host.isEmpty() || r.blocked || r.down <= 0) continue
+            if (r.route != "technique" && r.route != "server" && r.route != "tor") continue
+            if (openedHosts.contains(r.host)) continue
+            if (openedHosts.size > 400) openedHosts.clear()
+            if (!openedHosts.add(r.host)) continue
+            openedCount += 1
+            val technique = when (r.route) { "tor" -> "Tor"; "technique" -> techniqueOf(r.host); else -> "" }
+            val at = if (r.ago >= 0) now - r.ago else now
+            val last = lastOpened
+            if (last == null || at >= last.at) lastOpened = Opened(r.host, technique, -1L, at)
+            SiteHistory.opened(ctx, r.host, technique, 1)
+        }
+    }
+    fun newSession() { openedCount = 0; lastOpened = null; openedHosts.clear(); SiteHistory.restarted() }
     // SystemClock.elapsedRealtime() when protection came on (0: off): how long
     // it has been on, which no change of the date moves.
     @Volatile var startedAt = 0L

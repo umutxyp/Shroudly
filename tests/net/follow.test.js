@@ -57,7 +57,7 @@ const F = JSON.parse(read('components', 'follow.json'));
   // iPhone, iPad and Mac: one of the desktop's tabs at the bottom, before
   // About; Apple TV: one of the system's tabs along the top, and it says to
   // open them elsewhere.
-  t.ok(/case protection, stats, settings, logs, follow, about/.test(cv) && /case \.follow: FollowView\(\)/.test(cv)
+  t.ok(/case protection, stats, settings, logs, follow, about/.test(cv) && /case \.follow: (titled\(tr\("navFollow"\)\) \{ )?FollowView\(\)/.test(cv)
     && /NavigationStack \{ TVPage\(title: tr\("followTitle"\), symbol: "person\.2", text: [^\n]{0,80}tr\("followTv"\)[^\n]{0,10}\) \{ FollowView\(\) \} \}\s*\.tabItem \{ Image\(systemName: "person\.2"\)\.accessibilityLabel\(tr\("navFollow"\)\) \}/.test(cv),
     'Apple: a tab of its own beside About; Apple TV says to open them elsewhere');
 

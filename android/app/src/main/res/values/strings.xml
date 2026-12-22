@@ -117,7 +117,6 @@
     <string name="appSection">Application</string>
     <string name="autoRawBlocked">This network stops {app}\'s connections, and none of Shroudly\'s techniques got through. Use {app}\'s own proxy setting or a VPN.</string>
     <string name="autoRawUnreachable">{app} cannot reach its servers: this network blocks their addresses, and Shroudly cannot get around that without a server elsewhere. Use {app}\'s own proxy setting or a VPN.</string>
-    <string name="bypassed">Bypassed</string>
     <string name="connections">Connections</string>
     <string name="connsAdAllow">Let through</string>
     <string name="connsAdStopped">stopped {count} times</string>
@@ -167,7 +166,6 @@
     <string name="dnsServerStrictDesc">Nothing else is asked, even when it does not answer: lookups then fail until it does. For testing a server, or when no other may see your lookups.</string>
     <string name="dnsServerUse">Use</string>
     <string name="dnsServerUseAnyway">Use anyway</string>
-    <string name="download">Download</string>
     <string name="excludedApps">Apps that skip Shroudly</string>
     <string name="excludedAppsCount">Apps that skip Shroudly: {count}</string>
     <string name="excludedAppsDesc">Their traffic goes straight out, past Shroudly: for example a game that does not need it.</string>
@@ -184,9 +182,13 @@
     <string name="helpOthersBody">People in countries that censor the internet can use a little of this phone\'s connection to get past the blocks. On a phone, a free app made for it does this, and you turn it on and off there: Psiphon\'s Conduit, or Orbot\'s Kindness Mode. It is safe for you: they cannot reach your phone or your network, and the sites they open never see your address.</string>
     <string name="helpOthersConduit">Conduit (Psiphon)</string>
     <string name="helpOthersOrbot">Orbot (Tor)</string>
+    <string name="homeSitesOpened">Sites opened</string>
     <string name="inactive">Inactive</string>
     <string name="language">Language</string>
     <string name="languageSystem">System default</string>
+    <string name="lastOpenedKnown">Was blocked · with {strategy}</string>
+    <string name="lastOpenedTitle">{host} opened</string>
+    <string name="lastOpenedVia">Was blocked · with {strategy}, {time}</string>
     <string name="lastResort">When nothing else works: the Tor network</string>
     <string name="lastResortAsks">Shroudly asks you before it first uses it.</string>
     <string name="lastResortDesc">A site that no technique opens goes through Tor, reached through Snowflake: the connections of volunteers, among them everyone who turned on “Help people in censored countries”. Slower, and some sites ask Tor\'s visitors for a captcha. Tor starts only when a site needs it.</string>
@@ -201,6 +203,7 @@
     <string name="liteOfferGet">Get the full version</string>
     <string name="liteOfferNotice">No technique opens {host} on this network. Shroudly\'s full version, with Tor, can open it. Open Shroudly to get it.</string>
     <string name="liteOfferTitle">{host} stays blocked here</string>
+    <string name="logAll">All</string>
     <string name="logEntries">Entries: {count}</string>
     <string name="logoAccent">Colour follows the icon</string>
     <string name="logoAccentDesc">The app\'s colour matches the chosen icon. Picking a colour above turns this off.</string>
@@ -211,6 +214,10 @@
     <string name="logoStyles">Styles</string>
     <string name="logoSwatch">Logo {n} of {total}</string>
     <string name="logsCopied">Copied</string>
+    <string name="logsOpened">Opened</string>
+    <string name="logsSearch">Search the logs</string>
+    <string name="logsTries">{count} tries</string>
+    <string name="logsWarnings">Warnings</string>
     <string name="madeBy">A Codeshare Technology Ltd product</string>
     <string name="nationalOnlyBody">The connection to the rest of the world is cut; sites inside the country still open. No app or VPN gets past that. Shroudly carries on by itself when it is back.</string>
     <string name="nationalOnlyHelp">What can still help</string>
@@ -221,6 +228,8 @@
     <string name="navProtection">Protection</string>
     <string name="navSettings">Settings</string>
     <string name="navStats">Stats</string>
+    <string name="netMobile">Mobile data</string>
+    <string name="netWired">Wired</string>
     <string name="noLogs">No log entries yet</string>
     <string name="notProtected">Not protected</string>
     <string name="noticeClose">Close</string>
@@ -229,6 +238,8 @@
     <string name="onlineNowDesc">People using Shroudly right now, worldwide</string>
     <string name="openSourceDesc">Shroudly is free and open source under the MIT license: anyone can read, audit and build its code.</string>
     <string name="openSourceTitle">Open source</string>
+    <string name="orbOff">Off</string>
+    <string name="orbOn">On</string>
     <string name="ownServer">Your own server</string>
     <string name="ownServerDesc">Every site goes through a server you name: paste its SOCKS5, HTTP, Shadowsocks, VLESS or Trojan link. In a shutdown, a server inside the country that still reaches the world is a way out. That server sees which sites you open: use only one you trust.</string>
     <string name="ownServerDown">Your own server is not working</string>
@@ -298,7 +309,15 @@
     <string name="start">Start protection</string>
     <string name="startFailed">Could not start protection</string>
     <string name="starting">Starting…</string>
+    <string name="statsDaily">Traffic per day</string>
+    <string name="statsDays">{count} days</string>
+    <string name="statsFirstTry">on the first try</string>
     <string name="statsInactiveHint">Start protection to see live traffic.</string>
+    <string name="statsNoneYet">Sites Shroudly opens past a block show up here.</string>
+    <string name="statsSites">sites</string>
+    <string name="statsSpan">Period</string>
+    <string name="statsToday">Today</string>
+    <string name="statsTopSites">Most opened sites</string>
     <string name="stop">Stop protection</string>
     <string name="stopping">Stopping…</string>
     <string name="stratAuto">Auto (recommended)</string>
@@ -323,8 +342,6 @@
     <string name="tabGeneral">General</string>
     <string name="tabSharing">Server and sharing</string>
     <string name="tagline">Unseen. Unstoppable.</string>
-    <string name="tapToStart">Tap to start</string>
-    <string name="tapToStop">Tap to stop</string>
     <string name="testing">Testing…</string>
     <string name="theme">Theme</string>
     <string name="themeDark">Dark</string>
@@ -350,10 +367,10 @@
     <string name="updLater">Later</string>
     <string name="updReady">Version {version} is ready to install</string>
     <string name="updRestartNow">Restart now</string>
-    <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">A new look: calmer colours and a light theme that follows your device (or pick one in Settings).\nWhen Tor starts again on a new network, the sites waiting for it now go through it as soon as it is ready, instead of being sent the blocked way for 10 minutes.\nSmall reliability fixes in the shared engine.\nTor connects again right away when your phone switches networks (Wi-Fi to mobile data and back), instead of minutes later.\nA site\'s names that a network blocks by their address now open at another of that site\'s servers that answers there (Roblox Studio on TTNet, for one).</string>
+    <string name="wasBlocked">Was blocked</string>
+    <string name="whatsNewAndroid">Every screen redesigned as on the computer: Protection shows your network, sites opened and the last one; Statistics shows the day, week or month with top sites; Logs are easier to search.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
 </resources>
