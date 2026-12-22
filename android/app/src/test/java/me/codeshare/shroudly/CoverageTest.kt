@@ -61,9 +61,10 @@ class CoverageTest {
         // Starting or stopping: neither "stopped" nor the stats' "start protection".
         assertTrue(render.contains("busy -> \"\""))
         assertTrue(render.contains("statsHint.visibility = if (off) View.VISIBLE else View.GONE"))
-        // What VPN mode covers, never "every app" whatever is set.
-        assertTrue(render.contains("else -> coverage"))
-        assertFalse(render.contains("R.string.androidAllApps"))
+        // What VPN mode covers, never "every app" whatever is set: under the
+        // B design's "sites opened" line whenever it is not simply every app.
+        assertTrue(render.contains("else -> listOf(openedLine(), coverage.takeIf { it != getString(R.string.androidAllApps) }"))
+        assertFalse(render.contains("getString(R.string.androidAllApps))"))
         // The window's own words for a reason, not the notice's "open Shroudly".
         assertTrue(render.contains("detail.show(getString(here(error)))"))
         // The line under the circle starts and stops too.

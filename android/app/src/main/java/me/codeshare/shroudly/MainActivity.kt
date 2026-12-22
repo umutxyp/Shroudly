@@ -866,8 +866,11 @@ open class MainActivity : Activity() {
                     !on -> getString(R.string.androidOffHint)
                     // Proxy only: where apps are to be pointed.
                     Protection.proxyOnly -> ProxyPort.onText(this, Protection.socksPort)
-                    // The B design: how many blocked sites opened, and for how long it is on.
-                    else -> openedLine()
+                    // The B design: how many blocked sites opened, and for how
+                    // long it is on; under it what VPN mode covers, when that
+                    // is not simply every app (only some, some skipped, the
+                    // work profile, the technique off).
+                    else -> listOf(openedLine(), coverage.takeIf { it != getString(R.string.androidAllApps) } ?: "").filter { it.isNotEmpty() }.joinToString("\n")
                 })
                 detail.setTextColor(getColor(R.color.text_dim))
             }
