@@ -152,6 +152,11 @@ const SAME_AS_ENGLISH = {
   // "Logo" is the word in these languages too; French writes "Styles" as English does.
   logoChoice: 'de fr id ku ms tr vi',
   logoStyles: 'fr',
+  // French "Sections", Portuguese "sites": the same words.
+  navSections: 'fr',
+  statsSites: 'fr pt',
+  settingsUpdates: 'de',
+  settingsVersion: 'de fr',
   testPlaceholder: '*',
   // Apps' own names: Conduit (Psiphon), Orbot (Tor).
   helpOthersConduit: '*',

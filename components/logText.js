@@ -249,7 +249,7 @@ const PATTERNS = [
   [/^(\S+) could not be opened with encrypted DNS switched off\./, 'logDnsReenabledForBlock', ['host']],
   [/^(.+?) was already running when protection started\./, 'logAppsNeedRestart', ['apps']],
   [/^Encrypted DNS is not reachable on this network/, 'logDohDown', []],
-  [/^([A-Za-z0-9.:_-]+): blocked here, opened with (\S+) \((\d+) tries, (\S+)\)(?: — .*)?$/, 'logSiteBypassed', ['host', 'strategy', 'tries', 'family']],
+  [/^([A-Za-z0-9.:_-]+): blocked here, opened with (\S+) \((\d+) tries, ([^,)]+)(?:, [\d.]+ s)?\)(?: — .*)?$/, 'logSiteBypassed', ['host', 'strategy', 'tries', 'family']],
   // Advanced mode already on: nothing to suggest (issue #29).
   [/^([A-Za-z0-9.:_-]+): still blocked after (\d+) techniques \((\S+)\) — Advanced mode is on, and Shroudly keeps trying other ways$/, 'logSiteStillBlockedAdvancedOn', ['host', 'tries', 'family']],
   [/^([A-Za-z0-9.:_-]+): still blocked after (\d+) techniques \((\S+)\)/, 'logSiteStillBlocked', ['host', 'tries', 'family']],
@@ -354,4 +354,33 @@ export function localizeLog(message, t) {
   if (EXACT[msg]) return t(EXACT[msg]);
   const out = translateWith(PATTERNS, msg, t);
   return out === undefined ? message : out;
+}
+
+const OPENED = /^([A-Za-z0-9.:_-]+): blocked here, opened with (\S+) \((\d+) tries, [^,)]+(?:, ([\d.]+) s)?\)/;
+
+/* One log line as the Logs screen shows it (the B design): a short title in
+ * bold and, under it, the rest. A blocked site opened reads "x.com opened"
+ * over "technique · 3 tries · 9.9 s"; any other line is cut where it says
+ * "what: details" or "this; that", when the first part is short enough to
+ * be a title. */
+export function logEntry(message, t, language) {
+  const raw = typeof message === 'string' ? message.trim() : String(message ?? '');
+  const m = raw.match(OPENED);
+  if (m) {
+    const parts = [m[2], t('logsTries', { count: Number(m[3]) })];
+    if (m[4]) {
+      let sec = `${m[4]} s`;
+      try { sec = new Intl.NumberFormat(language, { style: 'unit', unit: 'second', unitDisplay: 'short', maximumFractionDigits: 1 }).format(Number(m[4])).replace(/\.$/, ''); } catch {}
+      parts.push(sec);
+    }
+    return { title: t('lastOpenedTitle', { host: m[1] }), sub: parts.join(' · '), opened: true };
+  }
+  const text = localizeLog(raw, t);
+  for (const sep of ['; ', '؛ ', ': ', '：']) {
+    const i = text.indexOf(sep);
+    if (i > 2 && i <= 48 && text.length - i - sep.length >= 6) {
+      return { title: text.slice(0, i), sub: text.slice(i + sep.length), opened: false };
+    }
+  }
+  return { title: text, sub: '', opened: false };
 }

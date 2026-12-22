@@ -12,7 +12,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
-import { PowerIcon, SearchIcon, ShieldCheckIcon, LogsIcon, CloseIcon } from './icons';
+import { CheckIcon, PowerIcon, SearchIcon, ShieldCheckIcon, LogsIcon, CloseIcon } from './icons';
 import { setUiPref } from './uiPrefs';
 
 const SEEN_KEY = 'shroudly_onboarded';
@@ -125,6 +125,10 @@ export default function Onboarding({ onNavigate }) {
   }, [open, close, isRTL]);
 
   if (!open || !step) return null;
+
+  // The first step is the B design's welcome screen; the rest point at
+  // the controls they talk about.
+  if (i === 0) return <Welcome t={t} onSkip={close} onGo={() => setI(1)} />;
 
   const Icon = step.icon;
   const last = i === STEPS.length - 1;
@@ -266,6 +270,82 @@ export default function Onboarding({ onNavigate }) {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/* The welcome screen (the B design): what Shroudly is, what it found, and
+ * one button that starts protection and goes on to the tour. Each line is
+ * what is true here: the network as the system names it, the encrypted DNS
+ * built in, and the technique picked once protection runs. */
+function Welcome({ t, onSkip, onGo }) {
+  const [net, setNet] = useState(undefined);
+  const [busy, setBusy] = useState(false);
+  // Under the window's own title bar (TitleBar.js), never over its buttons.
+  const [top, setTop] = useState(0);
+  useLayoutEffect(() => { const bar = document.querySelector('.shell > .drag'); setTop(bar ? bar.offsetHeight : 0); }, []);
+  useEffect(() => {
+    let alive = true;
+    const e = typeof window !== 'undefined' ? window.electron : null;
+    if (!e?.welcomeNetwork) { setNet(null); return undefined; }
+    e.welcomeNetwork().then((n) => { if (alive) setNet(n || null); }).catch(() => { if (alive) setNet(null); });
+    return () => { alive = false; };
+  }, []);
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onSkip(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onSkip]);
+  const netText = net === undefined ? null
+    : net && net.kind === 'Wi-Fi' ? 'Wi-Fi'
+    : net && net.kind === 'wired' ? t('netWired')
+    : net && net.kind === 'mobile' ? t('netMobile')
+    : net && net.name ? net.name : null;
+  const found = net !== undefined;
+  const go = async () => {
+    setBusy(true);
+    try { await window.electron?.startDPI?.(); } catch {}
+    onGo();
+  };
+  const Row = ({ done, n, children }) => (
+    <div className="flex items-center gap-3">
+      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[13px] ${done ? '' : 'border'}`}
+            style={done ? { background: 'var(--accent-soft)', color: 'var(--accent)' } : { borderColor: 'var(--line)', color: 'var(--text-dim)' }}>
+        {done ? <CheckIcon className="h-4 w-4" /> : n}
+      </span>
+      <span className="min-w-0 flex-1 text-[14px] leading-snug wrap-anywhere" style={{ color: done ? 'var(--text)' : 'var(--text-dim)' }}>{children}</span>
+    </div>
+  );
+  return (
+    <div className="no-drag fixed inset-x-0 bottom-0 z-50 flex flex-col overflow-y-auto px-4 pb-6"
+         style={{ top, background: 'var(--bg)' }} role="dialog" aria-modal="true" aria-label={t('obTitle1')} data-welcome>
+      <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6 text-center">
+        <div className="b-halo flex items-center justify-center" data-look="on" style={{ width: 160, height: 160 }}>
+          <span className="b-orb flex items-center justify-center" data-look="on" aria-hidden style={{ width: 106, height: 106 }}>
+            <ShieldCheckIcon className="h-9 w-9" />
+          </span>
+        </div>
+        <div className="flex flex-col gap-2">
+          <h1 className="b-title" style={{ fontSize: 30 }}>Shroudly</h1>
+          <p className="m-0 mx-auto max-w-[300px] text-[15px] leading-normal" style={{ color: 'var(--text-dim)' }}>{t('obTagline')}</p>
+        </div>
+        <div className="b-card flex w-full flex-col gap-3 p-5 text-start" data-welcome-checks>
+          <Row done={found} n={1}>{found ? (netText ? t('obNetFound', { net: netText }) : t('obNetOnline')) : t('obNetLooking')}</Row>
+          <Row done={found} n={2}>{t('obDnsReady')}</Row>
+          <Row done={false} n={3}>{t('obTechnique')}</Row>
+          <div className="mt-1 h-1 overflow-hidden rounded-sm" style={{ background: 'var(--surface-2)' }}>
+            <div className="h-1 rounded-sm transition-all duration-700" style={{ width: found ? '72%' : '30%', background: 'var(--accent)' }} />
+          </div>
+        </div>
+      </div>
+      <button type="button" onClick={go} disabled={busy} data-welcome-start
+              className="btn btn-primary mx-5 rounded-full py-3.5 text-[15px] font-semibold">
+        {t('obStart')}
+      </button>
+      <button type="button" onClick={onSkip} className="mt-2 self-center rounded-md px-3 py-1.5 text-[12px]"
+              style={{ color: 'var(--text-faint)' }}>
+        {t('obSkip')}
+      </button>
     </div>
   );
 }

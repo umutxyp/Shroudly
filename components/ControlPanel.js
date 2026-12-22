@@ -3,34 +3,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { exitWithPlace } from './exitPlace';
-import { BugIcon, HeartIcon, PowerIcon, SpinnerIcon } from './icons';
+import { BugIcon, CableIcon, CheckIcon, GamepadIcon, MessageIcon, PhoneIcon, PowerThinIcon, SpinnerIcon, WifiIcon, ZapIcon } from './icons';
 import ReportDialog from './ReportDialog';
+import useReportOffered from './useReportOffered';
 import Toast from './Toast';
 import ClampedText from './ClampedText';
 import { proxyNotice, PROXY_ACTIONS } from './proxyNotice';
-import { pickRoom } from './panelRoom';
 import { OWN_SERVER_WHY } from './ownServerText';
-import { logoSrc, useLogo } from './Appearance';
 
-export default function ControlPanel({ dpiStatus, onStatusChange, onSupport }) {
-  const logo = useLogo();
+export default function ControlPanel({ dpiStatus, onStatusChange }) {
   const { t, language, isRTL } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null);
   // "Something not working?" (ReportDialog) open.
   const [reportOpen, setReportOpen] = useState(false);
-  // "Something not working?" only after Shroudly itself went wrong, for a
-  // day (electron/report-check.js offered).
-  const [reportOn, setReportOn] = useState(false);
-  useEffect(() => {
-    const e = typeof window !== 'undefined' ? window.electron : null;
-    if (!e || !e.reportOffered) return undefined;
-    e.reportOffered().then((on) => setReportOn(!!on)).catch(() => {});
-    return e.onReportOffered ? e.onReportOffered((on) => setReportOn(!!on)) : undefined;
-  }, []);
+  // "Something not working?" only after Shroudly itself went wrong.
+  const reportOn = useReportOffered();
   const [fixing, setFixing] = useState(false);
-  const [room, setRoom] = useState('full');
-  const panelRef = useRef(null);
   const statusRef = useRef(null);
   const buttonsRef = useRef(null);
   const active = !!dpiStatus.active;
@@ -95,26 +84,6 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onSupport }) {
   };
   // What Repair found stays said until protection runs.
   useEffect(() => { if (active) setRepair(null); }, [active]);
-  const support = !!onSupport && !notRouting;
-
-  /* The room the content area has, worked out again whenever it or the
-   * status and buttons change size (a notice coming or going, the window
-   * resized, the language changed, "More" opened). */
-  useEffect(() => {
-    const panel = panelRef.current;
-    const area = panel && panel.parentElement;
-    if (!area || typeof ResizeObserver === 'undefined') return undefined;
-    const measure = () => {
-      if (!statusRef.current || !buttonsRef.current) return;
-      const cs = getComputedStyle(area);
-      const inside = area.clientHeight - parseFloat(cs.paddingTop || 0) - parseFloat(cs.paddingBottom || 0);
-      setRoom(pickRoom(inside, statusRef.current.offsetHeight, buttonsRef.current.offsetHeight, support));
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    [area, statusRef.current, buttonsRef.current].forEach((el) => el && ro.observe(el));
-    return () => ro.disconnect();
-  }, [support]);
 
   const act = async (fn, okKey, failKey) => {
     if (typeof window === 'undefined' || !window.electron?.[fn]) {
@@ -153,184 +122,240 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onSupport }) {
     : act('startDPI', 'protectionStarted', 'startFailed'));
 
   // On but not working (browsers not going through it, or the user's own
-  // server not answering): the shield in amber with its alert, as the title.
+  // server not answering): the circle in amber, as the title.
   const warned = notRouting || !!ownServerDown;
-  const label = loading ? (active ? t('stopping') : t('starting')) : starting ? t('starting') : (active ? t('stop') : t('start'));
-  // The orb's light and the title: the accent colour when it works, amber
-  // when it is on and does not yet. --state: the accent, except where the
-  // accent is a warning or danger colour (globals.css).
+  const busy = loading || starting;
+  const look = warned ? 'warn' : active ? 'on' : busy ? 'busy' : 'off';
+  const orbLabel = busy ? (active ? t('stopping') : t('starting')) : active ? t('stop') : t('start');
+  const net = active ? netLabel(dpiStatus.net, language, t) : null;
+  const modes = Array.isArray(dpiStatus.modes) ? dpiStatus.modes : [];
+  const last = active && !warned && !offline ? dpiStatus.lastOpened : null;
 
   return (
     <>
       {toast && <Toast message={toast.message} detail={toast.detail} type={toast.type} onClose={closeToast} />}
 
-      {/* data-room: the shield gives up its room first in a short window
-          (panelRoom.js, globals.css). */}
-      <div ref={panelRef} data-room={room} className="power-panel flex min-h-full flex-col items-center justify-center">
-        {/* The orb — the one bold moment: Shroudly's logo on dark glass,
-            its eye shut while off and open once on (the same on the phones
-            and the Mac App Store app). */}
-        {/* A press on it starts or stops, as on the phones; the button
-            below stays the one the keyboard and screen readers use. */}
-        <button type="button" tabIndex={-1} aria-hidden data-orb
-                onClick={onClick} disabled={loading || starting || repair === 'busy'}
-                className="power-shield relative flex shrink-0 items-center justify-center"
-                data-look={warned ? 'warn' : active ? 'on' : (loading || starting) ? 'busy' : 'off'}>
-          <span className="power-glow absolute rounded-full" />
-          <span className="power-disc relative flex items-center justify-center rounded-full">
-            {/* Another logo chosen (Settings, Appearance): that one, dimmed
-                while off, as everywhere else the app shows its icon. */}
-            {logo === 'classic' ? <>
-              <img src="./mark-closed.png" alt="" draggable={false} className="power-mark power-mark-closed absolute select-none" />
-              <img src="./mark-open.png" alt="" draggable={false} className="power-mark power-mark-open absolute select-none" />
-            </> : <img src={logoSrc(logo)} alt="" draggable={false} className="power-mark power-logo absolute select-none rounded-[22%]" />}
-          </span>
-          {(loading || starting) && <span className="power-turn absolute rounded-full" />}
-        </button>
-
-        {/* Status text */}
-        <div ref={statusRef} className="w-full max-w-sm text-center" aria-live="polite">
-          <h2 className="text-2xl font-semibold leading-tight tracking-tight wrap-anywhere"
-              style={{ color: notRouting || ownServerDown ? 'var(--warn)' : offline ? 'var(--text)' : active ? 'var(--state)' : 'var(--text)' }}>
-            {notRouting ? t('notWorkingYet') : ownServerDown ? t('ownServerDown') : ownProxy ? t('ownProxyTitle') : nationalOnly ? t('nationalOnlyTitle') : offline ? t('noInternet') : active ? t('protected') : starting ? t('starting') : t('notProtected')}
-          </h2>
-          {notRouting ? (
-            <ClampedText text={t(pn ? pn.body : 'proxyFailedBody', pn ? pn.params : undefined)} lines={5}
-                         className="mt-1.5 text-[13px] leading-snug" style={{ color: 'var(--text-dim)' }} />
-          ) : starting ? null : repair && repair.missing ? (
-            <p className="mt-1.5 text-[13px] leading-snug wrap-anywhere" style={{ color: 'var(--warn)' }}>
-              {t('repairFilesMissing', { files: repair.missing.join(', ') })}{' '}
-              <a href="https://github.com/umutxyp/Shroudly/releases/latest" target="_blank" rel="noreferrer"
-                 className="font-semibold underline">{t('repairDownload')}</a>
-            </p>
-          ) : ownServerDown ? (
-            <p className="mt-1.5 text-[13px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>
-              {t('ownServerDownBody', {
-                server: ownServerDown.server,
-                why: t(OWN_SERVER_WHY[ownServerDown.why] || 'ownServerWhyProtocol'),
-                path: [t('navSettings'), t('tabSharing'), t('ownServer')].join(isRTL ? ' ← ' : ' → '),
-              })}
-            </p>
-          ) : nationalOnly ? (
-            <p className="mt-1.5 text-[13px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>
-              {t('nationalOnlyBody')}{' '}
-              <a href={`https://github.com/umutxyp/Shroudly/wiki/Shutdowns-${language}`} target="_blank" rel="noreferrer"
-                 className="font-semibold underline">{t('nationalOnlyHelp')}</a>
-            </p>
-          ) : failed ? (
-            <p className="mt-1.5 text-[13px] leading-snug wrap-anywhere" style={{ color: 'var(--warn)' }}>{t('startFailedBody', { repair: t('repairApp') })}</p>
-          ) : (
-            <p className="mt-1.5 text-[13px] leading-snug" style={{ color: !active && dpiStatus.blocked ? 'var(--warn)' : 'var(--text-dim)' }}>
-              {ownProxy ? t('ownProxyBody') : offline ? t('noInternetBody') : ownServerExit ? t('ownServerExit', { ip: exitWithPlace(ownServerExit.ip, ownServerExit.loc, language) })
-                : active ? t('dpiBypassRunning') : dpiStatus.blocked ? t('securityStatus') : t('dpiBypassStopped')}
-            </p>
-          )}
-          {lastResort && (
-            <p className="mt-1 text-[12px] leading-snug wrap-anywhere" style={{ color: lastResort.state === 'failed' ? 'var(--warn)' : 'var(--text-faint)' }}>
-              {lastResort.state === 'ready' ? t('lastResortReady')
-                : lastResort.state === 'failed' ? t('lastResortFailed')
-                : lastResort.state === 'downloading' ? t('lastResortDownloading', { progress: lastResort.progress || 0 })
-                : t('lastResortStarting', { progress: lastResort.progress || 0 })}
-            </p>
-          )}
-          {torAsk != null && (
-            <div data-tor-ask className="mt-2.5 rounded-[var(--radius)] p-3 text-left"
-                 style={{ background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
-              <p className="m-0 text-[13px] font-semibold leading-snug wrap-anywhere" style={{ color: 'var(--text)' }}>
-                {t('torAskTitle', { host: torAsk || '…' })}
-              </p>
-              <p className="mt-1 mb-0 text-[12px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>
-                {t('torAskCard', { host: torAsk || '…' })}
-              </p>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                <button type="button" disabled={torAnswering} onClick={() => answerTor(true)}
-                        className="btn btn-primary rounded-[var(--radius)] px-4 py-2 text-[13px] font-semibold">
-                  <span className="min-w-0 wrap-anywhere">{t('torAskYes')}</span>
-                </button>
-                <button type="button" disabled={torAnswering} onClick={() => answerTor(false)}
-                        className="btn btn-ghost rounded-[var(--radius)] px-4 py-2 text-[13px] font-semibold">
-                  <span className="min-w-0 wrap-anywhere">{t('torAskNo')}</span>
-                </button>
-              </div>
-            </div>
+      {/* The B design: the screen's name and the network on top, the one
+          round button, the state in large type, the modes at work, the last
+          site opened. */}
+      <div className="b-page power-panel flex min-h-full flex-col">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="b-title-sm min-w-0 truncate">{t('navProtection')}</h1>
+          {net && (
+            <span className="flex min-w-0 shrink items-center gap-1.5 text-[12px]" style={{ color: 'var(--text-dim)' }}>
+              <net.Icon className="h-3.5 w-3.5" />
+              <span className="truncate">{net.text}</span>
+            </span>
           )}
         </div>
 
-        {/* Primary action, and under it, quietly, the way to support
-            Shroudly (About → Support Shroudly), always there as on Android's
-            main screen. Not working yet: the button that fixes it first. */}
-        <div className="flex w-full flex-col items-center gap-3">
-          <div ref={buttonsRef} className="flex w-full flex-col items-center gap-3">
-            {failed && !(repair && repair.missing) && (
-              <button
-                type="button"
-                onClick={runRepair}
-                disabled={repair === 'busy'}
-                aria-busy={repair === 'busy'}
-                className="btn btn-warn w-full max-w-xs rounded-[var(--radius)] px-5 py-3 text-[14px] font-semibold"
-              >
-                {repair === 'busy' && <SpinnerIcon className="spin h-[16px] w-[16px]" />}
-                <span className="min-w-0 wrap-anywhere">{t('repairApp')}</span>
-              </button>
-            )}
-            {fix && (
-              <button
-                type="button"
-                onClick={runFix}
-                disabled={fixing}
-                aria-busy={fixing}
-                data-proxy-action={pn.action}
-                className="btn btn-primary w-full max-w-xs rounded-[var(--radius)] px-5 py-3 text-[14px] font-semibold"
-              >
-                {fixing && <SpinnerIcon className="spin h-[16px] w-[16px]" />}
-                <span className="min-w-0 wrap-anywhere">{t(fix.label)}</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onClick}
-              disabled={loading || starting || repair === 'busy'}
-              aria-busy={loading || starting}
-              data-tour="power"
-              // Stop is an everyday choice, not an alarm: a red button while
-              // everything worked read as an error.
-              className={`btn w-full max-w-xs rounded-[var(--radius)] px-5 py-3.5 text-[15px] font-semibold ${active ? 'btn-ghost' : 'btn-state'}`}
-            >
-              {loading || starting
-                ? <SpinnerIcon className="spin h-[18px] w-[18px]" />
-                : <PowerIcon className="h-[18px] w-[18px]" />}
-              <span className="min-w-0 wrap-anywhere">{label}</span>
+        <div className="flex flex-col items-center gap-[18px] py-2">
+          {/* The round button starts and stops, for the mouse, the keyboard
+              and screen readers alike. */}
+          <div className="b-halo flex items-center justify-center" data-look={look}>
+            <button type="button" data-orb data-tour="power"
+                    onClick={onClick} disabled={busy || repair === 'busy'} aria-busy={busy}
+                    aria-label={orbLabel} title={orbLabel}
+                    className="b-orb flex flex-col items-center justify-center gap-2" data-look={look}>
+              {busy ? <SpinnerIcon className="spin h-10 w-10" /> : <PowerThinIcon className="h-10 w-10" />}
+              <span className="b-orb-label">{busy ? '' : active ? t('orbOn') : t('orbOff')}</span>
             </button>
           </div>
-          {/* Quiet links under the main button: telling us what does not
-              work (after Shroudly itself went wrong), and supporting
-              Shroudly (Support.js). */}
-          <div className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5">
-            {reportOn && <button
-              type="button"
-              onClick={() => setReportOpen(true)}
-              data-report-link
-              className="row-hover inline-flex max-w-xs items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium"
-              style={{ color: 'var(--text-dim)' }}
-            >
-              <BugIcon className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-              <span className="min-w-0 wrap-anywhere">{t('reportLink')}</span>
-            </button>}
-            {support && (
-              <button
-                type="button"
-                onClick={onSupport}
-                className="power-support row-hover inline-flex max-w-xs items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium"
-                style={{ color: 'var(--text-dim)' }}
-              >
-                <HeartIcon className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                <span className="min-w-0 wrap-anywhere">{t('supportTitle')}</span>
-              </button>
+
+          {/* Status text */}
+          <div ref={statusRef} className="flex w-full max-w-sm flex-col gap-1.5 text-center" aria-live="polite">
+            <h2 className="b-state wrap-anywhere"
+                style={{ color: notRouting || ownServerDown ? 'var(--warn)' : 'var(--text)' }}>
+              {notRouting ? t('notWorkingYet') : ownServerDown ? t('ownServerDown') : ownProxy ? t('ownProxyTitle') : nationalOnly ? t('nationalOnlyTitle') : offline ? t('noInternet') : active ? t('protected') : starting ? t('starting') : t('notProtected')}
+            </h2>
+            {notRouting ? (
+              <ClampedText text={t(pn ? pn.body : 'proxyFailedBody', pn ? pn.params : undefined)} lines={5}
+                           className="text-[13px] leading-snug" style={{ color: 'var(--text-dim)' }} />
+            ) : starting ? null : repair && repair.missing ? (
+              <p className="m-0 text-[13px] leading-snug wrap-anywhere" style={{ color: 'var(--warn)' }}>
+                {t('repairFilesMissing', { files: repair.missing.join(', ') })}{' '}
+                <a href="https://github.com/umutxyp/Shroudly/releases/latest" target="_blank" rel="noreferrer"
+                   className="font-semibold underline">{t('repairDownload')}</a>
+              </p>
+            ) : ownServerDown ? (
+              <p className="m-0 text-[13px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>
+                {t('ownServerDownBody', {
+                  server: ownServerDown.server,
+                  why: t(OWN_SERVER_WHY[ownServerDown.why] || 'ownServerWhyProtocol'),
+                  path: [t('navSettings'), t('tabSharing'), t('ownServer')].join(isRTL ? ' ← ' : ' → '),
+                })}
+              </p>
+            ) : nationalOnly ? (
+              <p className="m-0 text-[13px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>
+                {t('nationalOnlyBody')}{' '}
+                <a href={`https://github.com/umutxyp/Shroudly/wiki/Shutdowns-${language}`} target="_blank" rel="noreferrer"
+                   className="font-semibold underline">{t('nationalOnlyHelp')}</a>
+              </p>
+            ) : failed ? (
+              <p className="m-0 text-[13px] leading-snug wrap-anywhere" style={{ color: 'var(--warn)' }}>{t('startFailedBody', { repair: t('repairApp') })}</p>
+            ) : (
+              <p className="m-0 text-[13px] leading-snug" style={{ color: !active && dpiStatus.blocked ? 'var(--warn)' : 'var(--text-dim)' }}>
+                {ownProxy ? t('ownProxyBody') : offline ? t('noInternetBody') : ownServerExit ? t('ownServerExit', { ip: exitWithPlace(ownServerExit.ip, ownServerExit.loc, language) })
+                  : active ? runningLine(t, language, dpiStatus) : dpiStatus.blocked ? t('securityStatus') : t('dpiBypassStopped')}
+              </p>
+            )}
+            {lastResort && (
+              <p className="m-0 text-[12px] leading-snug wrap-anywhere" style={{ color: lastResort.state === 'failed' ? 'var(--warn)' : 'var(--text-faint)' }}>
+                {lastResort.state === 'ready' ? t('lastResortReady')
+                  : lastResort.state === 'failed' ? t('lastResortFailed')
+                  : lastResort.state === 'downloading' ? t('lastResortDownloading', { progress: lastResort.progress || 0 })
+                  : t('lastResortStarting', { progress: lastResort.progress || 0 })}
+              </p>
             )}
           </div>
         </div>
+
+        {torAsk != null && (
+          <div data-tor-ask className="b-card p-4">
+            <p className="m-0 text-[14px] font-semibold leading-snug wrap-anywhere" style={{ color: 'var(--text)' }}>
+              {t('torAskTitle', { host: torAsk || '…' })}
+            </p>
+            <p className="mt-1 mb-0 text-[12px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>
+              {t('torAskCard', { host: torAsk || '…' })}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" disabled={torAnswering} onClick={() => answerTor(true)}
+                      className="btn btn-primary rounded-full px-4 py-2 text-[13px] font-semibold">
+                <span className="min-w-0 wrap-anywhere">{t('torAskYes')}</span>
+              </button>
+              <button type="button" disabled={torAnswering} onClick={() => answerTor(false)}
+                      className="btn btn-ghost rounded-full px-4 py-2 text-[13px] font-semibold">
+                <span className="min-w-0 wrap-anywhere">{t('torAskNo')}</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* What fixes it, when something is wrong: Repair, or the one button
+            for the proxy (proxyNotice.js). */}
+        <div ref={buttonsRef} className="flex w-full flex-col items-center gap-3 empty:hidden">
+          {failed && !(repair && repair.missing) && (
+            <button type="button" onClick={runRepair} disabled={repair === 'busy'} aria-busy={repair === 'busy'}
+                    className="btn btn-warn w-full max-w-xs rounded-full px-5 py-3 text-[14px] font-semibold">
+              {repair === 'busy' && <SpinnerIcon className="spin h-[16px] w-[16px]" />}
+              <span className="min-w-0 wrap-anywhere">{t('repairApp')}</span>
+            </button>
+          )}
+          {fix && (
+            <button type="button" onClick={runFix} disabled={fixing} aria-busy={fixing} data-proxy-action={pn.action}
+                    className="btn btn-primary w-full max-w-xs rounded-full px-5 py-3 text-[14px] font-semibold">
+              {fixing && <SpinnerIcon className="spin h-[16px] w-[16px]" />}
+              <span className="min-w-0 wrap-anywhere">{t(fix.label)}</span>
+            </button>
+          )}
+        </div>
+
+        {/* The modes this computer has: on ones filled, off ones outlined. */}
+        {modes.length > 0 && (
+          <div className="flex flex-wrap justify-center gap-2">
+            {modes.map((m) => {
+              const Icon = MODE_ICONS[m.id];
+              return (
+                <span key={m.id} data-mode={m.id} data-on={m.on ? '1' : '0'} className="b-chip" >
+                  {Icon && <Icon className="h-3.5 w-3.5" />}
+                  <span className="min-w-0 wrap-anywhere">{modeName(t, m.id)}</span>
+                </span>
+              );
+            })}
+          </div>
+        )}
+
+        {/* The last blocked site opened. */}
+        {last && last.host && (
+          <div className="b-card flex items-center gap-3 px-4 py-3.5" data-last-opened>
+            <span className="b-tick flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full">
+              <CheckIcon className="h-4 w-4" />
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="truncate text-[14px] font-semibold" dir="auto">{t('lastOpenedTitle', { host: last.host })}</span>
+              <span className="truncate text-[12px]" style={{ color: 'var(--text-dim)' }}>
+                {t('lastOpenedVia', { strategy: last.strategy || '—', time: seconds(last.ms, language) })}
+              </span>
+            </div>
+            <span className="shrink-0 text-[12px]" style={{ color: 'var(--text-faint)' }}>{ago(last.at, language)}</span>
+          </div>
+        )}
+
+        {/* Telling us what does not work, after Shroudly itself went wrong. */}
+        {reportOn && (
+          <div className="flex justify-center">
+            <button type="button" onClick={() => setReportOpen(true)} data-report-link
+                    className="row-hover inline-flex max-w-xs items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium"
+                    style={{ color: 'var(--text-dim)' }}>
+              <BugIcon className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+              <span className="min-w-0 wrap-anywhere">{t('reportLink')}</span>
+            </button>
+          </div>
+        )}
         {reportOpen && <ReportDialog onClose={() => setReportOpen(false)} />}
       </div>
     </>
   );
+}
+
+const MODE_ICONS = { apps: GamepadIcon, advanced: ZapIcon, discord: MessageIcon };
+function modeName(t, id) {
+  if (id === 'apps') return t('appModeLabel').replace(/\s*[(（][^)）]*[)）]\s*$/, '');
+  if (id === 'advanced') return t('advancedRowTitle');
+  return t('discordModeLabel');
+}
+
+/* The network, as the system names it: Wi-Fi, mobile data, a VPN, or
+ * Windows' own name for the connection ("Ethernet 2"); nothing when it is
+ * only a device name (en0, eth0). */
+function netLabel(n, language, t) {
+  if (!n) return null;
+  let place = '';
+  try { place = n.loc ? new Intl.DisplayNames([language], { type: 'region' }).of(n.loc) || '' : ''; } catch {}
+  let kind = null;
+  const name = String(n.name || '');
+  if (n.kind === 'Wi-Fi') kind = { Icon: WifiIcon, text: 'Wi-Fi' };
+  else if (n.kind === 'mobile') kind = { Icon: PhoneIcon, text: t('netMobile') };
+  else if (n.kind === 'wired') kind = { Icon: CableIcon, text: t('netWired') };
+  else if (name && !/^(en|eth|eno|enp|ens|wl|wlan|wlp|utun|tun|tap|pdp_ip|rmnet|ww|bridge|br)\d/i.test(name)) {
+    kind = { Icon: /wi-?fi|wlan|wireless|kablosuz/i.test(name) ? WifiIcon : CableIcon, text: name };
+  }
+  const text = [kind && kind.text, place].filter(Boolean).join(' · ');
+  return text ? { Icon: kind ? kind.Icon : WifiIcon, text } : null;
+}
+
+/* "Sites opened: 12 · 2 h 14 min" (the units in the user's language). */
+function runningLine(t, language, s) {
+  const ms = s && s.stats && s.stats.uptime ? s.stats.uptime : 0;
+  const parts = [t('sitesOpened', { count: fmtInt(s && s.opened ? s.opened : 0, language) })];
+  if (ms >= 60000) parts.push(duration(ms, language));
+  return parts.join(' · ');
+}
+function fmtInt(n, language) {
+  try { return new Intl.NumberFormat(language).format(n); } catch { return String(n); }
+}
+function unit(n, u, language) {
+  let s;
+  try { s = new Intl.NumberFormat(language, { style: 'unit', unit: u, unitDisplay: 'short', maximumFractionDigits: 1 }).format(n); } catch { return `${n} ${u[0]}`; }
+  // Turkish and Azerbaijani write "2 sa 14 dk", not "2 sa. 14 dk.".
+  return /^(tr|az)\b/.test(language) ? s.replace(/\.$/, '') : s;
+}
+function duration(ms, language) {
+  const min = Math.floor(ms / 60000);
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return h ? `${unit(h, 'hour', language)} ${unit(m, 'minute', language)}` : unit(m, 'minute', language);
+}
+function seconds(ms, language) {
+  return Number.isFinite(ms) && ms >= 0 ? unit(Math.round(ms / 100) / 10, 'second', language) : '—';
+}
+/* "now", "3 min ago", in the user's language. */
+function ago(at, language) {
+  const sec = Math.max(0, Math.round((Date.now() - (at || Date.now())) / 1000));
+  try {
+    const rtf = new Intl.RelativeTimeFormat(language, { numeric: 'auto', style: 'short' });
+    if (sec < 45) return rtf.format(0, 'second');
+    if (sec < 3600) return rtf.format(-Math.round(sec / 60), 'minute');
+    return rtf.format(-Math.round(sec / 3600), 'hour');
+  } catch { return ''; }
 }

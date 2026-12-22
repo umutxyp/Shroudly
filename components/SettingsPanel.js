@@ -5,10 +5,12 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { exitWithPlace } from './exitPlace';
 import { ACCENTS, THEMES, LOGO_ACCENT, LOGO_GROUPS, LOGO_IDS, applyAppearance, chooseLogo, logoSrc, readAppearance, readLogoAccent, setLogoAccent, useLogo } from './Appearance';
 import {
-  AlertTriangleIcon, CheckCircleIcon, CheckIcon, GlobeIcon, PaletteIcon, InfoIcon, LanguagesIcon, SearchIcon, ShieldAlertIcon,
-  SpinnerIcon, XCircleIcon, ZapIcon,
+  AlertTriangleIcon, CheckCircleIcon, CheckIcon, InfoIcon, ShieldAlertIcon,
+  FlagIcon, SpinnerIcon, XCircleIcon, ZapIcon,
 } from './icons';
 import Select from './Select';
+import ReportDialog from './ReportDialog';
+import useReportOffered from './useReportOffered';
 import { NOT_FROM } from './helpNudge';
 import { probeView } from './probeView';
 import { OWN_SERVER_ERRORS, OWN_SERVER_WHY, OWN_SERVER_UNSUPPORTED, maskLink, serverShown, abroadHint } from './ownServerText';
@@ -113,16 +115,14 @@ function isHostname(d) {
   return labels.every((l) => l.length >= 1 && l.length <= 63 && !l.startsWith('-') && !l.endsWith('-'));
 }
 
-function Section({ title, Icon, titleId, children }) {
+function Section({ title, titleId, children }) {
+  // The B design: the group's name above, its rows in one card.
   return (
-    <section className="card p-4">
+    <section className="flex flex-col gap-2">
       {title && (
-        <h2 id={titleId} className="mb-3 flex items-center gap-2 text-[13px] font-semibold leading-snug" style={{ color: 'var(--text-dim)' }}>
-          {Icon && <Icon className="h-4 w-4" style={{ color: 'var(--text-faint)' }} />}
-          <span className="min-w-0">{title}</span>
-        </h2>
+        <h2 id={titleId} className="px-1 text-[12px] font-semibold leading-snug" style={{ color: 'var(--text-dim)' }}>{title}</h2>
       )}
-      {children}
+      <div className="b-card b-group px-4 py-1.5">{children}</div>
     </section>
   );
 }
@@ -133,7 +133,7 @@ function Toggle({ label, desc, checked, onChange, disabled }) {
   const descId = useId();
   const shift = checked ? (isRTL ? -20 : 20) : 0;
   return (
-    <div className="-mx-2">
+    <div className="-mx-4">
     <button
       type="button"
       role="switch"
@@ -141,12 +141,12 @@ function Toggle({ label, desc, checked, onChange, disabled }) {
       aria-describedby={desc ? descId : undefined}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="row-hover my-1 flex w-full items-center justify-between gap-4 rounded-[8px] px-2 py-2 text-start"
+      className="row-hover flex w-full items-center justify-between gap-4 px-4 py-3 text-start"
     >
       <span className="min-w-0 flex-1">
         {/* Unavailable: the label and the switch dimmed, the sentence that
             says why kept readable (globals.css). */}
-        <span className="toggle-label block text-[14px] font-medium leading-snug" style={{ color: 'var(--text)' }}>{label}</span>
+        <span className="toggle-label block text-[14px] leading-snug" style={{ color: 'var(--text)' }}>{label}</span>
         {desc && (
           <span id={descId} className="mt-0.5 block text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{desc}</span>
         )}
@@ -712,10 +712,12 @@ function DataFolder({ t }) {
   );
 }
 
-export default function SettingsPanel({ active = false }) {
+export default function SettingsPanel({ active = false, version = '' }) {
   const { language, setLanguage, t, availableLanguages, locale, isRTL } = useLanguage();
   const strategyLabelId = useId();
   const languageLabelId = useId();
+  const reportOn = useReportOffered();
+  const [reportOpen, setReportOpen] = useState(false);
   const [testHost, setTestHost] = useState('');
   // macOS has a menu bar where the others have a tray: said so (ML-13).
   const [isMac, setIsMac] = useState(false);
@@ -994,37 +996,71 @@ export default function SettingsPanel({ active = false }) {
   const probeBlocked = probeShown.blocked;
 
   return (
-    <div className="flex flex-col gap-3 py-4">
+    <div className="b-page b-page-list flex flex-col">
+      <h1 className="b-title wrap-anywhere">{t('navSettings')}</h1>
       {/* Four tabs instead of one long page (2.6.48): what most people
           look for first, the connection's details, a server and sharing,
-          and the app itself. One row in the default window, two in a
-          narrow one or a long language; kept in sight while a long tab
-          scrolls under them. */}
-      <div role="tablist" aria-label={t('navSettings')}
-           className="card sticky top-0 z-10 grid grid-cols-2 gap-1 p-1 shadow-soft min-[420px]:grid-cols-4">
+          and the app itself; the B design's underlined row, kept in sight
+          while a long tab scrolls under it. */}
+      <div role="tablist" aria-label={t('navSettings')} className="b-tabs sticky top-0 z-10 flex gap-x-5 overflow-x-auto">
         {SETTINGS_TABS.map(({ id, key }) => (
           <button key={id} type="button" role="tab" id={`${tabsId}-${id}`} aria-selected={tab === id}
                   aria-controls={`${tabsId}-panel`} data-settings-tab={id} onClick={() => setTab(id)}
-                  className="tab min-w-0 rounded-[8px] px-2 py-1.5 text-center text-[12.5px] font-semibold leading-tight wrap-anywhere">
+                  className="b-tab shrink-0 whitespace-nowrap text-[13px] font-semibold leading-tight">
             {t(key)}
           </button>
         ))}
       </div>
-      <div id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={`${tabsId}-${tab}`} className="flex flex-col gap-3">
+      <div id={`${tabsId}-panel`} role="tabpanel" aria-labelledby={`${tabsId}-${tab}`} className="flex flex-col gap-4">
       {tab === 'general' && (
         <>
-        {/* Language */}
-        <Section title={t('language')} Icon={LanguagesIcon} titleId={languageLabelId}>
-          <Select
-            value={language}
-            options={languageOptions}
-            onChange={setLanguage}
-            ariaLabelledBy={languageLabelId}
-          />
+        {/* The B design's first screen: starting, the look, updates. */}
+        <Section title={t('settingsStartup')}>
+          <div className="divide-y" style={{ borderColor: 'var(--line)' }}>
+            <div className="-mx-4 px-4">
+              <Toggle label={t('startOnBoot')} desc={t('startOnBootDesc')} checked={settings.autoStart} onChange={setAutoStartSetting} />
+              {autoStartRefused && (
+                <p role="status" className="pb-3 text-[12px] leading-snug" style={{ color: 'var(--warn)' }}>{t('startOnBootRefused', { logs: t('navLogs') })}</p>
+              )}
+            </div>
+            <Toggle label={t(isMac ? 'minimizeToTrayMac' : 'minimizeToTray')} desc={t(isMac ? 'minimizeToTrayDescMac' : 'minimizeToTrayDesc')} checked={settings.minimizeToTray} onChange={(v) => save('minimizeToTray', v)} />
+          </div>
         </Section>
+        <Section title={t('appearance')}>
+          <div className="divide-y" style={{ borderColor: 'var(--line)' }} data-theme-pick>
+            <div className="-mx-4">
+              <Select rowLabel={t('theme')} ariaLabel={t('theme')} value={look.theme || 'system'}
+                      options={THEMES.map((id) => ({ value: id, label: t(id === 'system' ? 'themeSystem' : id === 'light' ? 'themeLight' : 'themeDark') }))}
+                      onChange={(id) => setAppearance({ theme: id })} />
+            </div>
+            <div className="-mx-4">
+              <Select rowLabel={<span id={languageLabelId}>{t('language')}</span>} ariaLabelledBy={languageLabelId}
+                      value={language} options={languageOptions} onChange={setLanguage} />
+            </div>
+          </div>
+        </Section>
+        <Section title={t('settingsUpdates')}>
+          <div className="divide-y" style={{ borderColor: 'var(--line)' }}>
+            <Toggle label={t('autoUpdate')} desc={t('autoUpdateDesc')} checked={settings.autoUpdate !== false} onChange={(v) => save('autoUpdate', v)} />
+            {version && (
+              <div className="-mx-4 flex items-center justify-between gap-3 px-4 py-3">
+                <span className="text-[14px]">{t('settingsVersion')}</span>
+                <span className="b-stat" dir="ltr">{version}</span>
+              </div>
+            )}
+          </div>
+        </Section>
+        {reportOn && (
+          <button type="button" onClick={() => setReportOpen(true)} data-report-link
+                  className="b-btn-outline flex w-full items-center justify-center gap-2 px-4 py-3 text-[13px] font-semibold">
+            <FlagIcon className="h-4 w-4" />
+            <span className="min-w-0 wrap-anywhere">{t('settingsReport')}</span>
+          </button>
+        )}
+        {reportOpen && <ReportDialog onClose={() => setReportOpen(false)} />}
 
         {/* Test a site */}
-        <Section title={t('testSite')} Icon={SearchIcon}>
+        <Section title={t('testSite')}>
           <p className="mb-3 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('testSiteDesc')}</p>
           {/* The tour points at the field itself: the whole section, with a
               result in it, could be taller than the room its card has. */}
@@ -1295,7 +1331,7 @@ export default function SettingsPanel({ active = false }) {
           )}
         </Section>
         {/* Routing: which sites go through Shroudly */}
-        <Section title={t('routing')} Icon={GlobeIcon}>
+        <Section title={t('routing')}>
           <Select
             value={settings.routeMode === 'listed' ? 'listed' : 'all'}
             options={[
@@ -1431,13 +1467,6 @@ export default function SettingsPanel({ active = false }) {
         {/* App */}
         <Section title={t('appSection')}>
           <div className="divide-y" style={{ borderColor: 'var(--line)' }}>
-            <div>
-              <Toggle label={t('startOnBoot')} desc={t('startOnBootDesc')} checked={settings.autoStart} onChange={setAutoStartSetting} />
-              {autoStartRefused && (
-                <p role="status" className="pb-3 text-[12px] leading-snug" style={{ color: 'var(--warn)' }}>{t('startOnBootRefused', { logs: t('navLogs') })}</p>
-              )}
-            </div>
-            <Toggle label={t(isMac ? 'minimizeToTrayMac' : 'minimizeToTray')} desc={t(isMac ? 'minimizeToTrayDescMac' : 'minimizeToTrayDesc')} checked={settings.minimizeToTray} onChange={(v) => save('minimizeToTray', v)} />
             <Toggle label={t(isMac ? 'showTrayIconMac' : 'showTrayIcon')} desc={t('showTrayIconDesc')} checked={settings.showTrayIcon !== false} onChange={(v) => save('showTrayIcon', v)} />
             <Toggle
               label={t('shareOnlineCount')}
@@ -1446,7 +1475,6 @@ export default function SettingsPanel({ active = false }) {
               onChange={(v) => save('shareOnlineCount', v)}
             />
             <Toggle label={t('showNotifications')} desc={t('showNotificationsDesc')} checked={settings.showNotifications} onChange={(v) => save('showNotifications', v)} />
-            <Toggle label={t('autoUpdate')} desc={t('autoUpdateDesc')} checked={settings.autoUpdate !== false} onChange={(v) => save('autoUpdate', v)} />
             {/* Off: no permission prompt is ever brought up by Shroudly on its
                 own (Advanced mode, Microsoft Store apps); it says what needs
                 which mode instead (issue #55). */}
@@ -1504,18 +1532,7 @@ export default function SettingsPanel({ active = false }) {
           </div>
         </Section>
         {/* Appearance: after what Shroudly does, not before it */}
-        <Section title={t('appearance')} Icon={PaletteIcon}>
-          {/* Light or dark: the system's by default, as the phones do. */}
-          <p className="mb-2 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('theme')}</p>
-          <div role="group" aria-label={t('theme')} data-theme-pick className="mb-4 grid grid-cols-3 gap-1.5">
-            {THEMES.map((id) => (
-              <button key={id} type="button" aria-pressed={(look.theme || 'system') === id}
-                      onClick={() => setAppearance({ theme: id })}
-                      className="chip min-w-0 rounded-full px-2 py-2 text-center text-[12.5px] font-semibold leading-tight">
-                <span className="block truncate">{t(id === 'system' ? 'themeSystem' : id === 'light' ? 'themeLight' : 'themeDark')}</span>
-              </button>
-            ))}
-          </div>
+        <Section title={t('appearance')}>
           <p className="mb-3 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('accentColour')}</p>
           {/* A nine-column grid rather than a wrapping row: the swatches scale
               with the window instead of spilling into a stray second line at

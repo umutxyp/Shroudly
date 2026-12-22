@@ -34,6 +34,8 @@ contextBridge.exposeInMainWorld('electron', {
   repairApp: () => ipcRenderer.invoke('app:repair'),
   // The Connections list (issue #74).
   getConnections: () => ipcRenderer.invoke('conns:list'),
+  getStatsHistory: (span) => ipcRenderer.invoke('stats:history', span),
+  welcomeNetwork: () => ipcRenderer.invoke('welcome:network'),
   allowAdName: (host) => ipcRenderer.invoke('adblock:allow', host),
   // The last way out: Tor here yet, and fetching it now (issue #75).
   getTorStatus: () => ipcRenderer.invoke('tor:status'),

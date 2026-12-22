@@ -28,6 +28,7 @@ export default function Select({
   leadingIcon,        // optional ReactNode shown before the selected label
   className = '',
   disabled = false,
+  rowLabel = null,    // a settings row (the B design): this on the left, the choice and › on the right
 }) {
   const id = useId();
   const listId = `${id}-list`;
@@ -167,21 +168,36 @@ export default function Select({
         disabled={disabled}
         onClick={() => (open ? close(false) : openList())}
         onKeyDown={onTriggerKey}
-        className={`field flex w-full min-w-0 items-center gap-2.5 px-3.5 py-2.5 text-start text-[14px] disabled:opacity-55 ${className}`}
+        className={rowLabel != null
+          ? `b-row row-hover flex w-full min-w-0 items-center gap-3 text-start text-[14px] disabled:opacity-55 ${className}`
+          : `field flex w-full min-w-0 items-center gap-2.5 px-3.5 py-2.5 text-start text-[14px] disabled:opacity-55 ${className}`}
         style={{ color: 'var(--text)' }}
       >
-        {leadingIcon}
-        {selected?.leading}
-        {/* Up to two lines, not cut at one: a long choice ("Automatic
-            (encrypted, ...)") was cut off in 17 languages at the smallest
-            window. */}
-        <span className="min-w-0 flex-1 line-clamp-2 leading-snug [overflow-wrap:anywhere]" lang={selected?.lang} title={String(selected?.label ?? '')}>
-          {selected?.label}
-        </span>
-        <ChevronDownIcon
-          className="h-4 w-4 transition-transform duration-150"
-          style={{ color: 'var(--text-faint)', transform: open ? 'rotate(180deg)' : 'none' }}
-        />
+        {rowLabel != null ? (
+          <>
+            <span className="min-w-0 flex-1 leading-snug wrap-anywhere">{rowLabel}</span>
+            <span className="min-w-0 max-w-[55%] truncate text-[13px]" lang={selected?.lang} style={{ color: 'var(--text-dim)' }} title={String(selected?.label ?? '')}>
+              {selected?.label}
+            </span>
+            <ChevronDownIcon className="h-4 w-4 shrink-0 transition-transform duration-150"
+                             style={{ color: 'var(--text-dim)', transform: open ? 'none' : `rotate(${typeof document !== 'undefined' && document.documentElement.dir === 'rtl' ? 90 : -90}deg)` }} />
+          </>
+        ) : (
+          <>
+            {leadingIcon}
+            {selected?.leading}
+            {/* Up to two lines, not cut at one: a long choice ("Automatic
+                (encrypted, ...)") was cut off in 17 languages at the smallest
+                window. */}
+            <span className="min-w-0 flex-1 line-clamp-2 leading-snug [overflow-wrap:anywhere]" lang={selected?.lang} title={String(selected?.label ?? '')}>
+              {selected?.label}
+            </span>
+            <ChevronDownIcon
+              className="h-4 w-4 transition-transform duration-150"
+              style={{ color: 'var(--text-faint)', transform: open ? 'rotate(180deg)' : 'none' }}
+            />
+          </>
+        )}
       </button>
 
       {open && pos && typeof document !== 'undefined' && createPortal(

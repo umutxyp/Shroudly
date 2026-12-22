@@ -136,7 +136,8 @@ export default function InfoPanel({ version: versionProp, supportFocus = 0 }) {
   }, [versionProp]);
 
   return (
-    <div className="flex flex-col gap-3 py-4">
+    <div className="b-page b-page-list flex flex-col">
+      <h1 className="b-title wrap-anywhere">{t('navInfo')}</h1>
       <Section title={t('howItWorks')} Icon={InfoIcon}>
         <p className="text-[12.5px] leading-relaxed" style={{ color: 'var(--text-dim)' }}>{t('obBody1')}</p>
       </Section>

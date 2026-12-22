@@ -11,18 +11,14 @@ import UpdateBanner from '../components/UpdateBanner';
 import NoticeBanner from '../components/NoticeBanner';
 import Onboarding from '../components/Onboarding';
 import BlockedNotice from '../components/BlockedNotice';
-import Appearance, { logoSrc, useLogo } from '../components/Appearance';
+import Appearance from '../components/Appearance';
 import { SupportBanner, useSupport } from '../components/Support';
 import { HelpBanner, useHelpNudge } from '../components/HelpBanner';
 import { WhatsNewBanner, useWhatsNew } from '../components/WhatsNew';
 import { useUpdate } from '../components/useUpdate';
-import { ChartIcon, InfoIcon, LogoIcon, LogsIcon, SettingsIcon, UsersIcon } from '../components/icons';
+import { ChartIcon, InfoIcon, ListIcon, ShieldCheckIcon, SlidersIcon, UsersIcon } from '../components/icons';
 import { useLanguage } from '../contexts/LanguageContext';
 
-/* Relative path: the exported app is loaded from file://, where "/logo.png"
-   would resolve to the filesystem root. The classic logo is the shield alone;
-   another one chosen in Settings is its whole picture (components/Appearance). */
-const LOGO_SRC = './logo.png';
 const CODESHARE_URL = 'https://codeshare.me';
 
 /* "A {brand} product": the translation decides where the brand goes. */
@@ -41,7 +37,6 @@ function Footer({ t }) {
 }
 
 export default function Home() {
-  const logo = useLogo();
   const [activeTab, setActiveTab] = useState('control');
   const { t, isLoaded } = useLanguage();
   const [dpiStatus, setDpiStatus] = useState({ active: false, stats: {} });
@@ -109,13 +104,8 @@ export default function Home() {
   const notRouting = active && !!dpiStatus.notRouting;
   // The network itself without internet: amber, and said so (ControlPanel).
   const offline = active && !notRouting && !!dpiStatus.offline;
-  // On its way up at launch: "Starting…", not a red "Inactive" (ControlPanel).
-  const starting = !active && !!dpiStatus.starting;
   // The user's own server not carrying connections (ControlPanel).
   const ownServerDown = active && !notRouting && !!dpiStatus.ownServerDown;
-  const tone = starting ? 'accent' : !active ? 'danger' : notRouting || offline || ownServerDown ? 'warn' : 'ok';
-  const nationalOnly = offline && !dpiStatus.ownProxy && !!dpiStatus.nationalOnly;
-  const statusText = starting ? t('starting') : !active ? t('inactive') : notRouting || ownServerDown ? t('notWorkingYet') : nationalOnly ? t('nationalOnlyShort') : offline ? t('noInternet') : t('active');
   // A restart for an update that is counting down comes before any other
   // notice: its "Later" must be there to press. Otherwise an update waits
   // while the Protection panel says what is not working yet.
@@ -123,17 +113,16 @@ export default function Home() {
   // The support card, and the quiet link under the main button: one at a
   // time, and neither where no way of giving works (Support.js).
   const supportCard = activeTab === 'control' && active && !notRouting && support.due && support.canPay;
-  const supportLink = support.canPay && !supportCard;
   // Whether the user would like to help people in censored countries: only
   // while protection works, so the card never stands between a problem and
   // its fix (HelpBanner.js).
   const helpCard = activeTab === 'control' && active && !notRouting && !offline && !ownServerDown;
 
   const nav = [
-    { id: 'control',  label: t('navProtection'), Icon: LogoIcon },
+    { id: 'control',  label: t('navProtection'), Icon: ShieldCheckIcon },
     { id: 'stats',    label: t('navStats'),      Icon: ChartIcon },
-    { id: 'settings', label: t('navSettings'),   Icon: SettingsIcon },
-    { id: 'logs',     label: t('navLogs'),       Icon: LogsIcon },
+    { id: 'settings', label: t('navSettings'),   Icon: SlidersIcon },
+    { id: 'logs',     label: t('navLogs'),       Icon: ListIcon },
     // Follow Shroudly: a tab of its own, not a card deep in About.
     { id: 'follow',   label: t('navFollow'),     Icon: UsersIcon },
     { id: 'info',     label: t('navInfo'),       Icon: InfoIcon },
@@ -143,34 +132,8 @@ export default function Home() {
     <div className="shell" style={{ opacity: isLoaded ? 1 : 0 }}>
       <TitleBar />
 
-      {/* Header: logo, wordmark, status (said once, in the pill: a dot on
-          the logo said it again) */}
-      <header className="no-drag flex items-center gap-3 px-4 py-3 sm:px-5">
-        <div className="h-9 w-9 shrink-0">
-          <img src={logo === 'classic' ? LOGO_SRC : logoSrc(logo)} alt="" draggable={false} className="h-full w-full select-none object-contain" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex min-w-0 items-baseline gap-2">
-            <h1 className="text-[15px] font-semibold leading-tight tracking-tight" style={{ color: 'var(--text)' }}>Shroudly</h1>
-            {version && (
-              <span className="num truncate text-[11px]" dir="ltr" style={{ color: 'var(--text-faint)' }}>v{version}</span>
-            )}
-          </div>
-          <p className="truncate text-[11.5px] leading-snug" title={t('tagline')} style={{ color: 'var(--text-dim)' }}>{t('tagline')}</p>
-        </div>
-        <span
-          role="status"
-          className="inline-flex max-w-[50%] shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-medium leading-tight"
-          style={{
-            background: `var(--${tone}-soft)`,
-            color: `var(--${tone})`,
-          }}
-          title={statusText}
-        >
-          <span className="dot forced-mark h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: 'currentColor' }} />
-          <span className="truncate">{statusText}</span>
-        </span>
-      </header>
+      {/* No app header (the B design): each screen names itself on top;
+          the state is on the Protection screen. */}
 
       <Appearance />
 
@@ -200,19 +163,20 @@ export default function Home() {
         id="main"
         className="scroll rise min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-4 sm:px-5 [&>*]:mx-auto [&>*]:w-full [&>*]:max-w-[760px]"
       >
-        {activeTab === 'control'  && <ControlPanel dpiStatus={dpiStatus} onStatusChange={refresh} onSupport={supportLink ? openSupport : null} />}
+        {activeTab === 'control'  && <ControlPanel dpiStatus={dpiStatus} onStatusChange={refresh} />}
         {activeTab === 'stats'    && <StatsPanel active={active} />}
-        {activeTab === 'settings' && <SettingsPanel active={active} />}
+        {activeTab === 'settings' && <SettingsPanel active={active} version={version} />}
         {activeTab === 'logs'     && <LogsPanel />}
-        {activeTab === 'follow'   && <div className="flex flex-col gap-3 py-4"><FollowSection /></div>}
-        {activeTab === 'info'     && <InfoPanel version={version} supportFocus={supportFocus} />}
+        {activeTab === 'follow'   && <div className="b-page b-page-list flex flex-col"><h1 className="b-title wrap-anywhere">{t('navFollow')}</h1><FollowSection /></div>}
+        {activeTab === 'info'     && <><InfoPanel version={version} supportFocus={supportFocus} /><Footer t={t} /></>}
       </main>
 
-      {/* Bottom navigation: a capsule floating over the bottom edge, as on
-          the phones and the Mac App Store app; the footer under it. */}
-      <div className="dock no-drag shrink-0 px-3 pt-1 sm:px-5"
-           style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
-      <nav className="nav-capsule mx-auto grid w-full max-w-[520px] grid-cols-6 p-1">
+      {/* Bottom navigation: a capsule floating over the bottom edge, each tab
+          its icon over its name (the B design), the same on the phones and
+          the Mac App Store app. */}
+      <div className="dock no-drag shrink-0 px-4 pt-1 sm:px-5"
+           style={{ paddingBottom: 'calc(18px + env(safe-area-inset-bottom, 0px))' }}>
+      <nav className="nav-capsule mx-auto flex w-full max-w-[560px]" aria-label={t('navSections')}>
         {nav.map(({ id, label, Icon }) => {
           const on = activeTab === id;
           return (
@@ -223,18 +187,14 @@ export default function Home() {
               data-tour={`nav-${id}`}
               aria-current={on ? 'page' : undefined}
               title={label}
-              className="nav-btn flex min-w-0 flex-col items-center justify-center rounded-full px-1 py-2.5"
+              className="nav-btn flex min-w-0 flex-1 flex-col items-center justify-center px-1"
             >
-              {/* The icons alone, the cleanest; the name is the tooltip and
-                  what screen readers say. */}
-              <Icon className="h-[22px] w-[22px]" aria-hidden />
-              <span className="sr-only">{label}</span>
+              <Icon className="h-[18px] w-[18px]" aria-hidden />
+              <span className="w-full truncate text-center">{label}</span>
             </button>
           );
         })}
       </nav>
-
-      <Footer t={t} />
       </div>
     </div>
   );
