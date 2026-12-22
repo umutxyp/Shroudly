@@ -102,7 +102,7 @@
     <string name="androidUpdateTap">Tippe, um es herunterzuladen und zu installieren.</string>
     <string name="androidUseProxyOnly">Nur Proxy nutzen</string>
     <string name="androidUseVpnMode">VPN-Modus nutzen</string>
-    <string name="androidVpnBindRefused">Android hat das VPN von Shroudly nicht gestartet. Starten Sie das Telefon neu und versuchen Sie es noch einmal. Auf Xiaomi, Redmi und POCO schalten Sie außerdem Autostart für Shroudly ein (Einstellungen → Apps → Shroudly).</string>
+    <string name="androidVpnBindRefused">Android hat das VPN von Shroudly nicht gestartet. Starte das Telefon neu und versuche es noch einmal. Auf Xiaomi, Redmi und POCO schalte außerdem Autostart für Shroudly ein (Einstellungen → Apps → Shroudly).</string>
     <string name="androidVpnBlocked">Android hat nicht nach der VPN-Berechtigung gefragt: Eine andere VPN-App ist als durchgehend aktives VPN eingestellt, oder dieses Telefon erlaubt keine VPN-Änderungen. Schalte „Durchgehend aktiv“ für diese App in den VPN-Einstellungen von Android aus, oder nutze „Nur Proxy“, das dein anderes VPN behält.</string>
     <string name="androidVpnDenied">Shroudly braucht die VPN-Berechtigung, um die Verbindungen deiner Apps zu übernehmen.</string>
     <string name="androidVpnDeniedHere">Shroudly braucht die VPN-Berechtigung, um die Verbindungen deiner Apps zu übernehmen. Tippe auf den Kreis und wähle OK, wenn Android fragt.</string>
@@ -353,7 +353,7 @@
     <string name="upload">Gesendet</string>
     <string name="uptime">Laufzeit</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Startet Tor in einem neuen Netz neu, gehen die Seiten, die darauf warten, jetzt über Tor, sobald es bereit ist, statt 10 Minuten lang über den gesperrten Weg.\nKleine Stabilitätskorrekturen in der gemeinsamen Engine.\nTor verbindet sich sofort neu, wenn das Telefon das Netz wechselt (WLAN zu Mobilfunk und zurück), statt erst Minuten später.\nNamen einer Website, die ein Netz an ihrer Adresse sperrt, öffnen jetzt über einen anderen Server derselben Website, der dort antwortet (etwa Roblox Studio bei TTNet).\nTor mit eigenen Bridges: Wo Snowflake und Tors übliche Bridges gesperrt sind, füge deine Bridges in den Einstellungen beim letzten Ausweg ein. Tor probiert sie zuerst.</string>
+    <string name="whatsNewAndroid">Neues Aussehen: ruhigere Farben und ein helles Design, das deinem Gerät folgt (oder wähle es in den Einstellungen).\nStartet Tor in einem neuen Netz neu, gehen die Seiten, die darauf warten, jetzt über Tor, sobald es bereit ist, statt 10 Minuten lang über den gesperrten Weg.\nKleine Stabilitätskorrekturen in der gemeinsamen Engine.\nTor verbindet sich sofort neu, wenn das Telefon das Netz wechselt (WLAN zu Mobilfunk und zurück), statt erst Minuten später.\nNamen einer Website, die ein Netz an ihrer Adresse sperrt, öffnen jetzt über einen anderen Server derselben Website, der dort antwortet (etwa Roblox Studio bei TTNet).</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
 </resources>
