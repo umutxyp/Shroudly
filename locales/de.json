@@ -13,6 +13,7 @@
   "protected": "Geschützt",
   "orbOn": "An",
   "orbOff": "Aus",
+  "appearanceMore": "Farben und Logo",
   "obTagline": "Öffnet gesperrte Seiten und Apps. Ohne dass es jemand sieht.",
   "obNetLooking": "Netzwerk wird geprüft",
   "obNetFound": "Netzwerk erkannt: {net}",

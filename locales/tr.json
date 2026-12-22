@@ -13,6 +13,7 @@
   "protected": "Korunuyor",
   "orbOn": "Açık",
   "orbOff": "Kapalı",
+  "appearanceMore": "Renkler ve logo",
   "obTagline": "Engellenen siteleri ve uygulamaları açar. Kimseye görünmeden.",
   "obNetLooking": "Ağa bakılıyor",
   "obNetFound": "Ağ algılandı: {net}",

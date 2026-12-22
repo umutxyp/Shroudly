@@ -139,7 +139,7 @@ const escape = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // says one ("80.174.118.60 · 🇮🇹 Italy", issue #60).
 const pattern = (x) => new RegExp(escape(x).replace(/\\\{(\w+)\\\}/g, (m, k) => (k === 'ip' ? '[0-9A-Fa-f.:]{3,45}(?: · .+?)?' : '[0-9]+')));
 
-const section = (page, title) => page.locator('section.card').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+const section = (page, title) => page.locator('section').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
 
 async function shot(locator, name) {
   await locator.scrollIntoViewIfNeeded();
@@ -162,12 +162,12 @@ async function shot(locator, name) {
   try {
     // The tabs: each with its own sections, none of the others'.
     const TABS = {
-      general: [t.language, t.testSite],
+      general: [t.settingsStartup, t.appearance, t.settingsUpdates, t.testSite],
       connection: [t.dpiBypassTechniques, t.routing, t.adBlockSection],
       sharing: [t.ownServer, t.share, t.snowflake],
-      app: [t.appSection, t.appearance],
+      app: [t.appSection, t.appearanceMore],
     };
-    const heads = async () => page.locator('section.card h2, section.card h3').allInnerTexts();
+    const heads = async () => page.locator('section h2, section h3').allInnerTexts();
     for (const [id, want] of Object.entries(TABS)) {
       await openTab(page, t, id, want[0]);
       const seen = (await heads()).map((x) => x.trim());

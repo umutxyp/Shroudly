@@ -13,6 +13,7 @@
   "protected": "已受保护",
   "orbOn": "开",
   "orbOff": "关",
+  "appearanceMore": "颜色和标志",
   "obTagline": "打开被封锁的网站和应用。不被任何人看到。",
   "obNetLooking": "正在检查网络",
   "obNetFound": "已检测到网络：{net}",

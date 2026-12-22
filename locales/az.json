@@ -13,6 +13,7 @@
   "protected": "Qorunur",
   "orbOn": "Açıq",
   "orbOff": "Sönülü",
+  "appearanceMore": "Rənglər və loqo",
   "obTagline": "Bloklanmış saytları və tətbiqləri açır. Heç kimə görünmədən.",
   "obNetLooking": "Şəbəkə yoxlanılır",
   "obNetFound": "Şəbəkə tapıldı: {net}",

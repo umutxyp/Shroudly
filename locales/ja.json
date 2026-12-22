@@ -13,6 +13,7 @@
   "protected": "保護されています",
   "orbOn": "オン",
   "orbOff": "オフ",
+  "appearanceMore": "色とロゴ",
   "obTagline": "ブロックされたサイトやアプリを開きます。誰にも気づかれずに。",
   "obNetLooking": "ネットワークを確認中",
   "obNetFound": "ネットワークを検出: {net}",

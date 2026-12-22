@@ -13,6 +13,7 @@
   "protected": "Protégé",
   "orbOn": "Activé",
   "orbOff": "Désactivé",
+  "appearanceMore": "Couleurs et logo",
   "obTagline": "Débloque les sites et applis bloqués. Sans que personne ne le voie.",
   "obNetLooking": "Analyse du réseau",
   "obNetFound": "Réseau détecté : {net}",

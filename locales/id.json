@@ -13,6 +13,7 @@
   "protected": "Terlindungi",
   "orbOn": "Aktif",
   "orbOff": "Nonaktif",
+  "appearanceMore": "Warna dan logo",
   "obTagline": "Membuka situs dan aplikasi yang diblokir. Tanpa terlihat siapa pun.",
   "obNetLooking": "Memeriksa jaringan",
   "obNetFound": "Jaringan ditemukan: {net}",

@@ -13,6 +13,7 @@
   "protected": "Protected",
   "orbOn": "On",
   "orbOff": "Off",
+  "appearanceMore": "Colours and logo",
   "obTagline": "Opens blocked sites and apps. Without anyone seeing.",
   "obNetLooking": "Looking at the network",
   "obNetFound": "Network found: {net}",

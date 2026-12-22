@@ -13,6 +13,7 @@
   "protected": "सुरक्षित",
   "orbOn": "चालू",
   "orbOff": "बंद",
+  "appearanceMore": "रंग और लोगो",
   "obTagline": "ब्लॉक की गई साइटें और ऐप्स खोलता है। बिना किसी को दिखे।",
   "obNetLooking": "नेटवर्क देखा जा रहा है",
   "obNetFound": "नेटवर्क मिला: {net}",

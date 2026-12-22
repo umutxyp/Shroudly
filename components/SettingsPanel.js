@@ -1532,7 +1532,7 @@ export default function SettingsPanel({ active = false, version = '' }) {
           </div>
         </Section>
         {/* Appearance: after what Shroudly does, not before it */}
-        <Section title={t('appearance')}>
+        <Section title={t('appearanceMore')}>
           <p className="mb-3 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('accentColour')}</p>
           {/* A nine-column grid rather than a wrapping row: the swatches scale
               with the window instead of spilling into a stray second line at
