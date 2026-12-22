@@ -16,10 +16,11 @@ printf '\000\000\000' | dd of=/tmp/run.AppImage bs=1 seek=8 count=3 conv=notrunc
 chmod +x /tmp/run.AppImage
 /tmp/run.AppImage --appimage-extract >/dev/null
 test -x squashfs-root/shroudly
+test -x squashfs-root/shroudly-bin
 eng=squashfs-root/resources/app.asar.unpacked/electron/tools/core/linux-armv7l/shroudly-core
 test -x "$eng"
 apt-get update -qq >/dev/null && apt-get install -y -qq file binutils >/dev/null
-file squashfs-root/shroudly | grep -q 'ARM, EABI5'
+file squashfs-root/shroudly-bin | grep -q 'ARM, EABI5'
 file "$eng" | grep -q 'ARM, EABI5'
 out=$( (sleep 3; echo STOP) | "$eng" --listen 127.0.0.1 --port 18765 --strategy 'split(sni)' 2>&1 | head -n 1 )
 echo "$out" | grep -q '"ready"'

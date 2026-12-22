@@ -104,6 +104,19 @@ fn run(app: &AppHandle, bridge: &Arc<Bridge>, op: &str, m: &Value) -> Result<Val
 
         // ── the tray icon ─────────────────────────────────────────────────
         "tray.create" => {
+            // Linux: the tray goes through libayatana-appindicator3 (or the
+            // older libappindicator3), which tray-icon loads when the first
+            // icon is made and panics without; with panic = "abort" that ended
+            // Shroudly a second after it opened on systems that lack it
+            // (CachyOS/Arch, KDE and others install neither by default). No
+            // library: no tray icon, and the app goes on (a second start
+            // brings the window back, as on desktops that show no tray).
+            #[cfg(target_os = "linux")]
+            if !tray_library() {
+                crate::trace("no tray icon: neither libayatana-appindicator3.so.1 nor libappindicator3.so.1 loads");
+                eprintln!("Shroudly: no tray icon (install libayatana-appindicator for one)");
+                return Err("no tray library".into());
+            }
             let img = image(m.get("image").unwrap_or(&Value::Null))?;
             let b1 = bridge.clone();
             let b2 = bridge.clone();
@@ -463,6 +476,20 @@ fn color(hex: &str) -> Option<tauri::window::Color> {
 }
 
 // ── images and menus ────────────────────────────────────────────────────────
+
+/// Linux: can the library tray-icon loads for the tray (libappindicator-sys,
+/// by the same names) be loaded? Looked at once; a handle that opens stays
+/// open, so tray-icon's own load finds it in place.
+#[cfg(target_os = "linux")]
+fn tray_library() -> bool {
+    static OK: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *OK.get_or_init(|| {
+        ["libayatana-appindicator3.so.1", "libappindicator3.so.1"].iter().any(|n| {
+            let c = std::ffi::CString::new(*n).unwrap();
+            !unsafe { libc::dlopen(c.as_ptr(), libc::RTLD_LAZY) }.is_null()
+        })
+    })
+}
 
 /// {"png": "<base64>"} or {"path": "/…/tray.ico"}.
 fn image(v: &Value) -> Result<Image<'static>, String> {

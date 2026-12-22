@@ -59,7 +59,7 @@ const PACKET_TOOLS = [
 ];
 
 /* Our own, never reported as a rival. */
-const OURS = /^shroudly(-core(-adv)?)?$/i;
+const OURS = /^shroudly(-core(-adv)?|-bin)?$/i;
 
 /* A program name as the systems give it, reduced to the bare name: no
  * directory, no .exe, and (macOS) no trailing arguments. */

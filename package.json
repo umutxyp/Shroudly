@@ -200,6 +200,7 @@
     },
     "deb": {
       "afterRemove": "scripts/linux/after-remove.tpl",
+      "appArmorProfile": "scripts/linux/apparmor-profile.tpl",
       "depends": [
         "libgtk-3-0",
         "libnotify4",
@@ -234,6 +235,7 @@
     },
     "pacman": {
       "afterRemove": "scripts/linux/after-remove.tpl",
+      "appArmorProfile": "scripts/linux/apparmor-profile.tpl",
       "depends": [
         "gtk3",
         "libnotify",
@@ -255,6 +257,7 @@
     },
     "rpm": {
       "afterRemove": "scripts/linux/after-remove.tpl",
+      "appArmorProfile": "scripts/linux/apparmor-profile.tpl",
       "depends": [
         "libgtk-3.so.0()(64bit)",
         "libnotify.so.4()(64bit)",

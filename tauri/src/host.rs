@@ -47,7 +47,10 @@ fn resources_dir() -> PathBuf {
     // macOS: Contents/Resources beside Contents/MacOS, as it is, should
     // Tauri's (which resolves it first) have failed.
     let bundle = if cfg!(target_os = "macos") { own.parent().map(|c| c.join("Resources")) } else { None };
-    let tried: Vec<PathBuf> = tauri.iter().cloned().chain(bundle).chain([own.join("resources"), own.clone()]).collect();
+    // Linux: the shell is lib/shroudly, under the launcher in the app's
+    // folder (scripts/linux-launcher.js), its resources beside that.
+    let up = if cfg!(target_os = "linux") { own.parent().map(|p| p.join("resources")) } else { None };
+    let tried: Vec<PathBuf> = tauri.iter().cloned().chain(bundle).chain([own.join("resources"), own.clone()]).chain(up).collect();
     match tried.iter().find(|d| has_node(d)) {
         Some(d) => d.clone(),
         None => {
@@ -112,7 +115,11 @@ fn command(p: &Paths, args: &[String]) -> Command {
     c.env("SHROUDLY_SHELL", "tauri");
     c.env("SHROUDLY_RESOURCES", &p.resources);
     c.env("SHROUDLY_APP_DIR", &p.app);
-    if let Some(exe) = exe() { c.env("SHROUDLY_EXEC", exe); }
+    // Linux: the launcher the shell was started by (scripts/linux-launcher.js),
+    // the program the app knows as its own (the folder it is in, what the
+    // login entry starts), as it was before the shell moved to lib/.
+    let launcher = std::env::var_os("SHROUDLY_LAUNCHER").map(PathBuf::from).filter(|p| cfg!(target_os = "linux") && p.is_file());
+    if let Some(exe) = launcher.or_else(exe) { c.env("SHROUDLY_EXEC", exe); }
     // Whom to wait for: an update the Node part starts (an AppImage put in
     // place, macOS's swapped bundle) waits for this shell to be gone, which
     // holds the one-copy lock until then (wait_for_previous).
