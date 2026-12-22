@@ -196,7 +196,7 @@ export default function Onboarding({ onNavigate }) {
           transform: centred ? 'translate(-50%, -50%)' : 'translateX(-50%)',
           background: 'var(--surface-pop)',
           borderColor: 'var(--line-strong)',
-          boxShadow: '0 18px 50px rgba(0,0,0,.5)',
+          boxShadow: 'var(--shadow-pop)',
         }}
       >
         {arrowX != null && (

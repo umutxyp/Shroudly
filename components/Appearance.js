@@ -97,21 +97,46 @@ export function useLogo() {
 
 const ACCENT_KEY = 'shroudly_accent';
 const SURFACE_KEY = 'shroudly_surface';
+const THEME_KEY = 'shroudly_theme';
+/* Light or dark: the system's (the default), or one of them always. */
+export const THEMES = ['system', 'light', 'dark'];
+
+/* The system's look as the app knows it (main.js, theme:dark): the page's
+ * own prefers-color-scheme does not follow every Linux desktop. Without the
+ * app (a browser), the page's. */
+let systemDark = null;
+function systemIsDark() {
+  if (systemDark === null) {
+    try { const v = window.electron?.systemDark?.(); if (typeof v === 'boolean') systemDark = v; } catch {}
+  }
+  if (typeof systemDark === 'boolean') return systemDark;
+  try { return !window.matchMedia('(prefers-color-scheme: light)').matches; } catch { return true; }
+}
+export function themeIsDark(theme) {
+  return theme === 'dark' || (theme !== 'light' && systemIsDark());
+}
 
 export function readAppearance() {
   let accent = 'sky';
   let surface = 'solid';
+  let theme = 'system';
   try {
     accent = localStorage.getItem(ACCENT_KEY) || 'sky';
     surface = localStorage.getItem(SURFACE_KEY) || 'solid';
+    theme = localStorage.getItem(THEME_KEY) || 'system';
   } catch {}
   if (!ACCENTS.some((a) => a.id === accent)) accent = 'sky';
   if (surface !== 'glass') surface = 'solid';
-  return { accent, surface };
+  if (!THEMES.includes(theme)) theme = 'system';
+  return { accent, surface, theme };
 }
 
-export function applyAppearance({ accent, surface }) {
+export function applyAppearance({ accent, surface, theme = 'system' }) {
   const el = document.documentElement;
+  if (!THEMES.includes(theme)) theme = 'system';
+  // Dark needs no attribute: the base tokens are the dark ones.
+  if (themeIsDark(theme)) el.removeAttribute('data-theme');
+  else el.setAttribute('data-theme', 'light');
   // "Colour follows the icon": the logo's accent on screen, the one picked
   // kept for when it is turned off.
   const shown = readLogoAccent() ? (LOGO_ACCENT[readLogo()] || 'sky') : accent;
@@ -123,6 +148,7 @@ export function applyAppearance({ accent, surface }) {
   try {
     setUiPref(ACCENT_KEY, accent || 'sky');
     setUiPref(SURFACE_KEY, surface || 'solid');
+    setUiPref(THEME_KEY, theme);
   } catch {}
 
   /* On Windows and Linux the caption buttons sit on a strip the operating
@@ -140,7 +166,8 @@ export function applyAppearance({ accent, surface }) {
     const forced = window.matchMedia?.('(forced-colors: active)')?.matches;
     const color = cssColorToHex(forced ? 'Canvas' : 'var(--titlebar)');
     const symbolColor = cssColorToHex(forced ? 'CanvasText' : 'var(--text-dim)');
-    if (color && symbolColor && color !== symbolColor) window.electron?.setTitleBarColors?.({ color, symbolColor });
+    const bg = cssColorToHex(forced ? 'Canvas' : 'var(--bg)');
+    if (color && symbolColor && color !== symbolColor) window.electron?.setTitleBarColors?.({ color, symbolColor, ...(bg ? { bg } : {}) });
   } catch {}
 }
 
@@ -178,7 +205,10 @@ export default function Appearance() {
     const again = () => applyAppearance(readAppearance());
     const queries = ['(forced-colors: active)', '(prefers-color-scheme: dark)'].map((q) => window.matchMedia?.(q)).filter(Boolean);
     queries.forEach((m) => m.addEventListener?.('change', again));
-    return () => queries.forEach((m) => m.removeEventListener?.('change', again));
+    // The app's word on the system's look, when it changes.
+    let off = null;
+    try { off = window.electron?.onSystemDark?.((dark) => { systemDark = dark; again(); }); } catch {}
+    return () => { queries.forEach((m) => m.removeEventListener?.('change', again)); try { off?.(); } catch {} };
   }, []);
   return null;
 }

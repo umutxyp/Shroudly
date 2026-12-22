@@ -28,11 +28,19 @@ const CSP = [
   "base-uri 'none'",
 ].join('; ');
 
+/* Light or dark before the first paint (Appearance.js decides it again once
+ * the app runs): the window never shows the other look for a frame. */
+const THEME_FIRST = "try{var t=localStorage.getItem('shroudly_theme')||'system',d=t==='dark';"
+  + "if(t!=='dark'&&t!=='light'){var v=null;try{v=window.electron&&window.electron.systemDark&&window.electron.systemDark()}catch(e){}"
+  + "d=typeof v==='boolean'?v:!(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)}"
+  + "if(!d)document.documentElement.setAttribute('data-theme','light')}catch(e){}";
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" dir="ltr">
+    <html lang="en" dir="ltr" suppressHydrationWarning>
       <head>
         <meta httpEquiv="Content-Security-Policy" content={CSP} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_FIRST }} />
       </head>
       <body>
         <LanguageProvider>

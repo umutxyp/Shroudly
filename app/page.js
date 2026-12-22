@@ -29,10 +29,9 @@ const CODESHARE_URL = 'https://codeshare.me';
 function Footer({ t }) {
   const [before, after = ''] = t('footerProduct').split('{brand}');
   return (
-    // Its own strip, with the text centred in it: a hairline above keeps it
-    // apart from the tab labels, which it otherwise sat right under.
-    <footer className="no-drag shrink-0 px-4 py-1.5 text-center text-[11px] leading-snug"
-            style={{ background: 'var(--bg-sunk)', color: 'var(--text-faint)', borderTop: '1px solid var(--line)' }}>
+    // Quietly under the floating tab bar, centred.
+    <footer className="no-drag shrink-0 px-4 pb-1.5 pt-1 text-center text-[11px] leading-snug"
+            style={{ color: 'var(--text-faint)' }}>
       {before}
       <a href={CODESHARE_URL} target="_blank" rel="noreferrer" dir="ltr"
          className="footer-link font-semibold" style={{ color: 'var(--text-dim)' }}>Codeshare</a>
@@ -209,12 +208,11 @@ export default function Home() {
         {activeTab === 'info'     && <InfoPanel version={version} supportFocus={supportFocus} />}
       </main>
 
-      {/* Bottom navigation */}
-      <nav
-        className="no-drag grid shrink-0 grid-cols-6 border-t"
-        style={{ borderColor: 'var(--line)', background: 'var(--bg-sunk)',
-                 paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
-      >
+      {/* Bottom navigation: a capsule floating over the bottom edge, as on
+          the phones and the Mac App Store app; the footer under it. */}
+      <div className="dock no-drag shrink-0 px-3 pt-1 sm:px-5"
+           style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+      <nav className="nav-capsule mx-auto grid w-full max-w-[520px] grid-cols-6 p-1">
         {nav.map(({ id, label, Icon }) => {
           const on = activeTab === id;
           return (
@@ -225,11 +223,11 @@ export default function Home() {
               data-tour={`nav-${id}`}
               aria-current={on ? 'page' : undefined}
               title={label}
-              className="nav-btn flex min-w-0 flex-col items-center justify-center px-1 py-3.5"
+              className="nav-btn flex min-w-0 flex-col items-center justify-center rounded-full px-1 py-2.5"
             >
               {/* The icons alone, the cleanest; the name is the tooltip and
                   what screen readers say. */}
-              <Icon className="h-[23px] w-[23px]" aria-hidden />
+              <Icon className="h-[22px] w-[22px]" aria-hidden />
               <span className="sr-only">{label}</span>
             </button>
           );
@@ -237,6 +235,7 @@ export default function Home() {
       </nav>
 
       <Footer t={t} />
+      </div>
     </div>
   );
 }

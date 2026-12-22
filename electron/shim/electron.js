@@ -111,7 +111,7 @@ async function onIpc(m) {
 // ── windows ─────────────────────────────────────────────────────────────────
 
 // The preload's synchronous questions (preload.js), answered when a window is made.
-const SYNC_AT_LOAD = ['uiPrefs:all'];
+const SYNC_AT_LOAD = ['uiPrefs:all', 'theme:dark'];
 let nextWin = 1;
 const windows = new Map();   // label → BrowserWindow
 

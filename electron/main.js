@@ -871,7 +871,23 @@ function advancedState(active) {
 let trayActive = false;
 let trayLook = null;
 // Windows' taskbar turned light or dark: the tray's line follows.
-app.whenReady().then(() => { nativeTheme.on('updated', () => { if (tray) { trayLook = null; rebuildTrayMenu(); } }); });
+app.whenReady().then(() => { nativeTheme.on('updated', () => {
+  if (tray) { trayLook = null; rebuildTrayMenu(); }
+  // The window's own light or dark look follows the system's (Appearance.js).
+  try { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('theme:dark', !!nativeTheme.shouldUseDarkColors); } catch {}
+}); });
+/* The system's look as the app sees it, for the window's "System" theme:
+ * the page's own prefers-color-scheme does not follow every desktop on Linux. */
+ipcMain.on('theme:dark', (e) => { try { e.returnValue = !!nativeTheme.shouldUseDarkColors; } catch { e.returnValue = null; } });
+/* The look the window opens in, before the page has run: the one picked in
+ * Settings → Appearance, or the system's. Its background and the strip under
+ * the caption buttons in those colours, so it never flashes the other one. */
+function windowLook() {
+  let pick = 'system';
+  try { pick = String((store.get('uiPrefs') || {}).shroudly_theme || 'system'); } catch {}
+  const dark = pick === 'dark' || (pick !== 'light' && (() => { try { return !!nativeTheme.shouldUseDarkColors; } catch { return true; } })());
+  return dark ? { bg: '#070b16', symbol: '#9aa8c7' } : { bg: '#f3f6fb', symbol: '#46536b' };
+}
 function rebuildTrayMenu(active = trayActive) {
   trayActive = active;
   if (!tray) return;
@@ -1162,6 +1178,7 @@ async function createWindow({ show = true, minimised = false, quiet = false } = 
   const { screen } = require('electron');
   const workHeight = () => { try { return screen.getPrimaryDisplay().workAreaSize.height; } catch { return 0; } };
   const fit = Launch.windowHeights(workHeight());
+  const look = windowLook();
   const win = new BrowserWindow({
     width: 460, height: fit.height,
     minWidth: 360, minHeight: fit.minHeight,
@@ -1183,8 +1200,8 @@ async function createWindow({ show = true, minimised = false, quiet = false } = 
     // traffic lights on macOS, the system caption buttons on Windows/Linux.
     ...(process.platform === 'darwin'
       ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 13, y: 12 } }
-      : { titleBarStyle: 'hidden', titleBarOverlay: { color: '#0b0f17', symbolColor: '#a3afc4', height: 36 } }),
-    backgroundColor: '#0b0f17',
+      : { titleBarStyle: 'hidden', titleBarOverlay: { color: look.bg, symbolColor: look.symbol, height: 36 } }),
+    backgroundColor: look.bg,
     show: false,
   });
   mainWindow = win;
@@ -2474,10 +2491,12 @@ ipcMain.handle('sitelist:info', () => ({
  * renderer sends is only ever used as a colour, and an unparseable one is
  * refused by Electron, so it is passed through inside a try. */
 ipcMain.handle('ui:titlebar', (_e, c) => {
-  if (process.platform === 'darwin') return false;
   if (!mainWindow || mainWindow.isDestroyed() || !c) return false;
   const ok = (v) => typeof v === 'string' && /^#[0-9a-f]{3,8}$|^rgba?\(/i.test(v.trim());
   if (!ok(c.color) || !ok(c.symbolColor)) return false;
+  // Behind the page while it resizes or reloads: the theme's own colour.
+  if (ok(c.bg)) { try { mainWindow.setBackgroundColor(c.bg); } catch {} }
+  if (process.platform === 'darwin') return false;
   try { mainWindow.setTitleBarOverlay({ color: c.color, symbolColor: c.symbolColor, height: 36 }); return true; }
   catch { return false; }
 });
