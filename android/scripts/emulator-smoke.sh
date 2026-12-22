@@ -944,12 +944,17 @@ if [ "${SHROUDLY_SHOTS:-0}" = 1 ]; then
     for lang in en tr fa de; do
       sh_ "cmd locale set-app-locales $PKG --locales $lang" >/dev/null 2>&1
       sh_ "am force-stop $PKG" >/dev/null; ctl start; sleep 4
+      sh_ "cmd statusbar collapse" >/dev/null 2>&1
       sh_ "am start -W -n $PKG/.MainActivity" >/dev/null; tag="${size%%:*}-$lang-$([ $look = yes ] && echo dark || echo light)"
       shot "$tag-main"; scroll_down; shot "$tag-main-scrolled"
       # The other screens are not exported: opened from the window, as a person would.
       tap_id "connectionsTile" && shot "$tag-connections"; sh_ "input keyevent KEYCODE_BACK" >/dev/null; sleep 1
       ui_seek "resource-id=\"$PKG:id/followRow\"" && tap_id "followRow" && shot "$tag-follow"; sh_ "input keyevent KEYCODE_BACK" >/dev/null; sleep 1
-      for _ in 1 2 3; do sh_ "input swipe 160 150 160 900 200" >/dev/null; done
+      # Back to the top with swipes from the middle: one from the top edge
+      # pulls the notification shade down on Android 15 and later, where the
+      # window is drawn under the status bar.
+      for _ in 1 2 3; do sh_ "input swipe 160 500 160 1100 200" >/dev/null; done
+      sh_ "cmd statusbar collapse" >/dev/null 2>&1
       tap_id "settingsTop" && shot "$tag-settings"; sh_ "input keyevent KEYCODE_BACK" >/dev/null; sleep 1
     done
     done
