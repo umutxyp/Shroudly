@@ -85,8 +85,10 @@
 "helpOthers" = "Bantu orang di negara yang ditapis";
 "helpOthersBodyConduit" = "Orang di negara yang menapis internet boleh menggunakan sedikit sambungan peranti ini untuk melepasi sekatan. Di iPhone dan iPad, ini dilakukan oleh aplikasi percuma Conduit daripada Psiphon, dan anda menghidupkan serta mematikannya di sana. Ia selamat untuk anda: mereka tidak boleh sampai ke peranti atau rangkaian anda, dan laman web yang mereka buka tidak pernah melihat alamat anda.";
 "helpOthersConduit" = "Conduit (Psiphon)";
+"homeSitesOpened" = "Laman dibuka";
 "language" = "Bahasa";
 "languageSystem" = "Lalai sistem";
+"lastOpenedKnown" = "Tadinya disekat · dengan {strategy}";
 "lastOpenedTitle" = "{host} dibuka";
 "lastOpenedVia" = "Tadinya disekat · dengan {strategy}, {time}";
 "lastResort" = "Apabila tiada yang lain berjaya: rangkaian Tor";
@@ -200,7 +202,6 @@
 "shareOnlineCountDesc" = "Menghantar nombor rawak yang berubah setiap kali aplikasi dilancarkan, supaya aplikasi dapat menunjukkan berapa banyak salinan yang sedang berjalan. Nombor ini hanya dihantar semasa perlindungan dihidupkan, jadi ia melalui laluan dilindungi yang sama seperti trafik anda yang lain. Matikan pilihan ini jika anda lebih suka rangkaian anda tidak melihat apa-apa langsung daripada Shroudly.";
 "siteListHint" = "Satu domain bagi setiap baris. Subdomain disertakan secara automatik (discord.com juga merangkumi cdn.discord.com).";
 "siteListLabel" = "Laman yang dihalakan melalui Shroudly";
-"sitesOpened" = "Laman dibuka: {count}";
 "snowflakeCounts" = "Sedang dibantu: {now} · Sejak dihidupkan: {total}";
 "snowflakeDevice" = "Bantu melalui peranti ini";
 "snowflakeFailed" = "Tidak dapat bermula: {error}";
@@ -212,12 +213,11 @@
 "start" = "Mulakan perlindungan";
 "startFailed" = "Tidak dapat memulakan perlindungan";
 "starting" = "Memulakan…";
-"statsDaily" = "Trafik dibuka setiap hari";
+"statsDaily" = "Trafik setiap hari";
 "statsDays" = "{count} hari";
 "statsFirstTry" = "pada cubaan pertama";
 "statsInactiveHint" = "Mulakan perlindungan untuk melihat trafik secara langsung.";
 "statsNoneYet" = "Laman yang dibuka Shroudly melepasi sekatan dipaparkan di sini.";
-"statsOpenedTraffic" = "trafik dibuka";
 "statsSites" = "laman";
 "statsSpan" = "Tempoh";
 "statsToday" = "Hari ini";
@@ -256,6 +256,7 @@
 "upload" = "Muat naik";
 "uptime" = "Masa aktif";
 "versionLabel" = "Versi {version}";
+"wasBlocked" = "Tadinya disekat";
 "whatsNewApple" = "Semua skrin direka semula, seperti di komputer: Perlindungan menunjukkan rangkaian anda, laman yang dibuka dan yang terakhir; Statistik menunjukkan hari ini, minggu ini atau bulan ini bersama laman utama anda; log lebih mudah dibaca dan dicari.";
 "whatsNewMac" = "Semua skrin direka semula, seperti di komputer: Perlindungan menunjukkan rangkaian anda, laman yang dibuka dan yang terakhir; Statistik menunjukkan hari ini, minggu ini atau bulan ini bersama laman utama anda; log lebih mudah dibaca dan dicari.";
 "whatsNewOk" = "Faham";

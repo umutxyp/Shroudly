@@ -127,7 +127,7 @@ async function record(label, pid) {
     let page = await open();
     let stop = keepOpen(page);
     const tr = JSON.parse(fs.readFileSync(path.join(ROOT, 'locales', 'tr.json'), 'utf8'));
-    const shown = await until(() => page.getByText(tr.navSettings, { exact: true }).first().isVisible(), 15000);
+    const shown = await until(() => page.locator(`[data-tour="nav-settings"][aria-label="${tr.navSettings}"]`).isVisible(), 15000);
     ok(!!shown, `window opened from the tray, in Turkish ("${tr.navSettings}" shown)`);
     if (mac) ok(await dock(), 'macOS: the Dock icon is back with the window');
     if (!BASELINE) ok(await onScreen() > 0, 'the window is on screen and in the taskbar');
@@ -150,7 +150,7 @@ async function record(label, pid) {
     // ── 4. sent to the tray: closed at once ──
     page = await open();
     stop = keepOpen(page);
-    await until(() => page.getByText(tr.navSettings, { exact: true }).first().isVisible(), 15000);
+    await until(() => page.locator(`[data-tour="nav-settings"][aria-label="${tr.navSettings}"]`).isVisible(), 15000);
     stop();
     await page.evaluate(() => window.electron.closeWindow());
     ok(!!(await until(async () => (await windows()) === 0, 5000)), 'sent to the tray: the window is closed, not just hidden');
@@ -159,7 +159,7 @@ async function record(label, pid) {
     if (process.env.CI) {
       page = await open();
       stop = keepOpen(page);
-      await until(() => page.getByText(tr.navSettings, { exact: true }).first().isVisible(), 15000);
+      await until(() => page.locator(`[data-tour="nav-settings"][aria-label="${tr.navSettings}"]`).isVisible(), 15000);
       const r = await page.evaluate(() => window.electron.startDPI());
       const active = await until(() => page.evaluate(() => window.electron.getDPIStatus().then((s) => s.active)), 20000);
       ok(!!active, `protection started (${JSON.stringify(r).slice(0, 80)})`);

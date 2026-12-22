@@ -85,8 +85,10 @@
 "helpOthers" = "帮助受审查国家的人们";
 "helpOthersBodyConduit" = "互联网受审查国家的人们可以借用这台设备的一小部分网络连接来绕过封锁。在 iPhone 和 iPad 上，这由 Psiphon 的免费应用 Conduit 完成，开关也在应用里。这对你是安全的：他们无法访问你的设备或网络，他们打开的网站也永远看不到你的地址。";
 "helpOthersConduit" = "Conduit（Psiphon）";
+"homeSitesOpened" = "已打开网站";
 "language" = "语言";
 "languageSystem" = "跟随系统";
+"lastOpenedKnown" = "曾被封锁 · 使用 {strategy}";
 "lastOpenedTitle" = "已打开 {host}";
 "lastOpenedVia" = "曾被封锁 · 使用 {strategy}，{time}";
 "lastResort" = "其他方法都无效时:Tor 网络";
@@ -200,7 +202,6 @@
 "shareOnlineCountDesc" = "发送一个每次启动都会变化的随机编号，以便应用显示有多少副本正在运行。它只在保护开启时发送，因此与你的其他流量走同一条受保护的路径。如果你不希望网络看到来自 Shroudly 的任何内容，请关闭。";
 "siteListHint" = "每行一个域名。子域名自动包含（discord.com 也涵盖 cdn.discord.com）。";
 "siteListLabel" = "通过 Shroudly 的网站";
-"sitesOpened" = "已打开网站：{count}";
 "snowflakeCounts" = "正在帮助：{now} · 开启以来：{total}";
 "snowflakeDevice" = "通过此设备帮助";
 "snowflakeFailed" = "无法启动：{error}";
@@ -212,12 +213,11 @@
 "start" = "启动保护";
 "startFailed" = "无法启动保护";
 "starting" = "正在启动…";
-"statsDaily" = "每日打开的流量";
+"statsDaily" = "每日流量";
 "statsDays" = "{count} 天";
 "statsFirstTry" = "首次即成功";
 "statsInactiveHint" = "启动保护后即可查看实时流量。";
 "statsNoneYet" = "Shroudly 绕过封锁打开的网站会显示在这里。";
-"statsOpenedTraffic" = "已打开流量";
 "statsSites" = "个网站";
 "statsSpan" = "时间段";
 "statsToday" = "今天";
@@ -256,6 +256,7 @@
 "upload" = "上传";
 "uptime" = "运行时长";
 "versionLabel" = "版本 {version}";
+"wasBlocked" = "曾被封锁";
 "whatsNewApple" = "所有界面与电脑版统一设计：保护页显示你的网络、已打开的网站和最近一个；统计页显示今天、本周或本月及你最常用的网站；日志更易阅读和搜索。";
 "whatsNewMac" = "所有界面与电脑版统一设计：保护页显示你的网络、已打开的网站和最近一个；统计页显示今天、本周或本月及你最常用的网站；日志更易阅读和搜索。";
 "whatsNewOk" = "知道了";

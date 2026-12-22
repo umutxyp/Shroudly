@@ -128,7 +128,7 @@ class StatsPage(private val a: Activity, private val box: LinearLayout) {
 
         totals.removeAllViews()
         val pct = h.firstTry?.let { NumberFormat.getPercentInstance(locale).format(it / 100.0) } ?: "—"
-        listOf(bytes(h.bytes) to R.string.statsOpenedTraffic, NumberFormat.getIntegerInstance(locale).format(h.sites) to R.string.statsSites, pct to R.string.statsFirstTry)
+        listOf(bytes(h.traffic) to R.string.dataTransferred, NumberFormat.getIntegerInstance(locale).format(h.sites) to R.string.statsSites, pct to R.string.statsFirstTry)
             .forEachIndexed { i, (v, l) ->
                 val col = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
                 col.addView(text(16f, a.getColor(R.color.text)).apply { text = v; maxLines = 1; ellipsize = TextUtils.TruncateAt.END; textDirection = View.TEXT_DIRECTION_LTR; textAlignment = View.TEXT_ALIGNMENT_VIEW_START }, lp())

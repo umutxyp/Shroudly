@@ -85,8 +85,10 @@
 "helpOthers" = "Giúp người ở các nước bị kiểm duyệt";
 "helpOthersBodyConduit" = "Người ở các nước kiểm duyệt internet có thể dùng một chút kết nối của thiết bị này để vượt qua chặn. Trên iPhone và iPad, việc này do ứng dụng miễn phí Conduit của Psiphon đảm nhận, và bạn bật tắt nó ngay trong ứng dụng. Điều này an toàn với bạn: họ không thể vào thiết bị hay mạng của bạn, và các trang web họ mở không bao giờ thấy địa chỉ của bạn.";
 "helpOthersConduit" = "Conduit (Psiphon)";
+"homeSitesOpened" = "Trang đã mở";
 "language" = "Ngôn ngữ";
 "languageSystem" = "Mặc định của hệ thống";
+"lastOpenedKnown" = "Từng bị chặn · bằng {strategy}";
 "lastOpenedTitle" = "Đã mở {host}";
 "lastOpenedVia" = "Từng bị chặn · bằng {strategy}, {time}";
 "lastResort" = "Khi không cách nào khác hiệu quả: mạng Tor";
@@ -200,7 +202,6 @@
 "shareOnlineCountDesc" = "Gửi một số ngẫu nhiên thay đổi sau mỗi lần mở ứng dụng, để ứng dụng có thể hiển thị số bản đang chạy. Số này chỉ được gửi khi đang bật bảo vệ, nên nó đi qua cùng đường truyền được bảo vệ như phần còn lại trong lưu lượng của bạn. Hãy tắt tùy chọn này nếu bạn không muốn mạng của mình thấy bất cứ thứ gì từ Shroudly.";
 "siteListHint" = "Mỗi dòng một tên miền. Tên miền con được tự động bao gồm (discord.com bao gồm cả cdn.discord.com).";
 "siteListLabel" = "Các trang đi qua Shroudly";
-"sitesOpened" = "Trang đã mở: {count}";
 "snowflakeCounts" = "Đang giúp: {now} · Từ khi bật: {total}";
 "snowflakeDevice" = "Giúp qua thiết bị này";
 "snowflakeFailed" = "Không thể khởi động: {error}";
@@ -212,12 +213,11 @@
 "start" = "Bật bảo vệ";
 "startFailed" = "Không thể bật bảo vệ";
 "starting" = "Đang bật…";
-"statsDaily" = "Lưu lượng đã mở mỗi ngày";
+"statsDaily" = "Lưu lượng mỗi ngày";
 "statsDays" = "{count} ngày";
 "statsFirstTry" = "ngay lần đầu";
 "statsInactiveHint" = "Bật bảo vệ để xem lưu lượng theo thời gian thực.";
 "statsNoneYet" = "Các trang Shroudly mở vượt chặn sẽ hiện ở đây.";
-"statsOpenedTraffic" = "lưu lượng đã mở";
 "statsSites" = "trang";
 "statsSpan" = "Khoảng thời gian";
 "statsToday" = "Hôm nay";
@@ -256,6 +256,7 @@
 "upload" = "Tải lên";
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
+"wasBlocked" = "Từng bị chặn";
 "whatsNewApple" = "Mọi màn hình được thiết kế lại như trên máy tính: Bảo vệ hiển thị mạng của bạn, các trang đã mở và trang gần nhất; Thống kê cho thấy hôm nay, tuần này hoặc tháng này cùng các trang bạn dùng nhiều nhất; nhật ký dễ đọc và tìm hơn.";
 "whatsNewMac" = "Mọi màn hình được thiết kế lại như trên máy tính: Bảo vệ hiển thị mạng của bạn, các trang đã mở và trang gần nhất; Thống kê cho thấy hôm nay, tuần này hoặc tháng này cùng các trang bạn dùng nhiều nhất; nhật ký dễ đọc và tìm hơn.";
 "whatsNewOk" = "Đã hiểu";

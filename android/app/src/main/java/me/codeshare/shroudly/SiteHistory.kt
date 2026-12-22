@@ -9,8 +9,10 @@ import java.util.Locale
 /* What Shroudly opened, day by day, for the Statistics page (the desktop's
  * electron/site-history.js, the same numbers): the traffic of sites it
  * carried past a block, how many it opened, how many on the first try, and
- * each site's bytes with the technique that worked. Kept on the phone for
- * 30 days, never sent anywhere.
+ * each site's bytes with the technique that worked; and, as one number a
+ * day with no names, all the traffic that went through it, so the page
+ * moves on a network that blocks little. Kept on the phone for 30 days,
+ * never sent anywhere.
  *
  * Bytes come from the engine's Connections counters, which start from zero
  * with the engine: what is added is the growth since the last look. */
@@ -22,10 +24,10 @@ object SiteHistory {
     private const val DAY_MS = 86_400_000L
 
     class Site(var bytes: Long = 0, var technique: String = "", var opened: Boolean = false)
-    class Day(var bytes: Long = 0, var opened: Int = 0, var first: Int = 0, val sites: MutableMap<String, Site> = HashMap())
+    class Day(var bytes: Long = 0, var opened: Int = 0, var first: Int = 0, val sites: MutableMap<String, Site> = HashMap(), var all: Long = 0)
     data class Bar(val day: String, val at: Long, val bytes: Long)
     data class Top(val host: String, val bytes: Long, val technique: String)
-    data class Summary(val span: Int, val bytes: Long, val sites: Int, val firstTry: Int?, val bars: List<Bar>, val top: List<Top>)
+    data class Summary(val span: Int, val bytes: Long, val sites: Int, val firstTry: Int?, val bars: List<Bar>, val top: List<Top>, val traffic: Long = bytes)
 
     private var days: MutableMap<String, Day>? = null
     private val seen = HashMap<String, Long>()
@@ -41,7 +43,7 @@ object SiteHistory {
             val o = JSONObject(ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "{}") ?: "{}")
             for (k in o.keys()) {
                 val d = o.getJSONObject(k)
-                val day = Day(d.optLong("b"), d.optInt("o"), d.optInt("f"))
+                val day = Day(d.optLong("b"), d.optInt("o"), d.optInt("f"), all = d.optLong("a"))
                 val s = d.optJSONObject("s")
                 if (s != null) for (h in s.keys()) {
                     val x = s.getJSONObject(h)
@@ -86,16 +88,20 @@ object SiteHistory {
     /* The engine started again: its counters start from zero. */
     @Synchronized fun restarted() { seen.clear() }
 
-    /* Rows of the Connections list: the growth of each carried site's bytes. */
+    /* Rows of the Connections list: the growth of each site's bytes; all of
+     * it into the day's total, a carried site's also under its name. */
     @Synchronized fun sample(ctx: Context, rows: List<Conns.Row>) {
         val day = today(ctx)
         for (r in rows) {
-            if (r.host.isEmpty() || r.route.isEmpty() || r.route == "direct" || r.blocked) continue
+            if (r.host.isEmpty() || r.blocked) continue
             val total = r.up + r.down
             val before = seen[r.host]
             seen[r.host] = total
             val grew = if (before == null) total else total - before
             if (grew <= 0) continue
+            day.all += grew
+            dirty = true
+            if (r.route.isEmpty() || r.route == "direct") continue
             day.bytes += grew
             site(day, r.host)?.let { it.bytes += grew }
             dirty = true
@@ -110,7 +116,7 @@ object SiteHistory {
         for ((k, d) in all(ctx)) {
             val s = JSONObject()
             for ((h, x) in d.sites) s.put(h, JSONObject().put("b", x.bytes).put("t", x.technique).put("n", if (x.opened) 1 else 0))
-            o.put(k, JSONObject().put("b", d.bytes).put("o", d.opened).put("f", d.first).put("s", s))
+            o.put(k, JSONObject().put("a", d.all).put("b", d.bytes).put("o", d.opened).put("f", d.first).put("s", s))
         }
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, o.toString()).apply()
     }
@@ -124,13 +130,14 @@ object SiteHistory {
         val bars = ArrayList<Bar>()
         for (i in maxOf(n, 7) - 1 downTo 0) {
             val k = dayKey(t - i * DAY_MS)
-            bars.add(Bar(k, t - i * DAY_MS, m[k]?.bytes ?: 0))
+            // A day from before the total was kept: its carried bytes.
+            bars.add(Bar(k, t - i * DAY_MS, m[k]?.let { maxOf(it.all, it.bytes) } ?: 0))
         }
-        var bytes = 0L; var opened = 0; var first = 0
+        var bytes = 0L; var traffic = 0L; var opened = 0; var first = 0
         val sites = HashMap<String, Top>()
         for (i in n - 1 downTo 0) {
             val d = m[dayKey(t - i * DAY_MS)] ?: continue
-            bytes += d.bytes; opened += d.opened; first += d.first
+            bytes += d.bytes; traffic += maxOf(d.all, d.bytes); opened += d.opened; first += d.first
             for ((h, x) in d.sites) {
                 val was = sites[h]
                 sites[h] = Top(h, (was?.bytes ?: 0) + x.bytes, x.technique.ifEmpty { was?.technique ?: "" })
@@ -138,6 +145,6 @@ object SiteHistory {
         }
         val top = sites.values.filter { it.bytes > 0 }.sortedByDescending { it.bytes }.take(5)
         return Summary(n, bytes, sites.values.count { it.bytes > 0 || it.technique.isNotEmpty() },
-            if (opened > 0) Math.round(first * 100f / opened) else null, bars, top)
+            if (opened > 0) Math.round(first * 100f / opened) else null, bars, top, traffic)
     }
 }

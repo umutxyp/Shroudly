@@ -85,8 +85,10 @@
 "helpOthers" = "Ayudar a personas en países con censura";
 "helpOthersBodyConduit" = "Las personas de países que censuran internet pueden usar un poco de la conexión de este dispositivo para saltarse los bloqueos. En iPhone y iPad lo hace la app gratuita Conduit de Psiphon, y allí lo activas y desactivas. Es seguro para ti: no pueden llegar a tu dispositivo ni a tu red, y los sitios que abren nunca ven tu dirección.";
 "helpOthersConduit" = "Conduit (Psiphon)";
+"homeSitesOpened" = "Sitios abiertos";
 "language" = "Idioma";
 "languageSystem" = "Predeterminado del sistema";
+"lastOpenedKnown" = "Estaba bloqueado · con {strategy}";
 "lastOpenedTitle" = "{host} abierto";
 "lastOpenedVia" = "Estaba bloqueado · con {strategy}, {time}";
 "lastResort" = "Cuando nada más funciona: la red Tor";
@@ -200,7 +202,6 @@
 "shareOnlineCountDesc" = "Envía un número aleatorio que cambia en cada inicio, para que la app pueda mostrar cuántas copias están en marcha. Solo se envía con la protección activa, así que viaja por el mismo camino protegido que el resto de tu tráfico. Desactívalo si prefieres que tu red no vea nada de Shroudly.";
 "siteListHint" = "Un dominio por línea. Los subdominios se incluyen solos (discord.com también cubre cdn.discord.com).";
 "siteListLabel" = "Sitios que pasan por Shroudly";
-"sitesOpened" = "Sitios abiertos: {count}";
 "snowflakeCounts" = "Ayudando ahora: {now} · Desde que se activó: {total}";
 "snowflakeDevice" = "Ayudar desde este dispositivo";
 "snowflakeFailed" = "No se pudo iniciar: {error}";
@@ -212,12 +213,11 @@
 "start" = "Iniciar protección";
 "startFailed" = "No se pudo iniciar la protección";
 "starting" = "Iniciando…";
-"statsDaily" = "Tráfico abierto por día";
+"statsDaily" = "Tráfico por día";
 "statsDays" = "{count} días";
 "statsFirstTry" = "al primer intento";
 "statsInactiveHint" = "Inicia la protección para ver el tráfico en tiempo real.";
 "statsNoneYet" = "Aquí aparecen los sitios que Shroudly abre pese al bloqueo.";
-"statsOpenedTraffic" = "tráfico abierto";
 "statsSites" = "sitios";
 "statsSpan" = "Periodo";
 "statsToday" = "Hoy";
@@ -256,6 +256,7 @@
 "upload" = "Subida";
 "uptime" = "Tiempo activo";
 "versionLabel" = "Versión {version}";
+"wasBlocked" = "Estaba bloqueado";
 "whatsNewApple" = "Todas las pantallas rediseñadas, como en el ordenador: Protección muestra tu red, los sitios abiertos y el último; Estadísticas muestra hoy, la semana o el mes con tus sitios principales; el registro se lee y se busca más fácil.";
 "whatsNewMac" = "Todas las pantallas rediseñadas, como en el ordenador: Protección muestra tu red, los sitios abiertos y el último; Estadísticas muestra hoy, la semana o el mes con tus sitios principales; el registro se lee y se busca más fácil.";
 "whatsNewOk" = "Entendido";

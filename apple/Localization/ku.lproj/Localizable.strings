@@ -85,8 +85,10 @@
 "helpOthers" = "Alîkariya mirovên li welatên bi sansûr bike";
 "helpOthersBodyConduit" = "Mirovên li welatên ku înternetê sansûr dikin dikarin beşek piçûk ji girêdana vê amûrê bi kar bînin da ku astengan derbas bikin. Li ser iPhone û iPad-ê sepana belaş Conduit ya Psiphon vî karî dike, û tu wê li wir vedikî û digirî. Ji bo te ewle ye: ew nagihîjin amûr an tora te, û malperên ku ew vedikin qet navnîşana te nabînin.";
 "helpOthersConduit" = "Conduit (Psiphon)";
+"homeSitesOpened" = "Malperên vekirî";
 "language" = "Ziman";
 "languageSystem" = "Zimanê pergalê";
+"lastOpenedKnown" = "Astengkirî bû · bi {strategy}";
 "lastOpenedTitle" = "{host} vebû";
 "lastOpenedVia" = "Astengkirî bû · bi {strategy}, {time}";
 "lastResort" = "Gava tiştekî din bi kar neyê: tora Tor";
@@ -200,7 +202,6 @@
 "shareOnlineCountDesc" = "Hejmareke rasthatî ya ku her carê sepan vedibe diguhere dişîne, da ku sepan nîşan bide çend kopî dixebitin. Ew tenê dema parastin çalak e tê şandin, ji ber vê yekê ew jî wekî trafîka te ya din di heman rêya parastî de diçe. Heke tu dixwazî tora te qet tiştekî ji Shroudly nebîne, vê neçalak bike.";
 "siteListHint" = "Di her rêzê de domainek. Binedomain bi xweber tê de ne (discord.com cdn.discord.com jî dihewîne).";
 "siteListLabel" = "Malperên ku di ser Shroudly re diçin";
-"sitesOpened" = "Malperên vebûyî: {count}";
 "snowflakeCounts" = "Niha alîkarî tê kirin: {now} · Ji dema vekirinê ve: {total}";
 "snowflakeDevice" = "Bi rêya vê amûrê alîkarî bike";
 "snowflakeFailed" = "Dest pê nekir: {error}";
@@ -212,12 +213,11 @@
 "start" = "Parastinê dest pê bike";
 "startFailed" = "Parastin nehat destpêkirin";
 "starting" = "Dest pê dike…";
-"statsDaily" = "Trafîka vekirî ya rojane";
+"statsDaily" = "Trafîka rojane";
 "statsDays" = "{count} roj";
 "statsFirstTry" = "di ceribandina yekem de";
 "statsInactiveHint" = "Ji bo dîtina trafîka zindî parastinê dest pê bike.";
 "statsNoneYet" = "Malperên ku Shroudly asteng derbas dike û vedike li vir xuya dibin.";
-"statsOpenedTraffic" = "trafîka vekirî";
 "statsSites" = "malper";
 "statsSpan" = "Dem";
 "statsToday" = "Îro";
@@ -256,6 +256,7 @@
 "upload" = "Barkirin";
 "uptime" = "Dema xebatê";
 "versionLabel" = "Guherto {version}";
+"wasBlocked" = "Astengkirî bû";
 "whatsNewApple" = "Hemû ekran wek li ser komputerê ji nû ve hatin sêwirandin: Parastin tora te, malperên vekirî û ya dawî nîşan dide; Statîstîk îro, hefte an mehê bi malperên te yên herî zêde nîşan dide; xwendin û lêgerîna tomaran hêsantir e.";
 "whatsNewMac" = "Hemû ekran wek li ser komputerê ji nû ve hatin sêwirandin: Parastin tora te, malperên vekirî û ya dawî nîşan dide; Statîstîk îro, hefte an mehê bi malperên te yên herî zêde nîşan dide; xwendin û lêgerîna tomaran hêsantir e.";
 "whatsNewOk" = "Baş e";

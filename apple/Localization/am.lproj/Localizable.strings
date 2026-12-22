@@ -85,8 +85,10 @@
 "helpOthers" = "ሳንሱር ባለባቸው አገሮች ያሉ ሰዎችን እርዳ";
 "helpOthersBodyConduit" = "ኢንተርኔትን ሳንሱር በሚያደርጉ አገሮች ያሉ ሰዎች እገዳዎችን ለማለፍ የዚህን መሣሪያ ግንኙነት ትንሽ ክፍል መጠቀም ይችላሉ። በiPhone እና iPad ላይ ይህን የሚሰራው የPsiphon ነጻ መተግበሪያ Conduit ነው፣ ማብራትና ማጥፋትም እዚያው ነው። ለእርስዎ ደህንነቱ የተጠበቀ ነው፦ ወደ መሣሪያዎ ወይም ወደ አውታረ መረብዎ መድረስ አይችሉም፣ የሚከፍቷቸው ድረ-ገጾችም አድራሻዎን ፈጽሞ አያዩም።";
 "helpOthersConduit" = "Conduit (Psiphon)";
+"homeSitesOpened" = "የተከፈቱ ጣቢያዎች";
 "language" = "ቋንቋ";
 "languageSystem" = "የሥርዓቱ ነባሪ";
+"lastOpenedKnown" = "ታግዶ ነበር · በ{strategy}";
 "lastOpenedTitle" = "{host} ተከፍቷል";
 "lastOpenedVia" = "ታግዶ ነበር · በ{strategy}፣ {time}";
 "lastResort" = "ሌላ ምንም ካልሰራ፦ የTor አውታረ መረብ";
@@ -200,7 +202,6 @@
 "shareOnlineCountDesc" = "መተግበሪያው ምን ያህል ቅጂዎች እየሰሩ እንደሆነ ማሳየት እንዲችል በእያንዳንዱ ጅምር የሚቀየር የዘፈቀደ ቁጥር ይልካል። የሚላከው ጥበቃ በርቶ እያለ ብቻ ነው፤ ስለዚህ እንደ ሌላው ትራፊክዎ በዚያው በተጠበቀ መንገድ ይጓዛል። አውታረ መረብዎ ከShroudly ምንም ነገር እንዳያይ ከመረጡ ይህን ያጥፉት።";
 "siteListHint" = "በእያንዳንዱ መስመር አንድ ዶሜይን። ንዑስ ዶሜይኖች በራስ-ሰር ይካተታሉ (discord.com cdn.discord.comንም ያካትታል)።";
 "siteListLabel" = "በShroudly በኩል የሚያልፉ ድረ-ገጾች";
-"sitesOpened" = "የተከፈቱ ጣቢያዎች፦ {count}";
 "snowflakeCounts" = "አሁን እየተረዱ ያሉ፦ {now} · ከተከፈተ ጀምሮ፦ {total}";
 "snowflakeDevice" = "በዚህ መሣሪያ በኩል እርዱ";
 "snowflakeFailed" = "መጀመር አልተቻለም፦ {error}";
@@ -212,12 +213,11 @@
 "start" = "ጥበቃ ይጀምሩ";
 "startFailed" = "ጥበቃን መጀመር አልተቻለም";
 "starting" = "በመጀመር ላይ…";
-"statsDaily" = "በቀን የተከፈተ ትራፊክ";
+"statsDaily" = "በቀን ትራፊክ";
 "statsDays" = "{count} ቀናት";
 "statsFirstTry" = "በመጀመሪያ ሙከራ";
 "statsInactiveHint" = "የቀጥታ ትራፊክን ለማየት ጥበቃ ይጀምሩ።";
 "statsNoneYet" = "Shroudly እገዳውን አልፎ የሚከፍታቸው ገጾች እዚህ ይታያሉ።";
-"statsOpenedTraffic" = "የተከፈተ ትራፊክ";
 "statsSites" = "ገጾች";
 "statsSpan" = "ጊዜ";
 "statsToday" = "ዛሬ";
@@ -256,6 +256,7 @@
 "upload" = "መስቀል";
 "uptime" = "የሰራበት ጊዜ";
 "versionLabel" = "ስሪት {version}";
+"wasBlocked" = "ታግዶ ነበር";
 "whatsNewApple" = "ሁሉም ገጾች እንደ ኮምፒውተሩ እንደገና ተነድፈዋል፦ የጥበቃ ገጹ አውታረ መረብዎን፣ የተከፈቱ ገጾችንና በመጨረሻ የተከፈተውን ያሳያል፤ ስታቲስቲክስ ዛሬን፣ ሳምንቱን ወይም ወሩን ከብዙ የተጠቀሙባቸው ገጾች ጋር ያሳያል፤ መዝገቦች ለማንበብና ለመፈለግ ቀላል ሆነዋል።";
 "whatsNewMac" = "ሁሉም ገጾች እንደ ኮምፒውተሩ እንደገና ተነድፈዋል፦ የጥበቃ ገጹ አውታረ መረብዎን፣ የተከፈቱ ገጾችንና በመጨረሻ የተከፈተውን ያሳያል፤ ስታቲስቲክስ ዛሬን፣ ሳምንቱን ወይም ወሩን ከብዙ የተጠቀሙባቸው ገጾች ጋር ያሳያል፤ መዝገቦች ለማንበብና ለመፈለግ ቀላል ሆነዋል።";
 "whatsNewOk" = "ገባኝ";

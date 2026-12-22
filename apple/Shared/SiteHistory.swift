@@ -4,8 +4,9 @@ import Foundation
  * What Shroudly opened, day by day, for Statistics (the desktop's
  * electron/site-history.js, Android's SiteHistory.kt: the same numbers):
  * the traffic of sites it carried past a block, how many it opened, how many
- * on the first try, and each site's bytes with the technique that worked.
- * Kept on the device for 30 days in the app group (the tunnel writes, the
+ * on the first try, and each site's bytes with the technique that worked;
+ * and, as one number a day with no names, all the traffic that went through
+ * it, so the page moves on a network that blocks little. Kept on the device for 30 days in the app group (the tunnel writes, the
  * app reads), never sent anywhere.
  *
  * Bytes come from the engine's Connections counters, which start from zero
@@ -19,6 +20,7 @@ final class SiteHistory {
     struct Summary: Equatable {
         let span: Int; let bytes: Int64; let sites: Int; let firstTry: Int?
         let bars: [Bar]; let top: [Top]
+        var traffic: Int64 = 0
     }
 
     private static let key = "siteHistory"
@@ -60,7 +62,7 @@ final class SiteHistory {
         // Older than the longest view: dropped, by date.
         let oldest = Self.dayKey(now().addingTimeInterval(-Double(Self.days) * 86_400))
         for d in m.keys where d < oldest { m.removeValue(forKey: d) }
-        let d: [String: Any] = ["b": Int64(0), "o": 0, "f": 0, "s": [String: [String: Any]]()]
+        let d: [String: Any] = ["a": Int64(0), "b": Int64(0), "o": 0, "f": 0, "s": [String: [String: Any]]()]
         m[k] = d
         store = m
         return (k, d)
@@ -95,19 +97,24 @@ final class SiteHistory {
         lock.lock(); seen = [:]; lock.unlock()
     }
 
-    /* Rows of the Connections list: the growth of each carried site's bytes. */
+    /* Rows of the Connections list: the growth of each site's bytes; all of
+     * it into the day's total, a carried site's also under its name. */
     func sample(_ rows: [ConnRow]) {
         lock.lock(); defer { lock.unlock() }
         var (k, d) = today()
         var sites = d["s"] as? [String: [String: Any]] ?? [:]
         var total = (d["b"] as? NSNumber)?.int64Value ?? 0
+        var all = (d["a"] as? NSNumber)?.int64Value ?? 0
         var grew = false
-        for r in rows where !r.host.isEmpty && r.route != "direct" && !r.blocked {
+        for r in rows where !r.host.isEmpty && !r.blocked {
             let now = r.up + r.down
             let before = seen[r.host]
             seen[r.host] = now
             let g = before.map { now - $0 } ?? now
             guard g > 0 else { continue }
+            all += g
+            grew = true
+            if r.route == "direct" { continue }
             total += g
             if var s = sites[r.host] ?? (sites.count < Self.hostsPerDay ? ["b": Int64(0), "t": "", "n": 0] : nil) {
                 s["b"] = ((s["b"] as? NSNumber)?.int64Value ?? 0) + g
@@ -117,6 +124,7 @@ final class SiteHistory {
         }
         if seen.count > 2000 { seen = [:] }
         guard grew else { return }
+        d["a"] = all
         d["b"] = total
         d["s"] = sites
         put(k, d)
@@ -142,7 +150,7 @@ final class SiteHistory {
             let f = Double((i * 37 % 11) + 4) / 14
             var s: [String: [String: Any]] = [:]
             for (h, t, b) in sites { s[h] = ["b": Int64(Double(b) * f / 7), "t": t, "n": 1] }
-            m[k] = ["b": Int64(Double(1_418_000_000) * f / 7), "o": 14, "f": 13, "s": s]
+            m[k] = ["a": Int64(Double(2_950_000_000) * f / 7), "b": Int64(Double(1_418_000_000) * f / 7), "o": 14, "f": 13, "s": s]
         }
         store = m
         defaults.set(m, forKey: Self.key)
@@ -160,13 +168,14 @@ final class SiteHistory {
         for i in stride(from: max(n, 7) - 1, through: 0, by: -1) {
             let at = t.addingTimeInterval(-Double(i) * 86_400)
             let k = Self.dayKey(at)
-            bars.append(Bar(day: k, at: at, bytes: (m[k]?["b"] as? NSNumber)?.int64Value ?? 0))
+            bars.append(Bar(day: k, at: at, bytes: m[k].map(Self.traffic) ?? 0))
         }
-        var bytes: Int64 = 0, opened = 0, first = 0
+        var bytes: Int64 = 0, traffic: Int64 = 0, opened = 0, first = 0
         var sites: [String: Top] = [:]
         for i in stride(from: n - 1, through: 0, by: -1) {
             guard let d = m[Self.dayKey(t.addingTimeInterval(-Double(i) * 86_400))] else { continue }
             bytes += (d["b"] as? NSNumber)?.int64Value ?? 0
+            traffic += Self.traffic(d)
             opened += d["o"] as? Int ?? 0
             first += d["f"] as? Int ?? 0
             for (h, x) in d["s"] as? [String: [String: Any]] ?? [:] {
@@ -178,6 +187,11 @@ final class SiteHistory {
         let top = sites.values.filter { $0.bytes > 0 }.sorted { $0.bytes > $1.bytes }.prefix(5)
         return Summary(span: n, bytes: bytes, sites: sites.values.filter { $0.bytes > 0 || !$0.technique.isEmpty }.count,
                        firstTry: opened > 0 ? Int((Double(first) * 100 / Double(opened)).rounded()) : nil,
-                       bars: bars, top: Array(top))
+                       bars: bars, top: Array(top), traffic: traffic)
+    }
+
+    /* A day's traffic; one from before the total was kept: its carried bytes. */
+    private static func traffic(_ d: [String: Any]) -> Int64 {
+        max((d["a"] as? NSNumber)?.int64Value ?? 0, (d["b"] as? NSNumber)?.int64Value ?? 0)
     }
 }

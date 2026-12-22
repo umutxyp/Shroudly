@@ -398,11 +398,13 @@ struct ContentView: View {
                             .foregroundStyle(phase == .on && orbLook == .warn ? Theme.warn : Theme.text)
                             .multilineTextAlignment(.center)
                             .accessibilityAddTraits(.isHeader)
-                        Text(controller.notice ?? homeSubtitle)
-                            .font(.system(size: 14))
-                            .foregroundStyle(controller.notice == nil ? Theme.secondaryText : Theme.warn)
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 24)
+                        if !(controller.notice ?? homeSubtitle).isEmpty {
+                            Text(controller.notice ?? homeSubtitle)
+                                .font(.system(size: 14))
+                                .foregroundStyle(controller.notice == nil ? Theme.secondaryText : Theme.warn)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, 24)
+                        }
                         if controller.vpnNotAllowed {
                             Link(tr("appleInstallHelp"), destination: VpnErrors.installHelp)
                                 .font(.callout.weight(.semibold))
@@ -411,6 +413,7 @@ struct ContentView: View {
                     .padding(.top, 14)
                     VStack(spacing: 12) {
                         card
+                        if phase == .on, !hasCard, controller.notice == nil { homeTiles }
                         if phase == .on, !hasCard, let last = lastOpenedNow { lastOpenedCard(last) }
                         if Report.offered(faultAt: reportFaultAt) {
                             NavigationLink { ReportView(watch: watch).pageWidth().background(Theme.background.ignoresSafeArea()) } label: {
@@ -448,7 +451,9 @@ struct ContentView: View {
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(Theme.text)
                     .lineLimit(1)
-                Text(tr("lastOpenedVia", ["strategy": l.strategy.isEmpty ? "—" : l.strategy, "time": Self.seconds(l.ms)]))
+                // A site opened with a technique already known has no time of its own (ms -1).
+                Text(l.ms >= 0 ? tr("lastOpenedVia", ["strategy": l.strategy.isEmpty ? "—" : l.strategy, "time": Self.seconds(l.ms)])
+                     : l.strategy.isEmpty ? tr("wasBlocked") : tr("lastOpenedKnown", ["strategy": l.strategy]))
                     .font(.system(size: 12))
                     .foregroundStyle(Theme.secondaryText)
                     .lineLimit(1)
@@ -494,10 +499,34 @@ struct ContentView: View {
         let s = subtitle
         if s != tr("tagline") { return s }
         guard phase == .on else { return phase == .off ? tr("dpiBypassStopped") : " " }
-        // The B design: "12 sites opened · 2 h 14 min".
-        var parts = [tr("sitesOpened", ["count": openedNow.formatted(.number)])]
-        if let since = watch.preview ? Self.previewSince : controller.connectedSince { parts.append(Self.spoken(Date().timeIntervalSince(since))) }
-        return parts.joined(separator: " · ")
+        // Nothing more: the numbers are in the tiles under it.
+        return ""
+    }
+
+    /* While it works, three numbers that move, as on the desktop: blocked
+     * sites opened, how long it has been on, the traffic it carried. */
+    private var homeTiles: some View {
+        TimelineView(.periodic(from: .now, by: 20)) { _ in
+            let st = watch.preview ? Self.previewStats : stats
+            let since = watch.preview ? Self.previewSince : controller.connectedSince
+            HStack(alignment: .top, spacing: 8) {
+                ForEach([(openedNow.formatted(.number), tr("homeSitesOpened")),
+                         (since.map { Self.spoken(Date().timeIntervalSince($0)) } ?? "–", tr("uptime")),
+                         (StatsPage.bytesIn((st?.up ?? 0) + (st?.down ?? 0)), tr("dataTransferred"))], id: \.1) { v, l in
+                    VStack(spacing: 4) {
+                        Text(v).font(.system(size: 17, weight: .semibold).monospacedDigit()).foregroundStyle(Theme.text)
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                        Text(l).font(.system(size: 12)).foregroundStyle(Theme.secondaryText)
+                            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 14)
+            .background(RoundedRectangle(cornerRadius: 18).fill(Theme.card))
+            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.line, lineWidth: 1))
+        }
     }
 
     /* "A Codeshare product", as under the desktop's tabs: here at the foot

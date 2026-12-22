@@ -1363,9 +1363,10 @@ class ShroudlyVpnService : VpnService() {
                 lastBytesDown = ev.bytesDown
                 torRoute.noteUse(ev.fallback)
                 Protection.stats = ev
-                // The Statistics page's history (SiteHistory): the carried
-                // sites' bytes every 30 samples, written down every 300.
-                if (active && ++historyTicks % 30 == 0) { later { engine?.send("CONNS") }; if (historyTicks % 300 == 0) SiteHistory.save(this) }
+                // The Connections list every 10 samples: the Statistics page's
+                // history (SiteHistory) and the sites opened (Protection.openedFrom);
+                // written down every 300.
+                if (active && ++historyTicks % 10 == 0) { later { engine?.send("CONNS") }; if (historyTicks % 300 == 0) SiteHistory.save(this) }
                 Protection.changed()
             }
             is EngineEvent.Conn, is EngineEvent.Ad, is EngineEvent.ConnsEnd -> connsCollector.take(ev)
@@ -1726,7 +1727,11 @@ class ShroudlyVpnService : VpnService() {
     private val snowflake by lazy { Snowflake(this) { log(it) } }
     // The last way out (TorRoute): Tor, for sites nothing else opened.
     private val torRoute by lazy { TorRoute.shared(this) }
-    private val connsCollector = Conns.Collector { SiteHistory.sample(this, it) }
+    private val connsCollector = Conns.Collector { rows ->
+        SiteHistory.sample(this, rows)
+        val now = System.currentTimeMillis()
+        Protection.openedFrom(this, rows) { h -> if (::learned.isInitialized) synchronized(learned) { learned.techniqueFor(h, now) } else "" }
+    }
     private var historyTicks = 0
 
     /* hev stopped and its thread waited for, then the VPN interface closed:

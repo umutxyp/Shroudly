@@ -85,8 +85,10 @@
 "helpOthers" = "Aider les personnes des pays censurés";
 "helpOthersBodyConduit" = "Les personnes des pays qui censurent internet peuvent utiliser un peu de la connexion de cet appareil pour passer les blocages. Sur iPhone et iPad, c’est l’application gratuite Conduit de Psiphon qui s’en charge, et c’est là qu’on l’active ou la désactive. C’est sans risque pour vous : elles ne peuvent atteindre ni votre appareil ni votre réseau, et les sites qu’elles ouvrent ne voient jamais votre adresse.";
 "helpOthersConduit" = "Conduit (Psiphon)";
+"homeSitesOpened" = "Sites ouverts";
 "language" = "Langue";
 "languageSystem" = "Langue du système";
+"lastOpenedKnown" = "Était bloqué · avec {strategy}";
 "lastOpenedTitle" = "{host} ouvert";
 "lastOpenedVia" = "Était bloqué · avec {strategy}, {time}";
 "lastResort" = "Quand rien d'autre ne marche : le réseau Tor";
@@ -200,7 +202,6 @@
 "shareOnlineCountDesc" = "Envoie un nombre aléatoire, différent à chaque lancement, pour que l’app puisse indiquer combien d’exemplaires tournent. Il n’est envoyé que lorsque la protection est active, et emprunte donc le même chemin protégé que le reste de votre trafic. Désactivez-le si vous préférez que votre réseau ne voie rien de Shroudly.";
 "siteListHint" = "Un domaine par ligne. Les sous-domaines sont inclus automatiquement (discord.com couvre aussi cdn.discord.com).";
 "siteListLabel" = "Sites passant par Shroudly";
-"sitesOpened" = "Sites ouverts : {count}";
 "snowflakeCounts" = "Aidées en ce moment : {now} · Depuis l'activation : {total}";
 "snowflakeDevice" = "Aider depuis cet appareil";
 "snowflakeFailed" = "Impossible de démarrer : {error}";
@@ -212,12 +213,11 @@
 "start" = "Activer la protection";
 "startFailed" = "Impossible d’activer la protection";
 "starting" = "Activation…";
-"statsDaily" = "Trafic débloqué par jour";
+"statsDaily" = "Trafic par jour";
 "statsDays" = "{count} jours";
 "statsFirstTry" = "du premier coup";
 "statsInactiveHint" = "Activez la protection pour voir le trafic en direct.";
 "statsNoneYet" = "Les sites que Shroudly débloque s'affichent ici.";
-"statsOpenedTraffic" = "trafic débloqué";
 "statsSites" = "sites";
 "statsSpan" = "Période";
 "statsToday" = "Aujourd'hui";
@@ -256,6 +256,7 @@
 "upload" = "Envoi";
 "uptime" = "Durée d’activité";
 "versionLabel" = "Version {version}";
+"wasBlocked" = "Était bloqué";
 "whatsNewApple" = "Tous les écrans repensés, comme sur l'ordinateur : Protection affiche votre réseau, les sites débloqués et le dernier ; Statistiques montre aujourd'hui, la semaine ou le mois avec vos sites les plus utilisés ; le journal se lit et se fouille plus facilement.";
 "whatsNewMac" = "Tous les écrans repensés, comme sur l'ordinateur : Protection affiche votre réseau, les sites débloqués et le dernier ; Statistiques montre aujourd'hui, la semaine ou le mois avec vos sites les plus utilisés ; le journal se lit et se fouille plus facilement.";
 "whatsNewOk" = "Compris";

@@ -866,11 +866,10 @@ open class MainActivity : Activity() {
                     !on -> getString(R.string.androidOffHint)
                     // Proxy only: where apps are to be pointed.
                     Protection.proxyOnly -> ProxyPort.onText(this, Protection.socksPort)
-                    // The B design: how many blocked sites opened, and for how
-                    // long it is on; under it what VPN mode covers, when that
-                    // is not simply every app (only some, some skipped, the
-                    // work profile, the technique off).
-                    else -> listOf(openedLine(), coverage.takeIf { it != getString(R.string.androidAllApps) } ?: "").filter { it.isNotEmpty() }.joinToString("\n")
+                    // What VPN mode covers, when that is not simply every app
+                    // (only some, some skipped, the work profile, the
+                    // technique off); the numbers are in the tiles under it.
+                    else -> coverage.takeIf { it != getString(R.string.androidAllApps) } ?: ""
                 })
                 detail.setTextColor(getColor(R.color.text_dim))
             }
@@ -901,6 +900,7 @@ open class MainActivity : Activity() {
         toggleLabel.show(if (busy) "" else getString(if (on) R.string.orbOn else R.string.orbOff))
         toggleLabel.setTextColor(if (on && !proxyIdle) Accent.color(this, R.attr.accent) else getColor(R.color.text_dim))
         renderOpened(on && !proxyIdle)
+        renderTiles(on && !proxyIdle && !busy)
         renderNet()
         if (!tv && lastFelt != null && lastFelt != Protection.state && (on || Protection.state == Protection.State.OFF)) {
             toggle.performHapticFeedback(
@@ -949,12 +949,43 @@ open class MainActivity : Activity() {
         }
     }
 
-    /* "12 sites opened · 2 h 14 min" (the desktop's line under the state). */
-    private fun openedLine(): String {
-        val n = NumberFormat.getIntegerInstance().format(Protection.openedCount)
-        val parts = mutableListOf(text(R.string.sitesOpened, "count" to n))
-        if (Protection.startedAt > 0) parts += Format.spoken(SystemClock.elapsedRealtime() - Protection.startedAt, resources.configuration.locales[0])
-        return parts.joinToString(" · ")
+    /* While it works, three numbers that move, as on the desktop: blocked
+     * sites opened, how long it has been on, the traffic it carried. */
+    private val tileValues = arrayOfNulls<TextView>(3)
+    private fun renderTiles(working: Boolean) {
+        val box = findViewById<android.widget.LinearLayout>(R.id.homeTiles)
+        box.visibility = if (working) View.VISIBLE else View.GONE
+        // The line under the state keeps two lines' room only while there
+        // are no tiles under it to jump.
+        val room = if (working && detail.text.isEmpty()) 0 else 2
+        if (detail.minLines != room) detail.minLines = room
+        if (!working) return
+        if (box.childCount == 0) {
+            listOf(R.string.homeSitesOpened, R.string.uptime, R.string.dataTransferred).forEachIndexed { i, label ->
+                val col = android.widget.LinearLayout(this).apply {
+                    orientation = android.widget.LinearLayout.VERTICAL
+                    gravity = android.view.Gravity.CENTER_HORIZONTAL
+                }
+                val v = TextView(this).apply {
+                    textSize = 17f; maxLines = 1; gravity = android.view.Gravity.CENTER
+                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    setTextColor(getColor(R.color.text)); textDirection = View.TEXT_DIRECTION_LTR
+                }
+                val l = TextView(this).apply {
+                    textSize = 12f; gravity = android.view.Gravity.CENTER
+                    setTextColor(getColor(R.color.text_dim)); setText(label)
+                    setPadding(0, (3 * resources.displayMetrics.density).toInt(), 0, 0)
+                }
+                col.addView(v); col.addView(l)
+                box.addView(col, android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                tileValues[i] = v
+            }
+        }
+        val loc = resources.configuration.locales[0]
+        val s = Protection.stats
+        tileValues[0]?.show(NumberFormat.getIntegerInstance(loc).format(Protection.openedCount))
+        tileValues[1]?.show(if (Protection.startedAt > 0) Format.spoken(SystemClock.elapsedRealtime() - Protection.startedAt, loc) else "–")
+        tileValues[2]?.show(Format.bytes((s?.bytesUp ?: 0L) + (s?.bytesDown ?: 0L), loc))
     }
 
     /* The last blocked site that opened: its name, the technique and the
@@ -965,7 +996,12 @@ open class MainActivity : Activity() {
         if (last == null) return
         val took = Format.seconds(last.ms, resources.configuration.locales[0])
         findViewById<TextView>(R.id.lastOpenedTitle).show(text(R.string.lastOpenedTitle, "host" to last.host))
-        findViewById<TextView>(R.id.lastOpenedVia).show(text(R.string.lastOpenedVia, "strategy" to last.technique.ifEmpty { "—" }, "time" to took))
+        // A site opened with a technique already known has no time of its own (ms -1).
+        findViewById<TextView>(R.id.lastOpenedVia).show(when {
+            last.ms >= 0 -> text(R.string.lastOpenedVia, "strategy" to last.technique.ifEmpty { "—" }, "time" to took)
+            last.technique.isNotEmpty() -> text(R.string.lastOpenedKnown, "strategy" to last.technique)
+            else -> getString(R.string.wasBlocked)
+        })
         findViewById<TextView>(R.id.lastOpenedAgo).show(
             android.text.format.DateUtils.getRelativeTimeSpanString(last.at, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString(),
         )

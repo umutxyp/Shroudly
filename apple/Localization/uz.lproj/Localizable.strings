@@ -85,8 +85,10 @@
 "helpOthers" = "Senzura bor mamlakatlardagi odamlarga yordam berish";
 "helpOthersBodyConduit" = "Internetni senzura qiladigan mamlakatlardagi odamlar bloklarni chetlab oʻtish uchun bu qurilma ulanishining kichik bir qismidan foydalana oladi. iPhone va iPad’da buni Psiphon’ning bepul Conduit ilovasi qiladi, yoqish-oʻchirish ham oʻsha yerda. Siz uchun xavfsiz: ular qurilmangizga ham, tarmogʻingizga ham yeta olmaydi, ochgan saytlari esa hech qachon manzilingizni koʻrmaydi.";
 "helpOthersConduit" = "Conduit (Psiphon)";
+"homeSitesOpened" = "Ochilgan saytlar";
 "language" = "Til";
 "languageSystem" = "Tizimdagidek";
+"lastOpenedKnown" = "Bloklangan edi · {strategy} bilan";
 "lastOpenedTitle" = "{host} ochildi";
 "lastOpenedVia" = "Bloklangan edi · {strategy} bilan, {time}";
 "lastResort" = "Boshqa hech narsa ishlamasa: Tor tarmog'i";
@@ -200,7 +202,6 @@
 "shareOnlineCountDesc" = "Har safar ishga tushganda oʻzgaradigan tasodifiy raqam yuboriladi, shunda ilova nechta nusxa ishlayotganini koʻrsata oladi. U faqat himoya yoqilganida yuboriladi, shuning uchun trafikingizning qolgan qismi bilan bir xil himoyalangan yoʻldan oʻtadi. Agar tarmogʻingiz Shroudlydan umuman hech narsa koʻrmasligini istasangiz, buni oʻchiring.";
 "siteListHint" = "Har bir qatorga bitta domen. Subdomenlar avtomatik qoʻshiladi (discord.com yozilsa, cdn.discord.com ham kiradi).";
 "siteListLabel" = "Shroudly orqali oʻtadigan saytlar";
-"sitesOpened" = "Ochilgan saytlar: {count}";
 "snowflakeCounts" = "Hozir yordam berilmoqda: {now} · Yoqilgandan beri: {total}";
 "snowflakeDevice" = "Shu qurilma orqali yordam berish";
 "snowflakeFailed" = "Ishga tushmadi: {error}";
@@ -212,12 +213,11 @@
 "start" = "Himoyani yoqish";
 "startFailed" = "Himoyani yoqib boʻlmadi";
 "starting" = "Yoqilmoqda…";
-"statsDaily" = "Kunlik ochilgan trafik";
+"statsDaily" = "Kunlik trafik";
 "statsDays" = "{count} kun";
 "statsFirstTry" = "birinchi urinishda";
 "statsInactiveHint" = "Jonli trafikni koʻrish uchun himoyani yoqing.";
 "statsNoneYet" = "Shroudly blokni chetlab ochgan saytlar shu yerda ko'rinadi.";
-"statsOpenedTraffic" = "ochilgan trafik";
 "statsSites" = "sayt";
 "statsSpan" = "Davr";
 "statsToday" = "Bugun";
@@ -256,6 +256,7 @@
 "upload" = "Yuklash";
 "uptime" = "Ish vaqti";
 "versionLabel" = "Versiya {version}";
+"wasBlocked" = "Bloklangan edi";
 "whatsNewApple" = "Barcha ekranlar kompyuterdagidek yangilandi: Himoya tarmog'ingiz, ochilgan saytlar va oxirgisini ko'rsatadi; Statistika bugun, hafta yoki oyni eng ko'p ishlatgan saytlaringiz bilan ko'rsatadi; jurnalni o'qish va qidirish osonroq.";
 "whatsNewMac" = "Barcha ekranlar kompyuterdagidek yangilandi: Himoya tarmog'ingiz, ochilgan saytlar va oxirgisini ko'rsatadi; Statistika bugun, hafta yoki oyni eng ko'p ishlatgan saytlaringiz bilan ko'rsatadi; jurnalni o'qish va qidirish osonroq.";
 "whatsNewOk" = "Tushunarli";

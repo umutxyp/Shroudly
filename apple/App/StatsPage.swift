@@ -75,7 +75,7 @@ struct StatsPage: View {
         let pct = h?.firstTry.map { (Double($0) / 100).formatted(.percent.precision(.fractionLength(0))) } ?? "—"
         return box {
             HStack(alignment: .top, spacing: 12) {
-                ForEach([(Self.bytesIn(h?.bytes ?? 0), tr("statsOpenedTraffic")),
+                ForEach([(Self.bytesIn(h?.traffic ?? 0), tr("dataTransferred")),
                          ((h?.sites ?? 0).formatted(.number), tr("statsSites")),
                          (pct, tr("statsFirstTry"))], id: \.1) { v, l in
                     VStack(alignment: .leading, spacing: 4) {

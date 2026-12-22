@@ -85,8 +85,10 @@
 "helpOthers" = "Senzuraly ýurtlardaky adamlara kömek et";
 "helpOthersBodyConduit" = "Interneti senzura edýän ýurtlardaky adamlar petikleri geçmek üçin bu enjamyň baglanyşygynyň az bölegini ulanyp bilerler. iPhone we iPad-de muny Psiphon-yň mugt Conduit programmasy edýär, açmak-öçürmek hem şol ýerde. Siziň üçin howpsuz: olar enjamyňyza ýa-da ulgamyňyza ýetip bilmeýär, açýan saýtlary bolsa siziň salgyňyzy hiç haçan görmeýär.";
 "helpOthersConduit" = "Conduit (Psiphon)";
+"homeSitesOpened" = "Açylan saýtlar";
 "language" = "Dil";
 "languageSystem" = "Ulgamdaky ýaly";
+"lastOpenedKnown" = "Petiklenipdi · {strategy} bilen";
 "lastOpenedTitle" = "{host} açyldy";
 "lastOpenedVia" = "Petiklenipdi · {strategy} bilen, {time}";
 "lastResort" = "Başga hiç zat işlemese: Tor ulgamy";
@@ -200,7 +202,6 @@
 "shareOnlineCountDesc" = "Her işledilende üýtgeýän tötänleýin san iberilýär, şonuň üçin programma özüniň näçe nusgasynyň işleýändigini görkezip bilýär. Ol diňe gorag açyk wagty iberilýär, şonuň üçin beýleki trafigiňiz ýaly şol goralýan ýol bilen geçýär. Toruňyzyň Shroudly-den asla hiç zat görmezligini isleseňiz, muny öçüriň.";
 "siteListHint" = "Her setirde bir domen. Kiçi domenler awtomatik goşulýar (discord.com cdn.discord.com-y hem öz içine alýar).";
 "siteListLabel" = "Shroudly arkaly geçýän saýtlar";
-"sitesOpened" = "Açylan saýtlar: {count}";
 "snowflakeCounts" = "Häzir kömek edilýän: {now} · Açylaly bäri: {total}";
 "snowflakeDevice" = "Şu enjam arkaly kömek et";
 "snowflakeFailed" = "Başlap bolmady: {error}";
@@ -212,12 +213,11 @@
 "start" = "Goragy işlediň";
 "startFailed" = "Goragy işledip bolmady";
 "starting" = "Işledilýär…";
-"statsDaily" = "Gündelik açylan trafik";
+"statsDaily" = "Gündelik trafik";
 "statsDays" = "{count} gün";
 "statsFirstTry" = "ilkinji synanyşykda";
 "statsInactiveHint" = "Häzirki trafigi görmek üçin goragy işlediň.";
 "statsNoneYet" = "Shroudly-niň gadagançylygy aýlanyp açan saýtlary şu ýerde görünýär.";
-"statsOpenedTraffic" = "açylan trafik";
 "statsSites" = "saýt";
 "statsSpan" = "Döwür";
 "statsToday" = "Şu gün";
@@ -256,6 +256,7 @@
 "upload" = "Iberiş";
 "uptime" = "Işlän wagty";
 "versionLabel" = "Wersiýa {version}";
+"wasBlocked" = "Petiklenipdi";
 "whatsNewApple" = "Ähli ekranlar kompýuterdäki ýaly täzelendi: Gorag toruňyzy, açylan saýtlary we iň soňkusyny görkezýär; Statistika şu güni, hepdäni ýa-da aýy köp ulanýan saýtlaryňyz bilen görkezýär; ýazgylary okamak we gözlemek aňsatlaşdy.";
 "whatsNewMac" = "Ähli ekranlar kompýuterdäki ýaly täzelendi: Gorag toruňyzy, açylan saýtlary we iň soňkusyny görkezýär; Statistika şu güni, hepdäni ýa-da aýy köp ulanýan saýtlaryňyz bilen görkezýär; ýazgylary okamak we gözlemek aňsatlaşdy.";
 "whatsNewOk" = "Düşnükli";

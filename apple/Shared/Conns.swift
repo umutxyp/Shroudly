@@ -16,6 +16,8 @@ struct ConnRow: Identifiable, Equatable {
     let route: String
     let blocked: Bool
     let refused: Int64
+    /* Since the name was last used, ms; -1 when the engine did not say. */
+    let ago: Int64
     var id: String { host }
 
     init?(_ o: [String: Any]) {
@@ -26,10 +28,11 @@ struct ConnRow: Identifiable, Equatable {
         route = o["route"] as? String ?? "direct"
         blocked = n("blocked") != 0
         refused = n("refused")
+        ago = (o["ago"] as? NSNumber)?.int64Value ?? -1
     }
 
     var dictionary: [String: Any] {
-        ["host": host, "active": active, "conns": conns, "up": up, "down": down, "route": route, "blocked": blocked ? 1 : 0, "refused": refused]
+        ["host": host, "active": active, "conns": conns, "up": up, "down": down, "route": route, "blocked": blocked ? 1 : 0, "refused": refused, "ago": ago]
     }
 }
 

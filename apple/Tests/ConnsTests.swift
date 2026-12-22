@@ -9,6 +9,25 @@ final class ConnsTests: XCTestCase {
         let r = ConnRow(["host": "a.example", "active": 2, "conns": 5, "up": 10, "down": 20, "route": "tor", "blocked": 0, "refused": 0])
         XCTAssertEqual(r?.host, "a.example"); XCTAssertEqual(r?.active, 2); XCTAssertEqual(r?.down, 20); XCTAssertEqual(r?.route, "tor")
         XCTAssertNil(ConnRow(["active": 1]), "no name, no row")
+        XCTAssertEqual(r?.ago, -1, "no age said")
+        XCTAssertEqual(ConnRow(["host": "b.example", "ago": 1500])?.ago, 1500)
+    }
+
+    /* Statistics' history (Shared/SiteHistory.swift): all traffic into the
+     * day's total with no name kept, a carried site's also under its name. */
+    func testHistoryCountsAllTraffic() {
+        let d = UserDefaults(suiteName: "SiteHistoryTests")!
+        d.removePersistentDomain(forName: "SiteHistoryTests")
+        let h = SiteHistory()
+        h.defaults = d
+        h.sample([ConnRow(["host": "discord.com", "route": "technique", "up": 1000, "down": 9000])!,
+                  ConnRow(["host": "example.com", "route": "direct", "up": 5, "down": 5])!])
+        h.opened(host: "discord.com", technique: "tlsrec", attempts: 1)
+        let s = h.summary(span: 1)
+        XCTAssertEqual(s.bytes, 10000)
+        XCTAssertEqual(s.traffic, 10010)
+        XCTAssertEqual(s.bars.last?.bytes, 10010)
+        XCTAssertEqual(s.top.map(\.host), ["discord.com"], "a site that went straight out is not kept by name")
     }
 
     func testNamesAndBlocks() {

@@ -114,7 +114,7 @@ const EXIT_FIRST_MS = 3000;
 const EXIT_EVERY_MS = 10 * 60 * 1000;
 const EXIT_RETRY_MS = 60 * 1000;
 const NET_SETTLE_MS = 60000;
-const HISTORY_EVERY_MS = 30000;
+const HISTORY_EVERY_MS = 10000;
 const CUT_SETTLE_MS = 10000;
 
 /* What worked where, kept across restarts: the engine forgets everything when
@@ -919,6 +919,41 @@ class EngineManager {
       // learnt now, not thrown away (the next save would lose them all).
       .map(([h, v]) => [h, v.t > now ? { ...v, t: now } : v])
       .sort((a, b) => a[1].t - b[1].t);
+  }
+
+  /* The Protection screen's count of blocked sites opened. The engine tells
+   * a site's technique only when it learns one ("bypass"), so a site opened
+   * with a technique it already knew, which after the first visit is most of
+   * them, said nothing and the count stayed at 0. Those are counted from the
+   * Connections list: a name that got an answer through a technique, Tor or
+   * the user's own server, once per site while protection runs. */
+  _openedFrom(rows) {
+    if (!Array.isArray(rows) || !rows.length) return;
+    let learned = null;
+    const now = Date.now();
+    for (const r of rows) {
+      if (!r || !r.host || r.blocked || !(Number(r.down) > 0)) continue;
+      if (r.route !== 'technique' && r.route !== 'server' && r.route !== 'tor') continue;
+      if (this.bypassed.has(r.host)) continue;
+      if (!learned) {
+        learned = new Map();
+        try { for (const [h, v] of this._learned(now, LEARNED_KEY)) learned.set(h, v && v.s); } catch {}
+      }
+      let strategy = '';
+      if (r.route === 'tor') strategy = 'Tor';
+      else if (r.route === 'server') {
+        try { const p = OwnServer.parseLink(this.store.get('ownServer')); strategy = p.ok ? String(p.kind || '').toUpperCase() : ''; } catch {}
+      } else {
+        // The technique learned for the name or a name it is under.
+        for (let h = r.host; h && !strategy; h = h.includes('.') ? h.slice(h.indexOf('.') + 1) : '') strategy = learned.get(h) || '';
+      }
+      if (this.bypassed.size > 400) this.bypassed.clear();
+      this.bypassed.add(r.host);
+      this.bypassCount += 1;
+      const at = now - Math.max(0, Number(r.ago) || 0);
+      if (!this.lastBypass || at >= this.lastBypass.at) this.lastBypass = { host: r.host, strategy, ms: null, at };
+      try { this.history.opened(r.host, strategy, 1); } catch {}
+    }
   }
 
   _rememberTechnique(host, technique, t = Date.now()) {
@@ -1754,8 +1789,8 @@ class EngineManager {
     let looks = 0;
     this._historyPoll = setInterval(async () => {
       if (!this.proc || !this.active) return;
-      try { this.history.sample(await this.connsList(1500)); } catch {}
-      if (++looks % 10 === 0) { try { this.history.save(); } catch {} }
+      try { const rows = await this.connsList(1500); this.history.sample(rows); this._openedFrom(rows); } catch {}
+      if (++looks % 30 === 0) { try { this.history.save(); } catch {} }
     }, HISTORY_EVERY_MS);
     if (this._historyPoll.unref) this._historyPoll.unref();
   }

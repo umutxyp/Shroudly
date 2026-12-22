@@ -46,6 +46,9 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     /* For Protection (the B design): blocked sites opened since it came on,
      * and the last one; and the Statistics history's turn (SiteHistory). */
     private var openedHosts = Set<String>()
+    /* The technique each site opened with this session (onOpened), for one
+     * counted from the Connections list (openedFrom). */
+    private var openedWith = [String: String]()
     private var lastOpened: [String: Any]?
     private var historyTick = 0
     // The rank of what torAsk names (TorNotice.label).
@@ -195,6 +198,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         if let e = engine { SiteHistory.shared.sample(e.lastConns.compactMap(ConnRow.init)) }
         SiteHistory.shared.save()
         openedHosts = []
+        openedWith = [:]
         lastOpened = nil
         WidgetState.set(on: false)
         _ = pinger.stop()
@@ -254,6 +258,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                 self.queue.async {
                     if self.openedHosts.count > 400 { self.openedHosts = [] }
                     self.openedHosts.insert(host)
+                    if self.openedWith.count > 400 { self.openedWith = [:] }
+                    self.openedWith[host] = strategy
                     self.lastOpened = ["host": host, "strategy": strategy, "ms": ms, "at": Date().timeIntervalSince1970]
                     SiteHistory.shared.opened(host: host, technique: strategy, attempts: attempts)
                 }
@@ -641,6 +647,34 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         reasserting = false
     }
 
+    /* A site opened with a technique the engine already knew says nothing on
+     * its own (the engine tells only what it newly learns), so the count
+     * could stay at 0. Those are counted from the Connections list, as on the
+     * desktop (engine-manager.js _openedFrom): a name that got an answer
+     * through a technique, Tor or the user's own server, once while
+     * protection runs. ms -1: no time of its own. On the queue. */
+    private func openedFrom(_ rows: [ConnRow]) {
+        let now = Date().timeIntervalSince1970
+        for r in rows where !r.blocked && r.down > 0 && ["technique", "server", "tor"].contains(r.route) && !openedHosts.contains(r.host) {
+            if openedHosts.count > 400 { openedHosts = [] }
+            openedHosts.insert(r.host)
+            var technique = r.route == "tor" ? "Tor" : ""
+            if r.route == "technique" {
+                // The technique of the name, or of a name it is under.
+                var h = Substring(r.host)
+                while technique.isEmpty && !h.isEmpty {
+                    technique = openedWith[String(h)] ?? ""
+                    if let dot = h.firstIndex(of: ".") { h = h[h.index(after: dot)...] } else { h = "" }
+                }
+            }
+            let at = r.ago >= 0 ? now - Double(r.ago) / 1000 : now
+            if ((lastOpened?["at"] as? Double) ?? 0) <= at {
+                lastOpened = ["host": r.host, "strategy": technique, "ms": -1, "at": at]
+            }
+            SiteHistory.shared.opened(host: r.host, technique: technique, attempts: 1)
+        }
+    }
+
     private func check() {
         guard !stopping, let e = engine else { return }
         if e.running {
@@ -659,7 +693,11 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             // Statistics' history: the Connections list asked every other
             // check, its bytes added at the next; written every five minutes.
             historyTick += 1
-            if historyTick % 2 == 1 { e.send("CONNS") } else { SiteHistory.shared.sample(e.lastConns.compactMap(ConnRow.init)) }
+            if historyTick % 2 == 1 { e.send("CONNS") } else {
+                let rows = e.lastConns.compactMap(ConnRow.init)
+                SiteHistory.shared.sample(rows)
+                openedFrom(rows)
+            }
             if historyTick % 20 == 0 { SiteHistory.shared.save() }
             // Up for a whole check: a later end starts the count anew.
             engineRestarts = 0

@@ -10,6 +10,7 @@ import Toast from './Toast';
 import ClampedText from './ClampedText';
 import { proxyNotice, PROXY_ACTIONS } from './proxyNotice';
 import { OWN_SERVER_WHY } from './ownServerText';
+import { bytesIn } from './StatsPanel';
 
 export default function ControlPanel({ dpiStatus, onStatusChange }) {
   const { t, language, isRTL } = useLanguage();
@@ -196,7 +197,7 @@ export default function ControlPanel({ dpiStatus, onStatusChange }) {
             ) : (
               <p className="m-0 text-[13px] leading-snug" style={{ color: !active && dpiStatus.blocked ? 'var(--warn)' : 'var(--text-dim)' }}>
                 {ownProxy ? t('ownProxyBody') : offline ? t('noInternetBody') : ownServerExit ? t('ownServerExit', { ip: exitWithPlace(ownServerExit.ip, ownServerExit.loc, language) })
-                  : active ? runningLine(t, language, dpiStatus) : dpiStatus.blocked ? t('securityStatus') : t('dpiBypassStopped')}
+                  : active ? null : dpiStatus.blocked ? t('securityStatus') : t('dpiBypassStopped')}
               </p>
             )}
             {lastResort && (
@@ -209,6 +210,21 @@ export default function ControlPanel({ dpiStatus, onStatusChange }) {
             )}
           </div>
         </div>
+
+        {/* While it works: what it did, in three numbers that move (blocked
+            sites opened, how long it has run, the traffic it carried). */}
+        {active && !warned && !offline && !starting && (
+          <div className="b-card flex gap-3 p-4" data-home-tiles>
+            {[[fmtInt(dpiStatus.opened || 0, language), t('homeSitesOpened'), 'opened'],
+              [duration((dpiStatus.stats && dpiStatus.stats.uptime) || 0, language), t('uptime'), 'uptime'],
+              [bytesIn(((dpiStatus.stats && dpiStatus.stats.bytesUp) || 0) + ((dpiStatus.stats && dpiStatus.stats.bytesDown) || 0), language), t('dataTransferred'), 'bytes']].map(([v, l, k]) => (
+              <div key={k} data-tile={k} className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center">
+                <span className="b-stat truncate font-semibold" dir="ltr">{v}</span>
+                <span className="text-[11.5px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>{l}</span>
+              </div>
+            ))}
+          </div>
+        )}
 
         {torAsk != null && (
           <div data-tor-ask className="b-card p-4">
@@ -274,7 +290,9 @@ export default function ControlPanel({ dpiStatus, onStatusChange }) {
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="truncate text-[14px] font-semibold" dir="auto">{t('lastOpenedTitle', { host: last.host })}</span>
               <span className="truncate text-[12px]" style={{ color: 'var(--text-dim)' }}>
-                {t('lastOpenedVia', { strategy: last.strategy || '—', time: seconds(last.ms, language) })}
+                {/* A site opened with a technique already known has no time of its own. */}
+                {Number.isFinite(last.ms) ? t('lastOpenedVia', { strategy: last.strategy || '—', time: seconds(last.ms, language) })
+                  : last.strategy ? t('lastOpenedKnown', { strategy: last.strategy }) : t('wasBlocked')}
               </span>
             </div>
             <span className="shrink-0 text-[12px]" style={{ color: 'var(--text-faint)' }}>{ago(last.at, language)}</span>
@@ -324,13 +342,6 @@ function netLabel(n, language, t) {
   return text ? { Icon: kind ? kind.Icon : WifiIcon, text } : null;
 }
 
-/* "Sites opened: 12 · 2 h 14 min" (the units in the user's language). */
-function runningLine(t, language, s) {
-  const ms = s && s.stats && s.stats.uptime ? s.stats.uptime : 0;
-  const parts = [t('sitesOpened', { count: fmtInt(s && s.opened ? s.opened : 0, language) })];
-  if (ms >= 60000) parts.push(duration(ms, language));
-  return parts.join(' · ');
-}
 function fmtInt(n, language) {
   try { return new Intl.NumberFormat(language).format(n); } catch { return String(n); }
 }

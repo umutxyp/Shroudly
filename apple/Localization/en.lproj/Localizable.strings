@@ -85,8 +85,10 @@
 "helpOthers" = "Help people in censored countries";
 "helpOthersBodyConduit" = "People in countries that censor the internet can use a little of this device's connection to get past the blocks. On iPhone and iPad, Psiphon's free Conduit app does this, and you turn it on and off there. It is safe for you: they cannot reach your device or your network, and the sites they open never see your address.";
 "helpOthersConduit" = "Conduit (Psiphon)";
+"homeSitesOpened" = "Sites opened";
 "language" = "Language";
 "languageSystem" = "System default";
+"lastOpenedKnown" = "Was blocked · with {strategy}";
 "lastOpenedTitle" = "{host} opened";
 "lastOpenedVia" = "Was blocked · with {strategy}, {time}";
 "lastResort" = "When nothing else works: the Tor network";
@@ -200,7 +202,6 @@
 "shareOnlineCountDesc" = "Sends a random number that changes every launch, so the app can show how many copies are running. It is only sent while protection is on, so it travels the same protected path as the rest of your traffic. Turn it off if you would rather your network saw nothing from Shroudly at all.";
 "siteListHint" = "One domain per line. Subdomains are included automatically (discord.com also covers cdn.discord.com).";
 "siteListLabel" = "Sites routed through Shroudly";
-"sitesOpened" = "Sites opened: {count}";
 "snowflakeCounts" = "Helping now: {now} · Since it was turned on: {total}";
 "snowflakeDevice" = "Help through this device";
 "snowflakeFailed" = "It could not start: {error}";
@@ -212,12 +213,11 @@
 "start" = "Start protection";
 "startFailed" = "Could not start protection";
 "starting" = "Starting…";
-"statsDaily" = "Traffic opened per day";
+"statsDaily" = "Traffic per day";
 "statsDays" = "{count} days";
 "statsFirstTry" = "on the first try";
 "statsInactiveHint" = "Start protection to see live traffic.";
 "statsNoneYet" = "Sites Shroudly opens past a block show up here.";
-"statsOpenedTraffic" = "traffic opened";
 "statsSites" = "sites";
 "statsSpan" = "Period";
 "statsToday" = "Today";
@@ -256,6 +256,7 @@
 "upload" = "Upload";
 "uptime" = "Uptime";
 "versionLabel" = "Version {version}";
+"wasBlocked" = "Was blocked";
 "whatsNewApple" = "Every screen redesigned as on the computer: Protection shows your network, sites opened and the last one; Statistics shows the day, week or month with top sites; Logs are easier to search.";
 "whatsNewMac" = "Every screen redesigned as on the computer: Protection shows your network, sites opened and the last one; Statistics shows the day, week or month with top sites; Logs are easier to search.";
 "whatsNewOk" = "Got it";

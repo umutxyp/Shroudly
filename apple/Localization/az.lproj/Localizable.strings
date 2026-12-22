@@ -85,8 +85,10 @@
 "helpOthers" = "Senzuralı ölkələrdəki insanlara kömək et";
 "helpOthersBodyConduit" = "İnterneti senzura edən ölkələrdəki insanlar blokları keçmək üçün bu cihazın bağlantısının kiçik bir hissəsindən istifadə edə bilər. iPhone və iPad-də bunu Psiphon-un pulsuz Conduit tətbiqi edir, açıb-söndürmək də oradadır. Sizin üçün təhlükəsizdir: onlar cihazınıza və ya şəbəkənizə çata bilmir, açdıqları saytlar isə heç vaxt sizin ünvanınızı görmür.";
 "helpOthersConduit" = "Conduit (Psiphon)";
+"homeSitesOpened" = "Açılan saytlar";
 "language" = "Dil";
 "languageSystem" = "Sistem dili";
+"lastOpenedKnown" = "Bloklanmışdı · {strategy} ilə";
 "lastOpenedTitle" = "{host} açıldı";
 "lastOpenedVia" = "Bloklanmışdı · {strategy} ilə, {time}";
 "lastResort" = "Başqa heç nə işləməsə: Tor şəbəkəsi";
@@ -200,7 +202,6 @@
 "shareOnlineCountDesc" = "Hər açılışda dəyişən təsadüfi bir nömrə göndərir ki, tətbiq neçə nüsxənin işlədiyini göstərə bilsin. O, yalnız qoruma aktiv olanda göndərilir, yəni trafikinizin qalan hissəsi ilə eyni qorunan yolla gedir. Şəbəkənizin Shroudly-dən ümumiyyətlə heç nə görməməsini istəyirsinizsə, bunu söndürün.";
 "siteListHint" = "Hər sətirdə bir domen. Alt domenlər avtomatik daxil edilir (discord.com həm də cdn.discord.com-u əhatə edir).";
 "siteListLabel" = "Shroudly üzərindən keçən saytlar";
-"sitesOpened" = "{count} sayt açıldı";
 "snowflakeCounts" = "İndi kömək edilən: {now} · Açılandan bəri: {total}";
 "snowflakeDevice" = "Bu cihaz vasitəsilə kömək et";
 "snowflakeFailed" = "Başlamaq mümkün olmadı: {error}";
@@ -212,12 +213,11 @@
 "start" = "Qorumanı başlat";
 "startFailed" = "Qorumanı başlatmaq mümkün olmadı";
 "starting" = "Başladılır…";
-"statsDaily" = "Gündəlik açılan trafik";
+"statsDaily" = "Gündəlik trafik";
 "statsDays" = "{count} gün";
 "statsFirstTry" = "ilk cəhddə";
 "statsInactiveHint" = "Canlı trafiki görmək üçün qorumanı başladın.";
 "statsNoneYet" = "Shroudly-nin bloku keçib açdığı saytlar burada görünür.";
-"statsOpenedTraffic" = "açılan trafik";
 "statsSites" = "sayt";
 "statsSpan" = "Dövr";
 "statsToday" = "Bu gün";
@@ -256,6 +256,7 @@
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
+"wasBlocked" = "Bloklanmışdı";
 "whatsNewApple" = "Bütün ekranlar kompüterdəki kimi yeniləndi: Qoruma ekranı şəbəkənizi, açılan saytları və sonuncunu göstərir; Statistika bu günü, həftəni və ya ayı ən çox istifadə etdiyiniz saytlarla göstərir; Qeydləri oxumaq və axtarmaq daha asandır.";
 "whatsNewMac" = "Bütün ekranlar kompüterdəki kimi yeniləndi: Qoruma ekranı şəbəkənizi, açılan saytları və sonuncunu göstərir; Statistika bu günü, həftəni və ya ayı ən çox istifadə etdiyiniz saytlarla göstərir; Qeydləri oxumaq və axtarmaq daha asandır.";
 "whatsNewOk" = "Aydındır";
