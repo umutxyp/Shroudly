@@ -11,6 +11,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
+const { runZig } = require('./zig-run');
 const { versionRcFile } = require('./core-version-info');
 
 const root = path.join(__dirname, '..');
@@ -63,7 +64,7 @@ function buildWithZig(zig, targetKey) {
   const rc = win ? versionRcFile(t.bin) : null;
   const args = [...parts.slice(1), 'cc', '-target', t.zig, '-std=c11', '-O2', ...feat, '-o', out, ...sources, ...(rc ? [rc.file] : []), ...t.libs];
   console.log(`[core] zig -> ${targetKey}`);
-  try { execFileSync(parts[0], args, { stdio: 'inherit' }); }
+  try { runZig(parts[0], args); }
   catch (e) {
     // zig 0.14.1's resource compiler does not link on macOS: there the
     // program is built without its version info (releases build Windows'
