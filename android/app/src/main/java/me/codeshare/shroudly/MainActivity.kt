@@ -982,7 +982,16 @@ open class MainActivity : Activity() {
             }
         } catch (_: Exception) { null }
         homeNet.visibility = if (kind != null) View.VISIBLE else View.GONE
-        if (kind != null) homeNet.show(kind)
+        if (kind != null && homeNet.text.toString() != kind) {
+            homeNet.text = kind
+            // The Wi-Fi sign beside Wi-Fi, as on the desktop.
+            val icon = if (kind == "Wi-Fi") getDrawable(R.drawable.ic_wifi)?.mutate()?.apply {
+                val px = (14 * resources.displayMetrics.density).toInt()
+                setBounds(0, 0, px, px)
+                setTint(getColor(R.color.text_dim))
+            } else null
+            homeNet.setCompoundDrawablesRelative(icon, null, null, null)
+        }
     }
 
     /* The store card (StoreCards), once a run at most: only after the other
