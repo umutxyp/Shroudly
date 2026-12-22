@@ -216,7 +216,7 @@
     <string name="nationalOnlyHelp">Что ещё может помочь</string>
     <string name="nationalOnlyTitle">Работает только сеть этой страны</string>
     <string name="navFollow">Подписка</string>
-    <string name="navInfo">Сведения</string>
+    <string name="navInfo">О программе</string>
     <string name="navLogs">Журнал</string>
     <string name="navProtection">Защита</string>
     <string name="navSettings">Настройки</string>
@@ -326,6 +326,10 @@
     <string name="tapToStart">Нажмите, чтобы включить</string>
     <string name="tapToStop">Нажмите, чтобы остановить</string>
     <string name="testing">Проверка…</string>
+    <string name="theme">Тема</string>
+    <string name="themeDark">Тёмная</string>
+    <string name="themeLight">Светлая</string>
+    <string name="themeSystem">Как в системе</string>
     <string name="torAskCard">Ни один способ не открыл {host} в этой сети. Shroudly может открыть его через сеть Tor: гораздо медленнее (страницы и видео грузятся медленно), а некоторые сайты просят пройти капчу. Ваш ответ запоминается; его можно изменить в Настройках.</string>
     <string name="torAskNo">Нет</string>
     <string name="torAskNotice">Ни один способ не открыл {host} в этой сети. Shroudly может открыть его через сеть Tor, свой последний выход, но гораздо медленнее. Откройте Shroudly, чтобы разрешить или отказаться.</string>

@@ -461,10 +461,10 @@ struct ContentView: View {
             VStack(spacing: 8) {
                 Text(title)
                     .font(.title2.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Theme.text)
                 Text(controller.notice ?? subtitle)
                     .font(.callout)
-                    .foregroundStyle(controller.notice == nil ? Theme.secondaryText : .orange)
+                    .foregroundStyle(controller.notice == nil ? Theme.secondaryText : Theme.warn)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
                 // A copy that may not make a VPN: how to install one that can.
@@ -601,7 +601,7 @@ private struct Warning: View {
         VStack(alignment: .leading, spacing: 6) {
             Label(title, systemImage: "exclamationmark.triangle.fill")
                 .font(.callout.weight(.semibold))
-                .foregroundStyle(.orange)
+                .foregroundStyle(Theme.warn)
                 .fixedSize(horizontal: false, vertical: true)
             Text(text)
                 .font(.footnote)
@@ -629,7 +629,7 @@ private struct HelpCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Label(tr("helpNudgeTitle"), systemImage: "person.2.wave.2")
                 .font(.callout.weight(.semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Theme.text)
             Text(tr("helpNudgeBodyPhone"))
                 .font(.footnote)
                 .foregroundStyle(Theme.secondaryText)
@@ -661,7 +661,7 @@ private struct TorAskCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Label(tr("torAskTitle", ["host": host]), systemImage: "network")
                 .font(.callout.weight(.semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(Theme.text)
                 .fixedSize(horizontal: false, vertical: true)
             Text(tr("torAskCard", ["host": host]))
                 .font(.footnote)

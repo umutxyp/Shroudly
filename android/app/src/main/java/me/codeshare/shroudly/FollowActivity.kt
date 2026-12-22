@@ -26,7 +26,7 @@ import android.widget.Toast
  * (components/follow.json, tests/net/follow.test.js) and the Apple app's.
  */
 class FollowActivity : Activity() {
-    override fun attachBaseContext(base: android.content.Context) = super.attachBaseContext(Lang.wrap(base))
+    override fun attachBaseContext(base: android.content.Context) = super.attachBaseContext(Look.wrap(Lang.wrap(base)))
 
     data class Link(val name: String, val handle: String, val url: String)
 

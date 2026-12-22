@@ -54,7 +54,7 @@ struct ConnectionsView: View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(host).lineLimit(1).truncationMode(.middle)
-                Text(sub).font(.caption).foregroundStyle(isBlocked ? Color.orange : Theme.secondaryText)
+                Text(sub).font(.caption).foregroundStyle(isBlocked ? Theme.warn : Theme.secondaryText)
             }
             Spacer(minLength: 8)
             // Shroudly's own names: Allow if one was blocked before, never Block.

@@ -127,6 +127,9 @@ struct SettingsView: View {
             }
             }
             if show(.app) {
+            Section(tr("theme")) {
+                ThemePicker()
+            }
             #if !os(tvOS)
             Section(tr("accentColour")) {
                 AccentPicker()
@@ -273,7 +276,7 @@ struct SettingsView: View {
                     if let r = dnsResult {
                         Text(r.text)
                             .font(.footnote)
-                            .foregroundStyle(r.ok ? Theme.secondaryText : .orange)
+                            .foregroundStyle(r.ok ? Theme.secondaryText : Theme.warn)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -308,7 +311,7 @@ struct SettingsView: View {
                 if let serverError {
                     Text(serverError)
                         .font(.footnote)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Theme.warn)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let link = settings.ownServerLink {

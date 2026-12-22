@@ -326,6 +326,10 @@
     <string name="tapToStart">Ketuk untuk memulai</string>
     <string name="tapToStop">Ketuk untuk berhenti</string>
     <string name="testing">Menguji…</string>
+    <string name="theme">Tema</string>
+    <string name="themeDark">Gelap</string>
+    <string name="themeLight">Terang</string>
+    <string name="themeSystem">Ikuti sistem</string>
     <string name="torAskCard">Tidak ada teknik yang membuka {host} di jaringan ini. Shroudly bisa membukanya lewat jaringan Tor: jauh lebih lambat (halaman dan video dimuat pelan), dan beberapa situs meminta captcha. Jawabanmu disimpan; kamu bisa mengubahnya di Pengaturan.</string>
     <string name="torAskNo">Tidak</string>
     <string name="torAskNotice">Tidak ada teknik yang membuka {host} di jaringan ini. Shroudly bisa membukanya lewat jaringan Tor, jalan terakhirnya, tetapi jauh lebih lambat. Buka Shroudly untuk mengizinkan atau menolak.</string>

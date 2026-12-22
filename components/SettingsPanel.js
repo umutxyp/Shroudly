@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { exitWithPlace } from './exitPlace';
-import { ACCENTS, LOGO_ACCENT, LOGO_GROUPS, LOGO_IDS, applyAppearance, chooseLogo, logoSrc, readAppearance, readLogoAccent, setLogoAccent, useLogo } from './Appearance';
+import { ACCENTS, THEMES, LOGO_ACCENT, LOGO_GROUPS, LOGO_IDS, applyAppearance, chooseLogo, logoSrc, readAppearance, readLogoAccent, setLogoAccent, useLogo } from './Appearance';
 import {
   AlertTriangleIcon, CheckCircleIcon, CheckIcon, GlobeIcon, PaletteIcon, InfoIcon, LanguagesIcon, SearchIcon, ShieldAlertIcon,
   SpinnerIcon, XCircleIcon, ZapIcon,
@@ -1001,7 +1001,7 @@ export default function SettingsPanel({ active = false }) {
           narrow one or a long language; kept in sight while a long tab
           scrolls under them. */}
       <div role="tablist" aria-label={t('navSettings')}
-           className="card sticky top-0 z-10 grid grid-cols-2 gap-1 p-1 shadow-[0_8px_18px_-12px_rgba(0,0,0,0.7)] min-[420px]:grid-cols-4">
+           className="card sticky top-0 z-10 grid grid-cols-2 gap-1 p-1 shadow-soft min-[420px]:grid-cols-4">
         {SETTINGS_TABS.map(({ id, key }) => (
           <button key={id} type="button" role="tab" id={`${tabsId}-${id}`} aria-selected={tab === id}
                   aria-controls={`${tabsId}-panel`} data-settings-tab={id} onClick={() => setTab(id)}
@@ -1488,7 +1488,7 @@ export default function SettingsPanel({ active = false }) {
                       // The colours and Liquid glass live in the window, not in
                       // the settings file: back to a new install's too.
                       setLogoAccent(false); setLogoAccentOn(false);
-                      setAppearance({ accent: 'sky', surface: 'solid' });
+                      setAppearance({ accent: 'sky', surface: 'solid', theme: 'system' });
                       chooseLogo('classic', false);
                       window.electron?.resetSettings?.();
                     }}
@@ -1505,6 +1505,17 @@ export default function SettingsPanel({ active = false }) {
         </Section>
         {/* Appearance: after what Shroudly does, not before it */}
         <Section title={t('appearance')} Icon={PaletteIcon}>
+          {/* Light or dark: the system's by default, as the phones do. */}
+          <p className="mb-2 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('theme')}</p>
+          <div role="group" aria-label={t('theme')} data-theme-pick className="mb-4 grid grid-cols-3 gap-1.5">
+            {THEMES.map((id) => (
+              <button key={id} type="button" aria-pressed={(look.theme || 'system') === id}
+                      onClick={() => setAppearance({ theme: id })}
+                      className="chip min-w-0 rounded-full px-2 py-2 text-center text-[12.5px] font-semibold leading-tight">
+                <span className="block truncate">{t(id === 'system' ? 'themeSystem' : id === 'light' ? 'themeLight' : 'themeDark')}</span>
+              </button>
+            ))}
+          </div>
           <p className="mb-3 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('accentColour')}</p>
           {/* A nine-column grid rather than a wrapping row: the swatches scale
               with the window instead of spilling into a stray second line at

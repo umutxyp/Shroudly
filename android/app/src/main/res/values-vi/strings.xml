@@ -326,6 +326,10 @@
     <string name="tapToStart">Chạm để bắt đầu</string>
     <string name="tapToStop">Chạm để dừng</string>
     <string name="testing">Đang kiểm tra…</string>
+    <string name="theme">Giao diện</string>
+    <string name="themeDark">Tối</string>
+    <string name="themeLight">Sáng</string>
+    <string name="themeSystem">Theo hệ thống</string>
     <string name="torAskCard">Không kỹ thuật nào mở được {host} trên mạng này. Shroudly có thể mở nó qua mạng Tor: chậm hơn nhiều (trang và video tải chậm), và một số trang yêu cầu captcha. Câu trả lời của bạn được lưu; bạn có thể đổi trong Cài đặt.</string>
     <string name="torAskNo">Không</string>
     <string name="torAskNotice">Không kỹ thuật nào mở được {host} trên mạng này. Shroudly có thể mở nó qua mạng Tor, lối thoát cuối cùng, nhưng chậm hơn nhiều. Mở Shroudly để cho phép hoặc từ chối.</string>

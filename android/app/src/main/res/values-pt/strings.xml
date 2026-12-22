@@ -220,7 +220,7 @@
     <string name="navLogs">Registros</string>
     <string name="navProtection">Proteção</string>
     <string name="navSettings">Ajustes</string>
-    <string name="navStats">Métricas</string>
+    <string name="navStats">Estatísticas</string>
     <string name="noLogs">Ainda não há entradas de registro</string>
     <string name="notProtected">Sem proteção</string>
     <string name="noticeClose">Fechar</string>
@@ -326,6 +326,10 @@
     <string name="tapToStart">Toque para iniciar</string>
     <string name="tapToStop">Toque para parar</string>
     <string name="testing">Testando…</string>
+    <string name="theme">Tema</string>
+    <string name="themeDark">Escuro</string>
+    <string name="themeLight">Claro</string>
+    <string name="themeSystem">Sistema</string>
     <string name="torAskCard">Nenhuma técnica abriu {host} nesta rede. O Shroudly pode abri-lo pela rede Tor: bem mais lento (páginas e vídeos carregam devagar), e alguns sites pedem um captcha. Sua resposta fica guardada; você pode mudá-la nos Ajustes.</string>
     <string name="torAskNo">Não</string>
     <string name="torAskNotice">Nenhuma técnica abriu {host} nesta rede. O Shroudly pode abri-lo pela rede Tor, seu último recurso, mas bem mais devagar. Abra o Shroudly para permitir ou recusar.</string>

@@ -170,19 +170,23 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onSupport }) {
         {/* The orb — the one bold moment: Shroudly's logo on dark glass,
             its eye shut while off and open once on (the same on the phones
             and the Mac App Store app). */}
-        <div className="power-shield relative flex shrink-0 items-center justify-center" aria-hidden
-             data-look={warned ? 'warn' : active ? 'on' : (loading || starting) ? 'busy' : 'off'}>
+        {/* A press on it starts or stops, as on the phones; the button
+            below stays the one the keyboard and screen readers use. */}
+        <button type="button" tabIndex={-1} aria-hidden data-orb
+                onClick={onClick} disabled={loading || starting || repair === 'busy'}
+                className="power-shield relative flex shrink-0 items-center justify-center"
+                data-look={warned ? 'warn' : active ? 'on' : (loading || starting) ? 'busy' : 'off'}>
           <span className="power-glow absolute rounded-full" />
-          <div className="power-disc relative flex items-center justify-center rounded-full">
+          <span className="power-disc relative flex items-center justify-center rounded-full">
             {/* Another logo chosen (Settings, Appearance): that one, dimmed
                 while off, as everywhere else the app shows its icon. */}
             {logo === 'classic' ? <>
               <img src="./mark-closed.png" alt="" draggable={false} className="power-mark power-mark-closed absolute select-none" />
               <img src="./mark-open.png" alt="" draggable={false} className="power-mark power-mark-open absolute select-none" />
             </> : <img src={logoSrc(logo)} alt="" draggable={false} className="power-mark power-logo absolute select-none rounded-[22%]" />}
-          </div>
+          </span>
           {(loading || starting) && <span className="power-turn absolute rounded-full" />}
-        </div>
+        </button>
 
         {/* Status text */}
         <div ref={statusRef} className="w-full max-w-sm text-center" aria-live="polite">

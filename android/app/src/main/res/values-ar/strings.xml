@@ -326,6 +326,10 @@
     <string name="tapToStart">انقر للبدء</string>
     <string name="tapToStop">انقر للإيقاف</string>
     <string name="testing">جارٍ الاختبار…</string>
+    <string name="theme">المظهر</string>
+    <string name="themeDark">داكن</string>
+    <string name="themeLight">فاتح</string>
+    <string name="themeSystem">حسب النظام</string>
     <string name="torAskCard">لم تفتح أي تقنية {host} على هذه الشبكة. يمكن لـ Shroudly فتحه عبر شبكة Tor: أبطأ بكثير (تُحمَّل الصفحات ومقاطع الفيديو ببطء)، وبعض المواقع تطلب اختبار captcha. يُحفظ جوابك؛ ويمكنك تغييره من الإعدادات.</string>
     <string name="torAskNo">لا</string>
     <string name="torAskNotice">لم تفتح أي تقنية {host} على هذه الشبكة. يمكن لـ Shroudly فتحه عبر شبكة Tor، الملاذ الأخير، لكن بشكل أبطأ بكثير. افتح Shroudly للسماح أو الرفض.</string>

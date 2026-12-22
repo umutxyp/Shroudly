@@ -31,6 +31,7 @@ struct ShroudlyApp: App {
     @AppStorage(Accent.key) private var accent = Accent.defaultId
     @AppStorage(Accent.followKey) private var accentFollows = false
     @AppStorage(Logos.key) private var logo = "classic"
+    @AppStorage(Look.key) private var look = "system"
 
     var body: some Scene {
         #if os(macOS)
@@ -54,7 +55,9 @@ struct ShroudlyApp: App {
     private var root: some View {
         screen
             .environmentObject(controller)
-            .preferredColorScheme(.dark)
+            // Light or dark: the system's, or the one picked in Settings (Look).
+            .onAppear { Look.apply(look) }
+            .onChange(of: look) { v in Look.apply(v) }
             .tint(Accent.color(Accent.effective(accent, follows: accentFollows, logo: logo)))
             .task {
                 #if os(macOS)

@@ -227,6 +227,10 @@
 "tagline" = "Koʻrinmas. Toʻxtatib boʻlmas.";
 "tapToStart" = "Boshlash uchun bosing";
 "tapToStop" = "To‘xtatish uchun bosing";
+"theme" = "Mavzu";
+"themeDark" = "Tungi";
+"themeLight" = "Yorugʻ";
+"themeSystem" = "Tizimdagidek";
 "torAskCard" = "Bu tarmoqda hech bir usul {host} saytini ocha olmadi. Shroudly uni Tor tarmog'i orqali ochishi mumkin: ancha sekin (sahifalar va videolar sekin yuklanadi), ba'zi saytlar captcha so'raydi. Javobingiz saqlanadi; uni Sozlamalarda o'zgartirishingiz mumkin.";
 "torAskNo" = "Yo'q";
 "torAskNotice" = "Bu tarmoqda hech bir usul {host} saytini ocha olmadi. Shroudly uni so'nggi chorasi — Tor tarmog'i orqali ochishi mumkin, lekin ancha sekinroq. Ruxsat berish yoki rad etish uchun Shroudly'ni oching.";

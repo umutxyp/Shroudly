@@ -129,7 +129,7 @@
 "navLogs" = "Journal";
 "navProtection" = "Protection";
 "navSettings" = "Réglages";
-"navStats" = "Stats";
+"navStats" = "Statistiques";
 "noLogs" = "Aucune entrée pour le moment";
 "noLogsFiltered" = "Aucune entrée ne correspond à ce filtre";
 "notProtected" = "Non protégé";
@@ -227,6 +227,10 @@
 "tagline" = "Invisible. Imparable.";
 "tapToStart" = "Touchez pour démarrer";
 "tapToStop" = "Touchez pour arrêter";
+"theme" = "Thème";
+"themeDark" = "Sombre";
+"themeLight" = "Clair";
+"themeSystem" = "Système";
 "torAskCard" = "Aucune technique n'a ouvert {host} sur ce réseau. Shroudly peut l'ouvrir via le réseau Tor : beaucoup plus lent (les pages et les vidéos chargent lentement), et certains sites demandent un captcha. Ta réponse est gardée ; tu peux la changer dans les Réglages.";
 "torAskNo" = "Non";
 "torAskNotice" = "Aucune technique n'a ouvert {host} sur ce réseau. Shroudly peut l'ouvrir via le réseau Tor, son dernier recours, mais beaucoup plus lentement. Ouvre Shroudly pour l'autoriser ou refuser.";

@@ -227,6 +227,10 @@
 "tagline" = "Tak terlihat. Tak terhentikan.";
 "tapToStart" = "Ketuk untuk memulai";
 "tapToStop" = "Ketuk untuk berhenti";
+"theme" = "Tema";
+"themeDark" = "Gelap";
+"themeLight" = "Terang";
+"themeSystem" = "Ikuti sistem";
 "torAskCard" = "Tidak ada teknik yang membuka {host} di jaringan ini. Shroudly bisa membukanya lewat jaringan Tor: jauh lebih lambat (halaman dan video dimuat pelan), dan beberapa situs meminta captcha. Jawabanmu disimpan; kamu bisa mengubahnya di Pengaturan.";
 "torAskNo" = "Tidak";
 "torAskNotice" = "Tidak ada teknik yang membuka {host} di jaringan ini. Shroudly bisa membukanya lewat jaringan Tor, jalan terakhirnya, tetapi jauh lebih lambat. Buka Shroudly untuk mengizinkan atau menolak.";

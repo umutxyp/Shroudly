@@ -326,6 +326,10 @@
     <string name="tapToStart">タップして開始</string>
     <string name="tapToStop">タップして停止</string>
     <string name="testing">テスト中…</string>
+    <string name="theme">テーマ</string>
+    <string name="themeDark">ダーク</string>
+    <string name="themeLight">ライト</string>
+    <string name="themeSystem">システムに合わせる</string>
     <string name="torAskCard">このネットワークでは、どの手法でも {host} を開けませんでした。Shroudly は Tor ネットワーク経由で開けます。かなり遅く（ページや動画の読み込みが遅くなります）、captcha を求めるサイトもあります。回答は保存され、設定で変更できます。</string>
     <string name="torAskNo">いいえ</string>
     <string name="torAskNotice">このネットワークでは、どの手法でも {host} を開けませんでした。Shroudly は最後の手段である Tor ネットワーク経由で開けますが、かなり遅くなります。許可するか断るには Shroudly を開いてください。</string>

@@ -227,6 +227,10 @@
 "tagline" = "Vô hình. Không thể ngăn cản.";
 "tapToStart" = "Chạm để bắt đầu";
 "tapToStop" = "Chạm để dừng";
+"theme" = "Giao diện";
+"themeDark" = "Tối";
+"themeLight" = "Sáng";
+"themeSystem" = "Theo hệ thống";
 "torAskCard" = "Không kỹ thuật nào mở được {host} trên mạng này. Shroudly có thể mở nó qua mạng Tor: chậm hơn nhiều (trang và video tải chậm), và một số trang yêu cầu captcha. Câu trả lời của bạn được lưu; bạn có thể đổi trong Cài đặt.";
 "torAskNo" = "Không";
 "torAskNotice" = "Không kỹ thuật nào mở được {host} trên mạng này. Shroudly có thể mở nó qua mạng Tor, lối thoát cuối cùng, nhưng chậm hơn nhiều. Mở Shroudly để cho phép hoặc từ chối.";

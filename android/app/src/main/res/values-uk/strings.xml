@@ -326,6 +326,10 @@
     <string name="tapToStart">Торкніться, щоб увімкнути</string>
     <string name="tapToStop">Торкніться, щоб зупинити</string>
     <string name="testing">Перевірка…</string>
+    <string name="theme">Тема</string>
+    <string name="themeDark">Темна</string>
+    <string name="themeLight">Світла</string>
+    <string name="themeSystem">Як у системі</string>
     <string name="torAskCard">Жоден спосіб не відкрив {host} у цій мережі. Shroudly може відкрити його через мережу Tor: набагато повільніше (сторінки й відео вантажаться повільно), а деякі сайти просять пройти капчу. Вашу відповідь запам\'ятовано; її можна змінити в Налаштуваннях.</string>
     <string name="torAskNo">Ні</string>
     <string name="torAskNotice">Жоден спосіб не відкрив {host} у цій мережі. Shroudly може відкрити його через мережу Tor, свій останній вихід, але набагато повільніше. Відкрийте Shroudly, щоб дозволити або відмовитися.</string>

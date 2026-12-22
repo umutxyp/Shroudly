@@ -125,7 +125,7 @@ struct StatsView: View {
                     }
                 }
                 .font((StatsView.oneRow ? Font.callout : Font.title3).weight(.semibold).monospacedDigit())
-                .foregroundStyle(.white)
+                .foregroundStyle(Theme.text)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 if let sub {

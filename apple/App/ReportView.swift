@@ -66,10 +66,10 @@ struct ReportView: View {
                     Text(tr("reportWhatHint")).font(.footnote).foregroundStyle(Theme.secondaryText)
                     Text("\(count) / \(Report.whatMax)")
                         .font(.caption.monospacedDigit())
-                        .foregroundStyle(count > 0 && count < Report.whatMin ? .orange : Theme.secondaryText)
+                        .foregroundStyle(count > 0 && count < Report.whatMin ? Theme.warn : Theme.secondaryText)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                     if count >= Report.whatMin && !Report.whatOk(fields.what) {
-                        Text(tr("reportBadWhat")).font(.footnote).foregroundStyle(.orange)
+                        Text(tr("reportBadWhat")).font(.footnote).foregroundStyle(Theme.warn)
                     }
                 } header: {
                     Text(tr("reportWhat"))
@@ -83,7 +83,7 @@ struct ReportView: View {
                         #endif
                         .autocorrectionDisabled()
                     if fields.contact.trimmingCharacters(in: .whitespaces).count > 3 && !Report.contactOk(fields.contact) {
-                        Text(tr("reportBadContact")).font(.footnote).foregroundStyle(.orange)
+                        Text(tr("reportBadContact")).font(.footnote).foregroundStyle(Theme.warn)
                     }
                 }
                 // One box: the report with the log, and the privacy policy, a
@@ -95,9 +95,9 @@ struct ReportView: View {
                 }
                 Section {
                     if wait.seconds > 0 {
-                        Text(rateText(wait.limit)).foregroundStyle(.orange)
+                        Text(rateText(wait.limit)).foregroundStyle(Theme.warn)
                     } else if let f = failure {
-                        Text(f).foregroundStyle(.orange)
+                        Text(f).foregroundStyle(Theme.warn)
                     }
                     Button {
                         Task { await submit() }

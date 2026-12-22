@@ -326,6 +326,10 @@
     <string name="tapToStart">Баштоо үчүн басыңыз</string>
     <string name="tapToStop">Токтотуу үчүн басыңыз</string>
     <string name="testing">Текшерилүүдө…</string>
+    <string name="theme">Тема</string>
+    <string name="themeDark">Күңүрт</string>
+    <string name="themeLight">Ачык</string>
+    <string name="themeSystem">Системадагыдай</string>
     <string name="torAskCard">Бул тармакта эч бир ыкма {host} сайтын ачкан жок. Shroudly аны Tor тармагы аркылуу ача алат: бир топ жайыраак (барактар жана видеолор жай жүктөлөт), айрым сайттар captcha сурайт. Жообуңуз сакталат; аны Жөндөөлөрдөн өзгөртө аласыз.</string>
     <string name="torAskNo">Жок</string>
     <string name="torAskNotice">Бул тармакта эч бир ыкма {host} сайтын ачкан жок. Shroudly аны акыркы жолу — Tor тармагы аркылуу ача алат, бирок бир топ жайыраак. Уруксат берүү же баш тартуу үчүн Shroudly\'ди ачыңыз.</string>

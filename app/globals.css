@@ -9,21 +9,21 @@
    lives here; components only reference these variables.
    ───────────────────────────────────────────────────────────────────────── */
 :root {
-  --bg:            #0b0f17;
-  --bg-sunk:       #080b12;
-  --surface:       #121826;
+  --bg:            #070b16;
+  --bg-sunk:       #050812;
+  --surface:       #0e1526;
   /* What floats above everything else (menus, toasts, the tour card): never
      see-through, whatever the surface style. */
-  --surface-pop:   #151c2b;
-  --surface-2:     #161d2e;
-  --surface-hover: #1d2638;
-  --surface-press: #222c40;
-  --line:          rgba(148, 163, 184, 0.12);
-  --line-strong:   rgba(148, 163, 184, 0.22);
+  --surface-pop:   #111a2e;
+  --surface-2:     #121b30;
+  --surface-hover: #19243b;
+  --surface-press: #1f2c47;
+  --line:          rgba(148, 170, 210, 0.13);
+  --line-strong:   rgba(148, 170, 210, 0.24);
 
-  --text:          #e8edf6;
-  --text-dim:      #a3afc4;   /* ≈ 8:1 on --surface */
-  --text-faint:    #7d89a1;   /* ≈ 5:1 on --surface (AA for small text) */
+  --text:          #eaf0ff;
+  --text-dim:      #9aa8c7;   /* ≈ 7.6:1 on --surface */
+  --text-faint:    #7d8bab;   /* ≈ 5.3:1 on --surface (AA for small text) */
 
   --accent:        #38bdf8;
   --accent-hover:  #5ccafa;
@@ -52,10 +52,18 @@
   /* Windows and Linux draw their own caption buttons on a solid strip, and
      Electron needs a concrete colour for it. Keeping it here means the strip
      follows the theme instead of staying the one colour it was born with. */
-  --titlebar:    #0b0f17;
+  --titlebar:    #070b16;
+  /* The floating tab bar and the orb: lifted off the page by a shadow that
+     reads on the theme's own background. */
+  --shadow-dock: 0 10px 30px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --shadow-orb:  0 14px 34px rgba(0, 0, 0, 0.5);
+  --shadow-soft: 0 8px 18px -12px rgba(0, 0, 0, 0.7);
+  --orb-edge:    rgba(255, 255, 255, 0.10);
+  --orb-shine:   rgba(255, 255, 255, 0.07);
+  --mark-shadow: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
 
-  --radius:    16px;
-  --radius-sm: 11px;
+  --radius:    18px;
+  --radius-sm: 12px;
   --radius-lg: 22px;
 
   /* System fonts that cover every UI language on Windows, macOS and Linux:
@@ -69,6 +77,64 @@
   --font-mono: ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, 'DejaVu Sans Mono', monospace;
 
   color-scheme: dark;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Light.
+
+   The same design by day: the system's light look, or the one picked in
+   Settings → Appearance (Appearance.js sets data-theme). Same relationships
+   as the dark tokens; every text colour measured at 4.5:1 or more against
+   the background and the cards, and white on every solid accent.
+   ───────────────────────────────────────────────────────────────────────── */
+:root[data-theme="light"] {
+  --bg:            #f3f6fb;
+  --bg-sunk:       #eaeff7;
+  --surface:       #ffffff;
+  --surface-pop:   #ffffff;
+  --surface-2:     #f4f7fc;
+  --surface-hover: #ebf0f8;
+  --surface-press: #e1e8f3;
+  --line:          rgba(15, 30, 60, 0.09);
+  --line-strong:   rgba(15, 30, 60, 0.17);
+
+  --text:          #0b1220;
+  --text-dim:      #46536b;   /* ≈ 7.2:1 on --bg */
+  --text-faint:    #626e87;   /* ≈ 4.7:1 on --bg */
+
+  --accent:        #0270ad;
+  --accent-hover:  #0383c9;
+  --accent-deep:   #1d4ed8;
+  --accent-soft:   rgba(2, 112, 173, 0.10);
+  --accent-line:   rgba(2, 112, 173, 0.34);
+  --on-accent:     #ffffff;
+
+  --ok:          #047857;
+  --ok-soft:     rgba(4, 120, 87, 0.10);
+  --ok-line:     rgba(4, 120, 87, 0.30);
+  --warn:        #b45309;
+  --warn-hover:  #c2610f;
+  --warn-soft:   rgba(180, 83, 9, 0.10);
+  --warn-line:   rgba(180, 83, 9, 0.32);
+  --on-warn:     #ffffff;
+  --danger:      #c8211f;
+  --danger-soft: rgba(200, 33, 31, 0.08);
+  --danger-line: rgba(200, 33, 31, 0.32);
+  --on-danger:   #ffffff;
+  --danger-solid:#c8211f;
+
+  --knob:        #ffffff;
+  --shadow-pop:  0 18px 44px rgba(15, 30, 60, 0.16), 0 2px 8px rgba(15, 30, 60, 0.08);
+  --shadow-dock: 0 10px 28px rgba(15, 30, 60, 0.12), 0 1px 2px rgba(15, 30, 60, 0.06);
+  --shadow-orb:  0 14px 32px rgba(15, 30, 60, 0.16);
+  --shadow-soft: 0 8px 18px -12px rgba(15, 30, 60, 0.35);
+  --orb-edge:    rgba(15, 30, 60, 0.08);
+  --orb-shine:   rgba(255, 255, 255, 0.9);
+  --mark-shadow: drop-shadow(0 4px 10px rgba(15, 30, 60, 0.18));
+  --selection:   rgba(2, 112, 173, 0.20);
+  --titlebar:    #f3f6fb;
+
+  color-scheme: light;
 }
 
 /* Per-script font priorities so the right glyphs win (e.g. Japanese kanji
@@ -234,6 +300,7 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .tab:hover { background: var(--surface-hover); color: var(--text); }
 .tab[aria-selected='true'] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-line); }
 
+.shadow-soft { box-shadow: var(--shadow-soft); }
 .row-hover { transition: background-color 0.15s; }
 .row-hover:hover { background: var(--surface-hover); }
 
@@ -244,7 +311,15 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .win-btn-close:hover { background: var(--danger-solid); color: var(--on-danger); }
 .win-btn:focus-visible { outline-offset: -2px; }
 
-/* bottom navigation */
+/* bottom navigation: a capsule floating over the bottom edge, the same on
+   the phones and the Mac App Store app. */
+.dock { background: transparent; }
+.nav-capsule {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 9999px;
+  box-shadow: var(--shadow-dock);
+}
 .nav-btn { color: var(--text-faint); transition: color 0.15s, background-color 0.15s; }
 .nav-btn { position: relative; }
 /* The hover wash is a rounded inset, not a full-height block. Against the
@@ -254,32 +329,25 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .nav-btn:hover::before {
   content: '';
   position: absolute;
-  inset: 4px 6px;
-  border-radius: 10px;
-  background: rgba(148, 163, 184, 0.07);
+  inset: 3px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--text-faint) 12%, transparent);
   pointer-events: none;
 }
 .nav-btn[aria-current='page'] { color: var(--accent); }
 /* Not by hue alone: the current tab's icon sits on a soft pill and carries a bar. */
+/* Not by hue alone: the current tab's icon sits on a filled pill with an edge. */
 .nav-btn[aria-current='page']::before {
   content: '';
   position: absolute;
-  inset: 6px 18%;
-  border-radius: 12px;
+  inset: 3px;
+  border-radius: 9999px;
   background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
   pointer-events: none;
 }
-.nav-btn[aria-current='page']::after {
-  content: '';
-  position: absolute;
-  inset-inline: 30%;
-  top: 0;
-  height: 2px;
-  border-radius: 0 0 2px 2px;
-  background: currentColor;
-  pointer-events: none;
-}
-.nav-btn:focus-visible { outline-offset: -3px; border-radius: 10px; }
+.nav-btn > * { position: relative; }
+.nav-btn:focus-visible { outline-offset: -2px; border-radius: 9999px; }
 
 /* switch */
 .switch-track { background: var(--surface-press); border: 1px solid var(--line-strong); transition: background-color 0.2s, border-color 0.2s; }
@@ -343,16 +411,16 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .power-disc {
   width: var(--shield); height: var(--shield); overflow: hidden;
   background:
-    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 255, 255, 0.07), transparent 70%),
+    radial-gradient(ellipse 80% 50% at 50% 0%, var(--orb-shine), transparent 70%),
     linear-gradient(180deg, var(--surface-hover), var(--surface));
-  box-shadow: inset 0 0 0 1.2px rgba(255, 255, 255, 0.10), 0 12px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 0 0 1.2px var(--orb-edge), var(--shadow-orb);
   transition: background 0.5s ease, box-shadow 0.5s ease;
 }
 .power-shield:is([data-look='on'], [data-look='warn']) .power-disc {
   background:
-    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 255, 255, 0.07), transparent 70%),
+    radial-gradient(ellipse 80% 50% at 50% 0%, var(--orb-shine), transparent 70%),
     linear-gradient(180deg, color-mix(in srgb, var(--tint) 20%, var(--surface)), var(--surface));
-  box-shadow: inset 0 0 0 1.2px color-mix(in srgb, var(--tint) 50%, transparent), 0 12px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 0 0 1.2px color-mix(in srgb, var(--tint) 50%, transparent), var(--shadow-orb);
 }
 /* A soft light round the disc while protected, as from a lamp behind it:
  * blurred shadows, which fade out with no edge and no rings (a radial
@@ -363,13 +431,21 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
               0 0 calc(var(--shield) * 0.5) calc(var(--shield) * 0.12) color-mix(in srgb, var(--tint) 15%, transparent);
 }
 .power-shield:is([data-look='on'], [data-look='warn']) .power-glow { opacity: 1; }
-.power-mark { width: 56%; height: 56%; object-fit: contain; transition: opacity 0.5s ease; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5)); }
+.power-mark { width: 56%; height: 56%; object-fit: contain; transition: opacity 0.5s ease; filter: var(--mark-shadow); }
 .power-mark-open { opacity: 0; }
 .power-shield:not([data-look='off']) .power-mark-open { opacity: 1; }
 .power-shield:not([data-look='off']) .power-mark-closed { opacity: 0; }
 /* Another logo chosen: the logo itself, dimmed and greyed while off. */
 .power-logo { transition: opacity 0.5s ease, filter 0.5s ease; }
-.power-shield[data-look='off'] .power-logo { opacity: 0.5; filter: grayscale(0.7) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5)); }
+.power-shield[data-look='off'] .power-logo { opacity: 0.5; filter: grayscale(0.7) var(--mark-shadow); }
+/* The orb is also the switch (as on the phones): a press on it does what the
+   button under it does. A mouse target only — the button stays the one the
+   keyboard and screen readers use, so nothing is said twice. */
+button.power-shield { padding: 0; border-radius: 9999px; -webkit-tap-highlight-color: transparent; }
+button.power-shield:not(:disabled) .power-disc { transition: background 0.5s ease, box-shadow 0.5s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+button.power-shield:hover:not(:disabled) .power-disc { transform: scale(1.025); }
+button.power-shield:active:not(:disabled) .power-disc { transform: scale(0.97); }
+button.power-shield:disabled { cursor: default; }
 .power-turn {
   width: calc(var(--shield) + 8px); height: calc(var(--shield) + 8px);
   border: 2px solid transparent; border-top-color: var(--tint);
@@ -544,15 +620,12 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
   backdrop-filter: blur(26px) saturate(150%);
   -webkit-backdrop-filter: blur(26px) saturate(150%);
 }
-/* The bottom of the frame is one piece, plain like the title-bar strip at the
-   top: the tab bar and the footer share its colour, and the light stays in
-   the content above them. */
-:root[data-surface="glass"] nav,
-:root[data-surface="glass"] footer {
-  background: var(--titlebar) !important;
+/* The floating tab bar: the same material, denser, with a lit top edge. */
+:root[data-surface="glass"] nav.nav-capsule {
+  background: color-mix(in oklab, var(--titlebar) 82%, transparent) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), var(--shadow-dock);
 }
 :root[data-surface="glass"] header { box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.06); }
-:root[data-surface="glass"] nav    { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
 
 /* The gradient ends short of the deepest shade, so the dark text keeps
    4.5:1 to its bottom edge (indigo's measured 4.39:1). */
@@ -569,6 +642,52 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.32),
     0 8px 22px color-mix(in oklab, var(--state) 34%, transparent);
+}
+
+/* Glass by day: a white frost over a pale wash of the accent. */
+:root[data-theme="light"][data-surface="glass"] {
+  --surface:       rgba(255, 255, 255, 0.66);
+  --surface-2:     rgba(255, 255, 255, 0.52);
+  --surface-pop:   #ffffff;
+  --surface-hover: rgba(255, 255, 255, 0.86);
+  --surface-press: rgba(235, 240, 248, 0.92);
+  --line:          rgba(15, 30, 60, 0.10);
+  --line-strong:   rgba(15, 30, 60, 0.18);
+  --bg-sunk:       rgba(15, 30, 60, 0.03);
+  --titlebar:      #eef2f9;
+}
+:root[data-theme="light"][data-surface="glass"] .shell {
+  background:
+    radial-gradient(66% 34% at 50% -8%, color-mix(in oklab, var(--accent) 16%, transparent) 0%, transparent 64%),
+    radial-gradient(120% 54% at 50% -12%, color-mix(in oklab, var(--accent-deep) 12%, transparent) 0%, transparent 66%),
+    radial-gradient(100% 52% at 50% 106%, color-mix(in oklab, var(--accent) 10%, transparent) 0%, transparent 66%),
+    linear-gradient(170deg, color-mix(in oklab, var(--accent) 6%, #f6f8fc) 0%, #eef2f8 58%) !important;
+}
+:root[data-theme="light"][data-surface="glass"] .card,
+:root[data-theme="light"][data-surface="glass"] .card-2 {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 30px rgba(15, 30, 60, 0.08);
+}
+:root[data-theme="light"][data-surface="glass"] header { background: rgba(255, 255, 255, 0.55) !important; box-shadow: inset 0 -1px 0 rgba(15, 30, 60, 0.06); }
+:root[data-theme="light"][data-surface="glass"] nav.nav-capsule { background: rgba(255, 255, 255, 0.82) !important; box-shadow: inset 0 1px 0 #fff, var(--shadow-dock); }
+:root[data-theme="light"][data-surface="glass"] :is(.btn-primary, .btn-state) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 20px color-mix(in oklab, var(--accent) 24%, transparent); }
+:root[data-theme="light"] .shell {
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(2, 112, 173, 0.07), transparent 60%),
+    var(--bg);
+}
+
+/* Each accent by day: the same family, deep enough for white text on it and
+   for its own text on white (4.5:1 or more). */
+:root[data-theme="light"][data-accent="violet"]  { --accent: #7c3aed; --accent-hover: #8b5cf6; --accent-deep: #6d28d9; --accent-soft: rgba(124, 58, 237, 0.10); --accent-line: rgba(124, 58, 237, 0.34); --on-accent: #fff; --selection: rgba(124, 58, 237, 0.20); }
+:root[data-theme="light"][data-accent="emerald"] { --accent: #047857; --accent-hover: #059669; --accent-deep: #065f46; --accent-soft: rgba(4, 120, 87, 0.10); --accent-line: rgba(4, 120, 87, 0.34); --on-accent: #fff; --selection: rgba(4, 120, 87, 0.20); }
+:root[data-theme="light"][data-accent="amber"]   { --accent: #b45309; --accent-hover: #c2610f; --accent-deep: #92400e; --accent-soft: rgba(180, 83, 9, 0.10); --accent-line: rgba(180, 83, 9, 0.34); --on-accent: #fff; --selection: rgba(180, 83, 9, 0.18); }
+:root[data-theme="light"][data-accent="rose"]    { --accent: #cf1b45; --accent-hover: #e11d48; --accent-deep: #9f1239; --accent-soft: rgba(207, 27, 69, 0.09); --accent-line: rgba(207, 27, 69, 0.32); --on-accent: #fff; --selection: rgba(207, 27, 69, 0.18); }
+:root[data-theme="light"][data-accent="pink"]    { --accent: #c0267a; --accent-hover: #db2777; --accent-deep: #9d174d; --accent-soft: rgba(192, 38, 122, 0.09); --accent-line: rgba(192, 38, 122, 0.32); --on-accent: #fff; --selection: rgba(192, 38, 122, 0.18); }
+:root[data-theme="light"][data-accent="teal"]    { --accent: #0f766e; --accent-hover: #0d9488; --accent-deep: #115e59; --accent-soft: rgba(15, 118, 110, 0.10); --accent-line: rgba(15, 118, 110, 0.34); --on-accent: #fff; --selection: rgba(15, 118, 110, 0.20); }
+:root[data-theme="light"][data-accent="indigo"]  { --accent: #4f46e5; --accent-hover: #6366f1; --accent-deep: #3730a3; --accent-soft: rgba(79, 70, 229, 0.10); --accent-line: rgba(79, 70, 229, 0.34); --on-accent: #fff; --selection: rgba(79, 70, 229, 0.20); }
+:root[data-theme="light"][data-accent="lime"]    { --accent: #4d7c0f; --accent-hover: #5b8f14; --accent-deep: #3f6212; --accent-soft: rgba(77, 124, 15, 0.10); --accent-line: rgba(77, 124, 15, 0.34); --on-accent: #fff; --selection: rgba(77, 124, 15, 0.20); }
+:root[data-theme="light"][data-accent="amber"], :root[data-theme="light"][data-accent="rose"], :root[data-theme="light"][data-accent="pink"] {
+  --state: #0270ad; --state-hover: #0383c9; --state-deep: #1d4ed8; --state-soft: rgba(2, 112, 173, 0.10); --state-line: rgba(2, 112, 173, 0.34); --on-state: #fff;
 }
 
 /* Someone who asked for less transparency gets the colour without the cost. */
@@ -591,6 +710,9 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
   :root[data-surface="glass"] {
     --surface: #141b2c; --surface-2: #121829; --bg-sunk: #0a0e18;
   }
+  :root[data-theme="light"][data-surface="glass"] {
+    --surface: #ffffff; --surface-2: #f4f7fc; --bg-sunk: #eaeff7;
+  }
 }
 
 /* ── Windows contrast themes (forced colours) ──
@@ -604,7 +726,7 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
   .switch-knob { forced-color-adjust: none; background: CanvasText; box-shadow: none; }
   .switch-track[data-on='true'] .switch-knob { background: HighlightText; }
   .nav-btn[aria-current='page']::before { forced-color-adjust: none; background: transparent; border: 2px solid Highlight; }
-  .nav-btn[aria-current='page']::after { background: Highlight; }
+  .nav-capsule { border-color: CanvasText; }
   .option[data-active='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .swatch, .dot { forced-color-adjust: none; border: 1px solid CanvasText; }
   .swatch[aria-pressed='true'] { outline: 2px solid Highlight; outline-offset: 2px; }
@@ -621,6 +743,11 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
   input.field, textarea.field { background: var(--surface-2); }
   .tour-dim { background: rgba(8, 11, 18, 0.78); }
   :root[data-surface="glass"] { --surface-pop: #121a2c; }
+  :root[data-theme="light"] .tour-dim { background: rgba(243, 246, 251, 0.8); }
+  :root[data-theme="light"][data-surface="glass"] .shell { background: linear-gradient(170deg, #f6f8fc 0%, #eef2f8 58%) !important; }
+  :root[data-theme="light"][data-surface="glass"] nav.nav-capsule { background: rgba(255, 255, 255, 0.9) !important; }
+  :root[data-surface="glass"] nav.nav-capsule { background: var(--titlebar) !important; }
+  .nav-btn:hover::before { background: rgba(148, 163, 184, 0.10); }
   :root[data-surface="glass"] .shell {
     background: linear-gradient(170deg, #0d1220 0%, #080b12 58%) !important;
   }

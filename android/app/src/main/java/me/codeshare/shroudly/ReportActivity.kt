@@ -38,7 +38,7 @@ import java.util.Date
  * the Apple app's.
  */
 class ReportActivity : Activity() {
-    override fun attachBaseContext(base: android.content.Context) = super.attachBaseContext(Lang.wrap(base))
+    override fun attachBaseContext(base: android.content.Context) = super.attachBaseContext(Look.wrap(Lang.wrap(base)))
 
     private companion object {
         const val PRIVACY_URL = "https://codeshare.me/projects/shroudly/privacy"

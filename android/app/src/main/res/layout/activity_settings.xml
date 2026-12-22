@@ -60,6 +60,21 @@
                 android:text="@string/languageSystem" />
         </LinearLayout>
 
+        <!-- Light or dark: the phone's look, or one of them always
+             (SettingsActivity.showThemes, Look.kt), as on the desktop. -->
+        <TextView
+            style="@style/SectionTitle"
+            android:accessibilityHeading="true"
+            android:text="@string/theme" />
+
+        <LinearLayout
+            android:id="@+id/themes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/card"
+            android:orientation="horizontal"
+            android:padding="5dp" />
+
         <!-- Appearance: the accent colour, as the desktop's; the swatches in
              rows that fit the screen (SettingsActivity.showAccents). -->
         <TextView
