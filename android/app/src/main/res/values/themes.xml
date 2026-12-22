@@ -30,6 +30,19 @@
     </style>
 
     <!-- A small heading over a group, like the desktop's section titles. -->
+    <!-- A page's own title (the B design's 32px bold, as on the desktop). -->
+    <style name="PageTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:layout_marginBottom">14dp</item>
+        <item name="android:accessibilityHeading">true</item>
+        <item name="android:textAlignment">viewStart</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">30sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
     <style name="SectionTitle">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>

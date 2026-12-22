@@ -117,7 +117,6 @@
     <string name="appSection">التطبيق</string>
     <string name="autoRawBlocked">تمنع هذه الشبكة اتصالات تطبيق {app}، ولم ينجح أي أسلوب من أساليب Shroudly في تجاوز ذلك. استخدم إعداد الوكيل الخاص بتطبيق {app} أو VPN.</string>
     <string name="autoRawUnreachable">لا يستطيع تطبيق {app} الوصول إلى خوادمه: هذه الشبكة تحجب عناوينها، ولا يستطيع Shroudly تجاوز ذلك دون خادم في مكان آخر. استخدم إعداد الوكيل الخاص بتطبيق {app} أو VPN.</string>
-    <string name="bypassed">تم تجاوزها</string>
     <string name="connections">الاتصالات</string>
     <string name="connsAdAllow">اسمح بالمرور</string>
     <string name="connsAdStopped">أُوقف {count} مرة</string>
@@ -145,7 +144,6 @@
     <string name="connsTorDesc">الموقع الذي يحجب بلدك بنفسه (يقول إنه غير متاح في منطقتك) يُفتح عبر Tor: اختر «عبر Tor» بجانبه.</string>
     <string name="connsTorName">إرسال {host} عبر Tor</string>
     <string name="copyLogs">نسخ السجلات</string>
-    <string name="dataTransferred">البيانات المنقولة</string>
     <string name="dnsAroundAndroid">شيء آخر على هذا الجهاز يجيب عن استعلامات الأسماء للتطبيقات (DNS خاص أو تطبيق DNS)، لذلك قد لا تفتح التطبيقات المحجوبة. من الإعدادات ← الشبكة ← DNS الخاص اختر «إيقاف» أو «تلقائي»، وأغلق أي تطبيق DNS، ثم شغّل Shroudly من جديد.</string>
     <string name="dnsErrorEmpty">اكتب عنوان الخادم، مثل {example}.</string>
     <string name="dnsErrorHost">هذا ليس عنوان IP ولا اسم خادم؛ اكتبه مثل {example}.</string>
@@ -167,7 +165,6 @@
     <string name="dnsServerStrictDesc">لا يُسأل أي خادم آخر حتى عندما لا يجيب: عندها تفشل عمليات البحث عن الأسماء حتى يجيب. لاختبار خادم، أو عندما يجب ألا يرى أحد غيره عمليات بحثك.</string>
     <string name="dnsServerUse">استخدام</string>
     <string name="dnsServerUseAnyway">استخدامه على أي حال</string>
-    <string name="download">التنزيل</string>
     <string name="excludedApps">تطبيقات تتجاوز Shroudly</string>
     <string name="excludedAppsCount">تطبيقات تتجاوز Shroudly: {count}</string>
     <string name="excludedAppsDesc">يخرج اتصالها مباشرةً دون المرور عبر Shroudly: مثل لعبة لا تحتاج إليه.</string>
@@ -187,6 +184,8 @@
     <string name="inactive">غير نشط</string>
     <string name="language">اللغة</string>
     <string name="languageSystem">لغة النظام</string>
+    <string name="lastOpenedTitle">فُتح {host}</string>
+    <string name="lastOpenedVia">كان محجوبًا · عبر {strategy}، {time}</string>
     <string name="lastResort">عندما لا ينجح شيء آخر: شبكة تور</string>
     <string name="lastResortAsks">يسألك Shroudly قبل استخدامها لأول مرة.</string>
     <string name="lastResortDesc">الموقع الذي لا تفتحه أي تقنية يمرّ عبر تور، ويُوصَل إلى تور عبر سنوفليك: اتصالات متطوعين، ومنهم كل من فعّل «مساعدة الناس في البلدان الخاضعة للرقابة». أبطأ، وبعض المواقع تطلب من القادمين عبر تور اختبار كابتشا. لا يبدأ تور إلا عندما يحتاجه موقع.</string>
@@ -201,6 +200,7 @@
     <string name="liteOfferGet">احصل على النسخة الكاملة</string>
     <string name="liteOfferNotice">لا تفتح أي تقنية {host} على هذه الشبكة. يمكن لنسخة Shroudly الكاملة، المزوّدة بـ Tor، فتحه. افتح Shroudly للحصول عليها.</string>
     <string name="liteOfferTitle">{host} لا يزال محجوبًا هنا</string>
+    <string name="logAll">الكل</string>
     <string name="logEntries">الإدخالات: {count}</string>
     <string name="logoAccent">اللون يتبع الأيقونة</string>
     <string name="logoAccentDesc">يطابق لون التطبيق الأيقونة المختارة. اختيار لون في الأعلى يوقف هذا.</string>
@@ -211,6 +211,10 @@
     <string name="logoStyles">الأنماط</string>
     <string name="logoSwatch">الشعار {n} من {total}</string>
     <string name="logsCopied">تم النسخ</string>
+    <string name="logsOpened">المفتوحة</string>
+    <string name="logsSearch">ابحث في السجل</string>
+    <string name="logsTries">{count} محاولات</string>
+    <string name="logsWarnings">التحذيرات</string>
     <string name="madeBy">منتج من Codeshare Technology Ltd</string>
     <string name="nationalOnlyBody">الاتصال ببقية العالم مقطوع؛ ولا تزال مواقع داخل البلد تفتح. لا يستطيع أي تطبيق أو VPN تجاوز ذلك. سيتابع Shroudly من تلقاء نفسه عند عودته.</string>
     <string name="nationalOnlyHelp">ما الذي قد يساعد بعد</string>
@@ -221,6 +225,8 @@
     <string name="navProtection">الحماية</string>
     <string name="navSettings">الإعدادات</string>
     <string name="navStats">إحصاءات</string>
+    <string name="netMobile">بيانات الجوال</string>
+    <string name="netWired">سلكية</string>
     <string name="noLogs">لا توجد إدخالات في السجل بعد</string>
     <string name="notProtected">غير محمي</string>
     <string name="noticeClose">إغلاق</string>
@@ -229,6 +235,8 @@
     <string name="onlineNowDesc">عدد من يستخدمون Shroudly الآن حول العالم</string>
     <string name="openSourceDesc">Shroudly مجاني ومفتوح المصدر بموجب ترخيص MIT: يمكن لأي شخص قراءة شيفرته وتدقيقها وبناؤها.</string>
     <string name="openSourceTitle">مفتوح المصدر</string>
+    <string name="orbOff">إيقاف</string>
+    <string name="orbOn">تشغيل</string>
     <string name="ownServer">خادمك الخاص</string>
     <string name="ownServerDesc">تمرّ كل المواقع عبر خادم تحدّده أنت: الصق رابط SOCKS5 أو HTTP أو Shadowsocks أو VLESS أو Trojan الخاص به. أثناء قطع الإنترنت، يكون خادم داخل البلد لا يزال يصل إلى العالم مخرجًا. يرى ذلك الخادم المواقع التي تفتحها: لا تستخدم إلا خادمًا تثق به.</string>
     <string name="ownServerDown">خادمك الخاص لا يعمل</string>
@@ -292,13 +300,23 @@
     <string name="showNotifications">إظهار الإشعارات</string>
     <string name="siteListHint">نطاق واحد في كل سطر. النطاقات الفرعية تُضمَّن تلقائيًا (discord.com يشمل أيضًا cdn.discord.com).</string>
     <string name="siteListLabel">المواقع التي تمر عبر Shroudly</string>
+    <string name="sitesOpened">المواقع المفتوحة: {count}</string>
     <string name="snowflake">مساعدة الناس في البلدان الخاضعة للرقابة</string>
     <string name="snowflakeDevice">المساعدة عبر هذا الجهاز</string>
     <string name="snowflakeWhenAndroid">يساعد Shroudly ما دامت الحماية مفعّلة والهاتف يُشحن على شبكة Wi-Fi، فلا يستهلك البطارية ولا بيانات الجوال. يبقى متوقفًا حتى تشغّله.</string>
     <string name="start">بدء الحماية</string>
     <string name="startFailed">تعذّر بدء الحماية</string>
     <string name="starting">جارٍ البدء…</string>
+    <string name="statsDaily">الحركة المفتوحة يوميًا</string>
+    <string name="statsDays">{count} يومًا</string>
+    <string name="statsFirstTry">من المحاولة الأولى</string>
     <string name="statsInactiveHint">ابدأ الحماية لعرض حركة المرور المباشرة.</string>
+    <string name="statsNoneYet">تظهر هنا المواقع التي يفتحها Shroudly رغم الحجب.</string>
+    <string name="statsOpenedTraffic">حركة مفتوحة</string>
+    <string name="statsSites">مواقع</string>
+    <string name="statsSpan">الفترة</string>
+    <string name="statsToday">اليوم</string>
+    <string name="statsTopSites">أكثر المواقع فتحًا</string>
     <string name="stop">إيقاف الحماية</string>
     <string name="stopping">جارٍ الإيقاف…</string>
     <string name="stratAuto">تلقائي (موصى به)</string>
@@ -323,8 +341,6 @@
     <string name="tabGeneral">عام</string>
     <string name="tabSharing">الخادم والمشاركة</string>
     <string name="tagline">غير مرئي. لا يُقهر.</string>
-    <string name="tapToStart">انقر للبدء</string>
-    <string name="tapToStop">انقر للإيقاف</string>
     <string name="testing">جارٍ الاختبار…</string>
     <string name="theme">المظهر</string>
     <string name="themeDark">داكن</string>
@@ -350,8 +366,6 @@
     <string name="updLater">لاحقًا</string>
     <string name="updReady">الإصدار {version} جاهز للتثبيت</string>
     <string name="updRestartNow">إعادة التشغيل الآن</string>
-    <string name="upload">الرفع</string>
-    <string name="uptime">مدة التشغيل</string>
     <string name="versionLabel">الإصدار {version}</string>
     <string name="whatsNewAndroid">مظهر جديد: ألوان أهدأ ومظهر فاتح يتبع جهازك (أو اختره من الإعدادات).\nعندما يُعاد تشغيل Tor على شبكة جديدة، تمر المواقع التي تنتظره عبره فور جاهزيته، بدلًا من إرسالها عبر الطريق المحجوب لمدة 10 دقائق.\nإصلاحات صغيرة للثبات في المحرك المشترك.\nيعيد Tor الاتصال فورًا عندما يبدّل الهاتف الشبكة (من Wi-Fi إلى بيانات الجوال والعكس)، بدلًا من بعد دقائق.\nأسماء الموقع التي تحجبها الشبكة بعنوانها تُفتح الآن عبر خادم آخر للموقع نفسه يستجيب هناك (مثل Roblox Studio على TTNet).</string>
     <string name="whatsNewOk">حسنًا</string>

@@ -117,7 +117,6 @@
     <string name="appSection">Aplikasi</string>
     <string name="autoRawBlocked">Jaringan ini menghentikan koneksi {app}, dan tidak satu pun teknik Shroudly berhasil lolos. Gunakan pengaturan proxy milik {app} sendiri atau VPN.</string>
     <string name="autoRawUnreachable">{app} tidak dapat menjangkau servernya: jaringan ini memblokir alamat server tersebut, dan Shroudly tidak dapat menembusnya tanpa server di tempat lain. Gunakan pengaturan proxy milik {app} sendiri atau VPN.</string>
-    <string name="bypassed">Ditembus</string>
     <string name="connections">Koneksi</string>
     <string name="connsAdAllow">Loloskan</string>
     <string name="connsAdStopped">dihentikan {count} kali</string>
@@ -145,7 +144,6 @@
     <string name="connsTorDesc">Situs yang memblokir negaramu sendiri (bilang tidak tersedia di tempatmu) terbuka lewat Tor: pilih Lewat Tor di sebelahnya.</string>
     <string name="connsTorName">Kirim {host} lewat Tor</string>
     <string name="copyLogs">Salin log</string>
-    <string name="dataTransferred">Data ditransfer</string>
     <string name="dnsAroundAndroid">Ada hal lain di perangkat ini yang menjawab pencarian nama aplikasi (DNS Pribadi atau aplikasi DNS), jadi aplikasi yang diblokir mungkin tidak terbuka. Di Setelan → Jaringan → DNS Pribadi pilih Nonaktif atau Otomatis, tutup aplikasi DNS, lalu mulai Shroudly lagi.</string>
     <string name="dnsErrorEmpty">Ketik alamat server, misalnya {example}.</string>
     <string name="dnsErrorHost">Itu bukan alamat IP atau nama server; ketik seperti {example}.</string>
@@ -167,7 +165,6 @@
     <string name="dnsServerStrictDesc">Tidak ada server lain yang ditanya, bahkan saat server ini tidak menjawab: pencarian nama lalu gagal sampai server ini menjawab. Untuk menguji server, atau saat tidak boleh ada pihak lain yang melihat pencarian Anda.</string>
     <string name="dnsServerUse">Gunakan</string>
     <string name="dnsServerUseAnyway">Tetap gunakan</string>
-    <string name="download">Unduh</string>
     <string name="excludedApps">Aplikasi yang tidak lewat Shroudly</string>
     <string name="excludedAppsCount">Aplikasi yang tidak lewat Shroudly: {count}</string>
     <string name="excludedAppsDesc">Lalu lintasnya langsung keluar tanpa lewat Shroudly: misalnya game yang tidak membutuhkannya.</string>
@@ -187,6 +184,8 @@
     <string name="inactive">Nonaktif</string>
     <string name="language">Bahasa</string>
     <string name="languageSystem">Bawaan sistem</string>
+    <string name="lastOpenedTitle">{host} terbuka</string>
+    <string name="lastOpenedVia">Tadinya diblokir · dengan {strategy}, {time}</string>
     <string name="lastResort">Saat tidak ada lagi yang berhasil: jaringan Tor</string>
     <string name="lastResortAsks">Shroudly bertanya dulu sebelum memakainya pertama kali.</string>
     <string name="lastResortDesc">Situs yang tidak bisa dibuka teknik apa pun lewat Tor, yang dicapai melalui Snowflake: koneksi para relawan, termasuk semua orang yang menyalakan “Bantu orang di negara yang disensor”. Lebih lambat, dan beberapa situs meminta captcha kepada pengunjung dari Tor. Tor hanya berjalan saat ada situs yang membutuhkannya.</string>
@@ -201,6 +200,7 @@
     <string name="liteOfferGet">Dapatkan versi lengkap</string>
     <string name="liteOfferNotice">Tidak ada teknik yang membuka {host} di jaringan ini. Shroudly versi lengkap, dengan Tor, bisa membukanya. Buka Shroudly untuk mendapatkannya.</string>
     <string name="liteOfferTitle">{host} tetap diblokir di sini</string>
+    <string name="logAll">Semua</string>
     <string name="logEntries">Entri: {count}</string>
     <string name="logoAccent">Warna mengikuti ikon</string>
     <string name="logoAccentDesc">Warna aplikasi menyesuaikan ikon yang dipilih. Memilih warna di atas mematikan ini.</string>
@@ -211,6 +211,10 @@
     <string name="logoStyles">Gaya</string>
     <string name="logoSwatch">Logo {n} dari {total}</string>
     <string name="logsCopied">Disalin</string>
+    <string name="logsOpened">Dibuka</string>
+    <string name="logsSearch">Cari di log</string>
+    <string name="logsTries">{count} percobaan</string>
+    <string name="logsWarnings">Peringatan</string>
     <string name="madeBy">Produk dari Codeshare Technology Ltd</string>
     <string name="nationalOnlyBody">Koneksi ke seluruh dunia terputus; situs di dalam negeri masih terbuka. Tidak ada aplikasi atau VPN yang bisa melewatinya. Shroudly melanjutkan sendiri saat koneksi kembali.</string>
     <string name="nationalOnlyHelp">Yang masih bisa membantu</string>
@@ -221,6 +225,8 @@
     <string name="navProtection">Perlindungan</string>
     <string name="navSettings">Pengaturan</string>
     <string name="navStats">Statistik</string>
+    <string name="netMobile">Data seluler</string>
+    <string name="netWired">Kabel</string>
     <string name="noLogs">Belum ada entri log</string>
     <string name="notProtected">Tidak terlindungi</string>
     <string name="noticeClose">Tutup</string>
@@ -229,6 +235,8 @@
     <string name="onlineNowDesc">Orang yang sedang memakai Shroudly saat ini di seluruh dunia</string>
     <string name="openSourceDesc">Shroudly gratis dan bersumber terbuka di bawah lisensi MIT: siapa pun dapat membaca, memeriksa, dan membangun kodenya.</string>
     <string name="openSourceTitle">Sumber terbuka</string>
+    <string name="orbOff">Nonaktif</string>
+    <string name="orbOn">Aktif</string>
     <string name="ownServer">Server sendiri</string>
     <string name="ownServerDesc">Setiap situs melewati server yang Anda tentukan: tempel tautan SOCKS5, HTTP, Shadowsocks, VLESS, atau Trojan-nya. Saat internet diputus, server di dalam negeri yang masih terhubung ke dunia adalah jalan keluar. Server itu melihat situs apa saja yang Anda buka: gunakan hanya server yang Anda percayai.</string>
     <string name="ownServerDown">Server sendiri Anda tidak berfungsi</string>
@@ -292,13 +300,23 @@
     <string name="showNotifications">Tampilkan notifikasi</string>
     <string name="siteListHint">Satu domain per baris. Subdomain otomatis termasuk (discord.com juga mencakup cdn.discord.com).</string>
     <string name="siteListLabel">Situs yang melewati Shroudly</string>
+    <string name="sitesOpened">Situs dibuka: {count}</string>
     <string name="snowflake">Bantu orang di negara yang disensor</string>
     <string name="snowflakeDevice">Bantu lewat perangkat ini</string>
     <string name="snowflakeWhenAndroid">Shroudly membantu selama perlindungan menyala dan ponsel mengisi daya di Wi-Fi, jadi tidak memakai baterai maupun data seluler. Mati sampai kamu menyalakannya.</string>
     <string name="start">Mulai perlindungan</string>
     <string name="startFailed">Tidak dapat memulai perlindungan</string>
     <string name="starting">Memulai…</string>
+    <string name="statsDaily">Lalu lintas dibuka per hari</string>
+    <string name="statsDays">{count} hari</string>
+    <string name="statsFirstTry">pada percobaan pertama</string>
     <string name="statsInactiveHint">Mulai perlindungan untuk melihat lalu lintas secara langsung.</string>
+    <string name="statsNoneYet">Situs yang dibuka Shroudly melewati blokir muncul di sini.</string>
+    <string name="statsOpenedTraffic">lalu lintas dibuka</string>
+    <string name="statsSites">situs</string>
+    <string name="statsSpan">Periode</string>
+    <string name="statsToday">Hari ini</string>
+    <string name="statsTopSites">Situs paling sering dibuka</string>
     <string name="stop">Hentikan perlindungan</string>
     <string name="stopping">Menghentikan…</string>
     <string name="stratAuto">Otomatis (disarankan)</string>
@@ -323,8 +341,6 @@
     <string name="tabGeneral">Umum</string>
     <string name="tabSharing">Server dan berbagi</string>
     <string name="tagline">Tak terlihat. Tak terhentikan.</string>
-    <string name="tapToStart">Ketuk untuk memulai</string>
-    <string name="tapToStop">Ketuk untuk berhenti</string>
     <string name="testing">Menguji…</string>
     <string name="theme">Tema</string>
     <string name="themeDark">Gelap</string>
@@ -350,8 +366,6 @@
     <string name="updLater">Nanti</string>
     <string name="updReady">Versi {version} siap dipasang</string>
     <string name="updRestartNow">Mulai ulang sekarang</string>
-    <string name="upload">Unggah</string>
-    <string name="uptime">Waktu aktif</string>
     <string name="versionLabel">Versi {version}</string>
     <string name="whatsNewAndroid">Tampilan baru: warna yang lebih tenang dan tema terang yang mengikuti perangkat Anda (atau pilih di Pengaturan).\nSaat Tor dimulai ulang di jaringan baru, situs yang menunggunya kini lewat Tor begitu siap, bukan dikirim lewat jalur yang diblokir selama 10 menit.\nPerbaikan kecil stabilitas di mesin bersama.\nTor tersambung lagi seketika saat ponsel berganti jaringan (Wi-Fi ke data seluler dan sebaliknya), bukan beberapa menit kemudian.\nNama situs yang diblokir jaringan berdasarkan alamatnya kini terbuka lewat server lain dari situs yang sama yang menjawab di sana (misalnya Roblox Studio di TTNet).</string>
     <string name="whatsNewOk">Mengerti</string>

@@ -21,6 +21,20 @@ object Protection {
     @Volatile var troubleRes = 0
         private set
     @Volatile var stats: EngineEvent.Stats? = null
+    /* While on, for the Protection page (the B design): how many blocked
+     * sites were opened since it came on, and the last one (its name, the
+     * technique, ms it took or -1, when). */
+    data class Opened(val host: String, val technique: String, val ms: Long, val at: Long)
+    @Volatile var openedCount = 0
+    @Volatile var lastOpened: Opened? = null
+    private val openedHosts = java.util.Collections.synchronizedSet(HashSet<String>())
+    fun siteOpened(ctx: android.content.Context, host: String, technique: String, attempts: Int, ms: Long) {
+        lastOpened = Opened(host, technique, ms, System.currentTimeMillis())
+        if (openedHosts.size > 400) openedHosts.clear()
+        if (openedHosts.add(host)) openedCount += 1
+        SiteHistory.opened(ctx, host, technique, attempts)
+    }
+    fun newSession() { openedCount = 0; lastOpened = null; openedHosts.clear(); SiteHistory.restarted() }
     // SystemClock.elapsedRealtime() when protection came on (0: off): how long
     // it has been on, which no change of the date moves.
     @Volatile var startedAt = 0L

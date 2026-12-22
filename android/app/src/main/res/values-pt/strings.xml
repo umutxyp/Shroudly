@@ -117,7 +117,6 @@
     <string name="appSection">Aplicativo</string>
     <string name="autoRawBlocked">Esta rede interrompe as conexões do app {app}, e nenhuma das técnicas do Shroudly conseguiu passar. Use a configuração de proxy do próprio app {app} ou uma VPN.</string>
     <string name="autoRawUnreachable">O app {app} não consegue alcançar seus servidores: esta rede bloqueia os endereços deles, e o Shroudly não consegue contornar isso sem um servidor em outro lugar. Use a configuração de proxy do próprio app {app} ou uma VPN.</string>
-    <string name="bypassed">Desbloqueadas</string>
     <string name="connections">Conexões</string>
     <string name="connsAdAllow">Deixar passar</string>
     <string name="connsAdStopped">parado {count} vezes</string>
@@ -145,7 +144,6 @@
     <string name="connsTorDesc">Um site que bloqueia o seu país por conta própria (diz que não está disponível onde você está) abre pelo Tor: escolha Pelo Tor ao lado dele.</string>
     <string name="connsTorName">Enviar {host} pelo Tor</string>
     <string name="copyLogs">Copiar registros</string>
-    <string name="dataTransferred">Dados transferidos</string>
     <string name="dnsAroundAndroid">Outra coisa neste aparelho responde às buscas de nomes dos apps (DNS privado ou um app de DNS), então apps bloqueados podem não abrir. Em Configurações → Rede → DNS privado, escolha Desativado ou Automático, feche qualquer app de DNS e inicie o Shroudly de novo.</string>
     <string name="dnsErrorEmpty">Digite o endereço do servidor, como {example}.</string>
     <string name="dnsErrorHost">Isso não é um endereço IP nem um nome de servidor; digite como {example}.</string>
@@ -167,7 +165,6 @@
     <string name="dnsServerStrictDesc">Nenhum outro é consultado, mesmo quando ele não responde: as consultas então falham até que ele responda. Para testar um servidor, ou quando ninguém mais pode ver suas consultas.</string>
     <string name="dnsServerUse">Usar</string>
     <string name="dnsServerUseAnyway">Usar mesmo assim</string>
-    <string name="download">Recebido</string>
     <string name="excludedApps">Apps que não passam pelo Shroudly</string>
     <string name="excludedAppsCount">Apps que não passam pelo Shroudly: {count}</string>
     <string name="excludedAppsDesc">O tráfego delas sai direto, sem passar pelo Shroudly: por exemplo, um jogo que não precisa dele.</string>
@@ -187,6 +184,8 @@
     <string name="inactive">Inativo</string>
     <string name="language">Idioma</string>
     <string name="languageSystem">Padrão do sistema</string>
+    <string name="lastOpenedTitle">{host} aberto</string>
+    <string name="lastOpenedVia">Estava bloqueado · com {strategy}, {time}</string>
     <string name="lastResort">Quando nada mais funciona: a rede Tor</string>
     <string name="lastResortAsks">O Shroudly pergunta antes de usá-la pela primeira vez.</string>
     <string name="lastResortDesc">Um site que nenhuma técnica abre passa pelo Tor, alcançado pelo Snowflake: as conexões de voluntários, entre eles todos que ativaram “Ajudar pessoas em países censurados”. É mais lento, e alguns sites pedem captcha a quem chega pelo Tor. O Tor só inicia quando um site precisa dele.</string>
@@ -201,6 +200,7 @@
     <string name="liteOfferGet">Obter a versão completa</string>
     <string name="liteOfferNotice">Nenhuma técnica abre {host} nesta rede. A versão completa do Shroudly, com Tor, pode abri-lo. Abra o Shroudly para obtê-la.</string>
     <string name="liteOfferTitle">{host} continua bloqueado aqui</string>
+    <string name="logAll">Todos</string>
     <string name="logEntries">Entradas: {count}</string>
     <string name="logoAccent">A cor acompanha o ícone</string>
     <string name="logoAccentDesc">A cor do app combina com o ícone escolhido. Escolher uma cor acima desliga isso.</string>
@@ -211,6 +211,10 @@
     <string name="logoStyles">Estilos</string>
     <string name="logoSwatch">Logotipo {n} de {total}</string>
     <string name="logsCopied">Copiado</string>
+    <string name="logsOpened">Liberados</string>
+    <string name="logsSearch">Pesquisar no registro</string>
+    <string name="logsTries">{count} tentativas</string>
+    <string name="logsWarnings">Avisos</string>
     <string name="madeBy">Um produto da Codeshare Technology Ltd</string>
     <string name="nationalOnlyBody">A conexão com o resto do mundo está cortada; os sites do país ainda abrem. Nenhum app nem VPN passa por isso. O Shroudly continua sozinho quando ela voltar.</string>
     <string name="nationalOnlyHelp">O que ainda pode ajudar</string>
@@ -221,6 +225,8 @@
     <string name="navProtection">Proteção</string>
     <string name="navSettings">Ajustes</string>
     <string name="navStats">Estatísticas</string>
+    <string name="netMobile">Dados móveis</string>
+    <string name="netWired">Cabo</string>
     <string name="noLogs">Ainda não há entradas de registro</string>
     <string name="notProtected">Sem proteção</string>
     <string name="noticeClose">Fechar</string>
@@ -229,6 +235,8 @@
     <string name="onlineNowDesc">Pessoas usando o Shroudly agora, no mundo todo</string>
     <string name="openSourceDesc">O Shroudly é gratuito e de código aberto sob a licença MIT: qualquer pessoa pode ler, auditar e compilar o código.</string>
     <string name="openSourceTitle">Código aberto</string>
+    <string name="orbOff">Desligado</string>
+    <string name="orbOn">Ligado</string>
     <string name="ownServer">Seu próprio servidor</string>
     <string name="ownServerDesc">Todos os sites passam por um servidor que você indicar: cole o link SOCKS5, HTTP, Shadowsocks, VLESS ou Trojan dele. Em um apagão, um servidor dentro do país que ainda alcança o resto do mundo é uma saída. Esse servidor vê quais sites você abre: use só um em que você confia.</string>
     <string name="ownServerDown">Seu próprio servidor não está funcionando</string>
@@ -292,13 +300,23 @@
     <string name="showNotifications">Mostrar notificações</string>
     <string name="siteListHint">Um domínio por linha. Os subdomínios entram automaticamente (discord.com também cobre cdn.discord.com).</string>
     <string name="siteListLabel">Sites que passam pelo Shroudly</string>
+    <string name="sitesOpened">Sites abertos: {count}</string>
     <string name="snowflake">Ajudar pessoas em países com censura</string>
     <string name="snowflakeDevice">Ajudar por este dispositivo</string>
     <string name="snowflakeWhenAndroid">O Shroudly ajuda enquanto a proteção está ativa e o telefone carrega no Wi-Fi, sem gastar bateria nem dados móveis. Desativado até você ativar.</string>
     <string name="start">Iniciar proteção</string>
     <string name="startFailed">Não foi possível iniciar a proteção</string>
     <string name="starting">Iniciando…</string>
+    <string name="statsDaily">Tráfego liberado por dia</string>
+    <string name="statsDays">{count} dias</string>
+    <string name="statsFirstTry">na primeira tentativa</string>
     <string name="statsInactiveHint">Inicie a proteção para ver o tráfego em tempo real.</string>
+    <string name="statsNoneYet">Os sites que o Shroudly abre apesar do bloqueio aparecem aqui.</string>
+    <string name="statsOpenedTraffic">tráfego liberado</string>
+    <string name="statsSites">sites</string>
+    <string name="statsSpan">Período</string>
+    <string name="statsToday">Hoje</string>
+    <string name="statsTopSites">Sites mais liberados</string>
     <string name="stop">Parar proteção</string>
     <string name="stopping">Parando…</string>
     <string name="stratAuto">Automática (recomendada)</string>
@@ -323,8 +341,6 @@
     <string name="tabGeneral">Geral</string>
     <string name="tabSharing">Servidor e compartilhamento</string>
     <string name="tagline">Invisível. Imparável.</string>
-    <string name="tapToStart">Toque para iniciar</string>
-    <string name="tapToStop">Toque para parar</string>
     <string name="testing">Testando…</string>
     <string name="theme">Tema</string>
     <string name="themeDark">Escuro</string>
@@ -350,8 +366,6 @@
     <string name="updLater">Mais tarde</string>
     <string name="updReady">A versão {version} está pronta para ser instalada</string>
     <string name="updRestartNow">Reiniciar agora</string>
-    <string name="upload">Enviado</string>
-    <string name="uptime">Tempo ativo</string>
     <string name="versionLabel">Versão {version}</string>
     <string name="whatsNewAndroid">Novo visual: cores mais calmas e um tema claro que segue o do seu dispositivo (ou escolha nos Ajustes).\nQuando o Tor reinicia numa rede nova, os sites que esperam por ele passam por ele assim que fica pronto, em vez de irem 10 minutos pelo caminho bloqueado.\nPequenas correções de estabilidade no motor compartilhado.\nO Tor reconecta na hora quando o celular troca de rede (do Wi-Fi para dados móveis e vice-versa), em vez de minutos depois.\nNomes de um site que uma rede bloqueia pelo endereço agora abrem em outro servidor do mesmo site que responde ali (o Roblox Studio na TTNet, por exemplo).</string>
     <string name="whatsNewOk">Entendi</string>

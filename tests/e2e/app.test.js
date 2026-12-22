@@ -199,8 +199,15 @@ async function record(label, pid) {
         const saveBtn = page.locator('[data-testid="save-logs"]');
         ok((await saveBtn.innerText()).includes(tr.saveLogs), `the Logs panel has "${tr.saveLogs}"`);
         const savedFrom = Date.now() - 2000;
-        await saveBtn.evaluate((el) => el.click());
-        ok(!!(await until(async () => (await saveBtn.innerText()).includes(tr.logsSaved), 5000)), `pressed: it says "${tr.logsSaved}"`);
+        // The word stays 3 s: watched from before the click, so a slow
+        // runner that looks late still sees that it was said.
+        await saveBtn.evaluate((el, word) => {
+          window.__savedSeen = false;
+          const look = () => { if (el.innerText.includes(word)) window.__savedSeen = true; };
+          new MutationObserver(look).observe(el, { subtree: true, childList: true, characterData: true });
+          el.click();
+        }, tr.logsSaved);
+        ok(!!(await until(() => page.evaluate(() => window.__savedSeen), 20000)), `pressed: it says "${tr.logsSaved}"`);
         const saved = await app.evaluate(({ app: a }, from) => {
           const fs = global.shroudlyE2E.require('fs');
           const p = global.shroudlyE2E.require('path');

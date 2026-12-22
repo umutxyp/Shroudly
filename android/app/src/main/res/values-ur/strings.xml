@@ -117,7 +117,6 @@
     <string name="appSection">ایپلیکیشن</string>
     <string name="autoRawBlocked">یہ نیٹ ورک {app} ایپ کے کنکشنز روک دیتا ہے، اور Shroudly کی کوئی بھی تکنیک کامیاب نہیں ہوئی۔ {app} ایپ کی اپنی پراکسی ترتیب یا کوئی VPN استعمال کریں۔</string>
     <string name="autoRawUnreachable">{app} ایپ اپنے سرورز تک نہیں پہنچ سکتی: یہ نیٹ ورک ان کے پتے بلاک کرتا ہے، اور Shroudly کسی دوسری جگہ کے سرور کے بغیر اس رکاوٹ کو پار نہیں کر سکتا۔ {app} ایپ کی اپنی پراکسی ترتیب یا کوئی VPN استعمال کریں۔</string>
-    <string name="bypassed">بائی پاس شدہ</string>
     <string name="connections">کنکشنز</string>
     <string name="connsAdAllow">اجازت دیں</string>
     <string name="connsAdStopped">{count} بار روکا گیا</string>
@@ -145,7 +144,6 @@
     <string name="connsTorDesc">جو سائٹ خود آپ کے ملک کو روکتی ہے (کہتی ہے کہ آپ کے علاقے میں دستیاب نہیں) وہ Tor سے کھلتی ہے: اس کے ساتھ «Tor سے» چنیں۔</string>
     <string name="connsTorName">{host} کو Tor سے بھیجیں</string>
     <string name="copyLogs">لاگز کاپی کریں</string>
-    <string name="dataTransferred">منتقل شدہ ڈیٹا</string>
     <string name="dnsAroundAndroid">اس ڈیوائس پر ایپس کی نام کی تلاش کا جواب کوئی اور دے رہا ہے (پرائیویٹ DNS یا کوئی DNS ایپ)، اس لیے بلاک ایپس شاید نہ کھلیں۔ سیٹنگز ← نیٹ ورک ← پرائیویٹ DNS میں «آف» یا «خودکار» چنیں، DNS ایپس بند کریں، پھر Shroudly دوبارہ شروع کریں۔</string>
     <string name="dnsErrorEmpty">سرور کا پتا لکھیں، جیسے {example}۔</string>
     <string name="dnsErrorHost">یہ نہ IP پتا ہے نہ سرور کا نام؛ اسے {example} کی طرح لکھیں۔</string>
@@ -167,7 +165,6 @@
     <string name="dnsServerStrictDesc">جواب نہ دینے پر بھی کسی اور سے نہیں پوچھا جاتا: تب ناموں کی تلاش اس کے جواب دینے تک ناکام رہتی ہے۔ کسی سرور کو آزمانے کے لیے، یا جب کوئی اور آپ کی تلاشیں نہ دیکھے۔</string>
     <string name="dnsServerUse">استعمال کریں</string>
     <string name="dnsServerUseAnyway">پھر بھی استعمال کریں</string>
-    <string name="download">ڈاؤن لوڈ</string>
     <string name="excludedApps">وہ ایپس جو Shroudly سے نہیں گزرتیں</string>
     <string name="excludedAppsCount">وہ ایپس جو Shroudly سے نہیں گزرتیں: {count}</string>
     <string name="excludedAppsDesc">ان کی ٹریفک Shroudly سے گزرے بغیر سیدھی باہر جاتی ہے: مثلاً کوئی گیم جسے اس کی ضرورت نہیں۔</string>
@@ -187,6 +184,8 @@
     <string name="inactive">غیر فعال</string>
     <string name="language">زبان</string>
     <string name="languageSystem">سسٹم کی ڈیفالٹ</string>
+    <string name="lastOpenedTitle">{host} کھل گئی</string>
+    <string name="lastOpenedVia">بلاک تھی · {strategy} سے، {time}</string>
     <string name="lastResort">جب کچھ اور کام نہ کرے: ٹور نیٹ ورک</string>
     <string name="lastResortAsks">Shroudly پہلی بار استعمال کرنے سے پہلے آپ سے پوچھتا ہے۔</string>
     <string name="lastResortDesc">جو سائٹ کوئی تکنیک نہیں کھول پاتی وہ ٹور کے ذریعے کھلتی ہے، اور ٹور تک اسنو فلیک کے ذریعے پہنچا جاتا ہے: رضاکاروں کے کنکشن، جن میں وہ سب شامل ہیں جنہوں نے «سنسر شدہ ممالک کے لوگوں کی مدد کریں» آن کیا ہے۔ یہ سست ہے، اور کچھ سائٹیں ٹور سے آنے والوں سے کیپچا مانگتی ہیں۔ ٹور صرف تب شروع ہوتا ہے جب کسی سائٹ کو اس کی ضرورت ہو۔</string>
@@ -201,6 +200,7 @@
     <string name="liteOfferGet">مکمل ورژن حاصل کریں</string>
     <string name="liteOfferNotice">اس نیٹ ورک پر کوئی بھی تکنیک {host} نہیں کھولتی۔ Tor والا Shroudly کا مکمل ورژن اسے کھول سکتا ہے۔ اسے حاصل کرنے کے لیے Shroudly کھولیں۔</string>
     <string name="liteOfferTitle">{host} یہاں بلاک ہی رہتا ہے</string>
+    <string name="logAll">سب</string>
     <string name="logEntries">اندراجات: {count}</string>
     <string name="logoAccent">رنگ آئیکن کے مطابق</string>
     <string name="logoAccentDesc">ایپ کا رنگ منتخب آئیکن سے میل کھاتا ہے۔ اوپر کوئی رنگ چننے سے یہ بند ہو جاتا ہے۔</string>
@@ -211,6 +211,10 @@
     <string name="logoStyles">انداز</string>
     <string name="logoSwatch">لوگو {total} میں سے {n}</string>
     <string name="logsCopied">کاپی ہو گیا</string>
+    <string name="logsOpened">کھلی ہوئی</string>
+    <string name="logsSearch">لاگ میں تلاش کریں</string>
+    <string name="logsTries">{count} کوششیں</string>
+    <string name="logsWarnings">انتباہات</string>
     <string name="madeBy">Codeshare Technology Ltd کی ایک پروڈکٹ</string>
     <string name="nationalOnlyBody">باقی دنیا سے رابطہ کٹا ہوا ہے؛ ملک کے اندر کی سائٹس اب بھی کھلتی ہیں۔ کوئی ایپ یا VPN اس سے آگے نہیں جا سکتا۔ رابطہ واپس آنے پر Shroudly خود جاری رکھے گا۔</string>
     <string name="nationalOnlyHelp">اب بھی کیا مدد کر سکتا ہے</string>
@@ -221,6 +225,8 @@
     <string name="navProtection">تحفظ</string>
     <string name="navSettings">ترتیبات</string>
     <string name="navStats">شماریات</string>
+    <string name="netMobile">موبائل ڈیٹا</string>
+    <string name="netWired">وائرڈ</string>
     <string name="noLogs">ابھی تک کوئی لاگ اندراج نہیں</string>
     <string name="notProtected">غیر محفوظ</string>
     <string name="noticeClose">بند کریں</string>
@@ -229,6 +235,8 @@
     <string name="onlineNowDesc">دنیا بھر میں اس وقت Shroudly استعمال کرنے والے لوگ</string>
     <string name="openSourceDesc">Shroudly مفت اور MIT لائسنس کے تحت اوپن سورس ہے: کوئی بھی اس کا کوڈ پڑھ، جانچ اور بلڈ کر سکتا ہے۔</string>
     <string name="openSourceTitle">اوپن سورس</string>
+    <string name="orbOff">آف</string>
+    <string name="orbOn">آن</string>
     <string name="ownServer">اپنا سرور</string>
     <string name="ownServerDesc">ہر سائٹ آپ کے بتائے ہوئے سرور سے گزرتی ہے: اس کا SOCKS5، HTTP، Shadowsocks، VLESS یا Trojan لنک یہاں چسپاں کریں۔ انٹرنیٹ بند ہونے پر ملک کے اندر کا کوئی سرور جو اب بھی دنیا تک پہنچتا ہو، نکلنے کا راستہ ہے۔ وہ سرور دیکھتا ہے کہ آپ کون سی سائٹیں کھولتے ہیں: صرف ایسا سرور استعمال کریں جس پر آپ کو بھروسا ہو۔</string>
     <string name="ownServerDown">آپ کا اپنا سرور کام نہیں کر رہا</string>
@@ -292,13 +300,23 @@
     <string name="showNotifications">اطلاعات دکھائیں</string>
     <string name="siteListHint">ہر لائن میں ایک ڈومین۔ سب ڈومینز خودبخود شامل ہیں (discord.com میں cdn.discord.com بھی آتا ہے)۔</string>
     <string name="siteListLabel">Shroudly سے گزرنے والی سائٹس</string>
+    <string name="sitesOpened">کھلی سائٹیں: {count}</string>
     <string name="snowflake">سنسر والے ملکوں کے لوگوں کی مدد کریں</string>
     <string name="snowflakeDevice">اس ڈیوائس کے ذریعے مدد کریں</string>
     <string name="snowflakeWhenAndroid">Shroudly اس وقت مدد کرتا ہے جب تحفظ آن ہو اور فون Wi-Fi پر چارج ہو رہا ہو، اس لیے نہ بیٹری خرچ ہوتی ہے نہ موبائل ڈیٹا۔ جب تک آپ اسے آن نہ کریں، بند رہتا ہے۔</string>
     <string name="start">تحفظ شروع کریں</string>
     <string name="startFailed">تحفظ شروع نہیں ہو سکا</string>
     <string name="starting">شروع ہو رہا ہے…</string>
+    <string name="statsDaily">روزانہ کھولا گیا ٹریفک</string>
+    <string name="statsDays">{count} دن</string>
+    <string name="statsFirstTry">پہلی کوشش میں</string>
     <string name="statsInactiveHint">لائیو ٹریفک دیکھنے کے لیے تحفظ شروع کریں۔</string>
+    <string name="statsNoneYet">جو سائٹس Shroudly پابندی کے باوجود کھولتا ہے وہ یہاں نظر آئیں گی۔</string>
+    <string name="statsOpenedTraffic">کھولا گیا ٹریفک</string>
+    <string name="statsSites">سائٹس</string>
+    <string name="statsSpan">مدت</string>
+    <string name="statsToday">آج</string>
+    <string name="statsTopSites">سب سے زیادہ کھلنے والی سائٹس</string>
     <string name="stop">تحفظ بند کریں</string>
     <string name="stopping">بند ہو رہا ہے…</string>
     <string name="stratAuto">خودکار (تجویز کردہ)</string>
@@ -323,8 +341,6 @@
     <string name="tabGeneral">عمومی</string>
     <string name="tabSharing">سرور اور شیئرنگ</string>
     <string name="tagline">غیر مرئی۔ ناقابلِ تسخیر۔</string>
-    <string name="tapToStart">شروع کرنے کے لیے ٹیپ کریں</string>
-    <string name="tapToStop">روکنے کے لیے تھپتھپائیں</string>
     <string name="testing">جانچ ہو رہی ہے…</string>
     <string name="theme">تھیم</string>
     <string name="themeDark">گہری</string>
@@ -350,8 +366,6 @@
     <string name="updLater">بعد میں</string>
     <string name="updReady">ورژن {version} انسٹال ہونے کے لیے تیار ہے</string>
     <string name="updRestartNow">ابھی دوبارہ شروع کریں</string>
-    <string name="upload">اپ لوڈ</string>
-    <string name="uptime">چلنے کا دورانیہ</string>
     <string name="versionLabel">ورژن {version}</string>
     <string name="whatsNewAndroid">نیا انداز: پُرسکون رنگ اور ہلکی تھیم جو آپ کے آلے کے مطابق چلتی ہے (یا اسے ترتیبات میں منتخب کریں)۔\nجب Tor نئے نیٹ ورک پر دوبارہ شروع ہوتا ہے تو اس کا انتظار کرنے والی سائٹس 10 منٹ تک بند راستے سے بھیجے جانے کے بجائے، Tor تیار ہوتے ہی اس سے گزرتی ہیں۔\nمشترکہ انجن میں استحکام کی چھوٹی اصلاحات۔\nفون کے نیٹ ورک بدلنے پر (Wi-Fi سے موبائل ڈیٹا اور واپس) Tor چند منٹ بعد نہیں، فوراً دوبارہ جڑتا ہے۔\nکسی سائٹ کے وہ نام جنہیں نیٹ ورک ان کے پتے سے روکتا ہے، اب اسی سائٹ کے کسی دوسرے سرور سے کھلتے ہیں جو وہاں جواب دیتا ہے (مثلاً TTNet پر Roblox Studio)۔</string>
     <string name="whatsNewOk">سمجھ گیا</string>

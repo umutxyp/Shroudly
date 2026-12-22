@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The round switch around the logo, as on the desktop and the iPhone: dark
-     glass with a fine line when off; lit lightly in the accent once on. -->
+<!-- The round switch (the B design, as on the desktop): the surface with a
+     fine line when off, the line in the accent once on. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="?attr/accentSoft">
     <item>
         <selector
@@ -8,19 +8,13 @@
             android:exitFadeDuration="350">
             <item android:state_activated="true">
                 <shape android:shape="oval">
-                    <gradient
-                        android:angle="270"
-                        android:endColor="@color/surface"
-                        android:startColor="?attr/accentSoft" />
+                    <solid android:color="@color/surface" />
                     <stroke android:width="1.5dp" android:color="?attr/accentLine" />
                 </shape>
             </item>
             <item>
                 <shape android:shape="oval">
-                    <gradient
-                        android:angle="270"
-                        android:endColor="@color/surface"
-                        android:startColor="@color/surface_2" />
+                    <solid android:color="@color/surface" />
                     <stroke android:width="1.2dp" android:color="@color/line_strong" />
                 </shape>
             </item>

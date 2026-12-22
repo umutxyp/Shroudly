@@ -117,7 +117,6 @@
     <string name="appSection">Uygulama</string>
     <string name="autoRawBlocked">Bu ağ {app} bağlantılarını durduruyor ve Shroudly\'nin tekniklerinden hiçbiri geçemedi. {app} uygulamasının kendi proxy ayarını ya da bir VPN kullan.</string>
     <string name="autoRawUnreachable">{app} sunucularına ulaşamıyor: bu ağ o adresleri engelliyor ve Shroudly başka bir yerde sunucu olmadan bunu aşamaz. {app} uygulamasının kendi proxy ayarını ya da bir VPN kullan.</string>
-    <string name="bypassed">Atlatılan</string>
     <string name="connections">Bağlantılar</string>
     <string name="connsAdAllow">İzin ver</string>
     <string name="connsAdStopped">{count} kez durduruldu</string>
@@ -145,7 +144,6 @@
     <string name="connsTorDesc">Ülkeni kendisi engelleyen bir site (bulunduğun yerde kullanılamadığını söyleyen) Tor\'dan açılır: yanındaki Tor\'dan düğmesine bas.</string>
     <string name="connsTorName">{host} sitesini Tor\'dan gönder</string>
     <string name="copyLogs">Kayıtları kopyala</string>
-    <string name="dataTransferred">Aktarılan veri</string>
     <string name="dnsAroundAndroid">Bu cihazda uygulamaların ad sorgularını başka bir şey cevaplıyor (Özel DNS ya da bir DNS uygulaması), bu yüzden engelli uygulamalar açılmayabilir. Ayarlar → Ağ → Özel DNS\'te Kapalı ya da Otomatik\'i seç, varsa DNS uygulamasını kapat, sonra Shroudly\'yi yeniden başlat.</string>
     <string name="dnsErrorEmpty">Sunucunun adresini yaz, örneğin {example}.</string>
     <string name="dnsErrorHost">Bu bir IP adresi ya da sunucu adı değil; {example} gibi yaz.</string>
@@ -167,7 +165,6 @@
     <string name="dnsServerStrictDesc">Cevap vermediğinde bile başka hiçbir sunucuya sorulmaz: o zaman ad sorguları, o cevap verene kadar başarısız olur. Bir sunucuyu denemek için ya da sorgularını başka kimsenin görmemesi gerektiğinde.</string>
     <string name="dnsServerUse">Kullan</string>
     <string name="dnsServerUseAnyway">Yine de kullan</string>
-    <string name="download">İndirme</string>
     <string name="excludedApps">Shroudly\'yi atlayan uygulamalar</string>
     <string name="excludedAppsCount">Shroudly\'yi atlayan uygulamalar: {count}</string>
     <string name="excludedAppsDesc">Trafikleri Shroudly\'ye uğramadan doğrudan çıkar: örneğin buna ihtiyacı olmayan bir oyun.</string>
@@ -187,6 +184,8 @@
     <string name="inactive">Devre dışı</string>
     <string name="language">Dil</string>
     <string name="languageSystem">Sistem varsayılanı</string>
+    <string name="lastOpenedTitle">{host} açıldı</string>
+    <string name="lastOpenedVia">Engelliydi · {strategy} ile, {time}</string>
     <string name="lastResort">Hiçbir şey işe yaramazsa: Tor ağı</string>
     <string name="lastResortAsks">Shroudly bunu ilk kez kullanmadan önce sana sorar.</string>
     <string name="lastResortDesc">Hiçbir tekniğin açamadığı bir site Tor üzerinden açılır; Tor\'a Snowflake ile, yani gönüllülerin bağlantılarıyla ulaşılır (“Sansürlü ülkelerdeki insanlara yardım et”i açan herkes de bunlardan). Daha yavaştır ve bazı siteler Tor\'dan gelenlere captcha gösterir. Tor yalnızca bir site gerektirdiğinde başlar.</string>
@@ -201,6 +200,7 @@
     <string name="liteOfferGet">Tam sürümü al</string>
     <string name="liteOfferNotice">Bu ağda hiçbir teknik {host} için işe yaramıyor. Shroudly\'nin Tor\'lu tam sürümü onu açabilir. Almak için Shroudly\'yi aç.</string>
     <string name="liteOfferTitle">{host} burada engelli kalıyor</string>
+    <string name="logAll">Tümü</string>
     <string name="logEntries">Kayıt sayısı: {count}</string>
     <string name="logoAccent">Renk, simgeyle aynı olsun</string>
     <string name="logoAccentDesc">Uygulamanın rengi seçilen simgeye uyar. Yukarıdan bir renk seçersen bu kapanır.</string>
@@ -211,6 +211,10 @@
     <string name="logoStyles">Stiller</string>
     <string name="logoSwatch">Logo {n}/{total}</string>
     <string name="logsCopied">Kopyalandı</string>
+    <string name="logsOpened">Açılanlar</string>
+    <string name="logsSearch">Kayıtlarda ara</string>
+    <string name="logsTries">{count} deneme</string>
+    <string name="logsWarnings">Uyarılar</string>
     <string name="madeBy">Bir Codeshare Technology Ltd ürünü</string>
     <string name="nationalOnlyBody">Dünyanın geri kalanıyla bağlantı kesik; ülke içindeki siteler hâlâ açılıyor. Hiçbir uygulama ya da VPN bunu aşamaz. Bağlantı geri geldiğinde Shroudly kendiliğinden devam eder.</string>
     <string name="nationalOnlyHelp">Yine de işe yarayabilecekler</string>
@@ -221,6 +225,8 @@
     <string name="navProtection">Koruma</string>
     <string name="navSettings">Ayarlar</string>
     <string name="navStats">İstatistikler</string>
+    <string name="netMobile">Mobil veri</string>
+    <string name="netWired">Kablolu</string>
     <string name="noLogs">Henüz kayıt yok</string>
     <string name="notProtected">Korunmuyor</string>
     <string name="noticeClose">Kapat</string>
@@ -229,6 +235,8 @@
     <string name="onlineNowDesc">Dünya genelinde şu anda Shroudly kullanan kişi sayısı</string>
     <string name="openSourceDesc">Shroudly, MIT lisansıyla ücretsiz ve açık kaynaklıdır: kodunu herkes okuyabilir, denetleyebilir ve derleyebilir.</string>
     <string name="openSourceTitle">Açık kaynak</string>
+    <string name="orbOff">Kapalı</string>
+    <string name="orbOn">Açık</string>
     <string name="ownServer">Kendi sunucun</string>
     <string name="ownServerDesc">Her site, belirttiğin bir sunucudan geçer: onun SOCKS5, HTTP, Shadowsocks, VLESS ya da Trojan bağlantısını yapıştır. İnternet kesintisinde, ülke içinde olup dünyaya hâlâ ulaşabilen bir sunucu bir çıkış yoludur. O sunucu hangi siteleri açtığını görür: yalnızca güvendiğin birini kullan.</string>
     <string name="ownServerDown">Kendi sunucun çalışmıyor</string>
@@ -292,13 +300,23 @@
     <string name="showNotifications">Bildirimleri göster</string>
     <string name="siteListHint">Her satıra bir alan adı. Alt alan adları otomatik dahildir (discord.com, cdn.discord.com’u da kapsar).</string>
     <string name="siteListLabel">Shroudly üzerinden geçecek siteler</string>
+    <string name="sitesOpened">{count} site açıldı</string>
     <string name="snowflake">Sansürlü ülkelerdeki insanlara yardım et</string>
     <string name="snowflakeDevice">Bu cihaz üzerinden yardım et</string>
     <string name="snowflakeWhenAndroid">Shroudly, koruma açıkken ve telefon Wi-Fi\'de şarj olurken yardım eder; böylece pil ve mobil veri harcamaz. Sen açana kadar kapalıdır.</string>
     <string name="start">Korumayı başlat</string>
     <string name="startFailed">Koruma başlatılamadı</string>
     <string name="starting">Başlatılıyor…</string>
+    <string name="statsDaily">Günlük açılan trafik</string>
+    <string name="statsDays">{count} gün</string>
+    <string name="statsFirstTry">ilk denemede</string>
     <string name="statsInactiveHint">Canlı trafiği görmek için korumayı başlat.</string>
+    <string name="statsNoneYet">Shroudly\'nin engeli aşıp açtığı siteler burada görünür.</string>
+    <string name="statsOpenedTraffic">açılan trafik</string>
+    <string name="statsSites">site</string>
+    <string name="statsSpan">Dönem</string>
+    <string name="statsToday">Bugün</string>
+    <string name="statsTopSites">En çok açılan siteler</string>
     <string name="stop">Korumayı durdur</string>
     <string name="stopping">Durduruluyor…</string>
     <string name="stratAuto">Otomatik (önerilen)</string>
@@ -323,8 +341,6 @@
     <string name="tabGeneral">Genel</string>
     <string name="tabSharing">Sunucu ve paylaşım</string>
     <string name="tagline">Görünmez. Durdurulamaz.</string>
-    <string name="tapToStart">Başlatmak için dokun</string>
-    <string name="tapToStop">Durdurmak için dokun</string>
     <string name="testing">Test ediliyor…</string>
     <string name="theme">Tema</string>
     <string name="themeDark">Koyu</string>
@@ -350,8 +366,6 @@
     <string name="updLater">Sonra</string>
     <string name="updReady">Sürüm {version} kurulmaya hazır</string>
     <string name="updRestartNow">Şimdi yeniden başlat</string>
-    <string name="upload">Yükleme</string>
-    <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
     <string name="whatsNewAndroid">Yeni görünüm: daha sakin renkler ve cihazına uyan açık tema (ya da Ayarlar\'dan seç).\nTor yeni bir ağda yeniden başladığında, onu bekleyen siteler artık 10 dakika boyunca engelli yoldan gönderilmiyor; Tor hazır olur olmaz ondan geçiyor.\nOrtak motorda küçük kararlılık düzeltmeleri.\nTor, telefonun ağ değiştirdiğinde (Wi-Fi\'dan mobil veriye ve geri) dakikalar sonra değil, hemen yeniden bağlanıyor.\nAğın adresinden engellediği site adları artık o sitenin orada cevap veren başka bir sunucusundan açılıyor (örneğin TTNet\'te Roblox Studio).</string>
     <string name="whatsNewOk">Tamam</string>
