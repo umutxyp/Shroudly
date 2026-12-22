@@ -81,6 +81,9 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise((r) =
     t.ok(await stopped.ap.forgedDns(['discord.com']) === false && stopped.enabled.length === 0, 'protection off: nothing turned on');
     const fail = rig({ enableResult: { success: false, code: 'foreign' } });
     t.ok(await fail.ap.forgedDns(['discord.com']) === false && fail.logs.some((l) => /could not be turned on \(foreign\)/.test(l)), 'a mode that cannot be turned on (another proxy for programs): said, with why');
+    const none = rig({ enableResult: { success: false, code: 'no_apps' } });
+    t.ok(await none.ap.forgedDns(['discord.com']) === false && !none.logs.some((l) => /could not be turned on/.test(l)) && !none.told.length,
+      'Linux with no Flatpak program to point at: not sent to a Settings switch that cannot help');
   }
 
   // ── the engine's word, checked before it counts ──
