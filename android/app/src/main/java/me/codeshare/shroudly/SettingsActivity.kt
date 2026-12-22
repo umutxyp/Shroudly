@@ -119,6 +119,8 @@ class SettingsActivity : Activity() {
         val (header, p) = Chrome.header(this)
         pill = p
         frame.addView(header, 0)
+        // The B design: no bar over the page, the page has its title.
+        header.visibility = View.GONE
         frame.addView(Chrome.bottomBar(this, Chrome.Tab.SETTINGS) { Chrome.go(this, it) })
         groupSettings()
         edgeToEdge()
@@ -1461,16 +1463,18 @@ class SettingsActivity : Activity() {
         connection.addView(sitesTitle, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         connection.addView(sitesCard(sitesTitle.id), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         val names = listOf(R.string.tabGeneral, R.string.tabConnection, R.string.tabSharing, R.string.tabApp)
-        val accent = Accent.color(this, R.attr.accentLight)
+        // The B design's tabs: the names in a row, the chosen one in the
+        // text colour with a line in the accent under it, a fine line under
+        // the row; sideways when they do not fit.
+        val accent = Accent.color(this, R.attr.accent)
         val buttons = names.map { n ->
             TextView(this).apply {
                 setText(n)
                 gravity = android.view.Gravity.CENTER
                 maxLines = 1
-                textSize = 13.5f
-                minHeight = dpx(40f)
-                setPadding(dpx(12f), dpx(6f), dpx(12f), dpx(6f))
-                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                textSize = 14f
+                minHeight = dpx(44f)
+                setPadding(dpx(2f), dpx(10f), dpx(2f), dpx(10f))
                 isClickable = true
                 isFocusable = true
             }
@@ -1478,22 +1482,28 @@ class SettingsActivity : Activity() {
         fun pick(i: Int) {
             for ((k, b) in boxes.withIndex()) b.visibility = if (k == i) View.VISIBLE else View.GONE
             for ((k, t) in buttons.withIndex()) {
-                t.setTextColor(if (k == i) accent else getColor(R.color.text_dim))
-                t.background = if (k == i) android.graphics.drawable.GradientDrawable().apply {
-                    cornerRadius = dpx(11f).toFloat()
-                    setColor((accent and 0x00FFFFFF) or 0x1F000000)
-                    setStroke(dpx(1f), (accent and 0x00FFFFFF) or 0x61000000)
-                } else null
+                val on = k == i
+                t.isSelected = on
+                t.setTextColor(getColor(if (on) R.color.text else R.color.text_dim))
+                t.typeface = Typeface.create(if (on) "sans-serif-medium" else "sans-serif", Typeface.NORMAL)
+                t.background = if (on) android.graphics.drawable.LayerDrawable(arrayOf(
+                    android.graphics.drawable.GradientDrawable().apply { setColor(accent); cornerRadius = dpx(1f).toFloat() },
+                )).apply { setLayerGravity(0, android.view.Gravity.BOTTOM or android.view.Gravity.FILL_HORIZONTAL); setLayerHeight(0, dpx(2f)) } else null
             }
             getSharedPreferences("ui", MODE_PRIVATE).edit().putInt("settingsTab", i).apply()
         }
         for ((i, b) in buttons.withIndex()) b.setOnClickListener { pick(i) }
-        // One line while the four names fit whole, else two by two (FitTabs).
-        val bar = FitTabs(this, buttons).apply {
-            background = getDrawable(R.drawable.card)
-            setPadding(dpx(4f), dpx(4f), dpx(4f), dpx(4f))
-        }
-        col.addView(bar, 0, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpx(14f) })
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        for ((i, b) in buttons.withIndex()) row.addView(b, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { if (i > 0) marginStart = dpx(20f) })
+        val bar = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        bar.addView(android.widget.HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(row)
+        })
+        bar.addView(View(this).apply { setBackgroundColor(getColor(R.color.line)) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dpx(1f)))
+        col.addView(bar, 0, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpx(4f) })
+        col.addView(Chrome.pageTitle(this, R.string.navSettings), 0)
         pick(getSharedPreferences("ui", MODE_PRIVATE).getInt("settingsTab", 0).coerceIn(0, 3))
     }
 

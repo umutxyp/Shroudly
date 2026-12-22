@@ -79,7 +79,7 @@ class FollowActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16f), dp(16f), dp(16f), dp(16f))
         }
-        root.addView(label(20f, R.color.text, true).apply { setText(R.string.followTitle) })
+        root.addView(Chrome.pageTitle(this, R.string.followTitle))
         root.addView(label(13f, R.color.text_dim).apply { setText(R.string.followDesc); setPadding(0, dp(4f), 0, dp(8f)) })
         if (tv) root.addView(label(13f, R.color.text_dim).apply { setText(R.string.followTv); setPadding(0, 0, 0, dp(8f)) })
         // The developer's first: news, new versions and urgent notices go there.
@@ -94,7 +94,7 @@ class FollowActivity : Activity() {
         // The desktop's frame (Chrome): its top, the page, the six tabs with
         // Follow chosen.
         val frame = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(getColor(R.color.bg)) }
-        frame.addView(Chrome.header(this).first)
+        // The B design: no bar over the page, the page has its title.
         frame.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         frame.addView(Chrome.bottomBar(this, Chrome.Tab.FOLLOW) { Chrome.go(this, it) })
         setContentView(frame)
