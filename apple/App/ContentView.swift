@@ -289,40 +289,14 @@ struct ContentView: View {
         }
     }
 
-    /* The logo, the name and the tagline, and whether it is on. */
-    private var header: some View {
-        HStack(spacing: 12) {
-            Image(Logos.picture(logo))
-                .resizable()
-                .scaledToFit()
-                .frame(width: 34, height: 34)
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Shroudly")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(Theme.text)
-                Text(tr("tagline"))
-                    .font(.system(size: 12.5))
-                    .foregroundStyle(Theme.secondaryText)
-                    .lineLimit(1)
-            }
-            Spacer(minLength: 8)
-            StatusPill(phase: phase, warn: watch.ownServerDown != nil || watch.national != nil)
-        }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 12)
-    }
-
-    /* One tab: the header, a line, and its page, in a stack of its own
-     * (what a page opens stays in its tab). */
+    /* One tab: its page, in a stack of its own (what a page opens stays in
+     * its tab). */
     private func tabScreen(_ t: MainTab) -> some View {
         NavigationStack {
             ZStack {
                 Theme.background.ignoresSafeArea()
-                VStack(spacing: 0) {
-                    header
-                    Rectangle().fill(Theme.line).frame(height: 1)
-                    page(t).frame(maxWidth: .infinity, maxHeight: .infinity)
-                }
+                // The B design: no bar over the pages, each has its title.
+                page(t).frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .navigationTitle("Shroudly")
             #if os(iOS)
@@ -362,43 +336,64 @@ struct ContentView: View {
                       stats: watch.preview ? Self.previewStats : stats)
         case .settings: SettingsView().pageWidth()
         case .logs: LogsView().pageWidth()
-        case .follow: FollowView()
-        case .about: AboutView().pageWidth()
+        case .follow: titled(tr("navFollow")) { FollowView() }
+        case .about: titled(tr("navInfo")) { AboutView().pageWidth() }
         }
     }
 
-    /* The Protection tab: the shield, what it says, the one button, and
-     * "Something not working?", as on the desktop. */
+    /* A page under its own large title (the B design: no bar on top). */
+    private func titled<C: View>(_ title: String, @ViewBuilder _ c: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.system(size: 30, weight: .bold))
+                .foregroundStyle(Theme.text)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, 20)
+                .padding(.top, 14)
+            c()
+        }
+    }
+
+    /* The Protection tab in the B design (the desktop's ControlPanel.js):
+     * the page's name and the network on top, the round switch with the
+     * power sign (the switch on every device, the Mac too), the state in
+     * large type, the sites opened and the time on, the last site opened. */
     private var home: some View {
         GeometryReader { screen in
             ScrollView {
-                VStack(spacing: Self.compact ? 18 : 24) {
-                    Spacer(minLength: 0)
-                    #if os(iOS)
-                    // iPhone and iPad: the orb is the switch.
-                    VStack(spacing: 4) {
-                        PowerOrb(look: orbLook, size: 176) { toggle() }
-                            .accessibilityLabel(controller.phase == .off ? tr("start") : tr("stop"))
-                        Text(phase == .off ? tr("tapToStart") : phase == .on ? tr("tapToStop") : " ")
-                            .font(.system(size: 12.5, weight: .medium))
-                            .foregroundStyle(Theme.faintText)
-                            .textCase(.uppercase)
-                            .kerning(0.6)
-                    }
-                    // A firm tap when it is on, a light one when off.
-                    .onChange(of: controller.phase) { new in
-                        if new == .on { Feel.on() } else if new == .off { Feel.off() }
-                    }
-                    #else
-                    PowerOrb(look: orbLook, size: 150)
-                    #endif
-                    VStack(spacing: 6) {
-                        Text(title)
-                            .font(.system(size: 24, weight: .semibold))
+                VStack(spacing: 0) {
+                    HStack(spacing: 8) {
+                        Text(tr("navProtection"))
+                            .font(.system(size: 16))
                             .foregroundStyle(Theme.text)
+                        Spacer(minLength: 8)
+                        if let k = watch.kind {
+                            Label(k == "wifi" ? "Wi-Fi" : k == "cellular" ? tr("netMobile") : tr("netWired"),
+                                  systemImage: k == "wifi" ? "wifi" : k == "cellular" ? "antenna.radiowaves.left.and.right" : "cable.connector")
+                                .font(.system(size: 12))
+                                .foregroundStyle(Theme.secondaryText)
+                                .lineLimit(1)
+                        }
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 14)
+                    Spacer(minLength: Self.compact ? 12 : 24)
+                    PowerOrb(look: orbLook, size: Self.compact ? 120 : 140) { toggle() }
+                        .accessibilityLabel(controller.phase == .off ? tr("start") : tr("stop"))
+                        #if os(iOS)
+                        // A firm tap when it is on, a light one when off.
+                        .onChange(of: controller.phase) { new in
+                            if new == .on { Feel.on() } else if new == .off { Feel.off() }
+                        }
+                        #endif
+                    VStack(spacing: 8) {
+                        Text(title)
+                            .font(.system(size: Self.compact ? 26 : 32, weight: .bold))
+                            .foregroundStyle(phase == .on && orbLook == .warn ? Theme.warn : Theme.text)
                             .multilineTextAlignment(.center)
+                            .accessibilityAddTraits(.isHeader)
                         Text(controller.notice ?? homeSubtitle)
-                            .font(.system(size: 13.5))
+                            .font(.system(size: 14))
                             .foregroundStyle(controller.notice == nil ? Theme.secondaryText : Theme.warn)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, 24)
@@ -407,23 +402,22 @@ struct ContentView: View {
                                 .font(.callout.weight(.semibold))
                         }
                     }
-                    card
-                        .frame(maxWidth: 440)
-                        .padding(.horizontal, 16)
-                    #if os(macOS)
-                    // The Mac keeps the desktop's button.
-                    MainButton(phase: controller.phase) { toggle() }
-                        .frame(maxWidth: 320)
-                        .padding(.horizontal, 24)
-                    #endif
-                    if Report.offered(faultAt: reportFaultAt) {
-                        NavigationLink { ReportView(watch: watch).pageWidth().background(Theme.background.ignoresSafeArea()) } label: {
-                            Label(tr("reportLink"), systemImage: "ladybug")
-                                .font(.system(size: 14, weight: .medium))
-                                .foregroundStyle(Theme.text.opacity(0.85))
+                    .padding(.top, 14)
+                    VStack(spacing: 12) {
+                        card
+                        if phase == .on, !hasCard, let last = controller.lastOpened { lastOpenedCard(last) }
+                        if Report.offered(faultAt: reportFaultAt) {
+                            NavigationLink { ReportView(watch: watch).pageWidth().background(Theme.background.ignoresSafeArea()) } label: {
+                                Label(tr("reportLink"), systemImage: "ladybug")
+                                    .font(.system(size: 14, weight: .medium))
+                                    .foregroundStyle(Theme.text.opacity(0.85))
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
+                    .frame(maxWidth: 440)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 20)
                     Spacer(minLength: 0)
                     footer
                 }
@@ -434,12 +428,69 @@ struct ContentView: View {
         }
     }
 
+    /* The last blocked site that opened: its name, the technique and the
+     * time it took, how long ago (the desktop's card). */
+    private func lastOpenedCard(_ l: TunnelController.Opened) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "checkmark")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Theme.accent)
+                .frame(width: 34, height: 34)
+                .background(Circle().fill(Theme.accent.opacity(0.14)))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(tr("lastOpenedTitle", ["host": l.host]))
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.text)
+                    .lineLimit(1)
+                Text(tr("lastOpenedVia", ["strategy": l.strategy.isEmpty ? "—" : l.strategy, "time": Self.seconds(l.ms)]))
+                    .font(.system(size: 12))
+                    .foregroundStyle(Theme.secondaryText)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 4)
+            Text(l.at, style: .relative)
+                .font(.system(size: 12))
+                .foregroundStyle(Theme.faintText)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .background(RoundedRectangle(cornerRadius: 18).fill(Theme.card))
+        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.line, lineWidth: 1))
+    }
+
+    /* "9.9 s", "2 h 14 min" in the user's language (short units; Turkish and
+     * Azerbaijani without the closing dot, as the desktop's unit()). */
+    static func unit(_ v: Double, _ u: UnitDuration) -> String {
+        let f = MeasurementFormatter()
+        f.unitOptions = .providedUnit
+        f.unitStyle = .short
+        f.numberFormatter.maximumFractionDigits = 1
+        let s = f.string(from: Measurement(value: v, unit: u))
+        let lang = Bundle.main.preferredLocalizations.first ?? "en"
+        return lang.hasPrefix("tr") || lang.hasPrefix("az") ? (s.hasSuffix(".") ? String(s.dropLast()) : s) : s
+    }
+
+    static func seconds(_ ms: Int) -> String { ms >= 0 ? unit((Double(ms) / 100).rounded() / 10, .seconds) : "—" }
+
+    static func spoken(_ t: TimeInterval) -> String {
+        let min = max(0, Int(t / 60))
+        let h = min / 60, m = min % 60
+        let mm = unit(Double(m), .minutes)
+        return h > 0 ? "\(unit(Double(h), .hours)) \(mm)" : mm
+    }
+
     /* Under the title: the desktop's words for the state, or what the
      * engine is doing now (your own server, the last way out). */
     private var homeSubtitle: String {
         let s = subtitle
         if s != tr("tagline") { return s }
-        return phase == .on ? tr("dpiBypassRunning") : tr("dpiBypassStopped")
+        guard phase == .on else { return phase == .off ? tr("dpiBypassStopped") : " " }
+        // The B design: "12 sites opened · 2 h 14 min".
+        var parts = [tr("sitesOpened", ["count": controller.opened.formatted(.number)])]
+        if let since = controller.connectedSince { parts.append(Self.spoken(Date().timeIntervalSince(since))) }
+        return parts.joined(separator: " · ")
     }
 
     /* "A Codeshare product", as under the desktop's tabs: here at the foot
@@ -684,65 +735,6 @@ private struct TorAskCard: View {
 }
 
 #if !os(tvOS)
-/* The desktop's status pill (app/page.js): a dot and Active / Inactive. */
-private struct StatusPill: View {
-    let phase: TunnelController.Phase
-    var warn = false
-
-    private var color: Color {
-        switch phase {
-        case .on: return warn ? Theme.warn : Theme.ok
-        case .starting, .stopping: return Theme.warn
-        case .off: return Theme.danger
-        }
-    }
-
-    var body: some View {
-        HStack(spacing: 7) {
-            Circle().fill(color).frame(width: 7, height: 7)
-            Text(phase == .on ? tr("active") : phase == .off ? tr("inactive") : (phase == .starting ? tr("starting") : tr("stopping")))
-                .font(.system(size: 13, weight: .medium))
-                .lineLimit(1)
-        }
-        .foregroundStyle(color)
-        .padding(.horizontal, 11)
-        .padding(.vertical, 6)
-        .background(color.opacity(0.12), in: Capsule())
-    }
-}
-
-/* The desktop's one button: "Start protection" in the accent, "Stop
- * protection" quieter once on. */
-private struct MainButton: View {
-    let phase: TunnelController.Phase
-    let action: () -> Void
-
-    private var on: Bool { phase == .on || phase == .starting }
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                if phase == .starting || phase == .stopping {
-                    ProgressView().controlSize(.small).tint(on ? Theme.text : Theme.background)
-                } else {
-                    Image(systemName: "power").font(.system(size: 16, weight: .semibold))
-                }
-                Text(phase == .starting ? tr("starting") : phase == .stopping ? tr("stopping") : (on ? tr("stop") : tr("start")))
-                    .font(.system(size: 16, weight: .semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-            }
-            .foregroundStyle(on ? Theme.text : Theme.background)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
-            .background(on ? Theme.cardRaised : Theme.accent, in: RoundedRectangle(cornerRadius: Theme.radius))
-            .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(on ? Theme.lineStrong : .clear, lineWidth: 1))
-            .contentShape(RoundedRectangle(cornerRadius: Theme.radius))
-        }
-        .buttonStyle(.plain)
-        .disabled(phase == .stopping)
-    }
-}
 
 /* The desktop's Logs tab (components/LogsPanel.js): the app's and the
  * tunnel's last lines, newest last, with the desktop's filters (the level
@@ -778,78 +770,135 @@ struct LogsView: View {
         }
     }
 
+    /* The B design's filters: everything, the warnings, the sites opened. */
+    enum Filter: Hashable { case all, warn, opened }
+
+    /* One line as a card: an opened site as "x.com opened" over
+     * "technique · 3 tries · 1.2 s", other lines cut at their first "; " or
+     * ": " into a title and the rest (the desktop's logEntry). */
+    struct Entry: Identifiable {
+        let id: Int
+        let time: String
+        let title: String
+        let sub: String
+        let opened: Bool
+        let level: Level
+        let raw: String
+
+        private static let stamp = try! NSRegularExpression(pattern: "^\\d{4}-\\d\\d-\\d\\d (\\d\\d:\\d\\d):\\d\\d\\.\\d{3} ")
+        private static let openedRe = try! NSRegularExpression(pattern: "^(?:engine: )?([A-Za-z0-9.:_-]+): blocked here, opened with (\\S+) \\((\\d+) tries, [^,)]+(?:, ([\\d.]+) s)?\\)")
+
+        init(_ i: Int, _ line: String) {
+            id = i; raw = line; level = Level.of(line)
+            let ns = line as NSString
+            var msg = line
+            var t = ""
+            if let m = Self.stamp.firstMatch(in: line, range: NSRange(location: 0, length: ns.length)) {
+                t = ns.substring(with: m.range(at: 1))
+                msg = ns.substring(from: m.range.location + m.range.length)
+            }
+            time = t
+            let ms = msg as NSString
+            if let m = Self.openedRe.firstMatch(in: msg, range: NSRange(location: 0, length: ms.length)) {
+                func g(_ k: Int) -> String? { m.range(at: k).location == NSNotFound ? nil : ms.substring(with: m.range(at: k)) }
+                var parts = [g(2) ?? "", tr("logsTries", ["count": g(3) ?? "0"])]
+                if let sec = g(4).flatMap(Double.init) { parts.append(ContentView.seconds(Int(sec * 1000))) }
+                title = tr("lastOpenedTitle", ["host": g(1) ?? ""]); sub = parts.joined(separator: " · "); opened = true
+                return
+            }
+            opened = false
+            for sep in ["; ", ": "] {
+                if let r = msg.range(of: sep) {
+                    let head = msg.distance(from: msg.startIndex, to: r.lowerBound)
+                    if head >= 3 && head <= 48 && msg.distance(from: r.upperBound, to: msg.endIndex) >= 6 {
+                        title = String(msg[..<r.lowerBound]); sub = String(msg[r.upperBound...]); return
+                    }
+                }
+            }
+            title = msg; sub = ""
+        }
+
+        var warn: Bool { level == .warning || level == .error }
+    }
+
     @State private var lines: [String] = []
-    @State private var level: Level = .all
+    @State private var filter: Filter = .all
+    @State private var query = ""
     @State private var copied = false
     @State private var saving = false
     @State private var saved: Bool?
 
-    private var shown: [String] { level == .all ? lines : lines.filter { Level.of($0) == level } }
+    private var entries: [Entry] { lines.reversed().enumerated().map { Entry($0.offset, $0.element) } }
 
     var body: some View {
-        VStack(spacing: 12) {
+        let all = entries
+        let warnings = all.filter(\.warn).count
+        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
+        let shown = all.filter { e in
+            (filter == .all || (filter == .warn && e.warn) || (filter == .opened && e.opened))
+                && (q.isEmpty || e.raw.lowercased().contains(q) || e.title.lowercased().contains(q))
+        }
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(tr("navLogs"))
+                .font(.system(size: 30, weight: .bold))
+                .foregroundStyle(Theme.text)
+                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").foregroundStyle(Theme.faintText)
+                TextField(tr("logsSearch"), text: $query)
+                    .textFieldStyle(.plain)
+                    .autocorrectionDisabled()
+                    #if os(iOS)
+                    .textInputAutocapitalization(.never)
+                    #endif
+            }
+            .font(.system(size: 14))
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.line, lineWidth: 1))
             ScrollView(.horizontal) {
-                HStack(spacing: 6) {
-                    ForEach(Level.allCases, id: \.self) { l in
-                        Button { level = l } label: {
-                            HStack(spacing: 6) {
-                                if l != .all { Circle().fill(l.color).frame(width: 6, height: 6) }
-                                Text(l.title)
-                            }
-                            .font(.system(size: 12.5, weight: .medium))
-                            .foregroundStyle(level == l ? Theme.accent : Theme.secondaryText)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .background(level == l ? Theme.accent.opacity(0.12) : Theme.card, in: Capsule())
-                            .overlay(Capsule().stroke(level == l ? Theme.accent.opacity(0.38) : Theme.line, lineWidth: 1))
+                HStack(spacing: 8) {
+                    ForEach([(Filter.all, tr("logAll")),
+                             (Filter.warn, warnings > 0 ? "\(tr("logsWarnings")) · \(warnings)" : tr("logsWarnings")),
+                             (Filter.opened, tr("logsOpened"))], id: \.0) { f, label in
+                        Button { filter = f } label: {
+                            Text(label)
+                                .font(.system(size: 13, weight: filter == f ? .semibold : .regular))
+                                .foregroundStyle(filter == f ? Theme.background : Theme.secondaryText)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 7)
+                                .background(filter == f ? Theme.text : .clear, in: Capsule())
+                                .overlay(Capsule().strokeBorder(filter == f ? .clear : Theme.lineStrong, lineWidth: 1))
                         }
                         .buttonStyle(.plain)
+                        .accessibilityAddTraits(filter == f ? .isSelected : [])
                     }
                 }
             }
             .scrollIndicators(.never)
-            Group {
-                if shown.isEmpty {
-                    VStack(spacing: 10) {
-                        Image(systemName: "list.bullet.rectangle").font(.system(size: 26, weight: .light))
-                        Text(lines.isEmpty ? tr("noLogs") : tr("noLogsFiltered")).font(.system(size: 13))
-                    }
-                    .foregroundStyle(Theme.faintText)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else {
-                    ScrollViewReader { reader in
-                        ScrollView {
-                            LazyVStack(alignment: .leading, spacing: 6) {
-                                ForEach(Array(shown.enumerated()), id: \.offset) { i, line in
-                                    HStack(alignment: .top, spacing: 8) {
-                                        Circle().fill(Level.of(line).color).frame(width: 6, height: 6).padding(.top, 5)
-                                        Text(line)
-                                            .font(.system(size: 11.5, design: .monospaced))
-                                            .foregroundStyle(Theme.secondaryText)
-                                            .textSelection(.enabled)
-                                            .frame(maxWidth: .infinity, alignment: .leading)
-                                    }
-                                    .id(i)
-                                }
-                            }
-                            .padding(14)
-                        }
-                        .scrollIndicators(.never)
-                        .onChange(of: shown.count) { n in if n > 0 { reader.scrollTo(n - 1, anchor: .bottom) } }
-                        .onAppear { if !shown.isEmpty { reader.scrollTo(shown.count - 1, anchor: .bottom) } }
+            if shown.isEmpty {
+                VStack(spacing: 10) {
+                    Image(systemName: "list.bullet.rectangle").font(.system(size: 26, weight: .light))
+                    Text(lines.isEmpty ? tr("noLogs") : tr("noLogsFiltered")).font(.system(size: 13))
+                }
+                .foregroundStyle(Theme.faintText)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    LazyVStack(spacing: 8) {
+                        ForEach(shown.prefix(400)) { e in card(e) }
                     }
                 }
+                .scrollIndicators(.never)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.radius))
-            .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
             HStack(spacing: 8) {
                 Text(tr("logEntries", ["count": String(shown.count)]))
                     .font(.system(size: 12.5))
                     .foregroundStyle(Theme.faintText)
                 Spacer(minLength: 6)
                 small(copied ? tr("logsCopied") : tr("copyLogs"), icon: copied ? "checkmark" : "doc.on.doc") {
-                    copy(shown.joined(separator: "\n"))
+                    copy(shown.reversed().map(\.raw).joined(separator: "\n"))
                     copied = true
                 }
                 small(saved == true ? tr("logsSaved") : saved == false ? tr("logsSaveFailed") : tr("saveLogs"), icon: "square.and.arrow.down") {
@@ -868,6 +917,37 @@ struct LogsView: View {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
         }
+    }
+
+    private func card(_ e: Entry) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: e.opened ? "checkmark" : e.warn ? "exclamationmark.triangle" : "info")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(e.opened ? Theme.accent : e.warn ? Theme.warn : Theme.secondaryText)
+                .frame(width: 28, height: 28)
+                .background(Circle().fill(Theme.cardRaised))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(e.title)
+                    .font(.system(size: 13.5, weight: .semibold))
+                    .foregroundStyle(Theme.text)
+                    .lineLimit(2)
+                if !e.sub.isEmpty {
+                    Text(e.sub)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.secondaryText)
+                        .lineLimit(3)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(e.time)
+                .font(.system(size: 11.5).monospacedDigit())
+                .foregroundStyle(Theme.faintText)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.line, lineWidth: 1))
+        .textSelection(.enabled)
     }
 
     private func small(_ title: String, icon: String, action: @escaping () -> Void) -> some View {

@@ -3,10 +3,10 @@ import SwiftUI
 /*
  * The round switch in the middle of Protection, drawn the same on every
  * Shroudly (components/PowerOrb.js on the desktop, PowerOrb.kt on Android):
- * a disc of dark glass with Shroudly's logo in it, its eye shut while off
- * and open once protected; the disc lit in the accent while on (amber when
- * protected but not working). Calm: no waves, no spinning light; only a thin arc turns
- * while starting or stopping, and the colours change softly.
+ * the B design's disc in the card's colour with a fine line, the power sign
+ * and On / Off in it, grey while off and in the accent once protected (amber
+ * when protected but not working), a soft light around it while on. Calm:
+ * only a thin arc turns while starting or stopping.
  *
  * On iPhone and iPad it is the switch itself (a tap starts or stops, with a
  * tap of the Taptic Engine); on the Mac it shows the state over the
@@ -46,56 +46,42 @@ struct PowerOrb: View {
 
     private var orb: some View {
         ZStack {
-            // A soft, still light round the disc while protected, as from a
-            // lamp behind it: blurred discs, so it fades out with no edge and
-            // no rings (a radial gradient on the dark background showed both).
-            ZStack {
-                Circle()
-                    .fill(tint.opacity(0.30))
-                    .frame(width: size * 1.02, height: size * 1.02)
-                    .blur(radius: size * 0.14)
-                Circle()
-                    .fill(tint.opacity(0.16))
-                    .frame(width: size * 1.3, height: size * 1.3)
-                    .blur(radius: size * 0.26)
-            }
-            .opacity(lit ? 1 : 0)
-            .allowsHitTesting(false)
+            // The B design (the desktop's .b-halo): a soft round light in the
+            // state's colour, faint grey while off.
+            Circle()
+                .fill(RadialGradient(colors: lit ? [tint.opacity(0.16), tint.opacity(0.03), .clear]
+                                         : [Theme.faintText.opacity(0.08), .clear],
+                                     center: .center, startRadius: 0, endRadius: size * 0.74))
+                .frame(width: size * 1.48, height: size * 1.48)
+                .allowsHitTesting(false)
             disc
             if look == .busy { Turning(tint: tint, size: size) }
-            Mark(look: look, tint: tint)
-                .frame(width: size * 0.56, height: size * 0.56)
+            VStack(spacing: size * 0.05) {
+                Image(systemName: "power")
+                    .font(.system(size: size * 0.24, weight: .light))
+                Text(look == .busy ? " " : look == .off ? tr("orbOff") : tr("orbOn"))
+                    .font(.system(size: max(11, size * 0.093), weight: .semibold))
+                    .kerning(0.3)
+                    .textCase(.uppercase)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+            }
+            .foregroundStyle(tint)
+            .frame(width: size * 0.8)
         }
-        .frame(width: size * 1.3, height: size * 1.3)
-        .animation(.easeInOut(duration: 0.5), value: look)
-        .contentShape(Circle().inset(by: size * 0.15))
+        .frame(width: size * 1.48, height: size * 1.48)
+        .animation(.easeInOut(duration: 0.3), value: look)
+        .contentShape(Circle().inset(by: size * 0.24))
     }
 
-    /* Glass, lit from above, with a fine edge (dark or light, as the look). */
+    /* The card's colour with a fine line in the state's colour, and a soft
+     * light of it around (the desktop's .b-orb). */
     private var disc: some View {
-        ZStack {
-            Circle()
-                .fill(LinearGradient(colors: lit
-                                     ? [tint.opacity(0.20), Theme.card.opacity(0.9)]
-                                     : [Theme.cardRaised, Theme.card],
-                                     startPoint: .top, endPoint: .bottom))
-            Circle()
-                .fill(Theme.background.opacity(0.35))
-                .padding(size * 0.1)
-                .blur(radius: size * 0.06)
-            // The light on the upper half, as on glass.
-            Ellipse()
-                .fill(LinearGradient(colors: [.white.opacity(0.07), .white.opacity(0)], startPoint: .top, endPoint: .bottom))
-                .frame(width: size * 0.8, height: size * 0.5)
-                .offset(y: -size * 0.24)
-                .blur(radius: size * 0.04)
-            Circle()
-                .strokeBorder(LinearGradient(colors: [Theme.orbEdge.opacity(lit ? 1 : 0.65), tint.opacity(lit ? 0.55 : 0.10)],
-                                             startPoint: .top, endPoint: .bottom), lineWidth: 1.2)
-        }
-        .frame(width: size, height: size)
-        .clipShape(Circle())
-        .shadow(color: Theme.shadow, radius: size * 0.1, y: size * 0.05)
+        Circle()
+            .fill(Theme.card)
+            .overlay(Circle().strokeBorder(tint.opacity(lit || look == .busy ? 0.5 : 0.35), lineWidth: 1))
+            .frame(width: size, height: size)
+            .shadow(color: lit ? tint.opacity(0.22) : .clear, radius: size * 0.17)
     }
 }
 
@@ -112,24 +98,6 @@ private struct Turning: View {
             .frame(width: size + 8, height: size + 8)
             .rotationEffect(.degrees(turn))
             .onAppear { withAnimation(.linear(duration: 1.1).repeatForever(autoreverses: false)) { turn = 360 } }
-    }
-}
-
-/* Shroudly's logo, as at the top left of the window: shut and grey while
- * off (MarkClosed, made from the logo by scripts/logo/logo-closed.py), open
- * and in its own colours once on, the one fading into the other. */
-private struct Mark: View {
-    let look: PowerOrb.Look
-    let tint: Color
-
-    private var open: Bool { look != .off }
-
-    var body: some View {
-        ZStack {
-            Image("MarkClosed").resizable().interpolation(.high).scaledToFit().opacity(open ? 0 : 1)
-            Image("Mark").resizable().interpolation(.high).scaledToFit().opacity(open ? 1 : 0)
-        }
-        .shadow(color: look == .on || look == .warn ? tint.opacity(0.45) : Theme.shadow, radius: 16)
     }
 }
 

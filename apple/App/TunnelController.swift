@@ -33,6 +33,11 @@ final class TunnelController: ObservableObject {
     @Published private(set) var dnsAround = false
     /* A site needs Tor and the user has not said yes yet: its name (issue #77). */
     @Published private(set) var torAsk: String?
+    /* Protection's line and card (the B design): blocked sites opened since
+     * it came on, and the last one. */
+    struct Opened: Equatable { let host: String; let strategy: String; let ms: Int; let at: Date }
+    @Published private(set) var opened = 0
+    @Published private(set) var lastOpened: Opened?
     /* This copy may not make a VPN at all: signed without Apple's VPN
      * permission (VpnErrors, issue #65). The notice says so, with how to
      * install it properly. */
@@ -177,8 +182,16 @@ final class TunnelController: ObservableObject {
                 done.resume(returning: nil)
             }
         }
-        guard let data, let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { lastResort = nil; dnsAround = false; torAsk = nil; return nil }
+        guard let data, let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { lastResort = nil; dnsAround = false; torAsk = nil; opened = 0; lastOpened = nil; return nil }
         dnsAround = (obj["dnsAround"] as? Bool) == true
+        opened = (obj["opened"] as? NSNumber)?.intValue ?? 0
+        if let l = obj["lastOpened"] as? [String: Any], let h = l["host"] as? String {
+            let o = Opened(host: h, strategy: l["strategy"] as? String ?? "", ms: (l["ms"] as? NSNumber)?.intValue ?? -1,
+                           at: Date(timeIntervalSince1970: (l["at"] as? NSNumber)?.doubleValue ?? 0))
+            if lastOpened != o { lastOpened = o }
+        } else if lastOpened != nil {
+            lastOpened = nil
+        }
         torAsk = obj["torAsk"] as? String
         if let t = obj["lastResort"] as? [String: Any], let st = t["state"] as? String {
             lastResort = (st, (t["progress"] as? NSNumber)?.intValue ?? 0)
@@ -328,6 +341,8 @@ final class TunnelController: ObservableObject {
         default:
             phase = .off
             connectedSince = nil
+            opened = 0
+            lastOpened = nil
             WidgetState.set(on: false)
             if before != .invalid && before != .disconnected && !userStopped { explainStop(after: before) }
             userStopped = false

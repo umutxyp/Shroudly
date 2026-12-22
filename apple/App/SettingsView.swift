@@ -64,11 +64,15 @@ struct SettingsView: View {
         #if os(tvOS)
         form
         #else
-        VStack(spacing: 0) {
-            groupBar
-                .padding(.horizontal, 16)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(tr("navSettings"))
+                .font(.system(size: 30, weight: .bold))
+                .foregroundStyle(Theme.text)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, 20)
                 .padding(.top, 14)
-                .padding(.bottom, 2)
+            groupBar
+                .padding(.top, 8)
             form
         }
         .background(Theme.background)
@@ -76,37 +80,35 @@ struct SettingsView: View {
     }
 
     #if !os(tvOS)
-    /* The tabs in a rounded box, the chosen one tinted (the desktop's look). */
+    /* The B design's tabs: the names in a row, the chosen one in the text
+     * colour with a line in the accent under it, a fine line under the row;
+     * sideways when they do not fit. */
     private var groupBar: some View {
-        // All four on one line while every name fits whole, else two by
-        // two, else one under the other; never shrunk or cut.
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 4) { ForEach(Group.allCases, id: \.self) { groupButton($0) } }
-            VStack(spacing: 4) {
-                HStack(spacing: 4) { groupButton(.general); groupButton(.connection) }
-                HStack(spacing: 4) { groupButton(.sharing); groupButton(.app) }
+        VStack(spacing: 0) {
+            ScrollView(.horizontal) {
+                HStack(spacing: 22) { ForEach(Group.allCases, id: \.self) { groupButton($0) } }
+                    .padding(.horizontal, 20)
             }
-            VStack(spacing: 4) { ForEach(Group.allCases, id: \.self) { groupButton($0) } }
+            .scrollIndicators(.never)
+            Rectangle().fill(Theme.line).frame(height: 1)
         }
-        .padding(4)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.radius))
-        .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
     }
 
     private func groupButton(_ g: Group) -> some View {
         Button { group = g } label: {
             Text(g.title)
-                .font(.system(size: 13.5, weight: .medium))
+                .font(.system(size: 14, weight: group == g ? .semibold : .regular))
                 .lineLimit(1)
                 .fixedSize()
-                .foregroundStyle(group == g ? Theme.accent : Theme.secondaryText)
-                .padding(.horizontal, 12)
-                .frame(maxWidth: .infinity, minHeight: 38)
-                .background(group == g ? Theme.accent.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: Theme.radiusSmall))
-                .overlay(RoundedRectangle(cornerRadius: Theme.radiusSmall).stroke(group == g ? Theme.accent.opacity(0.38) : .clear, lineWidth: 1))
+                .foregroundStyle(group == g ? Theme.text : Theme.secondaryText)
+                .padding(.vertical, 11)
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(Theme.accent).frame(height: 2).opacity(group == g ? 1 : 0)
+                }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(group == g ? .isSelected : [])
     }
     #endif
 

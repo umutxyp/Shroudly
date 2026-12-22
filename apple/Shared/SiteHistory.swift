@@ -1,0 +1,163 @@
+import Foundation
+
+/*
+ * What Shroudly opened, day by day, for Statistics (the desktop's
+ * electron/site-history.js, Android's SiteHistory.kt: the same numbers):
+ * the traffic of sites it carried past a block, how many it opened, how many
+ * on the first try, and each site's bytes with the technique that worked.
+ * Kept on the device for 30 days in the app group (the tunnel writes, the
+ * app reads), never sent anywhere.
+ *
+ * Bytes come from the engine's Connections counters, which start from zero
+ * with the engine: what is added is the growth since the last look.
+ */
+final class SiteHistory {
+    static let shared = SiteHistory()
+
+    struct Bar: Equatable { let day: String; let at: Date; let bytes: Int64 }
+    struct Top: Equatable { let host: String; let bytes: Int64; let technique: String }
+    struct Summary: Equatable {
+        let span: Int; let bytes: Int64; let sites: Int; let firstTry: Int?
+        let bars: [Bar]; let top: [Top]
+    }
+
+    private static let key = "siteHistory"
+    private static let days = 30
+    private static let hostsPerDay = 300
+
+    private let lock = NSLock()
+    private var store: [String: [String: Any]]?
+    private var seen: [String: Int64] = [:]
+    private var dirty = false
+    var now: () -> Date = { Date() }
+    var defaults: UserDefaults = AppGroup.defaults
+
+    static func dayKey(_ d: Date) -> String {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = .current
+        f.dateFormat = "yyyy-MM-dd"
+        return f.string(from: d)
+    }
+
+    /* Read again from the group (the app: the tunnel wrote it). */
+    func reload() {
+        lock.lock(); store = nil; lock.unlock()
+    }
+
+    private func all() -> [String: [String: Any]] {
+        if let s = store { return s }
+        let s = defaults.dictionary(forKey: Self.key) as? [String: [String: Any]] ?? [:]
+        store = s
+        return s
+    }
+
+    private func today() -> (String, [String: Any]) {
+        var m = all()
+        let k = Self.dayKey(now())
+        if let d = m[k] { return (k, d) }
+        // Older than the longest view: dropped, by date.
+        let oldest = Self.dayKey(now().addingTimeInterval(-Double(Self.days) * 86_400))
+        for d in m.keys where d < oldest { m.removeValue(forKey: d) }
+        let d: [String: Any] = ["b": Int64(0), "o": 0, "f": 0, "s": [String: [String: Any]]()]
+        m[k] = d
+        store = m
+        return (k, d)
+    }
+
+    private func put(_ k: String, _ d: [String: Any]) {
+        var m = all(); m[k] = d; store = m; dirty = true
+    }
+
+    /* The engine said a blocked site opened: with which technique, after how
+     * many tries. Counted once per site and day. */
+    func opened(host: String, technique: String, attempts: Int) {
+        guard !host.isEmpty else { return }
+        lock.lock(); defer { lock.unlock() }
+        var (k, d) = today()
+        var sites = d["s"] as? [String: [String: Any]] ?? [:]
+        var s = sites[host] ?? (sites.count < Self.hostsPerDay ? ["b": Int64(0), "t": "", "n": 0] : nil)
+        guard s != nil else { return }
+        if !technique.isEmpty { s!["t"] = String(technique.prefix(40)) }
+        if (s!["n"] as? Int ?? 0) == 0 {
+            s!["n"] = 1
+            d["o"] = (d["o"] as? Int ?? 0) + 1
+            if attempts == 1 { d["f"] = (d["f"] as? Int ?? 0) + 1 }
+        }
+        sites[host] = s
+        d["s"] = sites
+        put(k, d)
+    }
+
+    /* The engine started again: its counters start from zero. */
+    func restarted() {
+        lock.lock(); seen = [:]; lock.unlock()
+    }
+
+    /* Rows of the Connections list: the growth of each carried site's bytes. */
+    func sample(_ rows: [ConnRow]) {
+        lock.lock(); defer { lock.unlock() }
+        var (k, d) = today()
+        var sites = d["s"] as? [String: [String: Any]] ?? [:]
+        var total = (d["b"] as? NSNumber)?.int64Value ?? 0
+        var grew = false
+        for r in rows where !r.host.isEmpty && r.route != "direct" && !r.blocked {
+            let now = r.up + r.down
+            let before = seen[r.host]
+            seen[r.host] = now
+            let g = before.map { now - $0 } ?? now
+            guard g > 0 else { continue }
+            total += g
+            if var s = sites[r.host] ?? (sites.count < Self.hostsPerDay ? ["b": Int64(0), "t": "", "n": 0] : nil) {
+                s["b"] = ((s["b"] as? NSNumber)?.int64Value ?? 0) + g
+                sites[r.host] = s
+            }
+            grew = true
+        }
+        if seen.count > 2000 { seen = [:] }
+        guard grew else { return }
+        d["b"] = total
+        d["s"] = sites
+        put(k, d)
+    }
+
+    func save() {
+        lock.lock(); defer { lock.unlock() }
+        guard dirty, let s = store else { return }
+        dirty = false
+        defaults.set(s, forKey: Self.key)
+    }
+
+    /* The last 1, 7 or 30 days: totals, one bar a day (oldest first; at
+     * least a week of bars), and the top five sites. */
+    func summary(span: Int) -> Summary {
+        lock.lock(); defer { lock.unlock() }
+        let n = [1, 7, 30].contains(span) ? span : 7
+        let m = all()
+        let t = now()
+        var bars: [Bar] = []
+        for i in stride(from: max(n, 7) - 1, through: 0, by: -1) {
+            let at = t.addingTimeInterval(-Double(i) * 86_400)
+            let k = Self.dayKey(at)
+            bars.append(Bar(day: k, at: at, bytes: (m[k]?["b"] as? NSNumber)?.int64Value ?? 0))
+        }
+        var bytes: Int64 = 0, opened = 0, first = 0
+        var sites: [String: Top] = [:]
+        for i in stride(from: n - 1, through: 0, by: -1) {
+            guard let d = m[Self.dayKey(t.addingTimeInterval(-Double(i) * 86_400))] else { continue }
+            bytes += (d["b"] as? NSNumber)?.int64Value ?? 0
+            opened += d["o"] as? Int ?? 0
+            first += d["f"] as? Int ?? 0
+            for (h, x) in d["s"] as? [String: [String: Any]] ?? [:] {
+                let was = sites[h]
+                let tech = (x["t"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? was?.technique ?? ""
+                sites[h] = Top(host: h, bytes: (was?.bytes ?? 0) + ((x["b"] as? NSNumber)?.int64Value ?? 0), technique: tech)
+            }
+        }
+        let top = sites.values.filter { $0.bytes > 0 }.sorted { $0.bytes > $1.bytes }.prefix(5)
+        return Summary(span: n, bytes: bytes, sites: sites.values.filter { $0.bytes > 0 || !$0.technique.isEmpty }.count,
+                       firstTry: opened > 0 ? Int((Double(first) * 100 / Double(opened)).rounded()) : nil,
+                       bars: bars, top: Array(top))
+    }
+}
