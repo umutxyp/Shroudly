@@ -326,6 +326,10 @@
     <string name="tapToStart">Бастау үшін түртіңіз</string>
     <string name="tapToStop">Тоқтату үшін түртіңіз</string>
     <string name="testing">Тексерілуде…</string>
+    <string name="theme">Тақырып</string>
+    <string name="themeDark">Күңгірт</string>
+    <string name="themeLight">Ашық</string>
+    <string name="themeSystem">Жүйедегідей</string>
     <string name="torAskCard">Бұл желіде ешбір тәсіл {host} сайтын ашпады. Shroudly оны Tor желісі арқылы аша алады: әлдеқайда баяу (беттер мен бейнелер баяу жүктеледі), ал кейбір сайттар captcha сұрайды. Жауабыңыз сақталады; оны Баптауларда өзгертуге болады.</string>
     <string name="torAskNo">Жоқ</string>
     <string name="torAskNotice">Бұл желіде ешбір тәсіл {host} сайтын ашпады. Shroudly оны соңғы амалы — Tor желісі арқылы аша алады, бірақ әлдеқайда баяу. Рұқсат беру немесе бас тарту үшін Shroudly-ді ашыңыз.</string>

@@ -326,6 +326,10 @@
     <string name="tapToStart">Boshlash uchun bosing</string>
     <string name="tapToStop">To‘xtatish uchun bosing</string>
     <string name="testing">Tekshirilmoqda…</string>
+    <string name="theme">Mavzu</string>
+    <string name="themeDark">Tungi</string>
+    <string name="themeLight">Yorugʻ</string>
+    <string name="themeSystem">Tizimdagidek</string>
     <string name="torAskCard">Bu tarmoqda hech bir usul {host} saytini ocha olmadi. Shroudly uni Tor tarmog\'i orqali ochishi mumkin: ancha sekin (sahifalar va videolar sekin yuklanadi), ba\'zi saytlar captcha so\'raydi. Javobingiz saqlanadi; uni Sozlamalarda o\'zgartirishingiz mumkin.</string>
     <string name="torAskNo">Yo\'q</string>
     <string name="torAskNotice">Bu tarmoqda hech bir usul {host} saytini ocha olmadi. Shroudly uni so\'nggi chorasi — Tor tarmog\'i orqali ochishi mumkin, lekin ancha sekinroq. Ruxsat berish yoki rad etish uchun Shroudly\'ni oching.</string>

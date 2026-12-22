@@ -326,6 +326,10 @@
     <string name="tapToStart">ለመጀመር ይንኩ</string>
     <string name="tapToStop">ለማቆም ይንኩ</string>
     <string name="testing">በመሞከር ላይ…</string>
+    <string name="theme">ገጽታ</string>
+    <string name="themeDark">ጨለማ</string>
+    <string name="themeLight">ብሩህ</string>
+    <string name="themeSystem">እንደ ሥርዓቱ</string>
     <string name="torAskCard">በዚህ አውታረ መረብ ላይ ምንም ዘዴ {host}ን አልከፈተም። Shroudly በTor አውታረ መረብ በኩል ሊከፍተው ይችላል፦ በጣም ዝግ ያለ ነው (ገጾችና ቪዲዮዎች በዝግታ ይጫናሉ)፣ አንዳንድ ጣቢያዎችም captcha ይጠይቃሉ። መልስዎ ይቀመጣል፤ በቅንብሮች ውስጥ መቀየር ይችላሉ።</string>
     <string name="torAskNo">አይ</string>
     <string name="torAskNotice">በዚህ አውታረ መረብ ላይ ምንም ዘዴ {host}ን አልከፈተም። Shroudly የመጨረሻ አማራጩ በሆነው በTor አውታረ መረብ በኩል ሊከፍተው ይችላል፣ ግን በጣም በዝግታ። ለመፍቀድ ወይም ለመከልከል Shroudlyን ይክፈቱ።</string>

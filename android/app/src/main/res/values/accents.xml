@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light look (the dark one is values-night/accents.xml): each of the
+         desktop's accents (components/Appearance.js ACCENTS, globals.css
+         :root[data-theme="light"]) deep enough for its own text on white and
+         for white text on it, 4.5:1 or more. -->
+    <style name="Accent.Sky" parent="">
+        <item name="accent">#FF0270AD</item>
+        <item name="accentLight">#FF0270AD</item>
+        <item name="accentSoft">#1A0270AD</item>
+        <item name="accentLine">#570270AD</item>
+        <item name="accentButtonStart">#FF0270AD</item>
+        <item name="accentButtonEnd">#FF0270AD</item>
+    </style>
+    <style name="Accent.Teal" parent="">
+        <item name="accent">#FF0F766E</item>
+        <item name="accentLight">#FF0F766E</item>
+        <item name="accentSoft">#1A0F766E</item>
+        <item name="accentLine">#570F766E</item>
+        <item name="accentButtonStart">#FF0F766E</item>
+        <item name="accentButtonEnd">#FF0F766E</item>
+    </style>
+    <style name="Accent.Emerald" parent="">
+        <item name="accent">#FF047857</item>
+        <item name="accentLight">#FF047857</item>
+        <item name="accentSoft">#1A047857</item>
+        <item name="accentLine">#57047857</item>
+        <item name="accentButtonStart">#FF047857</item>
+        <item name="accentButtonEnd">#FF047857</item>
+    </style>
+    <style name="Accent.Lime" parent="">
+        <item name="accent">#FF4D7C0F</item>
+        <item name="accentLight">#FF4D7C0F</item>
+        <item name="accentSoft">#1A4D7C0F</item>
+        <item name="accentLine">#574D7C0F</item>
+        <item name="accentButtonStart">#FF4D7C0F</item>
+        <item name="accentButtonEnd">#FF4D7C0F</item>
+    </style>
+    <style name="Accent.Amber" parent="">
+        <item name="accent">#FFB45309</item>
+        <item name="accentLight">#FFB45309</item>
+        <item name="accentSoft">#1AB45309</item>
+        <item name="accentLine">#57B45309</item>
+        <item name="accentButtonStart">#FFB45309</item>
+        <item name="accentButtonEnd">#FFB45309</item>
+    </style>
+    <style name="Accent.Rose" parent="">
+        <item name="accent">#FFCF1B45</item>
+        <item name="accentLight">#FFCF1B45</item>
+        <item name="accentSoft">#1ACF1B45</item>
+        <item name="accentLine">#57CF1B45</item>
+        <item name="accentButtonStart">#FFBE123C</item>
+        <item name="accentButtonEnd">#FFCF1B45</item>
+    </style>
+    <style name="Accent.Pink" parent="">
+        <item name="accent">#FFC0267A</item>
+        <item name="accentLight">#FFC0267A</item>
+        <item name="accentSoft">#1AC0267A</item>
+        <item name="accentLine">#57C0267A</item>
+        <item name="accentButtonStart">#FFBE185D</item>
+        <item name="accentButtonEnd">#FFC0267A</item>
+    </style>
+    <style name="Accent.Violet" parent="">
+        <item name="accent">#FF7C3AED</item>
+        <item name="accentLight">#FF7C3AED</item>
+        <item name="accentSoft">#1A7C3AED</item>
+        <item name="accentLine">#577C3AED</item>
+        <item name="accentButtonStart">#FF6D28D9</item>
+        <item name="accentButtonEnd">#FF7C3AED</item>
+    </style>
+    <style name="Accent.Indigo" parent="">
+        <item name="accent">#FF4F46E5</item>
+        <item name="accentLight">#FF4F46E5</item>
+        <item name="accentSoft">#1A4F46E5</item>
+        <item name="accentLine">#574F46E5</item>
+        <item name="accentButtonStart">#FF4338CA</item>
+        <item name="accentButtonEnd">#FF4F46E5</item>
+    </style>
+</resources>

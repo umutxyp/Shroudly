@@ -326,6 +326,10 @@
     <string name="tapToStart">Ji bo destpêkirinê bitikîne</string>
     <string name="tapToStop">Ji bo rawestandinê bitikîne</string>
     <string name="testing">Tê ceribandin…</string>
+    <string name="theme">Rûkar</string>
+    <string name="themeDark">Tarî</string>
+    <string name="themeLight">Ronî</string>
+    <string name="themeSystem">Wek pergalê</string>
     <string name="torAskCard">Li ser vê torê tu teknîkê {host} venekir. Shroudly dikare wê bi rêya tora Tor veke: pir hêdîtir (rûpel û vîdyo hêdî bar dibin), û hin malper captcha dixwazin. Bersiva te tê parastin; tu dikarî di Mîhengan de biguherînî.</string>
     <string name="torAskNo">Na</string>
     <string name="torAskNotice">Li ser vê torê tu teknîkê {host} venekir. Shroudly dikare wê bi rêya tora Tor, çareya xwe ya dawî, veke, lê pir hêdîtir. Ji bo destûrê an redkirinê Shroudly veke.</string>

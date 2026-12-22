@@ -326,6 +326,10 @@
     <string name="tapToStart">برای شروع ضربه بزنید</string>
     <string name="tapToStop">برای توقف ضربه بزنید</string>
     <string name="testing">در حال آزمایش…</string>
+    <string name="theme">پوسته</string>
+    <string name="themeDark">تیره</string>
+    <string name="themeLight">روشن</string>
+    <string name="themeSystem">مطابق سیستم</string>
     <string name="torAskCard">هیچ روشی {host} را در این شبکه باز نکرد. Shroudly می‌تواند آن را از طریق شبکه Tor باز کند: بسیار کندتر (صفحه‌ها و ویدیوها کند بارگذاری می‌شوند) و برخی سایت‌ها captcha می‌خواهند. پاسخ شما نگه داشته می‌شود؛ می‌توانید آن را در تنظیمات تغییر دهید.</string>
     <string name="torAskNo">نه</string>
     <string name="torAskNotice">هیچ روشی {host} را در این شبکه باز نکرد. Shroudly می‌تواند آن را از طریق شبکه Tor، آخرین راه چاره‌اش، باز کند، اما بسیار کندتر. برای اجازه دادن یا رد کردن، Shroudly را باز کنید.</string>

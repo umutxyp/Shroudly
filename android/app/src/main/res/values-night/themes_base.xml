@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The framework theme under Theme.Shroudly: dark here. -->
+    <style name="ShroudlyBase" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+    <style name="ShroudlyDialogBase" parent="android:Theme.Material.Dialog.Alert" />
+</resources>

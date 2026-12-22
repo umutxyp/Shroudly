@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The dark look (app/globals.css :root): the colours that change with it;
+     the rest are in values/colors.xml. -->
+<resources>
+    <color name="bg">#FF070B16</color>
+    <color name="surface">#FF0E1526</color>
+    <color name="surface_pop">#FF111A2E</color>
+    <color name="surface_2">#FF121B30</color>
+    <color name="line">#2194AAD2</color>
+    <color name="line_strong">#3D94AAD2</color>
+    <color name="text">#FFEAF0FF</color>
+    <color name="text_dim">#FF9AA8C7</color>
+    <color name="text_faint">#FF7D8BAB</color>
+    <color name="ok">#FF34D399</color>
+    <color name="warn">#FFFBBF24</color>
+    <color name="danger">#FFF87171</color>
+</resources>

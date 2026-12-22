@@ -326,6 +326,10 @@
     <string name="tapToStart">शुरू करने के लिए टैप करें</string>
     <string name="tapToStop">रोकने के लिए टैप करें</string>
     <string name="testing">परीक्षण हो रहा है…</string>
+    <string name="theme">थीम</string>
+    <string name="themeDark">डार्क</string>
+    <string name="themeLight">लाइट</string>
+    <string name="themeSystem">सिस्टम के अनुसार</string>
     <string name="torAskCard">इस नेटवर्क पर कोई भी तरीका {host} को नहीं खोल पाया। Shroudly इसे Tor नेटवर्क से खोल सकता है: बहुत धीमा (पेज और वीडियो धीरे लोड होते हैं), और कुछ साइटें captcha माँगती हैं। आपका जवाब याद रखा जाता है; आप इसे सेटिंग्स में बदल सकते हैं।</string>
     <string name="torAskNo">नहीं</string>
     <string name="torAskNotice">इस नेटवर्क पर कोई भी तरीका {host} को नहीं खोल पाया। Shroudly इसे Tor नेटवर्क से खोल सकता है, जो उसका आख़िरी रास्ता है, पर बहुत धीमे। अनुमति देने या मना करने के लिए Shroudly खोलें।</string>

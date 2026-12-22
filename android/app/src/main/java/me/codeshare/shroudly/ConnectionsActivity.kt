@@ -29,7 +29,7 @@ import android.widget.TextView
  * seconds while on screen. Built in code: one list, no layout of its own.
  */
 class ConnectionsActivity : Activity() {
-    override fun attachBaseContext(base: android.content.Context) = super.attachBaseContext(Lang.wrap(base))
+    override fun attachBaseContext(base: android.content.Context) = super.attachBaseContext(Look.wrap(Lang.wrap(base)))
 
     private val main = Handler(Looper.getMainLooper())
     private lateinit var list: LinearLayout

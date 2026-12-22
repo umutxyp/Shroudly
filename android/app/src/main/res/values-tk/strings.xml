@@ -326,6 +326,10 @@
     <string name="tapToStart">Başlamak üçin basyň</string>
     <string name="tapToStop">Togtatmak üçin basyň</string>
     <string name="testing">Barlanýar…</string>
+    <string name="theme">Tema</string>
+    <string name="themeDark">Garaňky</string>
+    <string name="themeLight">Açyk</string>
+    <string name="themeSystem">Ulgamdaky ýaly</string>
     <string name="torAskCard">Bu ulgamda hiç bir usul {host} saýtyny açmady. Shroudly ony Tor ulgamy arkaly açyp biler: has haýal (sahypalar we wideolar haýal ýüklenýär), käbir saýtlar captcha soraýar. Jogabyňyz ýatda saklanýar; ony Sazlamalarda üýtgedip bilersiňiz.</string>
     <string name="torAskNo">Ýok</string>
     <string name="torAskNotice">Bu ulgamda hiç bir usul {host} saýtyny açmady. Shroudly ony iň soňky ýoly bolan Tor ulgamy arkaly açyp biler, ýöne has haýal. Rugsat bermek ýa-da ret etmek üçin Shroudly-ni açyň.</string>

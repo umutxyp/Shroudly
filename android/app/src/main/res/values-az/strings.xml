@@ -326,6 +326,10 @@
     <string name="tapToStart">Başlatmaq üçün toxunun</string>
     <string name="tapToStop">Dayandırmaq üçün toxunun</string>
     <string name="testing">Yoxlanılır…</string>
+    <string name="theme">Mövzu</string>
+    <string name="themeDark">Tünd</string>
+    <string name="themeLight">Açıq</string>
+    <string name="themeSystem">Sistem</string>
     <string name="torAskCard">Bu şəbəkədə heç bir texnika {host} saytını açmadı. Shroudly onu Tor şəbəkəsi ilə aça bilər: çox daha yavaşdır (səhifələr və videolar yavaş yüklənir) və bəzi saytlar captcha istəyir. Cavabın yadda saxlanılır; Ayarlarda dəyişə bilərsən.</string>
     <string name="torAskNo">Xeyr</string>
     <string name="torAskNotice">Bu şəbəkədə heç bir texnika {host} saytını açmadı. Shroudly onu son çarəsi olan Tor şəbəkəsi ilə aça bilər, amma çox daha yavaş. İcazə vermək və ya imtina etmək üçün Shroudly-ni aç.</string>

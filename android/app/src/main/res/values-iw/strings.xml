@@ -326,6 +326,10 @@
     <string name="tapToStart">הקישו כדי להתחיל</string>
     <string name="tapToStop">הקישו כדי לעצור</string>
     <string name="testing">בודק…</string>
+    <string name="theme">ערכת נושא</string>
+    <string name="themeDark">כהה</string>
+    <string name="themeLight">בהיר</string>
+    <string name="themeSystem">לפי המערכת</string>
     <string name="torAskCard">אף שיטה לא פתחה את {host} ברשת הזו. Shroudly יכול לפתוח אותו דרך רשת Tor: איטי הרבה יותר (דפים וסרטונים נטענים לאט), ויש אתרים שמבקשים captcha. התשובה שלכם נשמרת; אפשר לשנות אותה בהגדרות.</string>
     <string name="torAskNo">לא</string>
     <string name="torAskNotice">אף שיטה לא פתחה את {host} ברשת הזו. Shroudly יכול לפתוח אותו דרך רשת Tor, המוצא האחרון שלו, אבל לאט הרבה יותר. פתחו את Shroudly כדי לאשר או לסרב.</string>

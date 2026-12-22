@@ -326,6 +326,10 @@
     <string name="tapToStart">د پیل لپاره ټک وکړئ</string>
     <string name="tapToStop">د درولو لپاره ټک وکړئ</string>
     <string name="testing">ازمویل کېږي…</string>
+    <string name="theme">بڼه</string>
+    <string name="themeDark">تیاره</string>
+    <string name="themeLight">روښانه</string>
+    <string name="themeSystem">د سیسټم په څېر</string>
     <string name="torAskCard">په دې شبکه کې هېڅ تخنیک {host} پرانیستی نه شو. Shroudly کولی شي هغه د Tor شبکې له لارې پرانیزي: ډېر ورو (پاڼې او ویډیوګانې ورو پورته کېږي)، او ځینې سایټونه captcha غواړي. ستاسو ځواب ساتل کېږي؛ په ترتیباتو کې یې بدلولی شئ.</string>
     <string name="torAskNo">نه</string>
     <string name="torAskNotice">په دې شبکه کې هېڅ تخنیک {host} پرانیستی نه شو. Shroudly کولی شي هغه د Tor شبکې له لارې، چې وروستۍ لاره یې ده، پرانیزي، خو ډېر ورو. د اجازې یا انکار لپاره Shroudly پرانیزئ.</string>

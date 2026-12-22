@@ -326,6 +326,10 @@
     <string name="tapToStart">Toca para empezar</string>
     <string name="tapToStop">Toca para detener</string>
     <string name="testing">Probando…</string>
+    <string name="theme">Tema</string>
+    <string name="themeDark">Oscuro</string>
+    <string name="themeLight">Claro</string>
+    <string name="themeSystem">Sistema</string>
     <string name="torAskCard">Ninguna técnica abrió {host} en esta red. Shroudly puede abrirlo a través de la red Tor: mucho más lento (las páginas y los vídeos cargan despacio) y algunos sitios piden un captcha. Tu respuesta se guarda; puedes cambiarla en Ajustes.</string>
     <string name="torAskNo">No</string>
     <string name="torAskNotice">Ninguna técnica abrió {host} en esta red. Shroudly puede abrirlo a través de la red Tor, su último recurso, pero mucho más despacio. Abre Shroudly para permitirlo o rechazarlo.</string>

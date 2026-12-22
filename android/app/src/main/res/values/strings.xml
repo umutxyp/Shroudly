@@ -326,6 +326,10 @@
     <string name="tapToStart">Tap to start</string>
     <string name="tapToStop">Tap to stop</string>
     <string name="testing">Testing…</string>
+    <string name="theme">Theme</string>
+    <string name="themeDark">Dark</string>
+    <string name="themeLight">Light</string>
+    <string name="themeSystem">System</string>
     <string name="torAskCard">No technique opened {host} on this network. Shroudly can open it through the Tor network: much slower (pages and videos load slowly), and some sites ask for a captcha. Your answer is kept; you can change it in Settings.</string>
     <string name="torAskNo">No</string>
     <string name="torAskNotice">No technique opened {host} on this network. Shroudly can open it through the Tor network, its last way out, but much more slowly. Open Shroudly to allow it or say no.</string>

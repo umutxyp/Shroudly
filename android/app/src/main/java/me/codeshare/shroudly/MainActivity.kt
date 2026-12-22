@@ -153,14 +153,16 @@ open class MainActivity : Activity() {
      * makes it again on return. */
     private var accentShown = ""
     private var langShown: String? = null
+    private var lookShown = ""
 
     // In the language chosen in Settings (Lang; before Android 13).
-    override fun attachBaseContext(base: Context) = super.attachBaseContext(Lang.wrap(base))
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(Look.wrap(Lang.wrap(base)))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         Accent.apply(this)
         accentShown = Accent.id(this)
         langShown = Lang.chosen(this)
+        lookShown = Look.chosen(this)
         super.onCreate(savedInstanceState)
         ShroudlyVpnService.attachLog(this)
         setContentView(R.layout.activity_main)
@@ -375,7 +377,7 @@ open class MainActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
-        if (Accent.id(this) != accentShown || Lang.chosen(this) != langShown) { recreate(); return }
+        if (Accent.id(this) != accentShown || Lang.chosen(this) != langShown || Look.chosen(this) != lookShown) { recreate(); return }
         Protection.windowVisible = true
         ShroudlyVpnService.clearAlert(this)
         ShroudlyProxyService.clearAlert(this)
