@@ -18,7 +18,7 @@ const panel = read('components', 'ControlPanel.js');
 t.ok(/<button type="button" data-orb data-tour="power"[\s\S]{0,200}onClick=\{onClick\}[\s\S]{0,200}aria-label=\{orbLabel\}/.test(panel),
   'the round button starts and stops, with a name for screen readers, and the tour points at it');
 t.ok(!/supportTitle|onSupport/.test(panel), 'no support link on the Protection screen (the B design)');
-t.ok(/@media \(max-height: ?640px\) \{\n(?:  [^\n]*\n)*?  \.b-orb \{ width: \d+px/.test(css), 'a short window gets a smaller button, so the status stays on screen');
+t.ok(/@media \(max-height: ?640px\) \{\r?\n(?:  [^\r\n]*\r?\n)*?  \.b-orb \{ width: \d+px/.test(css), 'a short window gets a smaller button, so the status stays on screen');
 t.ok(/reportOn && \(/.test(panel) && /useReportOffered\(\)/.test(panel), '"Something not working?" only when Shroudly itself went wrong');
 
 // One notice at a time: the slot shows its first child only, in this order.
