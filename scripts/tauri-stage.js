@@ -18,7 +18,8 @@
  * (`electron-builder --prepackaged DIR`, electron-builder-tauri.js), in its
  * own layout, so the Tauri build goes out in the same installers, packages
  * and update feeds as the Electron builds did: the shell as Shroudly.exe
- * (Windows) or shroudly (Linux), the resources above in DIR/resources.
+ * (Windows) or lib/shroudly with the launcher scripts/linux-launcher.js
+ * writes as shroudly (Linux), the resources above in DIR/resources.
  *
  * Node.js is downloaded from nodejs.org once per version and platform (kept
  * in ~/.cache/shroudly-node, or SHROUDLY_NODE_CACHE) and checked against the
@@ -161,9 +162,22 @@ function productionModules() {
 
   if (APP_OUT) {
     const out = path.resolve(APP_OUT);
-    const exe = path.join(out, PLATFORM === 'win32' ? 'Shroudly.exe' : 'shroudly');
+    // Linux: the shell as lib/shroudly (its name, and so its window class
+    // and process name, unchanged), started by the launcher in front of it
+    // (scripts/linux-launcher.js), which says which system library is
+    // missing (WebKitGTK 4.1 most often) and installs it.
+    const exe = path.join(out, PLATFORM === 'win32' ? 'Shroudly.exe' : PLATFORM === 'linux' ? path.join('lib', 'shroudly') : 'shroudly');
+    fs.mkdirSync(path.dirname(exe), { recursive: true });
     fs.copyFileSync(SHELL, exe);
     fs.chmodSync(exe, 0o755);
+    if (PLATFORM === 'linux') {
+      const cfg = require('../electron-builder-tauri.js');
+      require('./linux-launcher').write(out, {
+        real: 'lib/shroudly',
+        deps: { deb: cfg.deb.depends, rpm: cfg.rpm.depends, pacman: cfg.pacman.depends },
+        older: 'Linux-Compat',
+      });
+    }
     // electron-builder writes this beside the app for the Linux packages
     // and the AppImage, but for the Windows installer only while packing,
     // which a prepackaged folder skips. electron-updater reads its cache

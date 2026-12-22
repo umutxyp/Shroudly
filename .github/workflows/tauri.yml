@@ -34,6 +34,8 @@ on:
       - 'electron/chromium-storage.js'
       - 'electron-builder-tauri.js'
       - 'scripts/tauri-stage.js'
+      - 'scripts/linux-launcher.js'
+      - 'scripts/linux/**'
       - 'scripts/installer*.nsh'
       - 'scripts/webview2-install.ps1'
       - 'scripts/mac-sign.sh'
@@ -249,7 +251,7 @@ jobs:
 
       - name: Libraries the shell links against (Linux)
         if: runner.os == 'Linux'
-        run: ldd "$APP_DIR/shroudly" | sort
+        run: ldd "$APP_DIR/lib/shroudly" | sort
 
       - uses: actions/upload-artifact@v7
         with:

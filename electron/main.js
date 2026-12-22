@@ -1493,7 +1493,7 @@ let loginTaskSaid = false;
 
 /* The real executable on disk: inside an AppImage, process.execPath is a
  * temporary mount that is gone after a reboot. */
-function launcherPath() { return process.env.APPIMAGE || process.execPath; }
+function launcherPath() { return process.env.APPIMAGE || (process.platform === 'linux' && process.env.SHROUDLY_LAUNCHER) || process.execPath; }
 
 /* exe: what the Linux entry starts (an AppImage an update has just renamed). */
 /* macOS: a copy run from its disk image, or from Downloads (where App

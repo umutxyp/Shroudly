@@ -26,6 +26,14 @@
  * payload is archived, after this hook): every extractor knows it, and it is
  * what x64 executables get anyway. scripts/ci-windows-install-test.js installs
  * both installers on their own machines and fails if anything is missing.
+ *
+ * Linux: Electron goes in as shroudly-bin and shroudly is the launcher in
+ * front of it (scripts/linux-launcher.js), which says which system library
+ * is missing and installs it instead of the start ending without a word.
+ * electron-builder flips Electron's fuses after this hook, in the file named
+ * shroudly, which is the launcher by then: so they are flipped here first,
+ * with electron-builder's own settings and code, in Electron itself, and its
+ * later step is skipped for this packager.
  */
 const fs = require('fs');
 const path = require('path');
@@ -41,8 +49,31 @@ function adHocSignMac(context) {
   console.log(`  • ad-hoc signed  file=${path.basename(app)}`);
 }
 
+let linuxFuses;
+async function linuxLauncher(context) {
+  const packager = context.packager;
+  const cfg = packager.config;
+  const exe = path.join(context.appOutDir, packager.executableName);
+  const real = `${packager.executableName}-bin`;
+  if (linuxFuses === undefined) linuxFuses = cfg.electronFuses || null;
+  if (linuxFuses) await packager.addElectronFuses(context, await packager.generateFuseConfig(linuxFuses));
+  packager.doAddElectronFuses = async () => {};
+  fs.renameSync(exe, path.join(context.appOutDir, real));
+  // The download for older systems: the Compat build's is OldLinux (glibc
+  // 2.17, 64-bit Intel/AMD only), OldLinux has none older.
+  const name = String(cfg.linux && cfg.linux.artifactName || '');
+  const older = name.includes('-Linux-Compat-') && require('electron-builder').Arch[context.arch] === 'x64' ? 'OldLinux' : '';
+  require('./linux-launcher').write(context.appOutDir, {
+    real,
+    deps: { deb: cfg.deb && cfg.deb.depends, rpm: cfg.rpm && cfg.rpm.depends, pacman: cfg.pacman && cfg.pacman.depends },
+    older,
+  });
+  console.log(`  • launcher in front of ${real}  older=${older || '-'}`);
+}
+
 exports.default = async function afterPack(context) {
   if (context.electronPlatformName === 'darwin') return adHocSignMac(context);
+  if (context.electronPlatformName === 'linux') return linuxLauncher(context);
   if (context.electronPlatformName !== 'win32') return;
   if (!process.env.ELECTRON_BUILDER_7Z_FILTER) process.env.ELECTRON_BUILDER_7Z_FILTER = 'BCJ';
 

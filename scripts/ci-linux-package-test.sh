@@ -54,10 +54,17 @@ esac
 CORE="$APP/resources/app.asar.unpacked/electron/tools/core/linux-$CARCH"
 fail() { echo "FAIL: $*"; exit 1; }
 
-[ -x "$APP/shroudly" ] || fail "app binary missing at $APP/shroudly"
+[ -x "$APP/shroudly" ] || fail "app launcher missing at $APP/shroudly"
 echo "ok  app installed at $APP"
+# The launcher (scripts/linux-launcher.js) in front of the real program:
+# lib/shroudly in the Tauri build, shroudly-bin in the Electron builds.
+if [ -x "$APP/lib/shroudly" ]; then REAL="$APP/lib/shroudly"; else REAL="$APP/shroudly-bin"; fi
+[ -x "$REAL" ] || fail "the real program is missing beside the launcher ($REAL)"
+head -n 1 "$APP/shroudly" | grep -q '^#!/bin/sh' && sh -n "$APP/shroudly" || fail "$APP/shroudly is not the launcher"
+grep -q "real=\"\$here/${REAL#$APP/}\"" "$APP/shroudly" || fail "the launcher does not start $REAL"
+echo "ok  the launcher starts $REAL"
 
-missing=$(ldd "$APP/shroudly" | grep 'not found' || true)
+missing=$(ldd "$REAL" | grep 'not found' || true)
 [ -z "$missing" ] || fail "libraries the app needs are not installed: $missing"
 echo "ok  every library the app links against is present"
 

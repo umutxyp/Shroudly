@@ -23,13 +23,26 @@ case "$F" in
   *-Linux-Compat-*) LIBS="libgtk-3-0t64 libnss3 libgbm1 libasound2t64 libxss1 libxtst6 libnotify4 libsecret-1-0" ;;
   *)                LIBS="libgtk-3-0t64 libwebkit2gtk-4.1-0 libayatana-appindicator3-1 dbus-x11" ;;
 esac
-DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends fuse3 xvfb xauth $LIBS >/dev/null
+DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends fuse3 >/dev/null
 if ldconfig -p | grep 'libfuse\.so\.2'; then fail "libfuse2 is installed: not the system this is about"; fi
 echo "ok  FUSE 3 only, no libfuse2 ($(fusermount3 --version 2>&1 | head -n 1))"
 
 cp "$F" /tmp/Shroudly.AppImage
 chmod +x /tmp/Shroudly.AppImage
 echo "    runtime: $(/tmp/Shroudly.AppImage --appimage-version 2>&1 | head -n 1)"
+
+# First without those libraries, as on a system that lacks them (CachyOS
+# without WebKitGTK): the launcher in front of the program
+# (scripts/linux-launcher.js) says which are missing and the command that
+# installs them, and starts nothing, instead of the loader's words alone.
+out=$(cd /tmp && ./Shroudly.AppImage --restore-proxy </dev/null 2>&1) && code=0 || code=$?
+echo "$out" | tail -n 8
+[ "$code" = 127 ] || fail "without its libraries the AppImage did not stop as it should (exit $code)"
+echo "$out" | grep -q 'missing system libraries' || fail "without its libraries the AppImage did not say so"
+echo "$out" | grep -q 'sudo apt-get install -y ' || fail "without its libraries the AppImage did not give the command that installs them"
+echo "ok  without its libraries: says which and how to install them"
+
+DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends xvfb xauth $LIBS >/dev/null
 
 # --restore-proxy: Shroudly starts, finds no system proxy left to put back,
 # and exits 0 (main.js). --no-sandbox: Chromium's sandbox refuses root (the
