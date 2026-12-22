@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Light or dark by its parent (themes_base.xml, values-night). -->
     <style name="Theme.Shroudly" parent="@style/ShroudlyBase">
         <item name="android:colorPrimary">@color/bg</item>
@@ -36,7 +36,8 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">6dp</item>
         <item name="android:layout_marginBottom">14dp</item>
-        <item name="android:accessibilityHeading">true</item>
+        <!-- Android 9 and later; older ones leave the attribute alone. -->
+        <item name="android:accessibilityHeading" tools:targetApi="28">true</item>
         <item name="android:textAlignment">viewStart</item>
         <item name="android:textColor">@color/text</item>
         <item name="android:textSize">30sp</item>
