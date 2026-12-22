@@ -472,8 +472,13 @@ class Autopilot {
       this.tell('autoForgedDnsOn', {});
       return true;
     }
-    // Not on this system (Linux: no one place every program reads it from).
-    if (r && r.code === 'unsupported') return false;
+    // Not on this system (Linux: no one place every program reads it from),
+    // or nothing for it to point at (Linux: no Flatpak program it covers is
+    // installed, which the mode said itself). "Turn it on in Settings to try
+    // again" would only send the user to a switch that cannot help: what
+    // ignores the proxy there is Advanced mode's (a Linux report: Discord's
+    // own client, with Advanced mode already on).
+    if (r && (r.code === 'unsupported' || r.code === 'no_apps')) return false;
     this.log('info', `Autopilot: this network forges DNS answers (${names}), but Games and apps mode could not be turned on (${(r && r.code) || 'failed'}); turn it on in Settings to try again`);
     return false;
   }
