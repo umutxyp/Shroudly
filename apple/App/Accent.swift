@@ -7,15 +7,17 @@ enum Accent {
     static let key = "accent"
 
     static let options: [(id: String, color: Color)] = [
-        ("sky", hex(0x38BDF8)),
-        ("teal", hex(0x2DD4BF)),
-        ("emerald", hex(0x34D399)),
-        ("lime", hex(0xA3E635)),
-        ("amber", hex(0xFBBF24)),
-        ("rose", hex(0xFB7185)),
-        ("pink", hex(0xF472B6)),
-        ("violet", hex(0xA78BFA)),
-        ("indigo", hex(0x818CF8)),
+        // Dark: the bright one; light: the same family, deep enough for its
+        // own text on white and white text on it (globals.css, accents.xml).
+        ("sky", Theme.pair(0x0270AD, 0x38BDF8)),
+        ("teal", Theme.pair(0x0F766E, 0x2DD4BF)),
+        ("emerald", Theme.pair(0x047857, 0x34D399)),
+        ("lime", Theme.pair(0x4D7C0F, 0xA3E635)),
+        ("amber", Theme.pair(0xB45309, 0xFBBF24)),
+        ("rose", Theme.pair(0xCF1B45, 0xFB7185)),
+        ("pink", Theme.pair(0xC0267A, 0xF472B6)),
+        ("violet", Theme.pair(0x7C3AED, 0xA78BFA)),
+        ("indigo", Theme.pair(0x4F46E5, 0x818CF8)),
     ]
 
     static let defaultId = "sky"
@@ -47,9 +49,6 @@ enum Accent {
         return color(effective(d.string(forKey: key), follows: d.bool(forKey: followKey), logo: Logos.current))
     }
 
-    private static func hex(_ v: Int) -> Color {
-        Color(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
-    }
 }
 
 /* Settings: the swatches in a row, the chosen one ringed. */
@@ -67,7 +66,7 @@ struct AccentPicker: View {
                     Circle()
                         .fill(o.color)
                         .frame(width: 30, height: 30)
-                        .overlay(Circle().stroke(.white, lineWidth: shown == o.id ? 3 : 0).padding(-4))
+                        .overlay(Circle().stroke(Theme.text, lineWidth: shown == o.id ? 3 : 0).padding(-4))
                         .frame(maxWidth: .infinity, minHeight: 40)
                         .contentShape(Rectangle())
                 }
@@ -77,5 +76,24 @@ struct AccentPicker: View {
             }
         }
         .padding(.vertical, 4)
+    }
+}
+
+/* Settings: light or dark, the system's by default (Look, Theme.swift). */
+struct ThemePicker: View {
+    @AppStorage(Look.key) private var look = "system"
+
+    var body: some View {
+        Picker(tr("theme"), selection: $look) {
+            ForEach(Look.options, id: \.self) { id in
+                Text(id == "light" ? tr("themeLight") : id == "dark" ? tr("themeDark") : tr("themeSystem")).tag(id)
+            }
+        }
+        #if os(tvOS)
+        .pickerStyle(.automatic)
+        #else
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        #endif
     }
 }

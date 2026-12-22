@@ -227,6 +227,10 @@
 "tagline" = "Görünməz. Dayandırılmaz.";
 "tapToStart" = "Başlatmaq üçün toxunun";
 "tapToStop" = "Dayandırmaq üçün toxunun";
+"theme" = "Mövzu";
+"themeDark" = "Tünd";
+"themeLight" = "Açıq";
+"themeSystem" = "Sistem";
 "torAskCard" = "Bu şəbəkədə heç bir texnika {host} saytını açmadı. Shroudly onu Tor şəbəkəsi ilə aça bilər: çox daha yavaşdır (səhifələr və videolar yavaş yüklənir) və bəzi saytlar captcha istəyir. Cavabın yadda saxlanılır; Ayarlarda dəyişə bilərsən.";
 "torAskNo" = "Xeyr";
 "torAskNotice" = "Bu şəbəkədə heç bir texnika {host} saytını açmadı. Shroudly onu son çarəsi olan Tor şəbəkəsi ilə aça bilər, amma çox daha yavaş. İcazə vermək və ya imtina etmək üçün Shroudly-ni aç.";

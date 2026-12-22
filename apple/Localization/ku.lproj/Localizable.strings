@@ -227,6 +227,10 @@
 "tagline" = "Nayê dîtin. Nayê rawestandin.";
 "tapToStart" = "Ji bo destpêkirinê bitikîne";
 "tapToStop" = "Ji bo rawestandinê bitikîne";
+"theme" = "Rûkar";
+"themeDark" = "Tarî";
+"themeLight" = "Ronî";
+"themeSystem" = "Wek pergalê";
 "torAskCard" = "Li ser vê torê tu teknîkê {host} venekir. Shroudly dikare wê bi rêya tora Tor veke: pir hêdîtir (rûpel û vîdyo hêdî bar dibin), û hin malper captcha dixwazin. Bersiva te tê parastin; tu dikarî di Mîhengan de biguherînî.";
 "torAskNo" = "Na";
 "torAskNotice" = "Li ser vê torê tu teknîkê {host} venekir. Shroudly dikare wê bi rêya tora Tor, çareya xwe ya dawî, veke, lê pir hêdîtir. Ji bo destûrê an redkirinê Shroudly veke.";

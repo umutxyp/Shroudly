@@ -1,26 +1,78 @@
 import SwiftUI
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
-/* The Android app's colours (res/values/colors.xml): a dark window and the
- * icon's blue. */
+/* The desktop app's colours (app/globals.css), as the Android app's
+ * (res/values, values-night): each one a light and a dark value, taken from
+ * the look in use: the system's, or the one picked in Settings (Look). */
 enum Theme {
-    static let background = Color(red: 0x0B / 255, green: 0x0F / 255, blue: 0x17 / 255)
-    static let card = Color(red: 0x12 / 255, green: 0x18 / 255, blue: 0x26 / 255)
-    /* The chosen accent (Settings, Accent.swift); the logo's blue by default. */
+    static let background = pair(0xF3F6FB, 0x070B16)
+    static let card = pair(0xFFFFFF, 0x0E1526)
+    /* The chosen accent (Settings, Accent.swift); sky by default. */
     static var accent: Color { Accent.current }
     static let off = Color(white: 0.35)
-    static let secondaryText = Color(red: 0xA3 / 255, green: 0xAF / 255, blue: 0xC4 / 255)
-    // The desktop app's (app/globals.css): text, its quieter shades, lines,
-    // the raised surface, the states and the corner radii.
-    static let text = Color(red: 0xE8 / 255, green: 0xED / 255, blue: 0xF6 / 255)
-    static let faintText = Color(red: 0x7D / 255, green: 0x89 / 255, blue: 0xA1 / 255)
-    static let line = Color(red: 148 / 255, green: 163 / 255, blue: 184 / 255).opacity(0.12)
-    static let lineStrong = Color(red: 148 / 255, green: 163 / 255, blue: 184 / 255).opacity(0.22)
-    static let cardRaised = Color(red: 0x1D / 255, green: 0x26 / 255, blue: 0x38 / 255)
-    static let ok = Color(red: 0x34 / 255, green: 0xD3 / 255, blue: 0x99 / 255)
-    static let warn = Color(red: 0xFB / 255, green: 0xBF / 255, blue: 0x24 / 255)
-    static let danger = Color(red: 0xF8 / 255, green: 0x71 / 255, blue: 0x71 / 255)
-    static let radius: CGFloat = 16
-    static let radiusSmall: CGFloat = 11
+    static let secondaryText = pair(0x46536B, 0x9AA8C7)
+    // Text, its quieter shades, lines, the raised surface, the states and
+    // the corner radii.
+    static let text = pair(0x0B1220, 0xEAF0FF)
+    static let faintText = pair(0x626E87, 0x7D8BAB)
+    static let line = pair(0x0F1E3C, 0x94AAD2, lightAlpha: 0.09, darkAlpha: 0.13)
+    static let lineStrong = pair(0x0F1E3C, 0x94AAD2, lightAlpha: 0.17, darkAlpha: 0.24)
+    static let cardRaised = pair(0xEBF0F8, 0x19243B)
+    static let ok = pair(0x047857, 0x34D399)
+    static let warn = pair(0xB45309, 0xFBBF24)
+    static let danger = pair(0xC8211F, 0xF87171)
+    /* The orb (PowerOrb): its edge and the shadow under it, lighter by day. */
+    static let orbEdge = pair(0x0F1E3C, 0xFFFFFF, lightAlpha: 0.10, darkAlpha: 0.22)
+    static let shadow = pair(0x0F1E3C, 0x000000, lightAlpha: 0.16, darkAlpha: 0.45)
+    static let radius: CGFloat = 18
+    static let radiusSmall: CGFloat = 12
+
+    /* A colour with a light and a dark value, resolved where it is drawn. */
+    static func pair(_ light: Int, _ dark: Int, lightAlpha: CGFloat = 1, darkAlpha: CGFloat = 1) -> Color {
+        #if os(macOS)
+        return Color(NSColor(name: nil) { look in
+            look.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? native(dark, darkAlpha) : native(light, lightAlpha)
+        })
+        #else
+        return Color(UIColor { traits in
+            traits.userInterfaceStyle == .dark ? native(dark, darkAlpha) : native(light, lightAlpha)
+        })
+        #endif
+    }
+
+    #if os(macOS)
+    private static func native(_ v: Int, _ a: CGFloat) -> NSColor {
+        NSColor(srgbRed: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255, blue: CGFloat(v & 0xFF) / 255, alpha: a)
+    }
+    #else
+    private static func native(_ v: Int, _ a: CGFloat) -> UIColor {
+        UIColor(red: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255, blue: CGFloat(v & 0xFF) / 255, alpha: a)
+    }
+    #endif
+}
+
+/* Light or dark (Settings → Appearance), as on the desktop and Android: the
+ * system's by default, or one of them always. Set on the app's windows, so
+ * everything in them, the system's own controls too, takes the look. */
+enum Look {
+    static let key = "theme"
+    static let options = ["system", "light", "dark"]
+
+    @MainActor static func apply(_ id: String) {
+        #if os(macOS)
+        NSApp.appearance = id == "light" ? NSAppearance(named: .aqua) : id == "dark" ? NSAppearance(named: .darkAqua) : nil
+        #else
+        let style: UIUserInterfaceStyle = id == "light" ? .light : id == "dark" ? .dark : .unspecified
+        for scene in UIApplication.shared.connectedScenes {
+            guard let ws = scene as? UIWindowScene else { continue }
+            for w in ws.windows { w.overrideUserInterfaceStyle = style }
+        }
+        #endif
+    }
 }
 
 extension Theme {

@@ -227,6 +227,10 @@
 "tagline" = "Unseen. Unstoppable.";
 "tapToStart" = "Tap to start";
 "tapToStop" = "Tap to stop";
+"theme" = "Theme";
+"themeDark" = "Dark";
+"themeLight" = "Light";
+"themeSystem" = "System";
 "torAskCard" = "No technique opened {host} on this network. Shroudly can open it through the Tor network: much slower (pages and videos load slowly), and some sites ask for a captcha. Your answer is kept; you can change it in Settings.";
 "torAskNo" = "No";
 "torAskNotice" = "No technique opened {host} on this network. Shroudly can open it through the Tor network, its last way out, but much more slowly. Open Shroudly to allow it or say no.";

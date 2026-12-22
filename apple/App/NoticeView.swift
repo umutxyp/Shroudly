@@ -31,7 +31,7 @@ struct NoticeView: View {
                         .foregroundStyle(Theme.accent)
                     Text(tr("appleNoticeTitle"))
                         .font(.system(size: 60, weight: .bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Theme.text)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(width: 520, alignment: .leading)
@@ -72,7 +72,7 @@ struct NoticeView: View {
                         .foregroundStyle(Theme.accent)
                     Text(tr("appleNoticeTitle"))
                         .font(.title2.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Theme.text)
                     Text(tr("appleNoticeBody"))
                         .foregroundStyle(Theme.secondaryText)
                         .fixedSize(horizontal: false, vertical: true)

@@ -220,7 +220,7 @@
     <string name="navLogs">Registros</string>
     <string name="navProtection">Protección</string>
     <string name="navSettings">Ajustes</string>
-    <string name="navStats">Métricas</string>
+    <string name="navStats">Estadísticas</string>
     <string name="noLogs">Aún no hay entradas de registro</string>
     <string name="notProtected">Sin protección</string>
     <string name="noticeClose">Cerrar</string>

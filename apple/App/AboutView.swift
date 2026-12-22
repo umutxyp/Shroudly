@@ -86,7 +86,7 @@ struct AboutView: View {
                     Labelled(title: tr("snowflakeDevice"), detail: tr("snowflakeWhenApple"))
                 }
                 if let line = snowflake.line {
-                    Text(line).font(.footnote).foregroundStyle(snowflake.state == .unreachable ? .orange : Theme.secondaryText)
+                    Text(line).font(.footnote).foregroundStyle(snowflake.state == .unreachable ? Theme.warn : Theme.secondaryText)
                 }
                 Text(tr("snowflakeHow")).font(.footnote).foregroundStyle(Theme.secondaryText)
                 }

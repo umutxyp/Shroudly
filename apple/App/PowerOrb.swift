@@ -71,7 +71,7 @@ struct PowerOrb: View {
         .contentShape(Circle().inset(by: size * 0.15))
     }
 
-    /* Dark glass, lit from above, with a fine bright edge. */
+    /* Glass, lit from above, with a fine edge (dark or light, as the look). */
     private var disc: some View {
         ZStack {
             Circle()
@@ -90,12 +90,12 @@ struct PowerOrb: View {
                 .offset(y: -size * 0.24)
                 .blur(radius: size * 0.04)
             Circle()
-                .strokeBorder(LinearGradient(colors: [.white.opacity(lit ? 0.22 : 0.14), tint.opacity(lit ? 0.55 : 0.10)],
+                .strokeBorder(LinearGradient(colors: [Theme.orbEdge.opacity(lit ? 1 : 0.65), tint.opacity(lit ? 0.55 : 0.10)],
                                              startPoint: .top, endPoint: .bottom), lineWidth: 1.2)
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
-        .shadow(color: .black.opacity(0.45), radius: size * 0.1, y: size * 0.05)
+        .shadow(color: Theme.shadow, radius: size * 0.1, y: size * 0.05)
     }
 }
 
@@ -129,7 +129,7 @@ private struct Mark: View {
             Image("MarkClosed").resizable().interpolation(.high).scaledToFit().opacity(open ? 0 : 1)
             Image("Mark").resizable().interpolation(.high).scaledToFit().opacity(open ? 1 : 0)
         }
-        .shadow(color: look == .on || look == .warn ? tint.opacity(0.45) : .black.opacity(0.5), radius: 16)
+        .shadow(color: look == .on || look == .warn ? tint.opacity(0.45) : Theme.shadow, radius: 16)
     }
 }
 
