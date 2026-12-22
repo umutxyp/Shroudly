@@ -162,6 +162,7 @@
   "discordEditFailedOff": "የDiscord የቅንብሮች ፋይል ወደ ነበረበት ሊመለስ አልቻለም። ራስዎ ለማድረግ {file}ን ከፍተው በ\"{key}\" የሚጀምረውን መስመር ያስወግዱ።",
   "logDiscordOn": "የDiscord መተግበሪያ ሁነታ በርቷል: Discord በShroudly በኩል ይዘምናል",
   "logDiscordOff": "የDiscord መተግበሪያ ሁነታ ጠፍቷል: የDiscord ቅንብሮች ተመልሰዋል",
+  "robloxChannelFixed": "የRoblox ቻናል ወደ ነባሪው ተመልሷል። Robloxን እንደገና ይክፈቱ።",
   "appModeLabel": "ጨዋታዎችና መተግበሪያዎች (Roblox)",
   "appModeDesc": "Robloxን፣ ጫኚውን እና የሲስተም ፕሮክሲን ችላ የሚሉ ሌሎች ፕሮግራሞችንም በShroudly በኩል ያሳልፋል። Roblox ሲታገድ Shroudly ይህን በራሱ ያበራዋል።",
   "appForeign": "በዚህ ኮምፒውተር ላይ ለፕሮግራሞች የሚሆን ፕሮክሲ (HTTPS_PROXY) አስቀድሞ ተዘጋጅቷል፤ ስለዚህ Shroudly እንዳለ ትቶታል። የጨዋታዎችና የመተግበሪያዎች ሁነታ ሊሰራ የሚችለው እሱ ከተወገደ በኋላ ብቻ ነው።",

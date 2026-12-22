@@ -162,6 +162,7 @@
   "discordEditFailedOff": "ไม่สามารถคืนค่าไฟล์การตั้งค่าของ Discord ได้ หากต้องการทำด้วยตัวเอง ให้เปิด {file} แล้วลบบรรทัดที่ขึ้นต้นด้วย \"{key}\"",
   "logDiscordOn": "เปิดโหมดแอป Discord แล้ว: Discord อัปเดตผ่าน Shroudly",
   "logDiscordOff": "ปิดโหมดแอป Discord แล้ว: คืนค่าการตั้งค่า Discord แล้ว",
+  "robloxChannelFixed": "คืนค่าช่องเริ่มต้นของ Roblox แล้ว โปรดเปิด Roblox ใหม่",
   "appModeLabel": "เกมและแอป (Roblox)",
   "appModeDesc": "ส่ง Roblox ตัวติดตั้งของ Roblox และโปรแกรมอื่นที่ไม่สนใจพร็อกซีของระบบให้ผ่าน Shroudly ด้วย Shroudly จะเปิดตัวเลือกนี้เองเมื่อ Roblox ถูกบล็อก",
   "appForeign": "คอมพิวเตอร์เครื่องนี้มีการตั้งพร็อกซีสำหรับโปรแกรม (HTTPS_PROXY) ไว้แล้ว Shroudly จึงไม่ได้แก้ไข โหมดเกมและแอปจะใช้งานได้ก็ต่อเมื่อนำพร็อกซีนั้นออกแล้ว",

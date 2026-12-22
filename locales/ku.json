@@ -162,6 +162,7 @@
   "discordEditFailedOff": "Pelê mîhengan ê Discordê nehat vegerandin. Ji bo ku tu bi xwe bikî, {file} veke û rêza ku bi \"{key}\" dest pê dike jê bibe.",
   "logDiscordOn": "Moda sepana Discord çalak e: Discord di ser Shroudly re nû dibe",
   "logDiscordOff": "Moda sepana Discord neçalak e: mîhengên Discordê hatin vegerandin",
+  "robloxChannelFixed": "Kanala pêşdest a Roblox vegeriya. Roblox ji nû ve veke.",
   "appModeLabel": "Lîstik û sepan (Roblox)",
   "appModeDesc": "Roblox, sazkera wê û bernameyên din ên ku proksiya pergalê paşguh dikin jî di ser Shroudly re dişîne. Dema Roblox tê astengkirin, Shroudly vê bi serê xwe çalak dike.",
   "appForeign": "Li ser vê komputerê jixwe proksiyek ji bo bernameyan (HTTPS_PROXY) hatiye danîn, ji ber vê yekê Shroudly ew wekî xwe hişt. Moda lîstik û sepanan tenê piştî rakirina wê dikare bixebite.",

@@ -162,6 +162,7 @@
   "discordEditFailedOff": "Discord کی سیٹنگز فائل پہلے جیسی نہیں کی جا سکی۔ خود کرنے کے لیے {file} کھولیں اور وہ لائن مٹا دیں جو \"{key}\" سے شروع ہوتی ہے۔",
   "logDiscordOn": "Discord ایپ موڈ آن: Discord کی اپڈیٹس Shroudly سے گزرتی ہیں",
   "logDiscordOff": "Discord ایپ موڈ بند: Discord کی سیٹنگز بحال کر دی گئیں",
+  "robloxChannelFixed": "Roblox کا ڈیفالٹ چینل بحال ہو گیا۔ Roblox دوبارہ کھولیں۔",
   "appModeLabel": "گیمز اور ایپس (Roblox)",
   "appModeDesc": "Roblox، اس کے انسٹالر اور سسٹم پراکسی کو نظر انداز کرنے والے دوسرے پروگراموں کو بھی Shroudly سے گزارتا ہے۔ Roblox بلاک ہو تو Shroudly اسے خود بخود آن کر دیتا ہے۔",
   "appForeign": "اس کمپیوٹر پر پروگراموں کے لیے پہلے سے ایک پراکسی (HTTPS_PROXY) سیٹ ہے، اس لیے Shroudly نے اسے نہیں چھیڑا۔ گیمز اور ایپس موڈ اسے ہٹانے کے بعد ہی کام کر سکتا ہے۔",

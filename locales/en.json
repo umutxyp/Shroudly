@@ -162,6 +162,7 @@
   "discordEditFailedOff": "Discord's settings file could not be put back. To do it yourself, open {file} and remove the line that starts with \"{key}\".",
   "logDiscordOn": "Discord app mode on: Discord updates through Shroudly",
   "logDiscordOff": "Discord app mode off: Discord settings restored",
+  "robloxChannelFixed": "Roblox channel reset to default. Reopen Roblox.",
   "appModeLabel": "Games and apps (Roblox)",
   "appModeDesc": "Sends Roblox, its installer and other programs that ignore the system proxy through Shroudly as well. Shroudly turns this on by itself when Roblox is blocked.",
   "appForeign": "A proxy for programs (HTTPS_PROXY) is already set on this computer, so Shroudly left it as it is. Games and apps mode can only work once it is removed.",

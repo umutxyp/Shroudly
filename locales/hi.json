@@ -162,6 +162,7 @@
   "discordEditFailedOff": "Discord की सेटिंग फ़ाइल पहले जैसी नहीं की जा सकी। खुद करने के लिए {file} खोलें और \"{key}\" से शुरू होने वाली लाइन हटा दें।",
   "logDiscordOn": "Discord ऐप मोड चालू: Discord के अपडेट Shroudly से होकर जाते हैं",
   "logDiscordOff": "Discord ऐप मोड बंद: Discord की सेटिंग पहले जैसी कर दी गई",
+  "robloxChannelFixed": "Roblox का डिफ़ॉल्ट चैनल बहाल किया गया। Roblox फिर से खोलें।",
   "appModeLabel": "गेम और ऐप (Roblox)",
   "appModeDesc": "Roblox, उसके इंस्टॉलर और सिस्टम प्रॉक्सी को अनदेखा करने वाले दूसरे प्रोग्रामों को भी Shroudly से होकर भेजता है। Roblox ब्लॉक होने पर Shroudly इसे अपने आप चालू कर देता है।",
   "appForeign": "इस कंप्यूटर पर प्रोग्राम के लिए पहले से एक प्रॉक्सी (HTTPS_PROXY) सेट है, इसलिए Shroudly ने उसे नहीं छुआ। गेम और ऐप मोड उसे हटाने के बाद ही काम कर सकता है।",

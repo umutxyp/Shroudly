@@ -162,6 +162,7 @@
   "discordEditFailedOff": "د Discord د امستنو فایل پخواني حالت ته ونه ګرځول شو. که غواړئ پخپله یې وکړئ، {file} خلاص کړئ او هغه کرښه لرې کړئ چې په \"{key}\" پیلېږي.",
   "logDiscordOn": "د Discord اپ حالت فعال: Discord د Shroudly له لارې اوسمهالېږي",
   "logDiscordOff": "د Discord اپ حالت بند: د Discord امستنې بېرته راګرځول شوې",
+  "robloxChannelFixed": "د Roblox اصلي چینل بېرته فعال شو. Roblox بیا پرانیزئ.",
   "appModeLabel": "لوبې او اپونه (Roblox)",
   "appModeDesc": "Roblox، د هغه نصبوونکی او نور هغه پروګرامونه چې د سیسټم پراکسي ته پام نه کوي، هم د Shroudly له لارې لېږي. کله چې Roblox په شبکه کې بند وي، Shroudly دا پخپله فعالوي.",
   "appForeign": "په دې کمپیوټر کې لا دمخه د پروګرامونو لپاره یو پراکسي (HTTPS_PROXY) ټاکل شوی، نو Shroudly هغه همداسې پرېښود. د لوبو او اپونو حالت یوازې هغه وخت کار کولی شي چې هغه لرې شي.",

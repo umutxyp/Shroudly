@@ -162,6 +162,7 @@
   "discordEditFailedOff": "Không thể khôi phục tệp cài đặt của Discord. Để tự làm, hãy mở {file} và xóa dòng bắt đầu bằng \"{key}\".",
   "logDiscordOn": "Đã bật Chế độ ứng dụng Discord: Discord cập nhật qua Shroudly",
   "logDiscordOff": "Đã tắt Chế độ ứng dụng Discord: đã khôi phục cài đặt Discord",
+  "robloxChannelFixed": "Đã khôi phục kênh mặc định của Roblox. Hãy mở lại Roblox.",
   "appModeLabel": "Trò chơi và ứng dụng (Roblox)",
   "appModeDesc": "Đưa cả Roblox, trình cài đặt của nó và các chương trình khác bỏ qua proxy hệ thống đi qua Shroudly. Shroudly tự bật tùy chọn này khi Roblox bị chặn.",
   "appForeign": "Máy tính này đã đặt sẵn một proxy cho các chương trình (HTTPS_PROXY), nên Shroudly giữ nguyên nó. Chế độ trò chơi và ứng dụng chỉ hoạt động được khi proxy đó được gỡ bỏ.",

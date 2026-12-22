@@ -162,6 +162,7 @@
   "discordEditFailedOff": "Fail tetapan Discord tidak dapat dikembalikan. Untuk melakukannya sendiri, buka {file} dan padamkan baris yang bermula dengan \"{key}\".",
   "logDiscordOn": "Mod aplikasi Discord hidup: Discord dikemas kini melalui Shroudly",
   "logDiscordOff": "Mod aplikasi Discord mati: tetapan Discord dipulihkan",
+  "robloxChannelFixed": "Saluran lalai Roblox dipulihkan. Buka semula Roblox.",
   "appModeLabel": "Permainan dan aplikasi (Roblox)",
   "appModeDesc": "Turut menghantar Roblox, pemasangnya dan program lain yang mengabaikan proksi sistem melalui Shroudly. Shroudly menghidupkannya sendiri apabila Roblox disekat.",
   "appForeign": "Proksi untuk program (HTTPS_PROXY) sudah ditetapkan pada komputer ini, jadi Shroudly membiarkannya seperti sedia ada. Mod permainan dan aplikasi hanya boleh berfungsi selepas proksi itu dibuang.",
