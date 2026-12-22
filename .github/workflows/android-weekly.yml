@@ -31,7 +31,9 @@ jobs:
   emulator:
     name: Emulator (API ${{ matrix.api }})
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    # The screenshots (two looks, three sizes, four languages) take as long
+    # again as the checks.
+    timeout-minutes: ${{ inputs.shots && 130 || 75 }}
     strategy:
       # One version failing says nothing about the other.
       fail-fast: false
