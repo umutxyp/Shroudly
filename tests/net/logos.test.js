@@ -65,7 +65,9 @@ const kt = accentOf(read('android', 'app', 'src', 'main', 'java', 'me', 'codesha
 const sw = accentOf(read('apple', 'App', 'Accent.swift').split('logoAccent: [String: String] = [')[1].split(']')[0], /"(\w+)": "(\w+)"/g);
 t.ok(Logos.IDS.every((id) => js[id] && js[id] === kt[id] && js[id] === sw[id]), 'every logo has its accent, the same on the desktop, Android and the Apple apps');
 const cp = read('components', 'ControlPanel.js');
-t.ok(/logoSrc\(logo\)/.test(cp) && /power-logo/.test(cp), 'the power button shows the chosen logo');
+// The B design (2.7.11): the Protection screen's round button shows the power
+// sign, as on the phones; the chosen logo stays the app's icon, Dock and tray.
+t.ok(/<PowerThinIcon/.test(cp) && !/logoSrc\(/.test(cp), 'the round button shows the power sign, not a logo');
 t.ok(/Logos\.picture\(Logos\.id\(a\)\)/.test(read('android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly', 'Chrome.kt')), 'Android\'s header shows the chosen logo');
 const pkg = JSON.parse(read('package.json'));
 t.ok(pkg.build.extraResources.some((x) => x && x.from === 'logos' && x.to === 'logos'), 'the files ship with the app');

@@ -216,7 +216,7 @@ async function person(app, brokerUrl) {
   }, 30000, 300);
 }
 
-const section = (page, title) => page.locator('section.card').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+const section = (page, title) => page.locator('section').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
 
 async function shot(locator, name) {
   await locator.scrollIntoViewIfNeeded();

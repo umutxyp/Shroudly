@@ -212,7 +212,7 @@ function server(reply) {
     'Logs could not be saved: EACCES'].every((m) => !RC.faultLine('error', m)), 'errors of the computer or the network (a driver refused or held by another program, a download, the disk) offer no report');
   t.ok(RC.faultLine('error', 'Advanced mode failed: the engine ended before it was ready') && RC.faultLine('error', 'Advanced mode failed: WinDivertOpen failed (87)')
     && RC.faultLine('error', 'Engine keeps crashing; giving up. Check logs.'), '…while Advanced mode failing on its own, or the engine crashing, still does');
-  t.ok(/faultLine\(level, message\)\) reportFault\(\)/.test(main) && /\{reportOn && <button/.test(panel), 'the desktop records its errors and shows the link only then');
+  t.ok(/faultLine\(level, message\)\) reportFault\(\)/.test(main) && /\{reportOn && \(/.test(panel) && /useReportOffered\(\)/.test(panel), 'the desktop records its errors and shows the link only then');
 }
 console.log(`report: ${t.count} passed`);
   process.exit(0);

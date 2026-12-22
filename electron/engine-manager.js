@@ -34,6 +34,7 @@ const LogGate = require('./log-gate');
 const { cleanAllow } = require('./adblock');
 const SecurityBlock = require('./security-block');
 const OwnServer = require('./own-server');
+const { SiteHistory } = require('./site-history');
 
 /* A server's addresses (both families, at most 8): the name looked up, or
  * the address itself; none when it cannot be looked up within two seconds
@@ -113,6 +114,7 @@ const EXIT_FIRST_MS = 3000;
 const EXIT_EVERY_MS = 10 * 60 * 1000;
 const EXIT_RETRY_MS = 60 * 1000;
 const NET_SETTLE_MS = 60000;
+const HISTORY_EVERY_MS = 30000;
 const CUT_SETTLE_MS = 10000;
 
 /* What worked where, kept across restarts: the engine forgets everything when
@@ -404,6 +406,14 @@ class EngineManager {
     // Hosts we have already reported on, so a busy page logs one line per site
     // rather than one per connection.
     this.bypassed = new Set();
+    // For the Protection screen: how many blocked sites were opened since
+    // protection started, and the last one (host, technique, time taken).
+    this.bypassCount = 0;
+    this.lastBypass = null;
+    // What was opened, day by day, for the Statistics screen (site-history.js).
+    this.history = new SiteHistory(this.store);
+    // The network the computer is on (diagnostics.js describeInterface).
+    this.netInfo = null;
     this.blockedHosts = new Set();
     // When a technique last opened each site.
     this.openedAt = new Map();
@@ -1074,6 +1084,9 @@ class EngineManager {
     cfg.port = await this._claimPort(cfg.port);
     this.stats = this._empty();
     this.bypassed.clear();
+    this.bypassCount = 0;
+    this.lastBypass = null;
+    this.history.restarted();
     this.blockedHosts.clear();
     // A host that could not be reached, and "Shroudly is restarting": news
     // again with this start (log-gate.js).
@@ -1253,6 +1266,21 @@ class EngineManager {
     try { d = await diagnostics.collect({ ownTor: this.tor && this.tor.proc ? 1 : 0 }); } catch { return; }
 
     const net = `${d.iface.name} (${d.iface.kind})`;
+    this.netInfo = { name: d.iface.name || '', kind: d.iface.kind || 'unknown', loc: null };
+    {
+      const info = this.netInfo;
+      diagnostics.networkKind(info.name).then((k) => { if (k && this.netInfo === info) info.kind = k; }).catch(() => {});
+    }
+    // The country this network's address is in (Cloudflare's trace page,
+    // asked once through the engine itself), for the Protection screen; not
+    // while the user's own server carries everything (its country is said
+    // with its address).
+    if (!this._upstreamFile) {
+      const info = this.netInfo;
+      OwnServer.test({ kind: 'socks5', host: '127.0.0.1', port: this.port, user: '' }, { trace: true, timeout: 15000 })
+        .then((r) => { if (r && r.ok && r.loc && this.netInfo === info) info.loc = r.loc; })
+        .catch(() => {});
+    }
     const dnsList = d.dnsServers.length ? d.dnsServers.join(', ') : 'unknown';
     this.log('info', `System: ${d.os} — network ${net}, DNS ${dnsList}`);
     // A DNS program on this computer (often left behind by another bypass
@@ -1410,7 +1438,10 @@ class EngineManager {
         // It got through: a later failure to reach it is news again.
         this.logGate.forget('unreachable-DNS', msg.host);
         this.logGate.forget('unreachable-connection', msg.host);
+        this.lastBypass = { host: msg.host, strategy: msg.strategy || '', ms: Number.isFinite(msg.ms) ? msg.ms : null, at: Date.now() };
+        try { this.history.opened(msg.host, msg.strategy, msg.attempts); } catch {}
         if (!this.bypassed.has(msg.host)) {
+          this.bypassCount += 1;
           // One line per site, but the set is only there to stop repeats, so
           // it is capped rather than allowed to track a whole session.
           if (this.bypassed.size > 400) this.bypassed.clear();
@@ -1718,8 +1749,20 @@ class EngineManager {
         try { this.proc.stdin.write('STATS\n'); } catch {}
       }
     }, this.pollMs);
+    // The Statistics screen's history: the carried sites' bytes every half
+    // minute, written down every five.
+    let looks = 0;
+    this._historyPoll = setInterval(async () => {
+      if (!this.proc || !this.active) return;
+      try { this.history.sample(await this.connsList(1500)); } catch {}
+      if (++looks % 10 === 0) { try { this.history.save(); } catch {} }
+    }, HISTORY_EVERY_MS);
+    if (this._historyPoll.unref) this._historyPoll.unref();
   }
-  _stopStatsPoll() { if (this._poll) { clearInterval(this._poll); this._poll = null; } }
+  _stopStatsPoll() {
+    if (this._poll) { clearInterval(this._poll); this._poll = null; }
+    if (this._historyPoll) { clearInterval(this._historyPoll); this._historyPoll = null; }
+  }
 
   /* This poll ran much later than asked for since the last one (the
    * computer slept, the main process was frozen), the clock jumped, or a
@@ -2185,8 +2228,9 @@ class EngineManager {
     // once the user has turned protection off. In memory only, until the
     // next start (lastConns).
     if (this.proc) {
-      try { const rows = await this.connsList(800); if (rows.length) this.lastConns = { rows, at: Date.now() }; } catch {}
+      try { const rows = await this.connsList(800); if (rows.length) this.lastConns = { rows, at: Date.now() }; this.history.sample(rows); } catch {}
     }
+    try { this.history.save(); } catch {}
     this.expectingStop = true;
     this._stopStatsPoll();
 

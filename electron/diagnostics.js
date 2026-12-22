@@ -257,6 +257,22 @@ function describeInterface(name) {
   return { name, kind, hasIpv4: !!v4, ipv6: addrs.some((a) => a.family === 'IPv6' || a.family === 6) };
 }
 
+/* What the network is, for a person: 'Wi-Fi', 'wired', 'mobile' or null.
+ * A Mac's en0 can be either; its own list of hardware ports says which. */
+async function networkKind(name) {
+  if (!name) return null;
+  const d = describeInterface(name);
+  if (d.kind === 'Wi-Fi' || d.kind === 'mobile') return d.kind;
+  if (d.kind === 'tunnel/VPN') return null;
+  if (/wi-?fi|wlan|wireless|kablosuz/i.test(name)) return 'Wi-Fi';
+  if (process.platform === 'darwin') {
+    const o = await run('/usr/sbin/networksetup', ['-listallhardwareports'], 3000);
+    const block = String(o || '').split(/\n\s*\n/).find((b) => new RegExp(`Device:\\s*${name.replace(/[^\w]/g, '')}\\s*$`, 'm').test(b));
+    if (block) return /Hardware Port:\s*(Wi-Fi|AirPort)/i.test(block) ? 'Wi-Fi' : /iPhone|Bluetooth PAN/i.test(block) ? 'mobile' : 'wired';
+  }
+  return /^(eth|eno|enp|ens|ethernet)/i.test(name) || /ethernet/i.test(name) ? 'wired' : null;
+}
+
 /* Answers that can only be a forged one. A resolver that hands back the
  * address of a block page, a loopback or an unroutable address for a public
  * name is being tampered with. The block pages of two dozen countries are
@@ -458,4 +474,4 @@ async function collect({ ownTor = 0 } = {}) {
   };
 }
 
-module.exports = { collect, runningTools, proxyTools, toolName, appsNeedingRestart, restartHelps, dnsTampering, dnsProbe, dnsDead, localDnsOwner, lsofDnsPrograms, ssDnsPrograms, defaultRoute, describeInterface, regionOf, looksForged, systemResolve };
+module.exports = { networkKind, collect, runningTools, proxyTools, toolName, appsNeedingRestart, restartHelps, dnsTampering, dnsProbe, dnsDead, localDnsOwner, lsofDnsPrograms, ssDnsPrograms, defaultRoute, describeInterface, regionOf, looksForged, systemResolve };

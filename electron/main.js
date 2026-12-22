@@ -2395,7 +2395,31 @@ ipcMain.handle('dpi:status', () => ({
   ownServerDown: (engine && engine.isActive() && engine.advice && engine.advice.ownServerDown) || null,
   // ...and while it does, the address sites see through it: { server, ip }.
   ownServerExit: (engine && engine.isActive() && engine.advice && engine.advice.ownServerExit) || null,
+  // The Protection screen: blocked sites opened since protection started,
+  // the last of them, the network, and the modes at work.
+  opened: (engine && engine.isActive() && engine.bypassCount) || 0,
+  lastOpened: (engine && engine.isActive() && engine.lastBypass) || null,
+  net: (engine && engine.isActive() && engine.netInfo) || null,
+  modes: modesShown(),
 }));
+/* The modes the Protection screen lists: each one this computer can have,
+ * and whether it is on. What can be had is looked at once a minute (it reads
+ * files); the window asks every second. */
+let modesKnown = { at: 0, discord: false, advanced: false };
+function modesShown() {
+  if (Date.now() - modesKnown.at > 60000) {
+    let discord = false;
+    try { discord = DiscordApp.installed().length > 0; } catch {}
+    let adv = false;
+    try { adv = !!(advanced && advanced.available()); } catch {}
+    modesKnown = { at: Date.now(), discord, advanced: adv };
+  }
+  const list = [];
+  if (appModeSupported()) list.push({ id: 'apps', on: store.get('appMode') === true });
+  if (modesKnown.advanced || (advanced && advanced.active)) list.push({ id: 'advanced', on: !!(advanced && advanced.active) });
+  if (modesKnown.discord || store.get('discordMode') === true) list.push({ id: 'discord', on: store.get('discordMode') === true });
+  return list;
+}
 ipcMain.handle('dpi:probe', (e, host) => {
   if (engine && typeof host === 'string' && host) { userTests.set(host.toLowerCase(), Date.now()); engine.probe(host); }
   return { success: true };
@@ -4113,6 +4137,21 @@ ipcMain.handle('datadir:set', (e, target) => {
 
 /* The Connections list (Stats; issue #74): what went through Shroudly, by
  * name, with the names Shroudly itself uses marked, and the user's blocks. */
+/* The welcome screen: the network the computer is on ('Wi-Fi', 'wired',
+ * 'mobile', or null with its name). */
+ipcMain.handle('welcome:network', async () => {
+  try {
+    const name = await Diagnostics.defaultRoute();
+    return { name: name || '', kind: await Diagnostics.networkKind(name) };
+  } catch { return { name: '', kind: null }; }
+});
+/* The Statistics screen: what was opened over the last 1, 7 or 30 days
+ * (site-history.js), with what is going on right now folded in. */
+ipcMain.handle('stats:history', async (_e, span) => {
+  if (!engine) return null;
+  if (engine.isActive()) { try { engine.history.sample(await engine.connsList(1200)); } catch {} }
+  return engine.history.summary(span);
+});
 ipcMain.handle('conns:list', async () => {
   const rows = engine ? await engine.connsList() : [];
   let own = null;

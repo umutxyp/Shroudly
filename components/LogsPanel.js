@@ -1,29 +1,29 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
-import { CheckIcon, CopyIcon, DownloadIcon, LogsIcon } from './icons';
-import { localizeLog } from './logText';
+import { AlertTriangleIcon as AlertIcon, CheckIcon, ClockIcon, CopyIcon, DownloadIcon, LogsIcon, SearchIcon, XCircleIcon } from './icons';
+import { logEntry } from './logText';
+import ReportDialog from './ReportDialog';
+import useReportOffered from './useReportOffered';
 
-const LEVEL = {
-  error:   'var(--danger)',
-  warning: 'var(--warn)',
-  success: 'var(--ok)',
-  info:    'var(--accent)',
+/* The B design's Logs: newest first, as cards with a title and a line under
+ * it; a search, and All / Warnings / Opened. */
+const LOOK = {
+  error:   { Icon: XCircleIcon, color: 'var(--danger)' },
+  warning: { Icon: AlertIcon, color: 'var(--warn)' },
+  success: { Icon: CheckIcon, color: 'var(--ok)' },
+  info:    { Icon: ClockIcon, color: 'var(--text-faint)' },
 };
-
-const FILTERS = [
-  { id: 'all', key: 'logAll' },
-  { id: 'info', key: 'logInfo' },
-  { id: 'success', key: 'logSuccess' },
-  { id: 'warning', key: 'logWarning' },
-  { id: 'error', key: 'logError' },
-];
+const SHOWN_MAX = 400;
 
 export default function LogsPanel() {
-  const { t, locale } = useLanguage();
+  const { t, locale, language } = useLanguage();
   const [logs, setLogs] = useState([]);
   const [filter, setFilter] = useState('all');
+  const [q, setQ] = useState('');
+  const reportOn = useReportOffered();
+  const [reportOpen, setReportOpen] = useState(false);
   // "Copy logs": shown as done for a moment after the log went to the clipboard.
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef(null);
@@ -31,8 +31,6 @@ export default function LogsPanel() {
   // (or could not be).
   const [saved, setSaved] = useState(null);
   const savedTimer = useRef(null);
-  const listRef = useRef(null);
-  const stickToBottom = useRef(true);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.electron?.getLogs) return undefined;
@@ -41,16 +39,6 @@ export default function LogsPanel() {
     window.electron.onNewLog?.((log) => setLogs((p) => [...p.slice(-2999), log]));
     return () => { alive = false; window.electron.removeLogListener?.(); };
   }, []);
-
-  // Follow new entries only while the user is already at the bottom.
-  const onScroll = () => {
-    const el = listRef.current;
-    if (el) stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
-  };
-  useLayoutEffect(() => {
-    const el = listRef.current;
-    if (el && stickToBottom.current) el.scrollTop = el.scrollHeight;
-  }, [logs, filter]);
 
   // A short version of the log as the background process wrote it (English,
   // with times and levels) and a header: what a report needs, whatever
@@ -79,91 +67,86 @@ export default function LogsPanel() {
   useEffect(() => () => { clearTimeout(copiedTimer.current); clearTimeout(savedTimer.current); }, []);
 
   const timeFmt = useMemo(() => {
-    try { return new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }); }
-    catch { return new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }); }
+    try { return new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); }
+    catch { return new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); }
   }, [locale]);
 
-  const shown = filter === 'all' ? logs : logs.filter((l) => l.level === filter);
+  const entries = useMemo(() => logs.map((log, i) => ({ log, i, ...logEntry(log.message, t, language) })), [logs, t, language]);
+  const warnings = entries.filter((e) => e.log.level === 'warning' || e.log.level === 'error').length;
+  const needle = q.trim().toLocaleLowerCase(locale);
+  const shown = entries.filter((e) => (filter === 'all' || (filter === 'warn' ? e.log.level === 'warning' || e.log.level === 'error' : e.opened || e.log.level === 'success'))
+    && (!needle || `${e.title} ${e.sub}`.toLocaleLowerCase(locale).includes(needle))).reverse();
+  const FILTERS = [['all', t('logAll')], ['warn', warnings ? `${t('logsWarnings')} · ${warnings}` : t('logsWarnings')], ['opened', t('logsOpened')]];
 
   return (
-    <div className="flex h-full min-h-[320px] flex-col gap-3 py-4">
-      {/* filters */}
-      <div className="flex flex-wrap items-center gap-1.5" role="toolbar">
-        {FILTERS.map(({ id, key }) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setFilter(id)}
-            aria-pressed={filter === id}
-            className="chip inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium leading-snug"
-          >
-            {id !== 'all' && <span className="dot h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: LEVEL[id] }} />}
-            {t(key)}
+    <div className="b-page b-page-list flex min-h-full flex-col">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="b-title min-w-0 wrap-anywhere">{t('navLogs')}</h1>
+        {reportOn && (
+          <button type="button" onClick={() => setReportOpen(true)} data-report-link
+                  className="b-btn-outline shrink-0 px-3.5 py-2 text-[12px] font-medium">
+            {t('logsReport')}
           </button>
+        )}
+      </div>
+
+      <label className="b-search flex items-center gap-2.5 px-3.5">
+        <SearchIcon className="h-4 w-4 shrink-0" style={{ color: 'var(--text-dim)' }} />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('logsSearch')} spellCheck={false}
+               className="min-w-0 flex-1 bg-transparent py-2.5 text-[14px] outline-none" style={{ color: 'var(--text)' }} />
+      </label>
+
+      <div className="flex flex-wrap gap-2" role="toolbar">
+        {FILTERS.map(([id, label]) => (
+          <button key={id} type="button" onClick={() => setFilter(id)} aria-pressed={filter === id} data-filter={id}
+                  className="b-pill">{label}</button>
         ))}
       </div>
 
-      {/* log stream */}
-      <div
-        ref={listRef}
-        onScroll={onScroll}
-        className="card scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-2"
-        role="log"
-        aria-live="polite"
-      >
+      <div className="b-card overflow-hidden" role="log" aria-live="polite">
         {shown.length === 0 ? (
-          <div className="flex h-full min-h-[160px] flex-col items-center justify-center gap-2 px-4 text-center text-[13px]"
+          <div className="flex min-h-[160px] flex-col items-center justify-center gap-2 px-4 text-center text-[13px]"
                style={{ color: 'var(--text-faint)' }}>
             <LogsIcon className="h-7 w-7" strokeWidth={1.5} />
             <p>{logs.length === 0 ? t('noLogs') : t('noLogsFiltered')}</p>
           </div>
-        ) : (
-          <ul className="flex flex-col gap-0.5">
-            {shown.map((log, i) => {
-              const d = new Date(log.time || log.timestamp);
-              const time = Number.isNaN(d.getTime()) ? '' : timeFmt.format(d);
-              return (
-                <li key={`${log.timestamp || ''}-${i}`} className="row-hover flex items-start gap-2 rounded-[8px] px-1.5 py-1 text-[12px] leading-relaxed">
-                  <span className="num shrink-0" dir="ltr" style={{ color: 'var(--text-faint)' }}>{time}</span>
-                  <span className="dot mt-[0.55em] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: LEVEL[log.level] || 'var(--text-faint)' }} />
-                  <span className="min-w-0 flex-1 select-text wrap-anywhere" dir="auto" style={{ color: 'var(--text)' }}>
-                    {localizeLog(log.message, t)}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
+        ) : shown.slice(0, SHOWN_MAX).map((e, k) => {
+          const look = LOOK[e.log.level] || LOOK.info;
+          const d = new Date(e.log.time || e.log.timestamp);
+          const time = Number.isNaN(d.getTime()) ? '' : timeFmt.format(d);
+          return (
+            <div key={`${e.log.timestamp || ''}-${e.i}`} className="flex items-start gap-3 px-4 py-3" style={k ? { borderTop: '1px solid var(--line)' } : undefined}>
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full" style={{ background: 'var(--surface-2)' }}>
+                <look.Icon className="h-[15px] w-[15px]" style={{ color: look.color }} />
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-[3px]">
+                <span className="select-text text-[14px] font-semibold leading-snug wrap-anywhere" dir="auto">{e.title}</span>
+                {e.sub && <span className="select-text text-[12px] leading-snug wrap-anywhere" dir="auto" style={{ color: 'var(--text-dim)' }}>{e.sub}</span>}
+              </div>
+              <span className="shrink-0 text-[12px] tabular-nums" dir="ltr" style={{ color: 'var(--text-faint)' }}>{time}</span>
+            </div>
+          );
+        })}
       </div>
 
-      {/* footer actions */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="num text-[12px]" style={{ color: 'var(--text-faint)' }}>
+        <span className="text-[12px] tabular-nums" style={{ color: 'var(--text-faint)' }}>
           {t('logEntries', { count: shown.length })}
         </span>
         <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={copy}
-            disabled={logs.length === 0}
-            data-testid="copy-logs"
-            className="btn btn-ghost rounded-full px-3 py-1.5 text-[12px] font-medium"
-          >
+          <button type="button" onClick={copy} disabled={logs.length === 0} data-testid="copy-logs"
+                  className="btn btn-ghost rounded-full px-3 py-1.5 text-[12px] font-medium">
             {copied ? <CheckIcon className="h-3.5 w-3.5" /> : <CopyIcon className="h-3.5 w-3.5" />}
             <span aria-live="polite">{copied ? t('logsCopied') : t('copyLogs')}</span>
           </button>
-          <button
-            type="button"
-            onClick={save}
-            disabled={logs.length === 0}
-            data-testid="save-logs"
-            className="btn btn-ghost rounded-full px-3 py-1.5 text-[12px] font-medium"
-          >
+          <button type="button" onClick={save} disabled={logs.length === 0} data-testid="save-logs"
+                  className="btn btn-ghost rounded-full px-3 py-1.5 text-[12px] font-medium">
             {saved === 'saved' ? <CheckIcon className="h-3.5 w-3.5" /> : <DownloadIcon className="h-3.5 w-3.5" />}
             <span aria-live="polite">{saved === 'saved' ? t('logsSaved') : saved === 'failed' ? t('logsSaveFailed') : t('saveLogs')}</span>
           </button>
         </div>
       </div>
+      {reportOpen && <ReportDialog onClose={() => setReportOpen(false)} />}
     </div>
   );
 }
