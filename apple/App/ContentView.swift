@@ -341,6 +341,12 @@ struct ContentView: View {
         }
     }
 
+    /* What opened; believable numbers in a debug build's screenshots. */
+    private var openedNow: Int { watch.preview ? 12 : controller.opened }
+    private var lastOpenedNow: TunnelController.Opened? {
+        watch.preview ? TunnelController.Opened(host: "discord.com", strategy: "tlsrec", ms: 1240, at: Self.previewSince.addingTimeInterval(40 * 60)) : controller.lastOpened
+    }
+
     /* A page under its own large title (the B design: no bar on top). */
     private func titled<C: View>(_ title: String, @ViewBuilder _ c: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -405,7 +411,7 @@ struct ContentView: View {
                     .padding(.top, 14)
                     VStack(spacing: 12) {
                         card
-                        if phase == .on, !hasCard, let last = controller.lastOpened { lastOpenedCard(last) }
+                        if phase == .on, !hasCard, let last = lastOpenedNow { lastOpenedCard(last) }
                         if Report.offered(faultAt: reportFaultAt) {
                             NavigationLink { ReportView(watch: watch).pageWidth().background(Theme.background.ignoresSafeArea()) } label: {
                                 Label(tr("reportLink"), systemImage: "ladybug")
@@ -448,7 +454,7 @@ struct ContentView: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 4)
-            Text(l.at, style: .relative)
+            Text(l.at, format: .relative(presentation: .named, unitsStyle: .abbreviated))
                 .font(.system(size: 12))
                 .foregroundStyle(Theme.faintText)
                 .lineLimit(1)
@@ -465,7 +471,8 @@ struct ContentView: View {
     static func unit(_ v: Double, _ u: UnitDuration) -> String {
         let f = MeasurementFormatter()
         f.unitOptions = .providedUnit
-        f.unitStyle = .short
+        // .medium: "42 dk", "1,2 sn" (.short runs them together: "42d").
+        f.unitStyle = .medium
         f.numberFormatter.maximumFractionDigits = 1
         let s = f.string(from: Measurement(value: v, unit: u))
         let lang = Bundle.main.preferredLocalizations.first ?? "en"
@@ -488,8 +495,8 @@ struct ContentView: View {
         if s != tr("tagline") { return s }
         guard phase == .on else { return phase == .off ? tr("dpiBypassStopped") : " " }
         // The B design: "12 sites opened · 2 h 14 min".
-        var parts = [tr("sitesOpened", ["count": controller.opened.formatted(.number)])]
-        if let since = controller.connectedSince { parts.append(Self.spoken(Date().timeIntervalSince(since))) }
+        var parts = [tr("sitesOpened", ["count": openedNow.formatted(.number)])]
+        if let since = watch.preview ? Self.previewSince : controller.connectedSince { parts.append(Self.spoken(Date().timeIntervalSince(since))) }
         return parts.joined(separator: " · ")
     }
 

@@ -129,6 +129,26 @@ final class SiteHistory {
         defaults.set(s, forKey: Self.key)
     }
 
+    #if DEBUG
+    /* Screenshots (a debug build, -ShroudlyScreen on): a month of believable days. */
+    func seedPreview() {
+        lock.lock(); defer { lock.unlock() }
+        var m: [String: [String: Any]] = [:]
+        let sites: [(String, String, Int64)] = [("discord.com", "tlsrec", 640_000_000), ("x.com", "split2", 410_000_000),
+                                               ("roblox.com", "fake-ttl", 230_000_000), ("wikipedia.org", "disorder", 96_000_000),
+                                               ("medium.com", "tlsrec", 41_000_000)]
+        for i in 0..<30 {
+            let k = Self.dayKey(now().addingTimeInterval(-Double(i) * 86_400))
+            let f = Double((i * 37 % 11) + 4) / 14
+            var s: [String: [String: Any]] = [:]
+            for (h, t, b) in sites { s[h] = ["b": Int64(Double(b) * f / 7), "t": t, "n": 1] }
+            m[k] = ["b": Int64(Double(1_418_000_000) * f / 7), "o": 14, "f": 13, "s": s]
+        }
+        store = m
+        defaults.set(m, forKey: Self.key)
+    }
+    #endif
+
     /* The last 1, 7 or 30 days: totals, one bar a day (oldest first; at
      * least a week of bars), and the top five sites. */
     func summary(span: Int) -> Summary {
