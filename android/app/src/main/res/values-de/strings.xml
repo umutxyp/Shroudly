@@ -367,7 +367,7 @@
     <string name="updReady">Version {version} ist bereit zur Installation</string>
     <string name="updRestartNow">Jetzt neu starten</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Neues Aussehen: ruhigere Farben und ein helles Design, das deinem Gerät folgt (oder wähle es in den Einstellungen).\nStartet Tor in einem neuen Netz neu, gehen die Seiten, die darauf warten, jetzt über Tor, sobald es bereit ist, statt 10 Minuten lang über den gesperrten Weg.\nKleine Stabilitätskorrekturen in der gemeinsamen Engine.\nTor verbindet sich sofort neu, wenn das Telefon das Netz wechselt (WLAN zu Mobilfunk und zurück), statt erst Minuten später.\nNamen einer Website, die ein Netz an ihrer Adresse sperrt, öffnen jetzt über einen anderen Server derselben Website, der dort antwortet (etwa Roblox Studio bei TTNet).</string>
+    <string name="whatsNewAndroid">Jeder Bildschirm neu gestaltet, wie am Computer: Schutz zeigt dein Netzwerk, die geöffneten Seiten und die letzte; Statistik zeigt heute, die Woche oder den Monat mit deinen meistgenutzten Seiten; das Protokoll ist leichter zu lesen und zu durchsuchen.</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
 </resources>

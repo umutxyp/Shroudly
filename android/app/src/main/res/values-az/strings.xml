@@ -367,7 +367,7 @@
     <string name="updReady">{version} versiyası quraşdırılmağa hazırdır</string>
     <string name="updRestartNow">İndi yenidən başlat</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Yeni görünüş: daha sakit rənglər və cihazınıza uyğun açıq mövzu (və ya onu ayarlardan seçin).\nTor yeni şəbəkədə yenidən başlayanda onu gözləyən saytlar 10 dəqiqə bloklanmış yolla yox, Tor hazır olan kimi onun üzərindən keçir.\nOrtaq mühərrikdə kiçik sabitlik düzəlişləri.\nTelefon şəbəkəni dəyişəndə (Wi-Fi-dan mobil dataya və geri) Tor dəqiqələr sonra yox, dərhal yenidən qoşulur.\nŞəbəkənin ünvanına görə blokladığı sayt adları indi həmin saytın orada cavab verən başqa serverindən açılır (məsələn, TTNet-də Roblox Studio).</string>
+    <string name="whatsNewAndroid">Bütün ekranlar kompüterdəki kimi yeniləndi: Qoruma ekranı şəbəkənizi, açılan saytları və sonuncunu göstərir; Statistika bu günü, həftəni və ya ayı ən çox istifadə etdiyiniz saytlarla göstərir; Qeydləri oxumaq və axtarmaq daha asandır.</string>
     <string name="whatsNewOk">Aydındır</string>
     <string name="whatsNewTitle">{version} versiyasında yeniliklər</string>
 </resources>

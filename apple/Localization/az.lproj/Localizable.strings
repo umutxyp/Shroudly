@@ -256,7 +256,7 @@
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Yeni görünüş: daha sakit rənglər və cihazınıza uyğun açıq mövzu (və ya onu ayarlardan seçin).\nÖz serveriniz: oyunlar və zənglər (UDP) daha etibarlı başlayır; onların portu bir anlıq məşğuldursa, Shroudly yenidən cəhd edir.\nŞəbəkəni dəyişdikdən sonra (Wi-Fi-dan mobil dataya və geri) saytlar daha tez açılır: Shroudly artıq köhnə şəbəkədə işləyən üsulla başlamır.\nŞəbəkənin ünvanına görə blokladığı sayt adları indi həmin saytın orada cavab verən başqa serverindən açılır (məsələn, TTNet-də Roblox Studio).\nÖz serveriniz artıq bir neçə serveri saxlayır: onlar arasında bir toxunuşla keçin və ya birini silmədən istifadəni dayandırın.";
-"whatsNewMac" = "Yeni görünüş: daha sakit rənglər və cihazınıza uyğun açıq mövzu (və ya onu ayarlardan seçin).\nTor yeni şəbəkədə yenidən başlayanda onu gözləyən saytlar 10 dəqiqə bloklanmış yolla yox, Tor hazır olan kimi onun üzərindən keçir.\nÖz serveriniz: oyunlar və zənglər (UDP) daha etibarlı başlayır; onların portu bir anlıq məşğuldursa, Shroudly yenidən cəhd edir.\nŞəbəkəni dəyişdikdən sonra saytlar daha tez açılır və Tor dəqiqələr sonra yox, dərhal yenidən qoşulur.\nŞəbəkənin ünvanına görə blokladığı sayt adları indi həmin saytın orada cavab verən başqa serverindən açılır (məsələn, TTNet-də Roblox Studio).";
+"whatsNewApple" = "Bütün ekranlar kompüterdəki kimi yeniləndi: Qoruma ekranı şəbəkənizi, açılan saytları və sonuncunu göstərir; Statistika bu günü, həftəni və ya ayı ən çox istifadə etdiyiniz saytlarla göstərir; Qeydləri oxumaq və axtarmaq daha asandır.";
+"whatsNewMac" = "Bütün ekranlar kompüterdəki kimi yeniləndi: Qoruma ekranı şəbəkənizi, açılan saytları və sonuncunu göstərir; Statistika bu günü, həftəni və ya ayı ən çox istifadə etdiyiniz saytlarla göstərir; Qeydləri oxumaq və axtarmaq daha asandır.";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";

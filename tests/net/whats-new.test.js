@@ -31,7 +31,8 @@ t.ok(WhatsNew.note(s, { current: '2.6.61', text: en.whatsNewDesktop }) === null 
 s = store({ lastVersionSeen: '2.6.60' });
 t.ok(WhatsNew.note(s, { current: '2.6.61', text: 'other notes' }) === '2.6.61', 'from 2.6.60 with other notes: the card');
 s = store({ lastVersionSeen: '2.6.47' });
-t.ok(WhatsNew.note(s, { current: '2.6.61', text: en.whatsNewDesktop }) === '2.6.61', 'from an older version: the card');
+// (A version with no desktop notes, "" in whatsNewDesktop, shows no card.)
+t.ok(WhatsNew.note(s, { current: '2.6.61', text: en.whatsNewDesktop }) === (en.whatsNewDesktop.trim() ? '2.6.61' : null), 'from an older version: the card, when there are notes');
 t.ok(WhatsNew.note(store({ lastVersionSeen: '2.6.59' }), { current: '2.6.61' }) === null, 'no notes for this system: no card');
 
 // The notes in the apps are written for the version they ship in: from 2.6.65

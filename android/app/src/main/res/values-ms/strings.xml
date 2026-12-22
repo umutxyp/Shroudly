@@ -367,7 +367,7 @@
     <string name="updReady">Versi {version} sedia untuk dipasang</string>
     <string name="updRestartNow">Mula semula kini</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Penampilan baharu: warna yang lebih tenang dan tema cerah yang mengikut peranti anda (atau pilih dalam Tetapan).\nApabila Tor bermula semula pada rangkaian baharu, laman yang menunggunya kini melaluinya sebaik sahaja ia sedia, bukan dihantar melalui laluan yang disekat selama 10 minit.\nPembaikan kecil kestabilan dalam enjin dikongsi.\nTor bersambung semula serta-merta apabila telefon menukar rangkaian (Wi-Fi ke data mudah alih dan sebaliknya), bukan beberapa minit kemudian.\nNama tapak yang disekat rangkaian mengikut alamatnya kini dibuka melalui pelayan lain tapak yang sama yang menjawab di sana (contohnya Roblox Studio di TTNet).</string>
+    <string name="whatsNewAndroid">Semua skrin direka semula, seperti di komputer: Perlindungan menunjukkan rangkaian anda, laman yang dibuka dan yang terakhir; Statistik menunjukkan hari ini, minggu ini atau bulan ini bersama laman utama anda; log lebih mudah dibaca dan dicari.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
 </resources>

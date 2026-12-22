@@ -367,7 +367,7 @@
     <string name="updReady">La version {version} est prête à être installée</string>
     <string name="updRestartNow">Redémarrer maintenant</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Nouvel aspect : des couleurs plus calmes et un thème clair qui suit celui de votre appareil (ou choisissez-le dans les Réglages).\nQuand Tor redémarre sur un nouveau réseau, les sites qui l\'attendent passent par lui dès qu\'il est prêt, au lieu de prendre la voie bloquée pendant 10 minutes.\nPetites corrections de stabilité dans le moteur commun.\nTor se reconnecte aussitôt quand le téléphone change de réseau (du Wi-Fi aux données mobiles et inversement), au lieu de quelques minutes plus tard.\nLes noms d\'un site qu\'un réseau bloque par leur adresse s\'ouvrent désormais sur un autre serveur du même site qui y répond (Roblox Studio chez TTNet, par exemple).</string>
+    <string name="whatsNewAndroid">Tous les écrans repensés, comme sur l\'ordinateur : Protection affiche votre réseau, les sites débloqués et le dernier ; Statistiques montre aujourd\'hui, la semaine ou le mois avec vos sites les plus utilisés ; le journal se lit et se fouille plus facilement.</string>
     <string name="whatsNewOk">Compris</string>
     <string name="whatsNewTitle">Nouveautés de la {version}</string>
 </resources>

@@ -367,7 +367,7 @@
     <string name="updReady">Versi {version} siap dipasang</string>
     <string name="updRestartNow">Mulai ulang sekarang</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Tampilan baru: warna yang lebih tenang dan tema terang yang mengikuti perangkat Anda (atau pilih di Pengaturan).\nSaat Tor dimulai ulang di jaringan baru, situs yang menunggunya kini lewat Tor begitu siap, bukan dikirim lewat jalur yang diblokir selama 10 menit.\nPerbaikan kecil stabilitas di mesin bersama.\nTor tersambung lagi seketika saat ponsel berganti jaringan (Wi-Fi ke data seluler dan sebaliknya), bukan beberapa menit kemudian.\nNama situs yang diblokir jaringan berdasarkan alamatnya kini terbuka lewat server lain dari situs yang sama yang menjawab di sana (misalnya Roblox Studio di TTNet).</string>
+    <string name="whatsNewAndroid">Semua layar dirancang ulang, seperti di komputer: Perlindungan menampilkan jaringanmu, situs yang dibuka, dan yang terakhir; Statistik menampilkan hari ini, minggu ini, atau bulan ini beserta situs teratasmu; log lebih mudah dibaca dan dicari.</string>
     <string name="whatsNewOk">Mengerti</string>
     <string name="whatsNewTitle">Yang baru di {version}</string>
 </resources>

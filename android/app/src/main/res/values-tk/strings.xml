@@ -367,7 +367,7 @@
     <string name="updReady">{version} wersiýasy gurnamaga taýýar</string>
     <string name="updRestartNow">Häzir täzeden açyň</string>
     <string name="versionLabel">Wersiýa {version}</string>
-    <string name="whatsNewAndroid">Täze görnüş: has asuda reňkler we enjamyňyza laýyk açyk tema (ýa-da ony sazlamalarda saýlaň).\nTor täze torda täzeden başlanda, ony garaşýan saýtlar 10 minutlap petiklenen ýoldan däl-de, Tor taýýar bolan badyna ondan geçýär.\nUmumy hereketlendirijide ownuk durnuklylyk düzedişleri.\nTor telefon tory çalşanda (Wi-Fi-dan mobil internete we yzyna) birnäçe minutdan soň däl-de, derrew täzeden birikýär.\nToruň salgysy boýunça petikleýän saýt atlary indi şol saýtyň ol ýerde jogap berýän başga serwerinden açylýar (meselem, TTNet-de Roblox Studio).</string>
+    <string name="whatsNewAndroid">Ähli ekranlar kompýuterdäki ýaly täzelendi: Gorag toruňyzy, açylan saýtlary we iň soňkusyny görkezýär; Statistika şu güni, hepdäni ýa-da aýy köp ulanýan saýtlaryňyz bilen görkezýär; ýazgylary okamak we gözlemek aňsatlaşdy.</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
 </resources>

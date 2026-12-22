@@ -367,7 +367,7 @@
     <string name="updReady">{version} versiyasi oʻrnatishga tayyor</string>
     <string name="updRestartNow">Hozir qayta yoqish</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Yangi koʻrinish: osoyishtaroq ranglar va qurilmangizga moslashadigan yorugʻ mavzu (yoki uni sozlamalarda tanlang).\nTor yangi tarmoqda qayta ishga tushganda, uni kutayotgan saytlar 10 daqiqa bloklangan yo‘ldan emas, Tor tayyor bo‘lishi bilan u orqali o‘tadi.\nUmumiy dvigatelda kichik barqarorlik tuzatishlari.\nTelefon tarmoqni almashtirganda (Wi-Fi’dan mobil internetga va aksincha) Tor bir necha daqiqadan keyin emas, darhol qayta ulanadi.\nTarmoq manzili boʻyicha bloklagan sayt nomlari endi oʻsha saytning u yerda javob beradigan boshqa serveridan ochiladi (masalan, TTNet’da Roblox Studio).</string>
+    <string name="whatsNewAndroid">Barcha ekranlar kompyuterdagidek yangilandi: Himoya tarmog\'ingiz, ochilgan saytlar va oxirgisini ko\'rsatadi; Statistika bugun, hafta yoki oyni eng ko\'p ishlatgan saytlaringiz bilan ko\'rsatadi; jurnalni o\'qish va qidirish osonroq.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
 </resources>

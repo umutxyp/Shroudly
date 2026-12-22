@@ -367,7 +367,7 @@
     <string name="updReady">Sürüm {version} kurulmaya hazır</string>
     <string name="updRestartNow">Şimdi yeniden başlat</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Yeni görünüm: daha sakin renkler ve cihazına uyan açık tema (ya da Ayarlar\'dan seç).\nTor yeni bir ağda yeniden başladığında, onu bekleyen siteler artık 10 dakika boyunca engelli yoldan gönderilmiyor; Tor hazır olur olmaz ondan geçiyor.\nOrtak motorda küçük kararlılık düzeltmeleri.\nTor, telefonun ağ değiştirdiğinde (Wi-Fi\'dan mobil veriye ve geri) dakikalar sonra değil, hemen yeniden bağlanıyor.\nAğın adresinden engellediği site adları artık o sitenin orada cevap veren başka bir sunucusundan açılıyor (örneğin TTNet\'te Roblox Studio).</string>
+    <string name="whatsNewAndroid">Bütün ekranlar bilgisayardaki gibi yenilendi: Koruma ekranı ağını, açılan siteleri ve son açılanı gösteriyor; İstatistikler bugünü, haftayı ya da ayı en çok kullandığın sitelerle gösteriyor; Kayıtlar daha kolay okunuyor ve aranabiliyor.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
 </resources>
