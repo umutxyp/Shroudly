@@ -183,6 +183,14 @@ object Chrome {
                 isClickable = true
                 isFocusable = true
                 contentDescription = a.getString(t.label)
+                id = when (t) {
+                    Tab.PROTECTION -> R.id.tabProtection
+                    Tab.STATS -> R.id.tabStats
+                    Tab.SETTINGS -> R.id.tabSettings
+                    Tab.LOGS -> R.id.tabLogs
+                    Tab.FOLLOW -> R.id.tabFollow
+                    Tab.ABOUT -> R.id.tabAbout
+                }
                 isSelected = t == lit
                 setOnClickListener { if (t != lit) onTab(t) }
             }
