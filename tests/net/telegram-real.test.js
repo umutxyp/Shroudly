@@ -132,7 +132,9 @@ function socksAny(P, host, port) {
   return new Promise((resolve, reject) => {
     const s = net.connect(P, '127.0.0.1');
     let b = Buffer.alloc(0), st = 0;
-    s.once('error', reject);
+    // An engine that never answers fails this check in 20 s instead of holding the whole file.
+    const timer = setTimeout(() => { s.destroy(); reject(new Error('no SOCKS reply')); }, 20000);
+    s.once('error', (e) => { clearTimeout(timer); reject(e); });
     s.on('connect', () => s.write(Buffer.from([5, 1, 0])));
     const on = (d) => {
       b = Buffer.concat([b, d]);
@@ -148,7 +150,10 @@ function socksAny(P, host, port) {
         groups.forEach((g, i) => addr.writeUInt16BE(parseInt(g, 16), i * 2));
         s.write(Buffer.concat([Buffer.from([5, 1, 0, 4]), addr, Buffer.from([port >> 8, port & 255])]));
       }
-      if (st === 1 && b.length >= 22) {
+      // The reply's length goes by its address type (an IPv4 bound address is as valid as IPv6).
+      const need = st === 1 && b.length >= 5 ? 4 + ({ 1: 4, 4: 16 }[b[3]] ?? 1 + b[4]) + 2 : Infinity;
+      if (st === 1 && b.length >= need) {
+        clearTimeout(timer);
         s.removeListener('data', on);
         if (b[1] !== 0) { s.destroy(); reject(new Error(`SOCKS reply ${b[1]}`)); return; }
         resolve(s);
