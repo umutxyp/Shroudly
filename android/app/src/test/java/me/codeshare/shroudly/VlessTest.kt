@@ -567,15 +567,16 @@ class VlessTest {
                 srv.close()
             }
             // A server that is not there.
-            val dead = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).let { val p = it.localPort; it.close(); p }
-            val why = Collections.synchronizedList(ArrayList<String>())
-            val c = Vless.Client(Vless.parse("vless://$id@127.0.0.1:$dead?type=ws&security=tls").link!!) { why.add(it) }
-            try {
-                var failed = false
-                try { socks(c.port, "echo.test", 7).close() } catch (_: IOException) { failed = true }
-                assertTrue(failed)
-                assertEquals(listOf("noAnswer"), why.toList())
-            } finally { c.close() }
+            withDeadPort { dead ->
+                val why = Collections.synchronizedList(ArrayList<String>())
+                val c = Vless.Client(Vless.parse("vless://$id@127.0.0.1:$dead?type=ws&security=tls").link!!) { why.add(it) }
+                try {
+                    var failed = false
+                    try { socks(c.port, "echo.test", 7).close() } catch (_: IOException) { failed = true }
+                    assertTrue(failed)
+                    assertEquals(listOf("noAnswer"), why.toList())
+                } finally { c.close() }
+            }
         } finally {
             echo.close(); giver.close(); banner.close()
         }

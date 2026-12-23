@@ -184,9 +184,10 @@ class PathTargetsTest {
         ServerSocket(0, 50, InetAddress.getByName("127.0.0.1")).use { ss ->
             assertEquals("127.0.0.1:${ss.localPort}", EngineProbe.directAny(listOf("127.0.0.1" to ss.localPort), 2_000))
         }
-        val closed = ServerSocket(0).let { val p = it.localPort; it.close(); p }
-        assertNull(EngineProbe.directAny(listOf("127.0.0.1" to closed), 2_000))
-        assertFalse(EngineProbe.direct(listOf("127.0.0.1" to closed), 2_000).refusedBySystem)
+        withDeadPort { closed ->
+            assertNull(EngineProbe.directAny(listOf("127.0.0.1" to closed), 2_000))
+            assertFalse(EngineProbe.direct(listOf("127.0.0.1" to closed), 2_000).refusedBySystem)
+        }
     }
 
     @Test
@@ -339,8 +340,7 @@ class EngineProbeTest {
             assertTrue(EngineProbe.answers(ss.localPort, auth))
             assertTrue(EngineProbe.answers(ss.localPort, null))
         }
-        val closed = ServerSocket(0).let { val p = it.localPort; it.close(); p }
-        assertFalse(EngineProbe.answers(closed, auth, timeoutMs = 500))
+        withDeadPort { closed -> assertFalse(EngineProbe.answers(closed, auth, timeoutMs = 500)) }
     }
 
     @Test
