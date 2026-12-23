@@ -59,6 +59,8 @@ function torDir(platform = process.platform, arch = process.arch) {
   return path.join(__dirname, 'tools', 'tor', dir);
 }
 
+const { withStore } = require('./bridge-store');
+
 function files(dir, platform = process.platform) {
   const exe = platform === 'win32' ? '.exe' : '';
   return { tor: path.join(dir, `tor${exe}`), lyrebird: path.join(dir, `lyrebird${exe}`), config: path.join(dir, 'pt_config.json') };
@@ -184,7 +186,8 @@ function parseOwnBridges(input) {
 }
 
 function torrc({ port, dataDir, lyrebird, bridges, stage, ownerPid, pins = null, own = null }) {
-  const kinds = stage === 'snowflake' ? ['snowflake'] : stage === 'country' ? ['webtunnel', 'obfs4', 'snowflake', 'meek'] : ['snowflake', 'meek', 'obfs4', 'webtunnel'];
+  // vanilla: plain bridges (address, port, key) from the bridge store.
+  const kinds = stage === 'snowflake' ? ['snowflake'] : stage === 'country' ? ['webtunnel', 'obfs4', 'snowflake', 'meek', 'vanilla'] : ['snowflake', 'meek', 'obfs4', 'webtunnel', 'vanilla'];
   // The user's own bridges: those alone, as they gave them.
   const lines = stage === 'own' ? (own || []).map(withPeers).map((l) => pinWebtunnel(l, pins))
     : bridges ? kinds.flatMap((k) => bridges[k] || []).map(withPeers).map((l) => pinWebtunnel(l, pins)) : [];
@@ -231,7 +234,7 @@ class TorRoute {
    *                without it, only a Tor already in place is used
    */
   constructor({ dataDir, log, onChange, dir = null, platform = process.platform, spawn: sp = spawn, ownerPid = process.pid,
-    stallMs = STALL_MS, idleMs = IDLE_MS, retryMs = RETRY_MS, fetch = null, countryBridges = null, remote = null, resolve = null, ownBridges = null } = {}) {
+    stallMs = STALL_MS, idleMs = IDLE_MS, retryMs = RETRY_MS, fetch = null, countryBridges = null, remote = null, resolve = null, ownBridges = null, store = null } = {}) {
     this.dataDir = dataDir;
     // The remote settings (remote-config.js): torAllowed, torBridges.
     this.remote = remote || (() => ({}));
@@ -253,6 +256,12 @@ class TorRoute {
     // () => the user's own bridge lines (Settings, issue #128): tried first,
     // alone; the usual ways after them.
     this.ownBridges = ownBridges;
+    // () => { kind: [lines] }: a few of the bridge store's (bridge-store.js),
+    // fresh every day, tried with the bundle's; taken once and kept until the
+    // store changes, so the names looked up while Snowflake is tried are
+    // those of the next stage.
+    this.store = store;
+    this._picked = null;
     // async (name) => [addresses], over encrypted DNS (the engine's); the
     // addresses webtunnel bridges are dialled at (pinWebtunnel).
     this.resolve = resolve;
@@ -357,6 +366,13 @@ class TorRoute {
     if (stage === 'country') bridges = mergeBridges(this._country && this._country.bridges, bridges);
     // Bridges the remote settings name come first (remote-config.js).
     try { bridges = mergeBridges(require('./remote-config').torBridges(this.remote() || {}), bridges); } catch {}
+    // The bridge store's, fresh every day, before all of them.
+    if (this.store && stage !== 'own') {
+      try {
+        if (!this._picked) this._picked = this.store() || {};
+        bridges = withStore(stage === 'snowflake' ? { snowflake: this._picked.snowflake } : this._picked, bridges);
+      } catch {}
+    }
     if (!bridges.snowflake && stage === 'snowflake') stage = 'all';
     // While Snowflake is tried, the names of the bridges tried after it are
     // looked up, so the next stage has their addresses (pinWebtunnel).
@@ -518,6 +534,13 @@ class TorRoute {
     if (this.state === 'failed') { this.failedAt = 0; this.state = 'off'; this._changed(); }
   }
 
+  /* The bridge store has new bridges: the next start picks from them, and a
+   * Tor that failed is tried again at the next need. */
+  storeChanged() {
+    this._picked = null;
+    this.ownChanged();
+  }
+
   /* The engine's count of connections it carried (its STATS line). */
   noteUse(count) {
     const n = Number(count) || 0;
@@ -614,6 +637,7 @@ module.exports.asciiDir = asciiDir;
 module.exports.withPeers = withPeers;
 module.exports.SNOWFLAKE_PEERS = SNOWFLAKE_PEERS;
 module.exports.mergeBridges = mergeBridges;
+module.exports.withStore = withStore;
 module.exports.parseOwnBridges = parseOwnBridges;
 module.exports.pinWebtunnel = pinWebtunnel;
 module.exports.webtunnelHost = webtunnelHost;

@@ -82,6 +82,7 @@ const SecurityBlock = require('./security-block');
 const { ProtectionKeeper } = require('./protection-keeper');
 const { StoreSuggest } = require('./store-suggest');
 const TorRoute = require('./tor-route');
+const { BridgeStore } = require('./bridge-store');
 const TorDownload = require('./tor-download');
 const TorFiles = require('./tor-files');
 
@@ -164,6 +165,7 @@ try { if (store.get('torLastResort') === undefined) store.set('torLastResort', s
 let mainWindow = null;
 let tray = null;
 let engine = null;
+let bridgeStore = null;   // bridge-store.js, made with the Tor route
 let advanced = null;
 // Lines about a host that cannot be reached: the first at once, then at most
 // one every half hour per host and kind (log-gate.js).
@@ -825,22 +827,30 @@ function startRemoteConfig() {
   setInterval(() => look(false), 60 * 60 * 1000).unref?.();
 }
 
-function netJson(url, timeout) {
+/* A body fetched with Chromium's network stack (the system's proxy, which
+ * is the engine while protection is on). opts: method, body (sent as JSON),
+ * timeout. */
+function netGet(url, { timeout = 20000, method = 'GET', body = null } = {}) {
   return new Promise((resolve, reject) => {
-    const req = require('electron').net.request({ url, redirect: 'follow' });
+    const req = require('electron').net.request({ url, method, redirect: 'follow' });
     let done = false;
     const end = (e, v) => { if (done) return; done = true; clearTimeout(timer); if (e) { try { req.abort(); } catch {} reject(e); } else resolve(v); };
     const timer = setTimeout(() => end(new Error('timed out')), timeout);
     req.on('response', (res) => {
       if (res.statusCode !== 200) { end(new Error(`HTTP ${res.statusCode}`)); return; }
-      let body = '';
-      res.on('data', (d) => { body += d; if (body.length > 1 << 20) end(new Error('too large')); });
-      res.on('end', () => { try { end(null, JSON.parse(body)); } catch (e) { end(e); } });
+      let text = '';
+      res.on('data', (d) => { text += d; if (text.length > 2 << 20) end(new Error('too large')); });
+      res.on('end', () => end(null, text));
       res.on('error', end);
     });
     req.on('error', end);
+    if (body != null) { req.setHeader('content-type', 'application/vnd.api+json'); req.write(body); }
     req.end();
   });
+}
+
+function netJson(url, timeout) {
+  return netGet(url, { timeout }).then((t) => JSON.parse(t));
 }
 
 /* Advanced mode on or off, told to the window. Where the system proxy is
@@ -1667,7 +1677,20 @@ app.whenReady().then(async () => {
   // The last way out (tor-route.js): Tor through Snowflake, for a site
   // nothing else opened; started by the engine's need of it.
   let torWasReady = false;
+  // The bridge store (bridge-store.js): hundreds of bridges, renewed every
+  // 24 hours while the last way out is on, or by Update in Settings.
+  if (!bridgeStore) {
+    bridgeStore = new BridgeStore({
+      dir: app.getPath('userData'), log: addLog,
+      get: (url, o) => netGet(url, o),
+      wanted: () => store.get('torLastResort', false) === true && !torUnsupported(),
+      onChange: () => { if (engine && engine.tor) engine.tor.storeChanged(); },
+    });
+    bridgeStore.start();
+  }
   const torRoute = new TorRoute({
+    // A few of the bridge store's, fresh every day.
+    store: () => bridgeStore.sample(),
     dataDir: app.getPath('userData'), log: addLog, remote: remoteSettings,
     // The user's own bridges (Settings, issue #128), tried first.
     ownBridges: () => store.get('torOwnBridges', []),
@@ -4212,6 +4235,9 @@ ipcMain.handle('tor:prepare', async () => {
   const t = engine && engine.tor;
   return t ? { ok: await t.getReady() } : { ok: false };
 });
+// The bridge store (Settings): what it holds, and Update.
+ipcMain.handle('tor:bridge-store', () => (bridgeStore ? bridgeStore.info() : null));
+ipcMain.handle('tor:bridge-store-update', async () => (bridgeStore ? bridgeStore.update({ manual: true }) : null));
 ipcMain.handle('conns:block', (e, host, on) => {
   if (!engine) return { ok: false };
   // A name Shroudly itself needs is never blocked (the window offers no

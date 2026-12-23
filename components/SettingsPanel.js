@@ -668,6 +668,67 @@ function TorOwnBridges({ t, value, onSaved }) {
   );
 }
 
+/* The bridge store (electron/bridge-store.js): hundreds of Tor bridges,
+ * renewed every 24 hours while the last way out is on, each kind's count,
+ * when they were renewed, and Update to fetch them now. */
+const STORE_KINDS = ['obfs4', 'webtunnel', 'vanilla', 'snowflake', 'meek'];
+function storeAgo(at, language) {
+  if (!at) return '';
+  const sec = Math.max(0, Math.round((Date.now() - at) / 1000));
+  try {
+    const rtf = new Intl.RelativeTimeFormat(language, { numeric: 'auto' });
+    if (sec < 45) return rtf.format(0, 'second');
+    if (sec < 3600) return rtf.format(-Math.round(sec / 60), 'minute');
+    if (sec < 86400 * 2) return rtf.format(-Math.round(sec / 3600), 'hour');
+    return rtf.format(-Math.round(sec / 86400), 'day');
+  } catch { return ''; }
+}
+function TorBridgeStore({ t, language }) {
+  const [info, setInfo] = useState(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    const load = () => window.electron?.getBridgeStore?.().then((x) => { if (alive && x) setInfo(x); }).catch(() => {});
+    load();
+    const timer = setInterval(load, 30000);
+    return () => { alive = false; clearInterval(timer); };
+  }, []);
+  if (!info) return null;
+  const updating = busy || info.updating;
+  const total = STORE_KINDS.reduce((n, k) => n + (info.counts[k] || 0), 0);
+  return (
+    <div className="pb-3" data-bridge-store>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="m-0 text-[12.5px] font-medium" style={{ color: 'var(--text)' }}>{t('torBridgeStore')}</p>
+          <p className="m-0 mt-0.5 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('torBridgeStoreDesc')}</p>
+        </div>
+        <button type="button" disabled={updating}
+                onClick={async () => { setBusy(true); try { const r = await window.electron.updateBridgeStore(); if (r) setInfo(r); } catch {} setBusy(false); }}
+                className="btn btn-ghost inline-flex shrink-0 items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold">
+          {updating && <SpinnerIcon className="spin h-3.5 w-3.5" />}
+          <span>{updating ? t('torBridgeStoreUpdating') : t('torBridgeStoreUpdate')}</span>
+        </button>
+      </div>
+      {total > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1.5" dir="ltr">
+          {STORE_KINDS.filter((k) => info.counts[k] > 0).map((k) => (
+            <span key={k} className="num inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px]"
+                  style={{ background: 'var(--surface-2)', border: '1px solid var(--line)', color: 'var(--text-dim)' }}>
+              <span style={{ color: 'var(--text)' }}>{info.counts[k].toLocaleString(language)}</span> {k}
+            </span>
+          ))}
+        </div>
+      )}
+      <p className="m-0 mt-2 text-[12px] leading-snug" style={{ color: info.error ? 'var(--warn)' : 'var(--text-dim)' }}>
+        {info.error ? t('torBridgeStoreFailed')
+          : info.at ? t('torBridgeStoreUpdated', { time: storeAgo(info.at, language) })
+          : t('torBridgeStoreNever')}
+      </p>
+    </div>
+  );
+}
+
 function DataFolder({ t }) {
   const [info, setInfo] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -1317,6 +1378,9 @@ export default function SettingsPanel({ active = false, version = '' }) {
                     checked={settings.torLastResort === true}
                     onChange={(v) => save('torLastResort', v)} />
             {settings.torLastResort === true && !settings.ownServer && <TorPrepare t={t} />}
+            {settings.torLastResort === true && !settings.ownServer && typeof window !== 'undefined' && window.electron?.getBridgeStore && (
+              <TorBridgeStore t={t} language={language} />
+            )}
             {settings.torLastResort === true && !settings.ownServer && typeof window !== 'undefined' && window.electron?.prepareTor && (
               <TorOwnBridges t={t} value={settings.torOwnBridges}
                              onSaved={(v) => setSettings((p) => ({ ...p, torOwnBridges: v.length ? v : undefined }))} />
