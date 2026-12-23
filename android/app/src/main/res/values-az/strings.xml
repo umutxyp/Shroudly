@@ -374,7 +374,7 @@
     <string name="uptime">İş müddəti</string>
     <string name="versionLabel">Versiya {version}</string>
     <string name="wasBlocked">Bloklanmışdı</string>
-    <string name="whatsNewAndroid">Statistika köhnə səhifəsinə qayıtdı: canlı endirmə və yükləmə sürəti, dörd sayğac, sayta görə bağlantılar və onlayn olanlar.\nTor körpüləri: yüzlərlə təzə körpü, hər 24 saatdan bir yenilənir; Ayarlar neçə olduğunu göstərir və onları əllə yeniləyə bilir.\nAyarlar → Vurğu rəngi bölməsində yeni: Maye şüşə, şəffaf kartlar, düymələr və incə işıqlı kənarlı tab paneli ilə.\nQoruma ekranı ortadadır və daha böyükdür, hər cihazda eyni.</string>
+    <string name="whatsNewAndroid">Bütün ekranlar kompüterdəki kimi yenidən dizayn edildi; Qeydlərdə axtarış daha asandır.\nStatistika köhnə səhifəsinə qayıtdı: canlı endirmə və yükləmə sürəti, dörd sayğac, sayta görə bağlantılar və onlayn olanlar.\nTor körpüləri: yüzlərlə təzə körpü, hər 24 saatdan bir yenilənir; Ayarlar neçə olduğunu göstərir və onları əllə yeniləyə bilir.\nAyarlar → Vurğu rəngi bölməsində yeni: Maye şüşə, şəffaf kartlar, düymələr və incə işıqlı kənarlı tab paneli ilə.\nQoruma ekranı ortadadır və daha böyükdür, hər cihazda eyni.</string>
     <string name="whatsNewOk">Aydındır</string>
     <string name="whatsNewTitle">{version} versiyasında yeniliklər</string>
 </resources>

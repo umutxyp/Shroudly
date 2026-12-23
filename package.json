@@ -1,7 +1,7 @@
 {
   "name": "shroudly",
-  "version": "2.7.13",
-  "whatsNewFor": "2.7.13",
+  "version": "2.7.14",
+  "whatsNewFor": "2.7.14",
   "description": "Shroudly - Unseen. Unstoppable. | Cross-platform DPI bypass (self-contained engine)",
   "main": "electron/main.js",
   "private": true,
@@ -57,7 +57,7 @@
       "locales/*.json",
       "!electron/tools/core/**",
       "!electron/tools/tor/**",
-    "!electron/tools/snowflake/**",
+      "!electron/tools/snowflake/**",
       "package.json",
       "!**/*.map",
       "!**/*.pdb",
