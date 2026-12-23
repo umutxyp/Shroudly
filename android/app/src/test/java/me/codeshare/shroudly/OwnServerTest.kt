@@ -257,8 +257,7 @@ class OwnServerTest {
     @Test
     fun whyNot() {
         // Nothing listening there.
-        val dead = ServerSocket(0).let { val p = it.localPort; it.close(); p }
-        assertEquals("noAnswer", OwnServer.test(OwnServer.parse("socks5://127.0.0.1:$dead").link!!, timeoutMs = 2000))
+        withDeadPort { dead -> assertEquals("noAnswer", OwnServer.test(OwnServer.parse("socks5://127.0.0.1:$dead").link!!, timeoutMs = 2000)) }
         // A SOCKS5 server that asks for a password: none given, then a wrong one.
         val srv = ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"))
         Thread {
