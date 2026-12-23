@@ -39,6 +39,8 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
         fun shared(ctx: Context): TorRoute = synchronized(this) {
             one ?: TorRoute(ctx.applicationContext, { ShroudlyVpnService.log(it) }) { Protection.changed() }.also { one = it }
         }
+        /* The bridge store has new bridges (BridgeStore.update). */
+        fun storeChanged() { one?.storeChangedLocal() }
         private const val RETRY_MS = 10 * 60_000L
         private const val PIN_WAIT_MS = 5_000L
         private const val FILE = "tor-route.txt"
@@ -146,7 +148,8 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
             parseOwnBridges(ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).getString("torOwnBridges", "") ?: "").first
 
         fun torrc(port: Int, dataDir: String, lyrebird: String, bridges: Map<String, List<String>>, stage: String, ownerPid: Int, pins: Map<String, String> = emptyMap(), own: List<String> = emptyList()): String {
-            val kinds = when (stage) { "snowflake" -> listOf("snowflake"); "country" -> COUNTRY_ORDER; else -> TRANSPORTS }
+            // vanilla: plain bridges (address, port, key) from the bridge store.
+            val kinds = when (stage) { "snowflake" -> listOf("snowflake"); "country" -> COUNTRY_ORDER + "vanilla"; else -> TRANSPORTS + "vanilla" }
             // The user's own bridges: those alone, as they gave them.
             val lines = (if (stage == "own") own else kinds.flatMap { bridges[it] ?: emptyList() }).map(::withPeers).map { pinWebtunnel(it, pins) }
             // Plain bridges ("address:port") need no transport.
@@ -274,13 +277,19 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
         val bundled = try { bridgesOf(ctx.assets.open("tor/pt_config.json").bufferedReader().use { it.readText() }) } catch (_: Exception) { emptyMap() }
         val base = if (s == "country") mergeBridges(country, bundled) else bundled
         // Bridges the remote settings name come first (RemoteConfig).
-        val bridges = mergeBridges(RemoteConfig.torBridges(RemoteConfig.settings(ctx)), base)
+        val known = mergeBridges(RemoteConfig.torBridges(RemoteConfig.settings(ctx)), base)
         val own = if (s == "own") ownBridges(ctx) else emptyList()
         stage = if (s == "own" && own.isEmpty()) "snowflake" else s
+        // The bridge store's (BridgeStore), fresh every day, before all of
+        // them; picked once and kept until the store changes, so the names
+        // looked up while Snowflake is tried are those of the next stage.
+        val mine = if (stage == "own") emptyMap() else (picked ?: try { BridgeStore.sample(ctx) } catch (_: Exception) { emptyMap() }).also { picked = it }
+        val bridges = BridgeStore.withStore(if (stage == "snowflake") mine.filterKeys { it == "snowflake" } else mine, known)
         if (stage == "snowflake" && bridges["snowflake"] == null) stage = "all"
         // While Snowflake is tried, the names of the bridges tried after it
         // are looked up, so the next stage has their addresses.
-        if (stage == "snowflake" && unpinned(bridges).isNotEmpty()) Thread({ pin(bridges) }, "tor-pin").apply { isDaemon = true }.start()
+        val next = BridgeStore.withStore(mine, known)
+        if (stage == "snowflake" && unpinned(next).isNotEmpty()) Thread({ pin(next) }, "tor-pin").apply { isDaemon = true }.start()
         val data = File(ctx.filesDir, "tor").apply { mkdirs(); setReadable(false, false); setReadable(true, true); setExecutable(false, false); setExecutable(true, true); setWritable(false, false); setWritable(true, true) }
         val rc = File(ctx.filesDir, "torrc").apply { writeText(torrc(port, data.path, lyrebird.path, bridges, stage, android.os.Process.myPid(), pinMap(), own)) }
         val none = File(ctx.filesDir, "torrc-defaults-none").apply { writeText("") }
@@ -437,6 +446,12 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
         if (proc == null || (state != "ready" && state != "starting")) return@synchronized
         log("The last way out: the network changed; Tor starts again over the new one")
         start(stage)
+    }
+
+    private var picked: Map<String, List<String>>? = null
+    fun storeChangedLocal() = synchronized(lock) {
+        picked = null
+        if (state == "failed") { state = "off"; failedAt = 0L; onChange() }
     }
 
     fun ownChanged() = synchronized(lock) {

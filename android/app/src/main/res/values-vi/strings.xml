@@ -117,6 +117,7 @@
     <string name="appSection">Ứng dụng</string>
     <string name="autoRawBlocked">Mạng này chặn các kết nối của {app}, và không kỹ thuật nào của Shroudly vượt qua được. Hãy dùng cài đặt proxy riêng của {app} hoặc VPN.</string>
     <string name="autoRawUnreachable">{app} không thể kết nối tới máy chủ của nó: mạng này chặn địa chỉ của các máy chủ đó, và Shroudly không thể vượt qua nếu không có một máy chủ ở nơi khác. Hãy dùng cài đặt proxy riêng của {app} hoặc VPN.</string>
+    <string name="bypassed">Đã vượt chặn</string>
     <string name="connections">Kết nối</string>
     <string name="connsAdAllow">Cho qua</string>
     <string name="connsAdStopped">bị dừng {count} lần</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Không hỏi máy chủ nào khác, kể cả khi nó không trả lời: khi đó tra cứu tên sẽ thất bại cho đến khi nó trả lời. Dùng để thử một máy chủ, hoặc khi không ai khác được thấy các tra cứu của bạn.</string>
     <string name="dnsServerUse">Dùng</string>
     <string name="dnsServerUseAnyway">Vẫn dùng</string>
+    <string name="download">Tải xuống</string>
     <string name="excludedApps">Ứng dụng không đi qua Shroudly</string>
     <string name="excludedAppsCount">Ứng dụng không đi qua Shroudly: {count}</string>
     <string name="excludedAppsDesc">Lưu lượng của chúng đi thẳng ra ngoài, không qua Shroudly: ví dụ một trò chơi không cần đến nó.</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">Theo dõi Shroudly</string>
     <string name="followTv">Hãy mở chúng trên điện thoại hoặc máy tính:</string>
     <string name="footerProduct">Một sản phẩm của {brand}</string>
+    <string name="glassSurface">Hiệu ứng kính</string>
+    <string name="glassSurfaceDesc">Thẻ, nút và thanh tab bằng kính trong với viền sáng mảnh, như trên thiết bị Apple. Chữ giữ nguyên màu, nên không có gì khó đọc hơn.</string>
     <string name="helpNudgeBodyPhone">Một ứng dụng miễn phí cho phép người ở các nước kiểm duyệt internet dùng một chút kết nối của điện thoại này để vượt qua chặn. Điều này an toàn với bạn: họ không thể vào điện thoại hay mạng của bạn, và các trang web họ mở không bao giờ thấy địa chỉ của bạn.</string>
     <string name="helpNudgeShow">Xem</string>
     <string name="helpNudgeTitle">Giúp người ở các nước bị kiểm duyệt?</string>
@@ -309,15 +313,7 @@
     <string name="start">Bật bảo vệ</string>
     <string name="startFailed">Không thể bật bảo vệ</string>
     <string name="starting">Đang bật…</string>
-    <string name="statsDaily">Lưu lượng mỗi ngày</string>
-    <string name="statsDays">{count} ngày</string>
-    <string name="statsFirstTry">ngay lần đầu</string>
     <string name="statsInactiveHint">Bật bảo vệ để xem lưu lượng theo thời gian thực.</string>
-    <string name="statsNoneYet">Các trang Shroudly mở vượt chặn sẽ hiện ở đây.</string>
-    <string name="statsSites">trang</string>
-    <string name="statsSpan">Khoảng thời gian</string>
-    <string name="statsToday">Hôm nay</string>
-    <string name="statsTopSites">Trang được mở nhiều nhất</string>
     <string name="stop">Tắt bảo vệ</string>
     <string name="stopping">Đang tắt…</string>
     <string name="stratAuto">Tự động (khuyên dùng)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">Mở {host} qua Tor?</string>
     <string name="torAskUnknownApp">máy chủ của một ứng dụng ({addr})</string>
     <string name="torAskYes">Dùng Tor</string>
+    <string name="torBridgeStore">Kho cầu nối</string>
+    <string name="torBridgeStoreDesc">Hàng trăm cầu nối Tor mới, làm mới mỗi 24 giờ. Tor thử một vài cầu trong số đó cùng với cầu của nó.</string>
+    <string name="torBridgeStoreFailed">Không tải được cầu nối mới; các cầu cuối cùng vẫn được giữ.</string>
+    <string name="torBridgeStoreNever">Chưa tải · được tải mỗi 24 giờ khi mục này bật</string>
+    <string name="torBridgeStoreUpdate">Cập nhật</string>
+    <string name="torBridgeStoreUpdated">Đã cập nhật {time} · mỗi 24 giờ</string>
+    <string name="torBridgeStoreUpdating">Đang cập nhật…</string>
     <string name="torOwnBridges">Cầu nối của riêng bạn</string>
     <string name="torOwnBridgesDesc">Nơi Snowflake và các cầu nối thường dùng của Tor bị chặn, hãy dán các cầu nối bạn lấy từ bridges.torproject.org, bot Telegram @GetBridgesBot hoặc từ bạn bè, mỗi dòng một cầu nối (obfs4, webtunnel, snowflake, meek). Tor sẽ thử chúng trước.</string>
     <string name="torOwnBridgesDropped">Dòng bị bỏ qua (không phải cầu nối): {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">Để sau</string>
     <string name="updReady">Phiên bản {version} đã sẵn sàng để cài đặt</string>
     <string name="updRestartNow">Khởi động lại ngay</string>
+    <string name="upload">Tải lên</string>
     <string name="uptime">Thời gian chạy</string>
     <string name="versionLabel">Phiên bản {version}</string>
     <string name="wasBlocked">Từng bị chặn</string>
-    <string name="whatsNewAndroid">Mọi màn hình được thiết kế lại như trên máy tính: Bảo vệ hiển thị mạng của bạn, các trang đã mở và trang gần nhất; Thống kê cho thấy hôm nay, tuần này hoặc tháng này cùng các trang bạn dùng nhiều nhất; nhật ký dễ đọc và tìm hơn.</string>
+    <string name="whatsNewAndroid">Thống kê trở lại trang cũ: tốc độ tải xuống và tải lên trực tiếp, bốn bộ đếm, kết nối theo trang và người đang trực tuyến.\nCầu Tor: hàng trăm cầu mới, làm mới mỗi 24 giờ; Cài đặt cho biết có bao nhiêu và có thể cập nhật thủ công.\nMới trong Cài đặt → Màu nhấn: Hiệu ứng kính, với thẻ, nút và thanh tab trong suốt có viền sáng mảnh.\nMàn hình Bảo vệ nằm giữa và lớn hơn, giống nhau trên mọi thiết bị.</string>
     <string name="whatsNewOk">Đã hiểu</string>
     <string name="whatsNewTitle">Có gì mới trong {version}</string>
 </resources>

@@ -485,133 +485,132 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Liquid glass.
+   Liquid glass (2.7.13), as Apple's: panels of clear glass over a coloured
+   backdrop, not lights painted on a dark page.
 
-   One hue, not a palette. Depth comes from how far the accent is carried
-   between a pale tint and a deep shade, not from mixing in other colours —
-   several hues at once reads as a smear, and it drags text contrast down with
-   it. The steps are interpolated in OKLab so the run from light to dark stays
-   even instead of dipping through grey in the middle.
-
-   The wash is deliberately restrained. Everything here sits behind text, and
-   measured contrast for body copy is the limit it has to respect; glass that
-   looks impressive and cannot be read is not a trade worth making.
+   What makes it glass: the backdrop seen through every panel, blurred and
+   brightened (backdrop-filter), a thin lit rim where light lands on the
+   glass (the top and leading edges) and a fainter one where it leaves (the
+   bottom and trailing ones), and a soft shadow under it. No bands of light
+   from the top or the bottom of the window. The backdrop is a few large,
+   soft fields of the accent at different depths, so the glass has something
+   to show; it stays dark (or pale by day) wherever text sits, and text on
+   the glass keeps 4.5:1. Menus and toasts that sit over other text stay
+   solid (--surface-pop): seen through, they would read as one jumble.
    ───────────────────────────────────────────────────────────────────────── */
 :root[data-surface="glass"] {
-  /* A dark scrim, not a white one. With a pale accent — lime, amber — a panel
-     that brightens what is behind it leaves light text on a light field, and
-     measured contrast falls below the readable threshold. What makes this read
-     as glass is the blur and the lit edge below, not the fill. */
-  --surface:       rgba(9, 13, 22, 0.42);
-  --surface-2:     rgba(9, 13, 22, 0.30);
-  /* Glass panels can be see-through because they sit on the backdrop. A menu
-     or a toast sits on top of other text, and seen through it would read as
-     one jumble with it: those stay solid. */
+  --surface:       rgba(255, 255, 255, 0.075);
+  --surface-2:     rgba(255, 255, 255, 0.05);
   --surface-pop:   color-mix(in oklab, var(--accent-deep) 6%, #0f1422);
-  --surface-hover: rgba(30, 40, 60, 0.52);
-  --surface-press: rgba(40, 52, 76, 0.58);
-  --line:          rgba(255, 255, 255, 0.11);
-  --line-strong:   rgba(255, 255, 255, 0.20);
-  --bg-sunk:       rgba(255, 255, 255, 0.03);
-  --glass-blur:    30px;
-  /* The strips at the very top (window buttons) and bottom (the footer) are
-     plain, opaque chrome: the light belongs to the content between them, not
-     to the frame around it. The title bar colour is also what Windows and
-     Linux paint behind their caption buttons (Appearance sends it). */
+  --surface-hover: rgba(255, 255, 255, 0.12);
+  --surface-press: rgba(255, 255, 255, 0.16);
+  --line:          rgba(255, 255, 255, 0.12);
+  --line-strong:   rgba(255, 255, 255, 0.22);
+  --bg-sunk:       rgba(255, 255, 255, 0.035);
+  --glass-blur:    26px;
+  --glass-fill:    linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.035) 100%);
+  --glass-edge:    rgba(255, 255, 255, 0.13);
+  /* the lit rim: where light lands, where it leaves */
+  --glass-rim:     inset 1px 1px 0 0 rgba(255, 255, 255, 0.24), inset -1px -1px 0 0 rgba(255, 255, 255, 0.07);
+  --glass-depth:   0 12px 32px rgba(0, 0, 0, 0.30), 0 2px 6px rgba(0, 0, 0, 0.18);
+  /* The strip at the very top (window buttons) is chrome: Windows and Linux
+     paint it behind their caption buttons too (Appearance sends it). */
   --titlebar:      #0a0e18;
 }
 
-:root[data-surface="glass"] .shell {
+/* The backdrop: plain, the page's own colour (no coloured fields, no
+   bands of light): the glass shows what moves under it, as Apple's does. */
+:root[data-surface="glass"] .shell { background: var(--bg) !important; }
+
+/* The glass itself. */
+:root[data-surface="glass"] :is(.b-card, .card, .b-search, .b-btn-outline, .b-seg, .nav-capsule, .b-orb) {
+  background: var(--glass-fill);
+  border-color: var(--glass-edge);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  box-shadow: var(--glass-rim), var(--glass-depth);
+}
+/* Glass on glass (a tile in a card, a chosen segment): lighter, no shadow
+   of its own, no second blur. */
+:root[data-surface="glass"] :is(.card-2, .b-seg > button[aria-checked='true']) {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.10);
+  box-shadow: var(--glass-rim);
+}
+:root[data-surface="glass"] :is(.b-btn-outline, .b-search):hover { background: var(--surface-hover); }
+
+/* The tab bar floats over the page, which goes on under it. */
+:root[data-surface="glass"] .dock { position: absolute; inset-inline: 0; bottom: 0; z-index: 20; }
+/* What scrolls under it fades into a blur toward the bottom edge (Apple's
+   scroll edge), instead of showing sharp under and below the bar. */
+:root[data-surface="glass"] .dock::before {
+  content: ''; position: absolute; inset: -28px 0 0 0; z-index: -1; pointer-events: none;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(to top, #000 45%, transparent); mask-image: linear-gradient(to top, #000 45%, transparent);
+}
+:root[data-surface="glass"] main#main { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+:root[data-surface="glass"] .nav-capsule {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.06) 100%), rgba(10, 14, 24, 0.38);
+  --glass-blur: 30px;
+}
+:root[data-surface="glass"] .nav-btn[aria-current='page'] {
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 1px 1px 0 0 rgba(255, 255, 255, 0.20), inset -1px -1px 0 0 rgba(255, 255, 255, 0.06);
+}
+
+/* The round button: a lens of the same glass, its light the state's. */
+:root[data-surface="glass"] .b-orb {
   background:
-    /* grain, so the wide fields do not band on 8-bit panels */
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E"),
-    /* the same hue, carried from a light tint down to a deep shade: one light
-       falling from the top centre, as the one below rises from the bottom
-       centre. (Two lights in the top corners read as two separate effects
-       with a dark gap between them.) The tint and the shade share a centre,
-       so they blend into a single glow. */
-    radial-gradient(66% 34% at 50% -8%,
-      color-mix(in oklab, var(--accent) 26%, transparent) 0%, transparent 64%),
-    radial-gradient(120% 54% at 50% -12%,
-      color-mix(in oklab, var(--accent-deep) 30%, transparent) 0%, transparent 66%),
-    radial-gradient(100% 52% at 50% 106%,
-      color-mix(in oklab, var(--accent-deep) 22%, transparent) 0%, transparent 66%),
-    linear-gradient(170deg,
-      color-mix(in oklab, var(--accent-deep) 10%, #0d1220) 0%,
-      #080b12 58%) !important;
+    radial-gradient(120% 120% at 30% 22%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(255, 255, 255, 0.02) 100%);
+  border-color: color-mix(in srgb, var(--state) 42%, rgba(255, 255, 255, 0.16));
+  box-shadow: var(--glass-rim), 0 0 52px color-mix(in srgb, var(--state) 24%, transparent), var(--glass-depth);
 }
+:root[data-surface="glass"] .b-orb[data-look='off'],
+:root[data-surface="glass"] .b-orb[data-look='busy'] { border-color: var(--glass-edge); box-shadow: var(--glass-rim), var(--glass-depth); }
+:root[data-surface="glass"] .b-orb[data-look='warn'] { border-color: color-mix(in srgb, var(--warn) 42%, rgba(255, 255, 255, 0.16)); box-shadow: var(--glass-rim), 0 0 52px color-mix(in srgb, var(--warn) 24%, transparent), var(--glass-depth); }
 
-:root[data-surface="glass"] .card,
-:root[data-surface="glass"] .card-2 {
-  backdrop-filter: blur(var(--glass-blur)) saturate(150%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
-  border-color: var(--line);
-  /* A bright hairline where light lands, a dark one where it does not, and the
-     panel lifted off the backdrop by a wide, soft shadow. */
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.20),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.26),
-    0 14px 44px rgba(0, 0, 0, 0.40);
-}
-
-/* The chrome is the same material, denser, so text over it never depends on
-   what the backdrop happens to be doing underneath. */
-:root[data-surface="glass"] header,
-:root[data-surface="glass"] nav {
-  background: rgba(8, 11, 20, 0.62) !important;
-  backdrop-filter: blur(26px) saturate(150%);
-  -webkit-backdrop-filter: blur(26px) saturate(150%);
-}
-/* The floating tab bar: the same material, denser, with a lit top edge. */
-:root[data-surface="glass"] nav.nav-capsule {
-  background: color-mix(in oklab, var(--titlebar) 82%, transparent) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), var(--shadow-dock);
-}
-:root[data-surface="glass"] header { box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.06); }
-
-/* The gradient ends short of the deepest shade, so the dark text keeps
-   4.5:1 to its bottom edge (indigo's measured 4.39:1). */
+/* Filled buttons: the colour through glass, a lit top edge, no glow band. */
 :root[data-surface="glass"] .btn-primary {
-  background: linear-gradient(180deg,
-    color-mix(in oklab, var(--accent-hover) 92%, white 8%), color-mix(in oklab, var(--accent-deep) 55%, var(--accent)));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    0 8px 22px color-mix(in oklab, var(--accent) 34%, transparent);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--accent-hover) 92%, white 8%), var(--accent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 6px 18px color-mix(in oklab, var(--accent) 26%, transparent);
 }
 :root[data-surface="glass"] .btn-state {
-  background: linear-gradient(180deg,
-    color-mix(in oklab, var(--state-hover) 92%, white 8%), color-mix(in oklab, var(--state-deep) 55%, var(--state)));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.32),
-    0 8px 22px color-mix(in oklab, var(--state) 34%, transparent);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--state-hover) 92%, white 8%), var(--state));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 6px 18px color-mix(in oklab, var(--state) 26%, transparent);
 }
 
-/* Glass by day: a white frost over a pale wash of the accent. */
+/* Glass by day: white frost over pale fields of the accent. */
 :root[data-theme="light"][data-surface="glass"] {
-  --surface:       rgba(255, 255, 255, 0.66);
-  --surface-2:     rgba(255, 255, 255, 0.52);
+  --surface:       rgba(255, 255, 255, 0.55);
+  --surface-2:     rgba(255, 255, 255, 0.42);
   --surface-pop:   #ffffff;
-  --surface-hover: rgba(255, 255, 255, 0.86);
-  --surface-press: rgba(235, 240, 248, 0.92);
+  --surface-hover: rgba(255, 255, 255, 0.78);
+  --surface-press: rgba(255, 255, 255, 0.9);
   --line:          rgba(15, 30, 60, 0.10);
   --line-strong:   rgba(15, 30, 60, 0.18);
   --bg-sunk:       rgba(15, 30, 60, 0.03);
+  --glass-fill:    linear-gradient(155deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0.52) 50%, rgba(255, 255, 255, 0.44) 100%);
+  --glass-edge:    rgba(255, 255, 255, 0.85);
+  --glass-rim:     inset 1px 1px 0 0 rgba(255, 255, 255, 0.95), inset -1px -1px 0 0 rgba(255, 255, 255, 0.45);
+  --glass-depth:   0 10px 30px rgba(15, 30, 60, 0.10), 0 1px 3px rgba(15, 30, 60, 0.06);
   --titlebar:      #eef2f9;
 }
-:root[data-theme="light"][data-surface="glass"] .shell {
-  background:
-    radial-gradient(66% 34% at 50% -8%, color-mix(in oklab, var(--accent) 16%, transparent) 0%, transparent 64%),
-    radial-gradient(120% 54% at 50% -12%, color-mix(in oklab, var(--accent-deep) 12%, transparent) 0%, transparent 66%),
-    radial-gradient(100% 52% at 50% 106%, color-mix(in oklab, var(--accent) 10%, transparent) 0%, transparent 66%),
-    linear-gradient(170deg, color-mix(in oklab, var(--accent) 6%, #f6f8fc) 0%, #eef2f8 58%) !important;
+:root[data-theme="light"][data-surface="glass"] .shell { background: var(--bg) !important; }
+:root[data-theme="light"][data-surface="glass"] :is(.card-2, .b-seg > button[aria-checked='true']) {
+  background: rgba(255, 255, 255, 0.6);
+  border-color: rgba(255, 255, 255, 0.8);
 }
-:root[data-theme="light"][data-surface="glass"] .card,
-:root[data-theme="light"][data-surface="glass"] .card-2 {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 30px rgba(15, 30, 60, 0.08);
+:root[data-theme="light"][data-surface="glass"] .nav-capsule {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.55) 100%);
 }
-:root[data-theme="light"][data-surface="glass"] header { background: rgba(255, 255, 255, 0.55) !important; box-shadow: inset 0 -1px 0 rgba(15, 30, 60, 0.06); }
-:root[data-theme="light"][data-surface="glass"] nav.nav-capsule { background: rgba(255, 255, 255, 0.82) !important; box-shadow: inset 0 1px 0 #fff, var(--shadow-dock); }
-:root[data-theme="light"][data-surface="glass"] :is(.btn-primary, .btn-state) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 20px color-mix(in oklab, var(--accent) 24%, transparent); }
+:root[data-theme="light"][data-surface="glass"] .nav-btn[aria-current='page'] {
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: inset 1px 1px 0 0 #fff, 0 2px 8px rgba(15, 30, 60, 0.08);
+}
+:root[data-theme="light"][data-surface="glass"] .b-orb {
+  background: radial-gradient(120% 120% at 30% 22%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.62) 55%, rgba(255, 255, 255, 0.5) 100%);
+}
+:root[data-theme="light"][data-surface="glass"] :is(.btn-primary, .btn-state) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 6px 16px color-mix(in oklab, var(--accent) 20%, transparent); }
 :root[data-theme="light"] .shell {
   background:
     radial-gradient(120% 60% at 50% -10%, rgba(2, 112, 173, 0.07), transparent 60%),
@@ -642,19 +641,20 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  :root[data-surface="glass"] .card,
-  :root[data-surface="glass"] .card-2,
-  :root[data-surface="glass"] header,
-  :root[data-surface="glass"] nav {
+  :root[data-surface="glass"] :is(.b-card, .card, .card-2, .b-search, .b-btn-outline, .b-seg, .nav-capsule, .b-orb, .b-tabs) {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
   :root[data-surface="glass"] {
     --surface: #141b2c; --surface-2: #121829; --bg-sunk: #0a0e18;
+    --glass-fill: #141b2c;
   }
+  :root[data-surface="glass"] .nav-capsule { background: #141b2c; }
   :root[data-theme="light"][data-surface="glass"] {
     --surface: #ffffff; --surface-2: #f4f7fc; --bg-sunk: #eaeff7;
+    --glass-fill: #ffffff;
   }
+  :root[data-theme="light"][data-surface="glass"] .nav-capsule { background: #ffffff; }
 }
 
 /* ── Windows contrast themes (forced colours) ──
@@ -719,8 +719,12 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
    the phones and the Mac App Store app included. ─────────────────────── */
 .b-page { gap: 22px; padding: 26px 4px 16px; }
 .b-title-sm { margin: 0; font-size: 16px; font-weight: 400; line-height: 1.25; color: var(--text); }
-.b-title { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.15; color: var(--text); }
-.b-state { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.15; }
+.b-title { margin: 0; font-size: 30px; font-weight: 700; line-height: 1.15; letter-spacing: -0.022em; color: var(--text); }
+.b-state { margin: 0; font-size: 32px; font-weight: 650; line-height: 1.12; letter-spacing: -0.025em; }
+/* Inter's open digits on the large type and the numbers (easier to tell
+   apart at a glance), with the tighter tracking above. */
+:is(.b-title, .b-state, .b-stat) { font-feature-settings: 'ss01'; }
+.b-net { padding: 4px 10px; border-radius: 9999px; background: var(--surface-2); border: 1px solid var(--line); max-width: 100%; }
 /* The round button and the light around it. */
 .b-halo { width: 208px; height: 208px; border-radius: 9999px; flex: none;
   background: radial-gradient(circle, color-mix(in srgb, var(--state) 16%, transparent) 0%, color-mix(in srgb, var(--state) 3%, transparent) 60%, transparent 72%);
@@ -755,6 +759,24 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
   .b-title { font-size: 26px; }
 }
 
+/* The Protection page: the button, the state and what it did sit in the
+   middle of the window, not stuck under the title with the rest empty; in
+   one column no wider than a phone's, the button larger when the window
+   has room for it. */
+.power-panel > :not(:first-child) { width: 100%; max-width: 520px; margin-inline: auto; }
+.power-panel > :nth-child(2) { margin-top: auto; }
+.power-panel::after { content: ''; flex: none; margin-top: auto; }
+@media (min-height: 700px) and (min-width: 640px) {
+  .power-panel .b-halo { width: 260px; height: 260px; }
+  .power-panel .b-orb { width: 176px; height: 176px; }
+  .power-panel .b-orb svg { width: 52px; height: 52px; }
+  .power-panel .b-orb-label { font-size: 15px; }
+  .power-panel .b-state { font-size: 38px; }
+  .power-panel [data-home-tiles] { padding: 20px 16px; }
+  .power-panel [data-home-tiles] .b-stat { font-size: 20px; }
+  .power-panel [data-home-tiles] .b-stat + span { font-size: 13px; }
+}
+
 /* Lists (Statistics, Settings, Logs): the B design's title row and cards. */
 .b-page-list { gap: 14px; padding: 20px 4px 16px; }
 .b-stat { font-size: 16px; line-height: 1.3; color: var(--text); font-variant-numeric: tabular-nums; }
@@ -772,7 +794,13 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .b-pill:hover { color: var(--text); }
 .b-pill[aria-pressed='true'] { background: var(--text); border-color: var(--text); color: var(--bg); }
 /* Settings: the B design's underlined tabs, and groups of rows in one card. */
-.b-tabs { background: var(--bg); border-bottom: 1px solid var(--line); padding-top: 2px; }
+.b-tabs { border-bottom: 1px solid var(--line); padding-top: 2px;
+  /* It stays on top while the page scrolls under it: the page's own colour,
+     a little see-through and blurred, so it is not a box of another colour
+     over the backdrop (it was, in every look but the plain dark one). */
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); }
+:root[data-surface="glass"] .b-tabs { background: transparent; }
 .b-tab { position: relative; padding: 8px 0 10px; color: var(--text-dim); transition: color 120ms ease; }
 .b-tab:hover { color: var(--text); }
 .b-tab[aria-selected='true'] { color: var(--text); }

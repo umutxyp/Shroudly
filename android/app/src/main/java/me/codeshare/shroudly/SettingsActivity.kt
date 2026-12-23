@@ -98,6 +98,68 @@ class SettingsActivity : Activity() {
         val n = TorRoute.ownBridges(this).size
         ownBridgesRow.text = if (n > 0) "${getString(R.string.torOwnBridges)} ($n)" else getString(R.string.torOwnBridges)
         ownBridgesRow.visibility = if (BuildConfig.APK_VARIANT != "lite" && TorRoute.enabled(this) && AppSettings.ownServer(this) == null) View.VISIBLE else View.GONE
+        showBridgeStore()
+    }
+
+    /* The bridge store (BridgeStore), under one's own bridges: each kind's
+     * count and when it was renewed; a tap shows them with Update. */
+    private val bridgeStoreRow by lazy {
+        TextView(this, null, 0, R.style.AboutRowText).apply {
+            id = View.generateViewId()
+            setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.row_link, 0, 0, 0)
+            setOnClickListener { bridgeStoreDialog() }
+        }
+    }
+    private fun bridgeStoreLine(i: BridgeStore.Info): String = when {
+        i.updating -> getString(R.string.torBridgeStoreUpdating)
+        i.failed -> getString(R.string.torBridgeStoreFailed)
+        i.at > 0 -> text(R.string.torBridgeStoreUpdated, "time" to android.text.format.DateUtils.getRelativeTimeSpanString(i.at, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString())
+        else -> getString(R.string.torBridgeStoreNever)
+    }
+    private fun bridgeStoreCounts(i: BridgeStore.Info): String {
+        val n = java.text.NumberFormat.getIntegerInstance()
+        return listOf("obfs4", "webtunnel", "vanilla", "snowflake", "meek").filter { (i.counts[it] ?: 0) > 0 }.joinToString(" · ") { "${n.format(i.counts[it])} $it" }
+    }
+    private fun showBridgeStore() {
+        val i = BridgeStore.info(this)
+        val counts = bridgeStoreCounts(i)
+        bridgeStoreRow.text = titled(getString(R.string.torBridgeStore), if (counts.isEmpty()) bridgeStoreLine(i) else "$counts\n${bridgeStoreLine(i)}")
+        bridgeStoreRow.visibility = ownBridgesRow.visibility
+    }
+    private fun bridgeStoreDialog() {
+        val pad = (20 * resources.displayMetrics.density).toInt()
+        val body = TextView(this).apply {
+            setTextColor(getColor(R.color.text_dim))
+            textSize = 14f
+            setPadding(pad, pad / 2, pad, 0)
+        }
+        fun fill() {
+            val i = BridgeStore.info(this)
+            val counts = bridgeStoreCounts(i)
+            body.text = listOf(getString(R.string.torBridgeStoreDesc), counts, bridgeStoreLine(i)).filter { it.isNotEmpty() }.joinToString("\n\n")
+        }
+        fill()
+        val d = AlertDialog.Builder(this)
+            .setTitle(R.string.torBridgeStore)
+            .setView(ScrollView(this).apply { addView(body) })
+            .setPositiveButton(R.string.torBridgeStoreUpdate, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+        val update = d.getButton(AlertDialog.BUTTON_POSITIVE)
+        update.setOnClickListener {
+            update.isEnabled = false
+            update.text = getString(R.string.torBridgeStoreUpdating)
+            Thread({
+                try { BridgeStore.update(applicationContext, true) } catch (_: Exception) {}
+                runOnUiThread {
+                    if (isFinishing) return@runOnUiThread
+                    update.isEnabled = true
+                    update.text = getString(R.string.torBridgeStoreUpdate)
+                    fill()
+                    showBridgeStore()
+                }
+            }, "bridge-store").apply { isDaemon = true }.start()
+        }
     }
 
     private val swipe by lazy { Chrome.Swipe(this, { Chrome.Tab.SETTINGS }) { Chrome.go(this, it) } }
@@ -551,6 +613,18 @@ class SettingsActivity : Activity() {
                 }
             })
         }
+        // Liquid glass (Glass.kt), as on the desktop and the Apple apps.
+        rows.addView(Switch(this).apply {
+            text = titled(getString(R.string.glassSurface), getString(R.string.glassSurfaceDesc))
+            textSize = 15f
+            setTextColor(getColor(R.color.text))
+            isChecked = Glass.on(this@SettingsActivity)
+            setPadding(0, gap, gap, gap)
+            setOnCheckedChangeListener { _, on ->
+                Glass.set(this@SettingsActivity, on)
+                recreate()
+            }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
     /* The logo on the home screen (Logos): what it changes, then the three
@@ -1445,7 +1519,7 @@ class SettingsActivity : Activity() {
                 val v = findViewById<View>(id) ?: continue
                 (v.parent as? LinearLayout)?.removeView(v)
                 c.addView(v)
-                if (id == R.id.torLastResort) { (ownBridgesRow.parent as? LinearLayout)?.removeView(ownBridgesRow); c.addView(ownBridgesRow); showOwnBridges() }
+                if (id == R.id.torLastResort) { (ownBridgesRow.parent as? LinearLayout)?.removeView(ownBridgesRow); c.addView(ownBridgesRow); (bridgeStoreRow.parent as? LinearLayout)?.removeView(bridgeStoreRow); c.addView(bridgeStoreRow); showOwnBridges() }
             }
             findViewById<View>(R.id.torDivider)?.let { d -> d.layoutParams = d.layoutParams.apply { height = 0 } }
             connection.addView(c, 0, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpx(20f) })

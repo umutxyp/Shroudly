@@ -79,6 +79,8 @@
 "followTitle" = "Shroudly'yi takip et";
 "followTv" = "Bunları telefonunda ya da bilgisayarında aç:";
 "footerProduct" = "Bir {brand} ürünüdür";
+"glassSurface" = "Sıvı cam";
+"glassSurfaceDesc" = "Kartlar, düğmeler ve alt menü, Apple cihazlarındaki gibi ince parlak kenarlı saydam camdan. Yazılar kendi renklerini korur, hiçbir şey okunması zor hale gelmez.";
 "helpNudgeBodyPhone" = "Ücretsiz bir uygulama, interneti sansürlenen ülkelerdeki insanların engelleri aşmak için bu telefonun bağlantısının küçük bir kısmını kullanmasını sağlar. Senin için güvenli: telefonuna ya da ağına ulaşamazlar, açtıkları siteler senin adresini hiçbir zaman görmez.";
 "helpNudgeShow" = "Göster";
 "helpNudgeTitle" = "Sansürlü ülkelerdeki insanlara yardım etmek ister misin?";
@@ -143,6 +145,7 @@
 "noticeClose" = "Kapat";
 "noticeOpen" = "Aç";
 "onlineNow" = "Şu anda çevrimiçi";
+"onlineNowDesc" = "Dünya genelinde şu anda Shroudly kullanan kişi sayısı";
 "openSourceDesc" = "Shroudly, MIT lisansıyla ücretsiz ve açık kaynaklıdır: kodunu herkes okuyabilir, denetleyebilir ve derleyebilir.";
 "openSourceTitle" = "Açık kaynak";
 "orbOff" = "Kapalı";
@@ -213,15 +216,7 @@
 "start" = "Korumayı başlat";
 "startFailed" = "Koruma başlatılamadı";
 "starting" = "Başlatılıyor…";
-"statsDaily" = "Günlük trafik";
-"statsDays" = "{count} gün";
-"statsFirstTry" = "ilk denemede";
 "statsInactiveHint" = "Canlı trafiği görmek için korumayı başlat.";
-"statsNoneYet" = "Shroudly'nin engeli aşıp açtığı siteler burada görünür.";
-"statsSites" = "site";
-"statsSpan" = "Dönem";
-"statsToday" = "Bugün";
-"statsTopSites" = "En çok açılan siteler";
 "stop" = "Korumayı durdur";
 "stopping" = "Durduruluyor…";
 "stratAuto" = "Otomatik (önerilen)";
@@ -250,6 +245,13 @@
 "torAskNotice" = "Bu ağda hiçbir teknik {host} sitesini açamadı. Shroudly onu son çaresi olan Tor ağı üzerinden açabilir, ama çok daha yavaş. İzin vermek ya da reddetmek için Shroudly'yi aç.";
 "torAskTitle" = "{host} Tor üzerinden açılsın mı?";
 "torAskYes" = "Tor'u kullan";
+"torBridgeStore" = "Köprü deposu";
+"torBridgeStoreDesc" = "Her 24 saatte bir yenilenen yüzlerce taze Tor köprüsü. Tor kendi köprüleriyle birlikte bunlardan birkaçını da dener.";
+"torBridgeStoreFailed" = "Yeni köprüler alınamadı; son alınanlar duruyor.";
+"torBridgeStoreNever" = "Henüz alınmadı · bu açıkken her 24 saatte bir alınır";
+"torBridgeStoreUpdate" = "Güncelle";
+"torBridgeStoreUpdated" = "Güncellendi: {time} · her 24 saatte bir";
+"torBridgeStoreUpdating" = "Güncelleniyor…";
 "torUsedDesktop" = "{host} yalnızca Shroudly'nin son çaresi olan Tor ağı üzerinden açıldı: bu ağda başka hiçbir yol işe yaramadı. Daha yavaştır ve bazı siteler doğrulama (captcha) ister; bu bilgisayardaki diğer siteler eskisi gibi çalışır.";
 "totalCount" = "Toplam: {count}";
 "updLater" = "Sonra";
@@ -257,7 +259,7 @@
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
 "wasBlocked" = "Engelliydi";
-"whatsNewApple" = "Bütün ekranlar bilgisayardaki gibi yenilendi: Koruma ekranı ağını, açılan siteleri ve son açılanı gösteriyor; İstatistikler bugünü, haftayı ya da ayı en çok kullandığın sitelerle gösteriyor; Kayıtlar daha kolay okunuyor ve aranabiliyor.";
-"whatsNewMac" = "Bütün ekranlar bilgisayardaki gibi yenilendi: Koruma ekranı ağını, açılan siteleri ve son açılanı gösteriyor; İstatistikler bugünü, haftayı ya da ayı en çok kullandığın sitelerle gösteriyor; Kayıtlar daha kolay okunuyor ve aranabiliyor.";
+"whatsNewApple" = "İstatistikler eski sayfasına döndü: anlık indirme ve yükleme hızı, dört sayaç, siteye göre bağlantılar ve çevrimiçi kişiler.\nAyarlar → Vurgu rengi'nde yeni: Sıvı cam; şeffaf kartlar, düğmeler ve ince parlak kenarlı sekme çubuğu.\nKoruma ekranı ortada ve daha büyük, her cihazda aynı.";
+"whatsNewMac" = "İstatistikler eski sayfasına döndü: anlık indirme ve yükleme hızı, dört sayaç, siteye göre bağlantılar ve çevrimiçi kişiler.\nTor köprüleri: yüzlercesi taze, her 24 saatte yenileniyor; Ayarlar kaç tane olduğunu gösteriyor ve elle güncelleyebiliyor.\nAyarlar → Vurgu rengi'nde yeni: Sıvı cam; şeffaf kartlar, düğmeler ve ince parlak kenarlı sekme çubuğu.\nKoruma ekranı ortada ve daha büyük, her cihazda aynı.";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";

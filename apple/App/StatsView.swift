@@ -45,7 +45,7 @@ struct StatsView: View {
                     .foregroundStyle(Theme.secondaryText)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(12)
-                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 14))
+                    .panel(14)
             }
             // The Mac's small window: the four in one row, so a notice fits too.
             // A Grid, not a LazyVGrid: the cards of a row are equally tall
@@ -137,7 +137,7 @@ struct StatsView: View {
             }
             .frame(maxWidth: .infinity, minHeight: StatsView.oneRow ? 44 : 0, maxHeight: .infinity, alignment: .topLeading)
             .padding(StatsView.oneRow ? 9 : 12)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 14))
+            .panel(14)
             .accessibilityElement(children: .combine)
         }
 

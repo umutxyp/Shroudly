@@ -79,6 +79,8 @@
 "followTitle" = "关注 Shroudly";
 "followTv" = "请在手机或电脑上打开：";
 "footerProduct" = "{brand} 出品";
+"glassSurface" = "液态玻璃";
+"glassSurfaceDesc" = "卡片、按钮和标签栏采用带细亮边的透明玻璃，就像 Apple 设备上一样。文字保持原有颜色，不会变得难以阅读。";
 "helpNudgeBodyPhone" = "一个免费应用可以让互联网受审查国家的人们借用这部手机的一小部分网络连接来绕过封锁。这对你是安全的：他们无法访问你的手机或网络，他们打开的网站也永远看不到你的地址。";
 "helpNudgeShow" = "查看";
 "helpNudgeTitle" = "愿意帮助受审查国家的人们吗？";
@@ -143,6 +145,7 @@
 "noticeClose" = "关闭";
 "noticeOpen" = "打开";
 "onlineNow" = "当前在线";
+"onlineNowDesc" = "全球此刻正在使用 Shroudly 的人数";
 "openSourceDesc" = "Shroudly 免费且基于 MIT 许可证开源：任何人都可以阅读、审查和编译其代码。";
 "openSourceTitle" = "开源";
 "orbOff" = "关";
@@ -213,15 +216,7 @@
 "start" = "启动保护";
 "startFailed" = "无法启动保护";
 "starting" = "正在启动…";
-"statsDaily" = "每日流量";
-"statsDays" = "{count} 天";
-"statsFirstTry" = "首次即成功";
 "statsInactiveHint" = "启动保护后即可查看实时流量。";
-"statsNoneYet" = "Shroudly 绕过封锁打开的网站会显示在这里。";
-"statsSites" = "个网站";
-"statsSpan" = "时间段";
-"statsToday" = "今天";
-"statsTopSites" = "打开最多的网站";
 "stop" = "停止保护";
 "stopping" = "正在停止…";
 "stratAuto" = "自动（推荐）";
@@ -250,6 +245,13 @@
 "torAskNotice" = "在此网络上，没有任何技术能打开 {host}。Shroudly 可以通过 Tor 网络（它的最后手段）打开它，但会慢很多。打开 Shroudly 以允许或拒绝。";
 "torAskTitle" = "通过 Tor 打开 {host}？";
 "torAskYes" = "使用 Tor";
+"torBridgeStore" = "网桥库";
+"torBridgeStoreDesc" = "数百个新的 Tor 网桥，每 24 小时更新一次。Tor 会连同自带的网桥一起试用其中几个。";
+"torBridgeStoreFailed" = "无法获取新网桥，保留上次的网桥。";
+"torBridgeStoreNever" = "尚未获取 · 开启时每 24 小时获取一次";
+"torBridgeStoreUpdate" = "更新";
+"torBridgeStoreUpdated" = "{time}更新 · 每 24 小时";
+"torBridgeStoreUpdating" = "正在更新…";
 "torUsedDesktop" = "{host} 只能通过 Tor 网络打开，这是 Shroudly 的最后一招：在这个网络上其他方法都不行。速度较慢，有些网站会要求验证码；这台电脑上的其他网站照常。";
 "totalCount" = "总计：{count}";
 "updLater" = "稍后";
@@ -257,7 +259,7 @@
 "uptime" = "运行时长";
 "versionLabel" = "版本 {version}";
 "wasBlocked" = "曾被封锁";
-"whatsNewApple" = "所有界面与电脑版统一设计：保护页显示你的网络、已打开的网站和最近一个；统计页显示今天、本周或本月及你最常用的网站；日志更易阅读和搜索。";
-"whatsNewMac" = "所有界面与电脑版统一设计：保护页显示你的网络、已打开的网站和最近一个；统计页显示今天、本周或本月及你最常用的网站；日志更易阅读和搜索。";
+"whatsNewApple" = "统计恢复为原来的页面：实时下载和上传速度、四个计数器、按网站的连接以及在线人数。\n设置 → 强调色中新增：液态玻璃，透明的卡片、按钮和带细亮边的标签栏。\n保护页面居中且更大，在每台设备上都一样。";
+"whatsNewMac" = "统计恢复为原来的页面：实时下载和上传速度、四个计数器、按网站的连接以及在线人数。\nTor 网桥：数百个新网桥，每 24 小时更新；设置中显示数量，也可以手动更新。\n设置 → 强调色中新增：液态玻璃，透明的卡片、按钮和带细亮边的标签栏。\n保护页面居中且更大，在每台设备上都一样。";
 "whatsNewOk" = "知道了";
 "whatsNewTitle" = "{version} 的新内容";

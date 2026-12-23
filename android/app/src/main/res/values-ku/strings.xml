@@ -117,6 +117,7 @@
     <string name="appSection">Sepan</string>
     <string name="autoRawBlocked">Ev tor girêdanên sepana {app} radiwestîne, û ti teknîkeke Shroudly nikarîbû derbas bibe. Mîhenga proksiyê ya sepana {app} bi xwe an VPN-ekê bi kar bîne.</string>
     <string name="autoRawUnreachable">Sepana {app} nikare bigihîje rajekarên xwe: ev tor navnîşanên wan asteng dike, û Shroudly bêyî rajekarekî li cihekî din nikare vê derbas bike. Mîhenga proksiyê ya sepana {app} bi xwe an VPN-ekê bi kar bîne.</string>
+    <string name="bypassed">Derbaskirî</string>
     <string name="connections">Girêdan</string>
     <string name="connsAdAllow">Destûr bide</string>
     <string name="connsAdStopped">{count} car hat rawestandin</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Tu yekî din nayê pirsîn, heta dema ku bersiv nede jî: wê demê lêgerînên navan heta ku bersiv bide têk diçin. Ji bo ceribandina pêşkêşkarekê, an dema ku divê kesekî din lêgerînên te nebîne.</string>
     <string name="dnsServerUse">Bi kar bîne</string>
     <string name="dnsServerUseAnyway">Dîsa jî bi kar bîne</string>
+    <string name="download">Daxistin</string>
     <string name="excludedApps">Sepanên ku di Shroudly re derbas nabin</string>
     <string name="excludedAppsCount">Sepanên ku di Shroudly re derbas nabin: {count}</string>
     <string name="excludedAppsDesc">Seyrûsefera wan rasterast derdikeve, bê ku di Shroudly re derbas bibe: mînak lîstikek ku hewcedariya wê pê tune.</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">Shroudly bişopîne</string>
     <string name="followTv">Van li ser telefon an komputera xwe veke:</string>
     <string name="footerProduct">Berhemeke {brand}</string>
+    <string name="glassSurface">Cama herikbar</string>
+    <string name="glassSurfaceDesc">Kart, bişkok û darika taban ji camê zelal bi keviyeke zirav a ronî, wekî li ser cîhazên Apple. Nivîs rengên xwe diparêze, tiştek ji bo xwendinê dijwartir nabe.</string>
     <string name="helpNudgeBodyPhone">Sepaneke belaş dihêle ku mirovên li welatên ku înternetê sansûr dikin beşek piçûk ji girêdana vê telefonê bi kar bînin da ku astengan derbas bikin. Ji bo te ewle ye: ew nagihîjin telefon an tora te, û malperên ku ew vedikin qet navnîşana te nabînin.</string>
     <string name="helpNudgeShow">Nîşan bide</string>
     <string name="helpNudgeTitle">Tu dixwazî alîkariya mirovên li welatên bi sansûr bikî?</string>
@@ -309,15 +313,7 @@
     <string name="start">Parastinê dest pê bike</string>
     <string name="startFailed">Parastin nehat destpêkirin</string>
     <string name="starting">Dest pê dike…</string>
-    <string name="statsDaily">Trafîka rojane</string>
-    <string name="statsDays">{count} roj</string>
-    <string name="statsFirstTry">di ceribandina yekem de</string>
     <string name="statsInactiveHint">Ji bo dîtina trafîka zindî parastinê dest pê bike.</string>
-    <string name="statsNoneYet">Malperên ku Shroudly asteng derbas dike û vedike li vir xuya dibin.</string>
-    <string name="statsSites">malper</string>
-    <string name="statsSpan">Dem</string>
-    <string name="statsToday">Îro</string>
-    <string name="statsTopSites">Malperên herî zêde vekirî</string>
     <string name="stop">Parastinê rawestîne</string>
     <string name="stopping">Radiweste…</string>
     <string name="stratAuto">Xweber (tê pêşniyarkirin)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">{host} bi rêya Tor vebe?</string>
     <string name="torAskUnknownApp">serverên sepanekê ({addr})</string>
     <string name="torAskYes">Tor bi kar bîne</string>
+    <string name="torBridgeStore">Embara piran</string>
+    <string name="torBridgeStoreDesc">Bi sedan pirên Tor ên nû, her 24 saetan nû dibin. Tor çend ji wan jî bi pirên xwe re diceribîne.</string>
+    <string name="torBridgeStoreFailed">Pirên nû nehatin girtin; yên dawî tên parastin.</string>
+    <string name="torBridgeStoreNever">Hîn nehatine girtin · dema ev vekirî be her 24 saetan tên girtin</string>
+    <string name="torBridgeStoreUpdate">Nû bike</string>
+    <string name="torBridgeStoreUpdated">Hate nûkirin {time} · her 24 saetan</string>
+    <string name="torBridgeStoreUpdating">Tê nûkirin…</string>
     <string name="torOwnBridges">Pirên te yên xwe</string>
     <string name="torOwnBridgesDesc">Li cihê ku Snowflake û pirên asayî yên Tor hatine astengkirin, pirên ku te ji bridges.torproject.org, bota Telegramê @GetBridgesBot an ji hevalekî wergirtine, her rêzekê yek, li vir bixe (obfs4, webtunnel, snowflake, meek). Tor pêşî wan diceribîne.</string>
     <string name="torOwnBridgesDropped">Rêzên hatine derxistin (ne pir in): {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">Paşê</string>
     <string name="updReady">Guhertoya {version} ji bo sazkirinê amade ye</string>
     <string name="updRestartNow">Niha ji nû ve veke</string>
+    <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
     <string name="wasBlocked">Astengkirî bû</string>
-    <string name="whatsNewAndroid">Hemû ekran wek li ser komputerê ji nû ve hatin sêwirandin: Parastin tora te, malperên vekirî û ya dawî nîşan dide; Statîstîk îro, hefte an mehê bi malperên te yên herî zêde nîşan dide; xwendin û lêgerîna tomaran hêsantir e.</string>
+    <string name="whatsNewAndroid">Statîstîk vegeriya rûpela berê: leza daxistin û barkirinê ya zindî, çar jimêr, girêdan li gorî malperê û kesên serhêl.\nPirên Tor: bi sedan pirên nû, her 24 saetan têne nûkirin; Mîheng nîşan dide çend in û dikare wan bi destan nû bike.\nNû di Mîheng → Rengê sereke de: Cama herikbar, bi kart, bişkok û darika tabê ya zelal û keviyeke ronî ya zirav.\nEkrana Parastinê li navend û mezintir e, li ser her amûrê heman e.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
 </resources>

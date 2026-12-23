@@ -140,10 +140,13 @@ export default function ControlPanel({ dpiStatus, onStatusChange }) {
           round button, the state in large type, the modes at work, the last
           site opened. */}
       <div className="b-page power-panel flex min-h-full flex-col">
-        <div className="flex items-center justify-between gap-3">
-          <h1 className="b-title-sm min-w-0 truncate">{t('navProtection')}</h1>
+        {/* The page's name for screen readers only: the tab bar already
+            says where you are, and a small word over the button looked lost.
+            The network, when on, in a quiet pill in the middle. */}
+        <div className="flex min-h-[26px] items-center justify-center">
+          <h1 className="sr-only">{t('navProtection')}</h1>
           {net && (
-            <span className="flex min-w-0 shrink items-center gap-1.5 text-[12px]" style={{ color: 'var(--text-dim)' }}>
+            <span className="b-net flex min-w-0 shrink items-center gap-1.5 text-[12px]" style={{ color: 'var(--text-dim)' }}>
               <net.Icon className="h-3.5 w-3.5" />
               <span className="truncate">{net.text}</span>
             </span>

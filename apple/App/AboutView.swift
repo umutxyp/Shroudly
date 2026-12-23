@@ -197,7 +197,7 @@ struct FollowView: View {
                 tiles(Self.codeshare)
             }
             .padding(16)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.radius))
+            .panel(Theme.radius)
             .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
             .frame(maxWidth: 560)
             .padding(16)

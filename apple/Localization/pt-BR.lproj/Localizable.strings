@@ -79,6 +79,8 @@
 "followTitle" = "Siga o Shroudly";
 "followTv" = "Abra-os no seu celular ou computador:";
 "footerProduct" = "Um produto {brand}";
+"glassSurface" = "Vidro líquido";
+"glassSurfaceDesc" = "Cartões, botões e a barra de abas de vidro transparente com uma borda fina iluminada, como nos dispositivos Apple. O texto mantém as suas cores, nada fica mais difícil de ler.";
 "helpNudgeBodyPhone" = "Um app gratuito permite que pessoas em países que censuram a internet usem um pouco da conexão deste celular para passar pelos bloqueios. É seguro para você: elas não conseguem chegar ao seu celular nem à sua rede, e os sites que abrem nunca veem o seu endereço.";
 "helpNudgeShow" = "Mostrar";
 "helpNudgeTitle" = "Ajudar pessoas em países com censura?";
@@ -143,6 +145,7 @@
 "noticeClose" = "Fechar";
 "noticeOpen" = "Abrir";
 "onlineNow" = "Online agora";
+"onlineNowDesc" = "Pessoas usando o Shroudly agora, no mundo todo";
 "openSourceDesc" = "O Shroudly é gratuito e de código aberto sob a licença MIT: qualquer pessoa pode ler, auditar e compilar o código.";
 "openSourceTitle" = "Código aberto";
 "orbOff" = "Desligado";
@@ -213,15 +216,7 @@
 "start" = "Iniciar proteção";
 "startFailed" = "Não foi possível iniciar a proteção";
 "starting" = "Iniciando…";
-"statsDaily" = "Tráfego por dia";
-"statsDays" = "{count} dias";
-"statsFirstTry" = "na primeira tentativa";
 "statsInactiveHint" = "Inicie a proteção para ver o tráfego em tempo real.";
-"statsNoneYet" = "Os sites que o Shroudly abre apesar do bloqueio aparecem aqui.";
-"statsSites" = "sites";
-"statsSpan" = "Período";
-"statsToday" = "Hoje";
-"statsTopSites" = "Sites mais liberados";
 "stop" = "Parar proteção";
 "stopping" = "Parando…";
 "stratAuto" = "Automática (recomendada)";
@@ -250,6 +245,13 @@
 "torAskNotice" = "Nenhuma técnica abriu {host} nesta rede. O Shroudly pode abri-lo pela rede Tor, seu último recurso, mas bem mais devagar. Abra o Shroudly para permitir ou recusar.";
 "torAskTitle" = "Abrir {host} pelo Tor?";
 "torAskYes" = "Usar o Tor";
+"torBridgeStore" = "Depósito de pontes";
+"torBridgeStoreDesc" = "Centenas de pontes Tor novas, renovadas a cada 24 horas. O Tor tenta algumas delas junto com as suas.";
+"torBridgeStoreFailed" = "Não foi possível baixar novas pontes; as últimas são mantidas.";
+"torBridgeStoreNever" = "Ainda não baixado · baixado a cada 24 horas enquanto isto estiver ligado";
+"torBridgeStoreUpdate" = "Atualizar";
+"torBridgeStoreUpdated" = "Atualizado {time} · a cada 24 horas";
+"torBridgeStoreUpdating" = "Atualizando…";
 "torUsedDesktop" = "{host} só abriu pela rede Tor, o último recurso do Shroudly: nada mais funcionou nesta rede. É mais lento e alguns sites pedem um captcha; os outros sites deste computador continuam como antes.";
 "totalCount" = "Total: {count}";
 "updLater" = "Mais tarde";
@@ -257,7 +259,7 @@
 "uptime" = "Tempo ativo";
 "versionLabel" = "Versão {version}";
 "wasBlocked" = "Estava bloqueado";
-"whatsNewApple" = "Todas as telas redesenhadas, como no computador: Proteção mostra sua rede, os sites abertos e o último; Estatísticas mostra hoje, a semana ou o mês com seus sites principais; o registro ficou mais fácil de ler e pesquisar.";
-"whatsNewMac" = "Todas as telas redesenhadas, como no computador: Proteção mostra sua rede, os sites abertos e o último; Estatísticas mostra hoje, a semana ou o mês com seus sites principais; o registro ficou mais fácil de ler e pesquisar.";
+"whatsNewApple" = "As estatísticas voltaram à página antiga: velocidade de download e upload ao vivo, os quatro contadores, conexões por site e pessoas online.\nNovo em Ajustes → Cor de destaque: Vidro líquido, com cartões, botões e barra de abas transparentes e uma fina borda iluminada.\nA tela de Proteção está centralizada e maior, igual em todos os dispositivos.";
+"whatsNewMac" = "As estatísticas voltaram à página antiga: velocidade de download e upload ao vivo, os quatro contadores, conexões por site e pessoas online.\nPontes do Tor: centenas de pontes novas, renovadas a cada 24 horas; Ajustes mostra quantas há e permite atualizá-las manualmente.\nNovo em Ajustes → Cor de destaque: Vidro líquido, com cartões, botões e barra de abas transparentes e uma fina borda iluminada.\nA tela de Proteção está centralizada e maior, igual em todos os dispositivos.";
 "whatsNewOk" = "Entendi";
 "whatsNewTitle" = "Novidades da {version}";

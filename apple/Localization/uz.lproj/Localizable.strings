@@ -79,6 +79,8 @@
 "followTitle" = "Shroudly’ni kuzating";
 "followTv" = "Bularni telefon yoki kompyuteringizda oching:";
 "footerProduct" = "{brand} mahsuloti";
+"glassSurface" = "Suyuq shisha";
+"glassSurfaceDesc" = "Kartalar, tugmalar va pastki menyu Apple qurilmalaridagidek ingichka yorug‘ chetli shaffof shishadan. Matn o‘z ranglarini saqlaydi, hech narsa o‘qishni qiyinlashtirmaydi.";
 "helpNudgeBodyPhone" = "Bepul ilova internetni senzura qiladigan mamlakatlardagi odamlarga bloklarni chetlab oʻtish uchun bu telefon ulanishining kichik bir qismidan foydalanish imkonini beradi. Siz uchun xavfsiz: ular telefoningizga ham, tarmogʻingizga ham yeta olmaydi, ochgan saytlari esa hech qachon manzilingizni koʻrmaydi.";
 "helpNudgeShow" = "Koʻrsatish";
 "helpNudgeTitle" = "Senzura bor mamlakatlardagi odamlarga yordam berasizmi?";
@@ -143,6 +145,7 @@
 "noticeClose" = "Yopish";
 "noticeOpen" = "Ochish";
 "onlineNow" = "Hozir onlayn";
+"onlineNowDesc" = "Hozir butun dunyo boʻylab Shroudly ishlatayotgan odamlar";
 "openSourceDesc" = "Shroudly bepul va MIT litsenziyasi ostidagi ochiq manbali dastur: istalgan kishi uning kodini oʻqishi, tekshirishi va yigʻishi mumkin.";
 "openSourceTitle" = "Ochiq manba";
 "orbOff" = "Oʻchiq";
@@ -213,15 +216,7 @@
 "start" = "Himoyani yoqish";
 "startFailed" = "Himoyani yoqib boʻlmadi";
 "starting" = "Yoqilmoqda…";
-"statsDaily" = "Kunlik trafik";
-"statsDays" = "{count} kun";
-"statsFirstTry" = "birinchi urinishda";
 "statsInactiveHint" = "Jonli trafikni koʻrish uchun himoyani yoqing.";
-"statsNoneYet" = "Shroudly blokni chetlab ochgan saytlar shu yerda ko'rinadi.";
-"statsSites" = "sayt";
-"statsSpan" = "Davr";
-"statsToday" = "Bugun";
-"statsTopSites" = "Eng ko'p ochilgan saytlar";
 "stop" = "Himoyani oʻchirish";
 "stopping" = "Oʻchirilmoqda…";
 "stratAuto" = "Avto (tavsiya etiladi)";
@@ -250,6 +245,13 @@
 "torAskNotice" = "Bu tarmoqda hech bir usul {host} saytini ocha olmadi. Shroudly uni so'nggi chorasi — Tor tarmog'i orqali ochishi mumkin, lekin ancha sekinroq. Ruxsat berish yoki rad etish uchun Shroudly'ni oching.";
 "torAskTitle" = "{host} Tor orqali ochilsinmi?";
 "torAskYes" = "Tor'dan foydalanish";
+"torBridgeStore" = "Ko‘priklar ombori";
+"torBridgeStoreDesc" = "Har 24 soatda yangilanadigan yuzlab yangi Tor ko‘priklari. Tor o‘z ko‘priklari bilan birga ulardan bir nechtasini ham sinab ko‘radi.";
+"torBridgeStoreFailed" = "Yangi ko‘priklarni olib bo‘lmadi; oxirgilari saqlanadi.";
+"torBridgeStoreNever" = "Hali olinmagan · bu yoqiq turganda har 24 soatda olinadi";
+"torBridgeStoreUpdate" = "Yangilash";
+"torBridgeStoreUpdated" = "Yangilandi: {time} · har 24 soatda";
+"torBridgeStoreUpdating" = "Yangilanmoqda…";
 "torUsedDesktop" = "{host} faqat Tor tarmogʻi orqali ochildi — bu Shroudly’ning soʻnggi yoʻli: bu tarmoqda boshqa hech narsa oʻtmadi. Bu sekinroq va ayrim saytlar kapcha soʻraydi; bu kompyuterdagi boshqa saytlar avvalgidek ishlaydi.";
 "totalCount" = "Jami: {count}";
 "updLater" = "Keyinroq";
@@ -257,7 +259,7 @@
 "uptime" = "Ish vaqti";
 "versionLabel" = "Versiya {version}";
 "wasBlocked" = "Bloklangan edi";
-"whatsNewApple" = "Barcha ekranlar kompyuterdagidek yangilandi: Himoya tarmog'ingiz, ochilgan saytlar va oxirgisini ko'rsatadi; Statistika bugun, hafta yoki oyni eng ko'p ishlatgan saytlaringiz bilan ko'rsatadi; jurnalni o'qish va qidirish osonroq.";
-"whatsNewMac" = "Barcha ekranlar kompyuterdagidek yangilandi: Himoya tarmog'ingiz, ochilgan saytlar va oxirgisini ko'rsatadi; Statistika bugun, hafta yoki oyni eng ko'p ishlatgan saytlaringiz bilan ko'rsatadi; jurnalni o'qish va qidirish osonroq.";
+"whatsNewApple" = "Statistika eski sahifasiga qaytdi: yuklab olish va yuklash tezligi jonli, to'rtta hisoblagich, saytlar bo'yicha ulanishlar va onlayndagilar.\nSozlamalar → Urgʻu rangi bo'limida yangi: Suyuq shisha — shaffof kartalar, tugmalar va ingichka yorug' chetli yorliqlar paneli.\nHimoya ekrani o'rtada va kattaroq, har bir qurilmada bir xil.";
+"whatsNewMac" = "Statistika eski sahifasiga qaytdi: yuklab olish va yuklash tezligi jonli, to'rtta hisoblagich, saytlar bo'yicha ulanishlar va onlayndagilar.\nTor ko'priklari: yuzlab yangi ko'priklar, har 24 soatda yangilanadi; Sozlamalar ularning sonini ko'rsatadi va ularni qo'lda yangilay oladi.\nSozlamalar → Urgʻu rangi bo'limida yangi: Suyuq shisha — shaffof kartalar, tugmalar va ingichka yorug' chetli yorliqlar paneli.\nHimoya ekrani o'rtada va kattaroq, har bir qurilmada bir xil.";
 "whatsNewOk" = "Tushunarli";
 "whatsNewTitle" = "{version} versiyasida yangiliklar";

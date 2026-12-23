@@ -117,6 +117,7 @@
     <string name="appSection">แอปพลิเคชัน</string>
     <string name="autoRawBlocked">เครือข่ายนี้หยุดการเชื่อมต่อของ {app} และไม่มีเทคนิคใดของ Shroudly ผ่านได้ ให้ใช้การตั้งค่าพร็อกซีของ {app} เองหรือ VPN</string>
     <string name="autoRawUnreachable">{app} เข้าถึงเซิร์ฟเวอร์ของตัวเองไม่ได้: เครือข่ายนี้บล็อกที่อยู่ของเซิร์ฟเวอร์เหล่านั้น และ Shroudly เลี่ยงสิ่งนี้ไม่ได้หากไม่มีเซิร์ฟเวอร์ที่อยู่ที่อื่น ให้ใช้การตั้งค่าพร็อกซีของ {app} เองหรือ VPN</string>
+    <string name="bypassed">เลี่ยงการบล็อกแล้ว</string>
     <string name="connections">การเชื่อมต่อ</string>
     <string name="connsAdAllow">ให้ผ่าน</string>
     <string name="connsAdStopped">หยุดไว้ {count} ครั้ง</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">จะไม่ถามเซิร์ฟเวอร์อื่นเลย แม้เซิร์ฟเวอร์นี้ไม่ตอบ: การค้นหาชื่อจะล้มเหลวจนกว่าเซิร์ฟเวอร์นี้จะตอบ ใช้สำหรับทดสอบเซิร์ฟเวอร์ หรือเมื่อไม่ควรให้ผู้อื่นเห็นการค้นหาของคุณ</string>
     <string name="dnsServerUse">ใช้</string>
     <string name="dnsServerUseAnyway">ใช้ต่อไป</string>
+    <string name="download">ดาวน์โหลด</string>
     <string name="excludedApps">แอปที่ไม่ผ่าน Shroudly</string>
     <string name="excludedAppsCount">แอปที่ไม่ผ่าน Shroudly: {count}</string>
     <string name="excludedAppsDesc">ทราฟฟิกของแอปเหล่านี้ออกไปตรง ๆ โดยไม่ผ่าน Shroudly เช่น เกมที่ไม่จำเป็นต้องใช้</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">ติดตาม Shroudly</string>
     <string name="followTv">เปิดสิ่งเหล่านี้บนโทรศัพท์หรือคอมพิวเตอร์ของคุณ:</string>
     <string name="footerProduct">ผลิตภัณฑ์ของ {brand}</string>
+    <string name="glassSurface">เอฟเฟกต์กระจก</string>
+    <string name="glassSurfaceDesc">การ์ด ปุ่ม และแถบแท็บเป็นกระจกใสขอบบางเรืองแสง เหมือนบนอุปกรณ์ Apple ตัวอักษรคงสีเดิม จึงไม่มีอะไรอ่านยากขึ้น</string>
     <string name="helpNudgeBodyPhone">แอปฟรีช่วยให้ผู้คนในประเทศที่เซ็นเซอร์อินเทอร์เน็ตใช้การเชื่อมต่อของโทรศัพท์เครื่องนี้เพียงเล็กน้อยเพื่อผ่านการบล็อก ปลอดภัยสำหรับคุณ: พวกเขาเข้าถึงโทรศัพท์หรือเครือข่ายของคุณไม่ได้ และเว็บไซต์ที่พวกเขาเปิดจะไม่มีวันเห็นที่อยู่ของคุณ</string>
     <string name="helpNudgeShow">ดูวิธี</string>
     <string name="helpNudgeTitle">ช่วยผู้คนในประเทศที่มีการเซ็นเซอร์ไหม?</string>
@@ -309,15 +313,7 @@
     <string name="start">เริ่มการป้องกัน</string>
     <string name="startFailed">ไม่สามารถเริ่มการป้องกันได้</string>
     <string name="starting">กำลังเริ่ม…</string>
-    <string name="statsDaily">ทราฟฟิกต่อวัน</string>
-    <string name="statsDays">{count} วัน</string>
-    <string name="statsFirstTry">ได้ในครั้งแรก</string>
     <string name="statsInactiveHint">เริ่มการป้องกันเพื่อดูการรับส่งข้อมูลแบบเรียลไทม์</string>
-    <string name="statsNoneYet">เว็บไซต์ที่ Shroudly เปิดผ่านการบล็อกจะแสดงที่นี่</string>
-    <string name="statsSites">เว็บไซต์</string>
-    <string name="statsSpan">ช่วงเวลา</string>
-    <string name="statsToday">วันนี้</string>
-    <string name="statsTopSites">เว็บไซต์ที่เปิดบ่อยที่สุด</string>
     <string name="stop">หยุดการป้องกัน</string>
     <string name="stopping">กำลังหยุด…</string>
     <string name="stratAuto">อัตโนมัติ (แนะนำ)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">เปิด {host} ผ่าน Tor ไหม?</string>
     <string name="torAskUnknownApp">เซิร์ฟเวอร์ของแอปหนึ่ง ({addr})</string>
     <string name="torAskYes">ใช้ Tor</string>
+    <string name="torBridgeStore">คลังบริดจ์</string>
+    <string name="torBridgeStoreDesc">บริดจ์ Tor ใหม่หลายร้อยตัว ต่ออายุทุก 24 ชั่วโมง Tor จะลองใช้บางตัวร่วมกับบริดจ์ของตัวเอง</string>
+    <string name="torBridgeStoreFailed">ดึงบริดจ์ใหม่ไม่ได้ ยังเก็บชุดล่าสุดไว้</string>
+    <string name="torBridgeStoreNever">ยังไม่ได้ดึงมา · ดึงทุก 24 ชั่วโมงขณะที่เปิดอยู่</string>
+    <string name="torBridgeStoreUpdate">อัปเดต</string>
+    <string name="torBridgeStoreUpdated">อัปเดตแล้ว {time} · ทุก 24 ชั่วโมง</string>
+    <string name="torBridgeStoreUpdating">กำลังอัปเดต…</string>
     <string name="torOwnBridges">บริดจ์ของคุณเอง</string>
     <string name="torOwnBridgesDesc">ในที่ที่ Snowflake และบริดจ์ปกติของ Tor ถูกบล็อก ให้วางบริดจ์ที่ได้จาก bridges.torproject.org บอท Telegram @GetBridgesBot หรือจากเพื่อน บรรทัดละหนึ่งรายการ (obfs4, webtunnel, snowflake, meek) Tor จะลองใช้ก่อน</string>
     <string name="torOwnBridgesDropped">บรรทัดที่ข้าม (ไม่ใช่บริดจ์): {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">ภายหลัง</string>
     <string name="updReady">เวอร์ชัน {version} พร้อมติดตั้งแล้ว</string>
     <string name="updRestartNow">เริ่มใหม่เลย</string>
+    <string name="upload">อัปโหลด</string>
     <string name="uptime">เวลาทำงาน</string>
     <string name="versionLabel">เวอร์ชัน {version}</string>
     <string name="wasBlocked">เคยถูกบล็อก</string>
-    <string name="whatsNewAndroid">ออกแบบใหม่ทุกหน้าจอเหมือนบนคอมพิวเตอร์: หน้าการป้องกันแสดงเครือข่ายของคุณ เว็บไซต์ที่เปิดได้ และเว็บล่าสุด หน้าสถิติแสดงวันนี้ สัปดาห์นี้ หรือเดือนนี้พร้อมเว็บที่ใช้บ่อย บันทึกอ่านและค้นหาง่ายขึ้น</string>
+    <string name="whatsNewAndroid">สถิติกลับมาเป็นหน้าเดิม: ความเร็วดาวน์โหลดและอัปโหลดแบบสด ตัวนับทั้งสี่ การเชื่อมต่อตามเว็บไซต์ และคนที่ออนไลน์\nบริดจ์ Tor: หลายร้อยตัวที่ใหม่ ต่ออายุทุก 24 ชั่วโมง การตั้งค่าแสดงจำนวนและอัปเดตเองได้\nใหม่ในการตั้งค่า → สีเน้น: เอฟเฟกต์กระจก การ์ด ปุ่ม และแถบแท็บใสที่มีขอบสว่างบาง ๆ\nหน้าจอการป้องกันอยู่ตรงกลางและใหญ่ขึ้น เหมือนกันทุกอุปกรณ์</string>
     <string name="whatsNewOk">เข้าใจแล้ว</string>
     <string name="whatsNewTitle">มีอะไรใหม่ใน {version}</string>
 </resources>

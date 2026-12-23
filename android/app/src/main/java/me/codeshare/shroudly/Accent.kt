@@ -65,6 +65,7 @@ object Accent {
     fun apply(activity: Activity) {
         val style = OPTIONS.first { it.id == id(activity) }.style
         if (style != 0) activity.theme.applyStyle(style, true)
+        Glass.apply(activity)
     }
 
     /* A colour of the accent as the context's theme has it (R.attr.accent…). */

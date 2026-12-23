@@ -17,6 +17,40 @@ struct TVStats: View {
     @State private var last: (at: Date, down: Int64, up: Int64)?
 
     var body: some View {
+        Group {
+            if full { page } else { grid }
+        }
+        .onChange(of: stats) { s in sample(s) }
+        .onChange(of: on) { _ in down = 0; up = 0; last = nil }
+    }
+
+    /* Stats, in the desktop's order (StatsPanel.js) and the iPhone's and
+     * Android's: who is online across the top, the two speeds, the four
+     * counters, then the ads stopped. */
+    private var page: some View {
+        VStack(spacing: 28) {
+            if on, let online = stats?.online {
+                Tile(icon: "person.2", label: tr("onlineNow"), value: online.formatted(.number), tint: Theme.ok)
+            }
+            HStack(spacing: 28) {
+                Tile(icon: "arrow.down", label: tr("download"), value: on ? "\(Self.bytes(down))/s" : "0 B/s", tint: Theme.accent)
+                Tile(icon: "arrow.up", label: tr("upload"), value: on ? "\(Self.bytes(up))/s" : "0 B/s")
+            }
+            HStack(spacing: 28) {
+                Tile(icon: "link", label: tr("connections"), value: on ? (stats?.active ?? 0).formatted(.number) : "0",
+                     sub: tr("totalCount", ["count": on ? (stats?.total ?? 0).formatted(.number) : "0"]))
+                Tile(icon: "checkmark.shield", label: tr("bypassed"), value: on ? (stats?.desync ?? 0).formatted(.number) : "0")
+                Tile(icon: "cylinder", label: tr("dataTransferred"),
+                     value: Self.bytes(on ? Double((stats?.down ?? 0) + (stats?.up ?? 0)) : 0))
+                Tile(icon: "clock", label: tr("uptime"), value: nil, since: on ? since : nil)
+            }
+            if on, let ads = stats?.blocked, ads > 0 {
+                Tile(icon: "checkmark.shield", label: tr("adsBlocked"), value: ads.formatted(.number))
+            }
+        }
+    }
+
+    private var grid: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 28), count: full ? 3 : 2), spacing: 28) {
             if full, on, let online = stats?.online {
                 Tile(icon: "person.2", label: tr("onlineNow"), value: online.formatted(.number), tint: Theme.ok)
@@ -35,8 +69,6 @@ struct TVStats: View {
                 Tile(icon: "checkmark.shield", label: tr("adsBlocked"), value: ads.formatted(.number))
             }
         }
-        .onChange(of: stats) { s in sample(s) }
-        .onChange(of: on) { _ in down = 0; up = 0; last = nil }
     }
 
     /* The speeds: what the counters grew by since the last answer. */
@@ -96,7 +128,7 @@ struct TVStats: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(28)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 24))
+            .panel(24)
             .overlay(RoundedRectangle(cornerRadius: 24).stroke(Theme.line, lineWidth: 1))
             .accessibilityElement(children: .combine)
         }
@@ -130,7 +162,7 @@ struct TVPage<Content: View>: View {
                                 .font(.system(size: 120, weight: .light))
                                 .foregroundStyle(Theme.accent)
                                 .frame(width: 260, height: 260)
-                                .background(Theme.card, in: RoundedRectangle(cornerRadius: 56))
+                                .panel(56)
                                 .overlay(RoundedRectangle(cornerRadius: 56).stroke(Theme.line, lineWidth: 1))
                         } else {
                             Image("Mark")

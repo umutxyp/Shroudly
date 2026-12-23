@@ -117,6 +117,7 @@
     <string name="appSection">Programma</string>
     <string name="autoRawBlocked">Bu tor {app} programmasynyň birikmelerini togtadýar we Shroudly-niň usullarynyň hiç biri geçip bilmedi. {app} programmasynyň öz proksi sazlamasyny ýa-da VPN ulanyň.</string>
     <string name="autoRawUnreachable">{app} programmasy öz serwerlerine ýetip bilmeýär: bu tor olaryň salgylaryny petikleýär, Shroudly bolsa başga ýerdäki serwersiz muny aýlanyp geçip bilmeýär. {app} programmasynyň öz proksi sazlamasyny ýa-da VPN ulanyň.</string>
+    <string name="bypassed">Aýlanyp geçilen</string>
     <string name="connections">Birikmeler</string>
     <string name="connsAdAllow">Rugsat ber</string>
     <string name="connsAdStopped">{count} gezek saklandy</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Ol jogap bermese-de, başgasyndan soralmaýar: onda at soraglary ol jogap berýänçä başa barmaýar. Serweri synamak üçin ýa-da soraglaryňyzy başga hiç kim görmeli däl bolsa.</string>
     <string name="dnsServerUse">Ulanmak</string>
     <string name="dnsServerUseAnyway">Şonda-da ulanmak</string>
+    <string name="download">Ýükläp alyş</string>
     <string name="excludedApps">Shroudly-dan aýlanyp geçýän programmalar</string>
     <string name="excludedAppsCount">Shroudly-dan aýlanyp geçýän programmalar: {count}</string>
     <string name="excludedAppsDesc">Olaryň trafigi Shroudly-dan geçmän göni çykýar: meselem, oňa mätäç däl oýun.</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">Shroudly-ni yzarla</string>
     <string name="followTv">Bulary telefonyňyzda ýa-da kompýuteriňizde açyň:</string>
     <string name="footerProduct">{brand} önümi</string>
+    <string name="glassSurface">Suwuk aýna</string>
+    <string name="glassSurfaceDesc">Kartlar, düwmeler we aşaky menýu Apple enjamlaryndaky ýaly inçe ýagty gyraly aýna şekilli. Ýazgylar öz reňklerini saklaýar, hiç zat okamagy kynlaşdyrmaýar.</string>
     <string name="helpNudgeBodyPhone">Mugt programma interneti senzura edýän ýurtlardaky adamlara petikleri geçmek üçin bu telefonyň baglanyşygynyň az bölegini ulanmaga mümkinçilik berýär. Siziň üçin howpsuz: olar telefonyňyza ýa-da ulgamyňyza ýetip bilmeýär, açýan saýtlary bolsa siziň salgyňyzy hiç haçan görmeýär.</string>
     <string name="helpNudgeShow">Görkez</string>
     <string name="helpNudgeTitle">Senzuraly ýurtlardaky adamlara kömek etmek isleýärsiňizmi?</string>
@@ -309,15 +313,7 @@
     <string name="start">Goragy işlediň</string>
     <string name="startFailed">Goragy işledip bolmady</string>
     <string name="starting">Işledilýär…</string>
-    <string name="statsDaily">Gündelik trafik</string>
-    <string name="statsDays">{count} gün</string>
-    <string name="statsFirstTry">ilkinji synanyşykda</string>
     <string name="statsInactiveHint">Häzirki trafigi görmek üçin goragy işlediň.</string>
-    <string name="statsNoneYet">Shroudly-niň gadagançylygy aýlanyp açan saýtlary şu ýerde görünýär.</string>
-    <string name="statsSites">saýt</string>
-    <string name="statsSpan">Döwür</string>
-    <string name="statsToday">Şu gün</string>
-    <string name="statsTopSites">Iň köp açylan saýtlar</string>
     <string name="stop">Goragy togtadyň</string>
     <string name="stopping">Togtadylýar…</string>
     <string name="stratAuto">Awtomatik (maslahat berilýär)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">{host} Tor arkaly açylsynmy?</string>
     <string name="torAskUnknownApp">bir programmanyň serwerleri ({addr})</string>
     <string name="torAskYes">Tor ulan</string>
+    <string name="torBridgeStore">Köpri ammary</string>
+    <string name="torBridgeStoreDesc">Her 24 sagatda täzelenýän ýüzlerçe täze Tor köprüsi. Tor öz köprüleri bilen bilelikde olaryň birnäçesini hem synap görýär.</string>
+    <string name="torBridgeStoreFailed">Täze köprüler alnyp bilinmedi; soňkulary saklanýar.</string>
+    <string name="torBridgeStoreNever">Entek alynmady · bu açyk wagty her 24 sagatda alynýar</string>
+    <string name="torBridgeStoreUpdate">Täzele</string>
+    <string name="torBridgeStoreUpdated">Täzelendi: {time} · her 24 sagatda</string>
+    <string name="torBridgeStoreUpdating">Täzelenýär…</string>
     <string name="torOwnBridges">Öz köprüleriňiz</string>
     <string name="torOwnBridgesDesc">Snowflake we Tor-yň adaty köprüleri bökdelen bolsa, bridges.torproject.org saýtyndan, Telegram-daky @GetBridgesBot botundan ýa-da dostuňyzdan alan köprüleriňizi her setire birden goýuň (obfs4, webtunnel, snowflake, meek). Tor ilki olary synap görýär.</string>
     <string name="torOwnBridgesDropped">Alynmadyk setirler (köpri däl): {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">Soňra</string>
     <string name="updReady">{version} wersiýasy gurnamaga taýýar</string>
     <string name="updRestartNow">Häzir täzeden açyň</string>
+    <string name="upload">Iberiş</string>
     <string name="uptime">Işlän wagty</string>
     <string name="versionLabel">Wersiýa {version}</string>
     <string name="wasBlocked">Petiklenipdi</string>
-    <string name="whatsNewAndroid">Ähli ekranlar kompýuterdäki ýaly täzelendi: Gorag toruňyzy, açylan saýtlary we iň soňkusyny görkezýär; Statistika şu güni, hepdäni ýa-da aýy köp ulanýan saýtlaryňyz bilen görkezýär; ýazgylary okamak we gözlemek aňsatlaşdy.</string>
+    <string name="whatsNewAndroid">Statistika köne sahypasyna gaýdyp geldi: göçürip almak we ýüklemek tizligi göni, dört hasaplaýjy, saýtlar boýunça birikmeler we onlaýndakylar.\nTor köprüleri: ýüzlerçe täze köpri, her 24 sagatdan täzelenýär; Sazlamalar olaryň sanyny görkezýär we olary el bilen täzeläp bilýär.\nSazlamalar → Nygtaw reňki bölüminde täze: Suwuk aýna — aýdyň kartlar, düwmeler we inçe ýagty gyraly bellik zolagy.\nGorag ekrany ortada we has uly, her enjamda birmeňzeş.</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
 </resources>

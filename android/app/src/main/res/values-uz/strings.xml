@@ -117,6 +117,7 @@
     <string name="appSection">Ilova</string>
     <string name="autoRawBlocked">Bu tarmoq {app} ilovasining ulanishlarini toʻxtatadi va Shroudly usullaridan hech biri oʻta olmadi. {app} ilovasining oʻz proksi sozlamasidan yoki VPNdan foydalaning.</string>
     <string name="autoRawUnreachable">{app} ilovasi oʻz serverlariga ulana olmayapti: bu tarmoq ularning manzillarini bloklaydi, Shroudly esa boshqa joydagi serversiz buni chetlab oʻta olmaydi. {app} ilovasining oʻz proksi sozlamasidan yoki VPNdan foydalaning.</string>
+    <string name="bypassed">Chetlab oʻtilgan</string>
     <string name="connections">Ulanishlar</string>
     <string name="connsAdAllow">O\'tkazish</string>
     <string name="connsAdStopped">{count} marta to\'xtatildi</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">U javob bermasa ham, boshqasidan soʻralmaydi: unda nom soʻrovlari u javob bermaguncha bajarilmaydi. Serverni sinash uchun yoki soʻrovlaringizni boshqa hech kim koʻrmasligi kerak boʻlganda.</string>
     <string name="dnsServerUse">Foydalanish</string>
     <string name="dnsServerUseAnyway">Baribir foydalanish</string>
+    <string name="download">Yuklab olish</string>
     <string name="excludedApps">Shroudlyʼni chetlab oʻtadigan ilovalar</string>
     <string name="excludedAppsCount">Shroudlyʼni chetlab oʻtadigan ilovalar: {count}</string>
     <string name="excludedAppsDesc">Ularning trafigi Shroudlyʼdan oʻtmay toʻgʻridan-toʻgʻri chiqadi: masalan, unga muhtoj boʻlmagan oʻyin.</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">Shroudly’ni kuzating</string>
     <string name="followTv">Bularni telefon yoki kompyuteringizda oching:</string>
     <string name="footerProduct">{brand} mahsuloti</string>
+    <string name="glassSurface">Suyuq shisha</string>
+    <string name="glassSurfaceDesc">Kartalar, tugmalar va pastki menyu Apple qurilmalaridagidek ingichka yorug‘ chetli shaffof shishadan. Matn o‘z ranglarini saqlaydi, hech narsa o‘qishni qiyinlashtirmaydi.</string>
     <string name="helpNudgeBodyPhone">Bepul ilova internetni senzura qiladigan mamlakatlardagi odamlarga bloklarni chetlab oʻtish uchun bu telefon ulanishining kichik bir qismidan foydalanish imkonini beradi. Siz uchun xavfsiz: ular telefoningizga ham, tarmogʻingizga ham yeta olmaydi, ochgan saytlari esa hech qachon manzilingizni koʻrmaydi.</string>
     <string name="helpNudgeShow">Koʻrsatish</string>
     <string name="helpNudgeTitle">Senzura bor mamlakatlardagi odamlarga yordam berasizmi?</string>
@@ -309,15 +313,7 @@
     <string name="start">Himoyani yoqish</string>
     <string name="startFailed">Himoyani yoqib boʻlmadi</string>
     <string name="starting">Yoqilmoqda…</string>
-    <string name="statsDaily">Kunlik trafik</string>
-    <string name="statsDays">{count} kun</string>
-    <string name="statsFirstTry">birinchi urinishda</string>
     <string name="statsInactiveHint">Jonli trafikni koʻrish uchun himoyani yoqing.</string>
-    <string name="statsNoneYet">Shroudly blokni chetlab ochgan saytlar shu yerda ko\'rinadi.</string>
-    <string name="statsSites">sayt</string>
-    <string name="statsSpan">Davr</string>
-    <string name="statsToday">Bugun</string>
-    <string name="statsTopSites">Eng ko\'p ochilgan saytlar</string>
     <string name="stop">Himoyani oʻchirish</string>
     <string name="stopping">Oʻchirilmoqda…</string>
     <string name="stratAuto">Avto (tavsiya etiladi)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">{host} Tor orqali ochilsinmi?</string>
     <string name="torAskUnknownApp">ilova serverlari ({addr})</string>
     <string name="torAskYes">Tor\'dan foydalanish</string>
+    <string name="torBridgeStore">Ko‘priklar ombori</string>
+    <string name="torBridgeStoreDesc">Har 24 soatda yangilanadigan yuzlab yangi Tor ko‘priklari. Tor o‘z ko‘priklari bilan birga ulardan bir nechtasini ham sinab ko‘radi.</string>
+    <string name="torBridgeStoreFailed">Yangi ko‘priklarni olib bo‘lmadi; oxirgilari saqlanadi.</string>
+    <string name="torBridgeStoreNever">Hali olinmagan · bu yoqiq turganda har 24 soatda olinadi</string>
+    <string name="torBridgeStoreUpdate">Yangilash</string>
+    <string name="torBridgeStoreUpdated">Yangilandi: {time} · har 24 soatda</string>
+    <string name="torBridgeStoreUpdating">Yangilanmoqda…</string>
     <string name="torOwnBridges">O\'z ko\'priklaringiz</string>
     <string name="torOwnBridgesDesc">Snowflake va Tor\'ning odatiy ko\'priklari bloklangan bo\'lsa, bridges.torproject.org saytidan, Telegram\'dagi @GetBridgesBot botidan yoki do\'stingizdan olgan ko\'priklarni har qatorga bittadan qo\'ying (obfs4, webtunnel, snowflake, meek). Tor avval ularni sinab ko\'radi.</string>
     <string name="torOwnBridgesDropped">Olinmagan qatorlar (ko\'prik emas): {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">Keyinroq</string>
     <string name="updReady">{version} versiyasi oʻrnatishga tayyor</string>
     <string name="updRestartNow">Hozir qayta yoqish</string>
+    <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
     <string name="wasBlocked">Bloklangan edi</string>
-    <string name="whatsNewAndroid">Barcha ekranlar kompyuterdagidek yangilandi: Himoya tarmog\'ingiz, ochilgan saytlar va oxirgisini ko\'rsatadi; Statistika bugun, hafta yoki oyni eng ko\'p ishlatgan saytlaringiz bilan ko\'rsatadi; jurnalni o\'qish va qidirish osonroq.</string>
+    <string name="whatsNewAndroid">Statistika eski sahifasiga qaytdi: yuklab olish va yuklash tezligi jonli, to\'rtta hisoblagich, saytlar bo\'yicha ulanishlar va onlayndagilar.\nTor ko\'priklari: yuzlab yangi ko\'priklar, har 24 soatda yangilanadi; Sozlamalar ularning sonini ko\'rsatadi va ularni qo\'lda yangilay oladi.\nSozlamalar → Urgʻu rangi bo\'limida yangi: Suyuq shisha — shaffof kartalar, tugmalar va ingichka yorug\' chetli yorliqlar paneli.\nHimoya ekrani o\'rtada va kattaroq, har bir qurilmada bir xil.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
 </resources>

@@ -117,6 +117,7 @@
     <string name="appSection">Application</string>
     <string name="autoRawBlocked">This network stops {app}\'s connections, and none of Shroudly\'s techniques got through. Use {app}\'s own proxy setting or a VPN.</string>
     <string name="autoRawUnreachable">{app} cannot reach its servers: this network blocks their addresses, and Shroudly cannot get around that without a server elsewhere. Use {app}\'s own proxy setting or a VPN.</string>
+    <string name="bypassed">Bypassed</string>
     <string name="connections">Connections</string>
     <string name="connsAdAllow">Let through</string>
     <string name="connsAdStopped">stopped {count} times</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Nothing else is asked, even when it does not answer: lookups then fail until it does. For testing a server, or when no other may see your lookups.</string>
     <string name="dnsServerUse">Use</string>
     <string name="dnsServerUseAnyway">Use anyway</string>
+    <string name="download">Download</string>
     <string name="excludedApps">Apps that skip Shroudly</string>
     <string name="excludedAppsCount">Apps that skip Shroudly: {count}</string>
     <string name="excludedAppsDesc">Their traffic goes straight out, past Shroudly: for example a game that does not need it.</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">Follow Shroudly</string>
     <string name="followTv">Open these on your phone or computer:</string>
     <string name="footerProduct">A {brand} product</string>
+    <string name="glassSurface">Liquid glass</string>
+    <string name="glassSurfaceDesc">Cards, buttons and the tab bar of clear glass with a fine lit edge, as on Apple devices. Text keeps its own colours, so nothing becomes harder to read.</string>
     <string name="helpNudgeBodyPhone">A free app lets people in countries that censor the internet use a little of this phone\'s connection to get past the blocks. It is safe for you: they cannot reach your phone or your network, and the sites they open never see your address.</string>
     <string name="helpNudgeShow">Show me</string>
     <string name="helpNudgeTitle">Help people in censored countries?</string>
@@ -309,15 +313,7 @@
     <string name="start">Start protection</string>
     <string name="startFailed">Could not start protection</string>
     <string name="starting">Starting…</string>
-    <string name="statsDaily">Traffic per day</string>
-    <string name="statsDays">{count} days</string>
-    <string name="statsFirstTry">on the first try</string>
     <string name="statsInactiveHint">Start protection to see live traffic.</string>
-    <string name="statsNoneYet">Sites Shroudly opens past a block show up here.</string>
-    <string name="statsSites">sites</string>
-    <string name="statsSpan">Period</string>
-    <string name="statsToday">Today</string>
-    <string name="statsTopSites">Most opened sites</string>
     <string name="stop">Stop protection</string>
     <string name="stopping">Stopping…</string>
     <string name="stratAuto">Auto (recommended)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">Open {host} through Tor?</string>
     <string name="torAskUnknownApp">an app\'s servers ({addr})</string>
     <string name="torAskYes">Use Tor</string>
+    <string name="torBridgeStore">Bridge store</string>
+    <string name="torBridgeStoreDesc">Hundreds of fresh Tor bridges, renewed every 24 hours. Tor tries a few of them along with its own.</string>
+    <string name="torBridgeStoreFailed">New bridges could not be fetched; the last ones are kept.</string>
+    <string name="torBridgeStoreNever">Not fetched yet · fetched every 24 hours while this is on</string>
+    <string name="torBridgeStoreUpdate">Update</string>
+    <string name="torBridgeStoreUpdated">Updated {time} · every 24 hours</string>
+    <string name="torBridgeStoreUpdating">Updating…</string>
     <string name="torOwnBridges">Your own bridges</string>
     <string name="torOwnBridgesDesc">Where Snowflake and Tor\'s usual bridges are blocked, paste bridges you got from bridges.torproject.org, the Telegram bot @GetBridgesBot or a friend, one per line (obfs4, webtunnel, snowflake, meek). Tor tries them first.</string>
     <string name="torOwnBridgesDropped">Lines left out (not a bridge): {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">Later</string>
     <string name="updReady">Version {version} is ready to install</string>
     <string name="updRestartNow">Restart now</string>
+    <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
     <string name="wasBlocked">Was blocked</string>
-    <string name="whatsNewAndroid">Every screen redesigned as on the computer: Protection shows your network, sites opened and the last one; Statistics shows the day, week or month with top sites; Logs are easier to search.</string>
+    <string name="whatsNewAndroid">Statistics is back to the old page: live download and upload speeds, the four counters, connections by site and people online.\nTor bridges: hundreds of fresh ones, renewed every 24 hours; Settings shows how many and can update them by hand.\nNew in Settings → Accent colour: Liquid glass, with clear cards, buttons and tab bar with a fine lit edge.\nThe Protection screen is centred and larger, the same on every device.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
 </resources>

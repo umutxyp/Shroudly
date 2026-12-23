@@ -1,8 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
-import { InfoIcon, SearchIcon } from './icons';
+import {
+  ArrowDownIcon, ArrowUpIcon, ClockIcon, DatabaseIcon, InfoIcon, LinkIcon, SearchIcon, ShieldCheckIcon, UsersIcon,
+} from './icons';
+
+const HISTORY = 40;
 
 /* Byte units are technical symbols (B, KB, MB…) and stay as-is in every language. */
 function fmtBytes(n) {
@@ -11,6 +15,89 @@ function fmtBytes(n) {
   while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
   return `${v.toFixed(v < 10 && i > 0 ? 1 : 0)} ${u[i]}`;
 }
+const fmtRate = (b) => `${fmtBytes(b)}/s`;
+
+/* Uptime as H:MM:SS — digits only, so it needs no per-language unit words. */
+function fmtUptime(ms) {
+  const total = Math.floor(ms / 1000);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const pad = (x) => String(x).padStart(2, '0');
+  return `${h}:${pad(m)}:${pad(s)}`;
+}
+
+function Spark({ data, color }) {
+  const gid = useId().replace(/:/g, '');
+  /* Before any traffic there is nothing to plot, but the space is still
+   * reserved so the card does not jump when the first sample arrives. Draw a
+   * resting baseline in it: an empty box of the same height reads as a
+   * rendering fault rather than as "no traffic yet". */
+  if (!data.length) {
+    return (
+      <svg viewBox="0 0 100 34" className="block w-full" style={{ height: 34 }}
+           preserveAspectRatio="none" aria-hidden>
+        <line x1="0" y1="32" x2="100" y2="32" style={{ stroke: color, opacity: 0.35 }}
+              strokeWidth="1.5" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" />
+      </svg>
+    );
+  }
+  const max = Math.max(...data, 1);
+  const w = 100, h = 34;
+  const pts = data.map((v, i) => `${(i / (HISTORY - 1)) * w},${h - (v / max) * (h - 4) - 2}`);
+  const line = pts.join(' ');
+  const lastX = ((data.length - 1) / (HISTORY - 1)) * w;
+  const area = `0,${h} ${line} ${lastX},${h}`;
+  return (
+    // Time always runs left→right, also in RTL layouts.
+    <svg viewBox={`0 0 ${w} ${h}`} className="block w-full" style={{ height: 34, direction: 'ltr' }} preserveAspectRatio="none" aria-hidden>
+      <defs>
+        <linearGradient id={`g${gid}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" style={{ stopColor: color, stopOpacity: 0.28 }} />
+          <stop offset="100%" style={{ stopColor: color, stopOpacity: 0 }} />
+        </linearGradient>
+      </defs>
+      <polygon points={area} fill={`url(#g${gid})`} />
+      <polyline points={line} fill="none" style={{ stroke: color }} strokeWidth="1.5"
+                strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+function Rate({ Icon, label, value, color, data }) {
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <span className="flex min-w-0 items-center gap-1.5 text-[12px] font-medium" style={{ color: 'var(--text-dim)' }}>
+          <Icon className="h-3.5 w-3.5" style={{ color }} />
+          <span className="min-w-0 wrap-anywhere">{label}</span>
+        </span>
+        <span className="num text-[15px] font-semibold" dir="ltr" style={{ color }}>{value}</span>
+      </div>
+      <div className="mt-2"><Spark data={data} color={color} /></div>
+    </div>
+  );
+}
+
+/* subSlot: a line kept under the value even without a sub, so the values of
+ * a row's cards stand at the same height (Connections carries its total). */
+function Stat({ Icon, label, value, sub, wide = false, subSlot = false }) {
+  return (
+    <div className={`card-2 flex min-w-0 flex-col p-3.5 ${wide ? 'col-span-2' : ''}`}>
+      <div className="flex min-w-0 items-start gap-1.5 text-[12px] font-medium leading-snug" style={{ color: 'var(--text-dim)' }}>
+        <Icon className="mt-[1px] h-3.5 w-3.5" style={{ color: 'var(--text-faint)' }} />
+        <span className="min-w-0 wrap-anywhere">{label}</span>
+      </div>
+      <div className="num mt-auto truncate pt-1.5 text-[22px] font-semibold leading-tight" dir="ltr"
+           style={{ color: 'var(--text)', textAlign: 'start' }} title={String(value)}>
+        {value}
+      </div>
+      {sub != null ? <div className="num mt-1 truncate text-[11.5px]" style={{ color: 'var(--text-faint)' }} title={sub}>{sub}</div>
+        : subSlot && <div className="mt-1 text-[11.5px]" aria-hidden="true">{'\u00a0'}</div>}
+    </div>
+  );
+}
+
 
 /* A name as typed into the search box, if it could be a site's name. */
 const NAME = /^(?=.{3,253}$)[a-z0-9-]+(\.[a-z0-9-]+)+$/;
@@ -187,24 +274,6 @@ function Connections({ active }) {
   );
 }
 
-/* The B design's Statistics: the last day, week or month of what Shroudly
- * opened (electron/site-history.js), then the live Connections list. */
-const SPANS = [1, 7, 30];
-
-function useHistory(span, active) {
-  const [h, setH] = useState(null);
-  useEffect(() => {
-    const e = typeof window !== 'undefined' ? window.electron : null;
-    if (!e?.getStatsHistory) return undefined;
-    let alive = true;
-    const load = () => { if (document.visibilityState === 'visible') e.getStatsHistory(span).then((d) => { if (alive && d) setH(d); }).catch(() => {}); };
-    load();
-    const timer = setInterval(load, 15000);
-    return () => { alive = false; clearInterval(timer); };
-  }, [span, active]);
-  return h;
-}
-
 /* Bytes in the language's own number style ("1,8 GB" in Turkish). */
 export function bytesIn(n, locale) {
   if (!n) return `0 MB`;
@@ -215,21 +284,44 @@ export function bytesIn(n, locale) {
   return `${num} ${u[i]}`;
 }
 
-function dayName(at, locale, long = false) {
-  try { return new Intl.DateTimeFormat(locale, long ? { day: 'numeric', month: 'short' } : { weekday: 'short' }).format(new Date(at)); } catch { return ''; }
-}
 
 export default function StatsPanel({ active }) {
   const { t, locale } = useLanguage();
-  const [span, setSpan] = useState(7);
-  const h = useHistory(span, active);
-  const bars = h ? h.bars.slice(-Math.max(7, Math.min(span, 30))) : [];
-  const max = Math.max(1, ...bars.map((b) => b.bytes));
-  const today = bars.length ? bars[bars.length - 1] : null;
-  const many = bars.length > 7;
-  const topMax = h && h.top.length ? h.top[0].bytes : 1;
-  let pct = '—';
-  if (h && h.firstTry != null) { try { pct = new Intl.NumberFormat(locale, { style: 'percent' }).format(h.firstTry / 100); } catch { pct = `${h.firstTry}%`; } }
+  const [stats, setStats] = useState(null);
+  const [dlRate, setDlRate] = useState(0);
+  const [ulRate, setUlRate] = useState(0);
+  const [dlHist, setDlHist] = useState([]);
+  const [ulHist, setUlHist] = useState([]);
+  const prev = useRef(null);
+  const push = (set, v) => set((p) => [...p.slice(-(HISTORY - 1)), v]);
+
+  useEffect(() => {
+    const poll = async () => {
+      if (typeof window === 'undefined' || !window.electron?.getNetStats) return;
+      try {
+        const s = await window.electron.getNetStats();
+        setStats(s);
+        // Rates come from the engine's own sample times: the UI's poll and the
+        // engine's are not in step, so a sample can be read twice (would show
+        // 0) or skipped (would show double).
+        const t = s.sampledAt || 0;
+        if (!t) { setDlRate(0); setUlRate(0); prev.current = null; return; }
+        if (prev.current && t === prev.current.t) return;
+        if (prev.current) {
+          const dt = (t - prev.current.t) / 1000;
+          if (dt > 0) {
+            const dl = Math.max(0, (s.bytesDown - prev.current.down) / dt);
+            const ul = Math.max(0, (s.bytesUp - prev.current.up) / dt);
+            setDlRate(dl); setUlRate(ul); push(setDlHist, dl); push(setUlHist, ul);
+          }
+        }
+        prev.current = { t, down: s.bytesDown, up: s.bytesUp };
+      } catch {}
+    };
+    poll();
+    const timer = setInterval(poll, 500);
+    return () => clearInterval(timer);
+  }, []);
 
   // Live number of Shroudly apps running right now (all users, anonymous)
   const [online, setOnline] = useState(null);
@@ -246,89 +338,59 @@ export default function StatsPanel({ active }) {
     return () => { clearInterval(timer); e.removeOnlineCountListener?.(); };
   }, []);
 
+  const s = stats || {};
+
   return (
     <div className="b-page b-page-list flex flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="b-title min-w-0 wrap-anywhere">{t('navStats')}</h1>
-        <div className="b-seg" role="radiogroup" aria-label={t('statsSpan')}>
-          {SPANS.map((n) => (
-            <button key={n} type="button" role="radio" aria-checked={span === n} onClick={() => setSpan(n)} data-span={n}>
-              {n === 1 ? t('statsToday') : t('statsDays', { count: n })}
-            </button>
-          ))}
-        </div>
-      </div>
+      <h1 className="b-title min-w-0 wrap-anywhere">{t('navStats')}</h1>
 
       {!active && (
-        <div className="flex items-start gap-2.5 rounded-[14px] px-3.5 py-3 text-[12.5px] leading-snug"
-             style={{ background: 'var(--accent-soft)', color: 'var(--text-dim)' }}>
+        <div className="flex items-start gap-2.5 rounded-[var(--radius-sm)] px-3.5 py-3 text-[12.5px] leading-snug"
+             style={{ background: 'var(--accent-soft)', border: '1px solid var(--accent-line)', color: 'var(--text-dim)' }}>
           <InfoIcon className="mt-[1px] h-4 w-4" style={{ color: 'var(--accent)' }} />
           <p className="min-w-0">{t('statsInactiveHint')}</p>
         </div>
       )}
 
-      <div className="b-card flex gap-3 p-4" data-stats-totals>
-        {[[bytesIn(h ? (h.traffic != null ? h.traffic : h.bytes) : 0, locale), t('dataTransferred')],
-          [h ? h.sites.toLocaleString(locale) : '0', t('statsSites')],
-          [pct, t('statsFirstTry')]].map(([v, l]) => (
-          <div key={l} className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="b-stat truncate" dir="ltr" style={{ textAlign: 'start' }}>{v}</span>
-            <span className="text-[12px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>{l}</span>
-          </div>
-        ))}
+      {/* live user count */}
+      <div className="b-card flex items-center gap-3 p-4">
+        <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px]"
+              style={{ background: 'var(--ok-soft)', color: 'var(--ok)' }}>
+          <UsersIcon className="h-[18px] w-[18px]" />
+          <span aria-hidden className="live-dot absolute -end-0.5 -top-0.5 h-2.5 w-2.5 rounded-full"
+                style={{ background: 'var(--ok)', border: '2px solid var(--surface)' }} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[12px] font-medium leading-snug" style={{ color: 'var(--text-dim)' }}>{t('onlineNow')}</p>
+          <p className="text-[11.5px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('onlineNowDesc')}</p>
+        </div>
+        <span className="num shrink-0 text-[24px] font-semibold leading-none" dir="ltr" style={{ color: 'var(--text)' }}>
+          {online == null ? '—' : online.toLocaleString(locale)}
+        </span>
       </div>
 
-      <div className="b-card p-4" data-stats-bars>
-        <div className="mb-3 flex justify-between gap-3 text-[12px]" style={{ color: 'var(--text-dim)' }}>
-          <span className="min-w-0 wrap-anywhere">{t('statsDaily')}</span>
-          {today && <span className="shrink-0">{dayName(today.at, locale)} · <span dir="ltr">{bytesIn(today.bytes, locale)}</span></span>}
-        </div>
-        <div className={`flex ${many ? 'gap-[3px]' : 'gap-2.5'}`} style={{ direction: 'ltr' }}>
-          {bars.map((b, i) => {
-            const now = i === bars.length - 1;
-            const label = !many ? dayName(b.at, locale) : (bars.length - 1 - i) % 7 === 0 ? dayName(b.at, locale, true) : '';
-            return (
-              <div key={b.day} className="flex min-w-0 flex-1 flex-col items-center gap-1.5" title={`${dayName(b.at, locale, true)} · ${bytesIn(b.bytes, locale)}`}>
-                <div className="flex h-[88px] w-full items-end">
-                  <div className="b-bar w-full" data-now={now ? '1' : '0'} style={{ height: `${Math.max(3, Math.round((b.bytes / max) * 100))}%` }} />
-                </div>
-                <span className={`whitespace-nowrap text-[11px] ${now ? 'font-semibold' : ''}`} style={{ color: now ? 'var(--accent)' : 'var(--text-faint)', visibility: label ? undefined : 'hidden', fontSize: many ? 10 : undefined }}>
-                  {label || '·'}
-                </span>
-              </div>
-            );
-          })}
-        </div>
+      {/* throughput */}
+      <div className="b-card flex flex-col gap-4 p-4">
+        <Rate Icon={ArrowDownIcon} label={t('download')} value={fmtRate(dlRate)} color="var(--accent)" data={dlHist} />
+        {/* Upload in a colour of its own: with the emerald accent both were the same green. */}
+        <Rate Icon={ArrowUpIcon} label={t('upload')} value={fmtRate(ulRate)} color="var(--text-dim)" data={ulHist} />
       </div>
 
-      <div className="b-card px-4 pt-4 pb-1.5" data-stats-top>
-        <div className="pb-0.5 text-[12px]" style={{ color: 'var(--text-dim)' }}>{t('statsTopSites')}</div>
-        {h && h.top.length ? h.top.map((s, i) => (
-          <div key={s.host} className="flex items-start gap-3 py-[9px]" style={i ? { borderTop: '1px solid var(--line)' } : undefined}>
-            <div className="flex min-w-0 flex-1 flex-col gap-2.5 pt-0.5">
-              <span className="truncate text-[14px] font-semibold" dir="ltr" style={{ textAlign: 'start' }} title={s.host}>{s.host}</span>
-              <div className="h-1 rounded-sm" style={{ background: 'var(--surface-2)' }}>
-                <div className="h-1 rounded-sm" style={{ width: `${Math.max(3, Math.round((s.bytes / topMax) * 100))}%`, background: 'var(--accent)' }} />
-              </div>
-            </div>
-            <div className="flex w-[96px] shrink-0 flex-col items-end gap-1">
-              <span className="b-stat whitespace-nowrap" dir="ltr">{bytesIn(s.bytes, locale)}</span>
-              <span className="max-w-full truncate text-[11px]" dir="ltr" style={{ color: 'var(--text-dim)' }}>{s.technique || '—'}</span>
-            </div>
-          </div>
-        )) : (
-          <p className="m-0 py-3 text-[12px]" style={{ color: 'var(--text-faint)' }}>{t('statsNoneYet')}</p>
-        )}
+      {/* counters */}
+      <div className="grid grid-cols-2 gap-3">
+        <Stat Icon={LinkIcon} label={t('connections')} value={s.connsActive ?? 0}
+              sub={t('totalCount', { count: s.connsTotal ?? 0 })} />
+        {/* Connections a technique got through; how many were TLS ("TLS
+            1650" under it) meant nothing to anyone reading it. */}
+        <Stat Icon={ShieldCheckIcon} label={t('bypassed')} value={s.desync ?? 0} subSlot />
+        <Stat Icon={DatabaseIcon} label={t('dataTransferred')} value={fmtBytes((s.bytesUp || 0) + (s.bytesDown || 0))} />
+        <Stat Icon={ClockIcon} label={t('uptime')} value={s.uptime ? fmtUptime(s.uptime) : '—'} />
+        {/* The ad blocker at work, once it has blocked something; on its
+            own row, the counters above staying two by two. */}
+        {s.adsBlocked > 0 && <Stat Icon={ShieldCheckIcon} label={t('adsBlocked')} value={s.adsBlocked} wide />}
       </div>
 
       <Connections active={active} />
-
-      {/* People using Shroudly right now (anonymous). */}
-      <div className="b-card flex items-center gap-3 px-4 py-3">
-        <span aria-hidden className="live-dot h-2 w-2 shrink-0 rounded-full" style={{ background: 'var(--ok)' }} />
-        <span className="min-w-0 flex-1 text-[13px]" style={{ color: 'var(--text-dim)' }}>{t('onlineNow')}</span>
-        <span className="b-stat shrink-0" dir="ltr">{online == null ? '—' : online.toLocaleString(locale)}</span>
-      </div>
     </div>
   );
 }

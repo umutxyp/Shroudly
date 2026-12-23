@@ -117,6 +117,7 @@
     <string name="appSection">Колдонмо</string>
     <string name="autoRawBlocked">Бул тармак {app} колдонмосунун туташууларын үзөт, ал эми Shroudly колдонгон ыкмалардын бири да өткөн жок. {app} колдонмосунун өз прокси жөндөөсүн же VPN колдонуңуз.</string>
     <string name="autoRawUnreachable">{app} колдонмосу өз серверлерине туташа албайт: бул тармак алардын даректерин бөгөттөйт, ал эми башка жердеги серверсиз Shroudly муну айланып өтө албайт. {app} колдонмосунун өз прокси жөндөөсүн же VPN колдонуңуз.</string>
+    <string name="bypassed">Айланып өтүлдү</string>
     <string name="connections">Туташуулар</string>
     <string name="connsAdAllow">Өткөрүү</string>
     <string name="connsAdStopped">{count} жолу токтотулду</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Ал жооп бербесе да, башкасынан суралбайт: анда ат суроолору ал жооп бергенче ишке ашпайт. Серверди сыноо үчүн же сурооңузду башка эч ким көрбөшү керек болсо.</string>
     <string name="dnsServerUse">Колдонуу</string>
     <string name="dnsServerUseAnyway">Баары бир колдонуу</string>
+    <string name="download">Жүктөп алуу</string>
     <string name="excludedApps">Shroudly\'ди айланып өткөн колдонмолор</string>
     <string name="excludedAppsCount">Shroudly\'ди айланып өткөн колдонмолор: {count}</string>
     <string name="excludedAppsDesc">Алардын трафиги Shroudly аркылуу өтпөй, түз чыгат: мисалы, ага муктаж эмес оюн.</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">Shroudly\'ге жазылуу</string>
     <string name="followTv">Буларды телефонуңуздан же компьютериңизден ачыңыз:</string>
     <string name="footerProduct">{brand} продуктусу</string>
+    <string name="glassSurface">Суюк айнек</string>
+    <string name="glassSurfaceDesc">Карталар, баскычтар жана өтмөк тилкеси Apple түзмөктөрүндөгүдөй ичке жарык чектүү тунук айнектен. Текст өз түстөрүн сактайт, окуу кыйындабайт.</string>
     <string name="helpNudgeBodyPhone">Акысыз колдонмо интернетке цензура койгон өлкөлөрдөгү адамдарга бөгөттөрдөн өтүү үчүн бул телефондун туташуусунун бир аз бөлүгүн колдонууга мүмкүндүк берет. Бул сиз үчүн коопсуз: алар телефонуңузга да, тармагыңызга да жете алышпайт, ал эми алар ачкан сайттар сиздин дарегиңизди эч качан көрбөйт.</string>
     <string name="helpNudgeShow">Көрсөтүү</string>
     <string name="helpNudgeTitle">Цензура бар өлкөлөрдөгү адамдарга жардам бересизби?</string>
@@ -309,15 +313,7 @@
     <string name="start">Коргоону баштоо</string>
     <string name="startFailed">Коргоону баштоо мүмкүн болгон жок</string>
     <string name="starting">Башталууда…</string>
-    <string name="statsDaily">Күндүк трафик</string>
-    <string name="statsDays">{count} күн</string>
-    <string name="statsFirstTry">биринчи аракетте</string>
     <string name="statsInactiveHint">Учурдагы трафикти көрүү үчүн коргоону баштаңыз.</string>
-    <string name="statsNoneYet">Shroudly бөгөттү айланып ачкан сайттар ушул жерде көрүнөт.</string>
-    <string name="statsSites">сайт</string>
-    <string name="statsSpan">Мезгил</string>
-    <string name="statsToday">Бүгүн</string>
-    <string name="statsTopSites">Эң көп ачылган сайттар</string>
     <string name="stop">Коргоону токтотуу</string>
     <string name="stopping">Токтотулууда…</string>
     <string name="stratAuto">Авто (сунушталат)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">{host} Tor аркылуу ачылсынбы?</string>
     <string name="torAskUnknownApp">колдонмонун серверлери ({addr})</string>
     <string name="torAskYes">Tor колдонуу</string>
+    <string name="torBridgeStore">Көпүрөлөр кампасы</string>
+    <string name="torBridgeStoreDesc">Ар 24 саатта жаңыланган жүздөгөн жаңы Tor көпүрөсү. Tor өз көпүрөлөрү менен бирге алардын бир нечесин да сынайт.</string>
+    <string name="torBridgeStoreFailed">Жаңы көпүрөлөр алынган жок; акыркылары сакталды.</string>
+    <string name="torBridgeStoreNever">Азырынча алына элек · бул күйүк турганда ар 24 саатта алынат</string>
+    <string name="torBridgeStoreUpdate">Жаңылоо</string>
+    <string name="torBridgeStoreUpdated">Жаңыланды: {time} · ар 24 саатта</string>
+    <string name="torBridgeStoreUpdating">Жаңыланууда…</string>
     <string name="torOwnBridges">Өз көпүрөлөрүңүз</string>
     <string name="torOwnBridgesDesc">Snowflake жана Tor\'дун кадимки көпүрөлөрү бөгөттөлсө, bridges.torproject.org сайтынан, Telegram\'дагы @GetBridgesBot ботунан же досуңуздан алган көпүрөлөрдү ар бир сапка бирден коюңуз (obfs4, webtunnel, snowflake, meek). Tor адегенде ошолорду сынайт.</string>
     <string name="torOwnBridgesDropped">Алынбаган саптар (көпүрө эмес): {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">Кийинчерээк</string>
     <string name="updReady">{version} версиясы орнотууга даяр</string>
     <string name="updRestartNow">Азыр кайра иштетүү</string>
+    <string name="upload">Жөнөтүү</string>
     <string name="uptime">Иштөө убактысы</string>
     <string name="versionLabel">Версия {version}</string>
     <string name="wasBlocked">Бөгөттөлгөн эле</string>
-    <string name="whatsNewAndroid">Бардык экрандар компьютердегидей жаңыланды: «Коргоо» тармагыңызды, ачылган сайттарды жана акыркысын көрсөтөт; «Статистика» бүгүндү, жуманы же айды эң көп колдонгон сайттарыңыз менен көрсөтөт; журналды окуу жана издөө жеңилирээк.</string>
+    <string name="whatsNewAndroid">Статистика мурунку барагына кайтты: жүктөп алуу жана жүктөө ылдамдыгы түз, төрт эсептегич, сайттар боюнча туташуулар жана онлайндагылар.\nTor көпүрөлөрү: жүздөгөн жаңы көпүрө, ар 24 саат сайын жаңыланат; Жөндөөлөр алардын санын көрсөтөт жана аларды кол менен жаңырта алат.\nЖөндөөлөр → Акцент түсү бөлүмүндө жаңы: Суюк айнек — тунук карточкалар, баскычтар жана ичке жарык кырлуу өтмөк тилкеси.\nКоргоо экраны ортодо жана чоңураак, ар бир түзмөктө бирдей.</string>
     <string name="whatsNewOk">Түшүнүктүү</string>
     <string name="whatsNewTitle">{version} версиясындагы жаңылыктар</string>
 </resources>

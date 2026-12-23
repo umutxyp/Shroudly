@@ -117,6 +117,7 @@
     <string name="appSection">ایپلیکیشن</string>
     <string name="autoRawBlocked">یہ نیٹ ورک {app} ایپ کے کنکشنز روک دیتا ہے، اور Shroudly کی کوئی بھی تکنیک کامیاب نہیں ہوئی۔ {app} ایپ کی اپنی پراکسی ترتیب یا کوئی VPN استعمال کریں۔</string>
     <string name="autoRawUnreachable">{app} ایپ اپنے سرورز تک نہیں پہنچ سکتی: یہ نیٹ ورک ان کے پتے بلاک کرتا ہے، اور Shroudly کسی دوسری جگہ کے سرور کے بغیر اس رکاوٹ کو پار نہیں کر سکتا۔ {app} ایپ کی اپنی پراکسی ترتیب یا کوئی VPN استعمال کریں۔</string>
+    <string name="bypassed">بائی پاس شدہ</string>
     <string name="connections">کنکشنز</string>
     <string name="connsAdAllow">اجازت دیں</string>
     <string name="connsAdStopped">{count} بار روکا گیا</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">جواب نہ دینے پر بھی کسی اور سے نہیں پوچھا جاتا: تب ناموں کی تلاش اس کے جواب دینے تک ناکام رہتی ہے۔ کسی سرور کو آزمانے کے لیے، یا جب کوئی اور آپ کی تلاشیں نہ دیکھے۔</string>
     <string name="dnsServerUse">استعمال کریں</string>
     <string name="dnsServerUseAnyway">پھر بھی استعمال کریں</string>
+    <string name="download">ڈاؤن لوڈ</string>
     <string name="excludedApps">وہ ایپس جو Shroudly سے نہیں گزرتیں</string>
     <string name="excludedAppsCount">وہ ایپس جو Shroudly سے نہیں گزرتیں: {count}</string>
     <string name="excludedAppsDesc">ان کی ٹریفک Shroudly سے گزرے بغیر سیدھی باہر جاتی ہے: مثلاً کوئی گیم جسے اس کی ضرورت نہیں۔</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">Shroudly کو فالو کریں</string>
     <string name="followTv">انہیں اپنے فون یا کمپیوٹر پر کھولیں:</string>
     <string name="footerProduct">{brand} کی ایک پروڈکٹ</string>
+    <string name="glassSurface">لیکوئڈ گلاس</string>
+    <string name="glassSurfaceDesc">کارڈ، بٹن اور ٹیب بار باریک روشن کنارے والے شفاف شیشے کے، جیسے Apple آلات پر۔ تحریر اپنے رنگ برقرار رکھتی ہے، اس لیے کچھ بھی پڑھنا مشکل نہیں ہوتا۔</string>
     <string name="helpNudgeBodyPhone">ایک مفت ایپ سنسر والے ملکوں کے لوگوں کو پابندیوں سے گزرنے کے لیے اس فون کے کنکشن کا تھوڑا سا حصہ استعمال کرنے دیتی ہے۔ یہ آپ کے لیے محفوظ ہے: وہ آپ کے فون یا نیٹ ورک تک نہیں پہنچ سکتے، اور جو سائٹس وہ کھولتے ہیں وہ کبھی آپ کا پتہ نہیں دیکھتیں۔</string>
     <string name="helpNudgeShow">دکھائیں</string>
     <string name="helpNudgeTitle">سنسر والے ملکوں کے لوگوں کی مدد کریں؟</string>
@@ -309,15 +313,7 @@
     <string name="start">تحفظ شروع کریں</string>
     <string name="startFailed">تحفظ شروع نہیں ہو سکا</string>
     <string name="starting">شروع ہو رہا ہے…</string>
-    <string name="statsDaily">روزانہ ٹریفک</string>
-    <string name="statsDays">{count} دن</string>
-    <string name="statsFirstTry">پہلی کوشش میں</string>
     <string name="statsInactiveHint">لائیو ٹریفک دیکھنے کے لیے تحفظ شروع کریں۔</string>
-    <string name="statsNoneYet">جو سائٹس Shroudly پابندی کے باوجود کھولتا ہے وہ یہاں نظر آئیں گی۔</string>
-    <string name="statsSites">سائٹس</string>
-    <string name="statsSpan">مدت</string>
-    <string name="statsToday">آج</string>
-    <string name="statsTopSites">سب سے زیادہ کھلنے والی سائٹس</string>
     <string name="stop">تحفظ بند کریں</string>
     <string name="stopping">بند ہو رہا ہے…</string>
     <string name="stratAuto">خودکار (تجویز کردہ)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">کیا {host} کو Tor کے ذریعے کھولا جائے؟</string>
     <string name="torAskUnknownApp">ایک ایپ کے سرور ({addr})</string>
     <string name="torAskYes">Tor استعمال کریں</string>
+    <string name="torBridgeStore">برجز کا ذخیرہ</string>
+    <string name="torBridgeStoreDesc">سینکڑوں تازہ Tor برجز، ہر 24 گھنٹے میں نئے۔ Tor اپنے برجز کے ساتھ ان میں سے کچھ بھی آزماتا ہے۔</string>
+    <string name="torBridgeStoreFailed">نئے برجز نہیں لیے جا سکے؛ پچھلے رکھے گئے ہیں۔</string>
+    <string name="torBridgeStoreNever">ابھی نہیں لیے گئے · جب تک یہ آن ہے ہر 24 گھنٹے لیے جاتے ہیں</string>
+    <string name="torBridgeStoreUpdate">اپ ڈیٹ کریں</string>
+    <string name="torBridgeStoreUpdated">اپ ڈیٹ ہوا {time} · ہر 24 گھنٹے</string>
+    <string name="torBridgeStoreUpdating">اپ ڈیٹ ہو رہا ہے…</string>
     <string name="torOwnBridges">آپ کے اپنے برج</string>
     <string name="torOwnBridgesDesc">جہاں Snowflake اور Tor کے عام برج بند ہوں، وہاں bridges.torproject.org، ٹیلیگرام بوٹ ‎@GetBridgesBot یا کسی دوست سے ملے برج، ہر سطر میں ایک، چسپاں کریں (obfs4، webtunnel، snowflake، meek)۔ Tor پہلے انہیں آزماتا ہے۔</string>
     <string name="torOwnBridgesDropped">چھوڑی گئی سطریں (برج نہیں): {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">بعد میں</string>
     <string name="updReady">ورژن {version} انسٹال ہونے کے لیے تیار ہے</string>
     <string name="updRestartNow">ابھی دوبارہ شروع کریں</string>
+    <string name="upload">اپ لوڈ</string>
     <string name="uptime">چلنے کا دورانیہ</string>
     <string name="versionLabel">ورژن {version}</string>
     <string name="wasBlocked">بلاک تھی</string>
-    <string name="whatsNewAndroid">کمپیوٹر کی طرح ہر اسکرین نئے سرے سے بنائی گئی: تحفظ والی اسکرین آپ کا نیٹ ورک، کھلی سائٹیں اور آخری سائٹ دکھاتی ہے؛ اعداد و شمار آج، اس ہفتے یا اس مہینے کو آپ کی اہم سائٹوں کے ساتھ دکھاتے ہیں؛ لاگ پڑھنا اور تلاش کرنا آسان ہے۔</string>
+    <string name="whatsNewAndroid">اعداد و شمار پرانے صفحے پر واپس آ گئے: ڈاؤن لوڈ اور اپ لوڈ کی براہِ راست رفتار، چاروں کاؤنٹر، سائٹ کے لحاظ سے کنکشن اور آن لائن لوگ۔\nTor برجز: سیکڑوں تازہ برجز، ہر 24 گھنٹے میں نئے؛ ترتیبات دکھاتی ہیں کتنے ہیں اور انہیں ہاتھ سے اپ ڈیٹ کر سکتی ہیں۔\nترتیبات ← نمایاں رنگ میں نیا: لیکوئڈ گلاس، شفاف کارڈ، بٹن اور باریک روشن کنارے والی ٹیب بار۔\nحفاظت کی اسکرین درمیان میں اور بڑی ہے، ہر ڈیوائس پر ایک جیسی۔</string>
     <string name="whatsNewOk">سمجھ گیا</string>
     <string name="whatsNewTitle">{version} میں نیا کیا ہے</string>
 </resources>

@@ -117,6 +117,7 @@
     <string name="appSection">Aplicativo</string>
     <string name="autoRawBlocked">Esta rede interrompe as conexões do app {app}, e nenhuma das técnicas do Shroudly conseguiu passar. Use a configuração de proxy do próprio app {app} ou uma VPN.</string>
     <string name="autoRawUnreachable">O app {app} não consegue alcançar seus servidores: esta rede bloqueia os endereços deles, e o Shroudly não consegue contornar isso sem um servidor em outro lugar. Use a configuração de proxy do próprio app {app} ou uma VPN.</string>
+    <string name="bypassed">Desbloqueadas</string>
     <string name="connections">Conexões</string>
     <string name="connsAdAllow">Deixar passar</string>
     <string name="connsAdStopped">parado {count} vezes</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Nenhum outro é consultado, mesmo quando ele não responde: as consultas então falham até que ele responda. Para testar um servidor, ou quando ninguém mais pode ver suas consultas.</string>
     <string name="dnsServerUse">Usar</string>
     <string name="dnsServerUseAnyway">Usar mesmo assim</string>
+    <string name="download">Recebido</string>
     <string name="excludedApps">Apps que não passam pelo Shroudly</string>
     <string name="excludedAppsCount">Apps que não passam pelo Shroudly: {count}</string>
     <string name="excludedAppsDesc">O tráfego delas sai direto, sem passar pelo Shroudly: por exemplo, um jogo que não precisa dele.</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">Siga o Shroudly</string>
     <string name="followTv">Abra-os no seu celular ou computador:</string>
     <string name="footerProduct">Um produto {brand}</string>
+    <string name="glassSurface">Vidro líquido</string>
+    <string name="glassSurfaceDesc">Cartões, botões e a barra de abas de vidro transparente com uma borda fina iluminada, como nos dispositivos Apple. O texto mantém as suas cores, nada fica mais difícil de ler.</string>
     <string name="helpNudgeBodyPhone">Um app gratuito permite que pessoas em países que censuram a internet usem um pouco da conexão deste celular para passar pelos bloqueios. É seguro para você: elas não conseguem chegar ao seu celular nem à sua rede, e os sites que abrem nunca veem o seu endereço.</string>
     <string name="helpNudgeShow">Mostrar</string>
     <string name="helpNudgeTitle">Ajudar pessoas em países com censura?</string>
@@ -309,15 +313,7 @@
     <string name="start">Iniciar proteção</string>
     <string name="startFailed">Não foi possível iniciar a proteção</string>
     <string name="starting">Iniciando…</string>
-    <string name="statsDaily">Tráfego por dia</string>
-    <string name="statsDays">{count} dias</string>
-    <string name="statsFirstTry">na primeira tentativa</string>
     <string name="statsInactiveHint">Inicie a proteção para ver o tráfego em tempo real.</string>
-    <string name="statsNoneYet">Os sites que o Shroudly abre apesar do bloqueio aparecem aqui.</string>
-    <string name="statsSites">sites</string>
-    <string name="statsSpan">Período</string>
-    <string name="statsToday">Hoje</string>
-    <string name="statsTopSites">Sites mais liberados</string>
     <string name="stop">Parar proteção</string>
     <string name="stopping">Parando…</string>
     <string name="stratAuto">Automática (recomendada)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">Abrir {host} pelo Tor?</string>
     <string name="torAskUnknownApp">os servidores de um app ({addr})</string>
     <string name="torAskYes">Usar o Tor</string>
+    <string name="torBridgeStore">Depósito de pontes</string>
+    <string name="torBridgeStoreDesc">Centenas de pontes Tor novas, renovadas a cada 24 horas. O Tor tenta algumas delas junto com as suas.</string>
+    <string name="torBridgeStoreFailed">Não foi possível baixar novas pontes; as últimas são mantidas.</string>
+    <string name="torBridgeStoreNever">Ainda não baixado · baixado a cada 24 horas enquanto isto estiver ligado</string>
+    <string name="torBridgeStoreUpdate">Atualizar</string>
+    <string name="torBridgeStoreUpdated">Atualizado {time} · a cada 24 horas</string>
+    <string name="torBridgeStoreUpdating">Atualizando…</string>
     <string name="torOwnBridges">Suas próprias pontes</string>
     <string name="torOwnBridgesDesc">Onde o Snowflake e as pontes habituais do Tor estão bloqueados, cole pontes obtidas em bridges.torproject.org, no bot do Telegram @GetBridgesBot ou com um amigo, uma por linha (obfs4, webtunnel, snowflake, meek). O Tor tenta essas primeiro.</string>
     <string name="torOwnBridgesDropped">Linhas descartadas (não são pontes): {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">Mais tarde</string>
     <string name="updReady">A versão {version} está pronta para ser instalada</string>
     <string name="updRestartNow">Reiniciar agora</string>
+    <string name="upload">Enviado</string>
     <string name="uptime">Tempo ativo</string>
     <string name="versionLabel">Versão {version}</string>
     <string name="wasBlocked">Estava bloqueado</string>
-    <string name="whatsNewAndroid">Todas as telas redesenhadas, como no computador: Proteção mostra sua rede, os sites abertos e o último; Estatísticas mostra hoje, a semana ou o mês com seus sites principais; o registro ficou mais fácil de ler e pesquisar.</string>
+    <string name="whatsNewAndroid">As estatísticas voltaram à página antiga: velocidade de download e upload ao vivo, os quatro contadores, conexões por site e pessoas online.\nPontes do Tor: centenas de pontes novas, renovadas a cada 24 horas; Ajustes mostra quantas há e permite atualizá-las manualmente.\nNovo em Ajustes → Cor de destaque: Vidro líquido, com cartões, botões e barra de abas transparentes e uma fina borda iluminada.\nA tela de Proteção está centralizada e maior, igual em todos os dispositivos.</string>
     <string name="whatsNewOk">Entendi</string>
     <string name="whatsNewTitle">Novidades da {version}</string>
 </resources>

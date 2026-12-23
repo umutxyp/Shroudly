@@ -117,6 +117,7 @@
     <string name="appSection">برنامه</string>
     <string name="autoRawBlocked">این شبکه اتصال‌های برنامهٔ {app} را متوقف می‌کند و هیچ‌یک از روش‌های Shroudly از آن عبور نکرد. از تنظیم پراکسی خودِ برنامهٔ {app} یا یک VPN استفاده کنید.</string>
     <string name="autoRawUnreachable">برنامهٔ {app} نمی‌تواند به سرورهایش برسد: این شبکه نشانی‌های آن‌ها را مسدود کرده و Shroudly بدون سروری در جای دیگر نمی‌تواند از این مانع بگذرد. از تنظیم پراکسی خودِ برنامهٔ {app} یا یک VPN استفاده کنید.</string>
+    <string name="bypassed">دورزده‌شده</string>
     <string name="connections">اتصال‌ها</string>
     <string name="connsAdAllow">اجازه دادن</string>
     <string name="connsAdStopped">{count} بار متوقف شد</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">حتی وقتی پاسخ نمی‌دهد از هیچ سرور دیگری پرسیده نمی‌شود: در آن صورت جست‌وجوی نام‌ها تا پاسخ دادنش ناموفق می‌ماند. برای آزمودن یک سرور، یا وقتی کس دیگری نباید جست‌وجوهای شما را ببیند.</string>
     <string name="dnsServerUse">استفاده</string>
     <string name="dnsServerUseAnyway">با این حال استفاده شود</string>
+    <string name="download">دانلود</string>
     <string name="excludedApps">برنامه‌هایی که از Shroudly عبور نمی‌کنند</string>
     <string name="excludedAppsCount">برنامه‌هایی که از Shroudly عبور نمی‌کنند: {count}</string>
     <string name="excludedAppsDesc">ترافیک آن‌ها مستقیم و بدون گذر از Shroudly بیرون می‌رود: مثلاً بازی‌ای که به آن نیازی ندارد.</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">Shroudly را دنبال کنید</string>
     <string name="followTv">این‌ها را روی تلفن یا رایانهٔ خود باز کنید:</string>
     <string name="footerProduct">محصولی از {brand}</string>
+    <string name="glassSurface">شیشهٔ مایع</string>
+    <string name="glassSurfaceDesc">کارت‌ها، دکمه‌ها و نوار زبانه‌ها از شیشه‌ی شفاف با لبه‌ای نازک و روشن، مثل دستگاه‌های اپل. متن رنگ‌های خودش را نگه می‌دارد و خواندن سخت‌تر نمی‌شود.</string>
     <string name="helpNudgeBodyPhone">یک برنامهٔ رایگان به مردم کشورهایی که اینترنت را سانسور می‌کنند امکان می‌دهد از بخش کوچکی از اتصال این گوشی برای عبور از فیلترها استفاده کنند. برای شما امن است: آن‌ها به گوشی یا شبکه‌تان دسترسی ندارند و سایت‌هایی که باز می‌کنند هرگز نشانی شما را نمی‌بینند.</string>
     <string name="helpNudgeShow">نمایش</string>
     <string name="helpNudgeTitle">می‌خواهید به مردم کشورهای سانسورشده کمک کنید؟</string>
@@ -309,15 +313,7 @@
     <string name="start">شروع محافظت</string>
     <string name="startFailed">شروع محافظت ممکن نشد</string>
     <string name="starting">در حال شروع…</string>
-    <string name="statsDaily">ترافیک روزانه</string>
-    <string name="statsDays">{count} روز</string>
-    <string name="statsFirstTry">در تلاش اول</string>
     <string name="statsInactiveHint">برای دیدن ترافیک زنده، محافظت را شروع کنید.</string>
-    <string name="statsNoneYet">سایت‌هایی که Shroudly با دور زدن فیلتر باز می‌کند اینجا دیده می‌شوند.</string>
-    <string name="statsSites">سایت</string>
-    <string name="statsSpan">بازه</string>
-    <string name="statsToday">امروز</string>
-    <string name="statsTopSites">سایت‌هایی که بیشتر باز شدند</string>
     <string name="stop">توقف محافظت</string>
     <string name="stopping">در حال توقف…</string>
     <string name="stratAuto">خودکار (توصیه‌شده)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">{host} از طریق Tor باز شود؟</string>
     <string name="torAskUnknownApp">سرورهای یک برنامه ({addr})</string>
     <string name="torAskYes">استفاده از Tor</string>
+    <string name="torBridgeStore">انبار پل‌ها</string>
+    <string name="torBridgeStoreDesc">صدها پل تازهٔ Tor که هر ۲۴ ساعت نو می‌شوند. Tor چندتا از آن‌ها را همراه پل‌های خودش امتحان می‌کند.</string>
+    <string name="torBridgeStoreFailed">پل‌های تازه گرفته نشد؛ آخرین‌ها نگه داشته شده‌اند.</string>
+    <string name="torBridgeStoreNever">هنوز گرفته نشده · تا وقتی این روشن است هر ۲۴ ساعت گرفته می‌شود</string>
+    <string name="torBridgeStoreUpdate">به‌روزرسانی</string>
+    <string name="torBridgeStoreUpdated">به‌روز شد {time} · هر ۲۴ ساعت</string>
+    <string name="torBridgeStoreUpdating">در حال به‌روزرسانی…</string>
     <string name="torOwnBridges">پل‌های خودتان</string>
     <string name="torOwnBridgesDesc">جایی که Snowflake و پل‌های معمول Tor مسدودند، پل‌هایی را که از bridges.torproject.org، ربات تلگرام ‎@GetBridgesBot یا یک دوست گرفته‌اید، هر کدام در یک خط بچسبانید (obfs4، webtunnel، snowflake، meek). Tor اول آن‌ها را امتحان می‌کند.</string>
     <string name="torOwnBridgesDropped">خط‌های کنارگذاشته (پل نیستند): {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">بعداً</string>
     <string name="updReady">نسخهٔ {version} آمادهٔ نصب است</string>
     <string name="updRestartNow">اکنون راه‌اندازی دوباره</string>
+    <string name="upload">آپلود</string>
     <string name="uptime">مدت فعالیت</string>
     <string name="versionLabel">نسخهٔ {version}</string>
     <string name="wasBlocked">مسدود بود</string>
-    <string name="whatsNewAndroid">همه صفحه‌ها مثل نسخه کامپیوتر از نو طراحی شدند: صفحه محافظت شبکه‌ات، سایت‌های بازشده و آخرینشان را نشان می‌دهد؛ آمار امروز، این هفته یا این ماه را با سایت‌های پراستفاده‌ات نشان می‌دهد؛ گزارش‌ها راحت‌تر خوانده و جست‌وجو می‌شوند.</string>
+    <string name="whatsNewAndroid">آمار به صفحهٔ قبلی برگشت: سرعت دانلود و آپلود به‌صورت زنده، چهار شمارنده، اتصال‌ها بر اساس سایت و افراد آنلاین.\nپل‌های Tor: صدها پل تازه که هر ۲۴ ساعت نو می‌شوند؛ تنظیمات تعدادشان را نشان می‌دهد و می‌تواند آن‌ها را دستی به‌روز کند.\nتازه در تنظیمات ← رنگ تأکیدی: شیشهٔ مایع، با کارت‌ها، دکمه‌ها و نوار زبانه‌های شفاف با لبه‌ای روشن و باریک.\nصفحهٔ محافظت در وسط و بزرگ‌تر است، در همهٔ دستگاه‌ها یکسان.</string>
     <string name="whatsNewOk">متوجه شدم</string>
     <string name="whatsNewTitle">تازه‌های نسخهٔ {version}</string>
 </resources>

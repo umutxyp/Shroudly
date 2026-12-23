@@ -117,6 +117,7 @@
     <string name="appSection">Application</string>
     <string name="autoRawBlocked">Ce réseau interrompt les connexions de l’application {app}, et aucune des techniques de Shroudly n’est passée. Utilisez le réglage proxy intégré à {app} ou un VPN.</string>
     <string name="autoRawUnreachable">L’application {app} ne parvient pas à joindre ses serveurs : ce réseau bloque leurs adresses, et Shroudly ne peut pas contourner cela sans un serveur situé ailleurs. Utilisez le réglage proxy intégré à {app} ou un VPN.</string>
+    <string name="bypassed">Contournées</string>
     <string name="connections">Connexions</string>
     <string name="connsAdAllow">Laisser passer</string>
     <string name="connsAdStopped">arrêté {count} fois</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Aucun autre n\'est interrogé, même s\'il ne répond pas : les résolutions échouent alors jusqu\'à ce qu\'il réponde. Pour tester un serveur, ou quand personne d\'autre ne doit voir vos requêtes.</string>
     <string name="dnsServerUse">Utiliser</string>
     <string name="dnsServerUseAnyway">Utiliser quand même</string>
+    <string name="download">Réception</string>
     <string name="excludedApps">Applis qui contournent Shroudly</string>
     <string name="excludedAppsCount">Applis qui contournent Shroudly : {count}</string>
     <string name="excludedAppsDesc">Leur trafic sort directement, sans passer par Shroudly : par exemple un jeu qui n’en a pas besoin.</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">Suivre Shroudly</string>
     <string name="followTv">Ouvrez-les sur votre téléphone ou votre ordinateur :</string>
     <string name="footerProduct">Un produit {brand}</string>
+    <string name="glassSurface">Verre liquide</string>
+    <string name="glassSurfaceDesc">Cartes, boutons et barre d\'onglets en verre clair au fin bord lumineux, comme sur les appareils Apple. Le texte garde ses couleurs : rien ne devient plus difficile à lire.</string>
     <string name="helpNudgeBodyPhone">Une application gratuite permet aux personnes des pays qui censurent internet d’utiliser un peu de la connexion de ce téléphone pour passer les blocages. C’est sans risque pour vous : elles ne peuvent atteindre ni votre téléphone ni votre réseau, et les sites qu’elles ouvrent ne voient jamais votre adresse.</string>
     <string name="helpNudgeShow">Voir</string>
     <string name="helpNudgeTitle">Aider les personnes des pays censurés ?</string>
@@ -309,15 +313,7 @@
     <string name="start">Activer la protection</string>
     <string name="startFailed">Impossible d’activer la protection</string>
     <string name="starting">Activation…</string>
-    <string name="statsDaily">Trafic par jour</string>
-    <string name="statsDays">{count} jours</string>
-    <string name="statsFirstTry">du premier coup</string>
     <string name="statsInactiveHint">Activez la protection pour voir le trafic en direct.</string>
-    <string name="statsNoneYet">Les sites que Shroudly débloque s\'affichent ici.</string>
-    <string name="statsSites">sites</string>
-    <string name="statsSpan">Période</string>
-    <string name="statsToday">Aujourd\'hui</string>
-    <string name="statsTopSites">Sites les plus débloqués</string>
     <string name="stop">Désactiver la protection</string>
     <string name="stopping">Désactivation…</string>
     <string name="stratAuto">Auto (recommandé)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">Ouvrir {host} via Tor ?</string>
     <string name="torAskUnknownApp">les serveurs d\'une app ({addr})</string>
     <string name="torAskYes">Utiliser Tor</string>
+    <string name="torBridgeStore">Réserve de ponts</string>
+    <string name="torBridgeStoreDesc">Des centaines de ponts Tor récents, renouvelés toutes les 24 heures. Tor en essaie quelques-uns avec les siens.</string>
+    <string name="torBridgeStoreFailed">Impossible de récupérer de nouveaux ponts ; les derniers sont conservés.</string>
+    <string name="torBridgeStoreNever">Pas encore récupérés · récupérés toutes les 24 heures tant que ceci est activé</string>
+    <string name="torBridgeStoreUpdate">Mettre à jour</string>
+    <string name="torBridgeStoreUpdated">Mis à jour {time} · toutes les 24 heures</string>
+    <string name="torBridgeStoreUpdating">Mise à jour…</string>
     <string name="torOwnBridges">Vos propres ponts</string>
     <string name="torOwnBridgesDesc">Là où Snowflake et les ponts habituels de Tor sont bloqués, collez les ponts obtenus sur bridges.torproject.org, via le bot Telegram @GetBridgesBot ou auprès d\'un ami, un par ligne (obfs4, webtunnel, snowflake, meek). Tor les essaie en premier.</string>
     <string name="torOwnBridgesDropped">Lignes ignorées (pas un pont) : {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">Plus tard</string>
     <string name="updReady">La version {version} est prête à être installée</string>
     <string name="updRestartNow">Redémarrer maintenant</string>
+    <string name="upload">Envoi</string>
     <string name="uptime">Durée d’activité</string>
     <string name="versionLabel">Version {version}</string>
     <string name="wasBlocked">Était bloqué</string>
-    <string name="whatsNewAndroid">Tous les écrans repensés, comme sur l\'ordinateur : Protection affiche votre réseau, les sites débloqués et le dernier ; Statistiques montre aujourd\'hui, la semaine ou le mois avec vos sites les plus utilisés ; le journal se lit et se fouille plus facilement.</string>
+    <string name="whatsNewAndroid">Les statistiques reviennent à l\'ancienne page : vitesses de téléchargement et d\'envoi en direct, les quatre compteurs, les connexions par site et les personnes en ligne.\nPonts Tor : des centaines de ponts frais, renouvelés toutes les 24 heures ; les Réglages indiquent leur nombre et permettent de les mettre à jour à la main.\nNouveau dans Réglages → Couleur d’accentuation : Verre liquide, avec des cartes, des boutons et une barre d\'onglets transparents au fin bord lumineux.\nL\'écran Protection est centré et plus grand, identique sur chaque appareil.</string>
     <string name="whatsNewOk">Compris</string>
     <string name="whatsNewTitle">Nouveautés de la {version}</string>
 </resources>

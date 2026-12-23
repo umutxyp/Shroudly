@@ -79,6 +79,8 @@
 "followTitle" = "Suivre Shroudly";
 "followTv" = "Ouvrez-les sur votre téléphone ou votre ordinateur :";
 "footerProduct" = "Un produit {brand}";
+"glassSurface" = "Verre liquide";
+"glassSurfaceDesc" = "Cartes, boutons et barre d'onglets en verre clair au fin bord lumineux, comme sur les appareils Apple. Le texte garde ses couleurs : rien ne devient plus difficile à lire.";
 "helpNudgeBodyPhone" = "Une application gratuite permet aux personnes des pays qui censurent internet d’utiliser un peu de la connexion de ce téléphone pour passer les blocages. C’est sans risque pour vous : elles ne peuvent atteindre ni votre téléphone ni votre réseau, et les sites qu’elles ouvrent ne voient jamais votre adresse.";
 "helpNudgeShow" = "Voir";
 "helpNudgeTitle" = "Aider les personnes des pays censurés ?";
@@ -143,6 +145,7 @@
 "noticeClose" = "Fermer";
 "noticeOpen" = "Ouvrir";
 "onlineNow" = "En ligne maintenant";
+"onlineNowDesc" = "Personnes utilisant Shroudly en ce moment dans le monde";
 "openSourceDesc" = "Shroudly est gratuit et open source sous licence MIT : chacun peut lire, vérifier et compiler son code.";
 "openSourceTitle" = "Open source";
 "orbOff" = "Désactivé";
@@ -213,15 +216,7 @@
 "start" = "Activer la protection";
 "startFailed" = "Impossible d’activer la protection";
 "starting" = "Activation…";
-"statsDaily" = "Trafic par jour";
-"statsDays" = "{count} jours";
-"statsFirstTry" = "du premier coup";
 "statsInactiveHint" = "Activez la protection pour voir le trafic en direct.";
-"statsNoneYet" = "Les sites que Shroudly débloque s'affichent ici.";
-"statsSites" = "sites";
-"statsSpan" = "Période";
-"statsToday" = "Aujourd'hui";
-"statsTopSites" = "Sites les plus débloqués";
 "stop" = "Désactiver la protection";
 "stopping" = "Désactivation…";
 "stratAuto" = "Auto (recommandé)";
@@ -250,6 +245,13 @@
 "torAskNotice" = "Aucune technique n'a ouvert {host} sur ce réseau. Shroudly peut l'ouvrir via le réseau Tor, son dernier recours, mais beaucoup plus lentement. Ouvre Shroudly pour l'autoriser ou refuser.";
 "torAskTitle" = "Ouvrir {host} via Tor ?";
 "torAskYes" = "Utiliser Tor";
+"torBridgeStore" = "Réserve de ponts";
+"torBridgeStoreDesc" = "Des centaines de ponts Tor récents, renouvelés toutes les 24 heures. Tor en essaie quelques-uns avec les siens.";
+"torBridgeStoreFailed" = "Impossible de récupérer de nouveaux ponts ; les derniers sont conservés.";
+"torBridgeStoreNever" = "Pas encore récupérés · récupérés toutes les 24 heures tant que ceci est activé";
+"torBridgeStoreUpdate" = "Mettre à jour";
+"torBridgeStoreUpdated" = "Mis à jour {time} · toutes les 24 heures";
+"torBridgeStoreUpdating" = "Mise à jour…";
 "torUsedDesktop" = "{host} ne s’est ouvert que par le réseau Tor, le dernier recours de Shroudly : rien d’autre ne passait sur ce réseau. C’est plus lent et certains sites demandent un captcha ; tous les autres sites de cet ordinateur fonctionnent comme avant.";
 "totalCount" = "Total : {count}";
 "updLater" = "Plus tard";
@@ -257,7 +259,7 @@
 "uptime" = "Durée d’activité";
 "versionLabel" = "Version {version}";
 "wasBlocked" = "Était bloqué";
-"whatsNewApple" = "Tous les écrans repensés, comme sur l'ordinateur : Protection affiche votre réseau, les sites débloqués et le dernier ; Statistiques montre aujourd'hui, la semaine ou le mois avec vos sites les plus utilisés ; le journal se lit et se fouille plus facilement.";
-"whatsNewMac" = "Tous les écrans repensés, comme sur l'ordinateur : Protection affiche votre réseau, les sites débloqués et le dernier ; Statistiques montre aujourd'hui, la semaine ou le mois avec vos sites les plus utilisés ; le journal se lit et se fouille plus facilement.";
+"whatsNewApple" = "Les statistiques reviennent à l'ancienne page : vitesses de téléchargement et d'envoi en direct, les quatre compteurs, les connexions par site et les personnes en ligne.\nNouveau dans Réglages → Couleur d’accentuation : Verre liquide, avec des cartes, des boutons et une barre d'onglets transparents au fin bord lumineux.\nL'écran Protection est centré et plus grand, identique sur chaque appareil.";
+"whatsNewMac" = "Les statistiques reviennent à l'ancienne page : vitesses de téléchargement et d'envoi en direct, les quatre compteurs, les connexions par site et les personnes en ligne.\nPonts Tor : des centaines de ponts frais, renouvelés toutes les 24 heures ; les Réglages indiquent leur nombre et permettent de les mettre à jour à la main.\nNouveau dans Réglages → Couleur d’accentuation : Verre liquide, avec des cartes, des boutons et une barre d'onglets transparents au fin bord lumineux.\nL'écran Protection est centré et plus grand, identique sur chaque appareil.";
 "whatsNewOk" = "Compris";
 "whatsNewTitle" = "Nouveautés de la {version}";

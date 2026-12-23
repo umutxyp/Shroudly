@@ -117,6 +117,7 @@
     <string name="appSection">Anwendung</string>
     <string name="autoRawBlocked">Dieses Netz unterbricht die Verbindungen der App {app}, und keine der Techniken von Shroudly ist durchgekommen. Nutze die eigene Proxy-Einstellung von {app} oder ein VPN.</string>
     <string name="autoRawUnreachable">Die App {app} erreicht ihre Server nicht: Dieses Netz sperrt ihre Adressen, und ohne einen Server woanders kommt Shroudly daran nicht vorbei. Nutze die eigene Proxy-Einstellung von {app} oder ein VPN.</string>
+    <string name="bypassed">Umgangen</string>
     <string name="connections">Verbindungen</string>
     <string name="connsAdAllow">Durchlassen</string>
     <string name="connsAdStopped">{count}-mal gestoppt</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Kein anderer wird gefragt, auch wenn er nicht antwortet: Namensabfragen schlagen dann fehl, bis er antwortet. Zum Testen eines Servers, oder wenn niemand sonst deine Abfragen sehen darf.</string>
     <string name="dnsServerUse">Verwenden</string>
     <string name="dnsServerUseAnyway">Trotzdem verwenden</string>
+    <string name="download">Empfangen</string>
     <string name="excludedApps">Apps, die Shroudly umgehen</string>
     <string name="excludedAppsCount">Apps, die Shroudly umgehen: {count}</string>
     <string name="excludedAppsDesc">Ihr Verkehr geht direkt hinaus, an Shroudly vorbei: zum Beispiel ein Spiel, das es nicht braucht.</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">Shroudly folgen</string>
     <string name="followTv">Öffne diese auf deinem Handy oder Computer:</string>
     <string name="footerProduct">Ein Produkt von {brand}</string>
+    <string name="glassSurface">Flüssiges Glas</string>
+    <string name="glassSurfaceDesc">Karten, Knöpfe und die Tableiste aus klarem Glas mit feiner heller Kante, wie auf Apple-Geräten. Der Text behält seine Farben, nichts wird schwerer lesbar.</string>
     <string name="helpNudgeBodyPhone">Eine kostenlose App lässt Menschen in Ländern, die das Internet zensieren, ein wenig der Verbindung dieses Telefons nutzen, um die Sperren zu umgehen. Für dich ist es sicher: Sie erreichen weder dein Telefon noch dein Netzwerk, und die Websites, die sie öffnen, sehen nie deine Adresse.</string>
     <string name="helpNudgeShow">Zeigen</string>
     <string name="helpNudgeTitle">Menschen in zensierten Ländern helfen?</string>
@@ -309,15 +313,7 @@
     <string name="start">Schutz starten</string>
     <string name="startFailed">Schutz konnte nicht gestartet werden</string>
     <string name="starting">Wird gestartet…</string>
-    <string name="statsDaily">Verkehr pro Tag</string>
-    <string name="statsDays">{count} Tage</string>
-    <string name="statsFirstTry">beim ersten Versuch</string>
     <string name="statsInactiveHint">Schutz starten, um den Datenverkehr live zu sehen.</string>
-    <string name="statsNoneYet">Seiten, die Shroudly trotz Sperre öffnet, erscheinen hier.</string>
-    <string name="statsSites">Seiten</string>
-    <string name="statsSpan">Zeitraum</string>
-    <string name="statsToday">Heute</string>
-    <string name="statsTopSites">Am meisten geöffnete Seiten</string>
     <string name="stop">Schutz beenden</string>
     <string name="stopping">Wird beendet…</string>
     <string name="stratAuto">Automatisch (empfohlen)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">{host} über Tor öffnen?</string>
     <string name="torAskUnknownApp">die Server einer App ({addr})</string>
     <string name="torAskYes">Tor nutzen</string>
+    <string name="torBridgeStore">Brückenspeicher</string>
+    <string name="torBridgeStoreDesc">Hunderte frische Tor-Brücken, alle 24 Stunden erneuert. Tor probiert einige davon zusammen mit seinen eigenen.</string>
+    <string name="torBridgeStoreFailed">Neue Brücken konnten nicht geladen werden; die letzten bleiben erhalten.</string>
+    <string name="torBridgeStoreNever">Noch nicht geladen · wird alle 24 Stunden geladen, solange dies an ist</string>
+    <string name="torBridgeStoreUpdate">Aktualisieren</string>
+    <string name="torBridgeStoreUpdated">Aktualisiert {time} · alle 24 Stunden</string>
+    <string name="torBridgeStoreUpdating">Wird aktualisiert…</string>
     <string name="torOwnBridges">Eigene Bridges</string>
     <string name="torOwnBridgesDesc">Wo Snowflake und Tors übliche Bridges gesperrt sind, füge Bridges ein, die du von bridges.torproject.org, dem Telegram-Bot @GetBridgesBot oder von Freunden hast, eine pro Zeile (obfs4, webtunnel, snowflake, meek). Tor probiert sie zuerst.</string>
     <string name="torOwnBridgesDropped">Ausgelassene Zeilen (keine Bridge): {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">Später</string>
     <string name="updReady">Version {version} ist bereit zur Installation</string>
     <string name="updRestartNow">Jetzt neu starten</string>
+    <string name="upload">Gesendet</string>
     <string name="uptime">Laufzeit</string>
     <string name="versionLabel">Version {version}</string>
     <string name="wasBlocked">War gesperrt</string>
-    <string name="whatsNewAndroid">Jeder Bildschirm neu gestaltet, wie am Computer: Schutz zeigt dein Netzwerk, die geöffneten Seiten und die letzte; Statistik zeigt heute, die Woche oder den Monat mit deinen meistgenutzten Seiten; das Protokoll ist leichter zu lesen und zu durchsuchen.</string>
+    <string name="whatsNewAndroid">Die Statistik ist wieder die alte Seite: Download- und Upload-Geschwindigkeit live, die vier Zähler, Verbindungen nach Seite und wer online ist.\nTor-Brücken: Hunderte frische, alle 24 Stunden erneuert; die Einstellungen zeigen, wie viele es sind, und können sie von Hand aktualisieren.\nNeu unter Einstellungen → Akzentfarbe: Flüssiges Glas, mit klaren Karten, Schaltflächen und Tableiste mit feinem, hellem Rand.\nDer Schutz-Bildschirm ist mittig und größer, auf jedem Gerät gleich.</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
 </resources>

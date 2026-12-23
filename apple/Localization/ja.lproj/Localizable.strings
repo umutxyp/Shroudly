@@ -79,6 +79,8 @@
 "followTitle" = "Shroudly をフォロー";
 "followTv" = "スマートフォンやパソコンで開いてください：";
 "footerProduct" = "{brand} の製品";
+"glassSurface" = "リキッドグラス";
+"glassSurfaceDesc" = "カード、ボタン、タブバーを、Apple デバイスのような細く光る縁の透明なガラスで表示します。文字は元の色のままなので、読みにくくなりません。";
 "helpNudgeBodyPhone" = "無料のアプリを使うと、インターネットが検閲されている国の人々が、この電話の接続をほんの少し使ってブロックを回避できます。あなたにとって安全です：相手はあなたの電話やネットワークに入れず、相手が開くサイトにあなたのアドレスが見えることもありません。";
 "helpNudgeShow" = "見る";
 "helpNudgeTitle" = "検閲のある国の人々を助けませんか？";
@@ -143,6 +145,7 @@
 "noticeClose" = "閉じる";
 "noticeOpen" = "開く";
 "onlineNow" = "現在オンライン";
+"onlineNowDesc" = "いま世界中で Shroudly を使っている人の数";
 "openSourceDesc" = "Shroudly は MIT ライセンスの無料オープンソースソフトウェアです。誰でもコードを読み、検証し、ビルドできます。";
 "openSourceTitle" = "オープンソース";
 "orbOff" = "オフ";
@@ -213,15 +216,7 @@
 "start" = "保護を開始";
 "startFailed" = "保護を開始できませんでした";
 "starting" = "開始しています…";
-"statsDaily" = "1日ごとの通信量";
-"statsDays" = "{count}日間";
-"statsFirstTry" = "1回目で成功";
 "statsInactiveHint" = "保護を開始すると、リアルタイムのトラフィックが表示されます。";
-"statsNoneYet" = "Shroudly がブロックを越えて開いたサイトがここに表示されます。";
-"statsSites" = "サイト";
-"statsSpan" = "期間";
-"statsToday" = "今日";
-"statsTopSites" = "よく開いたサイト";
 "stop" = "保護を停止";
 "stopping" = "停止しています…";
 "stratAuto" = "自動（推奨）";
@@ -250,6 +245,13 @@
 "torAskNotice" = "このネットワークでは、どの手法でも {host} を開けませんでした。Shroudly は最後の手段である Tor ネットワーク経由で開けますが、かなり遅くなります。許可するか断るには Shroudly を開いてください。";
 "torAskTitle" = "{host} を Tor 経由で開きますか？";
 "torAskYes" = "Tor を使う";
+"torBridgeStore" = "ブリッジ保管庫";
+"torBridgeStoreDesc" = "24 時間ごとに更新される数百の新しい Tor ブリッジ。Tor は自分のブリッジと一緒にその一部も試します。";
+"torBridgeStoreFailed" = "新しいブリッジを取得できませんでした。前回のものを使い続けます。";
+"torBridgeStoreNever" = "まだ取得していません · オンの間は 24 時間ごとに取得します";
+"torBridgeStoreUpdate" = "更新";
+"torBridgeStoreUpdated" = "{time}に更新 · 24 時間ごと";
+"torBridgeStoreUpdating" = "更新中…";
 "torUsedDesktop" = "{host} は Shroudly の最後の手段である Tor ネットワーク経由でしか開けませんでした。このネットワークでは他の方法が通りませんでした。速度が遅くなり、一部のサイトでは CAPTCHA が求められます。このコンピュータの他のサイトはこれまでどおりです。";
 "totalCount" = "合計：{count}";
 "updLater" = "後で";
@@ -257,7 +259,7 @@
 "uptime" = "稼働時間";
 "versionLabel" = "バージョン {version}";
 "wasBlocked" = "ブロックされていました";
-"whatsNewApple" = "すべての画面をパソコン版と同じデザインに一新：保護画面にはネットワーク、開いたサイトと最後のサイトを表示。統計では今日・今週・今月とよく使うサイトを確認できます。ログも読みやすく、検索できるようになりました。";
-"whatsNewMac" = "すべての画面をパソコン版と同じデザインに一新：保護画面にはネットワーク、開いたサイトと最後のサイトを表示。統計では今日・今週・今月とよく使うサイトを確認できます。ログも読みやすく、検索できるようになりました。";
+"whatsNewApple" = "統計が以前のページに戻りました：ダウンロードとアップロードのリアルタイム速度、4つのカウンター、サイト別の接続、オンラインの人数。\n設定 → アクセントカラーに新機能：リキッドグラス。透明なカード、ボタン、細く光る縁のタブバー。\n保護画面が中央に大きく表示され、どの端末でも同じです。";
+"whatsNewMac" = "統計が以前のページに戻りました：ダウンロードとアップロードのリアルタイム速度、4つのカウンター、サイト別の接続、オンラインの人数。\nTorブリッジ：数百の新しいブリッジを24時間ごとに更新。設定で数を確認でき、手動で更新もできます。\n設定 → アクセントカラーに新機能：リキッドグラス。透明なカード、ボタン、細く光る縁のタブバー。\n保護画面が中央に大きく表示され、どの端末でも同じです。";
 "whatsNewOk" = "OK";
 "whatsNewTitle" = "{version} の新機能";

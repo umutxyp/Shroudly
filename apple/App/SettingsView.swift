@@ -131,10 +131,15 @@ struct SettingsView: View {
             if show(.app) {
             Section(tr("theme")) {
                 ThemePicker()
+                #if os(tvOS)
+                // Apple TV has no accent section: Liquid glass with the look.
+                GlassToggle()
+                #endif
             }
             #if !os(tvOS)
             Section(tr("accentColour")) {
                 AccentPicker()
+                GlassToggle()
             }
             Section(tr("logoChoice")) {
                 LogoPicker()
@@ -162,6 +167,9 @@ struct SettingsView: View {
                 }
                 Toggle(isOn: $settings.torLastResort) {
                     Labelled(title: tr("lastResort"), detail: settings.ownServer.isEmpty ? "\(tr("lastResortDesc")) \(tr("lastResortAsks"))" : tr("lastResortOwnServer"))
+                }
+                if settings.torLastResort && settings.ownServer.isEmpty {
+                    BridgeStoreRow()
                 }
                 #endif
             }
@@ -447,6 +455,60 @@ extension SettingsView {
         editingServer = false
     }
 }
+
+#if os(macOS)
+/* The Tor bridge store (Shared/BridgeStore.swift), under the last way out:
+ * each kind's count, when they were renewed, and Update. */
+struct BridgeStoreRow: View {
+    @State private var at: Date?
+    @State private var counts: [String: Int] = [:]
+    @State private var failed = false
+    @State private var busy = false
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(tr("torBridgeStore"))
+                Text(tr("torBridgeStoreDesc")).font(.caption).foregroundStyle(.secondary)
+                let shown = ["obfs4", "webtunnel", "vanilla", "snowflake", "meek"].filter { (counts[$0] ?? 0) > 0 }
+                if !shown.isEmpty {
+                    Text(shown.map { "\((counts[$0] ?? 0).formatted(.number)) \($0)" }.joined(separator: " · "))
+                        .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        .environment(\.layoutDirection, .leftToRight)
+                }
+                Text(line).font(.caption).foregroundStyle(failed ? Color.orange : .secondary)
+            }
+            Spacer(minLength: 8)
+            Button {
+                busy = true
+                Task {
+                    await BridgeStore.update()
+                    await MainActor.run { busy = false; reload() }
+                }
+            } label: {
+                if busy { ProgressView().controlSize(.small) } else { Text(tr("torBridgeStoreUpdate")) }
+            }
+            .disabled(busy)
+            .accessibilityLabel(busy ? tr("torBridgeStoreUpdating") : tr("torBridgeStoreUpdate"))
+        }
+        .onAppear { reload() }
+    }
+
+    private var line: String {
+        if busy { return tr("torBridgeStoreUpdating") }
+        if failed { return tr("torBridgeStoreFailed") }
+        if let at { return tr("torBridgeStoreUpdated", ["time": at.formatted(.relative(presentation: .named))]) }
+        return tr("torBridgeStoreNever")
+    }
+
+    private func reload() {
+        let s = BridgeStore.load()
+        at = s.at
+        counts = BridgeStore.counts(s.bridges)
+        failed = BridgeStore.failed
+    }
+}
+#endif
 
 struct Labelled: View {
     let title: String

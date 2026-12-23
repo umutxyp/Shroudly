@@ -79,6 +79,8 @@
 "followTitle" = "Shroudly-ni yzarla";
 "followTv" = "Bulary telefonyňyzda ýa-da kompýuteriňizde açyň:";
 "footerProduct" = "{brand} önümi";
+"glassSurface" = "Suwuk aýna";
+"glassSurfaceDesc" = "Kartlar, düwmeler we aşaky menýu Apple enjamlaryndaky ýaly inçe ýagty gyraly aýna şekilli. Ýazgylar öz reňklerini saklaýar, hiç zat okamagy kynlaşdyrmaýar.";
 "helpNudgeBodyPhone" = "Mugt programma interneti senzura edýän ýurtlardaky adamlara petikleri geçmek üçin bu telefonyň baglanyşygynyň az bölegini ulanmaga mümkinçilik berýär. Siziň üçin howpsuz: olar telefonyňyza ýa-da ulgamyňyza ýetip bilmeýär, açýan saýtlary bolsa siziň salgyňyzy hiç haçan görmeýär.";
 "helpNudgeShow" = "Görkez";
 "helpNudgeTitle" = "Senzuraly ýurtlardaky adamlara kömek etmek isleýärsiňizmi?";
@@ -143,6 +145,7 @@
 "noticeClose" = "Ýap";
 "noticeOpen" = "Aç";
 "onlineNow" = "Häzir onlaýn";
+"onlineNowDesc" = "Häzir Shroudly-ni ulanýan adamlar, bütin dünýä boýunça";
 "openSourceDesc" = "Shroudly mugt we MIT ygtyýarnamasy boýunça açyk çeşmeli: islendik adam onuň koduny okap, barlap we ýygnap bilýär.";
 "openSourceTitle" = "Açyk çeşme";
 "orbOff" = "Öçük";
@@ -213,15 +216,7 @@
 "start" = "Goragy işlediň";
 "startFailed" = "Goragy işledip bolmady";
 "starting" = "Işledilýär…";
-"statsDaily" = "Gündelik trafik";
-"statsDays" = "{count} gün";
-"statsFirstTry" = "ilkinji synanyşykda";
 "statsInactiveHint" = "Häzirki trafigi görmek üçin goragy işlediň.";
-"statsNoneYet" = "Shroudly-niň gadagançylygy aýlanyp açan saýtlary şu ýerde görünýär.";
-"statsSites" = "saýt";
-"statsSpan" = "Döwür";
-"statsToday" = "Şu gün";
-"statsTopSites" = "Iň köp açylan saýtlar";
 "stop" = "Goragy togtadyň";
 "stopping" = "Togtadylýar…";
 "stratAuto" = "Awtomatik (maslahat berilýär)";
@@ -250,6 +245,13 @@
 "torAskNotice" = "Bu ulgamda hiç bir usul {host} saýtyny açmady. Shroudly ony iň soňky ýoly bolan Tor ulgamy arkaly açyp biler, ýöne has haýal. Rugsat bermek ýa-da ret etmek üçin Shroudly-ni açyň.";
 "torAskTitle" = "{host} Tor arkaly açylsynmy?";
 "torAskYes" = "Tor ulan";
+"torBridgeStore" = "Köpri ammary";
+"torBridgeStoreDesc" = "Her 24 sagatda täzelenýän ýüzlerçe täze Tor köprüsi. Tor öz köprüleri bilen bilelikde olaryň birnäçesini hem synap görýär.";
+"torBridgeStoreFailed" = "Täze köprüler alnyp bilinmedi; soňkulary saklanýar.";
+"torBridgeStoreNever" = "Entek alynmady · bu açyk wagty her 24 sagatda alynýar";
+"torBridgeStoreUpdate" = "Täzele";
+"torBridgeStoreUpdated" = "Täzelendi: {time} · her 24 sagatda";
+"torBridgeStoreUpdating" = "Täzelenýär…";
 "torUsedDesktop" = "{host} diňe Tor tory arkaly açyldy — bu Shroudly-niň iň soňky ýoly: bu torda başga hiç zat geçmedi. Bu haýalrak, käbir saýtlar kapça soraýar; bu kompýuterdäki beýleki saýtlar öňküsi ýaly işleýär.";
 "totalCount" = "Jemi: {count}";
 "updLater" = "Soňra";
@@ -257,7 +259,7 @@
 "uptime" = "Işlän wagty";
 "versionLabel" = "Wersiýa {version}";
 "wasBlocked" = "Petiklenipdi";
-"whatsNewApple" = "Ähli ekranlar kompýuterdäki ýaly täzelendi: Gorag toruňyzy, açylan saýtlary we iň soňkusyny görkezýär; Statistika şu güni, hepdäni ýa-da aýy köp ulanýan saýtlaryňyz bilen görkezýär; ýazgylary okamak we gözlemek aňsatlaşdy.";
-"whatsNewMac" = "Ähli ekranlar kompýuterdäki ýaly täzelendi: Gorag toruňyzy, açylan saýtlary we iň soňkusyny görkezýär; Statistika şu güni, hepdäni ýa-da aýy köp ulanýan saýtlaryňyz bilen görkezýär; ýazgylary okamak we gözlemek aňsatlaşdy.";
+"whatsNewApple" = "Statistika köne sahypasyna gaýdyp geldi: göçürip almak we ýüklemek tizligi göni, dört hasaplaýjy, saýtlar boýunça birikmeler we onlaýndakylar.\nSazlamalar → Nygtaw reňki bölüminde täze: Suwuk aýna — aýdyň kartlar, düwmeler we inçe ýagty gyraly bellik zolagy.\nGorag ekrany ortada we has uly, her enjamda birmeňzeş.";
+"whatsNewMac" = "Statistika köne sahypasyna gaýdyp geldi: göçürip almak we ýüklemek tizligi göni, dört hasaplaýjy, saýtlar boýunça birikmeler we onlaýndakylar.\nTor köprüleri: ýüzlerçe täze köpri, her 24 sagatdan täzelenýär; Sazlamalar olaryň sanyny görkezýär we olary el bilen täzeläp bilýär.\nSazlamalar → Nygtaw reňki bölüminde täze: Suwuk aýna — aýdyň kartlar, düwmeler we inçe ýagty gyraly bellik zolagy.\nGorag ekrany ortada we has uly, her enjamda birmeňzeş.";
 "whatsNewOk" = "Düşnükli";
 "whatsNewTitle" = "{version} wersiýasynda täzelikler";

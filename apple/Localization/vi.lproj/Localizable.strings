@@ -79,6 +79,8 @@
 "followTitle" = "Theo dõi Shroudly";
 "followTv" = "Hãy mở chúng trên điện thoại hoặc máy tính:";
 "footerProduct" = "Một sản phẩm của {brand}";
+"glassSurface" = "Hiệu ứng kính";
+"glassSurfaceDesc" = "Thẻ, nút và thanh tab bằng kính trong với viền sáng mảnh, như trên thiết bị Apple. Chữ giữ nguyên màu, nên không có gì khó đọc hơn.";
 "helpNudgeBodyPhone" = "Một ứng dụng miễn phí cho phép người ở các nước kiểm duyệt internet dùng một chút kết nối của điện thoại này để vượt qua chặn. Điều này an toàn với bạn: họ không thể vào điện thoại hay mạng của bạn, và các trang web họ mở không bao giờ thấy địa chỉ của bạn.";
 "helpNudgeShow" = "Xem";
 "helpNudgeTitle" = "Giúp người ở các nước bị kiểm duyệt?";
@@ -143,6 +145,7 @@
 "noticeClose" = "Đóng";
 "noticeOpen" = "Mở";
 "onlineNow" = "Đang trực tuyến";
+"onlineNowDesc" = "Số người đang dùng Shroudly ngay lúc này trên toàn thế giới";
 "openSourceDesc" = "Shroudly miễn phí và là mã nguồn mở theo giấy phép MIT: bất kỳ ai cũng có thể đọc, kiểm tra và tự biên dịch mã của nó.";
 "openSourceTitle" = "Mã nguồn mở";
 "orbOff" = "Tắt";
@@ -213,15 +216,7 @@
 "start" = "Bật bảo vệ";
 "startFailed" = "Không thể bật bảo vệ";
 "starting" = "Đang bật…";
-"statsDaily" = "Lưu lượng mỗi ngày";
-"statsDays" = "{count} ngày";
-"statsFirstTry" = "ngay lần đầu";
 "statsInactiveHint" = "Bật bảo vệ để xem lưu lượng theo thời gian thực.";
-"statsNoneYet" = "Các trang Shroudly mở vượt chặn sẽ hiện ở đây.";
-"statsSites" = "trang";
-"statsSpan" = "Khoảng thời gian";
-"statsToday" = "Hôm nay";
-"statsTopSites" = "Trang được mở nhiều nhất";
 "stop" = "Tắt bảo vệ";
 "stopping" = "Đang tắt…";
 "stratAuto" = "Tự động (khuyên dùng)";
@@ -250,6 +245,13 @@
 "torAskNotice" = "Không kỹ thuật nào mở được {host} trên mạng này. Shroudly có thể mở nó qua mạng Tor, lối thoát cuối cùng, nhưng chậm hơn nhiều. Mở Shroudly để cho phép hoặc từ chối.";
 "torAskTitle" = "Mở {host} qua Tor?";
 "torAskYes" = "Dùng Tor";
+"torBridgeStore" = "Kho cầu nối";
+"torBridgeStoreDesc" = "Hàng trăm cầu nối Tor mới, làm mới mỗi 24 giờ. Tor thử một vài cầu trong số đó cùng với cầu của nó.";
+"torBridgeStoreFailed" = "Không tải được cầu nối mới; các cầu cuối cùng vẫn được giữ.";
+"torBridgeStoreNever" = "Chưa tải · được tải mỗi 24 giờ khi mục này bật";
+"torBridgeStoreUpdate" = "Cập nhật";
+"torBridgeStoreUpdated" = "Đã cập nhật {time} · mỗi 24 giờ";
+"torBridgeStoreUpdating" = "Đang cập nhật…";
 "torUsedDesktop" = "{host} chỉ mở được qua mạng Tor, đường cuối cùng của Shroudly: trên mạng này không cách nào khác vượt qua được. Tốc độ chậm hơn và một số trang yêu cầu captcha; các trang khác trên máy tính này vẫn như cũ.";
 "totalCount" = "Tổng: {count}";
 "updLater" = "Để sau";
@@ -257,7 +259,7 @@
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
 "wasBlocked" = "Từng bị chặn";
-"whatsNewApple" = "Mọi màn hình được thiết kế lại như trên máy tính: Bảo vệ hiển thị mạng của bạn, các trang đã mở và trang gần nhất; Thống kê cho thấy hôm nay, tuần này hoặc tháng này cùng các trang bạn dùng nhiều nhất; nhật ký dễ đọc và tìm hơn.";
-"whatsNewMac" = "Mọi màn hình được thiết kế lại như trên máy tính: Bảo vệ hiển thị mạng của bạn, các trang đã mở và trang gần nhất; Thống kê cho thấy hôm nay, tuần này hoặc tháng này cùng các trang bạn dùng nhiều nhất; nhật ký dễ đọc và tìm hơn.";
+"whatsNewApple" = "Thống kê trở lại trang cũ: tốc độ tải xuống và tải lên trực tiếp, bốn bộ đếm, kết nối theo trang và người đang trực tuyến.\nMới trong Cài đặt → Màu nhấn: Hiệu ứng kính, với thẻ, nút và thanh tab trong suốt có viền sáng mảnh.\nMàn hình Bảo vệ nằm giữa và lớn hơn, giống nhau trên mọi thiết bị.";
+"whatsNewMac" = "Thống kê trở lại trang cũ: tốc độ tải xuống và tải lên trực tiếp, bốn bộ đếm, kết nối theo trang và người đang trực tuyến.\nCầu Tor: hàng trăm cầu mới, làm mới mỗi 24 giờ; Cài đặt cho biết có bao nhiêu và có thể cập nhật thủ công.\nMới trong Cài đặt → Màu nhấn: Hiệu ứng kính, với thẻ, nút và thanh tab trong suốt có viền sáng mảnh.\nMàn hình Bảo vệ nằm giữa và lớn hơn, giống nhau trên mọi thiết bị.";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";

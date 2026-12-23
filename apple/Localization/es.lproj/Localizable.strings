@@ -79,6 +79,8 @@
 "followTitle" = "Sigue a Shroudly";
 "followTv" = "Ábrelos en tu teléfono o computadora:";
 "footerProduct" = "Un producto de {brand}";
+"glassSurface" = "Cristal líquido";
+"glassSurfaceDesc" = "Tarjetas, botones y la barra de pestañas de cristal transparente con un fino borde iluminado, como en los dispositivos de Apple. El texto mantiene sus colores, así que nada se vuelve más difícil de leer.";
 "helpNudgeBodyPhone" = "Una app gratuita permite que las personas de países que censuran internet usen un poco de la conexión de este teléfono para saltarse los bloqueos. Es seguro para ti: no pueden llegar a tu teléfono ni a tu red, y los sitios que abren nunca ven tu dirección.";
 "helpNudgeShow" = "Mostrar";
 "helpNudgeTitle" = "¿Ayudar a personas en países con censura?";
@@ -143,6 +145,7 @@
 "noticeClose" = "Cerrar";
 "noticeOpen" = "Abrir";
 "onlineNow" = "En línea ahora";
+"onlineNowDesc" = "Personas que usan Shroudly ahora mismo en todo el mundo";
 "openSourceDesc" = "Shroudly es gratuito y de código abierto bajo la licencia MIT: cualquiera puede leer, auditar y compilar su código.";
 "openSourceTitle" = "Código abierto";
 "orbOff" = "Apagado";
@@ -213,15 +216,7 @@
 "start" = "Iniciar protección";
 "startFailed" = "No se pudo iniciar la protección";
 "starting" = "Iniciando…";
-"statsDaily" = "Tráfico por día";
-"statsDays" = "{count} días";
-"statsFirstTry" = "al primer intento";
 "statsInactiveHint" = "Inicia la protección para ver el tráfico en tiempo real.";
-"statsNoneYet" = "Aquí aparecen los sitios que Shroudly abre pese al bloqueo.";
-"statsSites" = "sitios";
-"statsSpan" = "Periodo";
-"statsToday" = "Hoy";
-"statsTopSites" = "Sitios más abiertos";
 "stop" = "Detener protección";
 "stopping" = "Deteniendo…";
 "stratAuto" = "Automática (recomendada)";
@@ -250,6 +245,13 @@
 "torAskNotice" = "Ninguna técnica abrió {host} en esta red. Shroudly puede abrirlo a través de la red Tor, su último recurso, pero mucho más despacio. Abre Shroudly para permitirlo o rechazarlo.";
 "torAskTitle" = "¿Abrir {host} a través de Tor?";
 "torAskYes" = "Usar Tor";
+"torBridgeStore" = "Almacén de puentes";
+"torBridgeStoreDesc" = "Cientos de puentes de Tor nuevos, renovados cada 24 horas. Tor prueba algunos junto con los suyos.";
+"torBridgeStoreFailed" = "No se pudieron descargar puentes nuevos; se conservan los últimos.";
+"torBridgeStoreNever" = "Aún no descargado · se descarga cada 24 horas mientras esto está activado";
+"torBridgeStoreUpdate" = "Actualizar";
+"torBridgeStoreUpdated" = "Actualizado {time} · cada 24 horas";
+"torBridgeStoreUpdating" = "Actualizando…";
 "torUsedDesktop" = "{host} solo se abrió a través de la red Tor, el último recurso de Shroudly: nada más funcionó en esta red. Es más lento y algunos sitios piden un captcha; los demás sitios de este ordenador siguen como antes.";
 "totalCount" = "Total: {count}";
 "updLater" = "Más tarde";
@@ -257,7 +259,7 @@
 "uptime" = "Tiempo activo";
 "versionLabel" = "Versión {version}";
 "wasBlocked" = "Estaba bloqueado";
-"whatsNewApple" = "Todas las pantallas rediseñadas, como en el ordenador: Protección muestra tu red, los sitios abiertos y el último; Estadísticas muestra hoy, la semana o el mes con tus sitios principales; el registro se lee y se busca más fácil.";
-"whatsNewMac" = "Todas las pantallas rediseñadas, como en el ordenador: Protección muestra tu red, los sitios abiertos y el último; Estadísticas muestra hoy, la semana o el mes con tus sitios principales; el registro se lee y se busca más fácil.";
+"whatsNewApple" = "Las estadísticas vuelven a la página de antes: velocidad de descarga y subida en directo, los cuatro contadores, conexiones por sitio y personas en línea.\nNuevo en Ajustes → Color de acento: Cristal líquido, con tarjetas, botones y barra de pestañas transparentes y un fino borde iluminado.\nLa pantalla de Protección está centrada y es más grande, igual en todos los dispositivos.";
+"whatsNewMac" = "Las estadísticas vuelven a la página de antes: velocidad de descarga y subida en directo, los cuatro contadores, conexiones por sitio y personas en línea.\nPuentes de Tor: cientos de puentes nuevos, renovados cada 24 horas; Ajustes muestra cuántos hay y permite actualizarlos a mano.\nNuevo en Ajustes → Color de acento: Cristal líquido, con tarjetas, botones y barra de pestañas transparentes y un fino borde iluminado.\nLa pantalla de Protección está centrada y es más grande, igual en todos los dispositivos.";
 "whatsNewOk" = "Entendido";
 "whatsNewTitle" = "Novedades de la {version}";

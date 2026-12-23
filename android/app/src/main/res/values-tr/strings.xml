@@ -117,6 +117,7 @@
     <string name="appSection">Uygulama</string>
     <string name="autoRawBlocked">Bu ağ {app} bağlantılarını durduruyor ve Shroudly\'nin tekniklerinden hiçbiri geçemedi. {app} uygulamasının kendi proxy ayarını ya da bir VPN kullan.</string>
     <string name="autoRawUnreachable">{app} sunucularına ulaşamıyor: bu ağ o adresleri engelliyor ve Shroudly başka bir yerde sunucu olmadan bunu aşamaz. {app} uygulamasının kendi proxy ayarını ya da bir VPN kullan.</string>
+    <string name="bypassed">Atlatılan</string>
     <string name="connections">Bağlantılar</string>
     <string name="connsAdAllow">İzin ver</string>
     <string name="connsAdStopped">{count} kez durduruldu</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Cevap vermediğinde bile başka hiçbir sunucuya sorulmaz: o zaman ad sorguları, o cevap verene kadar başarısız olur. Bir sunucuyu denemek için ya da sorgularını başka kimsenin görmemesi gerektiğinde.</string>
     <string name="dnsServerUse">Kullan</string>
     <string name="dnsServerUseAnyway">Yine de kullan</string>
+    <string name="download">İndirme</string>
     <string name="excludedApps">Shroudly\'yi atlayan uygulamalar</string>
     <string name="excludedAppsCount">Shroudly\'yi atlayan uygulamalar: {count}</string>
     <string name="excludedAppsDesc">Trafikleri Shroudly\'ye uğramadan doğrudan çıkar: örneğin buna ihtiyacı olmayan bir oyun.</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">Shroudly\'yi takip et</string>
     <string name="followTv">Bunları telefonunda ya da bilgisayarında aç:</string>
     <string name="footerProduct">Bir {brand} ürünüdür</string>
+    <string name="glassSurface">Sıvı cam</string>
+    <string name="glassSurfaceDesc">Kartlar, düğmeler ve alt menü, Apple cihazlarındaki gibi ince parlak kenarlı saydam camdan. Yazılar kendi renklerini korur, hiçbir şey okunması zor hale gelmez.</string>
     <string name="helpNudgeBodyPhone">Ücretsiz bir uygulama, interneti sansürlenen ülkelerdeki insanların engelleri aşmak için bu telefonun bağlantısının küçük bir kısmını kullanmasını sağlar. Senin için güvenli: telefonuna ya da ağına ulaşamazlar, açtıkları siteler senin adresini hiçbir zaman görmez.</string>
     <string name="helpNudgeShow">Göster</string>
     <string name="helpNudgeTitle">Sansürlü ülkelerdeki insanlara yardım etmek ister misin?</string>
@@ -309,15 +313,7 @@
     <string name="start">Korumayı başlat</string>
     <string name="startFailed">Koruma başlatılamadı</string>
     <string name="starting">Başlatılıyor…</string>
-    <string name="statsDaily">Günlük trafik</string>
-    <string name="statsDays">{count} gün</string>
-    <string name="statsFirstTry">ilk denemede</string>
     <string name="statsInactiveHint">Canlı trafiği görmek için korumayı başlat.</string>
-    <string name="statsNoneYet">Shroudly\'nin engeli aşıp açtığı siteler burada görünür.</string>
-    <string name="statsSites">site</string>
-    <string name="statsSpan">Dönem</string>
-    <string name="statsToday">Bugün</string>
-    <string name="statsTopSites">En çok açılan siteler</string>
     <string name="stop">Korumayı durdur</string>
     <string name="stopping">Durduruluyor…</string>
     <string name="stratAuto">Otomatik (önerilen)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">{host} Tor üzerinden açılsın mı?</string>
     <string name="torAskUnknownApp">bir uygulamanın sunucuları ({addr})</string>
     <string name="torAskYes">Tor\'u kullan</string>
+    <string name="torBridgeStore">Köprü deposu</string>
+    <string name="torBridgeStoreDesc">Her 24 saatte bir yenilenen yüzlerce taze Tor köprüsü. Tor kendi köprüleriyle birlikte bunlardan birkaçını da dener.</string>
+    <string name="torBridgeStoreFailed">Yeni köprüler alınamadı; son alınanlar duruyor.</string>
+    <string name="torBridgeStoreNever">Henüz alınmadı · bu açıkken her 24 saatte bir alınır</string>
+    <string name="torBridgeStoreUpdate">Güncelle</string>
+    <string name="torBridgeStoreUpdated">Güncellendi: {time} · her 24 saatte bir</string>
+    <string name="torBridgeStoreUpdating">Güncelleniyor…</string>
     <string name="torOwnBridges">Kendi köprülerin</string>
     <string name="torOwnBridgesDesc">Snowflake ve Tor\'un hazır köprüleri engelliyse, bridges.torproject.org\'dan, Telegram\'daki @GetBridgesBot\'tan ya da bir arkadaştan aldığın köprüleri satır satır yapıştır (obfs4, webtunnel, snowflake, meek). Tor önce onları dener.</string>
     <string name="torOwnBridgesDropped">Köprü olmadığı için alınmayan satır: {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">Sonra</string>
     <string name="updReady">Sürüm {version} kurulmaya hazır</string>
     <string name="updRestartNow">Şimdi yeniden başlat</string>
+    <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
     <string name="wasBlocked">Engelliydi</string>
-    <string name="whatsNewAndroid">Bütün ekranlar bilgisayardaki gibi yenilendi: Koruma ekranı ağını, açılan siteleri ve son açılanı gösteriyor; İstatistikler bugünü, haftayı ya da ayı en çok kullandığın sitelerle gösteriyor; Kayıtlar daha kolay okunuyor ve aranabiliyor.</string>
+    <string name="whatsNewAndroid">İstatistikler eski sayfasına döndü: anlık indirme ve yükleme hızı, dört sayaç, siteye göre bağlantılar ve çevrimiçi kişiler.\nTor köprüleri: yüzlercesi taze, her 24 saatte yenileniyor; Ayarlar kaç tane olduğunu gösteriyor ve elle güncelleyebiliyor.\nAyarlar → Vurgu rengi\'nde yeni: Sıvı cam; şeffaf kartlar, düğmeler ve ince parlak kenarlı sekme çubuğu.\nKoruma ekranı ortada ve daha büyük, her cihazda aynı.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
 </resources>

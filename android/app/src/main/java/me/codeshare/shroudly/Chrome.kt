@@ -27,8 +27,8 @@ import android.widget.TextView
 object Chrome {
     enum class Tab(val icon: Int, val label: Int) {
         PROTECTION(R.drawable.ic_tab_logo, R.string.navProtection),
-        STATS(R.drawable.ic_gauge_accent, R.string.navStats),
-        SETTINGS(R.drawable.ic_settings_accent, R.string.navSettings),
+        STATS(R.drawable.ic_tab_stats, R.string.navStats),
+        SETTINGS(R.drawable.ic_tab_settings, R.string.navSettings),
         LOGS(R.drawable.ic_file_text, R.string.navLogs),
         FOLLOW(R.drawable.ic_users, R.string.navFollow),
         ABOUT(R.drawable.ic_info, R.string.navInfo),
@@ -154,13 +154,22 @@ object Chrome {
         // Android TV: a short bar in the middle, each icon a clear target
         // for the remote (its name is read out).
         val tv = Tv.isTv(a)
+        // Glass (Glass.kt): the card's glass, and no shadow, which would
+        // show through it as a grey blot.
+        val glass = Glass.on(a)
         val capsule = android.widget.FrameLayout(a).apply {
             background = GradientDrawable().apply {
                 cornerRadius = dp(a, 30f).toFloat()
-                setColor(a.getColor(R.color.surface))
-                setStroke(dp(a, 1f), a.getColor(R.color.line_strong))
+                if (glass) {
+                    orientation = GradientDrawable.Orientation.TL_BR
+                    colors = intArrayOf(a.getColor(R.color.glass_fill_start), a.getColor(R.color.glass_fill_end))
+                    setStroke(dp(a, 1f), a.getColor(R.color.glass_edge))
+                } else {
+                    setColor(a.getColor(R.color.surface))
+                    setStroke(dp(a, 1f), a.getColor(R.color.line_strong))
+                }
             }
-            elevation = dp(a, 10f).toFloat()
+            elevation = if (glass) 0f else dp(a, 10f).toFloat()
             setPadding(dp(a, 4f), dp(a, 4f), dp(a, 4f), dp(a, 4f))
         }
         val lens = View(a).apply {

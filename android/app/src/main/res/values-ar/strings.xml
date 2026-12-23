@@ -117,6 +117,7 @@
     <string name="appSection">التطبيق</string>
     <string name="autoRawBlocked">تمنع هذه الشبكة اتصالات تطبيق {app}، ولم ينجح أي أسلوب من أساليب Shroudly في تجاوز ذلك. استخدم إعداد الوكيل الخاص بتطبيق {app} أو VPN.</string>
     <string name="autoRawUnreachable">لا يستطيع تطبيق {app} الوصول إلى خوادمه: هذه الشبكة تحجب عناوينها، ولا يستطيع Shroudly تجاوز ذلك دون خادم في مكان آخر. استخدم إعداد الوكيل الخاص بتطبيق {app} أو VPN.</string>
+    <string name="bypassed">تم تجاوزها</string>
     <string name="connections">الاتصالات</string>
     <string name="connsAdAllow">اسمح بالمرور</string>
     <string name="connsAdStopped">أُوقف {count} مرة</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">لا يُسأل أي خادم آخر حتى عندما لا يجيب: عندها تفشل عمليات البحث عن الأسماء حتى يجيب. لاختبار خادم، أو عندما يجب ألا يرى أحد غيره عمليات بحثك.</string>
     <string name="dnsServerUse">استخدام</string>
     <string name="dnsServerUseAnyway">استخدامه على أي حال</string>
+    <string name="download">التنزيل</string>
     <string name="excludedApps">تطبيقات تتجاوز Shroudly</string>
     <string name="excludedAppsCount">تطبيقات تتجاوز Shroudly: {count}</string>
     <string name="excludedAppsDesc">يخرج اتصالها مباشرةً دون المرور عبر Shroudly: مثل لعبة لا تحتاج إليه.</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">تابع Shroudly</string>
     <string name="followTv">افتحها على هاتفك أو حاسوبك:</string>
     <string name="footerProduct">منتج من {brand}</string>
+    <string name="glassSurface">الزجاج السائل</string>
+    <string name="glassSurfaceDesc">بطاقات وأزرار وشريط تبويب من زجاج شفاف بحافة رفيعة مضيئة، كما في أجهزة Apple. يحتفظ النص بألوانه، فلا يصبح شيء أصعب في القراءة.</string>
     <string name="helpNudgeBodyPhone">يتيح تطبيق مجاني للناس في البلدان التي تراقب الإنترنت استخدام جزء صغير من اتصال هذا الهاتف لتجاوز الحجب. هذا آمن لك: لا يستطيعون الوصول إلى هاتفك ولا إلى شبكتك، والمواقع التي يفتحونها لا ترى عنوانك أبدًا.</string>
     <string name="helpNudgeShow">أرني</string>
     <string name="helpNudgeTitle">هل تودّ مساعدة الناس في البلدان الخاضعة للرقابة؟</string>
@@ -309,15 +313,7 @@
     <string name="start">بدء الحماية</string>
     <string name="startFailed">تعذّر بدء الحماية</string>
     <string name="starting">جارٍ البدء…</string>
-    <string name="statsDaily">الحركة يوميًا</string>
-    <string name="statsDays">{count} يومًا</string>
-    <string name="statsFirstTry">من المحاولة الأولى</string>
     <string name="statsInactiveHint">ابدأ الحماية لعرض حركة المرور المباشرة.</string>
-    <string name="statsNoneYet">تظهر هنا المواقع التي يفتحها Shroudly رغم الحجب.</string>
-    <string name="statsSites">مواقع</string>
-    <string name="statsSpan">الفترة</string>
-    <string name="statsToday">اليوم</string>
-    <string name="statsTopSites">أكثر المواقع فتحًا</string>
     <string name="stop">إيقاف الحماية</string>
     <string name="stopping">جارٍ الإيقاف…</string>
     <string name="stratAuto">تلقائي (موصى به)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">هل تريد فتح {host} عبر Tor؟</string>
     <string name="torAskUnknownApp">خوادم أحد التطبيقات ({addr})</string>
     <string name="torAskYes">استخدام Tor</string>
+    <string name="torBridgeStore">مخزن الجسور</string>
+    <string name="torBridgeStoreDesc">مئات من جسور Tor الجديدة، تتجدد كل 24 ساعة. يجرّب Tor بعضها مع جسوره الخاصة.</string>
+    <string name="torBridgeStoreFailed">تعذّر جلب جسور جديدة؛ أُبقيت الأخيرة.</string>
+    <string name="torBridgeStoreNever">لم تُجلب بعد · تُجلب كل 24 ساعة ما دام هذا مفعّلًا</string>
+    <string name="torBridgeStoreUpdate">تحديث</string>
+    <string name="torBridgeStoreUpdated">تم التحديث {time} · كل 24 ساعة</string>
+    <string name="torBridgeStoreUpdating">جارٍ التحديث…</string>
     <string name="torOwnBridges">جسورك الخاصة</string>
     <string name="torOwnBridgesDesc">حيث يُحجب Snowflake وجسور Tor المعتادة، الصق الجسور التي حصلت عليها من bridges.torproject.org أو بوت تيليجرام ‎@GetBridgesBot أو من صديق، جسرًا في كل سطر (obfs4، webtunnel، snowflake، meek). يجرّبها Tor أولًا.</string>
     <string name="torOwnBridgesDropped">أسطر مُستبعدة (ليست جسورًا): {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">لاحقًا</string>
     <string name="updReady">الإصدار {version} جاهز للتثبيت</string>
     <string name="updRestartNow">إعادة التشغيل الآن</string>
+    <string name="upload">الرفع</string>
     <string name="uptime">مدة التشغيل</string>
     <string name="versionLabel">الإصدار {version}</string>
     <string name="wasBlocked">كان محجوبًا</string>
-    <string name="whatsNewAndroid">إعادة تصميم كل الشاشات كما على الكمبيوتر: تعرض شاشة الحماية شبكتك والمواقع التي فُتحت وآخرها؛ وتعرض الإحصاءات اليوم أو الأسبوع أو الشهر مع أكثر مواقعك استخدامًا؛ وصارت السجلات أسهل قراءة وبحثًا.</string>
+    <string name="whatsNewAndroid">عادت الإحصاءات إلى صفحتها القديمة: سرعة التنزيل والرفع مباشرة، والعدادات الأربعة، والاتصالات حسب الموقع، والمتصلون الآن.\nجسور Tor: مئات الجسور الجديدة، تتجدد كل 24 ساعة؛ وتعرض الإعدادات عددها ويمكن تحديثها يدويًا.\nجديد في الإعدادات ← لون التمييز: الزجاج السائل، ببطاقات وأزرار وشريط تبويب شفافة بحافة مضيئة رفيعة.\nشاشة الحماية في المنتصف وأكبر، وهي نفسها على كل جهاز.</string>
     <string name="whatsNewOk">حسنًا</string>
     <string name="whatsNewTitle">الجديد في {version}</string>
 </resources>

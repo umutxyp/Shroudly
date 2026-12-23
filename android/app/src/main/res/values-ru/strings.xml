@@ -117,6 +117,7 @@
     <string name="appSection">Приложение</string>
     <string name="autoRawBlocked">Эта сеть обрывает соединения приложения {app}, и ни одна из техник Shroudly не прошла. Используйте настройку прокси в самом приложении {app} или VPN.</string>
     <string name="autoRawUnreachable">Приложение {app} не может связаться со своими серверами: эта сеть блокирует их адреса, и без сервера в другом месте Shroudly не может это обойти. Используйте настройку прокси в самом приложении {app} или VPN.</string>
+    <string name="bypassed">Обойдено</string>
     <string name="connections">Подключения</string>
     <string name="connsAdAllow">Пропустить</string>
     <string name="connsAdStopped">остановлено {count} раз</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Другие не спрашиваются, даже если он не отвечает: тогда запросы имён не проходят, пока он не ответит. Для проверки сервера или когда никто другой не должен видеть ваши запросы.</string>
     <string name="dnsServerUse">Использовать</string>
     <string name="dnsServerUseAnyway">Всё равно использовать</string>
+    <string name="download">Загрузка</string>
     <string name="excludedApps">Приложения в обход Shroudly</string>
     <string name="excludedAppsCount">Приложения в обход Shroudly: {count}</string>
     <string name="excludedAppsDesc">Их трафик идёт напрямую, мимо Shroudly: например, игра, которой он не нужен.</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">Подписаться на Shroudly</string>
     <string name="followTv">Откройте их на телефоне или компьютере:</string>
     <string name="footerProduct">Продукт {brand}</string>
+    <string name="glassSurface">Жидкое стекло</string>
+    <string name="glassSurfaceDesc">Карточки, кнопки и панель вкладок из прозрачного стекла с тонкой светлой кромкой, как на устройствах Apple. Текст сохраняет свои цвета, читать не труднее.</string>
     <string name="helpNudgeBodyPhone">Бесплатное приложение позволяет людям в странах, где цензурируют интернет, использовать немного подключения этого телефона, чтобы обходить блокировки. Для вас это безопасно: они не могут попасть ни на ваш телефон, ни в вашу сеть, а сайты, которые они открывают, никогда не видят ваш адрес.</string>
     <string name="helpNudgeShow">Показать</string>
     <string name="helpNudgeTitle">Помогать людям в странах с цензурой?</string>
@@ -309,15 +313,7 @@
     <string name="start">Включить защиту</string>
     <string name="startFailed">Не удалось включить защиту</string>
     <string name="starting">Запуск…</string>
-    <string name="statsDaily">Трафик по дням</string>
-    <string name="statsDays">{count} дн.</string>
-    <string name="statsFirstTry">с первой попытки</string>
     <string name="statsInactiveHint">Включите защиту, чтобы видеть трафик в реальном времени.</string>
-    <string name="statsNoneYet">Здесь появятся сайты, которые Shroudly открыл в обход блокировки.</string>
-    <string name="statsSites">сайтов</string>
-    <string name="statsSpan">Период</string>
-    <string name="statsToday">Сегодня</string>
-    <string name="statsTopSites">Чаще всего открывались</string>
     <string name="stop">Выключить защиту</string>
     <string name="stopping">Остановка…</string>
     <string name="stratAuto">Авто (рекомендуется)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">Открыть {host} через Tor?</string>
     <string name="torAskUnknownApp">серверы приложения ({addr})</string>
     <string name="torAskYes">Использовать Tor</string>
+    <string name="torBridgeStore">Хранилище мостов</string>
+    <string name="torBridgeStoreDesc">Сотни свежих мостов Tor, обновляются каждые 24 часа. Tor пробует несколько из них вместе со своими.</string>
+    <string name="torBridgeStoreFailed">Не удалось загрузить новые мосты; сохранены последние.</string>
+    <string name="torBridgeStoreNever">Ещё не загружено · загружается каждые 24 часа, пока это включено</string>
+    <string name="torBridgeStoreUpdate">Обновить</string>
+    <string name="torBridgeStoreUpdated">Обновлено {time} · каждые 24 часа</string>
+    <string name="torBridgeStoreUpdating">Обновление…</string>
     <string name="torOwnBridges">Свои мосты</string>
     <string name="torOwnBridgesDesc">Если Snowflake и обычные мосты Tor заблокированы, вставьте мосты с bridges.torproject.org, из Telegram-бота @GetBridgesBot или от знакомых, по одному в строке (obfs4, webtunnel, snowflake, meek). Tor попробует их первыми.</string>
     <string name="torOwnBridgesDropped">Пропущено строк (не мосты): {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">Позже</string>
     <string name="updReady">Версия {version} готова к установке</string>
     <string name="updRestartNow">Перезапустить сейчас</string>
+    <string name="upload">Выгрузка</string>
     <string name="uptime">Время работы</string>
     <string name="versionLabel">Версия {version}</string>
     <string name="wasBlocked">Был заблокирован</string>
-    <string name="whatsNewAndroid">Все экраны переделаны, как на компьютере: «Защита» показывает вашу сеть, открытые сайты и последний из них; «Статистика» — сегодня, неделю или месяц с вашими главными сайтами; журнал легче читать и искать в нём.</string>
+    <string name="whatsNewAndroid">Статистика вернулась к прежней странице: скорость загрузки и отдачи в реальном времени, четыре счётчика, подключения по сайтам и кто онлайн.\nМосты Tor: сотни свежих, обновляются каждые 24 часа; в Настройках видно, сколько их, и их можно обновить вручную.\nНовое в Настройки → Акцентный цвет: Жидкое стекло — прозрачные карточки, кнопки и панель вкладок с тонкой светлой гранью.\nЭкран Защиты по центру и крупнее, одинаковый на всех устройствах.</string>
     <string name="whatsNewOk">Понятно</string>
     <string name="whatsNewTitle">Что нового в {version}</string>
 </resources>

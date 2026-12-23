@@ -117,6 +117,7 @@
     <string name="appSection">Aplikasi</string>
     <string name="autoRawBlocked">Rangkaian ini menghentikan sambungan {app}, dan tiada satu pun teknik Shroudly yang berjaya menembusinya. Gunakan tetapan proksi {app} sendiri atau VPN.</string>
     <string name="autoRawUnreachable">{app} tidak dapat mencapai pelayannya: rangkaian ini menyekat alamat pelayan tersebut, dan Shroudly tidak dapat memintasnya tanpa pelayan di tempat lain. Gunakan tetapan proksi {app} sendiri atau VPN.</string>
+    <string name="bypassed">Dipintas</string>
     <string name="connections">Sambungan</string>
     <string name="connsAdAllow">Benarkan</string>
     <string name="connsAdStopped">dihentikan {count} kali</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Tiada pelayan lain ditanya, walaupun pelayan ini tidak menjawab: carian nama kemudian gagal sehingga pelayan ini menjawab. Untuk menguji pelayan, atau apabila tiada pihak lain boleh melihat carian anda.</string>
     <string name="dnsServerUse">Guna</string>
     <string name="dnsServerUseAnyway">Guna juga</string>
+    <string name="download">Muat turun</string>
     <string name="excludedApps">Aplikasi yang memintas Shroudly</string>
     <string name="excludedAppsCount">Aplikasi yang memintas Shroudly: {count}</string>
     <string name="excludedAppsDesc">Trafiknya keluar terus tanpa melalui Shroudly: contohnya permainan yang tidak memerlukannya.</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">Ikuti Shroudly</string>
     <string name="followTv">Buka ini pada telefon atau komputer anda:</string>
     <string name="footerProduct">Produk {brand}</string>
+    <string name="glassSurface">Kaca cecair</string>
+    <string name="glassSurfaceDesc">Kad, butang dan bar tab daripada kaca jernih dengan tepi nipis yang bercahaya, seperti pada peranti Apple. Teks kekal dengan warnanya sendiri, jadi tiada yang lebih sukar dibaca.</string>
     <string name="helpNudgeBodyPhone">Sebuah aplikasi percuma membolehkan orang di negara yang menapis internet menggunakan sedikit sambungan telefon ini untuk melepasi sekatan. Ia selamat untuk anda: mereka tidak boleh sampai ke telefon atau rangkaian anda, dan laman web yang mereka buka tidak pernah melihat alamat anda.</string>
     <string name="helpNudgeShow">Tunjukkan</string>
     <string name="helpNudgeTitle">Bantu orang di negara yang ditapis?</string>
@@ -309,15 +313,7 @@
     <string name="start">Mulakan perlindungan</string>
     <string name="startFailed">Tidak dapat memulakan perlindungan</string>
     <string name="starting">Memulakan…</string>
-    <string name="statsDaily">Trafik setiap hari</string>
-    <string name="statsDays">{count} hari</string>
-    <string name="statsFirstTry">pada cubaan pertama</string>
     <string name="statsInactiveHint">Mulakan perlindungan untuk melihat trafik secara langsung.</string>
-    <string name="statsNoneYet">Laman yang dibuka Shroudly melepasi sekatan dipaparkan di sini.</string>
-    <string name="statsSites">laman</string>
-    <string name="statsSpan">Tempoh</string>
-    <string name="statsToday">Hari ini</string>
-    <string name="statsTopSites">Laman paling kerap dibuka</string>
     <string name="stop">Hentikan perlindungan</string>
     <string name="stopping">Menghentikan…</string>
     <string name="stratAuto">Auto (disyorkan)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">Buka {host} melalui Tor?</string>
     <string name="torAskUnknownApp">pelayan sebuah aplikasi ({addr})</string>
     <string name="torAskYes">Guna Tor</string>
+    <string name="torBridgeStore">Stor jambatan</string>
+    <string name="torBridgeStoreDesc">Ratusan jambatan Tor baharu, diperbaharui setiap 24 jam. Tor mencuba beberapa daripadanya bersama jambatannya sendiri.</string>
+    <string name="torBridgeStoreFailed">Jambatan baharu tidak dapat diambil; yang terakhir disimpan.</string>
+    <string name="torBridgeStoreNever">Belum diambil · diambil setiap 24 jam selagi ini dihidupkan</string>
+    <string name="torBridgeStoreUpdate">Kemas kini</string>
+    <string name="torBridgeStoreUpdated">Dikemas kini {time} · setiap 24 jam</string>
+    <string name="torBridgeStoreUpdating">Mengemas kini…</string>
     <string name="torOwnBridges">Jambatan anda sendiri</string>
     <string name="torOwnBridgesDesc">Jika Snowflake dan jambatan biasa Tor disekat, tampal jambatan yang anda dapat daripada bridges.torproject.org, bot Telegram @GetBridgesBot atau rakan, satu setiap baris (obfs4, webtunnel, snowflake, meek). Tor mencubanya dahulu.</string>
     <string name="torOwnBridgesDropped">Baris ditinggalkan (bukan jambatan): {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">Kemudian</string>
     <string name="updReady">Versi {version} sedia untuk dipasang</string>
     <string name="updRestartNow">Mula semula kini</string>
+    <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
     <string name="wasBlocked">Tadinya disekat</string>
-    <string name="whatsNewAndroid">Semua skrin direka semula, seperti di komputer: Perlindungan menunjukkan rangkaian anda, laman yang dibuka dan yang terakhir; Statistik menunjukkan hari ini, minggu ini atau bulan ini bersama laman utama anda; log lebih mudah dibaca dan dicari.</string>
+    <string name="whatsNewAndroid">Statistik kembali ke halaman lama: kelajuan muat turun dan muat naik secara langsung, empat pembilang, sambungan mengikut laman dan orang dalam talian.\nJambatan Tor: ratusan jambatan baharu, diperbaharui setiap 24 jam; Tetapan menunjukkan bilangannya dan boleh mengemas kininya secara manual.\nBaharu dalam Tetapan → Warna aksen: Kaca cecair, dengan kad, butang dan bar tab jernih bertepi bercahaya halus.\nSkrin Perlindungan berada di tengah dan lebih besar, sama pada setiap peranti.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
 </resources>

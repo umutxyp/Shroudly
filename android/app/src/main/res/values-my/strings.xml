@@ -117,6 +117,7 @@
     <string name="appSection">အပလီကေးရှင်း</string>
     <string name="autoRawBlocked">ဤကွန်ရက်က {app} ၏ ချိတ်ဆက်မှုများကို တားဆီးထားပြီး Shroudly ၏ နည်းလမ်းများထဲမှ တစ်ခုမျှ မဖြတ်ကျော်နိုင်ခဲ့ပါ။ {app} ၏ ကိုယ်ပိုင် proxy ဆက်တင် သို့မဟုတ် VPN ကို သုံးပါ။</string>
     <string name="autoRawUnreachable">{app} သည် ၎င်း၏ ဆာဗာများထံ မရောက်နိုင်ပါ။ ဤကွန်ရက်က ၎င်းတို့၏ လိပ်စာများကို ပိတ်ဆို့ထားပြီး အခြားနေရာရှိ ဆာဗာတစ်ခု မရှိဘဲ Shroudly က ထိုပိတ်ဆို့မှုကို မကျော်ဖြတ်နိုင်ပါ။ {app} ၏ ကိုယ်ပိုင် proxy ဆက်တင် သို့မဟုတ် VPN ကို သုံးပါ။</string>
+    <string name="bypassed">ကျော်ဖြတ်ပြီး</string>
     <string name="connections">ချိတ်ဆက်မှုများ</string>
     <string name="connsAdAllow">ခွင့်ပြုရန်</string>
     <string name="connsAdStopped">{count} ကြိမ် ရပ်ထားသည်</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">၎င်း မဖြေကြားသည့်အခါပင် အခြားဆာဗာကို မမေးပါ။ ထိုအခါ ၎င်း ဖြေကြားသည်အထိ အမည်ရှာဖွေမှုများ မအောင်မြင်ပါ။ ဆာဗာတစ်ခုကို စမ်းသပ်ရန် သို့မဟုတ် သင့်ရှာဖွေမှုများကို အခြားမည်သူမျှ မမြင်သင့်သည့်အခါ အသုံးပြုပါ။</string>
     <string name="dnsServerUse">အသုံးပြုရန်</string>
     <string name="dnsServerUseAnyway">မည်သို့ပင်ဖြစ်စေ အသုံးပြုရန်</string>
+    <string name="download">ဒေါင်းလုဒ်</string>
     <string name="excludedApps">Shroudly ကို ကျော်သွားသော အက်ပ်များ</string>
     <string name="excludedAppsCount">Shroudly ကို ကျော်သွားသော အက်ပ်များ: {count}</string>
     <string name="excludedAppsDesc">၎င်းတို့၏ ဒေတာသွားလာမှုသည် Shroudly ကို မဖြတ်ဘဲ တိုက်ရိုက်ထွက်သည်- ဥပမာ မလိုအပ်သော ဂိမ်းတစ်ခု။</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">Shroudly ကို ဖော်လိုလုပ်ပါ</string>
     <string name="followTv">ယင်းတို့ကို သင့်ဖုန်း သို့မဟုတ် ကွန်ပျူတာတွင် ဖွင့်ပါ-</string>
     <string name="footerProduct">{brand} ၏ ထုတ်ကုန်</string>
+    <string name="glassSurface">ဖန်သားအသွင်</string>
+    <string name="glassSurfaceDesc">ကတ်များ၊ ခလုတ်များနှင့် တဘ်ဘားကို Apple စက်များကဲ့သို့ အနားသေးလင်းသော ကြည်လင်သည့် မှန်ဖြင့် ပြုလုပ်ထားသည်။ စာသားများသည် ၎င်းတို့၏ အရောင်ကို ထိန်းထားသဖြင့် ဖတ်ရခက်မလာပါ။</string>
     <string name="helpNudgeBodyPhone">အခမဲ့ အက်ပ်တစ်ခုက အင်တာနက်ကို ဆင်ဆာလုပ်သော နိုင်ငံများရှိ လူများအား ပိတ်ဆို့မှုများကို ကျော်ဖြတ်ရန် ဤဖုန်း၏ ချိတ်ဆက်မှု အနည်းငယ်ကို အသုံးပြုခွင့်ပေးသည်။ သင့်အတွက် ဘေးကင်းသည်- ၎င်းတို့သည် သင့်ဖုန်း သို့မဟုတ် ကွန်ရက်ထဲသို့ မရောက်နိုင်ဘဲ ၎င်းတို့ဖွင့်သော ဝဘ်ဆိုက်များသည် သင့်လိပ်စာကို ဘယ်တော့မှ မမြင်ရပါ။</string>
     <string name="helpNudgeShow">ပြပါ</string>
     <string name="helpNudgeTitle">ဆင်ဆာရှိသော နိုင်ငံများရှိ လူများကို ကူညီမလား။</string>
@@ -309,15 +313,7 @@
     <string name="start">ကာကွယ်မှု စတင်ရန်</string>
     <string name="startFailed">ကာကွယ်မှု စတင်၍ မရပါ</string>
     <string name="starting">စတင်နေသည်…</string>
-    <string name="statsDaily">နေ့စဉ် traffic</string>
-    <string name="statsDays">{count} ရက်</string>
-    <string name="statsFirstTry">ပထမအကြိမ်တွင်</string>
     <string name="statsInactiveHint">တိုက်ရိုက် ဒေတာအသွားအလာကို ကြည့်ရန် ကာကွယ်မှု စတင်ပါ။</string>
-    <string name="statsNoneYet">Shroudly က ပိတ်ဆို့မှုကို ကျော်ပြီး ဖွင့်ပေးသည့် ဆိုက်များ ဤနေရာတွင် ပေါ်လာမည်။</string>
-    <string name="statsSites">ဆိုက်</string>
-    <string name="statsSpan">ကာလ</string>
-    <string name="statsToday">ယနေ့</string>
-    <string name="statsTopSites">အများဆုံး ဖွင့်ခဲ့သည့် ဆိုက်များ</string>
     <string name="stop">ကာကွယ်မှု ရပ်ရန်</string>
     <string name="stopping">ရပ်နေသည်…</string>
     <string name="stratAuto">အလိုအလျောက် (အကြံပြု)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">{host} ကို Tor မှတစ်ဆင့် ဖွင့်မလား။</string>
     <string name="torAskUnknownApp">အက်ပ်တစ်ခု၏ ဆာဗာများ ({addr})</string>
     <string name="torAskYes">Tor သုံးမည်</string>
+    <string name="torBridgeStore">တံတားသိုလှောင်ရုံ</string>
+    <string name="torBridgeStoreDesc">၂၄ နာရီတိုင်း အသစ်ပြန်လဲသော Tor တံတား ရာနှင့်ချီ။ Tor က ၎င်း၏ကိုယ်ပိုင်တံတားများနှင့်အတူ အချို့ကိုလည်း စမ်းသုံးသည်။</string>
+    <string name="torBridgeStoreFailed">တံတားအသစ်များ မယူနိုင်ပါ။ နောက်ဆုံးရရှိထားသည်များကို ထိန်းထားသည်။</string>
+    <string name="torBridgeStoreNever">မယူရသေးပါ · ဤအရာဖွင့်ထားစဉ် ၂၄ နာရီတိုင်း ယူသည်</string>
+    <string name="torBridgeStoreUpdate">အပ်ဒိတ်</string>
+    <string name="torBridgeStoreUpdated">အပ်ဒိတ်ပြီး {time} · ၂၄ နာရီတိုင်း</string>
+    <string name="torBridgeStoreUpdating">အပ်ဒိတ်လုပ်နေသည်…</string>
     <string name="torOwnBridges">သင့်ကိုယ်ပိုင် bridge များ</string>
     <string name="torOwnBridgesDesc">Snowflake နှင့် Tor ၏ ပုံမှန် bridge များ ပိတ်ထားသည့်နေရာတွင် bridges.torproject.org၊ Telegram bot @GetBridgesBot သို့မဟုတ် သူငယ်ချင်းထံမှ ရသော bridge များကို တစ်ကြောင်းလျှင် တစ်ခု ထည့်ပါ (obfs4, webtunnel, snowflake, meek)။ Tor က ၎င်းတို့ကို အရင်စမ်းသည်။</string>
     <string name="torOwnBridgesDropped">ချန်ထားသော စာကြောင်း (bridge မဟုတ်): {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">နောက်မှ</string>
     <string name="updReady">ဗားရှင်း {version} ကို ထည့်သွင်းရန် အသင့်ဖြစ်ပါပြီ</string>
     <string name="updRestartNow">ယခု ပြန်စတင်ရန်</string>
+    <string name="upload">အပ်လုဒ်</string>
     <string name="uptime">လုပ်ဆောင်ချိန်</string>
     <string name="versionLabel">ဗားရှင်း {version}</string>
     <string name="wasBlocked">ပိတ်ဆို့ခံထားရသည်</string>
-    <string name="whatsNewAndroid">ကွန်ပျူတာကဲ့သို့ မျက်နှာပြင်အားလုံး ပြန်လည်ဒီဇိုင်းဆွဲထားသည်- ကာကွယ်မှုတွင် သင့်ကွန်ရက်၊ ဖွင့်ခဲ့သည့် ဆိုက်များနှင့် နောက်ဆုံးတစ်ခုကို ပြသည်။ စာရင်းအင်းတွင် ယနေ့၊ ဤအပတ် သို့မဟုတ် ဤလကို သင်အသုံးအများဆုံး ဆိုက်များနှင့်အတူ ပြသည်။ မှတ်တမ်းများ ဖတ်ရှာရ ပိုလွယ်သည်။</string>
+    <string name="whatsNewAndroid">စာရင်းအင်းများ ယခင်စာမျက်နှာသို့ ပြန်ရောက်ပြီ- တိုက်ရိုက် ဒေါင်းလုဒ်နှင့် အပ်လုဒ် အမြန်နှုန်း၊ ရေတွက်ကိရိယာ လေးခု၊ ဆိုက်အလိုက် ချိတ်ဆက်မှုများနှင့် အွန်လိုင်းရှိသူများ။\nTor တံတားများ- အသစ် ရာနှင့်ချီ၊ ၂၄ နာရီတိုင်း အသစ်လဲသည်။ ဆက်တင်များတွင် အရေအတွက်ကို ပြပြီး လက်ဖြင့် အပ်ဒိတ်လုပ်နိုင်သည်။\nဆက်တင်များ → အသားပေးအရောင် တွင် အသစ်- ဖန်သားအသွင်၊ ကြည်လင်သော ကတ်များ၊ ခလုတ်များနှင့် ပါးလွှာသော အလင်းအနားပါ တဘ်ဘား။\nကာကွယ်မှု မျက်နှာပြင်သည် အလယ်တွင်ရှိပြီး ပိုကြီးသည်၊ စက်တိုင်းတွင် အတူတူပင်။</string>
     <string name="whatsNewOk">နားလည်ပါပြီ</string>
     <string name="whatsNewTitle">{version} တွင် အသစ်များ</string>
 </resources>

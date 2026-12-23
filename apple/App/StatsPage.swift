@@ -2,34 +2,30 @@ import SwiftUI
 
 #if !os(tvOS)
 /*
- * The Stats tab in the B design (the desktop's StatsPanel.js): today, 7 or
- * 30 days of what Shroudly opened (SiteHistory, written by the tunnel):
- * the traffic, the sites, how many on the first try; one bar a day; the top
- * five sites with the technique that worked; then Connections by site
- * (issue #74) and the people online now.
+ * The Stats tab, as the desktop app's (components/StatsPanel.js): before
+ * protection starts a line saying where the numbers come from; the people
+ * online now; download and upload as they go, each with its last minute
+ * drawn; connections, what got through, data and uptime two by two; and
+ * Connections by site under them, with search and blocking (issue #74).
+ * The counters come from ContentView, asked every two seconds while on.
  */
 struct StatsPage: View {
     let on: Bool
     let since: Date?
     let stats: EngineStats?
 
-    @State private var span = 7
-    @State private var h: SiteHistory.Summary?
+    @State private var down: [Double] = []
+    @State private var up: [Double] = []
+    @State private var last: (at: Date, down: Int64, up: Int64)?
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(spacing: 12) {
                 Text(tr("navStats"))
                     .font(.system(size: 30, weight: .bold))
                     .foregroundStyle(Theme.text)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
-                Picker(tr("statsSpan"), selection: $span) {
-                    ForEach([1, 7, 30], id: \.self) { n in
-                        Text(n == 1 ? tr("statsToday") : tr("statsDays", ["count": String(n)])).tag(n)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
                 if !on {
                     HStack(alignment: .top, spacing: 10) {
                         Image(systemName: "info.circle").foregroundStyle(Theme.accent)
@@ -40,147 +36,97 @@ struct StatsPage: View {
                     .font(.system(size: 13))
                     .padding(.horizontal, 14)
                     .padding(.vertical, 12)
-                    .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 14))
+                    .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: Theme.radiusSmall))
+                    .overlay(RoundedRectangle(cornerRadius: Theme.radiusSmall).stroke(Theme.accent.opacity(0.38), lineWidth: 1))
                 }
-                totals
-                daily
-                topSites
-                ConnectionsSection(on: on)
                 online
+                rates
+                // Two by two while each counter has the room its words need,
+                // one under the other once they would be squeezed (Pair).
+                Pair(a: Counter(icon: "link", label: tr("connections"), value: on ? number(stats?.active ?? 0) : "0",
+                                sub: tr("totalCount", ["count": on ? number(stats?.total ?? 0) : "0"])),
+                     b: Counter(icon: "checkmark.shield", label: tr("bypassed"), value: on ? number(stats?.desync ?? 0) : "0", sub: " "))
+                Pair(a: Counter(icon: "cylinder", label: tr("dataTransferred"),
+                                value: Self.bytes(on ? Double((stats?.down ?? 0) + (stats?.up ?? 0)) : 0)),
+                     b: Counter(icon: "clock", label: tr("uptime"), value: nil, since: on ? since : nil))
+                if on, let ads = stats?.blocked, ads > 0 {
+                    Counter(icon: "checkmark.shield", label: tr("adsBlocked"), value: number(ads))
+                }
+                ConnectionsSection(on: on)
             }
             .frame(maxWidth: 560)
             .padding(16)
             .frame(maxWidth: .infinity)
         }
         .macScrollBarHidden()
-        .task(id: span) {
-            while !Task.isCancelled {
-                SiteHistory.shared.reload()
-                let s = SiteHistory.shared.summary(span: span)
-                if s != h { h = s }
-                try? await Task.sleep(nanoseconds: 15_000_000_000)
-            }
-        }
-    }
-
-    private func box<C: View>(@ViewBuilder _ c: () -> C) -> some View {
-        c()
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))
-            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.line, lineWidth: 1))
-    }
-
-    private var totals: some View {
-        let pct = h?.firstTry.map { (Double($0) / 100).formatted(.percent.precision(.fractionLength(0))) } ?? "—"
-        return box {
-            HStack(alignment: .top, spacing: 12) {
-                ForEach([(Self.bytesIn(h?.traffic ?? 0), tr("dataTransferred")),
-                         ((h?.sites ?? 0).formatted(.number), tr("statsSites")),
-                         (pct, tr("statsFirstTry"))], id: \.1) { v, l in
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(v).font(.system(size: 16).monospacedDigit()).foregroundStyle(Theme.text).lineLimit(1).minimumScaleFactor(0.7)
-                        Text(l).font(.system(size: 12)).foregroundStyle(Theme.secondaryText).fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-        }
-    }
-
-    private var daily: some View {
-        let bars = Array((h?.bars ?? []).suffix(max(7, min(span, 30))))
-        let maxB = max(1, bars.map(\.bytes).max() ?? 1)
-        let many = bars.count > 7
-        return box {
-            VStack(spacing: 12) {
-                HStack {
-                    Text(tr("statsDaily"))
-                    Spacer(minLength: 8)
-                    if let t = bars.last { Text("\(Self.dayName(t.at)) · \(Self.bytesIn(t.bytes))") }
-                }
-                .font(.system(size: 12))
-                .foregroundStyle(Theme.secondaryText)
-                HStack(alignment: .bottom, spacing: many ? 3 : 10) {
-                    ForEach(Array(bars.enumerated()), id: \.element.day) { i, b in
-                        let now = i == bars.count - 1
-                        let label = !many ? Self.dayName(b.at) : (bars.count - 1 - i) % 7 == 0 ? Self.dayName(b.at, long: true) : ""
-                        VStack(spacing: 6) {
-                            GeometryReader { g in
-                                VStack(spacing: 0) {
-                                    Spacer(minLength: 0)
-                                    RoundedRectangle(cornerRadius: 4)
-                                        .fill(now ? Theme.accent : Theme.accent.opacity(0.25))
-                                        .frame(height: max(3, g.size.height * CGFloat(b.bytes) / CGFloat(maxB)))
-                                }
-                            }
-                            .frame(height: 88)
-                            Text(label.isEmpty ? " " : label)
-                                .font(.system(size: many ? 10 : 11, weight: now ? .semibold : .regular))
-                                .foregroundStyle(now ? Theme.accent : Theme.faintText)
-                                .lineLimit(1)
-                                .fixedSize()
-                                .frame(maxWidth: .infinity)
-                        }
-                    }
-                }
-                .environment(\.layoutDirection, .leftToRight)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(bars.map { "\(Self.dayName($0.at, long: true)): \(Self.bytesIn($0.bytes))" }.joined(separator: ", "))
-            }
-        }
-    }
-
-    private var topSites: some View {
-        let top = h?.top ?? []
-        let maxB = max(1, top.first?.bytes ?? 1)
-        return box {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(tr("statsTopSites")).font(.system(size: 12)).foregroundStyle(Theme.secondaryText).padding(.bottom, 4)
-                if top.isEmpty {
-                    Text(tr("statsNoneYet")).font(.system(size: 12)).foregroundStyle(Theme.faintText).padding(.vertical, 10)
-                }
-                ForEach(Array(top.enumerated()), id: \.element.host) { i, s in
-                    if i > 0 { Rectangle().fill(Theme.line).frame(height: 1) }
-                    HStack(alignment: .top, spacing: 12) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(s.host).font(.system(size: 14, weight: .semibold)).foregroundStyle(Theme.text).lineLimit(1)
-                            GeometryReader { g in
-                                ZStack(alignment: .leading) {
-                                    RoundedRectangle(cornerRadius: 2).fill(Theme.cardRaised)
-                                    RoundedRectangle(cornerRadius: 2).fill(Theme.accent)
-                                        .frame(width: max(3, g.size.width * CGFloat(s.bytes) / CGFloat(maxB)))
-                                }
-                            }
-                            .frame(height: 4)
-                        }
-                        VStack(alignment: .trailing, spacing: 4) {
-                            Text(Self.bytesIn(s.bytes)).font(.system(size: 16).monospacedDigit()).foregroundStyle(Theme.text).lineLimit(1)
-                            Text(s.technique.isEmpty ? "—" : s.technique).font(.system(size: 11)).foregroundStyle(Theme.secondaryText).lineLimit(1)
-                        }
-                        .frame(width: 104, alignment: .trailing)
-                    }
-                    .padding(.vertical, 10)
-                }
-            }
-        }
+        .onChange(of: stats) { s in sample(s) }
+        .onChange(of: on) { _ in down = []; up = []; last = nil }
     }
 
     /* The people using Shroudly now, worldwide (the tunnel's live count). */
     private var online: some View {
         HStack(spacing: 12) {
-            Circle().fill(Theme.ok).frame(width: 8, height: 8)
-            Text(tr("onlineNow")).font(.system(size: 13)).foregroundStyle(Theme.secondaryText)
+            ZStack(alignment: .topTrailing) {
+                Image(systemName: "person.2")
+                    .font(.system(size: 15, weight: .medium))
+                    .foregroundStyle(Theme.ok)
+                    .frame(width: 36, height: 36)
+                    .background(Theme.ok.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+                Circle().fill(Theme.ok).frame(width: 9, height: 9)
+                    .overlay(Circle().stroke(Theme.card, lineWidth: 2))
+                    .offset(x: 2, y: -2)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(tr("onlineNow")).font(.system(size: 12.5, weight: .medium)).foregroundStyle(Theme.secondaryText)
+                Text(tr("onlineNowDesc")).font(.system(size: 11.5)).foregroundStyle(Theme.faintText)
+            }
             Spacer(minLength: 8)
             Text(on ? (stats?.online.map { $0.formatted(.number) } ?? "—") : "—")
-                .font(.system(size: 16).monospacedDigit())
+                .font(.system(size: 24, weight: .semibold).monospacedDigit())
                 .foregroundStyle(Theme.text)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.line, lineWidth: 1))
+        .padding(16)
+        .panel(Theme.radius)
+        .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
     }
+
+    private var rates: some View {
+        VStack(spacing: 16) {
+            Rate(icon: "arrow.down", label: tr("download"), value: rate(down.last), color: Theme.accent, data: down)
+            Rate(icon: "arrow.up", label: tr("upload"), value: rate(up.last), color: Theme.secondaryText, data: up)
+        }
+        .padding(16)
+        .panel(Theme.radius)
+        .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
+    }
+
+    /* Bytes a second from two readings in a row; the last 30 kept. */
+    private func sample(_ s: EngineStats?) {
+        guard on, let s else { return }
+        let now = Date()
+        if let l = last, now.timeIntervalSince(l.at) > 0.2 {
+            let dt = now.timeIntervalSince(l.at)
+            down.append(max(0, Double(s.down - l.down) / dt))
+            up.append(max(0, Double(s.up - l.up) / dt))
+            if down.count > 30 { down.removeFirst(down.count - 30) }
+            if up.count > 30 { up.removeFirst(up.count - 30) }
+        }
+        last = (now, s.down, s.up)
+    }
+
+    private func rate(_ v: Double?) -> String { "\(Self.bytes(v ?? 0))/s" }
+
+    /* As the desktop writes them (components/StatsPanel.js fmtBytes): 0 B,
+     * 512 B, 1.5 KB, 23 MB. */
+    static func bytes(_ n: Double) -> String {
+        guard n > 0 else { return "0 B" }
+        let units = ["B", "KB", "MB", "GB", "TB"]
+        var v = n, i = 0
+        while v >= 1024 && i < units.count - 1 { v /= 1024; i += 1 }
+        return String(format: v < 10 && i > 0 ? "%.1f %@" : "%.0f %@", v, units[i])
+    }
+
+    private func number(_ v: Int64) -> String { v.formatted(.number) }
 
     /* Bytes in the language's own number style ("1,8 GB" in Turkish). */
     static func bytesIn(_ n: Int64) -> String {
@@ -192,18 +138,126 @@ struct StatsPage: View {
         return "\(v.formatted(.number.precision(.fractionLength(d)))) \(units[i])"
     }
 
-    static func dayName(_ d: Date, long: Bool = false) -> String {
-        d.formatted(long ? .dateTime.day().month(.abbreviated) : .dateTime.weekday(.abbreviated))
+
+    private struct Rate: View {
+        let icon: String
+        let label: String
+        let value: String
+        let color: Color
+        let data: [Double]
+
+        var body: some View {
+            VStack(spacing: 8) {
+                HStack {
+                    Label(label, systemImage: icon)
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(Theme.secondaryText)
+                    Spacer()
+                    Text(value)
+                        .font(.system(size: 17, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(color)
+                }
+                Spark(data: data, color: color)
+                    .frame(height: 34)
+            }
+        }
     }
 
-    /* As the desktop writes them (components/StatsPanel.js fmtBytes): 0 B,
-     * 512 B, 1.5 KB, 23 MB. */
-    static func bytes(_ n: Double) -> String {
-        guard n > 0 else { return "0 B" }
-        let units = ["B", "KB", "MB", "GB", "TB"]
-        var v = n, i = 0
-        while v >= 1024 && i < units.count - 1 { v /= 1024; i += 1 }
-        return String(format: v < 10 && i > 0 ? "%.1f %@" : "%.0f %@", v, units[i])
+    /* The last minute of a rate: a line over a dashed floor. */
+    private struct Spark: View {
+        let data: [Double]
+        let color: Color
+
+        var body: some View {
+            GeometryReader { g in
+                ZStack(alignment: .bottom) {
+                    Path { p in
+                        p.move(to: CGPoint(x: 0, y: g.size.height - 1))
+                        p.addLine(to: CGPoint(x: g.size.width, y: g.size.height - 1))
+                    }
+                    .stroke(Theme.lineStrong, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                    if data.count > 1 {
+                        let top = max(data.max() ?? 1, 1)
+                        Path { p in
+                            for (i, v) in data.enumerated() {
+                                let x = g.size.width * CGFloat(i) / CGFloat(max(data.count - 1, 1))
+                                let y = (g.size.height - 2) * (1 - CGFloat(v / top)) + 1
+                                if i == 0 { p.move(to: CGPoint(x: x, y: y)) } else { p.addLine(to: CGPoint(x: x, y: y)) }
+                            }
+                        }
+                        .stroke(color, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
+                    }
+                }
+            }
+        }
+    }
+
+    /* Two boxes side by side while each still has the room its words need,
+     * else one under the other: decided by what is in them, not the screen
+     * (a large text size, a long language or a narrow phone). */
+    private struct Pair<A: View, B: View>: View {
+        let a: A
+        let b: B
+
+        var body: some View {
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top, spacing: 12) {
+                    a.frame(minWidth: 140)
+                    b.frame(minWidth: 140)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: 12) { a; b }
+            }
+        }
+    }
+
+    private struct Counter: View {
+        let icon: String
+        let label: String
+        let value: String?
+        var sub: String? = nil
+        var since: Date? = nil
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 6) {
+                Label(label, systemImage: icon)
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundStyle(Theme.secondaryText)
+                    .lineLimit(1)
+                Group {
+                    if let value {
+                        Text(value)
+                    } else if let since {
+                        TimelineView(.periodic(from: since, by: 1)) { ctx in
+                            Text(Self.duration(ctx.date.timeIntervalSince(since)))
+                        }
+                    } else {
+                        Text("—")
+                    }
+                }
+                .font(.system(size: 24, weight: .semibold).monospacedDigit())
+                .foregroundStyle(Theme.text)
+                .lineLimit(1)
+                if let sub {
+                    Text(sub)
+                        .font(.system(size: 12))
+                        .foregroundStyle(Theme.faintText)
+                        .lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .padding(16)
+            .panel(Theme.radius)
+            .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
+            .accessibilityElement(children: .combine)
+        }
+
+        /* 0:08, 12:34, 1:02:03, as the desktop and Android show it. */
+        static func duration(_ t: TimeInterval) -> String {
+            let s = max(0, Int(t))
+            let h = s / 3600, m = (s % 3600) / 60, sec = s % 60
+            return h > 0 ? String(format: "%d:%02d:%02d", h, m, sec) : String(format: "%d:%02d", m, sec)
+        }
     }
 }
 
@@ -286,7 +340,7 @@ struct ConnectionsSection: View {
             }
         }
         .padding(16)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.radius))
+        .panel(Theme.radius)
         .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
         .task(id: on) {
             while !Task.isCancelled {

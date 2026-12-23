@@ -115,7 +115,7 @@ struct ContentView: View {
             switch UserDefaults.standard.string(forKey: "ShroudlyScreen") {
             case "help": helpDue = true
             case "whatsnew": newsVersion = version; showNews = true; return
-            case "on", "off": return
+            case "on", "off", "warn-national", "warn-server", "exit": return
             default: break
             }
             #endif
@@ -169,6 +169,15 @@ struct ContentView: View {
     #else
     static let compact = false
     #endif
+    /* An iPad: the Protection column larger, not a phone's in the middle
+     * of a big screen (the desktop's grows the same way, globals.css). */
+    static var pad: Bool {
+        #if os(iOS)
+        UIDevice.current.userInterfaceIdiom == .pad
+        #else
+        false
+        #endif
+    }
 
     /* Apple TV: its own layout, for the remote's focus. iPhone, iPad and the
      * Mac: the desktop app's pages (components/ControlPanel.js, app/page.js),
@@ -183,8 +192,8 @@ struct ContentView: View {
                 .tabItem { Image("TabMark").accessibilityLabel(tr("navProtection")) }.tag(0)
             NavigationStack { tvStats }
                 .tabItem { Image(systemName: "chart.bar").accessibilityLabel(tr("navStats")) }.tag(1)
-            NavigationStack { TVPage(title: tr("navSettings"), symbol: "gearshape") { SettingsView() } }
-                .tabItem { Image(systemName: "gearshape").accessibilityLabel(tr("navSettings")) }.tag(2)
+            NavigationStack { TVPage(title: tr("navSettings"), symbol: "slider.vertical.3") { SettingsView() } }
+                .tabItem { Image(systemName: "slider.vertical.3").accessibilityLabel(tr("navSettings")) }.tag(2)
             NavigationStack { TVPage(title: tr("followTitle"), symbol: "person.2", text: "\(tr("followDesc"))\n\n\(tr("followTv"))") { FollowView() } }
                 .tabItem { Image(systemName: "person.2").accessibilityLabel(tr("navFollow")) }.tag(3)
             NavigationStack { TVPage(title: "Shroudly", text: "\(tr("versionLabel", ["version": Diagnostics.version]))\n\(tr("madeBy"))") { AboutView() } }
@@ -215,19 +224,21 @@ struct ContentView: View {
     }
 
     #if os(tvOS)
-    /* Apple TV's Protection: the logo and status on top, the orb (the
-     * remote's switch) and what it says beside the card and the counters. */
+    /* Apple TV's Protection, as on every other screen (the desktop's
+     * ControlPanel.js, the iPhone, Android TV): one column in the middle,
+     * the orb (the remote's switch) and the state, then the three numbers
+     * while on; the counters themselves are under Stats. */
     private var tvHome: some View {
         ZStack {
             Theme.background.ignoresSafeArea()
-            HStack(alignment: .center, spacing: 90) {
+            VStack(spacing: 30) {
                 status
-                    .frame(width: 560)
-                VStack(spacing: 24) {
-                    card
-                    tvCounters(full: false)
+                    .frame(maxWidth: 760)
+                card
+                    .frame(maxWidth: 760)
+                if phase == .on, !hasCard, controller.notice == nil {
+                    homeTiles.frame(maxWidth: 760)
                 }
-                .frame(maxWidth: 900)
             }
             .padding(.horizontal, 90)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -270,7 +281,7 @@ struct ContentView: View {
             switch self {
             case .protection: return "shield"
             case .stats: return "chart.bar"
-            case .settings: return "gearshape"
+            case .settings: return "slider.vertical.3"
             case .logs: return "list.bullet.rectangle"
             case .follow: return "person.2"
             case .about: return "info.circle"
@@ -341,8 +352,10 @@ struct ContentView: View {
         }
     }
 
+    #endif
     /* What opened; believable numbers in a debug build's screenshots. */
     private var openedNow: Int { watch.preview ? 12 : controller.opened }
+    #if !os(tvOS)
     private var lastOpenedNow: TunnelController.Opened? {
         watch.preview ? TunnelController.Opened(host: "discord.com", strategy: "tlsrec", ms: 1240, at: Self.previewSince.addingTimeInterval(40 * 60)) : controller.lastOpened
     }
@@ -368,11 +381,9 @@ struct ContentView: View {
         GeometryReader { screen in
             ScrollView {
                 VStack(spacing: 0) {
+                    // No name over the button (the tab bar says where you
+                    // are); the network, when known, quietly in the middle.
                     HStack(spacing: 8) {
-                        Text(tr("navProtection"))
-                            .font(.system(size: 16))
-                            .foregroundStyle(Theme.text)
-                        Spacer(minLength: 8)
                         if let k = watch.kind {
                             Label(k == "wifi" ? "Wi-Fi" : k == "cellular" ? tr("netMobile") : tr("netWired"),
                                   systemImage: k == "wifi" ? "wifi" : k == "cellular" ? "antenna.radiowaves.left.and.right" : "cable.connector")
@@ -384,7 +395,7 @@ struct ContentView: View {
                     .padding(.horizontal, 20)
                     .padding(.top, 14)
                     Spacer(minLength: Self.compact ? 12 : 24)
-                    PowerOrb(look: orbLook, size: Self.compact ? 120 : 140) { toggle() }
+                    PowerOrb(look: orbLook, size: Self.pad ? 180 : Self.compact ? 120 : 140) { toggle() }
                         .accessibilityLabel(controller.phase == .off ? tr("start") : tr("stop"))
                         #if os(iOS)
                         // A firm tap when it is on, a light one when off.
@@ -394,7 +405,7 @@ struct ContentView: View {
                         #endif
                     VStack(spacing: 8) {
                         Text(title)
-                            .font(.system(size: Self.compact ? 26 : 32, weight: .bold))
+                            .font(.system(size: Self.pad ? 40 : Self.compact ? 26 : 32, weight: .bold))
                             .foregroundStyle(phase == .on && orbLook == .warn ? Theme.warn : Theme.text)
                             .multilineTextAlignment(.center)
                             .accessibilityAddTraits(.isHeader)
@@ -424,7 +435,7 @@ struct ContentView: View {
                             .buttonStyle(.plain)
                         }
                     }
-                    .frame(maxWidth: 440)
+                    .frame(maxWidth: Self.pad ? 560 : 440)
                     .padding(.horizontal, 16)
                     .padding(.top, 20)
                     Spacer(minLength: 0)
@@ -467,10 +478,11 @@ struct ContentView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Theme.card))
+        .panel(18)
         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.line, lineWidth: 1))
     }
 
+    #endif
     /* "9.9 s", "2 h 14 min" in the user's language (short units; Turkish and
      * Azerbaijani without the closing dot, as the desktop's unit()). */
     static func unit(_ v: Double, _ u: UnitDuration) -> String {
@@ -492,6 +504,7 @@ struct ContentView: View {
         let mm = unit(Double(m), .minutes)
         return h > 0 ? "\(unit(Double(h), .hours)) \(mm)" : mm
     }
+    #if !os(tvOS)
 
     /* Under the title: the desktop's words for the state, or what the
      * engine is doing now (your own server, the last way out). */
@@ -503,6 +516,16 @@ struct ContentView: View {
         return ""
     }
 
+    #endif
+    /* The traffic carried, as the Stats page writes it. */
+    private static func carried(_ n: Int64) -> String {
+        #if os(tvOS)
+        return TVStats.bytes(Double(n))
+        #else
+        return StatsPage.bytesIn(n)
+        #endif
+    }
+
     /* While it works, three numbers that move, as on the desktop: blocked
      * sites opened, how long it has been on, the traffic it carried. */
     private var homeTiles: some View {
@@ -512,22 +535,23 @@ struct ContentView: View {
             HStack(alignment: .top, spacing: 8) {
                 ForEach([(openedNow.formatted(.number), tr("homeSitesOpened")),
                          (since.map { Self.spoken(Date().timeIntervalSince($0)) } ?? "–", tr("uptime")),
-                         (StatsPage.bytesIn((st?.up ?? 0) + (st?.down ?? 0)), tr("dataTransferred"))], id: \.1) { v, l in
+                         (Self.carried((st?.up ?? 0) + (st?.down ?? 0)), tr("dataTransferred"))], id: \.1) { v, l in
                     VStack(spacing: 4) {
-                        Text(v).font(.system(size: 17, weight: .semibold).monospacedDigit()).foregroundStyle(Theme.text)
+                        Text(v).font(.system(size: Theme.isTV ? 34 : Self.pad ? 22 : 17, weight: .semibold).monospacedDigit()).foregroundStyle(Theme.text)
                             .lineLimit(1).minimumScaleFactor(0.7)
-                        Text(l).font(.system(size: 12)).foregroundStyle(Theme.secondaryText)
+                        Text(l).font(.system(size: Theme.isTV ? 22 : Self.pad ? 14 : 12)).foregroundStyle(Theme.secondaryText)
                             .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity)
                 }
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, 14)
-            .background(RoundedRectangle(cornerRadius: 18).fill(Theme.card))
+            .padding(.vertical, Theme.isTV ? 26 : 14)
+            .panel(18)
             .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.line, lineWidth: 1))
         }
     }
+    #if !os(tvOS)
 
     /* "A Codeshare product", as under the desktop's tabs: here at the foot
      * of Protection, the system's tabs having no room under them. */
@@ -583,7 +607,7 @@ struct ContentView: View {
 
     /* Debug builds' screenshots: believable numbers instead of dashes. */
     private static let previewSince = Date().addingTimeInterval(-(42 * 60 + 17))
-    private static let previewStats = EngineStats(["conns_active": 14, "conns_total": 386, "blocked": 37, "bytes_down": 248_000_000, "bytes_up": 19_400_000, "online": 1_204])
+    private static let previewStats = EngineStats(["conns_active": 14, "conns_total": 386, "desync": 212, "blocked": 37, "bytes_down": 248_000_000, "bytes_up": 19_400_000, "online": 1_204])
 
     private var hasCard: Bool {
         phase == .on && (watch.ownServerDown != nil || watch.national != nil || controller.dnsAround || controller.torAsk != nil || (helpDue && controller.notice == nil && !Theme.isTV))
@@ -700,7 +724,7 @@ private struct Warning: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14))
+        .panel(14)
         .padding(.horizontal, 16)
         .accessibilityElement(children: .combine)
     }
@@ -732,7 +756,7 @@ private struct HelpCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14))
+        .panel(14)
         .padding(.horizontal, 16)
     }
 }
@@ -765,7 +789,7 @@ private struct TorAskCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14))
+        .panel(14)
         .padding(.horizontal, 16)
     }
 }
@@ -891,7 +915,7 @@ struct LogsView: View {
             .font(.system(size: 14))
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+            .panel(12)
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.line, lineWidth: 1))
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
@@ -981,7 +1005,7 @@ struct LogsView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))
+        .panel(18)
         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.line, lineWidth: 1))
         .textSelection(.enabled)
     }
@@ -995,7 +1019,7 @@ struct LogsView: View {
                 .foregroundStyle(Theme.secondaryText)
                 .padding(.horizontal, 11)
                 .padding(.vertical, 7)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.radiusSmall))
+                .panel(Theme.radiusSmall)
                 .overlay(RoundedRectangle(cornerRadius: Theme.radiusSmall).stroke(Theme.line, lineWidth: 1))
         }
         .buttonStyle(.plain)

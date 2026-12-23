@@ -117,6 +117,7 @@
     <string name="appSection">اپلیکېشن</string>
     <string name="autoRawBlocked">دا شبکه د {app} اپ اړیکې دروي، او د Shroudly هېڅ تخنیک بریالی نه شو. د {app} اپ خپل پراکسي تنظیم یا VPN وکاروئ.</string>
     <string name="autoRawUnreachable">{app} اپ خپلو سرورونو ته نه شي رسېدلی: دا شبکه د هغوی پتې بندوي، او Shroudly له بل ځای څخه د سرور پرته له دې خنډه نه شي تېرېدلی. د {app} اپ خپل پراکسي تنظیم یا VPN وکاروئ.</string>
+    <string name="bypassed">خلاص شوي</string>
     <string name="connections">اړیکې</string>
     <string name="connsAdAllow">پرېږده</string>
     <string name="connsAdStopped">{count} ځله ودرول شو</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">که ځواب هم ورنکړي، له بل هېڅ سرور نه پوښتل کېږي: بیا د نومونو لټونونه تر هغه ناکامېږي چې ځواب ورکړي. د یوه سرور د ازمویلو لپاره، یا کله چې بل هېڅوک باید ستاسو لټونونه ونه ویني.</string>
     <string name="dnsServerUse">کارول</string>
     <string name="dnsServerUseAnyway">بیا هم وکاروئ</string>
+    <string name="download">ډاونلوډ</string>
     <string name="excludedApps">هغه اپونه چې له Shroudly څخه نه تېرېږي</string>
     <string name="excludedAppsCount">هغه اپونه چې له Shroudly څخه نه تېرېږي: {count}</string>
     <string name="excludedAppsDesc">د هغوی ټرافیک له Shroudly پرته مستقیم وځي: د بېلګې په توګه یوه لوبه چې ورته اړتیا نه لري.</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">Shroudly تعقیب کړئ</string>
     <string name="followTv">دا په خپل تلیفون یا کمپیوټر کې پرانیزئ:</string>
     <string name="footerProduct">د {brand} محصول</string>
+    <string name="glassSurface">اوبلنه ښیښه</string>
+    <string name="glassSurfaceDesc">کارتونه، تڼۍ او د ټبونو پټه د نري روښانه څنډې لرونکي روڼ ښیښې څخه، لکه د Apple په وسیلو کې. متن خپل رنګونه ساتي، نو هیڅ شی په لوستلو کې ستونزمن نه کېږي.</string>
     <string name="helpNudgeBodyPhone">یو وړیا اپ د هغو هېوادونو خلکو ته چې انټرنېټ سانسوروي اجازه ورکوي چې د بندیزونو د تېرولو لپاره د دې ټیلیفون د اړیکې یوه کوچنۍ برخه وکاروي. ستاسو لپاره خوندي ده: دوی ستاسو ټیلیفون یا شبکې ته نه شي رسېدای، او هغه سایټونه چې دوی یې پرانیزي هېڅکله ستاسو پته نه ګوري.</string>
     <string name="helpNudgeShow">وښیه</string>
     <string name="helpNudgeTitle">غواړئ په سانسور شویو هېوادونو کې له خلکو سره مرسته وکړئ؟</string>
@@ -309,15 +313,7 @@
     <string name="start">ساتنه پیل کړئ</string>
     <string name="startFailed">ساتنه پیل نه شوه</string>
     <string name="starting">پیلېږي…</string>
-    <string name="statsDaily">ورځنۍ ترافیک</string>
-    <string name="statsDays">{count} ورځې</string>
-    <string name="statsFirstTry">په لومړۍ هڅه کې</string>
     <string name="statsInactiveHint">د ژوندي ټرافیک د لیدو لپاره ساتنه پیل کړئ.</string>
-    <string name="statsNoneYet">هغه سایټونه چې Shroudly یې د بندیز سره سره خلاصوي دلته ښکاري.</string>
-    <string name="statsSites">سایټونه</string>
-    <string name="statsSpan">موده</string>
-    <string name="statsToday">نن</string>
-    <string name="statsTopSites">تر ټولو ډېر خلاص شوي سایټونه</string>
     <string name="stop">ساتنه ودروئ</string>
     <string name="stopping">درېږي…</string>
     <string name="stratAuto">اتومات (سپارښتل شوی)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">آیا {host} د Tor له لارې پرانیستل شي؟</string>
     <string name="torAskUnknownApp">د یوه اپ سرورونه ({addr})</string>
     <string name="torAskYes">Tor وکاروئ</string>
+    <string name="torBridgeStore">د پلونو زېرمه</string>
+    <string name="torBridgeStoreDesc">په سلګونو تازه Tor پلونه چې هر ۲۴ ساعته نوي کېږي. Tor له خپلو پلونو سره یو څو یې هم ازمايي.</string>
+    <string name="torBridgeStoreFailed">نوي پلونه ونه اخیستل شول؛ وروستي ساتل شوي.</string>
+    <string name="torBridgeStoreNever">لا نه دي اخیستل شوي · تر څو چې دا روښانه وي هر ۲۴ ساعته اخیستل کېږي</string>
+    <string name="torBridgeStoreUpdate">تازه کول</string>
+    <string name="torBridgeStoreUpdated">تازه شو {time} · هر ۲۴ ساعته</string>
+    <string name="torBridgeStoreUpdating">تازه کېږي…</string>
     <string name="torOwnBridges">خپل پلونه</string>
     <string name="torOwnBridgesDesc">چېرې چې Snowflake او د Tor عادي پلونه بند وي، هغه پلونه چې مو له bridges.torproject.org، د ټیلیګرام بوټ ‎@GetBridgesBot یا له یوه ملګري اخیستي، په هره کرښه کې یو، دلته ولګوئ (obfs4، webtunnel، snowflake، meek). Tor لومړی دوی ازمیي.</string>
     <string name="torOwnBridgesDropped">پرېښودل شوې کرښې (پل نه دي): {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">وروسته</string>
     <string name="updReady">{version} نسخه د نصبولو لپاره چمتو ده</string>
     <string name="updRestartNow">اوس بیا پیل کړئ</string>
+    <string name="upload">اپلوډ</string>
     <string name="uptime">د کار موده</string>
     <string name="versionLabel">نسخه {version}</string>
     <string name="wasBlocked">بند و</string>
-    <string name="whatsNewAndroid">ټولې پاڼې د کمپیوټر په څېر له سره جوړې شوې: د ساتنې پاڼه ستاسو شبکه، خلاص شوي سایټونه او وروستی یې ښيي؛ احصایې نن، دا اونۍ یا دا میاشت ستاسو د ډېرو کارېدونکو سایټونو سره ښيي؛ لاګونه اسانه لوستل او لټول کېږي.</string>
+    <string name="whatsNewAndroid">احصایې خپلې پخوانۍ پاڼې ته راستنې شوې: د ډاونلوډ او اپلوډ ژوندۍ چټکتیا، څلور شمېرونکي، د سایټ له مخې اړیکې او آنلاین خلک.\nد Tor پلونه: سلګونه تازه پلونه، هر ۲۴ ساعته نوي کېږي؛ امستنې ښيي چې څومره دي او په لاس یې تازه کولی شي.\nپه امستنو ← د ټینګار رنګ کې نوی: اوبلنه ښیښه، له روڼو کارتونو، تڼیو او نری روښانه څنډې لرونکې ټب پټې سره.\nد ساتنې پرده په منځ کې او لویه ده، په هر وسیله یو شان.</string>
     <string name="whatsNewOk">پوه شوم</string>
     <string name="whatsNewTitle">په {version} کې نوي څه</string>
 </resources>

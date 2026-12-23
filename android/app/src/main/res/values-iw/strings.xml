@@ -117,6 +117,7 @@
     <string name="appSection">אפליקציה</string>
     <string name="autoRawBlocked">הרשת הזו עוצרת את החיבורים של אפליקציית {app}, ואף אחת מהשיטות של Shroudly לא הצליח לעבור. יש להשתמש בהגדרת ה-Proxy המובנית ב-{app} או ב-VPN.</string>
     <string name="autoRawUnreachable">אפליקציית {app} לא מצליחה להגיע לשרתים שלה: הרשת הזו חוסמת את הכתובות שלהם, ו-Shroudly לא יכול לעקוף את זה בלי שרת במקום אחר. יש להשתמש בהגדרת ה-Proxy המובנית ב-{app} או ב-VPN.</string>
+    <string name="bypassed">נעקפו</string>
     <string name="connections">חיבורים</string>
     <string name="connsAdAllow">לאפשר</string>
     <string name="connsAdStopped">נעצר {count} פעמים</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">אף שרת אחר לא נשאל, גם כשהוא לא עונה: אז חיפושי שמות נכשלים עד שהוא עונה. לבדיקת שרת, או כשאף אחד אחר לא אמור לראות את החיפושים שלך.</string>
     <string name="dnsServerUse">שימוש</string>
     <string name="dnsServerUseAnyway">להשתמש בכל זאת</string>
+    <string name="download">הורדה</string>
     <string name="excludedApps">אפליקציות שעוקפות את Shroudly</string>
     <string name="excludedAppsCount">אפליקציות שעוקפות את Shroudly: {count}</string>
     <string name="excludedAppsDesc">התעבורה שלהן יוצאת ישירות, בלי לעבור דרך Shroudly: למשל משחק שלא צריך אותו.</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">עקבו אחרי Shroudly</string>
     <string name="followTv">פתחו אותם בטלפון או במחשב:</string>
     <string name="footerProduct">מוצר של {brand}</string>
+    <string name="glassSurface">אפקט זכוכית</string>
+    <string name="glassSurfaceDesc">כרטיסים, כפתורים וסרגל הלשוניות מזכוכית שקופה עם שוליים דקים ומוארים, כמו במכשירי Apple. הטקסט שומר על צבעיו, כך ששום דבר לא נעשה קשה יותר לקריאה.</string>
     <string name="helpNudgeBodyPhone">אפליקציה חינמית מאפשרת לאנשים במדינות שמצנזרות את האינטרנט להשתמש במעט מהחיבור של הטלפון הזה כדי לעקוף את החסימות. זה בטוח בשבילכם: הם לא יכולים להגיע לטלפון או לרשת שלכם, והאתרים שהם פותחים אף פעם לא רואים את הכתובת שלכם.</string>
     <string name="helpNudgeShow">הראו לי</string>
     <string name="helpNudgeTitle">לעזור לאנשים במדינות עם צנזורה?</string>
@@ -309,15 +313,7 @@
     <string name="start">להפעיל הגנה</string>
     <string name="startFailed">לא ניתן היה להפעיל את ההגנה</string>
     <string name="starting">מפעיל…</string>
-    <string name="statsDaily">תעבורה ביום</string>
-    <string name="statsDays">{count} ימים</string>
-    <string name="statsFirstTry">בניסיון הראשון</string>
     <string name="statsInactiveHint">כדי לראות תעבורה בזמן אמת, יש להפעיל את ההגנה.</string>
-    <string name="statsNoneYet">אתרים ש-Shroudly פותח למרות החסימה יופיעו כאן.</string>
-    <string name="statsSites">אתרים</string>
-    <string name="statsSpan">תקופה</string>
-    <string name="statsToday">היום</string>
-    <string name="statsTopSites">האתרים שנפתחו הכי הרבה</string>
     <string name="stop">להפסיק הגנה</string>
     <string name="stopping">עוצר…</string>
     <string name="stratAuto">אוטומטי (מומלץ)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">לפתוח את {host} דרך Tor?</string>
     <string name="torAskUnknownApp">השרתים של אפליקציה ({addr})</string>
     <string name="torAskYes">להשתמש ב-Tor</string>
+    <string name="torBridgeStore">מאגר גשרים</string>
+    <string name="torBridgeStoreDesc">מאות גשרי Tor טריים, מתחדשים כל 24 שעות. Tor מנסה כמה מהם יחד עם שלו.</string>
+    <string name="torBridgeStoreFailed">לא ניתן היה להוריד גשרים חדשים; האחרונים נשמרו.</string>
+    <string name="torBridgeStoreNever">עוד לא הורדו · מורדים כל 24 שעות כל עוד זה פועל</string>
+    <string name="torBridgeStoreUpdate">עדכון</string>
+    <string name="torBridgeStoreUpdated">עודכן {time} · כל 24 שעות</string>
+    <string name="torBridgeStoreUpdating">מעדכן…</string>
     <string name="torOwnBridges">הגשרים שלך</string>
     <string name="torOwnBridgesDesc">היכן ש-Snowflake והגשרים הרגילים של Tor חסומים, הדבק גשרים שקיבלת מ-bridges.torproject.org, מבוט הטלגרם ‎@GetBridgesBot או מחבר, אחד בכל שורה (obfs4,‏ webtunnel,‏ snowflake,‏ meek). Tor מנסה אותם קודם.</string>
     <string name="torOwnBridgesDropped">שורות שהושמטו (לא גשר): {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">אחר כך</string>
     <string name="updReady">גרסה {version} מוכנה להתקנה</string>
     <string name="updRestartNow">להפעיל מחדש עכשיו</string>
+    <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
     <string name="wasBlocked">היה חסום</string>
-    <string name="whatsNewAndroid">כל המסכים עוצבו מחדש, כמו במחשב: מסך ההגנה מציג את הרשת שלך, את האתרים שנפתחו ואת האחרון; הסטטיסטיקה מראה את היום, השבוע או החודש עם האתרים המובילים שלך; קל יותר לקרוא ולחפש ביומן.</string>
+    <string name="whatsNewAndroid">הסטטיסטיקה חזרה לדף הקודם: מהירות הורדה והעלאה בזמן אמת, ארבעת המונים, חיבורים לפי אתר ומי מחובר.\nגשרי Tor: מאות גשרים טריים, מתחדשים כל 24 שעות; ההגדרות מראות כמה יש ומאפשרות לעדכן אותם ידנית.\nחדש בהגדרות ← צבע הדגשה: אפקט זכוכית, עם כרטיסים, כפתורים וסרגל לשוניות שקופים ושוליים מוארים דקים.\nמסך ההגנה ממורכז וגדול יותר, זהה בכל מכשיר.</string>
     <string name="whatsNewOk">הבנתי</string>
     <string name="whatsNewTitle">מה חדש בגרסה {version}</string>
 </resources>

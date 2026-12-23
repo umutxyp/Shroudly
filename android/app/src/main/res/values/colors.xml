@@ -34,4 +34,8 @@
     <color name="warn">#FFB45309</color>
     <color name="danger">#FFC8211F</color>
     <color name="launcher_bg">#FF0B0F17</color>
+    <!-- Liquid glass (Surface.Glass): the card's fill and its lit edge. -->
+    <color name="glass_fill_start">#D9FFFFFF</color>
+    <color name="glass_fill_end">#A6FFFFFF</color>
+    <color name="glass_edge">#260F1E3C</color>
 </resources>

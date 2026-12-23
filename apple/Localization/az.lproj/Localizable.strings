@@ -79,6 +79,8 @@
 "followTitle" = "Shroudly-ni izlə";
 "followTv" = "Bunları telefonunuzda və ya kompüterinizdə açın:";
 "footerProduct" = "{brand} məhsulu";
+"glassSurface" = "Maye şüşə";
+"glassSurfaceDesc" = "Kartlar, düymələr və alt menyu Apple cihazlarındakı kimi nazik parlaq kənarlı şəffaf şüşədən. Yazılar öz rənglərini saxlayır, heç nə oxunmağı çətinləşmir.";
 "helpNudgeBodyPhone" = "Pulsuz bir tətbiq interneti senzura edən ölkələrdəki insanlara blokları keçmək üçün bu telefonun bağlantısının kiçik bir hissəsindən istifadə etməyə imkan verir. Sizin üçün təhlükəsizdir: onlar telefonunuza və ya şəbəkənizə çata bilmir, açdıqları saytlar isə heç vaxt sizin ünvanınızı görmür.";
 "helpNudgeShow" = "Göstər";
 "helpNudgeTitle" = "Senzuralı ölkələrdəki insanlara kömək etmək istəyirsiniz?";
@@ -143,6 +145,7 @@
 "noticeClose" = "Bağla";
 "noticeOpen" = "Aç";
 "onlineNow" = "İndi onlayn";
+"onlineNowDesc" = "Hazırda bütün dünyada Shroudly istifadə edən insanlar";
 "openSourceDesc" = "Shroudly pulsuzdur və MIT lisenziyası ilə açıq mənbəlidir: hər kəs onun kodunu oxuya, yoxlaya və yığa bilər.";
 "openSourceTitle" = "Açıq mənbə";
 "orbOff" = "Sönülü";
@@ -213,15 +216,7 @@
 "start" = "Qorumanı başlat";
 "startFailed" = "Qorumanı başlatmaq mümkün olmadı";
 "starting" = "Başladılır…";
-"statsDaily" = "Gündəlik trafik";
-"statsDays" = "{count} gün";
-"statsFirstTry" = "ilk cəhddə";
 "statsInactiveHint" = "Canlı trafiki görmək üçün qorumanı başladın.";
-"statsNoneYet" = "Shroudly-nin bloku keçib açdığı saytlar burada görünür.";
-"statsSites" = "sayt";
-"statsSpan" = "Dövr";
-"statsToday" = "Bu gün";
-"statsTopSites" = "Ən çox açılan saytlar";
 "stop" = "Qorumanı dayandır";
 "stopping" = "Dayandırılır…";
 "stratAuto" = "Avtomatik (tövsiyə olunur)";
@@ -250,6 +245,13 @@
 "torAskNotice" = "Bu şəbəkədə heç bir texnika {host} saytını açmadı. Shroudly onu son çarəsi olan Tor şəbəkəsi ilə aça bilər, amma çox daha yavaş. İcazə vermək və ya imtina etmək üçün Shroudly-ni açın.";
 "torAskTitle" = "{host} Tor vasitəsilə açılsın?";
 "torAskYes" = "Tor-dan istifadə et";
+"torBridgeStore" = "Körpü anbarı";
+"torBridgeStoreDesc" = "Hər 24 saatdan bir yenilənən yüzlərlə təzə Tor körpüsü. Tor öz körpüləri ilə birlikdə bunlardan bir neçəsini də yoxlayır.";
+"torBridgeStoreFailed" = "Yeni körpülər alına bilmədi; sonuncular saxlanılır.";
+"torBridgeStoreNever" = "Hələ alınmayıb · bu açıq olanda hər 24 saatdan bir alınır";
+"torBridgeStoreUpdate" = "Yenilə";
+"torBridgeStoreUpdated" = "Yeniləndi: {time} · hər 24 saatdan bir";
+"torBridgeStoreUpdating" = "Yenilənir…";
 "torUsedDesktop" = "{host} yalnız Tor şəbəkəsi ilə açıldı — Shroudly-nin son yolu: bu şəbəkədə başqa heç nə keçmədi. Bu daha yavaşdır və bəzi saytlar captcha istəyir; bu kompüterdəki digər saytlar əvvəlki kimi işləyir.";
 "totalCount" = "Cəmi: {count}";
 "updLater" = "Sonra";
@@ -257,7 +259,7 @@
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
 "wasBlocked" = "Bloklanmışdı";
-"whatsNewApple" = "Bütün ekranlar kompüterdəki kimi yeniləndi: Qoruma ekranı şəbəkənizi, açılan saytları və sonuncunu göstərir; Statistika bu günü, həftəni və ya ayı ən çox istifadə etdiyiniz saytlarla göstərir; Qeydləri oxumaq və axtarmaq daha asandır.";
-"whatsNewMac" = "Bütün ekranlar kompüterdəki kimi yeniləndi: Qoruma ekranı şəbəkənizi, açılan saytları və sonuncunu göstərir; Statistika bu günü, həftəni və ya ayı ən çox istifadə etdiyiniz saytlarla göstərir; Qeydləri oxumaq və axtarmaq daha asandır.";
+"whatsNewApple" = "Statistika köhnə səhifəsinə qayıtdı: canlı endirmə və yükləmə sürəti, dörd sayğac, sayta görə bağlantılar və onlayn olanlar.\nAyarlar → Vurğu rəngi bölməsində yeni: Maye şüşə, şəffaf kartlar, düymələr və incə işıqlı kənarlı tab paneli ilə.\nQoruma ekranı ortadadır və daha böyükdür, hər cihazda eyni.";
+"whatsNewMac" = "Statistika köhnə səhifəsinə qayıtdı: canlı endirmə və yükləmə sürəti, dörd sayğac, sayta görə bağlantılar və onlayn olanlar.\nTor körpüləri: yüzlərlə təzə körpü, hər 24 saatdan bir yenilənir; Ayarlar neçə olduğunu göstərir və onları əllə yeniləyə bilir.\nAyarlar → Vurğu rəngi bölməsində yeni: Maye şüşə, şəffaf kartlar, düymələr və incə işıqlı kənarlı tab paneli ilə.\nQoruma ekranı ortadadır və daha böyükdür, hər cihazda eyni.";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";

@@ -79,6 +79,8 @@
 "followTitle" = "Ikuti Shroudly";
 "followTv" = "Buka ini di ponsel atau komputer Anda:";
 "footerProduct" = "Produk dari {brand}";
+"glassSurface" = "Kaca cair";
+"glassSurfaceDesc" = "Kartu, tombol, dan bilah tab dari kaca bening dengan tepi tipis yang bercahaya, seperti di perangkat Apple. Teks tetap dengan warnanya sendiri, jadi tidak ada yang lebih sulit dibaca.";
 "helpNudgeBodyPhone" = "Aplikasi gratis memungkinkan orang di negara yang menyensor internet memakai sedikit koneksi ponsel ini untuk menembus blokir. Ini aman bagi Anda: mereka tidak bisa menjangkau ponsel atau jaringan Anda, dan situs yang mereka buka tidak pernah melihat alamat Anda.";
 "helpNudgeShow" = "Lihat";
 "helpNudgeTitle" = "Bantu orang di negara yang disensor?";
@@ -143,6 +145,7 @@
 "noticeClose" = "Tutup";
 "noticeOpen" = "Buka";
 "onlineNow" = "Online sekarang";
+"onlineNowDesc" = "Orang yang sedang memakai Shroudly saat ini di seluruh dunia";
 "openSourceDesc" = "Shroudly gratis dan bersumber terbuka di bawah lisensi MIT: siapa pun dapat membaca, memeriksa, dan membangun kodenya.";
 "openSourceTitle" = "Sumber terbuka";
 "orbOff" = "Nonaktif";
@@ -213,15 +216,7 @@
 "start" = "Mulai perlindungan";
 "startFailed" = "Tidak dapat memulai perlindungan";
 "starting" = "Memulai…";
-"statsDaily" = "Lalu lintas per hari";
-"statsDays" = "{count} hari";
-"statsFirstTry" = "pada percobaan pertama";
 "statsInactiveHint" = "Mulai perlindungan untuk melihat lalu lintas secara langsung.";
-"statsNoneYet" = "Situs yang dibuka Shroudly melewati blokir muncul di sini.";
-"statsSites" = "situs";
-"statsSpan" = "Periode";
-"statsToday" = "Hari ini";
-"statsTopSites" = "Situs paling sering dibuka";
 "stop" = "Hentikan perlindungan";
 "stopping" = "Menghentikan…";
 "stratAuto" = "Otomatis (disarankan)";
@@ -250,6 +245,13 @@
 "torAskNotice" = "Tidak ada teknik yang membuka {host} di jaringan ini. Shroudly bisa membukanya lewat jaringan Tor, jalan terakhirnya, tetapi jauh lebih lambat. Buka Shroudly untuk mengizinkan atau menolak.";
 "torAskTitle" = "Buka {host} lewat Tor?";
 "torAskYes" = "Pakai Tor";
+"torBridgeStore" = "Gudang jembatan";
+"torBridgeStoreDesc" = "Ratusan jembatan Tor baru, diperbarui setiap 24 jam. Tor mencoba beberapa di antaranya bersama jembatannya sendiri.";
+"torBridgeStoreFailed" = "Jembatan baru tidak dapat diambil; yang terakhir tetap disimpan.";
+"torBridgeStoreNever" = "Belum diambil · diambil setiap 24 jam selama ini aktif";
+"torBridgeStoreUpdate" = "Perbarui";
+"torBridgeStoreUpdated" = "Diperbarui {time} · setiap 24 jam";
+"torBridgeStoreUpdating" = "Memperbarui…";
 "torUsedDesktop" = "{host} hanya terbuka lewat jaringan Tor, jalan terakhir Shroudly: tidak ada cara lain yang tembus di jaringan ini. Lebih lambat, dan beberapa situs meminta captcha; situs lain di komputer ini tetap seperti biasa.";
 "totalCount" = "Total: {count}";
 "updLater" = "Nanti";
@@ -257,7 +259,7 @@
 "uptime" = "Waktu aktif";
 "versionLabel" = "Versi {version}";
 "wasBlocked" = "Tadinya diblokir";
-"whatsNewApple" = "Semua layar dirancang ulang, seperti di komputer: Perlindungan menampilkan jaringanmu, situs yang dibuka, dan yang terakhir; Statistik menampilkan hari ini, minggu ini, atau bulan ini beserta situs teratasmu; log lebih mudah dibaca dan dicari.";
-"whatsNewMac" = "Semua layar dirancang ulang, seperti di komputer: Perlindungan menampilkan jaringanmu, situs yang dibuka, dan yang terakhir; Statistik menampilkan hari ini, minggu ini, atau bulan ini beserta situs teratasmu; log lebih mudah dibaca dan dicari.";
+"whatsNewApple" = "Statistik kembali ke halaman lama: kecepatan unduh dan unggah langsung, empat penghitung, koneksi per situs, dan orang yang online.\nBaru di Pengaturan → Warna aksen: Kaca cair, dengan kartu, tombol, dan bilah tab bening bertepi terang tipis.\nLayar Perlindungan ada di tengah dan lebih besar, sama di setiap perangkat.";
+"whatsNewMac" = "Statistik kembali ke halaman lama: kecepatan unduh dan unggah langsung, empat penghitung, koneksi per situs, dan orang yang online.\nJembatan Tor: ratusan jembatan baru, diperbarui setiap 24 jam; Pengaturan menunjukkan jumlahnya dan bisa memperbaruinya secara manual.\nBaru di Pengaturan → Warna aksen: Kaca cair, dengan kartu, tombol, dan bilah tab bening bertepi terang tipis.\nLayar Perlindungan ada di tengah dan lebih besar, sama di setiap perangkat.";
 "whatsNewOk" = "Mengerti";
 "whatsNewTitle" = "Yang baru di {version}";

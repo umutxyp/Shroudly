@@ -117,6 +117,7 @@
     <string name="appSection">Барнома</string>
     <string name="autoRawBlocked">Пайвастҳои барномаи {app} дар ин шабака қатъ мешаванд ва ҳеҷ яке аз усулҳои Shroudly гузашта натавонист. Аз танзими проксии худи барномаи {app} ё VPN истифода баред.</string>
     <string name="autoRawUnreachable">Барномаи {app} ба серверҳои худ пайваст шуда наметавонад: ин шабака суроғаҳои онҳоро мебандад ва Shroudly бе сервере дар ҷои дигар инро давр зада наметавонад. Аз танзими проксии худи барномаи {app} ё VPN истифода баред.</string>
+    <string name="bypassed">Давр зада шуд</string>
     <string name="connections">Пайвастҳо</string>
     <string name="connsAdAllow">Иҷозат додан</string>
     <string name="connsAdStopped">{count} бор манъ шуд</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Ҳатто вақте ки ҷавоб намедиҳад, аз дигараш пурсида намешавад: он гоҳ ҷустуҷӯи номҳо то ҷавоб доданаш иҷро намешавад. Барои санҷидани сервер ё вақте ки дигар касе набояд дархостҳои шуморо бинад.</string>
     <string name="dnsServerUse">Истифода бурдан</string>
     <string name="dnsServerUseAnyway">Бо вуҷуди ин истифода бурдан</string>
+    <string name="download">Қабул</string>
     <string name="excludedApps">Барномаҳое, ки Shroudly-ро давр мезананд</string>
     <string name="excludedAppsCount">Барномаҳое, ки Shroudly-ро давр мезананд: {count}</string>
     <string name="excludedAppsDesc">Трафики онҳо бе гузаштан аз Shroudly мустақим мебарояд: масалан, бозие, ки ба он ниёз надорад.</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">Shroudly-ро пайгирӣ кунед</string>
     <string name="followTv">Инҳоро дар телефон ё компютери худ кушоед:</string>
     <string name="footerProduct">Маҳсули {brand}</string>
+    <string name="glassSurface">Шишаи моеъ</string>
+    <string name="glassSurfaceDesc">Кортҳо, тугмаҳо ва лавҳаи ҷадвалҳо аз шишаи шаффоф бо канори тунуки равшан, мисли дастгоҳҳои Apple. Матн рангҳои худро нигоҳ медорад, хондан душвор намешавад.</string>
     <string name="helpNudgeBodyPhone">Барномаи ройгон ба одамон дар кишварҳое, ки интернетро сензура мекунанд, имкон медиҳад барои гузаштан аз манъҳо қисми хурди пайвасти ин телефонро истифода баранд. Барои шумо бехатар аст: онҳо ба телефон ё шабакаи шумо дастрасӣ надоранд ва сайтҳое, ки мекушоянд, ҳеҷ гоҳ суроғаи шуморо намебинанд.</string>
     <string name="helpNudgeShow">Нишон додан</string>
     <string name="helpNudgeTitle">Ба одамон дар кишварҳои сензурадор кӯмак мекунед?</string>
@@ -309,15 +313,7 @@
     <string name="start">Ҳимояро фаъол кунед</string>
     <string name="startFailed">Оғоз кардани ҳимоя муяссар нашуд</string>
     <string name="starting">Оғоз мешавад…</string>
-    <string name="statsDaily">Трафик дар як рӯз</string>
-    <string name="statsDays">{count} рӯз</string>
-    <string name="statsFirstTry">аз кӯшиши аввал</string>
     <string name="statsInactiveHint">Барои дидани трафики ҷорӣ ҳимояро оғоз кунед.</string>
-    <string name="statsNoneYet">Сомонаҳое, ки Shroudly аз манъ гузашта мекушояд, дар ин ҷо пайдо мешаванд.</string>
-    <string name="statsSites">сомона</string>
-    <string name="statsSpan">Давра</string>
-    <string name="statsToday">Имрӯз</string>
-    <string name="statsTopSites">Сомонаҳои бештар кушодашуда</string>
     <string name="stop">Ҳимояро хомӯш кунед</string>
     <string name="stopping">Қатъ мешавад…</string>
     <string name="stratAuto">Худкор (тавсия мешавад)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">{host} тавассути Tor кушода шавад?</string>
     <string name="torAskUnknownApp">серверҳои як барнома ({addr})</string>
     <string name="torAskYes">Истифодаи Tor</string>
+    <string name="torBridgeStore">Анбори пулҳо</string>
+    <string name="torBridgeStoreDesc">Садҳо пули нави Tor, ки ҳар 24 соат нав мешаванд. Tor якчандтои онҳоро ҳамроҳи пулҳои худ месанҷад.</string>
+    <string name="torBridgeStoreFailed">Пулҳои нав гирифта нашуданд; охиринҳо нигоҳ дошта мешаванд.</string>
+    <string name="torBridgeStoreNever">Ҳоло гирифта нашудааст · то даме ки ин фаъол аст, ҳар 24 соат гирифта мешавад</string>
+    <string name="torBridgeStoreUpdate">Навсозӣ</string>
+    <string name="torBridgeStoreUpdated">Нав шуд: {time} · ҳар 24 соат</string>
+    <string name="torBridgeStoreUpdating">Навсозӣ…</string>
     <string name="torOwnBridges">Пулҳои худатон</string>
     <string name="torOwnBridgesDesc">Агар Snowflake ва пулҳои муқаррарии Tor масдуд бошанд, пулҳоеро, ки аз bridges.torproject.org, боти Telegram @GetBridgesBot ё аз дӯстатон гирифтаед, ҳар якеро дар як сатр гузоред (obfs4, webtunnel, snowflake, meek). Tor аввал онҳоро месанҷад.</string>
     <string name="torOwnBridgesDropped">Сатрҳои партофташуда (пул нестанд): {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">Баъдтар</string>
     <string name="updReady">Версияи {version} барои насб омода аст</string>
     <string name="updRestartNow">Ҳозир бозоғоз</string>
+    <string name="upload">Ирсол</string>
     <string name="uptime">Вақти кор</string>
     <string name="versionLabel">Версияи {version}</string>
     <string name="wasBlocked">Баста буд</string>
-    <string name="whatsNewAndroid">Ҳамаи экранҳо мисли компютер нав шуданд: «Ҳимоя» шабака, сомонаҳои кушодашуда ва охиринашро нишон медиҳад; «Омор» имрӯз, ҳафта ё моҳро бо сомонаҳои асосии шумо нишон медиҳад; қайдҳоро хондан ва ҷустан осонтар аст.</string>
+    <string name="whatsNewAndroid">Омор ба саҳифаи пештараи худ баргашт: суръати боргирӣ ва борфиристӣ зинда, чор ҳисобкунак, пайвастҳо аз рӯи сомона ва онлайнҳо.\nПулҳои Tor: садҳо пули нав, ҳар 24 соат нав мешаванд; Танзимот шумораи онҳоро нишон медиҳад ва онҳоро дастӣ нав карда метавонад.\nНав дар Танзимот → Ранги таъкидӣ: Шишаи моеъ, бо кортҳо, тугмаҳо ва лавҳаи ҷадвалҳои шаффоф бо канори борики равшан.\nЭкрани Ҳимоя дар марказ ва калонтар аст, дар ҳар дастгоҳ якхела.</string>
     <string name="whatsNewOk">Фаҳмо</string>
     <string name="whatsNewTitle">Навигариҳои {version}</string>
 </resources>

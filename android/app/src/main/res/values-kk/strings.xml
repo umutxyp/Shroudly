@@ -117,6 +117,7 @@
     <string name="appSection">Қолданба</string>
     <string name="autoRawBlocked">Бұл желі {app} қолданбасының қосылымдарын үзеді, ал Shroudly қолданған тәсілдердің ешқайсысы өте алмады. {app} қолданбасының өз прокси баптауын немесе VPN пайдаланыңыз.</string>
     <string name="autoRawUnreachable">{app} қолданбасы өз серверлеріне қосыла алмайды: бұл желі олардың мекенжайларын бұғаттайды, ал басқа жердегі серверсіз Shroudly мұны айналып өте алмайды. {app} қолданбасының өз прокси баптауын немесе VPN пайдаланыңыз.</string>
+    <string name="bypassed">Айналып өтілді</string>
     <string name="connections">Қосылымдар</string>
     <string name="connsAdAllow">Өткізу</string>
     <string name="connsAdStopped">{count} рет тоқтатылды</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Ол жауап бермесе де, басқасынан сұралмайды: онда ат сұраулары ол жауап бергенше орындалмайды. Серверді сынау үшін немесе сұрауларыңызды басқа ешкім көрмеуі керек болса.</string>
     <string name="dnsServerUse">Қолдану</string>
     <string name="dnsServerUseAnyway">Бәрібір қолдану</string>
+    <string name="download">Жүктеп алу</string>
     <string name="excludedApps">Shroudly-ді айналып өтетін қолданбалар</string>
     <string name="excludedAppsCount">Shroudly-ді айналып өтетін қолданбалар: {count}</string>
     <string name="excludedAppsDesc">Олардың трафигі Shroudly арқылы өтпей, тікелей шығады: мысалы, оған мұқтаж емес ойын.</string>
@@ -175,6 +177,8 @@
     <string name="followTitle">Shroudly-ге жазылу</string>
     <string name="followTv">Оларды телефонда не компьютерде ашыңыз:</string>
     <string name="footerProduct">{brand} өнімі</string>
+    <string name="glassSurface">Шыны әсері</string>
+    <string name="glassSurfaceDesc">Карталар, түймелер және қойындылар жолағы Apple құрылғыларындағыдай жіңішке жарық жиекті мөлдір шыныдан. Мәтін өз түстерін сақтайды, оқу қиындамайды.</string>
     <string name="helpNudgeBodyPhone">Тегін қолданба интернетке цензура қоятын елдердегі адамдарға бұғаттаулардан өту үшін осы телефон қосылымының аз ғана бөлігін пайдалануға мүмкіндік береді. Бұл сіз үшін қауіпсіз: олар телефоныңызға да, желіңізге де жете алмайды, ал олар ашатын сайттар сіздің мекенжайыңызды ешқашан көрмейді.</string>
     <string name="helpNudgeShow">Көрсету</string>
     <string name="helpNudgeTitle">Цензурасы бар елдердегі адамдарға көмектесесіз бе?</string>
@@ -309,15 +313,7 @@
     <string name="start">Қорғанысты қосу</string>
     <string name="startFailed">Қорғанысты қосу мүмкін болмады</string>
     <string name="starting">Іске қосылуда…</string>
-    <string name="statsDaily">Күндік трафик</string>
-    <string name="statsDays">{count} күн</string>
-    <string name="statsFirstTry">бірінші әрекетте</string>
     <string name="statsInactiveHint">Трафикті нақты уақытта көру үшін қорғанысты қосыңыз.</string>
-    <string name="statsNoneYet">Shroudly бұғаттауды айналып ашқан сайттар осында көрінеді.</string>
-    <string name="statsSites">сайт</string>
-    <string name="statsSpan">Кезең</string>
-    <string name="statsToday">Бүгін</string>
-    <string name="statsTopSites">Ең көп ашылған сайттар</string>
     <string name="stop">Қорғанысты тоқтату</string>
     <string name="stopping">Тоқтатылуда…</string>
     <string name="stratAuto">Автоматты (ұсынылады)</string>
@@ -353,6 +349,13 @@
     <string name="torAskTitle">{host} Tor арқылы ашылсын ба?</string>
     <string name="torAskUnknownApp">қолданба серверлері ({addr})</string>
     <string name="torAskYes">Tor қолдану</string>
+    <string name="torBridgeStore">Көпірлер қоймасы</string>
+    <string name="torBridgeStoreDesc">Әр 24 сағат сайын жаңартылатын жүздеген жаңа Tor көпірі. Tor өз көпірлерімен бірге олардың бірнешеуін де байқап көреді.</string>
+    <string name="torBridgeStoreFailed">Жаңа көпірлер алынбады; соңғылары сақталды.</string>
+    <string name="torBridgeStoreNever">Әлі алынған жоқ · бұл қосулы тұрғанда әр 24 сағат сайын алынады</string>
+    <string name="torBridgeStoreUpdate">Жаңарту</string>
+    <string name="torBridgeStoreUpdated">Жаңартылды: {time} · әр 24 сағат сайын</string>
+    <string name="torBridgeStoreUpdating">Жаңартылуда…</string>
     <string name="torOwnBridges">Өз көпірлеріңіз</string>
     <string name="torOwnBridgesDesc">Snowflake мен Tor-дың әдеттегі көпірлері бұғатталса, bridges.torproject.org сайтынан, Telegram-дағы @GetBridgesBot ботынан не досыңыздан алған көпірлерді әр жолға бірден қойыңыз (obfs4, webtunnel, snowflake, meek). Tor алдымен соларды байқап көреді.</string>
     <string name="torOwnBridgesDropped">Алынбаған жолдар (көпір емес): {count}</string>
@@ -367,10 +370,11 @@
     <string name="updLater">Кейінірек</string>
     <string name="updReady">{version} нұсқасы орнатуға дайын</string>
     <string name="updRestartNow">Қазір қайта қосу</string>
+    <string name="upload">Жүктеп салу</string>
     <string name="uptime">Жұмыс уақыты</string>
     <string name="versionLabel">Нұсқа {version}</string>
     <string name="wasBlocked">Бұғатталған еді</string>
-    <string name="whatsNewAndroid">Барлық экран компьютердегідей жаңарды: «Қорғаныс» желіңізді, ашылған сайттарды және соңғысын көрсетеді; «Статистика» бүгінді, аптаны не айды ең көп қолданған сайттарыңызбен көрсетеді; журналды оқу мен іздеу оңайырақ.</string>
+    <string name="whatsNewAndroid">Статистика бұрынғы бетіне оралды: жүктеп алу мен жүктеп салу жылдамдығы тікелей, төрт есептегіш, сайттар бойынша қосылымдар және желідегілер.\nTor көпірлері: жүздеген жаңа көпір, әр 24 сағат сайын жаңарады; Баптаулар олардың санын көрсетеді және оларды қолмен жаңарта алады.\nБаптаулар → Акцент түсі бөлімінде жаңа: Шыны әсері — мөлдір карточкалар, түймелер және жіңішке жарық жиекті қойынды жолағы.\nҚорғаныс экраны ортада және үлкенірек, әр құрылғыда бірдей.</string>
     <string name="whatsNewOk">Түсінікті</string>
     <string name="whatsNewTitle">{version} нұсқасындағы жаңалықтар</string>
 </resources>

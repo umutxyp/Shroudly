@@ -79,6 +79,8 @@
 "followTitle" = "Follow Shroudly";
 "followTv" = "Open these on your phone or computer:";
 "footerProduct" = "A {brand} product";
+"glassSurface" = "Liquid glass";
+"glassSurfaceDesc" = "Cards, buttons and the tab bar of clear glass with a fine lit edge, as on Apple devices. Text keeps its own colours, so nothing becomes harder to read.";
 "helpNudgeBodyPhone" = "A free app lets people in countries that censor the internet use a little of this phone's connection to get past the blocks. It is safe for you: they cannot reach your phone or your network, and the sites they open never see your address.";
 "helpNudgeShow" = "Show me";
 "helpNudgeTitle" = "Help people in censored countries?";
@@ -143,6 +145,7 @@
 "noticeClose" = "Close";
 "noticeOpen" = "Open";
 "onlineNow" = "Online now";
+"onlineNowDesc" = "People using Shroudly right now, worldwide";
 "openSourceDesc" = "Shroudly is free and open source under the MIT license: anyone can read, audit and build its code.";
 "openSourceTitle" = "Open source";
 "orbOff" = "Off";
@@ -213,15 +216,7 @@
 "start" = "Start protection";
 "startFailed" = "Could not start protection";
 "starting" = "Starting…";
-"statsDaily" = "Traffic per day";
-"statsDays" = "{count} days";
-"statsFirstTry" = "on the first try";
 "statsInactiveHint" = "Start protection to see live traffic.";
-"statsNoneYet" = "Sites Shroudly opens past a block show up here.";
-"statsSites" = "sites";
-"statsSpan" = "Period";
-"statsToday" = "Today";
-"statsTopSites" = "Most opened sites";
 "stop" = "Stop protection";
 "stopping" = "Stopping…";
 "stratAuto" = "Auto (recommended)";
@@ -250,6 +245,13 @@
 "torAskNotice" = "No technique opened {host} on this network. Shroudly can open it through the Tor network, its last way out, but much more slowly. Open Shroudly to allow it or say no.";
 "torAskTitle" = "Open {host} through Tor?";
 "torAskYes" = "Use Tor";
+"torBridgeStore" = "Bridge store";
+"torBridgeStoreDesc" = "Hundreds of fresh Tor bridges, renewed every 24 hours. Tor tries a few of them along with its own.";
+"torBridgeStoreFailed" = "New bridges could not be fetched; the last ones are kept.";
+"torBridgeStoreNever" = "Not fetched yet · fetched every 24 hours while this is on";
+"torBridgeStoreUpdate" = "Update";
+"torBridgeStoreUpdated" = "Updated {time} · every 24 hours";
+"torBridgeStoreUpdating" = "Updating…";
 "torUsedDesktop" = "{host} opened only through the Tor network, Shroudly's last way out: nothing else got through on this network. It is slower, and some sites ask for a captcha; every other site on this computer goes as before.";
 "totalCount" = "Total: {count}";
 "updLater" = "Later";
@@ -257,7 +259,7 @@
 "uptime" = "Uptime";
 "versionLabel" = "Version {version}";
 "wasBlocked" = "Was blocked";
-"whatsNewApple" = "Every screen redesigned as on the computer: Protection shows your network, sites opened and the last one; Statistics shows the day, week or month with top sites; Logs are easier to search.";
-"whatsNewMac" = "Every screen redesigned as on the computer: Protection shows your network, sites opened and the last one; Statistics shows the day, week or month with top sites; Logs are easier to search.";
+"whatsNewApple" = "Statistics is back to the old page: live download and upload speeds, the four counters, connections by site and people online.\nNew in Settings → Accent colour: Liquid glass, with clear cards, buttons and tab bar with a fine lit edge.\nThe Protection screen is centred and larger, the same on every device.";
+"whatsNewMac" = "Statistics is back to the old page: live download and upload speeds, the four counters, connections by site and people online.\nTor bridges: hundreds of fresh ones, renewed every 24 hours; Settings shows how many and can update them by hand.\nNew in Settings → Accent colour: Liquid glass, with clear cards, buttons and tab bar with a fine lit edge.\nThe Protection screen is centred and larger, the same on every device.";
 "whatsNewOk" = "Got it";
 "whatsNewTitle" = "What's new in {version}";

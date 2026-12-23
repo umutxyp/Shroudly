@@ -14,4 +14,9 @@
     <!-- A button's fill, from start to end: dark enough for its white text. -->
     <attr name="accentButtonStart" format="color" />
     <attr name="accentButtonEnd" format="color" />
+    <!-- A card's fill (top-left to bottom-right) and its edge: the solid
+         card, or glass (Glass.kt, Surface.Glass). -->
+    <attr name="cardFillStart" format="color" />
+    <attr name="cardFillEnd" format="color" />
+    <attr name="cardEdge" format="color" />
 </resources>

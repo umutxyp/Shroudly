@@ -72,11 +72,19 @@ open class MainActivity : Activity() {
     private lateinit var onlineCard: View
     private lateinit var statsHint: View
     private lateinit var onlineNow: TextView
-    private lateinit var statsPage: StatsPage
     private val logsPage by lazy { LogsPage(this, findViewById(R.id.logsB)) }
     private lateinit var homeNet: TextView
     private lateinit var toggleLabel: TextView
-    private var statsReadAt = 0L
+    private lateinit var rateUp: TextView
+    private lateinit var rateDown: TextView
+    private lateinit var sparkUp: Spark
+    private lateinit var sparkDown: Spark
+    private lateinit var bypassed: TextView
+    private lateinit var transferred: TextView
+    private lateinit var uptime: TextView
+    // The last counters the speeds were worked out from.
+    private var rateAt = 0L
+    private var rateBytes = longArrayOf(-1, -1)
     private lateinit var update: View
     private lateinit var updateText: TextView
     private lateinit var releases: View
@@ -184,11 +192,19 @@ open class MainActivity : Activity() {
         connections = findViewById(R.id.connections)
         // Connections by site, with blocking (issue #74).
         findViewById<View>(R.id.connectionsTile).setOnClickListener { startActivity(android.content.Intent(this, ConnectionsActivity::class.java)) }
+        findViewById<View>(R.id.connsCard).setOnClickListener { startActivity(android.content.Intent(this, ConnectionsActivity::class.java)) }
         connectionsTotal = findViewById(R.id.connectionsTotal)
         onlineCard = findViewById(R.id.onlineCard)
         statsHint = findViewById(R.id.statsHint)
         onlineNow = findViewById(R.id.onlineNow)
-        statsPage = StatsPage(this, findViewById(R.id.statsB))
+        rateUp = findViewById(R.id.rateUp)
+        rateDown = findViewById(R.id.rateDown)
+        sparkUp = findViewById(R.id.sparkUp)
+        sparkDown = findViewById(R.id.sparkDown)
+        sparkUp.color = getColor(R.color.text_dim)
+        bypassed = findViewById(R.id.bypassed)
+        transferred = findViewById(R.id.transferred)
+        uptime = findViewById(R.id.uptime)
         homeNet = findViewById(R.id.homeNet)
         toggleLabel = findViewById(R.id.toggleLabel)
         update = findViewById(R.id.update)
@@ -771,7 +787,7 @@ open class MainActivity : Activity() {
         status.show(statusText)
         status.setTextColor(
             if (on && Protection.ownServerDown != null) getColor(R.color.warn)
-            else if (on && !proxyIdle) Accent.color(this, R.attr.accent) else getColor(R.color.text),
+            else getColor(R.color.text),
         )
 
         val error = Protection.errorRes
@@ -919,19 +935,37 @@ open class MainActivity : Activity() {
         Chrome.updatePill(this, pill)
         if (tab == Chrome.Tab.LOGS) renderLogs()
 
-        if (tab == Chrome.Tab.STATS && SystemClock.elapsedRealtime() - statsReadAt > 15_000) {
-            statsReadAt = SystemClock.elapsedRealtime()
-            statsPage.refresh()
-        }
-
         val s = Protection.stats
         if (on && s != null) {
             val n = NumberFormat.getIntegerInstance()
             // Active now, and the session's total under it.
             connections.show(n.format(s.connsActive))
             val total = text(R.string.totalCount, "count" to n.format(s.connsTotal))
-            // With "Block ads and trackers": how many it ended, beside it.
-            connectionsTotal.show(if (s.blocked > 0) "$total · ${getString(R.string.adsBlocked)}: ${n.format(s.blocked)}" else total)
+            connectionsTotal.show(total)
+            // With "Block ads and trackers": its own row, as on the desktop.
+            findViewById<View>(R.id.adsTile).visibility = if (s.blocked > 0) View.VISIBLE else View.GONE
+            if (s.blocked > 0) findViewById<TextView>(R.id.adsBlocked).show(n.format(s.blocked))
+            bypassed.show(n.format(s.desync))
+            transferred.show(Format.bytes(s.bytesUp + s.bytesDown))
+            uptime.show(Format.duration(android.os.SystemClock.elapsedRealtime() - Protection.startedAt))
+            // The speeds: what the counters grew by since the last look.
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (rateBytes[0] < 0) {
+                rateBytes = longArrayOf(s.bytesDown, s.bytesUp)
+                rateAt = now
+                rateDown.show("0 B/s")
+                rateUp.show("0 B/s")
+            } else if (now - rateAt >= 900) {
+                val dt = (now - rateAt) / 1000f
+                val down = maxOf(0L, s.bytesDown - rateBytes[0]) / dt
+                val up = maxOf(0L, s.bytesUp - rateBytes[1]) / dt
+                rateBytes = longArrayOf(s.bytesDown, s.bytesUp)
+                rateAt = now
+                rateDown.show("${Format.bytes(down.toLong())}/s")
+                rateUp.show("${Format.bytes(up.toLong())}/s")
+                sparkDown.push(down)
+                sparkUp.push(up)
+            }
             statsHint.visibility = View.GONE
             // The live total this phone is counted in ("Count me in", Settings).
             val online = OnlineCount.online()
@@ -940,7 +974,14 @@ open class MainActivity : Activity() {
         } else {
             // Set only when it changes: the window redraws every second, and a
             // text set again is announced to accessibility services again.
-            connections.show("–")
+            for (v in listOf(connections, bypassed, transferred, uptime)) v.show("–")
+            rateDown.show("0 B/s")
+            rateUp.show("0 B/s")
+            if (rateBytes[0] >= 0) {
+                rateBytes = longArrayOf(-1, -1)
+                sparkDown.clear()
+                sparkUp.clear()
+            }
             onlineCard.visibility = View.GONE
             connectionsTotal.show(text(R.string.totalCount, "count" to "–"))
             // "Start protection to see live traffic": while it is off, not
@@ -1351,8 +1392,12 @@ open class MainActivity : Activity() {
             page.animate().translationX(0f).alpha(1f).setDuration(200).start()
         }
         tab = t
-        statsReadAt = 0L
         findViewById<View>(R.id.pageHome).visibility = if (t == Chrome.Tab.PROTECTION) View.VISIBLE else View.GONE
+        // Protection sits in the middle of the screen, as on the desktop and
+        // the iPhone (not under the top with the rest empty); the lists start
+        // at the top.
+        (findViewById<View>(R.id.pageHome).parent as? android.widget.LinearLayout)?.gravity =
+            android.view.Gravity.CENTER_HORIZONTAL or (if (t == Chrome.Tab.PROTECTION) android.view.Gravity.CENTER_VERTICAL else android.view.Gravity.TOP)
         findViewById<View>(R.id.pageStats).visibility = if (t == Chrome.Tab.STATS) View.VISIBLE else View.GONE
         findViewById<View>(R.id.pageLogs).visibility = if (t == Chrome.Tab.LOGS) View.VISIBLE else View.GONE
         findViewById<View>(R.id.pageAbout).visibility = if (t == Chrome.Tab.ABOUT) View.VISIBLE else View.GONE
