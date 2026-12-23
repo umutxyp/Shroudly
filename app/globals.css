@@ -719,8 +719,12 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
    the phones and the Mac App Store app included. ─────────────────────── */
 .b-page { gap: 22px; padding: 26px 4px 16px; }
 .b-title-sm { margin: 0; font-size: 16px; font-weight: 400; line-height: 1.25; color: var(--text); }
-.b-title { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.15; color: var(--text); }
-.b-state { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.15; }
+.b-title { margin: 0; font-size: 30px; font-weight: 700; line-height: 1.15; letter-spacing: -0.022em; color: var(--text); }
+.b-state { margin: 0; font-size: 32px; font-weight: 650; line-height: 1.12; letter-spacing: -0.025em; }
+/* Inter's open digits on the large type and the numbers (easier to tell
+   apart at a glance), with the tighter tracking above. */
+:is(.b-title, .b-state, .b-stat) { font-feature-settings: 'ss01'; }
+.b-net { padding: 4px 10px; border-radius: 9999px; background: var(--surface-2); border: 1px solid var(--line); max-width: 100%; }
 /* The round button and the light around it. */
 .b-halo { width: 208px; height: 208px; border-radius: 9999px; flex: none;
   background: radial-gradient(circle, color-mix(in srgb, var(--state) 16%, transparent) 0%, color-mix(in srgb, var(--state) 3%, transparent) 60%, transparent 72%);
@@ -767,7 +771,7 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
   .power-panel .b-orb { width: 176px; height: 176px; }
   .power-panel .b-orb svg { width: 52px; height: 52px; }
   .power-panel .b-orb-label { font-size: 15px; }
-  .power-panel .b-state { font-size: 40px; }
+  .power-panel .b-state { font-size: 38px; }
   .power-panel [data-home-tiles] { padding: 20px 16px; }
   .power-panel [data-home-tiles] .b-stat { font-size: 20px; }
   .power-panel [data-home-tiles] .b-stat + span { font-size: 13px; }
