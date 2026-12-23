@@ -31,15 +31,15 @@ const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 
 const REPO = 'https://github.com/heiher/hev-socks5-tunnel';
-const TAG = '2.18.0';
-const COMMIT = 'd9dca26c7ad0e494492244f0309e80ee583e739e';
+const TAG = '2.21.0';
+const COMMIT = '74a76b9eca60f34b72f333f8664d353a0c9adf20';
 // Submodules at this commit, for the record (git enforces them):
-//   src/core                     162dd996299fc2d2bff2dd63728f8a2cd71ed31a (hev-socks5-core 1.6.4)
-//   third-part/hev-task-system   328f35d903221b51811b3d02b277d665dfbdc75f (5.10.3)
-//   third-part/lwip              e22c9d2873cd5a8aade9deb2e518b75dab05170e (2.2.1.8)
-//   third-part/yaml              efa36117a8646d26d12b58e05bac472d7854a70d (0.2.5.2)
+//   src/core                     d9c3901151692cd890f4a441f84d7c9cdb84540a (hev-socks5-core)
+//   third-part/hev-task-system   9d9ecaeda89b063111def23cce37c4737a5c177d
+//   third-part/lwip              8115cd6150ab32500db3d4d8bd8ad7ec6648534c
+//   third-part/yaml              0c82efd10dc67b9e7f159d2c7f5d1dc3c1b5bc11 (0.2.5.4)
 //   third-part/wintun            (Windows only, not built)
-const TREE_SHA256 = '39010fa8d3ea1bced85ba57075328669da220854416b58300a32d98e7af4d220';
+const TREE_SHA256 = 'b625c3235cd3854e8e7453b63c557129a14fe44df33baa702a890545843c9d0b';
 
 const root = path.join(__dirname, '..');
 const dest = process.env.SHROUDLY_HEV_DIR || path.join(root, 'third_party', 'hev-socks5-tunnel');
