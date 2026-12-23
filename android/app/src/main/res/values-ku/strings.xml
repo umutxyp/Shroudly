@@ -374,7 +374,7 @@
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
     <string name="wasBlocked">Astengkirî bû</string>
-    <string name="whatsNewAndroid">Hemû ekran wek li ser komputerê ji nû ve hatin sêwirandin; lêgerîn di Tomarê de hêsantir e.\nStatîstîk vegeriya rûpela berê: leza daxistin û barkirinê ya zindî, çar jimêr, girêdan li gorî malperê û kesên serhêl.\nPirên Tor: bi sedan pirên nû, her 24 saetan têne nûkirin; Mîheng nîşan dide çend in û dikare wan bi destan nû bike.\nNû di Mîheng → Rengê sereke de: Cama herikbar, bi kart, bişkok û darika tabê ya zelal û keviyeke ronî ya zirav.\nEkrana Parastinê li navend û mezintir e, li ser her amûrê heman e.</string>
+    <string name="whatsNewAndroid">Têkçûnek ku dikaribû Shroudly dema parastin vekirî bû bigire hate rastkirin.\nHemû ekran wek li ser komputerê ji nû ve hatin sêwirandin; lêgerîn di Tomarê de hêsantir e.\nStatîstîk vegeriya rûpela berê: leza daxistin û barkirinê ya zindî, çar jimêr, girêdan li gorî malperê û kesên serhêl.\nPirên Tor: bi sedan pirên nû, her 24 saetan têne nûkirin; Mîheng nîşan dide çend in û dikare wan bi destan nû bike.\nNû di Mîheng → Rengê sereke de: Cama herikbar, bi kart, bişkok û darika tabê ya zelal û keviyeke ronî ya zirav.\nEkrana Parastinê li navend û mezintir e, li ser her amûrê heman e.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
 </resources>

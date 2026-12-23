@@ -374,7 +374,7 @@
     <string name="uptime">Işlän wagty</string>
     <string name="versionLabel">Wersiýa {version}</string>
     <string name="wasBlocked">Petiklenipdi</string>
-    <string name="whatsNewAndroid">Ähli ekranlar kompýuterdäki ýaly täzeden düzüldi; Ýazgylarda gözlemek aňsatlaşdy.\nStatistika köne sahypasyna gaýdyp geldi: göçürip almak we ýüklemek tizligi göni, dört hasaplaýjy, saýtlar boýunça birikmeler we onlaýndakylar.\nTor köprüleri: ýüzlerçe täze köpri, her 24 sagatdan täzelenýär; Sazlamalar olaryň sanyny görkezýär we olary el bilen täzeläp bilýär.\nSazlamalar → Nygtaw reňki bölüminde täze: Suwuk aýna — aýdyň kartlar, düwmeler we inçe ýagty gyraly bellik zolagy.\nGorag ekrany ortada we has uly, her enjamda birmeňzeş.</string>
+    <string name="whatsNewAndroid">Gorag açyk wagty Shroudly-ni ýapyp bilýän näsazlyk düzedildi.\nÄhli ekranlar kompýuterdäki ýaly täzeden düzüldi; Ýazgylarda gözlemek aňsatlaşdy.\nStatistika köne sahypasyna gaýdyp geldi: göçürip almak we ýüklemek tizligi göni, dört hasaplaýjy, saýtlar boýunça birikmeler we onlaýndakylar.\nTor köprüleri: ýüzlerçe täze köpri, her 24 sagatdan täzelenýär; Sazlamalar olaryň sanyny görkezýär we olary el bilen täzeläp bilýär.\nSazlamalar → Nygtaw reňki bölüminde täze: Suwuk aýna — aýdyň kartlar, düwmeler we inçe ýagty gyraly bellik zolagy.\nGorag ekrany ortada we has uly, her enjamda birmeňzeş.</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
 </resources>

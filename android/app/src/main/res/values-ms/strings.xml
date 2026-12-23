@@ -374,7 +374,7 @@
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
     <string name="wasBlocked">Tadinya disekat</string>
-    <string name="whatsNewAndroid">Semua skrin direka semula seperti di komputer; lebih mudah mencari dalam Log.\nStatistik kembali ke halaman lama: kelajuan muat turun dan muat naik secara langsung, empat pembilang, sambungan mengikut laman dan orang dalam talian.\nJambatan Tor: ratusan jambatan baharu, diperbaharui setiap 24 jam; Tetapan menunjukkan bilangannya dan boleh mengemas kininya secara manual.\nBaharu dalam Tetapan → Warna aksen: Kaca cecair, dengan kad, butang dan bar tab jernih bertepi bercahaya halus.\nSkrin Perlindungan berada di tengah dan lebih besar, sama pada setiap peranti.</string>
+    <string name="whatsNewAndroid">Membetulkan ranap yang boleh menutup Shroudly semasa perlindungan dihidupkan.\nSemua skrin direka semula seperti di komputer; lebih mudah mencari dalam Log.\nStatistik kembali ke halaman lama: kelajuan muat turun dan muat naik secara langsung, empat pembilang, sambungan mengikut laman dan orang dalam talian.\nJambatan Tor: ratusan jambatan baharu, diperbaharui setiap 24 jam; Tetapan menunjukkan bilangannya dan boleh mengemas kininya secara manual.\nBaharu dalam Tetapan → Warna aksen: Kaca cecair, dengan kad, butang dan bar tab jernih bertepi bercahaya halus.\nSkrin Perlindungan berada di tengah dan lebih besar, sama pada setiap peranti.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
 </resources>

@@ -374,7 +374,7 @@
     <string name="uptime">Tiempo activo</string>
     <string name="versionLabel">Versión {version}</string>
     <string name="wasBlocked">Estaba bloqueado</string>
-    <string name="whatsNewAndroid">Todas las pantallas rediseñadas como en el ordenador; es más fácil buscar en los Registros.\nLas estadísticas vuelven a la página de antes: velocidad de descarga y subida en directo, los cuatro contadores, conexiones por sitio y personas en línea.\nPuentes de Tor: cientos de puentes nuevos, renovados cada 24 horas; Ajustes muestra cuántos hay y permite actualizarlos a mano.\nNuevo en Ajustes → Color de acento: Cristal líquido, con tarjetas, botones y barra de pestañas transparentes y un fino borde iluminado.\nLa pantalla de Protección está centrada y es más grande, igual en todos los dispositivos.</string>
+    <string name="whatsNewAndroid">Corregido un fallo que podía cerrar Shroudly con la protección activada.\nTodas las pantallas rediseñadas como en el ordenador; es más fácil buscar en los Registros.\nLas estadísticas vuelven a la página de antes: velocidad de descarga y subida en directo, los cuatro contadores, conexiones por sitio y personas en línea.\nPuentes de Tor: cientos de puentes nuevos, renovados cada 24 horas; Ajustes muestra cuántos hay y permite actualizarlos a mano.\nNuevo en Ajustes → Color de acento: Cristal líquido, con tarjetas, botones y barra de pestañas transparentes y un fino borde iluminado.\nLa pantalla de Protección está centrada y es más grande, igual en todos los dispositivos.</string>
     <string name="whatsNewOk">Entendido</string>
     <string name="whatsNewTitle">Novedades de la {version}</string>
 </resources>

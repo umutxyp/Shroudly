@@ -374,7 +374,7 @@
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
     <string name="wasBlocked">Engelliydi</string>
-    <string name="whatsNewAndroid">Bütün ekranlar bilgisayardaki gibi yeniden tasarlandı; Kayıtlar\'da aramak daha kolay.\nİstatistikler eski sayfasına döndü: anlık indirme ve yükleme hızı, dört sayaç, siteye göre bağlantılar ve çevrimiçi kişiler.\nTor köprüleri: yüzlercesi taze, her 24 saatte yenileniyor; Ayarlar kaç tane olduğunu gösteriyor ve elle güncelleyebiliyor.\nAyarlar → Vurgu rengi\'nde yeni: Sıvı cam; şeffaf kartlar, düğmeler ve ince parlak kenarlı sekme çubuğu.\nKoruma ekranı ortada ve daha büyük, her cihazda aynı.</string>
+    <string name="whatsNewAndroid">Koruma açıkken Shroudly\'yi kapatabilen bir çökme düzeltildi.\nBütün ekranlar bilgisayardaki gibi yeniden tasarlandı; Kayıtlar\'da aramak daha kolay.\nİstatistikler eski sayfasına döndü: anlık indirme ve yükleme hızı, dört sayaç, siteye göre bağlantılar ve çevrimiçi kişiler.\nTor köprüleri: yüzlercesi taze, her 24 saatte yenileniyor; Ayarlar kaç tane olduğunu gösteriyor ve elle güncelleyebiliyor.\nAyarlar → Vurgu rengi\'nde yeni: Sıvı cam; şeffaf kartlar, düğmeler ve ince parlak kenarlı sekme çubuğu.\nKoruma ekranı ortada ve daha büyük, her cihazda aynı.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
 </resources>
