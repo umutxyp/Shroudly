@@ -3917,6 +3917,12 @@ function createAroundWatch() {
     // From encrypted DNS: the network's DNS is never told the sites.
     resolve: (name) => (engine && engine.dohPort ? AroundWatch.addrsVia(engine.dohPort)(name) : Promise.resolve([])),
     modeOn: (mode) => store.get(mode) === true,
+    // Discord or Roblox mode covers only the official app (#166).
+    familyRunning: async (fam) => {
+      if (fam === 'discord') return DiscordApp.anyRunning();
+      if (fam === 'roblox') { const p = await RobloxApp.processes(); return !p || p.players.length + p.studios.length > 0; }
+      return true;
+    },
     // Every process of the app (its network service too) and the engine.
     ownPids: () => {
       let pids = [process.pid];

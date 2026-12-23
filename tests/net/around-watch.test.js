@@ -19,7 +19,7 @@ const t = suite('around-watch');
 
 /* rows: the connections the system lists; dns: name -> addresses;
  * verdict: name -> blockcheck's answer. */
-function rig({ rows = [], dns = {}, verdict = {}, services = [], modes = {}, own = [1], wanted = true, filtered = true, cache = {} } = {}) {
+function rig({ rows = [], dns = {}, verdict = {}, services = [], modes = {}, own = [1], wanted = true, filtered = true, cache = {}, running = {} } = {}) {
   let clock = 1e12;
   const asked = [];
   const checked = [];
@@ -37,6 +37,7 @@ function rig({ rows = [], dns = {}, verdict = {}, services = [], modes = {}, own
     log: (l, m) => logs.push(m),
     now: () => clock,
     dnsCache: async () => new Map(Object.entries(cache)),
+    familyRunning: async (f) => running[f] !== false,
   });
   // A network that shows a filter (the start-up check saw forged answers).
   if (filtered) w.forged([{ host: 'canary.example', addrs: ['10.10.34.34'] }]);
@@ -155,6 +156,21 @@ const row = (pid, name, host, port = 443) => ({ pid, name, remote: { host, port 
   t.ok(await r.w.look() === false && !r.asked.length, 'Discord app mode on, nobody holding a connection: Discord\'s own updater may have looked it up, not counted');
   r = rig({ cache: { 'gateway.discord.gg': ['162.159.135.234'] }, verdict: { 'gateway.discord.gg': RESET }, modes: { discordMode: true }, rows: [row(901, 'Serein.exe', '162.159.135.234')] });
   t.ok(await r.w.look() === true && r.asked[0].label === 'Serein.exe', '…but a program of its own holding one is named and counted');
+  // #166: an unofficial Discord client (RustCord) whose sign-in is cut: no
+  // connection left to name, and Discord app mode does not cover it.
+  const running = { discord: false };
+  r = rig({ cache: { 'gateway.discord.gg': ['162.159.135.234'] }, verdict: { 'gateway.discord.gg': RESET }, modes: { discordMode: true }, running });
+  t.ok(await r.w.look() === true && r.asked[0].host === 'gateway.discord.gg', 'Discord app mode on but the official Discord not running: another program looked it up, asked for');
+  running.discord = true;
+  r = rig({ cache: { 'gateway.discord.gg': ['162.159.135.234'] }, verdict: { 'gateway.discord.gg': RESET }, modes: { discordMode: true }, running });
+  t.ok(await r.w.look() === false && !r.asked.length, '…while it runs, the mode covers it');
+  running.discord = false;
+  r.tick(AroundWatch.FAMILY_RECENT_MS - 60 * 1000);
+  t.ok(await r.w.look() === false && !r.asked.length, '…and just after it closed (its lookups stay in the cache a while)');
+  r.tick(2 * 60 * 1000);
+  t.ok(await r.w.look() === true && r.asked[0].host === 'gateway.discord.gg', '…but not for long after');
+  r = rig({ cache: { 'gateway.discord.gg': ['162.159.135.234'] }, verdict: { 'gateway.discord.gg': RESET }, modes: { discordMode: false }, running: { discord: true } });
+  t.ok(await r.w.look() === true, 'Discord app mode off: counted whatever runs (as before)');
   r = rig({ cache: { 'www.example.org': ['198.51.100.9'] }, verdict: { 'www.example.org': RESET } });
   t.ok(await r.w.look() === false && !r.checked.length, 'a name neither a service\'s nor told by the engine: not looked at');
   r.w.note('bypass', 'example.org', null);

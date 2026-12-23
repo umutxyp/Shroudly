@@ -259,7 +259,7 @@
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
 "wasBlocked" = "Từng bị chặn";
-"whatsNewApple" = "Thống kê trở lại trang cũ: tốc độ tải xuống và tải lên trực tiếp, bốn bộ đếm, kết nối theo trang và người đang trực tuyến.\nMới trong Cài đặt → Màu nhấn: Hiệu ứng kính, với thẻ, nút và thanh tab trong suốt có viền sáng mảnh.\nMàn hình Bảo vệ nằm giữa và lớn hơn, giống nhau trên mọi thiết bị.";
-"whatsNewMac" = "Thống kê trở lại trang cũ: tốc độ tải xuống và tải lên trực tiếp, bốn bộ đếm, kết nối theo trang và người đang trực tuyến.\nCầu Tor: hàng trăm cầu mới, làm mới mỗi 24 giờ; Cài đặt cho biết có bao nhiêu và có thể cập nhật thủ công.\nMới trong Cài đặt → Màu nhấn: Hiệu ứng kính, với thẻ, nút và thanh tab trong suốt có viền sáng mảnh.\nMàn hình Bảo vệ nằm giữa và lớn hơn, giống nhau trên mọi thiết bị.";
+"whatsNewApple" = "Đã sửa lỗi có thể khiến Shroudly bị đóng khi đang bật bảo vệ.\nMọi màn hình được thiết kế lại giống trên máy tính; tìm trong Nhật ký dễ hơn.\nThống kê trở lại trang cũ: tốc độ tải xuống và tải lên trực tiếp, bốn bộ đếm, kết nối theo trang và người đang trực tuyến.\nMới trong Cài đặt → Màu nhấn: Hiệu ứng kính, với thẻ, nút và thanh tab trong suốt có viền sáng mảnh.\nMàn hình Bảo vệ nằm giữa và lớn hơn, giống nhau trên mọi thiết bị.";
+"whatsNewMac" = "Đã sửa lỗi có thể khiến Shroudly bị đóng khi đang bật bảo vệ.\nMọi màn hình được thiết kế lại giống trên máy tính; tìm trong Nhật ký dễ hơn.\nThống kê trở lại trang cũ: tốc độ tải xuống và tải lên trực tiếp, bốn bộ đếm, kết nối theo trang và người đang trực tuyến.\nCầu Tor: hàng trăm cầu mới, làm mới mỗi 24 giờ; Cài đặt cho biết có bao nhiêu và có thể cập nhật thủ công.\nMới trong Cài đặt → Màu nhấn: Hiệu ứng kính, với thẻ, nút và thanh tab trong suốt có viền sáng mảnh.\nMàn hình Bảo vệ nằm giữa và lớn hơn, giống nhau trên mọi thiết bị.";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";

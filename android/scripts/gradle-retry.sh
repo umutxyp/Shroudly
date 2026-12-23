@@ -7,8 +7,11 @@
 set -uo pipefail
 log="$(mktemp)"
 trap 'rm -f "$log"' EXIT
+# A retry also refreshes dependencies: Gradle keeps a failed lookup as
+# "missing" for a day, and the runner's restored Gradle cache carried that
+# into every later run, so each try failed the same way without asking again.
 for i in 1 2 3; do
-  ./gradlew "$@" 2>&1 | tee "$log"
+  if [ "$i" = 1 ]; then ./gradlew "$@" 2>&1 | tee "$log"; else ./gradlew --refresh-dependencies "$@" 2>&1 | tee "$log"; fi
   code=${PIPESTATUS[0]}
   [ "$code" = 0 ] && exit 0
   if ! grep -qE "Could not resolve|could not resolve plugin artifact|was not found in any of the following sources|Could not (GET|HEAD) '|Read timed out|Connection reset|status code 429|Received status code 5[0-9][0-9]" "$log"; then

@@ -381,6 +381,11 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
   to   { opacity: 1; transform: translateY(0); }
 }
 .rise { animation: rise 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+/* Glass: a screen comes in at once. While a fade runs, everything inside it
+   is drawn apart from the window (opacity below 1), so the glass has
+   nothing behind it to blur: for that moment every panel looked like the
+   plain look, then turned back into glass, on every tab change. */
+:root[data-surface="glass"] main.rise { animation: none; }
 
 @keyframes pop {
   from { opacity: 0; transform: translateY(-4px) scale(0.98); }
@@ -794,18 +799,27 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .b-pill:hover { color: var(--text); }
 .b-pill[aria-pressed='true'] { background: var(--text); border-color: var(--text); color: var(--bg); }
 /* Settings: the B design's underlined tabs, and groups of rows in one card. */
-.b-tabs { border-bottom: 1px solid var(--line); padding-top: 2px;
-  /* It stays on top while the page scrolls under it: the page's own colour,
-     a little see-through and blurred, so it is not a box of another colour
-     over the backdrop (it was, in every look but the plain dark one). */
-  background: color-mix(in srgb, var(--bg) 70%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); }
-:root[data-surface="glass"] .b-tabs { background: transparent; }
+.b-tabs { border-bottom: 1px solid var(--line); padding-top: 2px; }
+/* It stays on top while the page scrolls under it. Only then (SettingsPanel
+   sets data-stuck once the title has gone under it) does it get a ground:
+   the page's own colour, a little see-through and blurred, in the glass look
+   too (bare blur there smeared the glass cards under it into a blotchy band).
+   Before, the blurred ground was there all the time, a band of another shade
+   over the window's backdrop behind the tabs, flickering while a screen came in. */
+.b-tabs[data-stuck] { background: color-mix(in srgb, var(--bg) 86%, transparent);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 .b-tab { position: relative; padding: 8px 0 10px; color: var(--text-dim); transition: color 120ms ease; }
 .b-tab:hover { color: var(--text); }
 .b-tab[aria-selected='true'] { color: var(--text); }
 .b-tab[aria-selected='true']::after { content: ''; position: absolute; inset-inline: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--accent); }
 .b-group { overflow: hidden; }
+/* Its rows reach the card's edges: a hovered first or last row fills the
+   card up to its rounded border, not leaving the card's 6px band above or
+   below it empty (Section's py-1.5; full-width rows are -mx-4). */
+.b-group > .-mx-4:first-child,
+.b-group > .divide-y:first-child > .-mx-4:first-child { margin-top: -6px; }
+.b-group > .-mx-4:last-child,
+.b-group > .divide-y:last-child > .-mx-4:last-child { margin-bottom: -6px; }
 .b-row { padding: 12px 16px; min-height: 46px; }
 .b-tabs { scrollbar-width: none; }
 .b-tabs::-webkit-scrollbar { display: none; }
