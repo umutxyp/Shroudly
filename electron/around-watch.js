@@ -79,6 +79,12 @@ const CLEAR_MS = 6 * 60 * 60 * 1000;
 const CHECKS_PER_LOOK = 2;
 // The DNS cache on a network that shows no filter yet: this often.
 const CACHE_EVERY_MS = 60 * 1000;
+/* Discord or Roblox mode covers only the official app. A name of theirs looked
+ * up around Shroudly is left to that mode only while the official app runs or
+ * ran this recently (its lookups stay in the DNS cache a while after it
+ * closes); otherwise another program looked it up (an unofficial Discord
+ * client such as RustCord, #166), which the mode does not cover. */
+const FAMILY_RECENT_MS = 10 * 60 * 1000;
 
 /* The names of a service a program of its own connects to (its API, its
  * gateway, its files); their addresses count once the autopilot found the
@@ -133,6 +139,8 @@ class AroundWatch {
    * opts.ownPids()           Shroudly's processes (the app, the engine)
    * opts.need(host, opts)    autopilot.needAdvanced
    * opts.dnsCache()          procnet.dnsCache: name -> [addresses]
+   * opts.familyRunning(fam)  whether the official app of a family ('discord',
+   *                          'roblox') runs now (default: assumed it does)
    * opts.log(level, msg), opts.now()
    */
   constructor(opts) {
@@ -145,6 +153,8 @@ class AroundWatch {
     this.ownPids = opts.ownPids || (() => []);
     this.need = opts.need || (async () => false);
     this.dnsCache = opts.dnsCache || (async () => new Map());
+    this.familyRunning = opts.familyRunning || (async () => true);
+    this.familySeen = new Map();
     this.log = opts.log || (() => {});
     this.now = opts.now || Date.now;
     // Address -> the name this network's DNS gave it for (null: a censor's
@@ -301,7 +311,7 @@ class AroundWatch {
       if (held.length) return this._ask(held[0], plain(held[0].remote.host), { name, kind: 'site' });
       const fam = familyOf(name);
       const mode = fam === 'discord' ? 'discordMode' : fam === 'roblox' ? 'appMode' : null;
-      if (mode && this.modeOn(mode)) continue;
+      if (mode && this.modeOn(mode) && await this._familyCovered(fam)) continue;
       return this.need(name, {
         why: `a program looked ${name} up itself, around Shroudly, and this network blocks it`,
         label: name,
@@ -309,6 +319,16 @@ class AroundWatch {
       });
     }
     return null;
+  }
+
+  /* Whether a family's mode covers a lookup of its names: its official app
+   * runs now or ran within FAMILY_RECENT_MS. */
+  async _familyCovered(fam) {
+    let on = true;
+    try { on = !!(await this.familyRunning(fam)); } catch {}
+    if (on) this.familySeen.set(fam, this.now());
+    const at = this.familySeen.get(fam);
+    return at != null && this.now() - at < FAMILY_RECENT_MS;
   }
 
   /* One look: the first program found stopped gets Advanced mode asked for
@@ -363,6 +383,7 @@ class AroundWatch {
 module.exports = AroundWatch;
 module.exports.LOOK_MS = LOOK_MS;
 module.exports.CLEAR_MS = CLEAR_MS;
+module.exports.FAMILY_RECENT_MS = FAMILY_RECENT_MS;
 module.exports.SERVICE_NAMES = SERVICE_NAMES;
 module.exports.isPublic = isPublic;
 module.exports.addrsVia = addrsVia;
