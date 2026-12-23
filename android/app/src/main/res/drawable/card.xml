@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- A card: the theme's fill and edge (solid, or glass: Surface.Glass). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/surface" />
-    <stroke android:width="1dp" android:color="@color/line" />
+    <gradient
+        android:angle="315"
+        android:endColor="?attr/cardFillEnd"
+        android:startColor="?attr/cardFillStart" />
+    <stroke android:width="1dp" android:color="?attr/cardEdge" />
     <corners android:radius="18dp" />
 </shape>

@@ -177,6 +177,8 @@
     <string name="followTitle">Shroudly をフォロー</string>
     <string name="followTv">スマートフォンやパソコンで開いてください：</string>
     <string name="footerProduct">{brand} の製品</string>
+    <string name="glassSurface">リキッドグラス</string>
+    <string name="glassSurfaceDesc">カード、ボタン、タブバーを、Apple デバイスのような細く光る縁の透明なガラスで表示します。文字は元の色のままなので、読みにくくなりません。</string>
     <string name="helpNudgeBodyPhone">無料のアプリを使うと、インターネットが検閲されている国の人々が、この電話の接続をほんの少し使ってブロックを回避できます。あなたにとって安全です：相手はあなたの電話やネットワークに入れず、相手が開くサイトにあなたのアドレスが見えることもありません。</string>
     <string name="helpNudgeShow">見る</string>
     <string name="helpNudgeTitle">検閲のある国の人々を助けませんか？</string>

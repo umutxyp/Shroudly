@@ -177,6 +177,8 @@
     <string name="followTitle">Shroudly-ni izlə</string>
     <string name="followTv">Bunları telefonunuzda və ya kompüterinizdə açın:</string>
     <string name="footerProduct">{brand} məhsulu</string>
+    <string name="glassSurface">Maye şüşə</string>
+    <string name="glassSurfaceDesc">Kartlar, düymələr və alt menyu Apple cihazlarındakı kimi nazik parlaq kənarlı şəffaf şüşədən. Yazılar öz rənglərini saxlayır, heç nə oxunmağı çətinləşmir.</string>
     <string name="helpNudgeBodyPhone">Pulsuz bir tətbiq interneti senzura edən ölkələrdəki insanlara blokları keçmək üçün bu telefonun bağlantısının kiçik bir hissəsindən istifadə etməyə imkan verir. Sizin üçün təhlükəsizdir: onlar telefonunuza və ya şəbəkənizə çata bilmir, açdıqları saytlar isə heç vaxt sizin ünvanınızı görmür.</string>
     <string name="helpNudgeShow">Göstər</string>
     <string name="helpNudgeTitle">Senzuralı ölkələrdəki insanlara kömək etmək istəyirsiniz?</string>

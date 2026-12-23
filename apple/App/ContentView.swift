@@ -368,11 +368,9 @@ struct ContentView: View {
         GeometryReader { screen in
             ScrollView {
                 VStack(spacing: 0) {
+                    // No name over the button (the tab bar says where you
+                    // are); the network, when known, quietly in the middle.
                     HStack(spacing: 8) {
-                        Text(tr("navProtection"))
-                            .font(.system(size: 16))
-                            .foregroundStyle(Theme.text)
-                        Spacer(minLength: 8)
                         if let k = watch.kind {
                             Label(k == "wifi" ? "Wi-Fi" : k == "cellular" ? tr("netMobile") : tr("netWired"),
                                   systemImage: k == "wifi" ? "wifi" : k == "cellular" ? "antenna.radiowaves.left.and.right" : "cable.connector")
@@ -467,7 +465,7 @@ struct ContentView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Theme.card))
+        .panel(18)
         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.line, lineWidth: 1))
     }
 
@@ -524,7 +522,7 @@ struct ContentView: View {
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 14)
-            .background(RoundedRectangle(cornerRadius: 18).fill(Theme.card))
+            .panel(18)
             .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.line, lineWidth: 1))
         }
     }
@@ -700,7 +698,7 @@ private struct Warning: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14))
+        .panel(14)
         .padding(.horizontal, 16)
         .accessibilityElement(children: .combine)
     }
@@ -732,7 +730,7 @@ private struct HelpCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14))
+        .panel(14)
         .padding(.horizontal, 16)
     }
 }
@@ -765,7 +763,7 @@ private struct TorAskCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14))
+        .panel(14)
         .padding(.horizontal, 16)
     }
 }
@@ -891,7 +889,7 @@ struct LogsView: View {
             .font(.system(size: 14))
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 12))
+            .panel(12)
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.line, lineWidth: 1))
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
@@ -981,7 +979,7 @@ struct LogsView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18))
+        .panel(18)
         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.line, lineWidth: 1))
         .textSelection(.enabled)
     }
@@ -995,7 +993,7 @@ struct LogsView: View {
                 .foregroundStyle(Theme.secondaryText)
                 .padding(.horizontal, 11)
                 .padding(.vertical, 7)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.radiusSmall))
+                .panel(Theme.radiusSmall)
                 .overlay(RoundedRectangle(cornerRadius: Theme.radiusSmall).stroke(Theme.line, lineWidth: 1))
         }
         .buttonStyle(.plain)

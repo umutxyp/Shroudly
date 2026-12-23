@@ -103,7 +103,7 @@
   "logoCountries": "国",
   "logoSwatch": "ロゴ {n}/{total}",
   "glassSurface": "リキッドグラス",
-  "glassSurfaceDesc": "選んだアクセントカラーのやわらかな光の上に、すりガラスのような半透明のパネルを重ねます。文字の色はそのままなので、読みにくくなることはありません。",
+  "glassSurfaceDesc": "カード、ボタン、タブバーを、Apple デバイスのような細く光る縁の透明なガラスで表示します。文字は元の色のままなので、読みにくくなりません。",
   "dpiBypassTechniques": "DPI バイパス",
   "strategy": "バイパス方式",
   "stratAuto": "自動（推奨）",

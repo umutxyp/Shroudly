@@ -79,6 +79,8 @@
 "followTitle" = "Suivre Shroudly";
 "followTv" = "Ouvrez-les sur votre téléphone ou votre ordinateur :";
 "footerProduct" = "Un produit {brand}";
+"glassSurface" = "Verre liquide";
+"glassSurfaceDesc" = "Cartes, boutons et barre d'onglets en verre clair au fin bord lumineux, comme sur les appareils Apple. Le texte garde ses couleurs : rien ne devient plus difficile à lire.";
 "helpNudgeBodyPhone" = "Une application gratuite permet aux personnes des pays qui censurent internet d’utiliser un peu de la connexion de ce téléphone pour passer les blocages. C’est sans risque pour vous : elles ne peuvent atteindre ni votre téléphone ni votre réseau, et les sites qu’elles ouvrent ne voient jamais votre adresse.";
 "helpNudgeShow" = "Voir";
 "helpNudgeTitle" = "Aider les personnes des pays censurés ?";

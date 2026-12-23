@@ -79,6 +79,8 @@
 "followTitle" = "Follow Shroudly";
 "followTv" = "Open these on your phone or computer:";
 "footerProduct" = "A {brand} product";
+"glassSurface" = "Liquid glass";
+"glassSurfaceDesc" = "Cards, buttons and the tab bar of clear glass with a fine lit edge, as on Apple devices. Text keeps its own colours, so nothing becomes harder to read.";
 "helpNudgeBodyPhone" = "A free app lets people in countries that censor the internet use a little of this phone's connection to get past the blocks. It is safe for you: they cannot reach your phone or your network, and the sites they open never see your address.";
 "helpNudgeShow" = "Show me";
 "helpNudgeTitle" = "Help people in censored countries?";

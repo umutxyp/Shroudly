@@ -86,7 +86,7 @@ struct StatsPage: View {
                 .foregroundStyle(Theme.text)
         }
         .padding(16)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.radius))
+        .panel(Theme.radius)
         .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
     }
 
@@ -96,7 +96,7 @@ struct StatsPage: View {
             Rate(icon: "arrow.up", label: tr("upload"), value: rate(up.last), color: Theme.secondaryText, data: up)
         }
         .padding(16)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.radius))
+        .panel(Theme.radius)
         .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
     }
 
@@ -247,7 +247,7 @@ struct StatsPage: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(16)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.radius))
+            .panel(Theme.radius)
             .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
             .accessibilityElement(children: .combine)
         }
@@ -340,7 +340,7 @@ struct ConnectionsSection: View {
             }
         }
         .padding(16)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.radius))
+        .panel(Theme.radius)
         .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
         .task(id: on) {
             while !Task.isCancelled {

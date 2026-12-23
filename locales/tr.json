@@ -103,7 +103,7 @@
   "logoCountries": "Ülkeler",
   "logoSwatch": "Logo {n}/{total}",
   "glassSurface": "Sıvı cam",
-  "glassSurfaceDesc": "Vurgu renginde yumuşak bir parıltının üzerinde buzlu, yarı saydam yüzeyler. Yazılar kendi renklerini korur, hiçbir şey okunması zor hale gelmez.",
+  "glassSurfaceDesc": "Kartlar, düğmeler ve alt menü, Apple cihazlarındaki gibi ince parlak kenarlı saydam camdan. Yazılar kendi renklerini korur, hiçbir şey okunması zor hale gelmez.",
   "dpiBypassTechniques": "DPI atlatma",
   "strategy": "Atlatma stratejisi",
   "stratAuto": "Otomatik (önerilen)",

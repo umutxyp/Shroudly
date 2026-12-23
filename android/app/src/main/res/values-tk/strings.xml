@@ -177,6 +177,8 @@
     <string name="followTitle">Shroudly-ni yzarla</string>
     <string name="followTv">Bulary telefonyňyzda ýa-da kompýuteriňizde açyň:</string>
     <string name="footerProduct">{brand} önümi</string>
+    <string name="glassSurface">Suwuk aýna</string>
+    <string name="glassSurfaceDesc">Kartlar, düwmeler we aşaky menýu Apple enjamlaryndaky ýaly inçe ýagty gyraly aýna şekilli. Ýazgylar öz reňklerini saklaýar, hiç zat okamagy kynlaşdyrmaýar.</string>
     <string name="helpNudgeBodyPhone">Mugt programma interneti senzura edýän ýurtlardaky adamlara petikleri geçmek üçin bu telefonyň baglanyşygynyň az bölegini ulanmaga mümkinçilik berýär. Siziň üçin howpsuz: olar telefonyňyza ýa-da ulgamyňyza ýetip bilmeýär, açýan saýtlary bolsa siziň salgyňyzy hiç haçan görmeýär.</string>
     <string name="helpNudgeShow">Görkez</string>
     <string name="helpNudgeTitle">Senzuraly ýurtlardaky adamlara kömek etmek isleýärsiňizmi?</string>

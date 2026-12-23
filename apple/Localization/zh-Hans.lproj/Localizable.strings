@@ -79,6 +79,8 @@
 "followTitle" = "关注 Shroudly";
 "followTv" = "请在手机或电脑上打开：";
 "footerProduct" = "{brand} 出品";
+"glassSurface" = "液态玻璃";
+"glassSurfaceDesc" = "卡片、按钮和标签栏采用带细亮边的透明玻璃，就像 Apple 设备上一样。文字保持原有颜色，不会变得难以阅读。";
 "helpNudgeBodyPhone" = "一个免费应用可以让互联网受审查国家的人们借用这部手机的一小部分网络连接来绕过封锁。这对你是安全的：他们无法访问你的手机或网络，他们打开的网站也永远看不到你的地址。";
 "helpNudgeShow" = "查看";
 "helpNudgeTitle" = "愿意帮助受审查国家的人们吗？";

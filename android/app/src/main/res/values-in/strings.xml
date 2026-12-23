@@ -177,6 +177,8 @@
     <string name="followTitle">Ikuti Shroudly</string>
     <string name="followTv">Buka ini di ponsel atau komputer Anda:</string>
     <string name="footerProduct">Produk dari {brand}</string>
+    <string name="glassSurface">Kaca cair</string>
+    <string name="glassSurfaceDesc">Kartu, tombol, dan bilah tab dari kaca bening dengan tepi tipis yang bercahaya, seperti di perangkat Apple. Teks tetap dengan warnanya sendiri, jadi tidak ada yang lebih sulit dibaca.</string>
     <string name="helpNudgeBodyPhone">Aplikasi gratis memungkinkan orang di negara yang menyensor internet memakai sedikit koneksi ponsel ini untuk menembus blokir. Ini aman bagi Anda: mereka tidak bisa menjangkau ponsel atau jaringan Anda, dan situs yang mereka buka tidak pernah melihat alamat Anda.</string>
     <string name="helpNudgeShow">Lihat</string>
     <string name="helpNudgeTitle">Bantu orang di negara yang disensor?</string>

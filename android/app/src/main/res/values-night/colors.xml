@@ -14,4 +14,8 @@
     <color name="ok">#FF34D399</color>
     <color name="warn">#FFFBBF24</color>
     <color name="danger">#FFF87171</color>
+    <!-- Liquid glass (Surface.Glass): the card's fill and its lit edge. -->
+    <color name="glass_fill_start">#24FFFFFF</color>
+    <color name="glass_fill_end">#0DFFFFFF</color>
+    <color name="glass_edge">#2EFFFFFF</color>
 </resources>

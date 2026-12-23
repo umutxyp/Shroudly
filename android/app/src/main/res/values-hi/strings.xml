@@ -177,6 +177,8 @@
     <string name="followTitle">Shroudly को फ़ॉलो करें</string>
     <string name="followTv">इन्हें अपने फ़ोन या कंप्यूटर पर खोलें:</string>
     <string name="footerProduct">{brand} का एक उत्पाद</string>
+    <string name="glassSurface">लिक्विड ग्लास</string>
+    <string name="glassSurfaceDesc">कार्ड, बटन और टैब बार पतले चमकीले किनारे वाले साफ़ काँच के, जैसे Apple डिवाइसों पर। टेक्स्ट अपने रंग रखता है, इसलिए कुछ भी पढ़ने में कठिन नहीं होता।</string>
     <string name="helpNudgeBodyPhone">एक मुफ़्त ऐप उन देशों के लोगों को, जहाँ इंटरनेट सेंसर होता है, रुकावटें पार करने के लिए इस फ़ोन के कनेक्शन का थोड़ा-सा हिस्सा इस्तेमाल करने देता है। यह आपके लिए सुरक्षित है: वे आपके फ़ोन या नेटवर्क तक नहीं पहुँच सकते, और जो साइटें वे खोलते हैं वे कभी आपका पता नहीं देखतीं।</string>
     <string name="helpNudgeShow">दिखाएँ</string>
     <string name="helpNudgeTitle">सेंसरशिप वाले देशों के लोगों की मदद करें?</string>

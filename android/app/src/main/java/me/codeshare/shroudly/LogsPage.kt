@@ -45,7 +45,7 @@ class LogsPage(private val a: Activity, private val box: LinearLayout) {
             setTextColor(a.getColor(R.color.text))
             setHintTextColor(a.getColor(R.color.text_faint))
             isSingleLine = true
-            background = GradientDrawable().apply { cornerRadius = dp(12f).toFloat(); setColor(a.getColor(R.color.surface)); setStroke(dp(1f), a.getColor(R.color.line)) }
+            background = GradientDrawable().apply { cornerRadius = dp(12f).toFloat(); if (Glass.on(a)) { orientation = GradientDrawable.Orientation.TL_BR; colors = intArrayOf(a.getColor(R.color.glass_fill_start), a.getColor(R.color.glass_fill_end)); setStroke(dp(1f), a.getColor(R.color.glass_edge)) } else { setColor(a.getColor(R.color.surface)); setStroke(dp(1f), a.getColor(R.color.line)) } }
             setPadding(dp(14f), dp(10f), dp(14f), dp(10f))
             textDirection = View.TEXT_DIRECTION_LTR
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START

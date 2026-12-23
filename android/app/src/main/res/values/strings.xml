@@ -177,6 +177,8 @@
     <string name="followTitle">Follow Shroudly</string>
     <string name="followTv">Open these on your phone or computer:</string>
     <string name="footerProduct">A {brand} product</string>
+    <string name="glassSurface">Liquid glass</string>
+    <string name="glassSurfaceDesc">Cards, buttons and the tab bar of clear glass with a fine lit edge, as on Apple devices. Text keeps its own colours, so nothing becomes harder to read.</string>
     <string name="helpNudgeBodyPhone">A free app lets people in countries that censor the internet use a little of this phone\'s connection to get past the blocks. It is safe for you: they cannot reach your phone or your network, and the sites they open never see your address.</string>
     <string name="helpNudgeShow">Show me</string>
     <string name="helpNudgeTitle">Help people in censored countries?</string>

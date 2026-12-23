@@ -177,6 +177,8 @@
     <string name="followTitle">Shroudly تعقیب کړئ</string>
     <string name="followTv">دا په خپل تلیفون یا کمپیوټر کې پرانیزئ:</string>
     <string name="footerProduct">د {brand} محصول</string>
+    <string name="glassSurface">اوبلنه ښیښه</string>
+    <string name="glassSurfaceDesc">کارتونه، تڼۍ او د ټبونو پټه د نري روښانه څنډې لرونکي روڼ ښیښې څخه، لکه د Apple په وسیلو کې. متن خپل رنګونه ساتي، نو هیڅ شی په لوستلو کې ستونزمن نه کېږي.</string>
     <string name="helpNudgeBodyPhone">یو وړیا اپ د هغو هېوادونو خلکو ته چې انټرنېټ سانسوروي اجازه ورکوي چې د بندیزونو د تېرولو لپاره د دې ټیلیفون د اړیکې یوه کوچنۍ برخه وکاروي. ستاسو لپاره خوندي ده: دوی ستاسو ټیلیفون یا شبکې ته نه شي رسېدای، او هغه سایټونه چې دوی یې پرانیزي هېڅکله ستاسو پته نه ګوري.</string>
     <string name="helpNudgeShow">وښیه</string>
     <string name="helpNudgeTitle">غواړئ په سانسور شویو هېوادونو کې له خلکو سره مرسته وکړئ؟</string>

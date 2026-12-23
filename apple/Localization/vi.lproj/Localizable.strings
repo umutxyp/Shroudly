@@ -79,6 +79,8 @@
 "followTitle" = "Theo dõi Shroudly";
 "followTv" = "Hãy mở chúng trên điện thoại hoặc máy tính:";
 "footerProduct" = "Một sản phẩm của {brand}";
+"glassSurface" = "Hiệu ứng kính";
+"glassSurfaceDesc" = "Thẻ, nút và thanh tab bằng kính trong với viền sáng mảnh, như trên thiết bị Apple. Chữ giữ nguyên màu, nên không có gì khó đọc hơn.";
 "helpNudgeBodyPhone" = "Một ứng dụng miễn phí cho phép người ở các nước kiểm duyệt internet dùng một chút kết nối của điện thoại này để vượt qua chặn. Điều này an toàn với bạn: họ không thể vào điện thoại hay mạng của bạn, và các trang web họ mở không bao giờ thấy địa chỉ của bạn.";
 "helpNudgeShow" = "Xem";
 "helpNudgeTitle" = "Giúp người ở các nước bị kiểm duyệt?";

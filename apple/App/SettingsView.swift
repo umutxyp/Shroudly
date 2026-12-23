@@ -135,6 +135,7 @@ struct SettingsView: View {
             #if !os(tvOS)
             Section(tr("accentColour")) {
                 AccentPicker()
+                GlassToggle()
             }
             Section(tr("logoChoice")) {
                 LogoPicker()

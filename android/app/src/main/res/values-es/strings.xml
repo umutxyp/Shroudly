@@ -177,6 +177,8 @@
     <string name="followTitle">Sigue a Shroudly</string>
     <string name="followTv">Ábrelos en tu teléfono o computadora:</string>
     <string name="footerProduct">Un producto de {brand}</string>
+    <string name="glassSurface">Cristal líquido</string>
+    <string name="glassSurfaceDesc">Tarjetas, botones y la barra de pestañas de cristal transparente con un fino borde iluminado, como en los dispositivos de Apple. El texto mantiene sus colores, así que nada se vuelve más difícil de leer.</string>
     <string name="helpNudgeBodyPhone">Una app gratuita permite que las personas de países que censuran internet usen un poco de la conexión de este teléfono para saltarse los bloqueos. Es seguro para ti: no pueden llegar a tu teléfono ni a tu red, y los sitios que abren nunca ven tu dirección.</string>
     <string name="helpNudgeShow">Mostrar</string>
     <string name="helpNudgeTitle">¿Ayudar a personas en países con censura?</string>

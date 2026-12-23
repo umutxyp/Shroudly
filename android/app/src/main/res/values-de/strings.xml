@@ -177,6 +177,8 @@
     <string name="followTitle">Shroudly folgen</string>
     <string name="followTv">Öffne diese auf deinem Handy oder Computer:</string>
     <string name="footerProduct">Ein Produkt von {brand}</string>
+    <string name="glassSurface">Flüssiges Glas</string>
+    <string name="glassSurfaceDesc">Karten, Knöpfe und die Tableiste aus klarem Glas mit feiner heller Kante, wie auf Apple-Geräten. Der Text behält seine Farben, nichts wird schwerer lesbar.</string>
     <string name="helpNudgeBodyPhone">Eine kostenlose App lässt Menschen in Ländern, die das Internet zensieren, ein wenig der Verbindung dieses Telefons nutzen, um die Sperren zu umgehen. Für dich ist es sicher: Sie erreichen weder dein Telefon noch dein Netzwerk, und die Websites, die sie öffnen, sehen nie deine Adresse.</string>
     <string name="helpNudgeShow">Zeigen</string>
     <string name="helpNudgeTitle">Menschen in zensierten Ländern helfen?</string>

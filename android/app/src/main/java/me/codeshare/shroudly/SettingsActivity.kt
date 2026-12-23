@@ -613,6 +613,18 @@ class SettingsActivity : Activity() {
                 }
             })
         }
+        // Liquid glass (Glass.kt), as on the desktop and the Apple apps.
+        rows.addView(Switch(this).apply {
+            text = titled(getString(R.string.glassSurface), getString(R.string.glassSurfaceDesc))
+            textSize = 15f
+            setTextColor(getColor(R.color.text))
+            isChecked = Glass.on(this@SettingsActivity)
+            setPadding(0, gap, gap, gap)
+            setOnCheckedChangeListener { _, on ->
+                Glass.set(this@SettingsActivity, on)
+                recreate()
+            }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
     /* The logo on the home screen (Logos): what it changes, then the three

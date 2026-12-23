@@ -77,10 +77,10 @@ struct PowerOrb: View {
     /* The card's colour with a fine line in the state's colour, and a soft
      * light of it around (the desktop's .b-orb). */
     private var disc: some View {
-        Circle()
-            .fill(Theme.card)
-            .overlay(Circle().strokeBorder(tint.opacity(lit || look == .busy ? 0.5 : 0.35), lineWidth: 1))
+        Color.clear
             .frame(width: size, height: size)
+            .roundPanel()
+            .overlay(Circle().strokeBorder(tint.opacity(lit || look == .busy ? 0.5 : 0.35), lineWidth: 1))
             .shadow(color: lit ? tint.opacity(0.22) : .clear, radius: size * 0.17)
     }
 }

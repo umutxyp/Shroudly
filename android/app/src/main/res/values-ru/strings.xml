@@ -177,6 +177,8 @@
     <string name="followTitle">Подписаться на Shroudly</string>
     <string name="followTv">Откройте их на телефоне или компьютере:</string>
     <string name="footerProduct">Продукт {brand}</string>
+    <string name="glassSurface">Жидкое стекло</string>
+    <string name="glassSurfaceDesc">Карточки, кнопки и панель вкладок из прозрачного стекла с тонкой светлой кромкой, как на устройствах Apple. Текст сохраняет свои цвета, читать не труднее.</string>
     <string name="helpNudgeBodyPhone">Бесплатное приложение позволяет людям в странах, где цензурируют интернет, использовать немного подключения этого телефона, чтобы обходить блокировки. Для вас это безопасно: они не могут попасть ни на ваш телефон, ни в вашу сеть, а сайты, которые они открывают, никогда не видят ваш адрес.</string>
     <string name="helpNudgeShow">Показать</string>
     <string name="helpNudgeTitle">Помогать людям в странах с цензурой?</string>

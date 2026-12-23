@@ -177,6 +177,8 @@
     <string name="followTitle">Shroudly’ni kuzating</string>
     <string name="followTv">Bularni telefon yoki kompyuteringizda oching:</string>
     <string name="footerProduct">{brand} mahsuloti</string>
+    <string name="glassSurface">Suyuq shisha</string>
+    <string name="glassSurfaceDesc">Kartalar, tugmalar va pastki menyu Apple qurilmalaridagidek ingichka yorug‘ chetli shaffof shishadan. Matn o‘z ranglarini saqlaydi, hech narsa o‘qishni qiyinlashtirmaydi.</string>
     <string name="helpNudgeBodyPhone">Bepul ilova internetni senzura qiladigan mamlakatlardagi odamlarga bloklarni chetlab oʻtish uchun bu telefon ulanishining kichik bir qismidan foydalanish imkonini beradi. Siz uchun xavfsiz: ular telefoningizga ham, tarmogʻingizga ham yeta olmaydi, ochgan saytlari esa hech qachon manzilingizni koʻrmaydi.</string>
     <string name="helpNudgeShow">Koʻrsatish</string>
     <string name="helpNudgeTitle">Senzura bor mamlakatlardagi odamlarga yordam berasizmi?</string>

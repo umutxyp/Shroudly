@@ -177,6 +177,8 @@
     <string name="followTitle">Suivre Shroudly</string>
     <string name="followTv">Ouvrez-les sur votre téléphone ou votre ordinateur :</string>
     <string name="footerProduct">Un produit {brand}</string>
+    <string name="glassSurface">Verre liquide</string>
+    <string name="glassSurfaceDesc">Cartes, boutons et barre d\'onglets en verre clair au fin bord lumineux, comme sur les appareils Apple. Le texte garde ses couleurs : rien ne devient plus difficile à lire.</string>
     <string name="helpNudgeBodyPhone">Une application gratuite permet aux personnes des pays qui censurent internet d’utiliser un peu de la connexion de ce téléphone pour passer les blocages. C’est sans risque pour vous : elles ne peuvent atteindre ni votre téléphone ni votre réseau, et les sites qu’elles ouvrent ne voient jamais votre adresse.</string>
     <string name="helpNudgeShow">Voir</string>
     <string name="helpNudgeTitle">Aider les personnes des pays censurés ?</string>

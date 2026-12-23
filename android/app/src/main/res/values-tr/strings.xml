@@ -177,6 +177,8 @@
     <string name="followTitle">Shroudly\'yi takip et</string>
     <string name="followTv">Bunları telefonunda ya da bilgisayarında aç:</string>
     <string name="footerProduct">Bir {brand} ürünüdür</string>
+    <string name="glassSurface">Sıvı cam</string>
+    <string name="glassSurfaceDesc">Kartlar, düğmeler ve alt menü, Apple cihazlarındaki gibi ince parlak kenarlı saydam camdan. Yazılar kendi renklerini korur, hiçbir şey okunması zor hale gelmez.</string>
     <string name="helpNudgeBodyPhone">Ücretsiz bir uygulama, interneti sansürlenen ülkelerdeki insanların engelleri aşmak için bu telefonun bağlantısının küçük bir kısmını kullanmasını sağlar. Senin için güvenli: telefonuna ya da ağına ulaşamazlar, açtıkları siteler senin adresini hiçbir zaman görmez.</string>
     <string name="helpNudgeShow">Göster</string>
     <string name="helpNudgeTitle">Sansürlü ülkelerdeki insanlara yardım etmek ister misin?</string>

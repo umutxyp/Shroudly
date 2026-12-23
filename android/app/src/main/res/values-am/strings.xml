@@ -177,6 +177,8 @@
     <string name="followTitle">Shroudlyን ይከተሉ</string>
     <string name="followTv">እነዚህን በስልክዎ ወይም በኮምፒውተርዎ ይክፈቱ፦</string>
     <string name="footerProduct">የ{brand} ምርት</string>
+    <string name="glassSurface">ፈሳሽ መስታወት</string>
+    <string name="glassSurfaceDesc">ካርዶች፣ አዝራሮች እና የትር አሞሌ እንደ Apple መሣሪያዎች ቀጭን ብሩህ ጠርዝ ካለው ግልጽ መስታወት። ጽሑፍ የራሱን ቀለሞች ይይዛል፣ ስለዚህ ምንም ለማንበብ አይከብድም።</string>
     <string name="helpNudgeBodyPhone">ነጻ መተግበሪያ ኢንተርኔትን ሳንሱር በሚያደርጉ አገሮች ያሉ ሰዎች እገዳዎችን ለማለፍ የዚህን ስልክ ግንኙነት ትንሽ ክፍል እንዲጠቀሙ ያስችላል። ለእርስዎ ደህንነቱ የተጠበቀ ነው፦ ወደ ስልክዎ ወይም ወደ አውታረ መረብዎ መድረስ አይችሉም፣ የሚከፍቷቸው ድረ-ገጾችም አድራሻዎን ፈጽሞ አያዩም።</string>
     <string name="helpNudgeShow">አሳየኝ</string>
     <string name="helpNudgeTitle">ሳንሱር ባለባቸው አገሮች ያሉ ሰዎችን መርዳት ይፈልጋሉ?</string>

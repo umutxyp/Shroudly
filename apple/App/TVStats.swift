@@ -96,7 +96,7 @@ struct TVStats: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(28)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 24))
+            .panel(24)
             .overlay(RoundedRectangle(cornerRadius: 24).stroke(Theme.line, lineWidth: 1))
             .accessibilityElement(children: .combine)
         }
@@ -130,7 +130,7 @@ struct TVPage<Content: View>: View {
                                 .font(.system(size: 120, weight: .light))
                                 .foregroundStyle(Theme.accent)
                                 .frame(width: 260, height: 260)
-                                .background(Theme.card, in: RoundedRectangle(cornerRadius: 56))
+                                .panel(56)
                                 .overlay(RoundedRectangle(cornerRadius: 56).stroke(Theme.line, lineWidth: 1))
                         } else {
                             Image("Mark")

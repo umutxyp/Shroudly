@@ -103,7 +103,7 @@
   "logoCountries": "Länder",
   "logoSwatch": "Logo {n} von {total}",
   "glassSurface": "Flüssiges Glas",
-  "glassSurfaceDesc": "Matte, lichtdurchlässige Flächen über einem Schimmer in deiner Akzentfarbe. Der Text behält seine Farben, nichts wird schwerer lesbar.",
+  "glassSurfaceDesc": "Karten, Knöpfe und die Tableiste aus klarem Glas mit feiner heller Kante, wie auf Apple-Geräten. Der Text behält seine Farben, nichts wird schwerer lesbar.",
   "dpiBypassTechniques": "DPI-Umgehung",
   "strategy": "Umgehungsstrategie",
   "stratAuto": "Automatisch (empfohlen)",

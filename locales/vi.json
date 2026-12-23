@@ -103,7 +103,7 @@
   "logoCountries": "Quốc gia",
   "logoSwatch": "Logo {n} trên {total}",
   "glassSurface": "Hiệu ứng kính",
-  "glassSurfaceDesc": "Các bảng mờ, trong suốt như kính, đặt trên một lớp ánh sáng nhuốm màu nhấn của bạn. Chữ vẫn giữ màu riêng nên không có gì trở nên khó đọc hơn.",
+  "glassSurfaceDesc": "Thẻ, nút và thanh tab bằng kính trong với viền sáng mảnh, như trên thiết bị Apple. Chữ giữ nguyên màu, nên không có gì khó đọc hơn.",
   "dpiBypassTechniques": "Vượt chặn DPI",
   "strategy": "Chiến lược vượt chặn",
   "stratAuto": "Tự động (khuyên dùng)",

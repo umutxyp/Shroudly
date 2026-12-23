@@ -103,7 +103,7 @@
   "logoCountries": "国家",
   "logoSwatch": "标志 {n}/{total}",
   "glassSurface": "液态玻璃",
-  "glassSurfaceDesc": "在你所选强调色的柔光之上，使用磨砂半透明面板。文字颜色保持不变，可读性不受影响。",
+  "glassSurfaceDesc": "卡片、按钮和标签栏采用带细亮边的透明玻璃，就像 Apple 设备上一样。文字保持原有颜色，不会变得难以阅读。",
   "dpiBypassTechniques": "DPI 绕过",
   "strategy": "绕过策略",
   "stratAuto": "自动（推荐）",

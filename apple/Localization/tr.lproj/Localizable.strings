@@ -79,6 +79,8 @@
 "followTitle" = "Shroudly'yi takip et";
 "followTv" = "Bunları telefonunda ya da bilgisayarında aç:";
 "footerProduct" = "Bir {brand} ürünüdür";
+"glassSurface" = "Sıvı cam";
+"glassSurfaceDesc" = "Kartlar, düğmeler ve alt menü, Apple cihazlarındaki gibi ince parlak kenarlı saydam camdan. Yazılar kendi renklerini korur, hiçbir şey okunması zor hale gelmez.";
 "helpNudgeBodyPhone" = "Ücretsiz bir uygulama, interneti sansürlenen ülkelerdeki insanların engelleri aşmak için bu telefonun bağlantısının küçük bir kısmını kullanmasını sağlar. Senin için güvenli: telefonuna ya da ağına ulaşamazlar, açtıkları siteler senin adresini hiçbir zaman görmez.";
 "helpNudgeShow" = "Göster";
 "helpNudgeTitle" = "Sansürlü ülkelerdeki insanlara yardım etmek ister misin?";
