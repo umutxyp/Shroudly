@@ -169,6 +169,15 @@ struct ContentView: View {
     #else
     static let compact = false
     #endif
+    /* An iPad: the Protection column larger, not a phone's in the middle
+     * of a big screen (the desktop's grows the same way, globals.css). */
+    static var pad: Bool {
+        #if os(iOS)
+        UIDevice.current.userInterfaceIdiom == .pad
+        #else
+        false
+        #endif
+    }
 
     /* Apple TV: its own layout, for the remote's focus. iPhone, iPad and the
      * Mac: the desktop app's pages (components/ControlPanel.js, app/page.js),
@@ -183,7 +192,7 @@ struct ContentView: View {
                 .tabItem { Image("TabMark").accessibilityLabel(tr("navProtection")) }.tag(0)
             NavigationStack { tvStats }
                 .tabItem { Image(systemName: "chart.bar").accessibilityLabel(tr("navStats")) }.tag(1)
-            NavigationStack { TVPage(title: tr("navSettings"), symbol: "gearshape") { SettingsView() } }
+            NavigationStack { TVPage(title: tr("navSettings"), symbol: "slider.vertical.3") { SettingsView() } }
                 .tabItem { Image(systemName: "slider.vertical.3").accessibilityLabel(tr("navSettings")) }.tag(2)
             NavigationStack { TVPage(title: tr("followTitle"), symbol: "person.2", text: "\(tr("followDesc"))\n\n\(tr("followTv"))") { FollowView() } }
                 .tabItem { Image(systemName: "person.2").accessibilityLabel(tr("navFollow")) }.tag(3)
@@ -386,7 +395,7 @@ struct ContentView: View {
                     .padding(.horizontal, 20)
                     .padding(.top, 14)
                     Spacer(minLength: Self.compact ? 12 : 24)
-                    PowerOrb(look: orbLook, size: Self.compact ? 120 : 140) { toggle() }
+                    PowerOrb(look: orbLook, size: Self.pad ? 180 : Self.compact ? 120 : 140) { toggle() }
                         .accessibilityLabel(controller.phase == .off ? tr("start") : tr("stop"))
                         #if os(iOS)
                         // A firm tap when it is on, a light one when off.
@@ -396,7 +405,7 @@ struct ContentView: View {
                         #endif
                     VStack(spacing: 8) {
                         Text(title)
-                            .font(.system(size: Self.compact ? 26 : 32, weight: .bold))
+                            .font(.system(size: Self.pad ? 40 : Self.compact ? 26 : 32, weight: .bold))
                             .foregroundStyle(phase == .on && orbLook == .warn ? Theme.warn : Theme.text)
                             .multilineTextAlignment(.center)
                             .accessibilityAddTraits(.isHeader)
@@ -426,7 +435,7 @@ struct ContentView: View {
                             .buttonStyle(.plain)
                         }
                     }
-                    .frame(maxWidth: 440)
+                    .frame(maxWidth: Self.pad ? 560 : 440)
                     .padding(.horizontal, 16)
                     .padding(.top, 20)
                     Spacer(minLength: 0)
@@ -528,9 +537,9 @@ struct ContentView: View {
                          (since.map { Self.spoken(Date().timeIntervalSince($0)) } ?? "–", tr("uptime")),
                          (Self.carried((st?.up ?? 0) + (st?.down ?? 0)), tr("dataTransferred"))], id: \.1) { v, l in
                     VStack(spacing: 4) {
-                        Text(v).font(.system(size: Theme.isTV ? 34 : 17, weight: .semibold).monospacedDigit()).foregroundStyle(Theme.text)
+                        Text(v).font(.system(size: Theme.isTV ? 34 : Self.pad ? 22 : 17, weight: .semibold).monospacedDigit()).foregroundStyle(Theme.text)
                             .lineLimit(1).minimumScaleFactor(0.7)
-                        Text(l).font(.system(size: Theme.isTV ? 22 : 12)).foregroundStyle(Theme.secondaryText)
+                        Text(l).font(.system(size: Theme.isTV ? 22 : Self.pad ? 14 : 12)).foregroundStyle(Theme.secondaryText)
                             .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity)
@@ -598,7 +607,7 @@ struct ContentView: View {
 
     /* Debug builds' screenshots: believable numbers instead of dashes. */
     private static let previewSince = Date().addingTimeInterval(-(42 * 60 + 17))
-    private static let previewStats = EngineStats(["conns_active": 14, "conns_total": 386, "blocked": 37, "bytes_down": 248_000_000, "bytes_up": 19_400_000, "online": 1_204])
+    private static let previewStats = EngineStats(["conns_active": 14, "conns_total": 386, "desync": 212, "blocked": 37, "bytes_down": 248_000_000, "bytes_up": 19_400_000, "online": 1_204])
 
     private var hasCard: Bool {
         phase == .on && (watch.ownServerDown != nil || watch.national != nil || controller.dnsAround || controller.torAsk != nil || (helpDue && controller.notice == nil && !Theme.isTV))

@@ -131,6 +131,10 @@ struct SettingsView: View {
             if show(.app) {
             Section(tr("theme")) {
                 ThemePicker()
+                #if os(tvOS)
+                // Apple TV has no accent section: Liquid glass with the look.
+                GlassToggle()
+                #endif
             }
             #if !os(tvOS)
             Section(tr("accentColour")) {
