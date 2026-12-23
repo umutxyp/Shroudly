@@ -347,6 +347,13 @@
     <string name="torAskTitle">เปิด {host} ผ่าน Tor ไหม?</string>
     <string name="torAskUnknownApp">เซิร์ฟเวอร์ของแอปหนึ่ง ({addr})</string>
     <string name="torAskYes">ใช้ Tor</string>
+    <string name="torBridgeStore">คลังบริดจ์</string>
+    <string name="torBridgeStoreDesc">บริดจ์ Tor ใหม่หลายร้อยตัว ต่ออายุทุก 24 ชั่วโมง Tor จะลองใช้บางตัวร่วมกับบริดจ์ของตัวเอง</string>
+    <string name="torBridgeStoreFailed">ดึงบริดจ์ใหม่ไม่ได้ ยังเก็บชุดล่าสุดไว้</string>
+    <string name="torBridgeStoreNever">ยังไม่ได้ดึงมา · ดึงทุก 24 ชั่วโมงขณะที่เปิดอยู่</string>
+    <string name="torBridgeStoreUpdate">อัปเดต</string>
+    <string name="torBridgeStoreUpdated">อัปเดตแล้ว {time} · ทุก 24 ชั่วโมง</string>
+    <string name="torBridgeStoreUpdating">กำลังอัปเดต…</string>
     <string name="torOwnBridges">บริดจ์ของคุณเอง</string>
     <string name="torOwnBridgesDesc">ในที่ที่ Snowflake และบริดจ์ปกติของ Tor ถูกบล็อก ให้วางบริดจ์ที่ได้จาก bridges.torproject.org บอท Telegram @GetBridgesBot หรือจากเพื่อน บรรทัดละหนึ่งรายการ (obfs4, webtunnel, snowflake, meek) Tor จะลองใช้ก่อน</string>
     <string name="torOwnBridgesDropped">บรรทัดที่ข้าม (ไม่ใช่บริดจ์): {count}</string>

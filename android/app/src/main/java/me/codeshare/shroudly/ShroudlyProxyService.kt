@@ -328,7 +328,9 @@ class ShroudlyProxyService : Service() {
                 // The Connections list every 10 samples: the Statistics page's
                 // history (SiteHistory) and the sites opened (Protection.openedFrom);
                 // written down every 300.
-                if (active && ++historyTicks % 10 == 0) { work.execute { if (active) engine?.send("CONNS") }; if (historyTicks % 300 == 0) SiteHistory.save(this) }
+                if (active && ++historyTicks % 10 == 0) { work.execute { if (active) engine?.send("CONNS") }; if (historyTicks % 300 == 0) SiteHistory.save(this)
+                    // The Tor bridge store, renewed once a day has passed (soon after the start, then every ~hour).
+                    if (historyTicks % 1800 == 10) BridgeStore.renewIfDue(this) }
                 Protection.changed()
             }
             is EngineEvent.Adblock -> when {

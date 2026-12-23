@@ -347,6 +347,13 @@
     <string name="torAskTitle">{host} በTor በኩል ይከፈት?</string>
     <string name="torAskUnknownApp">የአንድ መተግበሪያ አገልጋዮች ({addr})</string>
     <string name="torAskYes">Torን ተጠቀም</string>
+    <string name="torBridgeStore">የድልድዮች ማከማቻ</string>
+    <string name="torBridgeStoreDesc">በየ 24 ሰዓቱ የሚታደሱ በመቶዎች የሚቆጠሩ አዲስ የTor ድልድዮች። Tor ከራሱ ድልድዮች ጋር ጥቂቶቹንም ይሞክራል።</string>
+    <string name="torBridgeStoreFailed">አዲስ ድልድዮችን ማግኘት አልተቻለም፤ የመጨረሻዎቹ ተቀምጠዋል።</string>
+    <string name="torBridgeStoreNever">ገና አልተወሰደም · ይህ በርቶ ሳለ በየ 24 ሰዓቱ ይወሰዳል</string>
+    <string name="torBridgeStoreUpdate">አዘምን</string>
+    <string name="torBridgeStoreUpdated">ተዘምኗል {time} · በየ 24 ሰዓቱ</string>
+    <string name="torBridgeStoreUpdating">በማዘመን ላይ…</string>
     <string name="torOwnBridges">የራስዎ ድልድዮች</string>
     <string name="torOwnBridgesDesc">Snowflake እና የTor የተለመዱ ድልድዮች በተዘጉበት ቦታ ከbridges.torproject.org፣ ከቴሌግራም ቦት @GetBridgesBot ወይም ከጓደኛ ያገኟቸውን ድልድዮች በእያንዳንዱ መስመር አንድ አንድ ይለጥፉ (obfs4፣ webtunnel፣ snowflake፣ meek)። Tor መጀመሪያ እነሱን ይሞክራል።</string>
     <string name="torOwnBridgesDropped">የተተዉ መስመሮች (ድልድይ ያልሆኑ)፦ {count}</string>

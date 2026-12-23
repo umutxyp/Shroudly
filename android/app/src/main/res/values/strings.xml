@@ -347,6 +347,13 @@
     <string name="torAskTitle">Open {host} through Tor?</string>
     <string name="torAskUnknownApp">an app\'s servers ({addr})</string>
     <string name="torAskYes">Use Tor</string>
+    <string name="torBridgeStore">Bridge store</string>
+    <string name="torBridgeStoreDesc">Hundreds of fresh Tor bridges, renewed every 24 hours. Tor tries a few of them along with its own.</string>
+    <string name="torBridgeStoreFailed">New bridges could not be fetched; the last ones are kept.</string>
+    <string name="torBridgeStoreNever">Not fetched yet · fetched every 24 hours while this is on</string>
+    <string name="torBridgeStoreUpdate">Update</string>
+    <string name="torBridgeStoreUpdated">Updated {time} · every 24 hours</string>
+    <string name="torBridgeStoreUpdating">Updating…</string>
     <string name="torOwnBridges">Your own bridges</string>
     <string name="torOwnBridgesDesc">Where Snowflake and Tor\'s usual bridges are blocked, paste bridges you got from bridges.torproject.org, the Telegram bot @GetBridgesBot or a friend, one per line (obfs4, webtunnel, snowflake, meek). Tor tries them first.</string>
     <string name="torOwnBridgesDropped">Lines left out (not a bridge): {count}</string>

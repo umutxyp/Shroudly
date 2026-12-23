@@ -347,6 +347,13 @@
     <string name="torAskTitle">Открыть {host} через Tor?</string>
     <string name="torAskUnknownApp">серверы приложения ({addr})</string>
     <string name="torAskYes">Использовать Tor</string>
+    <string name="torBridgeStore">Хранилище мостов</string>
+    <string name="torBridgeStoreDesc">Сотни свежих мостов Tor, обновляются каждые 24 часа. Tor пробует несколько из них вместе со своими.</string>
+    <string name="torBridgeStoreFailed">Не удалось загрузить новые мосты; сохранены последние.</string>
+    <string name="torBridgeStoreNever">Ещё не загружено · загружается каждые 24 часа, пока это включено</string>
+    <string name="torBridgeStoreUpdate">Обновить</string>
+    <string name="torBridgeStoreUpdated">Обновлено {time} · каждые 24 часа</string>
+    <string name="torBridgeStoreUpdating">Обновление…</string>
     <string name="torOwnBridges">Свои мосты</string>
     <string name="torOwnBridgesDesc">Если Snowflake и обычные мосты Tor заблокированы, вставьте мосты с bridges.torproject.org, из Telegram-бота @GetBridgesBot или от знакомых, по одному в строке (obfs4, webtunnel, snowflake, meek). Tor попробует их первыми.</string>
     <string name="torOwnBridgesDropped">Пропущено строк (не мосты): {count}</string>

@@ -347,6 +347,13 @@
     <string name="torAskTitle">{host} Tor orqali ochilsinmi?</string>
     <string name="torAskUnknownApp">ilova serverlari ({addr})</string>
     <string name="torAskYes">Tor\'dan foydalanish</string>
+    <string name="torBridgeStore">Ko‘priklar ombori</string>
+    <string name="torBridgeStoreDesc">Har 24 soatda yangilanadigan yuzlab yangi Tor ko‘priklari. Tor o‘z ko‘priklari bilan birga ulardan bir nechtasini ham sinab ko‘radi.</string>
+    <string name="torBridgeStoreFailed">Yangi ko‘priklarni olib bo‘lmadi; oxirgilari saqlanadi.</string>
+    <string name="torBridgeStoreNever">Hali olinmagan · bu yoqiq turganda har 24 soatda olinadi</string>
+    <string name="torBridgeStoreUpdate">Yangilash</string>
+    <string name="torBridgeStoreUpdated">Yangilandi: {time} · har 24 soatda</string>
+    <string name="torBridgeStoreUpdating">Yangilanmoqda…</string>
     <string name="torOwnBridges">O\'z ko\'priklaringiz</string>
     <string name="torOwnBridgesDesc">Snowflake va Tor\'ning odatiy ko\'priklari bloklangan bo\'lsa, bridges.torproject.org saytidan, Telegram\'dagi @GetBridgesBot botidan yoki do\'stingizdan olgan ko\'priklarni har qatorga bittadan qo\'ying (obfs4, webtunnel, snowflake, meek). Tor avval ularni sinab ko\'radi.</string>
     <string name="torOwnBridgesDropped">Olinmagan qatorlar (ko\'prik emas): {count}</string>

@@ -347,6 +347,13 @@
     <string name="torAskTitle">{host} ကို Tor မှတစ်ဆင့် ဖွင့်မလား။</string>
     <string name="torAskUnknownApp">အက်ပ်တစ်ခု၏ ဆာဗာများ ({addr})</string>
     <string name="torAskYes">Tor သုံးမည်</string>
+    <string name="torBridgeStore">တံတားသိုလှောင်ရုံ</string>
+    <string name="torBridgeStoreDesc">၂၄ နာရီတိုင်း အသစ်ပြန်လဲသော Tor တံတား ရာနှင့်ချီ။ Tor က ၎င်း၏ကိုယ်ပိုင်တံတားများနှင့်အတူ အချို့ကိုလည်း စမ်းသုံးသည်။</string>
+    <string name="torBridgeStoreFailed">တံတားအသစ်များ မယူနိုင်ပါ။ နောက်ဆုံးရရှိထားသည်များကို ထိန်းထားသည်။</string>
+    <string name="torBridgeStoreNever">မယူရသေးပါ · ဤအရာဖွင့်ထားစဉ် ၂၄ နာရီတိုင်း ယူသည်</string>
+    <string name="torBridgeStoreUpdate">အပ်ဒိတ်</string>
+    <string name="torBridgeStoreUpdated">အပ်ဒိတ်ပြီး {time} · ၂၄ နာရီတိုင်း</string>
+    <string name="torBridgeStoreUpdating">အပ်ဒိတ်လုပ်နေသည်…</string>
     <string name="torOwnBridges">သင့်ကိုယ်ပိုင် bridge များ</string>
     <string name="torOwnBridgesDesc">Snowflake နှင့် Tor ၏ ပုံမှန် bridge များ ပိတ်ထားသည့်နေရာတွင် bridges.torproject.org၊ Telegram bot @GetBridgesBot သို့မဟုတ် သူငယ်ချင်းထံမှ ရသော bridge များကို တစ်ကြောင်းလျှင် တစ်ခု ထည့်ပါ (obfs4, webtunnel, snowflake, meek)။ Tor က ၎င်းတို့ကို အရင်စမ်းသည်။</string>
     <string name="torOwnBridgesDropped">ချန်ထားသော စာကြောင်း (bridge မဟုတ်): {count}</string>

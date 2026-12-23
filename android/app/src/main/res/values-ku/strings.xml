@@ -347,6 +347,13 @@
     <string name="torAskTitle">{host} bi rêya Tor vebe?</string>
     <string name="torAskUnknownApp">serverên sepanekê ({addr})</string>
     <string name="torAskYes">Tor bi kar bîne</string>
+    <string name="torBridgeStore">Embara piran</string>
+    <string name="torBridgeStoreDesc">Bi sedan pirên Tor ên nû, her 24 saetan nû dibin. Tor çend ji wan jî bi pirên xwe re diceribîne.</string>
+    <string name="torBridgeStoreFailed">Pirên nû nehatin girtin; yên dawî tên parastin.</string>
+    <string name="torBridgeStoreNever">Hîn nehatine girtin · dema ev vekirî be her 24 saetan tên girtin</string>
+    <string name="torBridgeStoreUpdate">Nû bike</string>
+    <string name="torBridgeStoreUpdated">Hate nûkirin {time} · her 24 saetan</string>
+    <string name="torBridgeStoreUpdating">Tê nûkirin…</string>
     <string name="torOwnBridges">Pirên te yên xwe</string>
     <string name="torOwnBridgesDesc">Li cihê ku Snowflake û pirên asayî yên Tor hatine astengkirin, pirên ku te ji bridges.torproject.org, bota Telegramê @GetBridgesBot an ji hevalekî wergirtine, her rêzekê yek, li vir bixe (obfs4, webtunnel, snowflake, meek). Tor pêşî wan diceribîne.</string>
     <string name="torOwnBridgesDropped">Rêzên hatine derxistin (ne pir in): {count}</string>

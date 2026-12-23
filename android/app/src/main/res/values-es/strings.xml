@@ -347,6 +347,13 @@
     <string name="torAskTitle">¿Abrir {host} a través de Tor?</string>
     <string name="torAskUnknownApp">los servidores de una app ({addr})</string>
     <string name="torAskYes">Usar Tor</string>
+    <string name="torBridgeStore">Almacén de puentes</string>
+    <string name="torBridgeStoreDesc">Cientos de puentes de Tor nuevos, renovados cada 24 horas. Tor prueba algunos junto con los suyos.</string>
+    <string name="torBridgeStoreFailed">No se pudieron descargar puentes nuevos; se conservan los últimos.</string>
+    <string name="torBridgeStoreNever">Aún no descargado · se descarga cada 24 horas mientras esto está activado</string>
+    <string name="torBridgeStoreUpdate">Actualizar</string>
+    <string name="torBridgeStoreUpdated">Actualizado {time} · cada 24 horas</string>
+    <string name="torBridgeStoreUpdating">Actualizando…</string>
     <string name="torOwnBridges">Tus propios puentes</string>
     <string name="torOwnBridgesDesc">Donde Snowflake y los puentes habituales de Tor están bloqueados, pega los puentes que obtuviste de bridges.torproject.org, del bot de Telegram @GetBridgesBot o de un amigo, uno por línea (obfs4, webtunnel, snowflake, meek). Tor los prueba primero.</string>
     <string name="torOwnBridgesDropped">Líneas descartadas (no son puentes): {count}</string>

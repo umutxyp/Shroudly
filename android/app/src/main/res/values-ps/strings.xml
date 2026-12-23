@@ -347,6 +347,13 @@
     <string name="torAskTitle">آیا {host} د Tor له لارې پرانیستل شي؟</string>
     <string name="torAskUnknownApp">د یوه اپ سرورونه ({addr})</string>
     <string name="torAskYes">Tor وکاروئ</string>
+    <string name="torBridgeStore">د پلونو زېرمه</string>
+    <string name="torBridgeStoreDesc">په سلګونو تازه Tor پلونه چې هر ۲۴ ساعته نوي کېږي. Tor له خپلو پلونو سره یو څو یې هم ازمايي.</string>
+    <string name="torBridgeStoreFailed">نوي پلونه ونه اخیستل شول؛ وروستي ساتل شوي.</string>
+    <string name="torBridgeStoreNever">لا نه دي اخیستل شوي · تر څو چې دا روښانه وي هر ۲۴ ساعته اخیستل کېږي</string>
+    <string name="torBridgeStoreUpdate">تازه کول</string>
+    <string name="torBridgeStoreUpdated">تازه شو {time} · هر ۲۴ ساعته</string>
+    <string name="torBridgeStoreUpdating">تازه کېږي…</string>
     <string name="torOwnBridges">خپل پلونه</string>
     <string name="torOwnBridgesDesc">چېرې چې Snowflake او د Tor عادي پلونه بند وي، هغه پلونه چې مو له bridges.torproject.org، د ټیلیګرام بوټ ‎@GetBridgesBot یا له یوه ملګري اخیستي، په هره کرښه کې یو، دلته ولګوئ (obfs4، webtunnel، snowflake، meek). Tor لومړی دوی ازمیي.</string>
     <string name="torOwnBridgesDropped">پرېښودل شوې کرښې (پل نه دي): {count}</string>

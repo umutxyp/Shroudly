@@ -347,6 +347,13 @@
     <string name="torAskTitle">Mở {host} qua Tor?</string>
     <string name="torAskUnknownApp">máy chủ của một ứng dụng ({addr})</string>
     <string name="torAskYes">Dùng Tor</string>
+    <string name="torBridgeStore">Kho cầu nối</string>
+    <string name="torBridgeStoreDesc">Hàng trăm cầu nối Tor mới, làm mới mỗi 24 giờ. Tor thử một vài cầu trong số đó cùng với cầu của nó.</string>
+    <string name="torBridgeStoreFailed">Không tải được cầu nối mới; các cầu cuối cùng vẫn được giữ.</string>
+    <string name="torBridgeStoreNever">Chưa tải · được tải mỗi 24 giờ khi mục này bật</string>
+    <string name="torBridgeStoreUpdate">Cập nhật</string>
+    <string name="torBridgeStoreUpdated">Đã cập nhật {time} · mỗi 24 giờ</string>
+    <string name="torBridgeStoreUpdating">Đang cập nhật…</string>
     <string name="torOwnBridges">Cầu nối của riêng bạn</string>
     <string name="torOwnBridgesDesc">Nơi Snowflake và các cầu nối thường dùng của Tor bị chặn, hãy dán các cầu nối bạn lấy từ bridges.torproject.org, bot Telegram @GetBridgesBot hoặc từ bạn bè, mỗi dòng một cầu nối (obfs4, webtunnel, snowflake, meek). Tor sẽ thử chúng trước.</string>
     <string name="torOwnBridgesDropped">Dòng bị bỏ qua (không phải cầu nối): {count}</string>

@@ -347,6 +347,13 @@
     <string name="torAskTitle">क्या {host} को Tor से खोलें?</string>
     <string name="torAskUnknownApp">एक ऐप के सर्वर ({addr})</string>
     <string name="torAskYes">Tor इस्तेमाल करें</string>
+    <string name="torBridgeStore">ब्रिज भंडार</string>
+    <string name="torBridgeStoreDesc">सैकड़ों ताज़ा Tor ब्रिज, हर 24 घंटे में नए। Tor अपने ब्रिज के साथ इनमें से कुछ भी आज़माता है।</string>
+    <string name="torBridgeStoreFailed">नए ब्रिज नहीं मिल सके; पिछले रखे गए हैं।</string>
+    <string name="torBridgeStoreNever">अभी नहीं लिए गए · यह चालू रहने तक हर 24 घंटे लिए जाते हैं</string>
+    <string name="torBridgeStoreUpdate">अपडेट करें</string>
+    <string name="torBridgeStoreUpdated">अपडेट हुआ {time} · हर 24 घंटे</string>
+    <string name="torBridgeStoreUpdating">अपडेट हो रहा है…</string>
     <string name="torOwnBridges">आपके अपने ब्रिज</string>
     <string name="torOwnBridgesDesc">जहाँ Snowflake और Tor के सामान्य ब्रिज रुके हों, वहाँ bridges.torproject.org, टेलीग्राम बॉट @GetBridgesBot या किसी दोस्त से मिले ब्रिज हर लाइन में एक चिपकाएँ (obfs4, webtunnel, snowflake, meek)। Tor पहले इन्हें आज़माता है।</string>
     <string name="torOwnBridgesDropped">छोड़ी गई लाइनें (ब्रिज नहीं): {count}</string>

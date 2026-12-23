@@ -347,6 +347,13 @@
     <string name="torAskTitle">{host} Tor аркылуу ачылсынбы?</string>
     <string name="torAskUnknownApp">колдонмонун серверлери ({addr})</string>
     <string name="torAskYes">Tor колдонуу</string>
+    <string name="torBridgeStore">Көпүрөлөр кампасы</string>
+    <string name="torBridgeStoreDesc">Ар 24 саатта жаңыланган жүздөгөн жаңы Tor көпүрөсү. Tor өз көпүрөлөрү менен бирге алардын бир нечесин да сынайт.</string>
+    <string name="torBridgeStoreFailed">Жаңы көпүрөлөр алынган жок; акыркылары сакталды.</string>
+    <string name="torBridgeStoreNever">Азырынча алына элек · бул күйүк турганда ар 24 саатта алынат</string>
+    <string name="torBridgeStoreUpdate">Жаңылоо</string>
+    <string name="torBridgeStoreUpdated">Жаңыланды: {time} · ар 24 саатта</string>
+    <string name="torBridgeStoreUpdating">Жаңыланууда…</string>
     <string name="torOwnBridges">Өз көпүрөлөрүңүз</string>
     <string name="torOwnBridgesDesc">Snowflake жана Tor\'дун кадимки көпүрөлөрү бөгөттөлсө, bridges.torproject.org сайтынан, Telegram\'дагы @GetBridgesBot ботунан же досуңуздан алган көпүрөлөрдү ар бир сапка бирден коюңуз (obfs4, webtunnel, snowflake, meek). Tor адегенде ошолорду сынайт.</string>
     <string name="torOwnBridgesDropped">Алынбаган саптар (көпүрө эмес): {count}</string>

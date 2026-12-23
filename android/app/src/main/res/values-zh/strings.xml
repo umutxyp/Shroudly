@@ -347,6 +347,13 @@
     <string name="torAskTitle">通过 Tor 打开 {host}？</string>
     <string name="torAskUnknownApp">某个应用的服务器（{addr}）</string>
     <string name="torAskYes">使用 Tor</string>
+    <string name="torBridgeStore">网桥库</string>
+    <string name="torBridgeStoreDesc">数百个新的 Tor 网桥，每 24 小时更新一次。Tor 会连同自带的网桥一起试用其中几个。</string>
+    <string name="torBridgeStoreFailed">无法获取新网桥，保留上次的网桥。</string>
+    <string name="torBridgeStoreNever">尚未获取 · 开启时每 24 小时获取一次</string>
+    <string name="torBridgeStoreUpdate">更新</string>
+    <string name="torBridgeStoreUpdated">{time}更新 · 每 24 小时</string>
+    <string name="torBridgeStoreUpdating">正在更新…</string>
     <string name="torOwnBridges">你自己的网桥</string>
     <string name="torOwnBridgesDesc">如果 Snowflake 和 Tor 的常用网桥被封锁，请粘贴你从 bridges.torproject.org、Telegram 机器人 @GetBridgesBot 或朋友那里获得的网桥，每行一个（obfs4、webtunnel、snowflake、meek）。Tor 会先尝试它们。</string>
     <string name="torOwnBridgesDropped">已忽略的行（不是网桥）：{count}</string>

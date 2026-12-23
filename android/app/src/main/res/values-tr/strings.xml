@@ -347,6 +347,13 @@
     <string name="torAskTitle">{host} Tor üzerinden açılsın mı?</string>
     <string name="torAskUnknownApp">bir uygulamanın sunucuları ({addr})</string>
     <string name="torAskYes">Tor\'u kullan</string>
+    <string name="torBridgeStore">Köprü deposu</string>
+    <string name="torBridgeStoreDesc">Her 24 saatte bir yenilenen yüzlerce taze Tor köprüsü. Tor kendi köprüleriyle birlikte bunlardan birkaçını da dener.</string>
+    <string name="torBridgeStoreFailed">Yeni köprüler alınamadı; son alınanlar duruyor.</string>
+    <string name="torBridgeStoreNever">Henüz alınmadı · bu açıkken her 24 saatte bir alınır</string>
+    <string name="torBridgeStoreUpdate">Güncelle</string>
+    <string name="torBridgeStoreUpdated">Güncellendi: {time} · her 24 saatte bir</string>
+    <string name="torBridgeStoreUpdating">Güncelleniyor…</string>
     <string name="torOwnBridges">Kendi köprülerin</string>
     <string name="torOwnBridgesDesc">Snowflake ve Tor\'un hazır köprüleri engelliyse, bridges.torproject.org\'dan, Telegram\'daki @GetBridgesBot\'tan ya da bir arkadaştan aldığın köprüleri satır satır yapıştır (obfs4, webtunnel, snowflake, meek). Tor önce onları dener.</string>
     <string name="torOwnBridgesDropped">Köprü olmadığı için alınmayan satır: {count}</string>

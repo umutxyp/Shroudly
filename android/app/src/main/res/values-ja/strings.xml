@@ -347,6 +347,13 @@
     <string name="torAskTitle">{host} を Tor 経由で開きますか？</string>
     <string name="torAskUnknownApp">あるアプリのサーバー（{addr}）</string>
     <string name="torAskYes">Tor を使う</string>
+    <string name="torBridgeStore">ブリッジ保管庫</string>
+    <string name="torBridgeStoreDesc">24 時間ごとに更新される数百の新しい Tor ブリッジ。Tor は自分のブリッジと一緒にその一部も試します。</string>
+    <string name="torBridgeStoreFailed">新しいブリッジを取得できませんでした。前回のものを使い続けます。</string>
+    <string name="torBridgeStoreNever">まだ取得していません · オンの間は 24 時間ごとに取得します</string>
+    <string name="torBridgeStoreUpdate">更新</string>
+    <string name="torBridgeStoreUpdated">{time}に更新 · 24 時間ごと</string>
+    <string name="torBridgeStoreUpdating">更新中…</string>
     <string name="torOwnBridges">自分のブリッジ</string>
     <string name="torOwnBridgesDesc">Snowflake や Tor の通常のブリッジがブロックされている場合は、bridges.torproject.org、Telegram ボット @GetBridgesBot、または知人から入手したブリッジを 1 行に 1 つずつ貼り付けてください（obfs4、webtunnel、snowflake、meek）。Tor はまずこれらを試します。</string>
     <string name="torOwnBridgesDropped">除外した行（ブリッジではない）：{count}</string>

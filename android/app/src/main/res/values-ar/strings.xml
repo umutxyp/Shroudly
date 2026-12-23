@@ -347,6 +347,13 @@
     <string name="torAskTitle">هل تريد فتح {host} عبر Tor؟</string>
     <string name="torAskUnknownApp">خوادم أحد التطبيقات ({addr})</string>
     <string name="torAskYes">استخدام Tor</string>
+    <string name="torBridgeStore">مخزن الجسور</string>
+    <string name="torBridgeStoreDesc">مئات من جسور Tor الجديدة، تتجدد كل 24 ساعة. يجرّب Tor بعضها مع جسوره الخاصة.</string>
+    <string name="torBridgeStoreFailed">تعذّر جلب جسور جديدة؛ أُبقيت الأخيرة.</string>
+    <string name="torBridgeStoreNever">لم تُجلب بعد · تُجلب كل 24 ساعة ما دام هذا مفعّلًا</string>
+    <string name="torBridgeStoreUpdate">تحديث</string>
+    <string name="torBridgeStoreUpdated">تم التحديث {time} · كل 24 ساعة</string>
+    <string name="torBridgeStoreUpdating">جارٍ التحديث…</string>
     <string name="torOwnBridges">جسورك الخاصة</string>
     <string name="torOwnBridgesDesc">حيث يُحجب Snowflake وجسور Tor المعتادة، الصق الجسور التي حصلت عليها من bridges.torproject.org أو بوت تيليجرام ‎@GetBridgesBot أو من صديق، جسرًا في كل سطر (obfs4، webtunnel، snowflake، meek). يجرّبها Tor أولًا.</string>
     <string name="torOwnBridgesDropped">أسطر مُستبعدة (ليست جسورًا): {count}</string>

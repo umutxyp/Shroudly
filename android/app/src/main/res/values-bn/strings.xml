@@ -347,6 +347,13 @@
     <string name="torAskTitle">{host} কি Tor দিয়ে খুলবে?</string>
     <string name="torAskUnknownApp">একটি অ্যাপের সার্ভার ({addr})</string>
     <string name="torAskYes">Tor ব্যবহার করুন</string>
+    <string name="torBridgeStore">ব্রিজ ভাণ্ডার</string>
+    <string name="torBridgeStoreDesc">শত শত নতুন Tor ব্রিজ, প্রতি 24 ঘণ্টায় নতুন হয়। Tor নিজের ব্রিজের সাথে এর কয়েকটিও চেষ্টা করে।</string>
+    <string name="torBridgeStoreFailed">নতুন ব্রিজ আনা যায়নি; শেষগুলো রাখা হয়েছে।</string>
+    <string name="torBridgeStoreNever">এখনও আনা হয়নি · এটি চালু থাকলে প্রতি 24 ঘণ্টায় আনা হয়</string>
+    <string name="torBridgeStoreUpdate">আপডেট</string>
+    <string name="torBridgeStoreUpdated">আপডেট হয়েছে {time} · প্রতি 24 ঘণ্টায়</string>
+    <string name="torBridgeStoreUpdating">আপডেট হচ্ছে…</string>
     <string name="torOwnBridges">আপনার নিজের ব্রিজ</string>
     <string name="torOwnBridgesDesc">যেখানে Snowflake আর Tor-এর সাধারণ ব্রিজ বন্ধ, সেখানে bridges.torproject.org, টেলিগ্রাম বট @GetBridgesBot বা কোনো বন্ধুর কাছ থেকে পাওয়া ব্রিজ প্রতি লাইনে একটি করে বসান (obfs4, webtunnel, snowflake, meek)। Tor আগে এগুলো চেষ্টা করে।</string>
     <string name="torOwnBridgesDropped">বাদ দেওয়া লাইন (ব্রিজ নয়): {count}</string>

@@ -347,6 +347,13 @@
     <string name="torAskTitle">{host} از طریق Tor باز شود؟</string>
     <string name="torAskUnknownApp">سرورهای یک برنامه ({addr})</string>
     <string name="torAskYes">استفاده از Tor</string>
+    <string name="torBridgeStore">انبار پل‌ها</string>
+    <string name="torBridgeStoreDesc">صدها پل تازهٔ Tor که هر ۲۴ ساعت نو می‌شوند. Tor چندتا از آن‌ها را همراه پل‌های خودش امتحان می‌کند.</string>
+    <string name="torBridgeStoreFailed">پل‌های تازه گرفته نشد؛ آخرین‌ها نگه داشته شده‌اند.</string>
+    <string name="torBridgeStoreNever">هنوز گرفته نشده · تا وقتی این روشن است هر ۲۴ ساعت گرفته می‌شود</string>
+    <string name="torBridgeStoreUpdate">به‌روزرسانی</string>
+    <string name="torBridgeStoreUpdated">به‌روز شد {time} · هر ۲۴ ساعت</string>
+    <string name="torBridgeStoreUpdating">در حال به‌روزرسانی…</string>
     <string name="torOwnBridges">پل‌های خودتان</string>
     <string name="torOwnBridgesDesc">جایی که Snowflake و پل‌های معمول Tor مسدودند، پل‌هایی را که از bridges.torproject.org، ربات تلگرام ‎@GetBridgesBot یا یک دوست گرفته‌اید، هر کدام در یک خط بچسبانید (obfs4، webtunnel، snowflake، meek). Tor اول آن‌ها را امتحان می‌کند.</string>
     <string name="torOwnBridgesDropped">خط‌های کنارگذاشته (پل نیستند): {count}</string>

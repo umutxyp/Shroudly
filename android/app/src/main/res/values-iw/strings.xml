@@ -347,6 +347,13 @@
     <string name="torAskTitle">לפתוח את {host} דרך Tor?</string>
     <string name="torAskUnknownApp">השרתים של אפליקציה ({addr})</string>
     <string name="torAskYes">להשתמש ב-Tor</string>
+    <string name="torBridgeStore">מאגר גשרים</string>
+    <string name="torBridgeStoreDesc">מאות גשרי Tor טריים, מתחדשים כל 24 שעות. Tor מנסה כמה מהם יחד עם שלו.</string>
+    <string name="torBridgeStoreFailed">לא ניתן היה להוריד גשרים חדשים; האחרונים נשמרו.</string>
+    <string name="torBridgeStoreNever">עוד לא הורדו · מורדים כל 24 שעות כל עוד זה פועל</string>
+    <string name="torBridgeStoreUpdate">עדכון</string>
+    <string name="torBridgeStoreUpdated">עודכן {time} · כל 24 שעות</string>
+    <string name="torBridgeStoreUpdating">מעדכן…</string>
     <string name="torOwnBridges">הגשרים שלך</string>
     <string name="torOwnBridgesDesc">היכן ש-Snowflake והגשרים הרגילים של Tor חסומים, הדבק גשרים שקיבלת מ-bridges.torproject.org, מבוט הטלגרם ‎@GetBridgesBot או מחבר, אחד בכל שורה (obfs4,‏ webtunnel,‏ snowflake,‏ meek). Tor מנסה אותם קודם.</string>
     <string name="torOwnBridgesDropped">שורות שהושמטו (לא גשר): {count}</string>

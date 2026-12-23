@@ -347,6 +347,13 @@
     <string name="torAskTitle">Ouvrir {host} via Tor ?</string>
     <string name="torAskUnknownApp">les serveurs d\'une app ({addr})</string>
     <string name="torAskYes">Utiliser Tor</string>
+    <string name="torBridgeStore">Réserve de ponts</string>
+    <string name="torBridgeStoreDesc">Des centaines de ponts Tor récents, renouvelés toutes les 24 heures. Tor en essaie quelques-uns avec les siens.</string>
+    <string name="torBridgeStoreFailed">Impossible de récupérer de nouveaux ponts ; les derniers sont conservés.</string>
+    <string name="torBridgeStoreNever">Pas encore récupérés · récupérés toutes les 24 heures tant que ceci est activé</string>
+    <string name="torBridgeStoreUpdate">Mettre à jour</string>
+    <string name="torBridgeStoreUpdated">Mis à jour {time} · toutes les 24 heures</string>
+    <string name="torBridgeStoreUpdating">Mise à jour…</string>
     <string name="torOwnBridges">Vos propres ponts</string>
     <string name="torOwnBridgesDesc">Là où Snowflake et les ponts habituels de Tor sont bloqués, collez les ponts obtenus sur bridges.torproject.org, via le bot Telegram @GetBridgesBot ou auprès d\'un ami, un par ligne (obfs4, webtunnel, snowflake, meek). Tor les essaie en premier.</string>
     <string name="torOwnBridgesDropped">Lignes ignorées (pas un pont) : {count}</string>

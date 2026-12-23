@@ -347,6 +347,13 @@
     <string name="torAskTitle">{host} тавассути Tor кушода шавад?</string>
     <string name="torAskUnknownApp">серверҳои як барнома ({addr})</string>
     <string name="torAskYes">Истифодаи Tor</string>
+    <string name="torBridgeStore">Анбори пулҳо</string>
+    <string name="torBridgeStoreDesc">Садҳо пули нави Tor, ки ҳар 24 соат нав мешаванд. Tor якчандтои онҳоро ҳамроҳи пулҳои худ месанҷад.</string>
+    <string name="torBridgeStoreFailed">Пулҳои нав гирифта нашуданд; охиринҳо нигоҳ дошта мешаванд.</string>
+    <string name="torBridgeStoreNever">Ҳоло гирифта нашудааст · то даме ки ин фаъол аст, ҳар 24 соат гирифта мешавад</string>
+    <string name="torBridgeStoreUpdate">Навсозӣ</string>
+    <string name="torBridgeStoreUpdated">Нав шуд: {time} · ҳар 24 соат</string>
+    <string name="torBridgeStoreUpdating">Навсозӣ…</string>
     <string name="torOwnBridges">Пулҳои худатон</string>
     <string name="torOwnBridgesDesc">Агар Snowflake ва пулҳои муқаррарии Tor масдуд бошанд, пулҳоеро, ки аз bridges.torproject.org, боти Telegram @GetBridgesBot ё аз дӯстатон гирифтаед, ҳар якеро дар як сатр гузоред (obfs4, webtunnel, snowflake, meek). Tor аввал онҳоро месанҷад.</string>
     <string name="torOwnBridgesDropped">Сатрҳои партофташуда (пул нестанд): {count}</string>

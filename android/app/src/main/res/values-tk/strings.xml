@@ -347,6 +347,13 @@
     <string name="torAskTitle">{host} Tor arkaly açylsynmy?</string>
     <string name="torAskUnknownApp">bir programmanyň serwerleri ({addr})</string>
     <string name="torAskYes">Tor ulan</string>
+    <string name="torBridgeStore">Köpri ammary</string>
+    <string name="torBridgeStoreDesc">Her 24 sagatda täzelenýän ýüzlerçe täze Tor köprüsi. Tor öz köprüleri bilen bilelikde olaryň birnäçesini hem synap görýär.</string>
+    <string name="torBridgeStoreFailed">Täze köprüler alnyp bilinmedi; soňkulary saklanýar.</string>
+    <string name="torBridgeStoreNever">Entek alynmady · bu açyk wagty her 24 sagatda alynýar</string>
+    <string name="torBridgeStoreUpdate">Täzele</string>
+    <string name="torBridgeStoreUpdated">Täzelendi: {time} · her 24 sagatda</string>
+    <string name="torBridgeStoreUpdating">Täzelenýär…</string>
     <string name="torOwnBridges">Öz köprüleriňiz</string>
     <string name="torOwnBridgesDesc">Snowflake we Tor-yň adaty köprüleri bökdelen bolsa, bridges.torproject.org saýtyndan, Telegram-daky @GetBridgesBot botundan ýa-da dostuňyzdan alan köprüleriňizi her setire birden goýuň (obfs4, webtunnel, snowflake, meek). Tor ilki olary synap görýär.</string>
     <string name="torOwnBridgesDropped">Alynmadyk setirler (köpri däl): {count}</string>

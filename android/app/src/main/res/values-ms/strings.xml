@@ -347,6 +347,13 @@
     <string name="torAskTitle">Buka {host} melalui Tor?</string>
     <string name="torAskUnknownApp">pelayan sebuah aplikasi ({addr})</string>
     <string name="torAskYes">Guna Tor</string>
+    <string name="torBridgeStore">Stor jambatan</string>
+    <string name="torBridgeStoreDesc">Ratusan jambatan Tor baharu, diperbaharui setiap 24 jam. Tor mencuba beberapa daripadanya bersama jambatannya sendiri.</string>
+    <string name="torBridgeStoreFailed">Jambatan baharu tidak dapat diambil; yang terakhir disimpan.</string>
+    <string name="torBridgeStoreNever">Belum diambil · diambil setiap 24 jam selagi ini dihidupkan</string>
+    <string name="torBridgeStoreUpdate">Kemas kini</string>
+    <string name="torBridgeStoreUpdated">Dikemas kini {time} · setiap 24 jam</string>
+    <string name="torBridgeStoreUpdating">Mengemas kini…</string>
     <string name="torOwnBridges">Jambatan anda sendiri</string>
     <string name="torOwnBridgesDesc">Jika Snowflake dan jambatan biasa Tor disekat, tampal jambatan yang anda dapat daripada bridges.torproject.org, bot Telegram @GetBridgesBot atau rakan, satu setiap baris (obfs4, webtunnel, snowflake, meek). Tor mencubanya dahulu.</string>
     <string name="torOwnBridgesDropped">Baris ditinggalkan (bukan jambatan): {count}</string>
