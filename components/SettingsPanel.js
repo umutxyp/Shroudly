@@ -971,6 +971,19 @@ export default function SettingsPanel({ active = false, version = '' }) {
   // the tour points at the site test (Onboarding.js).
   const tabsId = useId();
   const [tab, setTab] = useState('general');
+  // The tabs get their see-through ground only while the page scrolls under
+  // them (globals.css .b-tabs[data-stuck]): once the title has gone up out
+  // of the scrolling area.
+  const titleRef = useRef(null);
+  const tabsRef = useRef(null);
+  useEffect(() => {
+    const title = titleRef.current, tabs = tabsRef.current;
+    if (!title || !tabs || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(([e]) => tabs.toggleAttribute('data-stuck', !e.isIntersecting),
+      { root: document.getElementById('main') });
+    io.observe(title);
+    return () => io.disconnect();
+  }, []);
   // Where Tor itself is blocked the user is among those who need the help:
   // helping others is not offered (helpNudge.js NOT_FROM, the main process
   // does not run it there either).
@@ -1058,12 +1071,12 @@ export default function SettingsPanel({ active = false, version = '' }) {
 
   return (
     <div className="b-page b-page-list flex flex-col">
-      <h1 className="b-title wrap-anywhere">{t('navSettings')}</h1>
+      <h1 ref={titleRef} className="b-title wrap-anywhere">{t('navSettings')}</h1>
       {/* Four tabs instead of one long page (2.6.48): what most people
           look for first, the connection's details, a server and sharing,
           and the app itself; the B design's underlined row, kept in sight
           while a long tab scrolls under it. */}
-      <div role="tablist" aria-label={t('navSettings')} className="b-tabs sticky top-0 z-10 flex gap-x-5 overflow-x-auto">
+      <div ref={tabsRef} role="tablist" aria-label={t('navSettings')} className="b-tabs sticky top-0 z-10 flex gap-x-5 overflow-x-auto">
         {SETTINGS_TABS.map(({ id, key }) => (
           <button key={id} type="button" role="tab" id={`${tabsId}-${id}`} aria-selected={tab === id}
                   aria-controls={`${tabsId}-panel`} data-settings-tab={id} onClick={() => setTab(id)}
