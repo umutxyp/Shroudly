@@ -90,6 +90,8 @@ final class TunnelController: ObservableObject {
         if store.load().torLastResort {
             AppGroup.defaults.set(tr("torUsedDesktop"), forKey: "torUsedText")
             AppGroup.defaults.set(tr("torAskNotice"), forKey: "torAskText")
+            // The Tor bridge store, renewed once a day has passed.
+            BridgeStore.renewIfDue(torOn: true)
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
         }
         #endif

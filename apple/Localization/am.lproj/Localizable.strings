@@ -243,6 +243,13 @@
 "torAskNotice" = "በዚህ አውታረ መረብ ላይ ምንም ዘዴ {host}ን አልከፈተም። Shroudly የመጨረሻ አማራጩ በሆነው በTor አውታረ መረብ በኩል ሊከፍተው ይችላል፣ ግን በጣም በዝግታ። ለመፍቀድ ወይም ለመከልከል Shroudlyን ይክፈቱ።";
 "torAskTitle" = "{host} በTor በኩል ይከፈት?";
 "torAskYes" = "Torን ተጠቀም";
+"torBridgeStore" = "የድልድዮች ማከማቻ";
+"torBridgeStoreDesc" = "በየ 24 ሰዓቱ የሚታደሱ በመቶዎች የሚቆጠሩ አዲስ የTor ድልድዮች። Tor ከራሱ ድልድዮች ጋር ጥቂቶቹንም ይሞክራል።";
+"torBridgeStoreFailed" = "አዲስ ድልድዮችን ማግኘት አልተቻለም፤ የመጨረሻዎቹ ተቀምጠዋል።";
+"torBridgeStoreNever" = "ገና አልተወሰደም · ይህ በርቶ ሳለ በየ 24 ሰዓቱ ይወሰዳል";
+"torBridgeStoreUpdate" = "አዘምን";
+"torBridgeStoreUpdated" = "ተዘምኗል {time} · በየ 24 ሰዓቱ";
+"torBridgeStoreUpdating" = "በማዘመን ላይ…";
 "torUsedDesktop" = "{host} የተከፈተው በ Shroudly የመጨረሻ መንገድ፣ በ Tor አውታረ መረብ ብቻ ነው፦ በዚህ አውታረ መረብ ሌላ ምንም አልሰራም። ይህ ቀርፋፋ ነው፣ አንዳንድ ድረ-ገጾችም captcha ይጠይቃሉ፤ በዚህ ኮምፒውተር ላይ ያሉ ሌሎች ድረ-ገጾች እንደቀድሞው ይሰራሉ።";
 "totalCount" = "ጠቅላላ: {count}";
 "updLater" = "በኋላ";

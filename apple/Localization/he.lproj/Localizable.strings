@@ -243,6 +243,13 @@
 "torAskNotice" = "אף שיטה לא פתחה את {host} ברשת הזו. Shroudly יכול לפתוח אותו דרך רשת Tor, המוצא האחרון שלו, אבל לאט הרבה יותר. פתחו את Shroudly כדי לאשר או לסרב.";
 "torAskTitle" = "לפתוח את {host} דרך Tor?";
 "torAskYes" = "להשתמש ב-Tor";
+"torBridgeStore" = "מאגר גשרים";
+"torBridgeStoreDesc" = "מאות גשרי Tor טריים, מתחדשים כל 24 שעות. Tor מנסה כמה מהם יחד עם שלו.";
+"torBridgeStoreFailed" = "לא ניתן היה להוריד גשרים חדשים; האחרונים נשמרו.";
+"torBridgeStoreNever" = "עוד לא הורדו · מורדים כל 24 שעות כל עוד זה פועל";
+"torBridgeStoreUpdate" = "עדכון";
+"torBridgeStoreUpdated" = "עודכן {time} · כל 24 שעות";
+"torBridgeStoreUpdating" = "מעדכן…";
 "torUsedDesktop" = "{host} נפתח רק דרך רשת Tor, הדרך האחרונה של Shroudly: שום דבר אחר לא עבר ברשת הזו. זה איטי יותר, ויש אתרים שמבקשים captcha; כל שאר האתרים במחשב הזה ממשיכים כרגיל.";
 "totalCount" = "סה״כ: {count}";
 "updLater" = "אחר כך";

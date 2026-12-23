@@ -243,6 +243,13 @@
 "torAskNotice" = "No technique opened {host} on this network. Shroudly can open it through the Tor network, its last way out, but much more slowly. Open Shroudly to allow it or say no.";
 "torAskTitle" = "Open {host} through Tor?";
 "torAskYes" = "Use Tor";
+"torBridgeStore" = "Bridge store";
+"torBridgeStoreDesc" = "Hundreds of fresh Tor bridges, renewed every 24 hours. Tor tries a few of them along with its own.";
+"torBridgeStoreFailed" = "New bridges could not be fetched; the last ones are kept.";
+"torBridgeStoreNever" = "Not fetched yet · fetched every 24 hours while this is on";
+"torBridgeStoreUpdate" = "Update";
+"torBridgeStoreUpdated" = "Updated {time} · every 24 hours";
+"torBridgeStoreUpdating" = "Updating…";
 "torUsedDesktop" = "{host} opened only through the Tor network, Shroudly's last way out: nothing else got through on this network. It is slower, and some sites ask for a captcha; every other site on this computer goes as before.";
 "totalCount" = "Total: {count}";
 "updLater" = "Later";

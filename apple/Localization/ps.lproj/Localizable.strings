@@ -243,6 +243,13 @@
 "torAskNotice" = "په دې شبکه کې هېڅ تخنیک {host} پرانیستی نه شو. Shroudly کولی شي هغه د Tor شبکې له لارې، چې وروستۍ لاره یې ده، پرانیزي، خو ډېر ورو. د اجازې یا انکار لپاره Shroudly پرانیزئ.";
 "torAskTitle" = "آیا {host} د Tor له لارې پرانیستل شي؟";
 "torAskYes" = "Tor وکاروئ";
+"torBridgeStore" = "د پلونو زېرمه";
+"torBridgeStoreDesc" = "په سلګونو تازه Tor پلونه چې هر ۲۴ ساعته نوي کېږي. Tor له خپلو پلونو سره یو څو یې هم ازمايي.";
+"torBridgeStoreFailed" = "نوي پلونه ونه اخیستل شول؛ وروستي ساتل شوي.";
+"torBridgeStoreNever" = "لا نه دي اخیستل شوي · تر څو چې دا روښانه وي هر ۲۴ ساعته اخیستل کېږي";
+"torBridgeStoreUpdate" = "تازه کول";
+"torBridgeStoreUpdated" = "تازه شو {time} · هر ۲۴ ساعته";
+"torBridgeStoreUpdating" = "تازه کېږي…";
 "torUsedDesktop" = "{host} یوازې د Tor شبکې له لارې پرانیستل شو، چې د Shroudly وروستۍ لار ده: په دې شبکه کې بل هېڅ شی کار ونه کړ. دا ورو ده او ځینې سایټونه کیپچا غواړي؛ په دې کمپیوټر کې نور سایټونه لکه پخوا کار کوي.";
 "totalCount" = "ټول: {count}";
 "updLater" = "وروسته";

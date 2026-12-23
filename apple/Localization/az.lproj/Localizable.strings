@@ -243,6 +243,13 @@
 "torAskNotice" = "Bu şəbəkədə heç bir texnika {host} saytını açmadı. Shroudly onu son çarəsi olan Tor şəbəkəsi ilə aça bilər, amma çox daha yavaş. İcazə vermək və ya imtina etmək üçün Shroudly-ni açın.";
 "torAskTitle" = "{host} Tor vasitəsilə açılsın?";
 "torAskYes" = "Tor-dan istifadə et";
+"torBridgeStore" = "Körpü anbarı";
+"torBridgeStoreDesc" = "Hər 24 saatdan bir yenilənən yüzlərlə təzə Tor körpüsü. Tor öz körpüləri ilə birlikdə bunlardan bir neçəsini də yoxlayır.";
+"torBridgeStoreFailed" = "Yeni körpülər alına bilmədi; sonuncular saxlanılır.";
+"torBridgeStoreNever" = "Hələ alınmayıb · bu açıq olanda hər 24 saatdan bir alınır";
+"torBridgeStoreUpdate" = "Yenilə";
+"torBridgeStoreUpdated" = "Yeniləndi: {time} · hər 24 saatdan bir";
+"torBridgeStoreUpdating" = "Yenilənir…";
 "torUsedDesktop" = "{host} yalnız Tor şəbəkəsi ilə açıldı — Shroudly-nin son yolu: bu şəbəkədə başqa heç nə keçmədi. Bu daha yavaşdır və bəzi saytlar captcha istəyir; bu kompüterdəki digər saytlar əvvəlki kimi işləyir.";
 "totalCount" = "Cəmi: {count}";
 "updLater" = "Sonra";

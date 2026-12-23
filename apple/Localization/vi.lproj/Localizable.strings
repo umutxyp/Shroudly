@@ -243,6 +243,13 @@
 "torAskNotice" = "Không kỹ thuật nào mở được {host} trên mạng này. Shroudly có thể mở nó qua mạng Tor, lối thoát cuối cùng, nhưng chậm hơn nhiều. Mở Shroudly để cho phép hoặc từ chối.";
 "torAskTitle" = "Mở {host} qua Tor?";
 "torAskYes" = "Dùng Tor";
+"torBridgeStore" = "Kho cầu nối";
+"torBridgeStoreDesc" = "Hàng trăm cầu nối Tor mới, làm mới mỗi 24 giờ. Tor thử một vài cầu trong số đó cùng với cầu của nó.";
+"torBridgeStoreFailed" = "Không tải được cầu nối mới; các cầu cuối cùng vẫn được giữ.";
+"torBridgeStoreNever" = "Chưa tải · được tải mỗi 24 giờ khi mục này bật";
+"torBridgeStoreUpdate" = "Cập nhật";
+"torBridgeStoreUpdated" = "Đã cập nhật {time} · mỗi 24 giờ";
+"torBridgeStoreUpdating" = "Đang cập nhật…";
 "torUsedDesktop" = "{host} chỉ mở được qua mạng Tor, đường cuối cùng của Shroudly: trên mạng này không cách nào khác vượt qua được. Tốc độ chậm hơn và một số trang yêu cầu captcha; các trang khác trên máy tính này vẫn như cũ.";
 "totalCount" = "Tổng: {count}";
 "updLater" = "Để sau";

@@ -243,6 +243,13 @@
 "torAskNotice" = "Tidak ada teknik yang membuka {host} di jaringan ini. Shroudly bisa membukanya lewat jaringan Tor, jalan terakhirnya, tetapi jauh lebih lambat. Buka Shroudly untuk mengizinkan atau menolak.";
 "torAskTitle" = "Buka {host} lewat Tor?";
 "torAskYes" = "Pakai Tor";
+"torBridgeStore" = "Gudang jembatan";
+"torBridgeStoreDesc" = "Ratusan jembatan Tor baru, diperbarui setiap 24 jam. Tor mencoba beberapa di antaranya bersama jembatannya sendiri.";
+"torBridgeStoreFailed" = "Jembatan baru tidak dapat diambil; yang terakhir tetap disimpan.";
+"torBridgeStoreNever" = "Belum diambil · diambil setiap 24 jam selama ini aktif";
+"torBridgeStoreUpdate" = "Perbarui";
+"torBridgeStoreUpdated" = "Diperbarui {time} · setiap 24 jam";
+"torBridgeStoreUpdating" = "Memperbarui…";
 "torUsedDesktop" = "{host} hanya terbuka lewat jaringan Tor, jalan terakhir Shroudly: tidak ada cara lain yang tembus di jaringan ini. Lebih lambat, dan beberapa situs meminta captcha; situs lain di komputer ini tetap seperti biasa.";
 "totalCount" = "Total: {count}";
 "updLater" = "Nanti";

@@ -243,6 +243,13 @@
 "torAskNotice" = "Bu ulgamda hiç bir usul {host} saýtyny açmady. Shroudly ony iň soňky ýoly bolan Tor ulgamy arkaly açyp biler, ýöne has haýal. Rugsat bermek ýa-da ret etmek üçin Shroudly-ni açyň.";
 "torAskTitle" = "{host} Tor arkaly açylsynmy?";
 "torAskYes" = "Tor ulan";
+"torBridgeStore" = "Köpri ammary";
+"torBridgeStoreDesc" = "Her 24 sagatda täzelenýän ýüzlerçe täze Tor köprüsi. Tor öz köprüleri bilen bilelikde olaryň birnäçesini hem synap görýär.";
+"torBridgeStoreFailed" = "Täze köprüler alnyp bilinmedi; soňkulary saklanýar.";
+"torBridgeStoreNever" = "Entek alynmady · bu açyk wagty her 24 sagatda alynýar";
+"torBridgeStoreUpdate" = "Täzele";
+"torBridgeStoreUpdated" = "Täzelendi: {time} · her 24 sagatda";
+"torBridgeStoreUpdating" = "Täzelenýär…";
 "torUsedDesktop" = "{host} diňe Tor tory arkaly açyldy — bu Shroudly-niň iň soňky ýoly: bu torda başga hiç zat geçmedi. Bu haýalrak, käbir saýtlar kapça soraýar; bu kompýuterdäki beýleki saýtlar öňküsi ýaly işleýär.";
 "totalCount" = "Jemi: {count}";
 "updLater" = "Soňra";

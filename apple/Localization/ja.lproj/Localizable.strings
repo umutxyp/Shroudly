@@ -243,6 +243,13 @@
 "torAskNotice" = "このネットワークでは、どの手法でも {host} を開けませんでした。Shroudly は最後の手段である Tor ネットワーク経由で開けますが、かなり遅くなります。許可するか断るには Shroudly を開いてください。";
 "torAskTitle" = "{host} を Tor 経由で開きますか？";
 "torAskYes" = "Tor を使う";
+"torBridgeStore" = "ブリッジ保管庫";
+"torBridgeStoreDesc" = "24 時間ごとに更新される数百の新しい Tor ブリッジ。Tor は自分のブリッジと一緒にその一部も試します。";
+"torBridgeStoreFailed" = "新しいブリッジを取得できませんでした。前回のものを使い続けます。";
+"torBridgeStoreNever" = "まだ取得していません · オンの間は 24 時間ごとに取得します";
+"torBridgeStoreUpdate" = "更新";
+"torBridgeStoreUpdated" = "{time}に更新 · 24 時間ごと";
+"torBridgeStoreUpdating" = "更新中…";
 "torUsedDesktop" = "{host} は Shroudly の最後の手段である Tor ネットワーク経由でしか開けませんでした。このネットワークでは他の方法が通りませんでした。速度が遅くなり、一部のサイトでは CAPTCHA が求められます。このコンピュータの他のサイトはこれまでどおりです。";
 "totalCount" = "合計：{count}";
 "updLater" = "後で";

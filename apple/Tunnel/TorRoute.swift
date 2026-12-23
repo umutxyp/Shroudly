@@ -472,6 +472,9 @@ final class TorRoute: @unchecked Sendable {  // its state is touched on `queue` 
         }
         // Bridges the remote settings name come first (RemoteConfig).
         bridges = Self.mergeBridges(RemoteConfig.torBridges(RemoteConfig.settings()), Self.bridgesOf(data))
+        // A few of the bridge store's (Shared/BridgeStore.swift), fresh every
+        // day, before all of them; vanilla ones need no transport.
+        bridges = BridgeStore.withStore(BridgeStore.sample(), bridges)
         let dir = AppGroup.folder.appendingPathComponent("tor", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         let ptDir = dir.appendingPathComponent("pt_state").path
@@ -523,7 +526,7 @@ final class TorRoute: @unchecked Sendable {  // its state is touched on `queue` 
     #endif
 
     private func allLines() -> [String] {
-        ["snowflake", "meek", "obfs4", "webtunnel"].flatMap { bridges[$0] ?? [] }
+        ["snowflake", "meek", "obfs4", "webtunnel", "vanilla"].flatMap { bridges[$0] ?? [] }
     }
 
     private func send(_ cmd: String) {

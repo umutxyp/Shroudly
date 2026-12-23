@@ -243,6 +243,13 @@
 "torAskNotice" = "在此网络上，没有任何技术能打开 {host}。Shroudly 可以通过 Tor 网络（它的最后手段）打开它，但会慢很多。打开 Shroudly 以允许或拒绝。";
 "torAskTitle" = "通过 Tor 打开 {host}？";
 "torAskYes" = "使用 Tor";
+"torBridgeStore" = "网桥库";
+"torBridgeStoreDesc" = "数百个新的 Tor 网桥，每 24 小时更新一次。Tor 会连同自带的网桥一起试用其中几个。";
+"torBridgeStoreFailed" = "无法获取新网桥，保留上次的网桥。";
+"torBridgeStoreNever" = "尚未获取 · 开启时每 24 小时获取一次";
+"torBridgeStoreUpdate" = "更新";
+"torBridgeStoreUpdated" = "{time}更新 · 每 24 小时";
+"torBridgeStoreUpdating" = "正在更新…";
 "torUsedDesktop" = "{host} 只能通过 Tor 网络打开，这是 Shroudly 的最后一招：在这个网络上其他方法都不行。速度较慢，有些网站会要求验证码；这台电脑上的其他网站照常。";
 "totalCount" = "总计：{count}";
 "updLater" = "稍后";

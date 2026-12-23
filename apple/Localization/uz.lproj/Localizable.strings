@@ -243,6 +243,13 @@
 "torAskNotice" = "Bu tarmoqda hech bir usul {host} saytini ocha olmadi. Shroudly uni so'nggi chorasi — Tor tarmog'i orqali ochishi mumkin, lekin ancha sekinroq. Ruxsat berish yoki rad etish uchun Shroudly'ni oching.";
 "torAskTitle" = "{host} Tor orqali ochilsinmi?";
 "torAskYes" = "Tor'dan foydalanish";
+"torBridgeStore" = "Ko‘priklar ombori";
+"torBridgeStoreDesc" = "Har 24 soatda yangilanadigan yuzlab yangi Tor ko‘priklari. Tor o‘z ko‘priklari bilan birga ulardan bir nechtasini ham sinab ko‘radi.";
+"torBridgeStoreFailed" = "Yangi ko‘priklarni olib bo‘lmadi; oxirgilari saqlanadi.";
+"torBridgeStoreNever" = "Hali olinmagan · bu yoqiq turganda har 24 soatda olinadi";
+"torBridgeStoreUpdate" = "Yangilash";
+"torBridgeStoreUpdated" = "Yangilandi: {time} · har 24 soatda";
+"torBridgeStoreUpdating" = "Yangilanmoqda…";
 "torUsedDesktop" = "{host} faqat Tor tarmogʻi orqali ochildi — bu Shroudly’ning soʻnggi yoʻli: bu tarmoqda boshqa hech narsa oʻtmadi. Bu sekinroq va ayrim saytlar kapcha soʻraydi; bu kompyuterdagi boshqa saytlar avvalgidek ishlaydi.";
 "totalCount" = "Jami: {count}";
 "updLater" = "Keyinroq";

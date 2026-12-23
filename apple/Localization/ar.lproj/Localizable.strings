@@ -243,6 +243,13 @@
 "torAskNotice" = "لم تفتح أي تقنية {host} على هذه الشبكة. يمكن لـ Shroudly فتحه عبر شبكة Tor، الملاذ الأخير، لكن بشكل أبطأ بكثير. افتح Shroudly للسماح أو الرفض.";
 "torAskTitle" = "هل تريد فتح {host} عبر Tor؟";
 "torAskYes" = "استخدام Tor";
+"torBridgeStore" = "مخزن الجسور";
+"torBridgeStoreDesc" = "مئات من جسور Tor الجديدة، تتجدد كل 24 ساعة. يجرّب Tor بعضها مع جسوره الخاصة.";
+"torBridgeStoreFailed" = "تعذّر جلب جسور جديدة؛ أُبقيت الأخيرة.";
+"torBridgeStoreNever" = "لم تُجلب بعد · تُجلب كل 24 ساعة ما دام هذا مفعّلًا";
+"torBridgeStoreUpdate" = "تحديث";
+"torBridgeStoreUpdated" = "تم التحديث {time} · كل 24 ساعة";
+"torBridgeStoreUpdating" = "جارٍ التحديث…";
 "torUsedDesktop" = "لم يُفتح {host} إلا عبر شبكة Tor، آخر طريق لدى Shroudly: لم ينجح شيء آخر على هذه الشبكة. الاتصال أبطأ وبعض المواقع تطلب اختبار captcha؛ وبقية المواقع على هذا الكمبيوتر تعمل كما كانت.";
 "totalCount" = "الإجمالي: {count}";
 "updLater" = "لاحقًا";

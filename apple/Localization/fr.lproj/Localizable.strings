@@ -243,6 +243,13 @@
 "torAskNotice" = "Aucune technique n'a ouvert {host} sur ce réseau. Shroudly peut l'ouvrir via le réseau Tor, son dernier recours, mais beaucoup plus lentement. Ouvre Shroudly pour l'autoriser ou refuser.";
 "torAskTitle" = "Ouvrir {host} via Tor ?";
 "torAskYes" = "Utiliser Tor";
+"torBridgeStore" = "Réserve de ponts";
+"torBridgeStoreDesc" = "Des centaines de ponts Tor récents, renouvelés toutes les 24 heures. Tor en essaie quelques-uns avec les siens.";
+"torBridgeStoreFailed" = "Impossible de récupérer de nouveaux ponts ; les derniers sont conservés.";
+"torBridgeStoreNever" = "Pas encore récupérés · récupérés toutes les 24 heures tant que ceci est activé";
+"torBridgeStoreUpdate" = "Mettre à jour";
+"torBridgeStoreUpdated" = "Mis à jour {time} · toutes les 24 heures";
+"torBridgeStoreUpdating" = "Mise à jour…";
 "torUsedDesktop" = "{host} ne s’est ouvert que par le réseau Tor, le dernier recours de Shroudly : rien d’autre ne passait sur ce réseau. C’est plus lent et certains sites demandent un captcha ; tous les autres sites de cet ordinateur fonctionnent comme avant.";
 "totalCount" = "Total : {count}";
 "updLater" = "Plus tard";
