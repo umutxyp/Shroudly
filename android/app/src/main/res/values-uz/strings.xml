@@ -374,7 +374,7 @@
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
     <string name="wasBlocked">Bloklangan edi</string>
-    <string name="whatsNewAndroid">Barcha ekranlar kompyuterdagidek yangilandi: Himoya tarmog\'ingiz, ochilgan saytlar va oxirgisini ko\'rsatadi; Statistika bugun, hafta yoki oyni eng ko\'p ishlatgan saytlaringiz bilan ko\'rsatadi; jurnalni o\'qish va qidirish osonroq.</string>
+    <string name="whatsNewAndroid">Statistika eski sahifasiga qaytdi: yuklab olish va yuklash tezligi jonli, to\'rtta hisoblagich, saytlar bo\'yicha ulanishlar va onlayndagilar.\nTor ko\'priklari: yuzlab yangi ko\'priklar, har 24 soatda yangilanadi; Sozlamalar ularning sonini ko\'rsatadi va ularni qo\'lda yangilay oladi.\nSozlamalar → Urgʻu rangi bo\'limida yangi: Suyuq shisha — shaffof kartalar, tugmalar va ingichka yorug\' chetli yorliqlar paneli.\nHimoya ekrani o\'rtada va kattaroq, har bir qurilmada bir xil.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
 </resources>

@@ -259,7 +259,7 @@
 "uptime" = "Waktu aktif";
 "versionLabel" = "Versi {version}";
 "wasBlocked" = "Tadinya diblokir";
-"whatsNewApple" = "Semua layar dirancang ulang, seperti di komputer: Perlindungan menampilkan jaringanmu, situs yang dibuka, dan yang terakhir; Statistik menampilkan hari ini, minggu ini, atau bulan ini beserta situs teratasmu; log lebih mudah dibaca dan dicari.";
-"whatsNewMac" = "Semua layar dirancang ulang, seperti di komputer: Perlindungan menampilkan jaringanmu, situs yang dibuka, dan yang terakhir; Statistik menampilkan hari ini, minggu ini, atau bulan ini beserta situs teratasmu; log lebih mudah dibaca dan dicari.";
+"whatsNewApple" = "Statistik kembali ke halaman lama: kecepatan unduh dan unggah langsung, empat penghitung, koneksi per situs, dan orang yang online.\nBaru di Pengaturan → Warna aksen: Kaca cair, dengan kartu, tombol, dan bilah tab bening bertepi terang tipis.\nLayar Perlindungan ada di tengah dan lebih besar, sama di setiap perangkat.";
+"whatsNewMac" = "Statistik kembali ke halaman lama: kecepatan unduh dan unggah langsung, empat penghitung, koneksi per situs, dan orang yang online.\nJembatan Tor: ratusan jembatan baru, diperbarui setiap 24 jam; Pengaturan menunjukkan jumlahnya dan bisa memperbaruinya secara manual.\nBaru di Pengaturan → Warna aksen: Kaca cair, dengan kartu, tombol, dan bilah tab bening bertepi terang tipis.\nLayar Perlindungan ada di tengah dan lebih besar, sama di setiap perangkat.";
 "whatsNewOk" = "Mengerti";
 "whatsNewTitle" = "Yang baru di {version}";

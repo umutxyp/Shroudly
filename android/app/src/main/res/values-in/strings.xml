@@ -374,7 +374,7 @@
     <string name="uptime">Waktu aktif</string>
     <string name="versionLabel">Versi {version}</string>
     <string name="wasBlocked">Tadinya diblokir</string>
-    <string name="whatsNewAndroid">Semua layar dirancang ulang, seperti di komputer: Perlindungan menampilkan jaringanmu, situs yang dibuka, dan yang terakhir; Statistik menampilkan hari ini, minggu ini, atau bulan ini beserta situs teratasmu; log lebih mudah dibaca dan dicari.</string>
+    <string name="whatsNewAndroid">Statistik kembali ke halaman lama: kecepatan unduh dan unggah langsung, empat penghitung, koneksi per situs, dan orang yang online.\nJembatan Tor: ratusan jembatan baru, diperbarui setiap 24 jam; Pengaturan menunjukkan jumlahnya dan bisa memperbaruinya secara manual.\nBaru di Pengaturan → Warna aksen: Kaca cair, dengan kartu, tombol, dan bilah tab bening bertepi terang tipis.\nLayar Perlindungan ada di tengah dan lebih besar, sama di setiap perangkat.</string>
     <string name="whatsNewOk">Mengerti</string>
     <string name="whatsNewTitle">Yang baru di {version}</string>
 </resources>

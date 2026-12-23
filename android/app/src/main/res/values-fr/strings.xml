@@ -374,7 +374,7 @@
     <string name="uptime">Durée d’activité</string>
     <string name="versionLabel">Version {version}</string>
     <string name="wasBlocked">Était bloqué</string>
-    <string name="whatsNewAndroid">Tous les écrans repensés, comme sur l\'ordinateur : Protection affiche votre réseau, les sites débloqués et le dernier ; Statistiques montre aujourd\'hui, la semaine ou le mois avec vos sites les plus utilisés ; le journal se lit et se fouille plus facilement.</string>
+    <string name="whatsNewAndroid">Les statistiques reviennent à l\'ancienne page : vitesses de téléchargement et d\'envoi en direct, les quatre compteurs, les connexions par site et les personnes en ligne.\nPonts Tor : des centaines de ponts frais, renouvelés toutes les 24 heures ; les Réglages indiquent leur nombre et permettent de les mettre à jour à la main.\nNouveau dans Réglages → Couleur d’accentuation : Verre liquide, avec des cartes, des boutons et une barre d\'onglets transparents au fin bord lumineux.\nL\'écran Protection est centré et plus grand, identique sur chaque appareil.</string>
     <string name="whatsNewOk">Compris</string>
     <string name="whatsNewTitle">Nouveautés de la {version}</string>
 </resources>

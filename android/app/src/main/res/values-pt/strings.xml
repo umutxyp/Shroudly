@@ -374,7 +374,7 @@
     <string name="uptime">Tempo ativo</string>
     <string name="versionLabel">Versão {version}</string>
     <string name="wasBlocked">Estava bloqueado</string>
-    <string name="whatsNewAndroid">Todas as telas redesenhadas, como no computador: Proteção mostra sua rede, os sites abertos e o último; Estatísticas mostra hoje, a semana ou o mês com seus sites principais; o registro ficou mais fácil de ler e pesquisar.</string>
+    <string name="whatsNewAndroid">As estatísticas voltaram à página antiga: velocidade de download e upload ao vivo, os quatro contadores, conexões por site e pessoas online.\nPontes do Tor: centenas de pontes novas, renovadas a cada 24 horas; Ajustes mostra quantas há e permite atualizá-las manualmente.\nNovo em Ajustes → Cor de destaque: Vidro líquido, com cartões, botões e barra de abas transparentes e uma fina borda iluminada.\nA tela de Proteção está centralizada e maior, igual em todos os dispositivos.</string>
     <string name="whatsNewOk">Entendi</string>
     <string name="whatsNewTitle">Novidades da {version}</string>
 </resources>

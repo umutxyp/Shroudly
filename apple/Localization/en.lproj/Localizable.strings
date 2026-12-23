@@ -259,7 +259,7 @@
 "uptime" = "Uptime";
 "versionLabel" = "Version {version}";
 "wasBlocked" = "Was blocked";
-"whatsNewApple" = "Every screen redesigned as on the computer: Protection shows your network, sites opened and the last one; Statistics shows the day, week or month with top sites; Logs are easier to search.";
-"whatsNewMac" = "Every screen redesigned as on the computer: Protection shows your network, sites opened and the last one; Statistics shows the day, week or month with top sites; Logs are easier to search.";
+"whatsNewApple" = "Statistics is back to the old page: live download and upload speeds, the four counters, connections by site and people online.\nNew in Settings → Accent colour: Liquid glass, with clear cards, buttons and tab bar with a fine lit edge.\nThe Protection screen is centred and larger, the same on every device.";
+"whatsNewMac" = "Statistics is back to the old page: live download and upload speeds, the four counters, connections by site and people online.\nTor bridges: hundreds of fresh ones, renewed every 24 hours; Settings shows how many and can update them by hand.\nNew in Settings → Accent colour: Liquid glass, with clear cards, buttons and tab bar with a fine lit edge.\nThe Protection screen is centred and larger, the same on every device.";
 "whatsNewOk" = "Got it";
 "whatsNewTitle" = "What's new in {version}";

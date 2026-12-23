@@ -259,7 +259,7 @@
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
 "wasBlocked" = "Engelliydi";
-"whatsNewApple" = "Bütün ekranlar bilgisayardaki gibi yenilendi: Koruma ekranı ağını, açılan siteleri ve son açılanı gösteriyor; İstatistikler bugünü, haftayı ya da ayı en çok kullandığın sitelerle gösteriyor; Kayıtlar daha kolay okunuyor ve aranabiliyor.";
-"whatsNewMac" = "Bütün ekranlar bilgisayardaki gibi yenilendi: Koruma ekranı ağını, açılan siteleri ve son açılanı gösteriyor; İstatistikler bugünü, haftayı ya da ayı en çok kullandığın sitelerle gösteriyor; Kayıtlar daha kolay okunuyor ve aranabiliyor.";
+"whatsNewApple" = "İstatistikler eski sayfasına döndü: anlık indirme ve yükleme hızı, dört sayaç, siteye göre bağlantılar ve çevrimiçi kişiler.\nAyarlar → Vurgu rengi'nde yeni: Sıvı cam; şeffaf kartlar, düğmeler ve ince parlak kenarlı sekme çubuğu.\nKoruma ekranı ortada ve daha büyük, her cihazda aynı.";
+"whatsNewMac" = "İstatistikler eski sayfasına döndü: anlık indirme ve yükleme hızı, dört sayaç, siteye göre bağlantılar ve çevrimiçi kişiler.\nTor köprüleri: yüzlercesi taze, her 24 saatte yenileniyor; Ayarlar kaç tane olduğunu gösteriyor ve elle güncelleyebiliyor.\nAyarlar → Vurgu rengi'nde yeni: Sıvı cam; şeffaf kartlar, düğmeler ve ince parlak kenarlı sekme çubuğu.\nKoruma ekranı ortada ve daha büyük, her cihazda aynı.";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";

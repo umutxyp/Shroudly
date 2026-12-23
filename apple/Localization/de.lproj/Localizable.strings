@@ -259,7 +259,7 @@
 "uptime" = "Laufzeit";
 "versionLabel" = "Version {version}";
 "wasBlocked" = "War gesperrt";
-"whatsNewApple" = "Jeder Bildschirm neu gestaltet, wie am Computer: Schutz zeigt dein Netzwerk, die geöffneten Seiten und die letzte; Statistik zeigt heute, die Woche oder den Monat mit deinen meistgenutzten Seiten; das Protokoll ist leichter zu lesen und zu durchsuchen.";
-"whatsNewMac" = "Jeder Bildschirm neu gestaltet, wie am Computer: Schutz zeigt dein Netzwerk, die geöffneten Seiten und die letzte; Statistik zeigt heute, die Woche oder den Monat mit deinen meistgenutzten Seiten; das Protokoll ist leichter zu lesen und zu durchsuchen.";
+"whatsNewApple" = "Die Statistik ist wieder die alte Seite: Download- und Upload-Geschwindigkeit live, die vier Zähler, Verbindungen nach Seite und wer online ist.\nNeu unter Einstellungen → Akzentfarbe: Flüssiges Glas, mit klaren Karten, Schaltflächen und Tableiste mit feinem, hellem Rand.\nDer Schutz-Bildschirm ist mittig und größer, auf jedem Gerät gleich.";
+"whatsNewMac" = "Die Statistik ist wieder die alte Seite: Download- und Upload-Geschwindigkeit live, die vier Zähler, Verbindungen nach Seite und wer online ist.\nTor-Brücken: Hunderte frische, alle 24 Stunden erneuert; die Einstellungen zeigen, wie viele es sind, und können sie von Hand aktualisieren.\nNeu unter Einstellungen → Akzentfarbe: Flüssiges Glas, mit klaren Karten, Schaltflächen und Tableiste mit feinem, hellem Rand.\nDer Schutz-Bildschirm ist mittig und größer, auf jedem Gerät gleich.";
 "whatsNewOk" = "Verstanden";
 "whatsNewTitle" = "Neu in {version}";
