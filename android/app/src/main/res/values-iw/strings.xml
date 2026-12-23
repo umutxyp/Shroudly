@@ -117,6 +117,7 @@
     <string name="appSection">אפליקציה</string>
     <string name="autoRawBlocked">הרשת הזו עוצרת את החיבורים של אפליקציית {app}, ואף אחת מהשיטות של Shroudly לא הצליח לעבור. יש להשתמש בהגדרת ה-Proxy המובנית ב-{app} או ב-VPN.</string>
     <string name="autoRawUnreachable">אפליקציית {app} לא מצליחה להגיע לשרתים שלה: הרשת הזו חוסמת את הכתובות שלהם, ו-Shroudly לא יכול לעקוף את זה בלי שרת במקום אחר. יש להשתמש בהגדרת ה-Proxy המובנית ב-{app} או ב-VPN.</string>
+    <string name="bypassed">נעקפו</string>
     <string name="connections">חיבורים</string>
     <string name="connsAdAllow">לאפשר</string>
     <string name="connsAdStopped">נעצר {count} פעמים</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">אף שרת אחר לא נשאל, גם כשהוא לא עונה: אז חיפושי שמות נכשלים עד שהוא עונה. לבדיקת שרת, או כשאף אחד אחר לא אמור לראות את החיפושים שלך.</string>
     <string name="dnsServerUse">שימוש</string>
     <string name="dnsServerUseAnyway">להשתמש בכל זאת</string>
+    <string name="download">הורדה</string>
     <string name="excludedApps">אפליקציות שעוקפות את Shroudly</string>
     <string name="excludedAppsCount">אפליקציות שעוקפות את Shroudly: {count}</string>
     <string name="excludedAppsDesc">התעבורה שלהן יוצאת ישירות, בלי לעבור דרך Shroudly: למשל משחק שלא צריך אותו.</string>
@@ -309,15 +311,7 @@
     <string name="start">להפעיל הגנה</string>
     <string name="startFailed">לא ניתן היה להפעיל את ההגנה</string>
     <string name="starting">מפעיל…</string>
-    <string name="statsDaily">תעבורה ביום</string>
-    <string name="statsDays">{count} ימים</string>
-    <string name="statsFirstTry">בניסיון הראשון</string>
     <string name="statsInactiveHint">כדי לראות תעבורה בזמן אמת, יש להפעיל את ההגנה.</string>
-    <string name="statsNoneYet">אתרים ש-Shroudly פותח למרות החסימה יופיעו כאן.</string>
-    <string name="statsSites">אתרים</string>
-    <string name="statsSpan">תקופה</string>
-    <string name="statsToday">היום</string>
-    <string name="statsTopSites">האתרים שנפתחו הכי הרבה</string>
     <string name="stop">להפסיק הגנה</string>
     <string name="stopping">עוצר…</string>
     <string name="stratAuto">אוטומטי (מומלץ)</string>
@@ -367,6 +361,7 @@
     <string name="updLater">אחר כך</string>
     <string name="updReady">גרסה {version} מוכנה להתקנה</string>
     <string name="updRestartNow">להפעיל מחדש עכשיו</string>
+    <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
     <string name="wasBlocked">היה חסום</string>

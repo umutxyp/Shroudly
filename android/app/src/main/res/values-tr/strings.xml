@@ -117,6 +117,7 @@
     <string name="appSection">Uygulama</string>
     <string name="autoRawBlocked">Bu ağ {app} bağlantılarını durduruyor ve Shroudly\'nin tekniklerinden hiçbiri geçemedi. {app} uygulamasının kendi proxy ayarını ya da bir VPN kullan.</string>
     <string name="autoRawUnreachable">{app} sunucularına ulaşamıyor: bu ağ o adresleri engelliyor ve Shroudly başka bir yerde sunucu olmadan bunu aşamaz. {app} uygulamasının kendi proxy ayarını ya da bir VPN kullan.</string>
+    <string name="bypassed">Atlatılan</string>
     <string name="connections">Bağlantılar</string>
     <string name="connsAdAllow">İzin ver</string>
     <string name="connsAdStopped">{count} kez durduruldu</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Cevap vermediğinde bile başka hiçbir sunucuya sorulmaz: o zaman ad sorguları, o cevap verene kadar başarısız olur. Bir sunucuyu denemek için ya da sorgularını başka kimsenin görmemesi gerektiğinde.</string>
     <string name="dnsServerUse">Kullan</string>
     <string name="dnsServerUseAnyway">Yine de kullan</string>
+    <string name="download">İndirme</string>
     <string name="excludedApps">Shroudly\'yi atlayan uygulamalar</string>
     <string name="excludedAppsCount">Shroudly\'yi atlayan uygulamalar: {count}</string>
     <string name="excludedAppsDesc">Trafikleri Shroudly\'ye uğramadan doğrudan çıkar: örneğin buna ihtiyacı olmayan bir oyun.</string>
@@ -309,15 +311,7 @@
     <string name="start">Korumayı başlat</string>
     <string name="startFailed">Koruma başlatılamadı</string>
     <string name="starting">Başlatılıyor…</string>
-    <string name="statsDaily">Günlük trafik</string>
-    <string name="statsDays">{count} gün</string>
-    <string name="statsFirstTry">ilk denemede</string>
     <string name="statsInactiveHint">Canlı trafiği görmek için korumayı başlat.</string>
-    <string name="statsNoneYet">Shroudly\'nin engeli aşıp açtığı siteler burada görünür.</string>
-    <string name="statsSites">site</string>
-    <string name="statsSpan">Dönem</string>
-    <string name="statsToday">Bugün</string>
-    <string name="statsTopSites">En çok açılan siteler</string>
     <string name="stop">Korumayı durdur</string>
     <string name="stopping">Durduruluyor…</string>
     <string name="stratAuto">Otomatik (önerilen)</string>
@@ -367,6 +361,7 @@
     <string name="updLater">Sonra</string>
     <string name="updReady">Sürüm {version} kurulmaya hazır</string>
     <string name="updRestartNow">Şimdi yeniden başlat</string>
+    <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
     <string name="wasBlocked">Engelliydi</string>

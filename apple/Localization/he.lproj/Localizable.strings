@@ -143,6 +143,7 @@
 "noticeClose" = "סגירה";
 "noticeOpen" = "פתיחה";
 "onlineNow" = "מחוברים עכשיו";
+"onlineNowDesc" = "אנשים שמשתמשים ב-Shroudly ברגע זה, בכל העולם";
 "openSourceDesc" = "Shroudly הוא תוכנה חינמית בקוד פתוח ברישיון MIT: כל אחד יכול לקרוא, לבדוק ולבנות את הקוד שלו.";
 "openSourceTitle" = "קוד פתוח";
 "orbOff" = "כבוי";
@@ -213,15 +214,7 @@
 "start" = "להפעיל הגנה";
 "startFailed" = "לא ניתן היה להפעיל את ההגנה";
 "starting" = "מפעיל…";
-"statsDaily" = "תעבורה ביום";
-"statsDays" = "{count} ימים";
-"statsFirstTry" = "בניסיון הראשון";
 "statsInactiveHint" = "כדי לראות תעבורה בזמן אמת, יש להפעיל את ההגנה.";
-"statsNoneYet" = "אתרים ש-Shroudly פותח למרות החסימה יופיעו כאן.";
-"statsSites" = "אתרים";
-"statsSpan" = "תקופה";
-"statsToday" = "היום";
-"statsTopSites" = "האתרים שנפתחו הכי הרבה";
 "stop" = "להפסיק הגנה";
 "stopping" = "עוצר…";
 "stratAuto" = "אוטומטי (מומלץ)";

@@ -143,6 +143,7 @@
 "noticeClose" = "关闭";
 "noticeOpen" = "打开";
 "onlineNow" = "当前在线";
+"onlineNowDesc" = "全球此刻正在使用 Shroudly 的人数";
 "openSourceDesc" = "Shroudly 免费且基于 MIT 许可证开源：任何人都可以阅读、审查和编译其代码。";
 "openSourceTitle" = "开源";
 "orbOff" = "关";
@@ -213,15 +214,7 @@
 "start" = "启动保护";
 "startFailed" = "无法启动保护";
 "starting" = "正在启动…";
-"statsDaily" = "每日流量";
-"statsDays" = "{count} 天";
-"statsFirstTry" = "首次即成功";
 "statsInactiveHint" = "启动保护后即可查看实时流量。";
-"statsNoneYet" = "Shroudly 绕过封锁打开的网站会显示在这里。";
-"statsSites" = "个网站";
-"statsSpan" = "时间段";
-"statsToday" = "今天";
-"statsTopSites" = "打开最多的网站";
 "stop" = "停止保护";
 "stopping" = "正在停止…";
 "stratAuto" = "自动（推荐）";

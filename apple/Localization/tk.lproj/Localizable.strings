@@ -143,6 +143,7 @@
 "noticeClose" = "Ýap";
 "noticeOpen" = "Aç";
 "onlineNow" = "Häzir onlaýn";
+"onlineNowDesc" = "Häzir Shroudly-ni ulanýan adamlar, bütin dünýä boýunça";
 "openSourceDesc" = "Shroudly mugt we MIT ygtyýarnamasy boýunça açyk çeşmeli: islendik adam onuň koduny okap, barlap we ýygnap bilýär.";
 "openSourceTitle" = "Açyk çeşme";
 "orbOff" = "Öçük";
@@ -213,15 +214,7 @@
 "start" = "Goragy işlediň";
 "startFailed" = "Goragy işledip bolmady";
 "starting" = "Işledilýär…";
-"statsDaily" = "Gündelik trafik";
-"statsDays" = "{count} gün";
-"statsFirstTry" = "ilkinji synanyşykda";
 "statsInactiveHint" = "Häzirki trafigi görmek üçin goragy işlediň.";
-"statsNoneYet" = "Shroudly-niň gadagançylygy aýlanyp açan saýtlary şu ýerde görünýär.";
-"statsSites" = "saýt";
-"statsSpan" = "Döwür";
-"statsToday" = "Şu gün";
-"statsTopSites" = "Iň köp açylan saýtlar";
 "stop" = "Goragy togtadyň";
 "stopping" = "Togtadylýar…";
 "stratAuto" = "Awtomatik (maslahat berilýär)";

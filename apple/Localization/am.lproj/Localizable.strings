@@ -143,6 +143,7 @@
 "noticeClose" = "ዝጋ";
 "noticeOpen" = "ክፈት";
 "onlineNow" = "አሁን በመስመር ላይ";
+"onlineNowDesc" = "በአሁኑ ጊዜ በዓለም ዙሪያ Shroudlyን የሚጠቀሙ ሰዎች";
 "openSourceDesc" = "Shroudly በMIT ፈቃድ ስር ነፃ እና ክፍት ምንጭ ነው፤ ማንኛውም ሰው ኮዱን ማንበብ፣ መመርመር እና መገንባት ይችላል።";
 "openSourceTitle" = "ክፍት ምንጭ";
 "orbOff" = "ጠፍቷል";
@@ -213,15 +214,7 @@
 "start" = "ጥበቃ ይጀምሩ";
 "startFailed" = "ጥበቃን መጀመር አልተቻለም";
 "starting" = "በመጀመር ላይ…";
-"statsDaily" = "በቀን ትራፊክ";
-"statsDays" = "{count} ቀናት";
-"statsFirstTry" = "በመጀመሪያ ሙከራ";
 "statsInactiveHint" = "የቀጥታ ትራፊክን ለማየት ጥበቃ ይጀምሩ።";
-"statsNoneYet" = "Shroudly እገዳውን አልፎ የሚከፍታቸው ገጾች እዚህ ይታያሉ።";
-"statsSites" = "ገጾች";
-"statsSpan" = "ጊዜ";
-"statsToday" = "ዛሬ";
-"statsTopSites" = "በብዛት የተከፈቱ ገጾች";
 "stop" = "ጥበቃ ያቁሙ";
 "stopping" = "በማቆም ላይ…";
 "stratAuto" = "ራስ-ሰር (የሚመከር)";

@@ -117,6 +117,7 @@
     <string name="appSection">အပလီကေးရှင်း</string>
     <string name="autoRawBlocked">ဤကွန်ရက်က {app} ၏ ချိတ်ဆက်မှုများကို တားဆီးထားပြီး Shroudly ၏ နည်းလမ်းများထဲမှ တစ်ခုမျှ မဖြတ်ကျော်နိုင်ခဲ့ပါ။ {app} ၏ ကိုယ်ပိုင် proxy ဆက်တင် သို့မဟုတ် VPN ကို သုံးပါ။</string>
     <string name="autoRawUnreachable">{app} သည် ၎င်း၏ ဆာဗာများထံ မရောက်နိုင်ပါ။ ဤကွန်ရက်က ၎င်းတို့၏ လိပ်စာများကို ပိတ်ဆို့ထားပြီး အခြားနေရာရှိ ဆာဗာတစ်ခု မရှိဘဲ Shroudly က ထိုပိတ်ဆို့မှုကို မကျော်ဖြတ်နိုင်ပါ။ {app} ၏ ကိုယ်ပိုင် proxy ဆက်တင် သို့မဟုတ် VPN ကို သုံးပါ။</string>
+    <string name="bypassed">ကျော်ဖြတ်ပြီး</string>
     <string name="connections">ချိတ်ဆက်မှုများ</string>
     <string name="connsAdAllow">ခွင့်ပြုရန်</string>
     <string name="connsAdStopped">{count} ကြိမ် ရပ်ထားသည်</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">၎င်း မဖြေကြားသည့်အခါပင် အခြားဆာဗာကို မမေးပါ။ ထိုအခါ ၎င်း ဖြေကြားသည်အထိ အမည်ရှာဖွေမှုများ မအောင်မြင်ပါ။ ဆာဗာတစ်ခုကို စမ်းသပ်ရန် သို့မဟုတ် သင့်ရှာဖွေမှုများကို အခြားမည်သူမျှ မမြင်သင့်သည့်အခါ အသုံးပြုပါ။</string>
     <string name="dnsServerUse">အသုံးပြုရန်</string>
     <string name="dnsServerUseAnyway">မည်သို့ပင်ဖြစ်စေ အသုံးပြုရန်</string>
+    <string name="download">ဒေါင်းလုဒ်</string>
     <string name="excludedApps">Shroudly ကို ကျော်သွားသော အက်ပ်များ</string>
     <string name="excludedAppsCount">Shroudly ကို ကျော်သွားသော အက်ပ်များ: {count}</string>
     <string name="excludedAppsDesc">၎င်းတို့၏ ဒေတာသွားလာမှုသည် Shroudly ကို မဖြတ်ဘဲ တိုက်ရိုက်ထွက်သည်- ဥပမာ မလိုအပ်သော ဂိမ်းတစ်ခု။</string>
@@ -309,15 +311,7 @@
     <string name="start">ကာကွယ်မှု စတင်ရန်</string>
     <string name="startFailed">ကာကွယ်မှု စတင်၍ မရပါ</string>
     <string name="starting">စတင်နေသည်…</string>
-    <string name="statsDaily">နေ့စဉ် traffic</string>
-    <string name="statsDays">{count} ရက်</string>
-    <string name="statsFirstTry">ပထမအကြိမ်တွင်</string>
     <string name="statsInactiveHint">တိုက်ရိုက် ဒေတာအသွားအလာကို ကြည့်ရန် ကာကွယ်မှု စတင်ပါ။</string>
-    <string name="statsNoneYet">Shroudly က ပိတ်ဆို့မှုကို ကျော်ပြီး ဖွင့်ပေးသည့် ဆိုက်များ ဤနေရာတွင် ပေါ်လာမည်။</string>
-    <string name="statsSites">ဆိုက်</string>
-    <string name="statsSpan">ကာလ</string>
-    <string name="statsToday">ယနေ့</string>
-    <string name="statsTopSites">အများဆုံး ဖွင့်ခဲ့သည့် ဆိုက်များ</string>
     <string name="stop">ကာကွယ်မှု ရပ်ရန်</string>
     <string name="stopping">ရပ်နေသည်…</string>
     <string name="stratAuto">အလိုအလျောက် (အကြံပြု)</string>
@@ -367,6 +361,7 @@
     <string name="updLater">နောက်မှ</string>
     <string name="updReady">ဗားရှင်း {version} ကို ထည့်သွင်းရန် အသင့်ဖြစ်ပါပြီ</string>
     <string name="updRestartNow">ယခု ပြန်စတင်ရန်</string>
+    <string name="upload">အပ်လုဒ်</string>
     <string name="uptime">လုပ်ဆောင်ချိန်</string>
     <string name="versionLabel">ဗားရှင်း {version}</string>
     <string name="wasBlocked">ပိတ်ဆို့ခံထားရသည်</string>

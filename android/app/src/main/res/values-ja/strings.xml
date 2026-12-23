@@ -117,6 +117,7 @@
     <string name="appSection">アプリケーション</string>
     <string name="autoRawBlocked">このネットワークが {app} の接続を止めており、Shroudly のどの手法でも通れませんでした。{app} 自体のプロキシ設定か VPN を使ってください。</string>
     <string name="autoRawUnreachable">{app} がサーバーに接続できません。このネットワークがサーバーのアドレスをブロックしており、別の場所にあるサーバーなしでは Shroudly でも回避できません。{app} 自体のプロキシ設定か VPN を使ってください。</string>
+    <string name="bypassed">バイパス済み</string>
     <string name="connections">接続</string>
     <string name="connsAdAllow">通す</string>
     <string name="connsAdStopped">{count} 回止めました</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">応答がないときでも他のサーバーには問い合わせません。その間、名前の解決は応答があるまで失敗します。サーバーを試すときや、他の誰にも問い合わせを見せたくないときに。</string>
     <string name="dnsServerUse">使う</string>
     <string name="dnsServerUseAnyway">それでも使う</string>
+    <string name="download">ダウンロード</string>
     <string name="excludedApps">Shroudly を通さないアプリ</string>
     <string name="excludedAppsCount">Shroudly を通さないアプリ：{count}</string>
     <string name="excludedAppsDesc">これらのアプリの通信は Shroudly を通らず直接出ていきます（例: 不要なゲームなど）。</string>
@@ -309,15 +311,7 @@
     <string name="start">保護を開始</string>
     <string name="startFailed">保護を開始できませんでした</string>
     <string name="starting">開始しています…</string>
-    <string name="statsDaily">1日ごとの通信量</string>
-    <string name="statsDays">{count}日間</string>
-    <string name="statsFirstTry">1回目で成功</string>
     <string name="statsInactiveHint">保護を開始すると、リアルタイムのトラフィックが表示されます。</string>
-    <string name="statsNoneYet">Shroudly がブロックを越えて開いたサイトがここに表示されます。</string>
-    <string name="statsSites">サイト</string>
-    <string name="statsSpan">期間</string>
-    <string name="statsToday">今日</string>
-    <string name="statsTopSites">よく開いたサイト</string>
     <string name="stop">保護を停止</string>
     <string name="stopping">停止しています…</string>
     <string name="stratAuto">自動（推奨）</string>
@@ -367,6 +361,7 @@
     <string name="updLater">後で</string>
     <string name="updReady">バージョン {version} をインストールする準備ができました</string>
     <string name="updRestartNow">今すぐ再起動</string>
+    <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
     <string name="wasBlocked">ブロックされていました</string>

@@ -143,6 +143,7 @@
 "noticeClose" = "بندول";
 "noticeOpen" = "پرانیستل";
 "onlineNow" = "اوس آنلاین";
+"onlineNowDesc" = "هغه خلک چې همدا اوس په ټوله نړۍ کې Shroudly کاروي";
 "openSourceDesc" = "Shroudly وړیا او د MIT جواز لاندې پرانیستې سرچینه ده: هر څوک کولی شي د هغه کوډ ولولي، وڅېړي او جوړ یې کړي.";
 "openSourceTitle" = "پرانیستې سرچینه";
 "orbOff" = "بند";
@@ -213,15 +214,7 @@
 "start" = "ساتنه پیل کړئ";
 "startFailed" = "ساتنه پیل نه شوه";
 "starting" = "پیلېږي…";
-"statsDaily" = "ورځنۍ ترافیک";
-"statsDays" = "{count} ورځې";
-"statsFirstTry" = "په لومړۍ هڅه کې";
 "statsInactiveHint" = "د ژوندي ټرافیک د لیدو لپاره ساتنه پیل کړئ.";
-"statsNoneYet" = "هغه سایټونه چې Shroudly یې د بندیز سره سره خلاصوي دلته ښکاري.";
-"statsSites" = "سایټونه";
-"statsSpan" = "موده";
-"statsToday" = "نن";
-"statsTopSites" = "تر ټولو ډېر خلاص شوي سایټونه";
 "stop" = "ساتنه ودروئ";
 "stopping" = "درېږي…";
 "stratAuto" = "اتومات (سپارښتل شوی)";

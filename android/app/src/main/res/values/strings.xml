@@ -117,6 +117,7 @@
     <string name="appSection">Application</string>
     <string name="autoRawBlocked">This network stops {app}\'s connections, and none of Shroudly\'s techniques got through. Use {app}\'s own proxy setting or a VPN.</string>
     <string name="autoRawUnreachable">{app} cannot reach its servers: this network blocks their addresses, and Shroudly cannot get around that without a server elsewhere. Use {app}\'s own proxy setting or a VPN.</string>
+    <string name="bypassed">Bypassed</string>
     <string name="connections">Connections</string>
     <string name="connsAdAllow">Let through</string>
     <string name="connsAdStopped">stopped {count} times</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Nothing else is asked, even when it does not answer: lookups then fail until it does. For testing a server, or when no other may see your lookups.</string>
     <string name="dnsServerUse">Use</string>
     <string name="dnsServerUseAnyway">Use anyway</string>
+    <string name="download">Download</string>
     <string name="excludedApps">Apps that skip Shroudly</string>
     <string name="excludedAppsCount">Apps that skip Shroudly: {count}</string>
     <string name="excludedAppsDesc">Their traffic goes straight out, past Shroudly: for example a game that does not need it.</string>
@@ -309,15 +311,7 @@
     <string name="start">Start protection</string>
     <string name="startFailed">Could not start protection</string>
     <string name="starting">Starting…</string>
-    <string name="statsDaily">Traffic per day</string>
-    <string name="statsDays">{count} days</string>
-    <string name="statsFirstTry">on the first try</string>
     <string name="statsInactiveHint">Start protection to see live traffic.</string>
-    <string name="statsNoneYet">Sites Shroudly opens past a block show up here.</string>
-    <string name="statsSites">sites</string>
-    <string name="statsSpan">Period</string>
-    <string name="statsToday">Today</string>
-    <string name="statsTopSites">Most opened sites</string>
     <string name="stop">Stop protection</string>
     <string name="stopping">Stopping…</string>
     <string name="stratAuto">Auto (recommended)</string>
@@ -367,6 +361,7 @@
     <string name="updLater">Later</string>
     <string name="updReady">Version {version} is ready to install</string>
     <string name="updRestartNow">Restart now</string>
+    <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
     <string name="wasBlocked">Was blocked</string>

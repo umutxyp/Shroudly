@@ -117,6 +117,7 @@
     <string name="appSection">Ứng dụng</string>
     <string name="autoRawBlocked">Mạng này chặn các kết nối của {app}, và không kỹ thuật nào của Shroudly vượt qua được. Hãy dùng cài đặt proxy riêng của {app} hoặc VPN.</string>
     <string name="autoRawUnreachable">{app} không thể kết nối tới máy chủ của nó: mạng này chặn địa chỉ của các máy chủ đó, và Shroudly không thể vượt qua nếu không có một máy chủ ở nơi khác. Hãy dùng cài đặt proxy riêng của {app} hoặc VPN.</string>
+    <string name="bypassed">Đã vượt chặn</string>
     <string name="connections">Kết nối</string>
     <string name="connsAdAllow">Cho qua</string>
     <string name="connsAdStopped">bị dừng {count} lần</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Không hỏi máy chủ nào khác, kể cả khi nó không trả lời: khi đó tra cứu tên sẽ thất bại cho đến khi nó trả lời. Dùng để thử một máy chủ, hoặc khi không ai khác được thấy các tra cứu của bạn.</string>
     <string name="dnsServerUse">Dùng</string>
     <string name="dnsServerUseAnyway">Vẫn dùng</string>
+    <string name="download">Tải xuống</string>
     <string name="excludedApps">Ứng dụng không đi qua Shroudly</string>
     <string name="excludedAppsCount">Ứng dụng không đi qua Shroudly: {count}</string>
     <string name="excludedAppsDesc">Lưu lượng của chúng đi thẳng ra ngoài, không qua Shroudly: ví dụ một trò chơi không cần đến nó.</string>
@@ -309,15 +311,7 @@
     <string name="start">Bật bảo vệ</string>
     <string name="startFailed">Không thể bật bảo vệ</string>
     <string name="starting">Đang bật…</string>
-    <string name="statsDaily">Lưu lượng mỗi ngày</string>
-    <string name="statsDays">{count} ngày</string>
-    <string name="statsFirstTry">ngay lần đầu</string>
     <string name="statsInactiveHint">Bật bảo vệ để xem lưu lượng theo thời gian thực.</string>
-    <string name="statsNoneYet">Các trang Shroudly mở vượt chặn sẽ hiện ở đây.</string>
-    <string name="statsSites">trang</string>
-    <string name="statsSpan">Khoảng thời gian</string>
-    <string name="statsToday">Hôm nay</string>
-    <string name="statsTopSites">Trang được mở nhiều nhất</string>
     <string name="stop">Tắt bảo vệ</string>
     <string name="stopping">Đang tắt…</string>
     <string name="stratAuto">Tự động (khuyên dùng)</string>
@@ -367,6 +361,7 @@
     <string name="updLater">Để sau</string>
     <string name="updReady">Phiên bản {version} đã sẵn sàng để cài đặt</string>
     <string name="updRestartNow">Khởi động lại ngay</string>
+    <string name="upload">Tải lên</string>
     <string name="uptime">Thời gian chạy</string>
     <string name="versionLabel">Phiên bản {version}</string>
     <string name="wasBlocked">Từng bị chặn</string>

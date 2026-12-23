@@ -117,6 +117,7 @@
     <string name="appSection">Aplikasi</string>
     <string name="autoRawBlocked">Rangkaian ini menghentikan sambungan {app}, dan tiada satu pun teknik Shroudly yang berjaya menembusinya. Gunakan tetapan proksi {app} sendiri atau VPN.</string>
     <string name="autoRawUnreachable">{app} tidak dapat mencapai pelayannya: rangkaian ini menyekat alamat pelayan tersebut, dan Shroudly tidak dapat memintasnya tanpa pelayan di tempat lain. Gunakan tetapan proksi {app} sendiri atau VPN.</string>
+    <string name="bypassed">Dipintas</string>
     <string name="connections">Sambungan</string>
     <string name="connsAdAllow">Benarkan</string>
     <string name="connsAdStopped">dihentikan {count} kali</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Tiada pelayan lain ditanya, walaupun pelayan ini tidak menjawab: carian nama kemudian gagal sehingga pelayan ini menjawab. Untuk menguji pelayan, atau apabila tiada pihak lain boleh melihat carian anda.</string>
     <string name="dnsServerUse">Guna</string>
     <string name="dnsServerUseAnyway">Guna juga</string>
+    <string name="download">Muat turun</string>
     <string name="excludedApps">Aplikasi yang memintas Shroudly</string>
     <string name="excludedAppsCount">Aplikasi yang memintas Shroudly: {count}</string>
     <string name="excludedAppsDesc">Trafiknya keluar terus tanpa melalui Shroudly: contohnya permainan yang tidak memerlukannya.</string>
@@ -309,15 +311,7 @@
     <string name="start">Mulakan perlindungan</string>
     <string name="startFailed">Tidak dapat memulakan perlindungan</string>
     <string name="starting">Memulakan…</string>
-    <string name="statsDaily">Trafik setiap hari</string>
-    <string name="statsDays">{count} hari</string>
-    <string name="statsFirstTry">pada cubaan pertama</string>
     <string name="statsInactiveHint">Mulakan perlindungan untuk melihat trafik secara langsung.</string>
-    <string name="statsNoneYet">Laman yang dibuka Shroudly melepasi sekatan dipaparkan di sini.</string>
-    <string name="statsSites">laman</string>
-    <string name="statsSpan">Tempoh</string>
-    <string name="statsToday">Hari ini</string>
-    <string name="statsTopSites">Laman paling kerap dibuka</string>
     <string name="stop">Hentikan perlindungan</string>
     <string name="stopping">Menghentikan…</string>
     <string name="stratAuto">Auto (disyorkan)</string>
@@ -367,6 +361,7 @@
     <string name="updLater">Kemudian</string>
     <string name="updReady">Versi {version} sedia untuk dipasang</string>
     <string name="updRestartNow">Mula semula kini</string>
+    <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
     <string name="wasBlocked">Tadinya disekat</string>

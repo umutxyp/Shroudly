@@ -143,6 +143,7 @@
 "noticeClose" = "بستن";
 "noticeOpen" = "باز کردن";
 "onlineNow" = "هم‌اکنون آنلاین";
+"onlineNowDesc" = "کسانی که هم‌اکنون در سراسر جهان از Shroudly استفاده می‌کنند";
 "openSourceDesc" = "Shroudly رایگان و متن‌باز با مجوز MIT است: هر کسی می‌تواند کد آن را بخواند، بررسی کند و بسازد.";
 "openSourceTitle" = "متن‌باز";
 "orbOff" = "خاموش";
@@ -213,15 +214,7 @@
 "start" = "شروع محافظت";
 "startFailed" = "شروع محافظت ممکن نشد";
 "starting" = "در حال شروع…";
-"statsDaily" = "ترافیک روزانه";
-"statsDays" = "{count} روز";
-"statsFirstTry" = "در تلاش اول";
 "statsInactiveHint" = "برای دیدن ترافیک زنده، محافظت را شروع کنید.";
-"statsNoneYet" = "سایت‌هایی که Shroudly با دور زدن فیلتر باز می‌کند اینجا دیده می‌شوند.";
-"statsSites" = "سایت";
-"statsSpan" = "بازه";
-"statsToday" = "امروز";
-"statsTopSites" = "سایت‌هایی که بیشتر باز شدند";
 "stop" = "توقف محافظت";
 "stopping" = "در حال توقف…";
 "stratAuto" = "خودکار (توصیه‌شده)";

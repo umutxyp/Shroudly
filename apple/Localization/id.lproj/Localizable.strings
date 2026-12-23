@@ -143,6 +143,7 @@
 "noticeClose" = "Tutup";
 "noticeOpen" = "Buka";
 "onlineNow" = "Online sekarang";
+"onlineNowDesc" = "Orang yang sedang memakai Shroudly saat ini di seluruh dunia";
 "openSourceDesc" = "Shroudly gratis dan bersumber terbuka di bawah lisensi MIT: siapa pun dapat membaca, memeriksa, dan membangun kodenya.";
 "openSourceTitle" = "Sumber terbuka";
 "orbOff" = "Nonaktif";
@@ -213,15 +214,7 @@
 "start" = "Mulai perlindungan";
 "startFailed" = "Tidak dapat memulai perlindungan";
 "starting" = "Memulai…";
-"statsDaily" = "Lalu lintas per hari";
-"statsDays" = "{count} hari";
-"statsFirstTry" = "pada percobaan pertama";
 "statsInactiveHint" = "Mulai perlindungan untuk melihat lalu lintas secara langsung.";
-"statsNoneYet" = "Situs yang dibuka Shroudly melewati blokir muncul di sini.";
-"statsSites" = "situs";
-"statsSpan" = "Periode";
-"statsToday" = "Hari ini";
-"statsTopSites" = "Situs paling sering dibuka";
 "stop" = "Hentikan perlindungan";
 "stopping" = "Menghentikan…";
 "stratAuto" = "Otomatis (disarankan)";

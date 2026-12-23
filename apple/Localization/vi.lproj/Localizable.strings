@@ -143,6 +143,7 @@
 "noticeClose" = "Đóng";
 "noticeOpen" = "Mở";
 "onlineNow" = "Đang trực tuyến";
+"onlineNowDesc" = "Số người đang dùng Shroudly ngay lúc này trên toàn thế giới";
 "openSourceDesc" = "Shroudly miễn phí và là mã nguồn mở theo giấy phép MIT: bất kỳ ai cũng có thể đọc, kiểm tra và tự biên dịch mã của nó.";
 "openSourceTitle" = "Mã nguồn mở";
 "orbOff" = "Tắt";
@@ -213,15 +214,7 @@
 "start" = "Bật bảo vệ";
 "startFailed" = "Không thể bật bảo vệ";
 "starting" = "Đang bật…";
-"statsDaily" = "Lưu lượng mỗi ngày";
-"statsDays" = "{count} ngày";
-"statsFirstTry" = "ngay lần đầu";
 "statsInactiveHint" = "Bật bảo vệ để xem lưu lượng theo thời gian thực.";
-"statsNoneYet" = "Các trang Shroudly mở vượt chặn sẽ hiện ở đây.";
-"statsSites" = "trang";
-"statsSpan" = "Khoảng thời gian";
-"statsToday" = "Hôm nay";
-"statsTopSites" = "Trang được mở nhiều nhất";
 "stop" = "Tắt bảo vệ";
 "stopping" = "Đang tắt…";
 "stratAuto" = "Tự động (khuyên dùng)";

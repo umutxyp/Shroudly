@@ -117,6 +117,7 @@
     <string name="appSection">Aplicativo</string>
     <string name="autoRawBlocked">Esta rede interrompe as conexões do app {app}, e nenhuma das técnicas do Shroudly conseguiu passar. Use a configuração de proxy do próprio app {app} ou uma VPN.</string>
     <string name="autoRawUnreachable">O app {app} não consegue alcançar seus servidores: esta rede bloqueia os endereços deles, e o Shroudly não consegue contornar isso sem um servidor em outro lugar. Use a configuração de proxy do próprio app {app} ou uma VPN.</string>
+    <string name="bypassed">Desbloqueadas</string>
     <string name="connections">Conexões</string>
     <string name="connsAdAllow">Deixar passar</string>
     <string name="connsAdStopped">parado {count} vezes</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Nenhum outro é consultado, mesmo quando ele não responde: as consultas então falham até que ele responda. Para testar um servidor, ou quando ninguém mais pode ver suas consultas.</string>
     <string name="dnsServerUse">Usar</string>
     <string name="dnsServerUseAnyway">Usar mesmo assim</string>
+    <string name="download">Recebido</string>
     <string name="excludedApps">Apps que não passam pelo Shroudly</string>
     <string name="excludedAppsCount">Apps que não passam pelo Shroudly: {count}</string>
     <string name="excludedAppsDesc">O tráfego delas sai direto, sem passar pelo Shroudly: por exemplo, um jogo que não precisa dele.</string>
@@ -309,15 +311,7 @@
     <string name="start">Iniciar proteção</string>
     <string name="startFailed">Não foi possível iniciar a proteção</string>
     <string name="starting">Iniciando…</string>
-    <string name="statsDaily">Tráfego por dia</string>
-    <string name="statsDays">{count} dias</string>
-    <string name="statsFirstTry">na primeira tentativa</string>
     <string name="statsInactiveHint">Inicie a proteção para ver o tráfego em tempo real.</string>
-    <string name="statsNoneYet">Os sites que o Shroudly abre apesar do bloqueio aparecem aqui.</string>
-    <string name="statsSites">sites</string>
-    <string name="statsSpan">Período</string>
-    <string name="statsToday">Hoje</string>
-    <string name="statsTopSites">Sites mais liberados</string>
     <string name="stop">Parar proteção</string>
     <string name="stopping">Parando…</string>
     <string name="stratAuto">Automática (recomendada)</string>
@@ -367,6 +361,7 @@
     <string name="updLater">Mais tarde</string>
     <string name="updReady">A versão {version} está pronta para ser instalada</string>
     <string name="updRestartNow">Reiniciar agora</string>
+    <string name="upload">Enviado</string>
     <string name="uptime">Tempo ativo</string>
     <string name="versionLabel">Versão {version}</string>
     <string name="wasBlocked">Estava bloqueado</string>

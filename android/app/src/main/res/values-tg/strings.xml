@@ -117,6 +117,7 @@
     <string name="appSection">Барнома</string>
     <string name="autoRawBlocked">Пайвастҳои барномаи {app} дар ин шабака қатъ мешаванд ва ҳеҷ яке аз усулҳои Shroudly гузашта натавонист. Аз танзими проксии худи барномаи {app} ё VPN истифода баред.</string>
     <string name="autoRawUnreachable">Барномаи {app} ба серверҳои худ пайваст шуда наметавонад: ин шабака суроғаҳои онҳоро мебандад ва Shroudly бе сервере дар ҷои дигар инро давр зада наметавонад. Аз танзими проксии худи барномаи {app} ё VPN истифода баред.</string>
+    <string name="bypassed">Давр зада шуд</string>
     <string name="connections">Пайвастҳо</string>
     <string name="connsAdAllow">Иҷозат додан</string>
     <string name="connsAdStopped">{count} бор манъ шуд</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Ҳатто вақте ки ҷавоб намедиҳад, аз дигараш пурсида намешавад: он гоҳ ҷустуҷӯи номҳо то ҷавоб доданаш иҷро намешавад. Барои санҷидани сервер ё вақте ки дигар касе набояд дархостҳои шуморо бинад.</string>
     <string name="dnsServerUse">Истифода бурдан</string>
     <string name="dnsServerUseAnyway">Бо вуҷуди ин истифода бурдан</string>
+    <string name="download">Қабул</string>
     <string name="excludedApps">Барномаҳое, ки Shroudly-ро давр мезананд</string>
     <string name="excludedAppsCount">Барномаҳое, ки Shroudly-ро давр мезананд: {count}</string>
     <string name="excludedAppsDesc">Трафики онҳо бе гузаштан аз Shroudly мустақим мебарояд: масалан, бозие, ки ба он ниёз надорад.</string>
@@ -309,15 +311,7 @@
     <string name="start">Ҳимояро фаъол кунед</string>
     <string name="startFailed">Оғоз кардани ҳимоя муяссар нашуд</string>
     <string name="starting">Оғоз мешавад…</string>
-    <string name="statsDaily">Трафик дар як рӯз</string>
-    <string name="statsDays">{count} рӯз</string>
-    <string name="statsFirstTry">аз кӯшиши аввал</string>
     <string name="statsInactiveHint">Барои дидани трафики ҷорӣ ҳимояро оғоз кунед.</string>
-    <string name="statsNoneYet">Сомонаҳое, ки Shroudly аз манъ гузашта мекушояд, дар ин ҷо пайдо мешаванд.</string>
-    <string name="statsSites">сомона</string>
-    <string name="statsSpan">Давра</string>
-    <string name="statsToday">Имрӯз</string>
-    <string name="statsTopSites">Сомонаҳои бештар кушодашуда</string>
     <string name="stop">Ҳимояро хомӯш кунед</string>
     <string name="stopping">Қатъ мешавад…</string>
     <string name="stratAuto">Худкор (тавсия мешавад)</string>
@@ -367,6 +361,7 @@
     <string name="updLater">Баъдтар</string>
     <string name="updReady">Версияи {version} барои насб омода аст</string>
     <string name="updRestartNow">Ҳозир бозоғоз</string>
+    <string name="upload">Ирсол</string>
     <string name="uptime">Вақти кор</string>
     <string name="versionLabel">Версияи {version}</string>
     <string name="wasBlocked">Баста буд</string>

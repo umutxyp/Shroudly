@@ -143,6 +143,7 @@
 "noticeClose" = "閉じる";
 "noticeOpen" = "開く";
 "onlineNow" = "現在オンライン";
+"onlineNowDesc" = "いま世界中で Shroudly を使っている人の数";
 "openSourceDesc" = "Shroudly は MIT ライセンスの無料オープンソースソフトウェアです。誰でもコードを読み、検証し、ビルドできます。";
 "openSourceTitle" = "オープンソース";
 "orbOff" = "オフ";
@@ -213,15 +214,7 @@
 "start" = "保護を開始";
 "startFailed" = "保護を開始できませんでした";
 "starting" = "開始しています…";
-"statsDaily" = "1日ごとの通信量";
-"statsDays" = "{count}日間";
-"statsFirstTry" = "1回目で成功";
 "statsInactiveHint" = "保護を開始すると、リアルタイムのトラフィックが表示されます。";
-"statsNoneYet" = "Shroudly がブロックを越えて開いたサイトがここに表示されます。";
-"statsSites" = "サイト";
-"statsSpan" = "期間";
-"statsToday" = "今日";
-"statsTopSites" = "よく開いたサイト";
 "stop" = "保護を停止";
 "stopping" = "停止しています…";
 "stratAuto" = "自動（推奨）";

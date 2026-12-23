@@ -117,6 +117,7 @@
     <string name="appSection">অ্যাপ্লিকেশন</string>
     <string name="autoRawBlocked">এই নেটওয়ার্ক {app}-এর সংযোগ আটকে দিচ্ছে, আর Shroudly-এর কোনো কৌশলই পার হতে পারেনি। {app}-এর নিজস্ব প্রক্সি সেটিং বা একটি VPN ব্যবহার করুন।</string>
     <string name="autoRawUnreachable">{app} তার সার্ভারে পৌঁছাতে পারছে না: এই নেটওয়ার্ক সেগুলোর ঠিকানা ব্লক করে, আর অন্য কোথাও থাকা কোনো সার্ভার ছাড়া Shroudly এটি পার হতে পারে না। {app}-এর নিজস্ব প্রক্সি সেটিং বা একটি VPN ব্যবহার করুন।</string>
+    <string name="bypassed">বাইপাসকৃত</string>
     <string name="connections">সংযোগ</string>
     <string name="connsAdAllow">যেতে দিন</string>
     <string name="connsAdStopped">{count} বার থামানো হয়েছে</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">এটি উত্তর না দিলেও অন্য কাউকে জিজ্ঞাসা করা হয় না: তখন নাম খোঁজা ব্যর্থ হয় যতক্ষণ না এটি উত্তর দেয়। কোনো সার্ভার পরখ করতে, বা যখন অন্য কেউ আপনার খোঁজ দেখবে না।</string>
     <string name="dnsServerUse">ব্যবহার করুন</string>
     <string name="dnsServerUseAnyway">তবুও ব্যবহার করুন</string>
+    <string name="download">ডাউনলোড</string>
     <string name="excludedApps">যে অ্যাপগুলো Shroudly এড়িয়ে চলে</string>
     <string name="excludedAppsCount">যে অ্যাপগুলো Shroudly এড়িয়ে চলে: {count}</string>
     <string name="excludedAppsDesc">এদের ট্রাফিক Shroudly দিয়ে না গিয়ে সরাসরি বাইরে যায়: যেমন এমন একটি গেম যার এটির দরকার নেই।</string>
@@ -309,15 +311,7 @@
     <string name="start">সুরক্ষা চালু করুন</string>
     <string name="startFailed">সুরক্ষা চালু করা যায়নি</string>
     <string name="starting">চালু হচ্ছে…</string>
-    <string name="statsDaily">প্রতিদিনের ট্রাফিক</string>
-    <string name="statsDays">{count} দিন</string>
-    <string name="statsFirstTry">প্রথম চেষ্টায়</string>
     <string name="statsInactiveHint">লাইভ ট্রাফিক দেখতে সুরক্ষা চালু করুন।</string>
-    <string name="statsNoneYet">বাধা পেরিয়ে Shroudly যে সাইটগুলো খোলে সেগুলো এখানে দেখা যাবে।</string>
-    <string name="statsSites">সাইট</string>
-    <string name="statsSpan">সময়কাল</string>
-    <string name="statsToday">আজ</string>
-    <string name="statsTopSites">সবচেয়ে বেশি খোলা সাইট</string>
     <string name="stop">সুরক্ষা বন্ধ করুন</string>
     <string name="stopping">বন্ধ হচ্ছে…</string>
     <string name="stratAuto">স্বয়ংক্রিয় (প্রস্তাবিত)</string>
@@ -367,6 +361,7 @@
     <string name="updLater">পরে</string>
     <string name="updReady">সংস্করণ {version} ইনস্টলের জন্য প্রস্তুত</string>
     <string name="updRestartNow">এখনই আবার চালু করুন</string>
+    <string name="upload">আপলোড</string>
     <string name="uptime">চালু থাকার সময়</string>
     <string name="versionLabel">সংস্করণ {version}</string>
     <string name="wasBlocked">ব্লক ছিল</string>

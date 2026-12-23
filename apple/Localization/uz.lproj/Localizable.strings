@@ -143,6 +143,7 @@
 "noticeClose" = "Yopish";
 "noticeOpen" = "Ochish";
 "onlineNow" = "Hozir onlayn";
+"onlineNowDesc" = "Hozir butun dunyo boʻylab Shroudly ishlatayotgan odamlar";
 "openSourceDesc" = "Shroudly bepul va MIT litsenziyasi ostidagi ochiq manbali dastur: istalgan kishi uning kodini oʻqishi, tekshirishi va yigʻishi mumkin.";
 "openSourceTitle" = "Ochiq manba";
 "orbOff" = "Oʻchiq";
@@ -213,15 +214,7 @@
 "start" = "Himoyani yoqish";
 "startFailed" = "Himoyani yoqib boʻlmadi";
 "starting" = "Yoqilmoqda…";
-"statsDaily" = "Kunlik trafik";
-"statsDays" = "{count} kun";
-"statsFirstTry" = "birinchi urinishda";
 "statsInactiveHint" = "Jonli trafikni koʻrish uchun himoyani yoqing.";
-"statsNoneYet" = "Shroudly blokni chetlab ochgan saytlar shu yerda ko'rinadi.";
-"statsSites" = "sayt";
-"statsSpan" = "Davr";
-"statsToday" = "Bugun";
-"statsTopSites" = "Eng ko'p ochilgan saytlar";
 "stop" = "Himoyani oʻchirish";
 "stopping" = "Oʻchirilmoqda…";
 "stratAuto" = "Avto (tavsiya etiladi)";

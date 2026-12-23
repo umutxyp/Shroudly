@@ -143,6 +143,7 @@
 "noticeClose" = "Закрыць";
 "noticeOpen" = "Адкрыць";
 "onlineNow" = "Зараз анлайн";
+"onlineNowDesc" = "Колькі людзей карыстаецца Shroudly прама зараз ва ўсім свеце";
 "openSourceDesc" = "Shroudly — бясплатная праграма з адкрытым кодам пад ліцэнзіяй MIT: кожны можа чытаць, правяраць і збіраць яе код.";
 "openSourceTitle" = "Адкрыты код";
 "orbOff" = "Выкл.";
@@ -213,15 +214,7 @@
 "start" = "Уключыць абарону";
 "startFailed" = "Не ўдалося ўключыць абарону";
 "starting" = "Уключэнне…";
-"statsDaily" = "Трафік па днях";
-"statsDays" = "{count} дз.";
-"statsFirstTry" = "з першай спробы";
 "statsInactiveHint" = "Уключыце абарону, каб бачыць трафік у рэальным часе.";
-"statsNoneYet" = "Тут з'явяцца сайты, якія Shroudly адкрыў у абыход блакавання.";
-"statsSites" = "сайтаў";
-"statsSpan" = "Перыяд";
-"statsToday" = "Сёння";
-"statsTopSites" = "Найчасцей адкрытыя сайты";
 "stop" = "Выключыць абарону";
 "stopping" = "Выключэнне…";
 "stratAuto" = "Аўта (рэкамендуецца)";

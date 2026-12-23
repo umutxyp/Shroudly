@@ -117,6 +117,7 @@
     <string name="appSection">اپلیکېشن</string>
     <string name="autoRawBlocked">دا شبکه د {app} اپ اړیکې دروي، او د Shroudly هېڅ تخنیک بریالی نه شو. د {app} اپ خپل پراکسي تنظیم یا VPN وکاروئ.</string>
     <string name="autoRawUnreachable">{app} اپ خپلو سرورونو ته نه شي رسېدلی: دا شبکه د هغوی پتې بندوي، او Shroudly له بل ځای څخه د سرور پرته له دې خنډه نه شي تېرېدلی. د {app} اپ خپل پراکسي تنظیم یا VPN وکاروئ.</string>
+    <string name="bypassed">خلاص شوي</string>
     <string name="connections">اړیکې</string>
     <string name="connsAdAllow">پرېږده</string>
     <string name="connsAdStopped">{count} ځله ودرول شو</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">که ځواب هم ورنکړي، له بل هېڅ سرور نه پوښتل کېږي: بیا د نومونو لټونونه تر هغه ناکامېږي چې ځواب ورکړي. د یوه سرور د ازمویلو لپاره، یا کله چې بل هېڅوک باید ستاسو لټونونه ونه ویني.</string>
     <string name="dnsServerUse">کارول</string>
     <string name="dnsServerUseAnyway">بیا هم وکاروئ</string>
+    <string name="download">ډاونلوډ</string>
     <string name="excludedApps">هغه اپونه چې له Shroudly څخه نه تېرېږي</string>
     <string name="excludedAppsCount">هغه اپونه چې له Shroudly څخه نه تېرېږي: {count}</string>
     <string name="excludedAppsDesc">د هغوی ټرافیک له Shroudly پرته مستقیم وځي: د بېلګې په توګه یوه لوبه چې ورته اړتیا نه لري.</string>
@@ -309,15 +311,7 @@
     <string name="start">ساتنه پیل کړئ</string>
     <string name="startFailed">ساتنه پیل نه شوه</string>
     <string name="starting">پیلېږي…</string>
-    <string name="statsDaily">ورځنۍ ترافیک</string>
-    <string name="statsDays">{count} ورځې</string>
-    <string name="statsFirstTry">په لومړۍ هڅه کې</string>
     <string name="statsInactiveHint">د ژوندي ټرافیک د لیدو لپاره ساتنه پیل کړئ.</string>
-    <string name="statsNoneYet">هغه سایټونه چې Shroudly یې د بندیز سره سره خلاصوي دلته ښکاري.</string>
-    <string name="statsSites">سایټونه</string>
-    <string name="statsSpan">موده</string>
-    <string name="statsToday">نن</string>
-    <string name="statsTopSites">تر ټولو ډېر خلاص شوي سایټونه</string>
     <string name="stop">ساتنه ودروئ</string>
     <string name="stopping">درېږي…</string>
     <string name="stratAuto">اتومات (سپارښتل شوی)</string>
@@ -367,6 +361,7 @@
     <string name="updLater">وروسته</string>
     <string name="updReady">{version} نسخه د نصبولو لپاره چمتو ده</string>
     <string name="updRestartNow">اوس بیا پیل کړئ</string>
+    <string name="upload">اپلوډ</string>
     <string name="uptime">د کار موده</string>
     <string name="versionLabel">نسخه {version}</string>
     <string name="wasBlocked">بند و</string>

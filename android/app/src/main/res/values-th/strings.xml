@@ -117,6 +117,7 @@
     <string name="appSection">แอปพลิเคชัน</string>
     <string name="autoRawBlocked">เครือข่ายนี้หยุดการเชื่อมต่อของ {app} และไม่มีเทคนิคใดของ Shroudly ผ่านได้ ให้ใช้การตั้งค่าพร็อกซีของ {app} เองหรือ VPN</string>
     <string name="autoRawUnreachable">{app} เข้าถึงเซิร์ฟเวอร์ของตัวเองไม่ได้: เครือข่ายนี้บล็อกที่อยู่ของเซิร์ฟเวอร์เหล่านั้น และ Shroudly เลี่ยงสิ่งนี้ไม่ได้หากไม่มีเซิร์ฟเวอร์ที่อยู่ที่อื่น ให้ใช้การตั้งค่าพร็อกซีของ {app} เองหรือ VPN</string>
+    <string name="bypassed">เลี่ยงการบล็อกแล้ว</string>
     <string name="connections">การเชื่อมต่อ</string>
     <string name="connsAdAllow">ให้ผ่าน</string>
     <string name="connsAdStopped">หยุดไว้ {count} ครั้ง</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">จะไม่ถามเซิร์ฟเวอร์อื่นเลย แม้เซิร์ฟเวอร์นี้ไม่ตอบ: การค้นหาชื่อจะล้มเหลวจนกว่าเซิร์ฟเวอร์นี้จะตอบ ใช้สำหรับทดสอบเซิร์ฟเวอร์ หรือเมื่อไม่ควรให้ผู้อื่นเห็นการค้นหาของคุณ</string>
     <string name="dnsServerUse">ใช้</string>
     <string name="dnsServerUseAnyway">ใช้ต่อไป</string>
+    <string name="download">ดาวน์โหลด</string>
     <string name="excludedApps">แอปที่ไม่ผ่าน Shroudly</string>
     <string name="excludedAppsCount">แอปที่ไม่ผ่าน Shroudly: {count}</string>
     <string name="excludedAppsDesc">ทราฟฟิกของแอปเหล่านี้ออกไปตรง ๆ โดยไม่ผ่าน Shroudly เช่น เกมที่ไม่จำเป็นต้องใช้</string>
@@ -309,15 +311,7 @@
     <string name="start">เริ่มการป้องกัน</string>
     <string name="startFailed">ไม่สามารถเริ่มการป้องกันได้</string>
     <string name="starting">กำลังเริ่ม…</string>
-    <string name="statsDaily">ทราฟฟิกต่อวัน</string>
-    <string name="statsDays">{count} วัน</string>
-    <string name="statsFirstTry">ได้ในครั้งแรก</string>
     <string name="statsInactiveHint">เริ่มการป้องกันเพื่อดูการรับส่งข้อมูลแบบเรียลไทม์</string>
-    <string name="statsNoneYet">เว็บไซต์ที่ Shroudly เปิดผ่านการบล็อกจะแสดงที่นี่</string>
-    <string name="statsSites">เว็บไซต์</string>
-    <string name="statsSpan">ช่วงเวลา</string>
-    <string name="statsToday">วันนี้</string>
-    <string name="statsTopSites">เว็บไซต์ที่เปิดบ่อยที่สุด</string>
     <string name="stop">หยุดการป้องกัน</string>
     <string name="stopping">กำลังหยุด…</string>
     <string name="stratAuto">อัตโนมัติ (แนะนำ)</string>
@@ -367,6 +361,7 @@
     <string name="updLater">ภายหลัง</string>
     <string name="updReady">เวอร์ชัน {version} พร้อมติดตั้งแล้ว</string>
     <string name="updRestartNow">เริ่มใหม่เลย</string>
+    <string name="upload">อัปโหลด</string>
     <string name="uptime">เวลาทำงาน</string>
     <string name="versionLabel">เวอร์ชัน {version}</string>
     <string name="wasBlocked">เคยถูกบล็อก</string>

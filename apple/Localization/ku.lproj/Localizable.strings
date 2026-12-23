@@ -143,6 +143,7 @@
 "noticeClose" = "Bigire";
 "noticeOpen" = "Veke";
 "onlineNow" = "Niha serhêl";
+"onlineNowDesc" = "Kesên ku niha li seranserê cîhanê Shroudly bi kar tînin";
 "openSourceDesc" = "Shroudly belaş e û bi lîsansa MIT çavkaniya vekirî ye: her kes dikare koda wê bixwîne, kontrol bike û ava bike.";
 "openSourceTitle" = "Çavkaniya vekirî";
 "orbOff" = "Vemirî";
@@ -213,15 +214,7 @@
 "start" = "Parastinê dest pê bike";
 "startFailed" = "Parastin nehat destpêkirin";
 "starting" = "Dest pê dike…";
-"statsDaily" = "Trafîka rojane";
-"statsDays" = "{count} roj";
-"statsFirstTry" = "di ceribandina yekem de";
 "statsInactiveHint" = "Ji bo dîtina trafîka zindî parastinê dest pê bike.";
-"statsNoneYet" = "Malperên ku Shroudly asteng derbas dike û vedike li vir xuya dibin.";
-"statsSites" = "malper";
-"statsSpan" = "Dem";
-"statsToday" = "Îro";
-"statsTopSites" = "Malperên herî zêde vekirî";
 "stop" = "Parastinê rawestîne";
 "stopping" = "Radiweste…";
 "stratAuto" = "Xweber (tê pêşniyarkirin)";

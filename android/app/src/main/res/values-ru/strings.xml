@@ -117,6 +117,7 @@
     <string name="appSection">Приложение</string>
     <string name="autoRawBlocked">Эта сеть обрывает соединения приложения {app}, и ни одна из техник Shroudly не прошла. Используйте настройку прокси в самом приложении {app} или VPN.</string>
     <string name="autoRawUnreachable">Приложение {app} не может связаться со своими серверами: эта сеть блокирует их адреса, и без сервера в другом месте Shroudly не может это обойти. Используйте настройку прокси в самом приложении {app} или VPN.</string>
+    <string name="bypassed">Обойдено</string>
     <string name="connections">Подключения</string>
     <string name="connsAdAllow">Пропустить</string>
     <string name="connsAdStopped">остановлено {count} раз</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Другие не спрашиваются, даже если он не отвечает: тогда запросы имён не проходят, пока он не ответит. Для проверки сервера или когда никто другой не должен видеть ваши запросы.</string>
     <string name="dnsServerUse">Использовать</string>
     <string name="dnsServerUseAnyway">Всё равно использовать</string>
+    <string name="download">Загрузка</string>
     <string name="excludedApps">Приложения в обход Shroudly</string>
     <string name="excludedAppsCount">Приложения в обход Shroudly: {count}</string>
     <string name="excludedAppsDesc">Их трафик идёт напрямую, мимо Shroudly: например, игра, которой он не нужен.</string>
@@ -309,15 +311,7 @@
     <string name="start">Включить защиту</string>
     <string name="startFailed">Не удалось включить защиту</string>
     <string name="starting">Запуск…</string>
-    <string name="statsDaily">Трафик по дням</string>
-    <string name="statsDays">{count} дн.</string>
-    <string name="statsFirstTry">с первой попытки</string>
     <string name="statsInactiveHint">Включите защиту, чтобы видеть трафик в реальном времени.</string>
-    <string name="statsNoneYet">Здесь появятся сайты, которые Shroudly открыл в обход блокировки.</string>
-    <string name="statsSites">сайтов</string>
-    <string name="statsSpan">Период</string>
-    <string name="statsToday">Сегодня</string>
-    <string name="statsTopSites">Чаще всего открывались</string>
     <string name="stop">Выключить защиту</string>
     <string name="stopping">Остановка…</string>
     <string name="stratAuto">Авто (рекомендуется)</string>
@@ -367,6 +361,7 @@
     <string name="updLater">Позже</string>
     <string name="updReady">Версия {version} готова к установке</string>
     <string name="updRestartNow">Перезапустить сейчас</string>
+    <string name="upload">Выгрузка</string>
     <string name="uptime">Время работы</string>
     <string name="versionLabel">Версия {version}</string>
     <string name="wasBlocked">Был заблокирован</string>

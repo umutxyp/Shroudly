@@ -117,6 +117,7 @@
     <string name="appSection">Праграма</string>
     <string name="autoRawBlocked">Гэтая сетка абрывае злучэнні праграмы {app}, і ніводны з метадаў Shroudly не прайшоў. Скарыстайцеся наладай проксі ў самой праграме {app} або VPN.</string>
     <string name="autoRawUnreachable">Праграма {app} не можа звязацца са сваімі серверамі: гэтая сетка блакуе іх адрасы, і без сервера ў іншым месцы Shroudly не можа гэта абысці. Скарыстайцеся наладай проксі ў самой праграме {app} або VPN.</string>
+    <string name="bypassed">Абыдзена</string>
     <string name="connections">Злучэнні</string>
     <string name="connsAdAllow">Прапусціць</string>
     <string name="connsAdStopped">спынена {count} разоў</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Іншыя не пытаюцца, нават калі ён не адказвае: тады запыты імёнаў не праходзяць, пакуль ён не адкажа. Для праверкі сервера або калі ніхто іншы не павінен бачыць вашы запыты.</string>
     <string name="dnsServerUse">Выкарыстаць</string>
     <string name="dnsServerUseAnyway">Усё роўна выкарыстаць</string>
+    <string name="download">Спампоўка</string>
     <string name="excludedApps">Праграмы ў абыход Shroudly</string>
     <string name="excludedAppsCount">Праграмы ў абыход Shroudly: {count}</string>
     <string name="excludedAppsDesc">Іх трафік ідзе наўпрост, міма Shroudly: напрыклад, гульня, якой ён не патрэбны.</string>
@@ -309,15 +311,7 @@
     <string name="start">Уключыць абарону</string>
     <string name="startFailed">Не ўдалося ўключыць абарону</string>
     <string name="starting">Уключэнне…</string>
-    <string name="statsDaily">Трафік па днях</string>
-    <string name="statsDays">{count} дз.</string>
-    <string name="statsFirstTry">з першай спробы</string>
     <string name="statsInactiveHint">Уключыце абарону, каб бачыць трафік у рэальным часе.</string>
-    <string name="statsNoneYet">Тут з\'явяцца сайты, якія Shroudly адкрыў у абыход блакавання.</string>
-    <string name="statsSites">сайтаў</string>
-    <string name="statsSpan">Перыяд</string>
-    <string name="statsToday">Сёння</string>
-    <string name="statsTopSites">Найчасцей адкрытыя сайты</string>
     <string name="stop">Выключыць абарону</string>
     <string name="stopping">Выключэнне…</string>
     <string name="stratAuto">Аўта (рэкамендуецца)</string>
@@ -367,6 +361,7 @@
     <string name="updLater">Пазней</string>
     <string name="updReady">Версія {version} гатовая да ўсталявання</string>
     <string name="updRestartNow">Перазапусціць</string>
+    <string name="upload">Запампоўка</string>
     <string name="uptime">Час працы</string>
     <string name="versionLabel">Версія {version}</string>
     <string name="wasBlocked">Быў заблакаваны</string>

@@ -117,6 +117,7 @@
     <string name="appSection">Қолданба</string>
     <string name="autoRawBlocked">Бұл желі {app} қолданбасының қосылымдарын үзеді, ал Shroudly қолданған тәсілдердің ешқайсысы өте алмады. {app} қолданбасының өз прокси баптауын немесе VPN пайдаланыңыз.</string>
     <string name="autoRawUnreachable">{app} қолданбасы өз серверлеріне қосыла алмайды: бұл желі олардың мекенжайларын бұғаттайды, ал басқа жердегі серверсіз Shroudly мұны айналып өте алмайды. {app} қолданбасының өз прокси баптауын немесе VPN пайдаланыңыз.</string>
+    <string name="bypassed">Айналып өтілді</string>
     <string name="connections">Қосылымдар</string>
     <string name="connsAdAllow">Өткізу</string>
     <string name="connsAdStopped">{count} рет тоқтатылды</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">Ол жауап бермесе де, басқасынан сұралмайды: онда ат сұраулары ол жауап бергенше орындалмайды. Серверді сынау үшін немесе сұрауларыңызды басқа ешкім көрмеуі керек болса.</string>
     <string name="dnsServerUse">Қолдану</string>
     <string name="dnsServerUseAnyway">Бәрібір қолдану</string>
+    <string name="download">Жүктеп алу</string>
     <string name="excludedApps">Shroudly-ді айналып өтетін қолданбалар</string>
     <string name="excludedAppsCount">Shroudly-ді айналып өтетін қолданбалар: {count}</string>
     <string name="excludedAppsDesc">Олардың трафигі Shroudly арқылы өтпей, тікелей шығады: мысалы, оған мұқтаж емес ойын.</string>
@@ -309,15 +311,7 @@
     <string name="start">Қорғанысты қосу</string>
     <string name="startFailed">Қорғанысты қосу мүмкін болмады</string>
     <string name="starting">Іске қосылуда…</string>
-    <string name="statsDaily">Күндік трафик</string>
-    <string name="statsDays">{count} күн</string>
-    <string name="statsFirstTry">бірінші әрекетте</string>
     <string name="statsInactiveHint">Трафикті нақты уақытта көру үшін қорғанысты қосыңыз.</string>
-    <string name="statsNoneYet">Shroudly бұғаттауды айналып ашқан сайттар осында көрінеді.</string>
-    <string name="statsSites">сайт</string>
-    <string name="statsSpan">Кезең</string>
-    <string name="statsToday">Бүгін</string>
-    <string name="statsTopSites">Ең көп ашылған сайттар</string>
     <string name="stop">Қорғанысты тоқтату</string>
     <string name="stopping">Тоқтатылуда…</string>
     <string name="stratAuto">Автоматты (ұсынылады)</string>
@@ -367,6 +361,7 @@
     <string name="updLater">Кейінірек</string>
     <string name="updReady">{version} нұсқасы орнатуға дайын</string>
     <string name="updRestartNow">Қазір қайта қосу</string>
+    <string name="upload">Жүктеп салу</string>
     <string name="uptime">Жұмыс уақыты</string>
     <string name="versionLabel">Нұсқа {version}</string>
     <string name="wasBlocked">Бұғатталған еді</string>

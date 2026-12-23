@@ -143,6 +143,7 @@
 "noticeClose" = "Close";
 "noticeOpen" = "Open";
 "onlineNow" = "Online now";
+"onlineNowDesc" = "People using Shroudly right now, worldwide";
 "openSourceDesc" = "Shroudly is free and open source under the MIT license: anyone can read, audit and build its code.";
 "openSourceTitle" = "Open source";
 "orbOff" = "Off";
@@ -213,15 +214,7 @@
 "start" = "Start protection";
 "startFailed" = "Could not start protection";
 "starting" = "Starting…";
-"statsDaily" = "Traffic per day";
-"statsDays" = "{count} days";
-"statsFirstTry" = "on the first try";
 "statsInactiveHint" = "Start protection to see live traffic.";
-"statsNoneYet" = "Sites Shroudly opens past a block show up here.";
-"statsSites" = "sites";
-"statsSpan" = "Period";
-"statsToday" = "Today";
-"statsTopSites" = "Most opened sites";
 "stop" = "Stop protection";
 "stopping" = "Stopping…";
 "stratAuto" = "Auto (recommended)";

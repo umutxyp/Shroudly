@@ -117,6 +117,7 @@
     <string name="appSection">ایپلیکیشن</string>
     <string name="autoRawBlocked">یہ نیٹ ورک {app} ایپ کے کنکشنز روک دیتا ہے، اور Shroudly کی کوئی بھی تکنیک کامیاب نہیں ہوئی۔ {app} ایپ کی اپنی پراکسی ترتیب یا کوئی VPN استعمال کریں۔</string>
     <string name="autoRawUnreachable">{app} ایپ اپنے سرورز تک نہیں پہنچ سکتی: یہ نیٹ ورک ان کے پتے بلاک کرتا ہے، اور Shroudly کسی دوسری جگہ کے سرور کے بغیر اس رکاوٹ کو پار نہیں کر سکتا۔ {app} ایپ کی اپنی پراکسی ترتیب یا کوئی VPN استعمال کریں۔</string>
+    <string name="bypassed">بائی پاس شدہ</string>
     <string name="connections">کنکشنز</string>
     <string name="connsAdAllow">اجازت دیں</string>
     <string name="connsAdStopped">{count} بار روکا گیا</string>
@@ -166,6 +167,7 @@
     <string name="dnsServerStrictDesc">جواب نہ دینے پر بھی کسی اور سے نہیں پوچھا جاتا: تب ناموں کی تلاش اس کے جواب دینے تک ناکام رہتی ہے۔ کسی سرور کو آزمانے کے لیے، یا جب کوئی اور آپ کی تلاشیں نہ دیکھے۔</string>
     <string name="dnsServerUse">استعمال کریں</string>
     <string name="dnsServerUseAnyway">پھر بھی استعمال کریں</string>
+    <string name="download">ڈاؤن لوڈ</string>
     <string name="excludedApps">وہ ایپس جو Shroudly سے نہیں گزرتیں</string>
     <string name="excludedAppsCount">وہ ایپس جو Shroudly سے نہیں گزرتیں: {count}</string>
     <string name="excludedAppsDesc">ان کی ٹریفک Shroudly سے گزرے بغیر سیدھی باہر جاتی ہے: مثلاً کوئی گیم جسے اس کی ضرورت نہیں۔</string>
@@ -309,15 +311,7 @@
     <string name="start">تحفظ شروع کریں</string>
     <string name="startFailed">تحفظ شروع نہیں ہو سکا</string>
     <string name="starting">شروع ہو رہا ہے…</string>
-    <string name="statsDaily">روزانہ ٹریفک</string>
-    <string name="statsDays">{count} دن</string>
-    <string name="statsFirstTry">پہلی کوشش میں</string>
     <string name="statsInactiveHint">لائیو ٹریفک دیکھنے کے لیے تحفظ شروع کریں۔</string>
-    <string name="statsNoneYet">جو سائٹس Shroudly پابندی کے باوجود کھولتا ہے وہ یہاں نظر آئیں گی۔</string>
-    <string name="statsSites">سائٹس</string>
-    <string name="statsSpan">مدت</string>
-    <string name="statsToday">آج</string>
-    <string name="statsTopSites">سب سے زیادہ کھلنے والی سائٹس</string>
     <string name="stop">تحفظ بند کریں</string>
     <string name="stopping">بند ہو رہا ہے…</string>
     <string name="stratAuto">خودکار (تجویز کردہ)</string>
@@ -367,6 +361,7 @@
     <string name="updLater">بعد میں</string>
     <string name="updReady">ورژن {version} انسٹال ہونے کے لیے تیار ہے</string>
     <string name="updRestartNow">ابھی دوبارہ شروع کریں</string>
+    <string name="upload">اپ لوڈ</string>
     <string name="uptime">چلنے کا دورانیہ</string>
     <string name="versionLabel">ورژن {version}</string>
     <string name="wasBlocked">بلاک تھی</string>
