@@ -115,7 +115,7 @@ struct ContentView: View {
             switch UserDefaults.standard.string(forKey: "ShroudlyScreen") {
             case "help": helpDue = true
             case "whatsnew": newsVersion = version; showNews = true; return
-            case "on", "off": return
+            case "on", "off", "warn-national", "warn-server", "exit": return
             default: break
             }
             #endif
@@ -184,7 +184,7 @@ struct ContentView: View {
             NavigationStack { tvStats }
                 .tabItem { Image(systemName: "chart.bar").accessibilityLabel(tr("navStats")) }.tag(1)
             NavigationStack { TVPage(title: tr("navSettings"), symbol: "gearshape") { SettingsView() } }
-                .tabItem { Image(systemName: "gearshape").accessibilityLabel(tr("navSettings")) }.tag(2)
+                .tabItem { Image(systemName: "slider.vertical.3").accessibilityLabel(tr("navSettings")) }.tag(2)
             NavigationStack { TVPage(title: tr("followTitle"), symbol: "person.2", text: "\(tr("followDesc"))\n\n\(tr("followTv"))") { FollowView() } }
                 .tabItem { Image(systemName: "person.2").accessibilityLabel(tr("navFollow")) }.tag(3)
             NavigationStack { TVPage(title: "Shroudly", text: "\(tr("versionLabel", ["version": Diagnostics.version]))\n\(tr("madeBy"))") { AboutView() } }
@@ -215,19 +215,21 @@ struct ContentView: View {
     }
 
     #if os(tvOS)
-    /* Apple TV's Protection: the logo and status on top, the orb (the
-     * remote's switch) and what it says beside the card and the counters. */
+    /* Apple TV's Protection, as on every other screen (the desktop's
+     * ControlPanel.js, the iPhone, Android TV): one column in the middle,
+     * the orb (the remote's switch) and the state, then the three numbers
+     * while on; the counters themselves are under Stats. */
     private var tvHome: some View {
         ZStack {
             Theme.background.ignoresSafeArea()
-            HStack(alignment: .center, spacing: 90) {
+            VStack(spacing: 30) {
                 status
-                    .frame(width: 560)
-                VStack(spacing: 24) {
-                    card
-                    tvCounters(full: false)
+                    .frame(maxWidth: 760)
+                card
+                    .frame(maxWidth: 760)
+                if phase == .on, !hasCard, controller.notice == nil {
+                    homeTiles.frame(maxWidth: 760)
                 }
-                .frame(maxWidth: 900)
             }
             .padding(.horizontal, 90)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -270,7 +272,7 @@ struct ContentView: View {
             switch self {
             case .protection: return "shield"
             case .stats: return "chart.bar"
-            case .settings: return "gearshape"
+            case .settings: return "slider.vertical.3"
             case .logs: return "list.bullet.rectangle"
             case .follow: return "person.2"
             case .about: return "info.circle"
@@ -341,8 +343,10 @@ struct ContentView: View {
         }
     }
 
+    #endif
     /* What opened; believable numbers in a debug build's screenshots. */
     private var openedNow: Int { watch.preview ? 12 : controller.opened }
+    #if !os(tvOS)
     private var lastOpenedNow: TunnelController.Opened? {
         watch.preview ? TunnelController.Opened(host: "discord.com", strategy: "tlsrec", ms: 1240, at: Self.previewSince.addingTimeInterval(40 * 60)) : controller.lastOpened
     }
@@ -469,6 +473,7 @@ struct ContentView: View {
         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.line, lineWidth: 1))
     }
 
+    #endif
     /* "9.9 s", "2 h 14 min" in the user's language (short units; Turkish and
      * Azerbaijani without the closing dot, as the desktop's unit()). */
     static func unit(_ v: Double, _ u: UnitDuration) -> String {
@@ -490,6 +495,7 @@ struct ContentView: View {
         let mm = unit(Double(m), .minutes)
         return h > 0 ? "\(unit(Double(h), .hours)) \(mm)" : mm
     }
+    #if !os(tvOS)
 
     /* Under the title: the desktop's words for the state, or what the
      * engine is doing now (your own server, the last way out). */
@@ -501,6 +507,16 @@ struct ContentView: View {
         return ""
     }
 
+    #endif
+    /* The traffic carried, as the Stats page writes it. */
+    private static func carried(_ n: Int64) -> String {
+        #if os(tvOS)
+        return TVStats.bytes(Double(n))
+        #else
+        return StatsPage.bytesIn(n)
+        #endif
+    }
+
     /* While it works, three numbers that move, as on the desktop: blocked
      * sites opened, how long it has been on, the traffic it carried. */
     private var homeTiles: some View {
@@ -510,22 +526,23 @@ struct ContentView: View {
             HStack(alignment: .top, spacing: 8) {
                 ForEach([(openedNow.formatted(.number), tr("homeSitesOpened")),
                          (since.map { Self.spoken(Date().timeIntervalSince($0)) } ?? "–", tr("uptime")),
-                         (StatsPage.bytesIn((st?.up ?? 0) + (st?.down ?? 0)), tr("dataTransferred"))], id: \.1) { v, l in
+                         (Self.carried((st?.up ?? 0) + (st?.down ?? 0)), tr("dataTransferred"))], id: \.1) { v, l in
                     VStack(spacing: 4) {
-                        Text(v).font(.system(size: 17, weight: .semibold).monospacedDigit()).foregroundStyle(Theme.text)
+                        Text(v).font(.system(size: Theme.isTV ? 34 : 17, weight: .semibold).monospacedDigit()).foregroundStyle(Theme.text)
                             .lineLimit(1).minimumScaleFactor(0.7)
-                        Text(l).font(.system(size: 12)).foregroundStyle(Theme.secondaryText)
+                        Text(l).font(.system(size: Theme.isTV ? 22 : 12)).foregroundStyle(Theme.secondaryText)
                             .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity)
                 }
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, 14)
+            .padding(.vertical, Theme.isTV ? 26 : 14)
             .panel(18)
             .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.line, lineWidth: 1))
         }
     }
+    #if !os(tvOS)
 
     /* "A Codeshare product", as under the desktop's tabs: here at the foot
      * of Protection, the system's tabs having no room under them. */

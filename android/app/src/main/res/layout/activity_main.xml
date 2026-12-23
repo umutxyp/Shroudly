@@ -1081,7 +1081,7 @@
                     <ImageView
                         android:importantForAccessibility="no"
                         style="@style/StatIcon"
-                        android:src="@drawable/ic_download" />
+                        android:src="@drawable/ic_database" />
 
                     <TextView
                         style="@style/StatLabel"
@@ -1114,6 +1114,85 @@
                     style="@style/StatValue" />
             </LinearLayout>
         </me.codeshare.shroudly.AutoRow>
+
+        <!-- With "Block ads and trackers": how many it stopped, on a row of
+             its own, as on the desktop and the iPhone (StatsPanel.js). -->
+        <LinearLayout
+            android:id="@+id/adsTile"
+            style="@style/StatTile"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="0"
+            android:layout_marginTop="12dp"
+            android:visibility="gone">
+
+            <LinearLayout style="@style/StatHead">
+
+                <ImageView
+                    android:importantForAccessibility="no"
+                    style="@style/StatIcon"
+                    android:src="@drawable/ic_shield" />
+
+                <TextView
+                    style="@style/StatLabel"
+                    android:text="@string/adsBlocked" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/adsBlocked"
+                style="@style/StatValue" />
+        </LinearLayout>
+
+        <!-- Connections by site, as the desktop's and the iPhone's card under
+             the counters: its name, what it is, and the search; a tap opens
+             the list (ConnectionsActivity). -->
+        <LinearLayout
+            android:id="@+id/connsCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/card"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:text="@string/connsTitle"
+                android:textColor="@color/text"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/connsDesc"
+                android:textColor="@color/text_dim"
+                android:textSize="12.5sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/tile"
+                android:drawableStart="@drawable/ic_search"
+                android:drawablePadding="8dp"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:paddingStart="12dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="10dp"
+                android:text="@string/connsSearch"
+                android:textColor="@color/text_faint"
+                android:textSize="13sp" />
+        </LinearLayout>
 
         </LinearLayout>
 

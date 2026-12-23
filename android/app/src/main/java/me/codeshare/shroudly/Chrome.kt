@@ -27,8 +27,8 @@ import android.widget.TextView
 object Chrome {
     enum class Tab(val icon: Int, val label: Int) {
         PROTECTION(R.drawable.ic_tab_logo, R.string.navProtection),
-        STATS(R.drawable.ic_gauge_accent, R.string.navStats),
-        SETTINGS(R.drawable.ic_settings_accent, R.string.navSettings),
+        STATS(R.drawable.ic_tab_stats, R.string.navStats),
+        SETTINGS(R.drawable.ic_tab_settings, R.string.navSettings),
         LOGS(R.drawable.ic_file_text, R.string.navLogs),
         FOLLOW(R.drawable.ic_users, R.string.navFollow),
         ABOUT(R.drawable.ic_info, R.string.navInfo),

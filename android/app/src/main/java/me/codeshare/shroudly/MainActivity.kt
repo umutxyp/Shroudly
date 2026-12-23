@@ -192,6 +192,7 @@ open class MainActivity : Activity() {
         connections = findViewById(R.id.connections)
         // Connections by site, with blocking (issue #74).
         findViewById<View>(R.id.connectionsTile).setOnClickListener { startActivity(android.content.Intent(this, ConnectionsActivity::class.java)) }
+        findViewById<View>(R.id.connsCard).setOnClickListener { startActivity(android.content.Intent(this, ConnectionsActivity::class.java)) }
         connectionsTotal = findViewById(R.id.connectionsTotal)
         onlineCard = findViewById(R.id.onlineCard)
         statsHint = findViewById(R.id.statsHint)
@@ -786,7 +787,7 @@ open class MainActivity : Activity() {
         status.show(statusText)
         status.setTextColor(
             if (on && Protection.ownServerDown != null) getColor(R.color.warn)
-            else if (on && !proxyIdle) Accent.color(this, R.attr.accent) else getColor(R.color.text),
+            else getColor(R.color.text),
         )
 
         val error = Protection.errorRes
@@ -940,8 +941,10 @@ open class MainActivity : Activity() {
             // Active now, and the session's total under it.
             connections.show(n.format(s.connsActive))
             val total = text(R.string.totalCount, "count" to n.format(s.connsTotal))
-            // With "Block ads and trackers": how many it ended, beside it.
-            connectionsTotal.show(if (s.blocked > 0) "$total · ${getString(R.string.adsBlocked)}: ${n.format(s.blocked)}" else total)
+            connectionsTotal.show(total)
+            // With "Block ads and trackers": its own row, as on the desktop.
+            findViewById<View>(R.id.adsTile).visibility = if (s.blocked > 0) View.VISIBLE else View.GONE
+            if (s.blocked > 0) findViewById<TextView>(R.id.adsBlocked).show(n.format(s.blocked))
             bypassed.show(n.format(s.desync))
             transferred.show(Format.bytes(s.bytesUp + s.bytesDown))
             uptime.show(Format.duration(android.os.SystemClock.elapsedRealtime() - Protection.startedAt))
@@ -1390,6 +1393,11 @@ open class MainActivity : Activity() {
         }
         tab = t
         findViewById<View>(R.id.pageHome).visibility = if (t == Chrome.Tab.PROTECTION) View.VISIBLE else View.GONE
+        // Protection sits in the middle of the screen, as on the desktop and
+        // the iPhone (not under the top with the rest empty); the lists start
+        // at the top.
+        (findViewById<View>(R.id.pageHome).parent as? android.widget.LinearLayout)?.gravity =
+            android.view.Gravity.CENTER_HORIZONTAL or (if (t == Chrome.Tab.PROTECTION) android.view.Gravity.CENTER_VERTICAL else android.view.Gravity.TOP)
         findViewById<View>(R.id.pageStats).visibility = if (t == Chrome.Tab.STATS) View.VISIBLE else View.GONE
         findViewById<View>(R.id.pageLogs).visibility = if (t == Chrome.Tab.LOGS) View.VISIBLE else View.GONE
         findViewById<View>(R.id.pageAbout).visibility = if (t == Chrome.Tab.ABOUT) View.VISIBLE else View.GONE
