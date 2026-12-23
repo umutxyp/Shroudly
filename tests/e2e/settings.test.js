@@ -330,7 +330,13 @@ async function shot(locator, name) {
       await page.screenshot({ path: path.join(SHOTS, `own-server-exit-${tag}.png`) });
       await page.evaluate(() => window.electron.stopDPI());
       await until(() => page.evaluate(() => window.electron.getDPIStatus().then((x) => !x.active)), 20000);
-      const dead = await new Promise((r) => { const s = net.createServer().listen(0, '127.0.0.1', () => { const q = s.address().port; s.close(() => r(q)); }); });
+      // A server that is dead: it takes a connection and drops it at once,
+      // and holds its port until the check is over. A port only opened,
+      // closed and remembered is free again at once: the engine or the
+      // app's own client, started next, may get it, and the "dead" server
+      // is then one of them (macOS e2e, once).
+      const deadSrv = await new Promise((r) => { const s = net.createServer((c) => c.destroy()).listen(0, '127.0.0.1', () => r(s)); });
+      const dead = deadSrv.address().port;
       await app.evaluate((_, link2) => global.shroudlyE2E.store.set('ownServer', link2), `socks5://127.0.0.1:${dead}`);
       await page.evaluate(() => window.electron.startDPI());
       ok(!!(await until(() => page.evaluate(() => window.electron.getDPIStatus().then((x) => x.active)), 20000)), 'protection on, with the dead server');
@@ -346,6 +352,7 @@ async function shot(locator, name) {
       await page.evaluate(() => window.electron.stopDPI());
       ok(!!(await until(() => page.evaluate(() => window.electron.getDPIStatus().then((x) => !x.active)), 20000)), 'protection off again, the system proxy put back');
       await app.evaluate(() => global.shroudlyE2E.store.delete('ownServer'));
+      deadSrv.close();
     }
   } finally {
     await Promise.race([app.close().catch(() => {}), sleep(30000)]);
