@@ -770,6 +770,12 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                     completionHandler?(try? JSONSerialization.data(withJSONObject: out))
                 }
                 return
+            case .map:
+                Task { [self] in
+                    let answer = await pinger.crowd()
+                    completionHandler?(answer.flatMap { $0.data(using: .utf8) } ?? Data("{}".utf8))
+                }
+                return
             case nil:
                 break
             }

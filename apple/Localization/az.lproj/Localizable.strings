@@ -228,7 +228,7 @@
 "routesDescOwn" = "Öz serveriniz quraşdırılıb, buna görə hər sayt ondan keçir.";
 "saveLogs" = "Qeydləri saxla";
 "shareOnlineCount" = "Məni də canlı saya əlavə et";
-"shareOnlineCountDesc" = "Hər açılışda dəyişən təsadüfi bir nömrə göndərir ki, tətbiq neçə nüsxənin işlədiyini göstərə bilsin. O, yalnız qoruma aktiv olanda göndərilir, yəni trafikinizin qalan hissəsi ilə eyni qorunan yolla gedir. Şəbəkənizin Shroudly-dən ümumiyyətlə heç nə görməməsini istəyirsinizsə, bunu söndürün.";
+"shareOnlineCountDesc" = "Hər açılışda dəyişən təsadüfi bir nömrə göndərir ki, tətbiq neçə nüsxənin işlədiyini göstərə bilsin. O, yalnız qoruma aktiv olanda göndərilir, yəni trafikinizin qalan hissəsi ilə eyni qorunan yolla gedir. Şəbəkənizin Shroudly-dən ümumiyyətlə heç nə görməməsini istəyirsinizsə, bunu söndürün. Onunla birlikdə olduğunuz ölkə də göndərilir, server isə Cloudflare-in bağlantı üçün gördüyü şəhəri əlavə edir: hər ikisi yalnız siz sayıldığınız müddətdə yaddaşda saxlanılır, xəritədə isə yalnız hər şəhərdə neçəsinin açıq olduğu görünür.";
 "siteListHint" = "Hər sətirdə bir domen. Alt domenlər avtomatik daxil edilir (discord.com həm də cdn.discord.com-u əhatə edir).";
 "siteListLabel" = "Shroudly üzərindən keçən saytlar";
 "siteOpenNow" = "indi açıq";
@@ -290,8 +290,8 @@
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Yeni Qoruma ekranı: ölkənin işıqlandığı xəritə, yuxarıda vəziyyət, aşağıda saytların haradan açıldığı və Başlat / Dayandır.\nKompüterdəki kimi beş bölmə: Qoruma, Yollar, Statistika, Qeydlər və Ayarlar; Haqqında və İzlə Ayarlardadır.\nYeni Yollar səhifəsi: saytın gedə biləcəyi yollar Shroudly-nin sınadığı ardıcıllıqla və hər saytın yolu.\nReklamlar üçün sürətli açar birbaşa Qoruma ekranında.";
-"whatsNewMac" = "Yeni Qoruma ekranı: ölkənin işıqlandığı xəritə, yuxarıda vəziyyət, aşağıda saytların haradan açıldığı və Başlat / Dayandır.\nYollar yan paneldədir; rənglər və ikonlar kompüterdəki kimidir.\nYeni Yollar səhifəsi: saytın gedə biləcəyi yollar Shroudly-nin sınadığı ardıcıllıqla və hər saytın yolu; saytı oradan Tor ilə göndər və ya geri qaytar.\nReklamlar və son çıxış yolu Tor üçün sürətli açarlar birbaşa Qoruma ekranında.";
+"whatsNewApple" = "Xəritə Shroudly-nin hazırda harada açıq olduğunu ölkə və şəhər üzrə istilik xəritəsi kimi göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.";
+"whatsNewMac" = "Xəritə Shroudly-nin hazırda harada açıq olduğunu ölkə və şəhər üzrə istilik xəritəsi kimi göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";
 "youAreIn" = "Buradasınız";

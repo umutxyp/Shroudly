@@ -25,6 +25,7 @@
 
 const fs = require('fs');
 const os = require('os');
+const path = require('path');
 const { execFileSync } = require('child_process');
 const WinReg = require('./win-reg');
 
@@ -91,4 +92,26 @@ function sameBoot(rec, toleranceS = 120) {
 /* Tests: stand in for the system (fn() -> key or null; up() -> seconds). */
 function _setReader(fn, up = null) { reader = fn || defaultReader; cached = undefined; uptimeNow = up || (() => os.uptime()); }
 
-module.exports = { bootKey, bootTime, uptime, record, sameBoot, sameBootKey, _setReader };
+/* The name the system lists this process under, for the state files that
+ * tell a later run whether the Shroudly that wrote them still runs. The
+ * Tauri build's Node part runs as shroudly-node[.exe] while host.js sets
+ * process.execPath to the app's own program (Shroudly.exe), so that name is
+ * not what tasklist or ps show for process.pid: a running Shroudly was taken
+ * for gone, and the restore at the next login (after a power cut) took its
+ * live proxy settings away. */
+let ownName = null;
+function setProcessName(file) { ownName = file ? path.basename(String(file)) : null; }
+function processName() { return ownName || path.basename(process.execPath); }
+
+/* Does a process list's line (tasklist, ps) show the program a state file
+ * recorded? ps shows 15 characters on Linux. A Tauri build before 2.7.16
+ * recorded the app's own name (Shroudly[.exe]) for its Node part's
+ * process: shroudly-node counts as that. No name recorded: taken to be. */
+function listsProgram(out, name) {
+  const want = String(name || '').toLowerCase().slice(0, 15);
+  if (!want) return true;
+  const text = String(out || '').toLowerCase();
+  return text.includes(want) || (/^shroudly(\.exe)?$/.test(want) && text.includes('shroudly-node'));
+}
+
+module.exports = { bootKey, bootTime, uptime, record, sameBoot, sameBootKey, setProcessName, processName, listsProgram, _setReader };

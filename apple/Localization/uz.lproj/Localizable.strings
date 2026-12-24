@@ -228,7 +228,7 @@
 "routesDescOwn" = "Oʻz serveringiz oʻrnatilgan, shuning uchun har bir sayt u orqali oʻtadi.";
 "saveLogs" = "Jurnalni saqlash";
 "shareOnlineCount" = "Meni jonli hisobga qoʻshish";
-"shareOnlineCountDesc" = "Har safar ishga tushganda oʻzgaradigan tasodifiy raqam yuboriladi, shunda ilova nechta nusxa ishlayotganini koʻrsata oladi. U faqat himoya yoqilganida yuboriladi, shuning uchun trafikingizning qolgan qismi bilan bir xil himoyalangan yoʻldan oʻtadi. Agar tarmogʻingiz Shroudlydan umuman hech narsa koʻrmasligini istasangiz, buni oʻchiring.";
+"shareOnlineCountDesc" = "Har safar ishga tushganda oʻzgaradigan tasodifiy raqam yuboriladi, shunda ilova nechta nusxa ishlayotganini koʻrsata oladi. U faqat himoya yoqilganida yuboriladi, shuning uchun trafikingizning qolgan qismi bilan bir xil himoyalangan yoʻldan oʻtadi. Agar tarmogʻingiz Shroudlydan umuman hech narsa koʻrmasligini istasangiz, buni oʻchiring. U bilan birga siz turgan mamlakat ham yuboriladi, server esa Cloudflare ulanish uchun ko‘rgan shaharni qo‘shadi: ikkalasi ham siz sanalayotgan paytdagina xotirada saqlanadi, xaritada esa faqat har bir shaharda nechtasi ochiqligi ko‘rinadi.";
 "siteListHint" = "Har bir qatorga bitta domen. Subdomenlar avtomatik qoʻshiladi (discord.com yozilsa, cdn.discord.com ham kiradi).";
 "siteListLabel" = "Shroudly orqali oʻtadigan saytlar";
 "siteOpenNow" = "hozir ochiq";
@@ -290,8 +290,8 @@
 "upload" = "Yuklash";
 "uptime" = "Ish vaqti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Yangi himoya ekrani: mamlakatingiz ajratilgan xarita, tepada holat, pastda saytlar qayerdan ochilishi va Boshlash / To‘xtatish.\nKompyuterdagidek beshta varaq: Himoya, Yo‘llar, Statistika, Jurnal va Sozlamalar; «Haqida» va «Kuzatish» Sozlamalarda.\nYangi «Yo‘llar» sahifasi: sayt yo‘llari Shroudly sinab ko‘radigan tartibda va har bir saytning yo‘li.\nReklama uchun tezkor kalit to‘g‘ridan-to‘g‘ri himoya ekranida.";
-"whatsNewMac" = "Yangi himoya ekrani: mamlakatingiz ajratilgan xarita, tepada holat, pastda saytlar qayerdan ochilishi va Boshlash / To‘xtatish.\n«Yo‘llar» yon panelda; ranglar va belgilar kompyuterdagidek.\nYangi «Yo‘llar» sahifasi: sayt yo‘llari Shroudly sinab ko‘radigan tartibda va har bir saytning yo‘li; u yerdan saytni Tor orqali yubor yoki qaytar.\nReklama va oxirgi yo‘l Tor uchun tezkor kalitlar to‘g‘ridan-to‘g‘ri himoya ekranida.";
+"whatsNewApple" = "Xarita Shroudly hozir qayerlarda ochiqligini mamlakat va shahar bo‘yicha issiqlik xaritasi qilib ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.";
+"whatsNewMac" = "Xarita Shroudly hozir qayerlarda ochiqligini mamlakat va shahar bo‘yicha issiqlik xaritasi qilib ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.";
 "whatsNewOk" = "Tushunarli";
 "whatsNewTitle" = "{version} versiyasida yangiliklar";
 "youAreIn" = "Siz shu yerdasiz";

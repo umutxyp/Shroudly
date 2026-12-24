@@ -67,6 +67,7 @@ const i18n = require('./main-i18n');
 const Families = require('./families');
 const ServiceCheck = require('./service-check');
 const { restoreProxy } = require('./restore-proxy');
+const { HomeLoc } = require('./home-loc');
 const SystemProxy = require('./system-proxy');
 const WinReg = require('./win-reg');
 const Watchdog = require('./watchdog');
@@ -155,6 +156,10 @@ app.disableHardwareAcceleration();
 // settled once the log can take it.
 const settingsOpened = SettingsFile.open(Store, { dir: app.getPath('userData') });
 const store = settingsOpened.store;
+/* The country this computer is in, for the Protection screen's map, on or
+ * off (home-loc.js): looked at once the app is up, again on a new network
+ * or after a wake. */
+const homeLoc = new HomeLoc({ store });
 // The last way out (Tor) is off until the user allows it, on every system
 // and in every store edition (owner, 2026-11-23). Up to 2.6.89 the switch
 // showed on from the first start and Tor waited for a yes before carrying
@@ -1187,13 +1192,12 @@ async function createWindow({ show = true, minimised = false, quiet = false } = 
   if (show) await setDockIcon(true);
   // Never taller than the screen it opens on (launch.js, windowHeights).
   const { screen } = require('electron');
-  const workHeight = () => { try { return screen.getPrimaryDisplay().workAreaSize.height; } catch { return 0; } };
-  const fit = Launch.windowHeights(workHeight());
+  const work = (() => { try { return screen.getPrimaryDisplay().workAreaSize; } catch { return null; } })();
+  const fit = Launch.windowSize(work, store.get('windowSize', null));
   const look = windowLook();
   const win = new BrowserWindow({
-    width: 460, height: fit.height,
-    minWidth: 360, minHeight: fit.minHeight,
-    maxWidth: 720, maxHeight: 1100,
+    width: fit.width, height: fit.height,
+    minWidth: fit.minWidth, minHeight: fit.minHeight,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -1273,6 +1277,20 @@ async function createWindow({ show = true, minimised = false, quiet = false } = 
     try { win.setMinimumSize(360, Launch.windowHeights(screen.getDisplayMatching(win.getBounds()).workAreaSize.height).minHeight); } catch {}
   };
   win.on('moved', refit);
+  // The size the user gives it is the size it opens at next time; not what
+  // maximising or minimising makes of it.
+  let sizeTimer = null;
+  win.on('resize', () => {
+    clearTimeout(sizeTimer);
+    sizeTimer = setTimeout(() => {
+      if (win.isDestroyed() || win.isMinimized() || win.isMaximized() || win.isFullScreen() || !win.isVisible()) return;
+      const [width, height] = win.innerSize ? win.innerSize() : win.getSize();
+      const was = store.get('windowSize', null) || fit;
+      // Off by a pixel or two is the system's rounding, not the user.
+      if (width >= 360 && height > 0 && (Math.abs(width - was.width) > 2 || Math.abs(height - was.height) > 2)) store.set('windowSize', { width: Math.round(width), height: Math.round(height) });
+    }, 600);
+  });
+  win.once('closed', () => clearTimeout(sizeTimer));
   screen.on('display-metrics-changed', refit);
   win.once('closed', () => screen.removeListener('display-metrics-changed', refit));
 
@@ -1635,6 +1653,7 @@ function setAppMenu() {
 if (process.env.SHROUDLY_E2E === '1') app.commandLine.appendSwitch('disable-features', 'WebRtcHideLocalIpsWithMdns');
 
 app.whenReady().then(async () => {
+  homeLoc.start();
   setAppMenu();
   // Before anything reads the settings: a damaged file, a new install, and
   // protection from a version that let Auto mode decide (settings-file.js).
@@ -2065,6 +2084,7 @@ app.whenReady().then(async () => {
    * having; it is not worth more than the safety of the people it counts. */
   presence = new Presence({
     onCount: (n) => toWindow('presence:count', n),
+    where: () => homeLoc.known(),
   });
   syncPresence();
 
@@ -2169,6 +2189,7 @@ app.whenReady().then(() => { powerMonitor.on('shutdown', restoreForSessionEnd); 
  * back. Said once in the log. */
 let lastWakeLog = 0;
 function onWake(why) {
+  homeLoc.start();
   try { if (engine) engine.doh.resumed(); } catch {}
   try { if (autopilot) autopilot.resumed(); } catch {}
   try { robloxWatch.resumed(); } catch {}
@@ -2437,6 +2458,13 @@ ipcMain.handle('dpi:status', () => ({
   opened: (engine && engine.isActive() && engine.bypassCount) || 0,
   lastOpened: (engine && engine.isActive() && engine.lastBypass) || null,
   net: (engine && engine.isActive() && engine.netInfo) || null,
+  // Where this computer is, protection on or off (home-loc.js); the engine's
+  // own look through itself counts too (not through the user's server).
+  homeLoc: (() => {
+    const n = engine && engine.isActive() && engine.netInfo;
+    if (n && n.loc && !engine._upstreamFile) homeLoc.found(n.loc);
+    return homeLoc.known();
+  })(),
   modes: modesShown(),
 }));
 /* The modes the Protection screen lists: each one this computer can have,
@@ -2568,6 +2596,7 @@ ipcMain.handle('ui:titlebar', (_e, c) => {
 
 ipcMain.handle('presence:get', () => (presence ? presence.online : null));
 ipcMain.handle('presence:refresh', () => (presence ? presence.refresh() : null));
+ipcMain.handle('presence:map', () => (presence ? presence.crowd() : null));
 
 /* ── Discord app mode ────────────────────────────────────────────────────── */
 /* What the window shows about it: whether a restart of Discord is still needed
@@ -3367,6 +3396,7 @@ setInterval(() => {
   if (now !== networkPrint) rawWatch.networkChanged();
   if (now !== networkPrint && aroundWatch) aroundWatch.networkChanged();
   if (now !== networkPrint) reachTold.clear();
+  if (now !== networkPrint) homeLoc.start();
   // Protection that could not start may well start on the new network.
   if (now !== networkPrint && keeper) keeper.poke().catch(() => {});
   // IPv6 came or went: whether the PAC sends IPv6 addresses to the engine

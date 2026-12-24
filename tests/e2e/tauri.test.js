@@ -128,6 +128,10 @@ async function memory(label, root, keep = () => true) {
     ok(await until(() => ins(/"type":"second-instance"/) > 0, 30000), 'a second start: the first one is told (the one-copy lock)');
     ok(await until(() => secondEnded, 20000), `the second start ended by itself (code ${secondEnded && secondEnded.code})`);
     ok(await until(() => outs('win.create') > 0, 20000), 'the window is made');
+    const made = lines().find((l) => /^\[link out(-sync)?\]/.test(l) && l.includes('"op":"win.create"')) || '';
+    const wide = Number((made.match(/"width":(\d+)/) || [])[1] || 0);
+    if (wide) ok(wide >= 980 && !/"maxWidth"/.test(made), `wide, with the site list beside the map, and as wide as the user likes (${wide})`);
+    else console.log('  ·   the window size is not in the trace; not checked');
     ok(await until(() => ins(/"ev":"win".*"type":"ready-to-show"/) > 0, 30000), 'the page has loaded (ready-to-show)');
     ok(await until(() => ins(/"ev":"ipc"/) >= 3, 30000), `the page talks to the app (${ins(/"ev":"ipc"/)} calls so far)`);
     await sleep(3000);

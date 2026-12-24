@@ -137,9 +137,11 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
   const last = active && !warned && !offline ? dpiStatus.lastOpened : null;
   const working = active && !warned && !offline && !starting;
 
-  // The country this network is in (Cloudflare's trace, engine-manager.js),
-  // remembered for the map while protection is off.
-  const loc = active && dpiStatus.net && /^[A-Z]{2}$/.test(dpiStatus.net.loc || '') ? dpiStatus.net.loc : null;
+  // The country this network is in: the engine's look through itself while
+  // protection is on, else the app's own (home-loc.js, on or off, kept from
+  // the last run); remembered here too for the map.
+  const country = (v) => (/^[A-Z]{2}$/.test(v || '') ? v : null);
+  const loc = (active && dpiStatus.net && country(dpiStatus.net.loc)) || country(dpiStatus.homeLoc);
   const [lastLoc, setLastLoc] = useState(null);
   useEffect(() => {
     try {
@@ -149,6 +151,25 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
   }, [loc]);
   const home = loc || lastLoc;
   const homeName = placeName(home, language);
+  // Where Shroudly is open now (2.7.16): how many in each country and city,
+  // read while the window is seen and protection is on (presence.js counts
+  // only then), every 15 s so people coming and going show up by themselves.
+  const [crowd, setCrowd] = useState(null);
+  useEffect(() => {
+    const e = typeof window !== 'undefined' ? window.electron : null;
+    if (!e?.getOnlineMap || !active) { setCrowd(null); return undefined; }
+    let alive = true;
+    const read = () => {
+      if (document.visibilityState !== 'visible') return;
+      e.getOnlineMap().then((m) => { if (alive) setCrowd(m && m.countries ? m : null); }).catch(() => {});
+    };
+    read();
+    const timer = setInterval(read, 15000);
+    document.addEventListener('visibilitychange', read);
+    return () => { alive = false; clearInterval(timer); document.removeEventListener('visibilitychange', read); };
+  }, [active]);
+  const nameOf = (cc) => placeName(cc, language);
+
   // The user's own server, while it carries the traffic: a line to its country.
   const exitLoc = ownServerExit && /^[A-Z]{2}$/.test(ownServerExit.loc || '') ? ownServerExit.loc : null;
 
@@ -325,7 +346,7 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
         <div className="pp" data-look={look}>
           <SitesPanel active={active} data={data} />
           <section className="pp-main">
-            <WorldMap className="pp-map" home={home} to={exitLoc} tone={look === 'on' ? 'on' : look === 'off' ? 'off' : 'warn'} zoom={3.4} label={mapLabel} />
+            <WorldMap className="pp-map" home={home} to={exitLoc} tone={look === 'on' ? 'on' : look === 'off' ? 'off' : 'warn'} zoom={3.4} label={mapLabel} crowd={crowd} placeName={nameOf} />
             <div className="pp-head" ref={statusRef} aria-live="polite">
               <h2 className="pp-place">{place(26)}</h2>
               <p className="pp-state" style={{ color: stateColor }}>
@@ -374,7 +395,7 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
         </div>
       ) : (
         <div className="pm" data-look={look}>
-          <WorldMap className="pm-map" home={home} to={exitLoc} tone={look === 'on' ? 'on' : look === 'off' ? 'off' : 'warn'} zoom={4.2} label={mapLabel} />
+          <WorldMap className="pm-map" home={home} to={exitLoc} tone={look === 'on' ? 'on' : look === 'off' ? 'off' : 'warn'} zoom={4.2} label={mapLabel} crowd={crowd} placeName={nameOf} />
           <div className="pm-top b-card" ref={statusRef} aria-live="polite">
             <p className="pm-state" data-look={look} style={{ color: stateColor }}>
               <StateIcon className="h-[18px] w-[18px]" />

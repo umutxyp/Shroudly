@@ -28,6 +28,8 @@ struct ContentView: View {
     @State private var storeAsk: StoreUpdateCheck.Ask?
     // The engine's counters, asked every two seconds while on and in front.
     @State private var stats: EngineStats?
+    /* Where Shroudly is open now (the map's heat), every 15 s while seen. */
+    @State private var crowd: WorldMap.Crowd?
     #if !os(tvOS)
     // The tab shown (the desktop app's six, at the bottom).
     @State private var tab: MainTab = .protection
@@ -69,6 +71,13 @@ struct ContentView: View {
                 await watch.refresh(protected: controller.phase == .on && scenePhase == .active)
                 guard controller.phase == .on && scenePhase == .active else { return }
                 try? await Task.sleep(nanoseconds: 5_000_000_000)
+            }
+        }
+        .task(id: controller.phase == .on && scenePhase == .active) {
+            guard controller.phase == .on, scenePhase == .active else { crowd = nil; return }
+            while !Task.isCancelled {
+                crowd = await controller.crowd()
+                try? await Task.sleep(nanoseconds: 15_000_000_000)
             }
         }
         .task(id: controller.phase == .on && scenePhase == .active) {
@@ -239,7 +248,7 @@ struct ContentView: View {
      * bottom; the counters themselves are under Stats. */
     private var tvHome: some View {
         ZStack {
-            WorldMap(home: watch.home, to: phase == .on ? watch.exitCc : nil, tone: mapTone, zoom: 3.6)
+            WorldMap(home: watch.home, to: phase == .on ? watch.exitCc : nil, tone: mapTone, zoom: 3.6, crowd: crowd)
                 .ignoresSafeArea()
             VStack(spacing: 24) {
                 statusCard.frame(maxWidth: 900)
@@ -403,7 +412,7 @@ struct ContentView: View {
     private var home: some View {
         GeometryReader { screen in
             ZStack {
-                WorldMap(home: watch.home, to: phase == .on ? watch.exitCc : nil, tone: mapTone, zoom: Self.pad ? 3.6 : 4.2)
+                WorldMap(home: watch.home, to: phase == .on ? watch.exitCc : nil, tone: mapTone, zoom: Self.pad ? 3.6 : 4.2, crowd: crowd)
                     .ignoresSafeArea()
                 ScrollView {
                     VStack(spacing: 12) {

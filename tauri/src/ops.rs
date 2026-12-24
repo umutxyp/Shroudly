@@ -439,8 +439,10 @@ fn win_state(w: &WebviewWindow) -> Value {
     let scale = w.scale_factor().unwrap_or(1.0);
     let pos = w.outer_position().map(|p| p.to_logical::<f64>(scale)).unwrap_or(LogicalPosition::new(0.0, 0.0));
     let size = w.outer_size().map(|p| p.to_logical::<f64>(scale)).unwrap_or(LogicalSize::new(0.0, 0.0));
+    let inner = w.inner_size().map(|p| p.to_logical::<f64>(scale)).unwrap_or(size);
     json!({
         "exists": true,
+        "inner": { "width": inner.width, "height": inner.height },
         "visible": w.is_visible().unwrap_or(false),
         "minimized": w.is_minimized().unwrap_or(false),
         "maximized": w.is_maximized().unwrap_or(false),

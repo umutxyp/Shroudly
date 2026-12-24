@@ -258,7 +258,7 @@ function sameProgram(pid, exe, platform = process.platform) {
       ? runSync('tasklist.exe', ['/fi', `PID eq ${pid}`, '/fo', 'csv', '/nh'], 3000)
       : runSync('ps', ['-o', 'comm=', '-p', String(pid)], 3000);
   } catch { return true; }
-  return String(out).toLowerCase().includes(name);
+  return Boot.listsProgram(out, exe);
 }
 
 /* Take the values marked as ours out of one store ({ get, del }): the proxy
@@ -470,7 +470,7 @@ class AppEnv {
     if (stateFile) {
       try {
         fs.mkdirSync(path.dirname(stateFile), { recursive: true });
-        fs.writeFileSync(stateFile, JSON.stringify({ v: 1, platform: this.platform, pid: process.pid, boot: bootId(), bootKey: Boot.bootKey(), uptime: Boot.uptime(), exe: path.basename(process.execPath), url, replaced: this.replaced || undefined }));
+        fs.writeFileSync(stateFile, JSON.stringify({ v: 1, platform: this.platform, pid: process.pid, boot: bootId(), bootKey: Boot.bootKey(), uptime: Boot.uptime(), exe: Boot.processName(), url, replaced: this.replaced || undefined }));
       } catch {}
     }
     if (watchdog && stateFile) Watchdog.watch(watchdog, 'env', stateFile);

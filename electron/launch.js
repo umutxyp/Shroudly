@@ -101,6 +101,27 @@ function windowHeights(workHeight) {
   return { height: Math.max(minHeight, Math.min(WINDOW_HEIGHT, room)), minHeight };
 }
 
+/* The window's size: wide, with the site list beside the map and the pages
+ * down the right side (ControlPanel.js draws that from 980 px), on every
+ * screen with the room for it; the phone's layout only on a narrower one, or
+ * where the user made the window narrow (saved: the size it was left at).
+ * 2.7.15 could not be made wider than 720, so nobody ever saw that layout. */
+const WINDOW_WIDTH = 1180;
+const WINDOW_WIDE = 980;
+const WINDOW_NARROW = 460;
+const WINDOW_MIN_WIDTH = 360;
+function windowSize(work, saved) {
+  const { height, minHeight } = windowHeights(work && work.height);
+  const room = work && Number(work.width) > 0 ? Math.floor(Number(work.width)) : WINDOW_WIDTH;
+  const w = saved && Math.round(Number(saved.width));
+  const h = saved && Math.round(Number(saved.height));
+  if (w >= WINDOW_MIN_WIDTH && h > 0) {
+    const tall = work && Number(work.height) > 0 ? Math.floor(Number(work.height)) : Math.max(h, height);
+    return { width: Math.min(w, Math.max(room, WINDOW_MIN_WIDTH)), height: Math.max(minHeight, Math.min(h, tall)), minWidth: WINDOW_MIN_WIDTH, minHeight };
+  }
+  return { width: room >= WINDOW_WIDE ? Math.min(WINDOW_WIDTH, room) : Math.min(WINDOW_NARROW, room), height, minWidth: WINDOW_MIN_WIDTH, minHeight };
+}
+
 /* The tray icon while protection is off (Windows, Linux): the app icon in
  * gray and a little faded, from its raw 4-byte pixels (BGRA or RGBA: the
  * gray is the same either way to the eye), so the tray says at a glance
@@ -127,4 +148,4 @@ function startupTurnedOff(settings, name = 'Shroudly') {
   return settings.executableWillLaunchAtLogin === false;
 }
 
-module.exports = { trayVisible, afterUpdateRecord, isUpdateRelaunch, startWindow, activateQuietUntil, relaunchArgs, windowHeights, grayPixels, startupTurnedOff, AFTER_UPDATE_MS, LOGIN_REOPEN_QUIET_MS };
+module.exports = { trayVisible, afterUpdateRecord, isUpdateRelaunch, startWindow, activateQuietUntil, relaunchArgs, windowHeights, windowSize, grayPixels, startupTurnedOff, AFTER_UPDATE_MS, LOGIN_REOPEN_QUIET_MS };

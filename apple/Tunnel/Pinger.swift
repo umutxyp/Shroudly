@@ -28,6 +28,14 @@ final class Pinger {
 
     var counting: Bool { id != nil }
 
+    /* The map's answer (server/stats /v1/map) through the engine, while
+     * counted (as the desktop asks it); nil otherwise or on a failure. */
+    func crowd() async -> String? {
+        guard queue.sync(execute: { id != nil }), let p = path() else { return nil }
+        return try? await Pinger.post(OnlineCount.map, "{}", via: p, version: version,
+                                      acceptLanguage: acceptLanguage, timeout: OnlineCount.pingTimeout)
+    }
+
     /* On the queue: counted exactly while both hold. Returns the id that has
      * just stopped being counted, to send a leave for. */
     @discardableResult
@@ -70,7 +78,7 @@ final class Pinger {
             var total: Int?
             if let p {
                 do {
-                    let answer = try await Pinger.post(OnlineCount.ping, OnlineCount.body(current), via: p, version: version,
+                    let answer = try await Pinger.post(OnlineCount.ping, OnlineCount.body(current, cc: OnlineCount.country()), via: p, version: version,
                                                        acceptLanguage: acceptLanguage, timeout: OnlineCount.pingTimeout)
                     // An answer that cannot be read keeps the pace; one that
                     // is not the server's is a failure.

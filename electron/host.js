@@ -9,7 +9,11 @@
 const Module = require('module');
 const path = require('path');
 
+// The name the system lists this process under (shroudly-node[.exe]), kept
+// for the state files before process.execPath becomes the app's (boot.js).
+const ownExe = process.execPath;
 if (process.env.SHROUDLY_EXEC) process.execPath = process.env.SHROUDLY_EXEC;
+require('./boot').setProcessName(ownExe);
 process.argv = [process.execPath, ...process.argv.slice(2)];
 if (process.env.SHROUDLY_RESOURCES) process.resourcesPath = process.env.SHROUDLY_RESOURCES;
 process.type = 'browser';

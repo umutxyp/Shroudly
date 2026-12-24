@@ -228,7 +228,7 @@
 "routesDescOwn" = "Votre propre serveur est défini : chaque site passe par lui.";
 "saveLogs" = "Enregistrer le journal";
 "shareOnlineCount" = "Me compter dans le total en direct";
-"shareOnlineCountDesc" = "Envoie un nombre aléatoire, différent à chaque lancement, pour que l’app puisse indiquer combien d’exemplaires tournent. Il n’est envoyé que lorsque la protection est active, et emprunte donc le même chemin protégé que le reste de votre trafic. Désactivez-le si vous préférez que votre réseau ne voie rien de Shroudly.";
+"shareOnlineCountDesc" = "Envoie un nombre aléatoire, différent à chaque lancement, pour que l’app puisse indiquer combien d’exemplaires tournent. Il n’est envoyé que lorsque la protection est active, et emprunte donc le même chemin protégé que le reste de votre trafic. Désactivez-le si vous préférez que votre réseau ne voie rien de Shroudly. Le pays où vous êtes l'accompagne, et le serveur y ajoute la ville que Cloudflare voit pour la connexion : les deux ne sont gardés qu'en mémoire tant que vous êtes compté, et la carte ne montre que combien sont ouverts dans chaque ville.";
 "siteListHint" = "Un domaine par ligne. Les sous-domaines sont inclus automatiquement (discord.com couvre aussi cdn.discord.com).";
 "siteListLabel" = "Sites passant par Shroudly";
 "siteOpenNow" = "ouvert";
@@ -290,8 +290,8 @@
 "upload" = "Envoi";
 "uptime" = "Durée d’activité";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Nouvel écran Protection : une carte avec ton pays en surbrillance, l'état en haut et, en bas, d'où s'ouvrent les sites avec Démarrer / Arrêter.\nCinq onglets, comme sur l'ordinateur : Protection, Itinéraires, Statistiques, Journaux et Réglages ; À propos et Suivre sont dans Réglages.\nNouvelle page Itinéraires : les chemins qu'un site peut prendre, dans l'ordre où Shroudly les essaie, et celui de chaque site.\nUn interrupteur rapide pour les pubs, directement sur l'écran Protection.";
-"whatsNewMac" = "Nouvel écran Protection : une carte avec ton pays en surbrillance, l'état en haut et, en bas, d'où s'ouvrent les sites avec Démarrer / Arrêter.\nItinéraires est dans la barre latérale ; couleurs et icônes sont les mêmes que sur l'ordinateur.\nNouvelle page Itinéraires : les chemins qu'un site peut prendre, dans l'ordre où Shroudly les essaie, et celui de chaque site ; envoie un site par Tor ou reviens en arrière depuis là.\nInterrupteurs rapides pour les pubs et pour Tor en dernier recours, directement sur l'écran Protection.";
+"whatsNewApple" = "La carte montre où Shroudly est ouvert en ce moment, en carte de chaleur par pays et par ville : seulement des nombres, rien sur personne.";
+"whatsNewMac" = "La carte montre où Shroudly est ouvert en ce moment, en carte de chaleur par pays et par ville : seulement des nombres, rien sur personne.";
 "whatsNewOk" = "Compris";
 "whatsNewTitle" = "Nouveautés de la {version}";
 "youAreIn" = "Vous êtes ici";

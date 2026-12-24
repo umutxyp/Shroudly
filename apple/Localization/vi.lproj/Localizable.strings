@@ -228,7 +228,7 @@
 "routesDescOwn" = "Máy chủ riêng của bạn đã được đặt, nên mọi trang đều đi qua nó.";
 "saveLogs" = "Lưu nhật ký";
 "shareOnlineCount" = "Tính tôi vào tổng số trực tuyến";
-"shareOnlineCountDesc" = "Gửi một số ngẫu nhiên thay đổi sau mỗi lần mở ứng dụng, để ứng dụng có thể hiển thị số bản đang chạy. Số này chỉ được gửi khi đang bật bảo vệ, nên nó đi qua cùng đường truyền được bảo vệ như phần còn lại trong lưu lượng của bạn. Hãy tắt tùy chọn này nếu bạn không muốn mạng của mình thấy bất cứ thứ gì từ Shroudly.";
+"shareOnlineCountDesc" = "Gửi một số ngẫu nhiên thay đổi sau mỗi lần mở ứng dụng, để ứng dụng có thể hiển thị số bản đang chạy. Số này chỉ được gửi khi đang bật bảo vệ, nên nó đi qua cùng đường truyền được bảo vệ như phần còn lại trong lưu lượng của bạn. Hãy tắt tùy chọn này nếu bạn không muốn mạng của mình thấy bất cứ thứ gì từ Shroudly. Cùng với nó là quốc gia bạn đang ở, và máy chủ thêm thành phố mà Cloudflare thấy cho kết nối: cả hai chỉ được giữ trong bộ nhớ khi bạn còn được đếm, và bản đồ chỉ cho thấy có bao nhiêu bản đang mở ở mỗi thành phố.";
 "siteListHint" = "Mỗi dòng một tên miền. Tên miền con được tự động bao gồm (discord.com bao gồm cả cdn.discord.com).";
 "siteListLabel" = "Các trang đi qua Shroudly";
 "siteOpenNow" = "đang mở";
@@ -290,8 +290,8 @@
 "upload" = "Tải lên";
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
-"whatsNewApple" = "Màn hình Bảo vệ mới: bản đồ làm nổi bật quốc gia của bạn, trạng thái ở trên, và bên dưới là nơi các trang được mở cùng nút Bắt đầu / Dừng.\nNăm thẻ, như trên máy tính: Bảo vệ, Đường đi, Thống kê, Nhật ký và Cài đặt; Giới thiệu và Theo dõi nằm trong Cài đặt.\nTrang Đường đi mới: các cách một trang có thể đi, theo thứ tự Shroudly thử, và cách mỗi trang đã đi.\nCông tắc nhanh cho quảng cáo, ngay trên màn hình Bảo vệ.";
-"whatsNewMac" = "Màn hình Bảo vệ mới: bản đồ làm nổi bật quốc gia của bạn, trạng thái ở trên, và bên dưới là nơi các trang được mở cùng nút Bắt đầu / Dừng.\nĐường đi nằm ở thanh bên; màu sắc và biểu tượng giống trên máy tính.\nTrang Đường đi mới: các cách một trang có thể đi, theo thứ tự Shroudly thử, và cách mỗi trang đã đi; gửi một trang qua Tor hoặc đưa về từ đó.\nCông tắc nhanh cho quảng cáo và cho Tor làm lối thoát cuối cùng, ngay trên màn hình Bảo vệ.";
+"whatsNewApple" = "Bản đồ cho thấy Shroudly đang mở ở đâu ngay lúc này, dạng bản đồ nhiệt theo quốc gia và thành phố: chỉ có con số, không có gì về bất kỳ ai.";
+"whatsNewMac" = "Bản đồ cho thấy Shroudly đang mở ở đâu ngay lúc này, dạng bản đồ nhiệt theo quốc gia và thành phố: chỉ có con số, không có gì về bất kỳ ai.";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";
 "youAreIn" = "Bạn ở đây";

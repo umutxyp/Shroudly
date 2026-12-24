@@ -141,8 +141,23 @@ open class MainActivity : Activity() {
             render()
             // Proxy only: whether a network's proxy is set to it, now and then.
             if (++ticks % 3 == 0) checkProxyUse()
+            // Where Shroudly is open now, on the map: every 15 s while seen,
+            // so people coming and going show up by themselves.
+            if (ticks % 15 == 2) readCrowd()
             main.postDelayed(this, 1000)
         }
+    }
+    @Volatile private var crowdAsking = false
+    /* The map's glow (OnlineCount.crowd): asked off the main thread, only
+     * while this phone is counted; nothing shown otherwise. */
+    private fun readCrowd() {
+        if (Protection.state != Protection.State.ON) { homeMap.show(null as WorldMap.Crowd?); return }
+        if (crowdAsking) return
+        crowdAsking = true
+        Thread({
+            val c = try { OnlineCount.crowd() } finally { crowdAsking = false }
+            runOnUiThread { if (!isFinishing && !isDestroyed) homeMap.show(c) }
+        }, "shroudly-crowd").apply { isDaemon = true; start() }
     }
     private var updateUrl: String? = null
     private var updateVersion: String? = null

@@ -228,7 +228,7 @@
 "routesDescOwn" = "Seu próprio servidor está definido, então todo site passa por ele.";
 "saveLogs" = "Salvar registros";
 "shareOnlineCount" = "Me incluir na contagem ao vivo";
-"shareOnlineCountDesc" = "Envia um número aleatório que muda a cada abertura, para o app poder mostrar quantas cópias estão em execução. Só é enviado com a proteção ligada, então percorre o mesmo caminho protegido do resto do seu tráfego. Desligue se preferir que sua rede não veja nada do Shroudly.";
+"shareOnlineCountDesc" = "Envia um número aleatório que muda a cada abertura, para o app poder mostrar quantas cópias estão em execução. Só é enviado com a proteção ligada, então percorre o mesmo caminho protegido do resto do seu tráfego. Desligue se preferir que sua rede não veja nada do Shroudly. Junto vai o país em que você está, e o servidor acrescenta a cidade que a Cloudflare vê para a conexão: os dois ficam só na memória enquanto você é contado, e o mapa mostra apenas quantos estão abertos em cada cidade.";
 "siteListHint" = "Um domínio por linha. Os subdomínios entram automaticamente (discord.com também cobre cdn.discord.com).";
 "siteListLabel" = "Sites que passam pelo Shroudly";
 "siteOpenNow" = "aberto agora";
@@ -290,8 +290,8 @@
 "upload" = "Enviado";
 "uptime" = "Tempo ativo";
 "versionLabel" = "Versão {version}";
-"whatsNewApple" = "Nova tela de Proteção: um mapa com seu país destacado, o estado no topo e, embaixo, de onde os sites abrem, com Iniciar / Parar.\nCinco abas, como no computador: Proteção, Rotas, Estatísticas, Registros e Configurações; Sobre e Seguir ficam em Configurações.\nNova página Rotas: os caminhos que um site pode seguir, na ordem em que o Shroudly os tenta, e o de cada site.\nUm atalho rápido para anúncios, direto na tela de Proteção.";
-"whatsNewMac" = "Nova tela de Proteção: um mapa com seu país destacado, o estado no topo e, embaixo, de onde os sites abrem, com Iniciar / Parar.\nRotas fica na barra lateral; cores e ícones são os mesmos do computador.\nNova página Rotas: os caminhos que um site pode seguir, na ordem em que o Shroudly os tenta, e o de cada site; envie um site pelo Tor ou traga-o de volta dali.\nAtalhos rápidos para anúncios e para o Tor como última saída, direto na tela de Proteção.";
+"whatsNewApple" = "O mapa mostra onde o Shroudly está aberto agora, como mapa de calor por país e cidade: só números, nada sobre ninguém.";
+"whatsNewMac" = "O mapa mostra onde o Shroudly está aberto agora, como mapa de calor por país e cidade: só números, nada sobre ninguém.";
 "whatsNewOk" = "Entendi";
 "whatsNewTitle" = "Novidades da {version}";
 "youAreIn" = "Você está aqui";

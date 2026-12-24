@@ -228,7 +228,7 @@
 "routesDescOwn" = "Dein eigener Server ist eingestellt, also geht jede Seite darüber.";
 "saveLogs" = "Protokoll speichern";
 "shareOnlineCount" = "Mich bei der Live-Zahl mitzählen";
-"shareOnlineCountDesc" = "Sendet eine Zufallszahl, die sich bei jedem Start ändert, damit die App zeigen kann, wie viele Kopien laufen. Sie wird nur bei aktivem Schutz gesendet und nimmt damit denselben geschützten Weg wie dein übriger Verkehr. Schalte sie ab, wenn dein Netz lieber gar nichts von Shroudly sehen soll.";
+"shareOnlineCountDesc" = "Sendet eine Zufallszahl, die sich bei jedem Start ändert, damit die App zeigen kann, wie viele Kopien laufen. Sie wird nur bei aktivem Schutz gesendet und nimmt damit denselben geschützten Weg wie dein übriger Verkehr. Schalte sie ab, wenn dein Netz lieber gar nichts von Shroudly sehen soll. Mit ihr geht das Land, in dem du bist, und der Server fügt die Stadt hinzu, die Cloudflare für die Verbindung sieht: beides wird nur im Arbeitsspeicher gehalten, solange du mitgezählt wirst, und die Karte zeigt nur, wie viele in jeder Stadt offen sind.";
 "siteListHint" = "Eine Domain pro Zeile. Subdomains sind automatisch enthalten (discord.com deckt auch cdn.discord.com ab).";
 "siteListLabel" = "Seiten über Shroudly";
 "siteOpenNow" = "gerade offen";
@@ -290,8 +290,8 @@
 "upload" = "Gesendet";
 "uptime" = "Laufzeit";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Neuer Schutz-Bildschirm: eine Karte mit deinem Land hervorgehoben, oben der Stand, unten von wo Seiten öffnen, mit Starten / Stoppen.\nFünf Tabs wie am Computer: Schutz, Wege, Statistik, Protokolle und Einstellungen; Über und Folgen sind in den Einstellungen.\nNeue Seite „Wege“: die Wege einer Seite in der Reihenfolge, in der Shroudly sie versucht, und der Weg jeder Seite.\nEin Schnellschalter für Werbung direkt auf dem Schutz-Bildschirm.";
-"whatsNewMac" = "Neuer Schutz-Bildschirm: eine Karte mit deinem Land hervorgehoben, oben der Stand, unten von wo Seiten öffnen, mit Starten / Stoppen.\nWege steht in der Seitenleiste; Farben und Symbole sind wie am Computer.\nNeue Seite „Wege“: die Wege einer Seite in der Reihenfolge, in der Shroudly sie versucht, und der Weg jeder Seite; schicke eine Seite von dort über Tor oder zurück.\nSchnellschalter für Werbung und Tor als letzten Ausweg direkt auf dem Schutz-Bildschirm.";
+"whatsNewApple" = "Die Karte zeigt als Heatmap nach Land und Stadt, wo Shroudly gerade offen ist: nur Zahlen, nichts über Personen.";
+"whatsNewMac" = "Die Karte zeigt als Heatmap nach Land und Stadt, wo Shroudly gerade offen ist: nur Zahlen, nichts über Personen.";
 "whatsNewOk" = "Verstanden";
 "whatsNewTitle" = "Neu in {version}";
 "youAreIn" = "Du bist hier";

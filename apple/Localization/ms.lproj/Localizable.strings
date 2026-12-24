@@ -228,7 +228,7 @@
 "routesDescOwn" = "Pelayan anda sendiri ditetapkan, jadi setiap tapak melaluinya.";
 "saveLogs" = "Simpan log";
 "shareOnlineCount" = "Kira saya dalam jumlah pengguna dalam talian";
-"shareOnlineCountDesc" = "Menghantar nombor rawak yang berubah setiap kali aplikasi dilancarkan, supaya aplikasi dapat menunjukkan berapa banyak salinan yang sedang berjalan. Nombor ini hanya dihantar semasa perlindungan dihidupkan, jadi ia melalui laluan dilindungi yang sama seperti trafik anda yang lain. Matikan pilihan ini jika anda lebih suka rangkaian anda tidak melihat apa-apa langsung daripada Shroudly.";
+"shareOnlineCountDesc" = "Menghantar nombor rawak yang berubah setiap kali aplikasi dilancarkan, supaya aplikasi dapat menunjukkan berapa banyak salinan yang sedang berjalan. Nombor ini hanya dihantar semasa perlindungan dihidupkan, jadi ia melalui laluan dilindungi yang sama seperti trafik anda yang lain. Matikan pilihan ini jika anda lebih suka rangkaian anda tidak melihat apa-apa langsung daripada Shroudly. Bersamanya dihantar negara tempat anda berada, dan pelayan menambah bandar yang dilihat oleh Cloudflare untuk sambungan itu: kedua-duanya hanya disimpan dalam memori selagi anda dikira, dan peta hanya menunjukkan berapa banyak yang terbuka di setiap bandar.";
 "siteListHint" = "Satu domain bagi setiap baris. Subdomain disertakan secara automatik (discord.com juga merangkumi cdn.discord.com).";
 "siteListLabel" = "Laman yang dihalakan melalui Shroudly";
 "siteOpenNow" = "terbuka sekarang";
@@ -290,8 +290,8 @@
 "upload" = "Muat naik";
 "uptime" = "Masa aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Skrin Perlindungan baharu: peta dengan negara anda diserlahkan, status di atas, dan di bawah dari mana tapak dibuka dengan Mula / Henti.\nLima tab, seperti di komputer: Perlindungan, Laluan, Statistik, Log dan Tetapan; Perihal dan Ikuti ada dalam Tetapan.\nHalaman Laluan baharu: laluan yang boleh diambil tapak, mengikut urutan Shroudly mencubanya, dan laluan setiap tapak.\nSuis pantas untuk iklan, terus pada skrin Perlindungan.";
-"whatsNewMac" = "Skrin Perlindungan baharu: peta dengan negara anda diserlahkan, status di atas, dan di bawah dari mana tapak dibuka dengan Mula / Henti.\nLaluan ada di bar sisi; warna dan ikon sama seperti di komputer.\nHalaman Laluan baharu: laluan yang boleh diambil tapak, mengikut urutan Shroudly mencubanya, dan laluan setiap tapak; hantar tapak melalui Tor atau kembalikan dari situ.\nSuis pantas untuk iklan dan Tor sebagai jalan terakhir, terus pada skrin Perlindungan.";
+"whatsNewApple" = "Peta menunjukkan di mana Shroudly sedang dibuka sekarang, sebagai peta haba mengikut negara dan bandar: hanya nombor, tiada apa-apa tentang sesiapa.";
+"whatsNewMac" = "Peta menunjukkan di mana Shroudly sedang dibuka sekarang, sebagai peta haba mengikut negara dan bandar: hanya nombor, tiada apa-apa tentang sesiapa.";
 "whatsNewOk" = "Faham";
 "whatsNewTitle" = "Apa yang baharu dalam {version}";
 "youAreIn" = "Anda di sini";

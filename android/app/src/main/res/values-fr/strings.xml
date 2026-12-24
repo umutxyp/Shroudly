@@ -332,7 +332,7 @@
     <string name="shareApp">Partager Shroudly</string>
     <string name="shareAppText">Shroudly {version} pour Android, pour ouvrir les sites et applis bloqués. Pour l’installer, ouvrez ce fichier ; si le téléphone le demande, autorisez l’installation d’applis depuis cette source.</string>
     <string name="shareOnlineCount">Me compter dans le total en direct</string>
-    <string name="shareOnlineCountDesc">Envoie un nombre aléatoire, différent à chaque lancement, pour que l’app puisse indiquer combien d’exemplaires tournent. Il n’est envoyé que lorsque la protection est active, et emprunte donc le même chemin protégé que le reste de votre trafic. Désactivez-le si vous préférez que votre réseau ne voie rien de Shroudly.</string>
+    <string name="shareOnlineCountDesc">Envoie un nombre aléatoire, différent à chaque lancement, pour que l’app puisse indiquer combien d’exemplaires tournent. Il n’est envoyé que lorsque la protection est active, et emprunte donc le même chemin protégé que le reste de votre trafic. Désactivez-le si vous préférez que votre réseau ne voie rien de Shroudly. Le pays où vous êtes l\'accompagne, et le serveur y ajoute la ville que Cloudflare voit pour la connexion : les deux ne sont gardés qu\'en mémoire tant que vous êtes compté, et la carte ne montre que combien sont ouverts dans chaque ville.</string>
     <string name="showNotifications">Afficher les notifications</string>
     <string name="siteListHint">Un domaine par ligne. Les sous-domaines sont inclus automatiquement (discord.com couvre aussi cdn.discord.com).</string>
     <string name="siteListLabel">Sites passant par Shroudly</string>
@@ -408,7 +408,7 @@
     <string name="upload">Envoi</string>
     <string name="uptime">Durée d’activité</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Nouvel écran Protection : une carte avec ton pays en surbrillance, l\'état en haut et, en bas, d\'où s\'ouvrent les sites avec Démarrer / Arrêter.\nCinq onglets, comme sur l\'ordinateur : Protection, Itinéraires, Statistiques, Journaux et Réglages ; À propos et Suivre sont dans Réglages.\nNouvelle page Itinéraires : les chemins qu\'un site peut prendre, dans l\'ordre où Shroudly les essaie, et celui de chaque site ; envoie un site par Tor ou reviens en arrière depuis là.\nInterrupteurs rapides pour les pubs et pour Tor en dernier recours, directement sur l\'écran Protection.</string>
+    <string name="whatsNewAndroid">La carte montre où Shroudly est ouvert en ce moment, en carte de chaleur par pays et par ville : seulement des nombres, rien sur personne.</string>
     <string name="whatsNewOk">Compris</string>
     <string name="whatsNewTitle">Nouveautés de la {version}</string>
     <string name="youAreIn">Vous êtes ici</string>

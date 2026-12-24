@@ -332,7 +332,7 @@
     <string name="shareApp">Shroudly parve bike</string>
     <string name="shareAppText">Shroudly {version} ji bo Android, ji bo vekirina malper û sepanên astengkirî. Ji bo sazkirinê vê pelê veke; heke telefon bipirse, destûrê bide sazkirina sepanan ji vê çavkaniyê.</string>
     <string name="shareOnlineCount">Min jî têxe hejmara zindî</string>
-    <string name="shareOnlineCountDesc">Hejmareke rasthatî ya ku her carê sepan vedibe diguhere dişîne, da ku sepan nîşan bide çend kopî dixebitin. Ew tenê dema parastin çalak e tê şandin, ji ber vê yekê ew jî wekî trafîka te ya din di heman rêya parastî de diçe. Heke tu dixwazî tora te qet tiştekî ji Shroudly nebîne, vê neçalak bike.</string>
+    <string name="shareOnlineCountDesc">Hejmareke rasthatî ya ku her carê sepan vedibe diguhere dişîne, da ku sepan nîşan bide çend kopî dixebitin. Ew tenê dema parastin çalak e tê şandin, ji ber vê yekê ew jî wekî trafîka te ya din di heman rêya parastî de diçe. Heke tu dixwazî tora te qet tiştekî ji Shroudly nebîne, vê neçalak bike. Welatê ku tu lê yî jî bi wê re diçe, û server bajarê ku Cloudflare ji bo girêdanê dibîne lê zêde dike: herdu tenê heta ku tu têyî hejmartin di bîrê de têne girtin, û nexşe tenê nîşan dide ka li her bajarî çend vekirî ne.</string>
     <string name="showNotifications">Agahdariyan nîşan bide</string>
     <string name="siteListHint">Di her rêzê de domainek. Binedomain bi xweber tê de ne (discord.com cdn.discord.com jî dihewîne).</string>
     <string name="siteListLabel">Malperên ku di ser Shroudly re diçin</string>
@@ -408,7 +408,7 @@
     <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
-    <string name="whatsNewAndroid">Ekrana parastinê ya nû: nexşeyek ku welatê te tê de ronî ye, rewş li jor, û li jêr malper ji ku vedibin bi Dest pê bike / Rawestîne.\nWek li ser komputerê pênc tab: Parastin, Rê, Statîstîk, Tomar û Mîheng; Derbar û Bişopîne di Mîhengan de ne.\nRûpela Rê ya nû: riyên ku malperek dikare bigire, bi rêza ku Shroudly diceribîne, û riya her malperê; ji wir malperekê bi Tor bişîne an vegerîne.\nGuhêrkerên bilez ji bo reklaman û Tor wek riya dawî, rasterast li ser ekrana parastinê.</string>
+    <string name="whatsNewAndroid">Nexşe nîşan dide ku Shroudly niha li ku derê vekirî ye, wek nexşeya germê li gorî welat û bajar: tenê hejmar, tiştek li ser kesî tune.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
     <string name="youAreIn">Tu li vir î</string>

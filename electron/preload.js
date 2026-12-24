@@ -138,6 +138,7 @@ contextBridge.exposeInMainWorld('electron', {
   removeSiteListListener: () => ipcRenderer.removeAllListeners('sitelist:changed'),
   getOnlineCount: () => ipcRenderer.invoke('presence:get'),
   refreshOnlineCount: () => ipcRenderer.invoke('presence:refresh'),
+  getOnlineMap: () => ipcRenderer.invoke('presence:map'),
   onOnlineCount: (cb) => ipcRenderer.on('presence:count', (e, n) => cb(n)),
   removeOnlineCountListener: () => ipcRenderer.removeAllListeners('presence:count'),
 

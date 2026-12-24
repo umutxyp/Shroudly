@@ -82,4 +82,8 @@ enum ProviderMessage: String {
     /* {}: the user said yes to Tor (ContentView's card, issue #77): the
      * last way out starts now, and is kept allowed (TorAsk.approvedKey). */
     case torYes
+    /* {"online": n, "countries": {...}, "cities": [...]}: how many are open
+     * in each country and city now (server/stats /v1/map), asked through
+     * the engine while counted; {} otherwise. For the map's heat. */
+    case map
 }

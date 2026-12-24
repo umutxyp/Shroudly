@@ -332,7 +332,7 @@
     <string name="shareApp">Share Shroudly</string>
     <string name="shareAppText">Shroudly {version} for Android, to open blocked sites and apps. To install it, open this file; if the phone asks, allow installing apps from this source.</string>
     <string name="shareOnlineCount">Count me in the live total</string>
-    <string name="shareOnlineCountDesc">Sends a random number that changes every launch, so the app can show how many copies are running. It is only sent while protection is on, so it travels the same protected path as the rest of your traffic. Turn it off if you would rather your network saw nothing from Shroudly at all.</string>
+    <string name="shareOnlineCountDesc">Sends a random number that changes every launch, so the app can show how many copies are running. It is only sent while protection is on, so it travels the same protected path as the rest of your traffic. Turn it off if you would rather your network saw nothing from Shroudly at all. The country you are in goes with it, and the server adds the city Cloudflare sees for the connection: both are held only in memory while you are counted, and the map shows only how many are open in each city.</string>
     <string name="showNotifications">Show notifications</string>
     <string name="siteListHint">One domain per line. Subdomains are included automatically (discord.com also covers cdn.discord.com).</string>
     <string name="siteListLabel">Sites routed through Shroudly</string>
@@ -408,7 +408,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">New Protection screen: a map with your country lit, how things stand on top, and where sites open from with Start / Stop at the bottom.\nFive tabs, as on the computer: Protection, Routes, Statistics, Logs and Settings; About and Follow are in Settings.\nNew Routes page: the ways a site can take, in the order Shroudly tries them, and the way each site took; send a site through Tor or back from there.\nQuick switches for ads and for Tor as the last way out, right on the Protection screen.</string>
+    <string name="whatsNewAndroid">The map shows where Shroudly is open right now, as a heat map by country and city: only numbers, nothing about anyone.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
     <string name="youAreIn">You are here</string>

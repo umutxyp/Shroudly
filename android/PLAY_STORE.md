@@ -408,7 +408,7 @@ functionality is available without special access). Hesap ya da giriş yok.
 Uygulamanın bize gönderdiği tek şey **canlı kullanıcı sayımıdır** ve
 masaüstüyle birebir aynıdır:
 
-- **Ne gönderiliyor:** yalnızca `{"id":"<rastgele kimlik>"}`. Kimlik, koruma
+- **Ne gönderiliyor:** `{"id":"<rastgele kimlik>","cc":"<ülke>"}` (2.7.16'dan önce yalnızca kimlik). Kimlik, koruma
   her başladığında yeniden üretilen rastgele bir UUID'dir; telefonda hiçbir
   yere yazılmaz, cihazdan, hesaptan ya da kullanıcıdan türetilmez. Telefonun
   modeli, Android sürümü ya da konumu gönderilmez: istek, başlıklarıyla
@@ -420,7 +420,13 @@ masaüstüyle birebir aynıdır:
   gönderilmez. Ayarlar → "Count me in the live total" kapatılırsa hiç
   gönderilmez (varsayılan: açık, masaüstündeki gibi).
 - **Kimlikle ilişkilendirilmez:** hesap yok; sunucu erişim günlüğü tutmaz ve
-  Cloudflare tüneli arkasında olduğu için IP adresini zaten görmez.
+  programı Cloudflare'in ilettiği IP adresini okumaz.
+- **Harita (2.7.16):** istekte iki harfli ülke kodu da vardır; sunucu,
+  Cloudflare'in bağlantı için bildirdiği şehri ekler ve ikisini yalnızca
+  bellekte tutar. Play'e bu sürüm gönderilmeden ÖNCE Veri güvenliği formunda
+  "Yaklaşık konum" işaretlenmeli: toplanır, geçici işlenir (ephemeral),
+  isteğe bağlı, amaç: uygulama işlevi; paylaşılmaz. App Store'da da gizlilik
+  etiketine "Coarse Location" (kimliğe bağlı değil) eklenmeli.
 - **Saklanmaz:** sunucu yalnızca kimliği ve en son ne zaman görüldüğünü,
   sayım sürdükçe tutar (yeniden başlarken sayım kaybolmasın diye aynı listeyi
   diskine de yazar). Kimlik, Durdur'a basılınca hemen, uygulama sessizce
@@ -475,7 +481,7 @@ remote VPN server. No traffic is sent to any server operated by us; every
 connection goes from the device directly to the site or service the user's
 app contacts. The only request the app itself sends to us is an optional,
 anonymous online count while the tunnel is on: a random id made fresh for
-each session (never stored on the device), which the user can turn off in
+each session (never stored on the device) and the two-letter country code, which the user can turn off in
 Settings.
 
 The tunnel endpoint is on the device itself, so data from the device to the
@@ -603,8 +609,9 @@ Good to know
 - Some blocks (for example a site that is down, or an IP address that is
   blocked outright) cannot be fixed by reshaping connections.
 - While protection is on, the app joins an anonymous live count of running
-  copies (a random id that changes every session, nothing else). You can
-  turn it off in Settings.
+  copies (a random id that changes every session, and your country); a map
+  shows how many are open in each country and city. You can turn it off in
+  Settings.
 
 Privacy: https://github.com/umutxyp/Shroudly#privacy
 ```
@@ -654,7 +661,8 @@ Bilmenizde yarar var
 - Bazı engeller (örneğin kapalı bir site ya da doğrudan engellenmiş bir IP
   adresi) bağlantıların biçimini değiştirerek aşılamaz.
 - Koruma açıkken uygulama, çalışan kopyaların anonim canlı sayımına katılır
-  (her oturumda değişen rastgele bir kimlik, başka hiçbir şey). Ayarlar'dan
+  (her oturumda değişen rastgele bir kimlik ve ülkeniz); harita, her ülkede
+  ve şehirde kaç uygulamanın açık olduğunu gösterir. Ayarlar'dan
   kapatabilirsiniz.
 
 Gizlilik: https://github.com/umutxyp/Shroudly#privacy

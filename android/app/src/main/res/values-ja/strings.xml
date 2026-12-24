@@ -332,7 +332,7 @@
     <string name="shareApp">Shroudly を共有</string>
     <string name="shareAppText">ブロックされたサイトやアプリを開くための Android 版 Shroudly {version}。インストールするにはこのファイルを開き、スマートフォンに尋ねられたらこの提供元からのアプリのインストールを許可してください。</string>
     <string name="shareOnlineCount">オンライン人数に自分を含める</string>
-    <string name="shareOnlineCountDesc">起動ごとに変わるランダムな番号を送り、何台が動いているかを表示できるようにします。保護がオンのときだけ送られるので、ほかの通信と同じ保護された経路を通ります。ネットワークに Shroudly の通信を一切見せたくない場合はオフにしてください。</string>
+    <string name="shareOnlineCountDesc">起動ごとに変わるランダムな番号を送り、何台が動いているかを表示できるようにします。保護がオンのときだけ送られるので、ほかの通信と同じ保護された経路を通ります。ネットワークに Shroudly の通信を一切見せたくない場合はオフにしてください。あわせて今いる国も送られ、サーバーは Cloudflare がその接続に見る都市を加えます。どちらもカウントされている間だけメモリに保持され、地図には各都市でいくつ開いているかだけが表示されます。</string>
     <string name="showNotifications">通知を表示</string>
     <string name="siteListHint">1 行に 1 つのドメイン。サブドメインは自動的に含まれます（discord.com は cdn.discord.com も対象）。</string>
     <string name="siteListLabel">Shroudly を経由するサイト</string>
@@ -408,7 +408,7 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">新しい保護画面: 現在地の国を強調した地図、上に状態、下にサイトがどこから開くかと開始 / 停止ボタン。\nコンピューターと同じ 5 つのタブ: 保護、経路、統計、ログ、設定。情報とフォローは設定にあります。\n新しい経路ページ: サイトが通れる方法を Shroudly が試す順に表示し、各サイトの方法も表示。そこからサイトを Tor 経由にしたり戻したりできます。\n広告と最後の手段としての Tor のクイックスイッチを保護画面に。</string>
+    <string name="whatsNewAndroid">地図に、Shroudly が今どこで開いているかを国と都市ごとのヒートマップで表示します。数だけで、個人に関する情報はありません。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
     <string name="youAreIn">現在地</string>

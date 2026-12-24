@@ -332,7 +332,7 @@
     <string name="shareApp">Shroudlyን አጋራ</string>
     <string name="shareAppText">የታገዱ ጣቢያዎችን እና መተግበሪያዎችን ለመክፈት Shroudly {version} ለAndroid። ለመጫን ይህን ፋይል ይክፈቱ፤ ስልኩ ከጠየቀ ከዚህ ምንጭ መተግበሪያዎችን መጫን ይፍቀዱ።</string>
     <string name="shareOnlineCount">እኔንም በቀጥታ ድምሩ ውስጥ መቁጠር</string>
-    <string name="shareOnlineCountDesc">መተግበሪያው ምን ያህል ቅጂዎች እየሰሩ እንደሆነ ማሳየት እንዲችል በእያንዳንዱ ጅምር የሚቀየር የዘፈቀደ ቁጥር ይልካል። የሚላከው ጥበቃ በርቶ እያለ ብቻ ነው፤ ስለዚህ እንደ ሌላው ትራፊክዎ በዚያው በተጠበቀ መንገድ ይጓዛል። አውታረ መረብዎ ከShroudly ምንም ነገር እንዳያይ ከመረጡ ይህን ያጥፉት።</string>
+    <string name="shareOnlineCountDesc">መተግበሪያው ምን ያህል ቅጂዎች እየሰሩ እንደሆነ ማሳየት እንዲችል በእያንዳንዱ ጅምር የሚቀየር የዘፈቀደ ቁጥር ይልካል። የሚላከው ጥበቃ በርቶ እያለ ብቻ ነው፤ ስለዚህ እንደ ሌላው ትራፊክዎ በዚያው በተጠበቀ መንገድ ይጓዛል። አውታረ መረብዎ ከShroudly ምንም ነገር እንዳያይ ከመረጡ ይህን ያጥፉት። ከእሱ ጋር ያሉበት አገር ይላካል፤ አገልጋዩም Cloudflare ለግንኙነቱ የሚያየውን ከተማ ያክላል፦ ሁለቱም እርስዎ እስከሚቆጠሩ ድረስ ብቻ በማህደረ ትውስታ ይያዛሉ፣ ካርታውም በእያንዳንዱ ከተማ ስንት እንደተከፈቱ ብቻ ያሳያል።</string>
     <string name="showNotifications">ማሳወቂያዎችን ማሳየት</string>
     <string name="siteListHint">በእያንዳንዱ መስመር አንድ ዶሜይን። ንዑስ ዶሜይኖች በራስ-ሰር ይካተታሉ (discord.com cdn.discord.comንም ያካትታል)።</string>
     <string name="siteListLabel">በShroudly በኩል የሚያልፉ ድረ-ገጾች</string>
@@ -408,7 +408,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">አዲስ የጥበቃ ማያ፦ አገርዎን የሚያጎላ ካርታ፣ ከላይ ሁኔታው፣ ከታች ጣቢያዎች የሚከፈቱበት ቦታ ከጀምር / አቁም ጋር።\nእንደ ኮምፒውተሩ አምስት ትሮች፦ ጥበቃ፣ መንገዶች፣ ስታቲስቲክስ፣ ምዝግቦች እና ቅንብሮች፤ ስለ እና ተከተሉ በቅንብሮች ውስጥ ናቸው።\nአዲስ የመንገዶች ገጽ፦ አንድ ጣቢያ ሊሄድባቸው የሚችሉ መንገዶች Shroudly በሚሞክራቸው ቅደም ተከተል፣ እና የእያንዳንዱ ጣቢያ መንገድ፤ ከዚያ ጣቢያን በTor ይላኩ ወይም ይመልሱ።\nለማስታወቂያዎች እና ለመጨረሻው መውጫ Tor ፈጣን ማብሪያዎች በቀጥታ በጥበቃ ማያ ላይ።</string>
+    <string name="whatsNewAndroid">ካርታው Shroudly አሁን የት እንደተከፈተ በአገርና በከተማ የሙቀት ካርታ ያሳያል፦ ቁጥሮች ብቻ፣ ስለ ማንም ምንም የለም።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
     <string name="youAreIn">እዚህ ነዎት</string>
