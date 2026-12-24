@@ -9,6 +9,7 @@ import {
   Download, ExternalLink, FileText, Globe, HandHeart, Heart, Info, Languages, Link, LoaderCircle, Lock, Minus, Power, RefreshCw,
   Palette, ScrollText, Scissors, Search, Settings, Shield, ShieldAlert, ShieldCheck, Shuffle, Sparkles, Square, Trash2,
   TriangleAlert, Type, Users, X, Zap, Wifi, Gamepad2, MessageSquare, SlidersVertical, List, Flag, Cable, Smartphone,
+  ArrowRight, Server, Route, ShieldBan, Cpu, Activity, Eye,
 } from 'lucide-react';
 
 function wrap(Lucide, strokeWidth = 1.75) {
@@ -21,13 +22,6 @@ function wrap(Lucide, strokeWidth = 1.75) {
 
 export const ShieldIcon = wrap(Shield);
 
-/* Shroudly's logo in one colour (public/tab-mark.png, made by
- * scripts/logo/make-tab.py), for the Protection tab: a mask over currentColor,
- * so it takes the colour the other icons beside it take. */
-export function LogoIcon({ className = 'h-4 w-4', style, ...rest }) {
-  const mask = "url('./tab-mark.png') center / contain no-repeat";
-  return <span className={`inline-block shrink-0 bg-current ${className}`} style={{ WebkitMask: mask, mask, ...style }} aria-hidden {...rest} />;
-}
 export const ShieldCheckIcon = wrap(ShieldCheck);
 export const ShieldAlertIcon = wrap(ShieldAlert);
 export const ChartIcon = wrap(ChartColumn);
@@ -81,3 +75,12 @@ export const SlidersIcon = wrap(SlidersVertical);
 export const ListIcon = wrap(List);
 export const FlagIcon = wrap(Flag);
 export const PowerThinIcon = wrap(Power);
+
+/* The map design (2.7.15): the Routes page, its ways, the quick switches. */
+export const ArrowRightIcon = wrap(ArrowRight);
+export const ServerIcon = wrap(Server);
+export const RouteIcon = wrap(Route);
+export const AdsOffIcon = wrap(ShieldBan);
+export const CpuIcon = wrap(Cpu);
+export const ActivityIcon = wrap(Activity);
+export const EyeIcon = wrap(Eye);

@@ -9,24 +9,28 @@ import UIKit
  * (res/values, values-night): each one a light and a dark value, taken from
  * the look in use: the system's, or the one picked in Settings (Look). */
 enum Theme {
-    static let background = pair(0xF3F6FB, 0x070B16)
-    static let card = pair(0xFFFFFF, 0x0E1526)
+    static let background = pair(0xF3F6FB, 0x0B101B)
+    static let card = pair(0xFFFFFF, 0x111727)
     /* The chosen accent (Settings, Accent.swift); sky by default. */
     static var accent: Color { Accent.current }
     static let off = Color(white: 0.35)
-    static let secondaryText = pair(0x46536B, 0x9AA8C7)
+    static let secondaryText = pair(0x46536B, 0x9AA3B5)
     // Text, its quieter shades, lines, the raised surface, the states and
     // the corner radii.
-    static let text = pair(0x0B1220, 0xEAF0FF)
-    static let faintText = pair(0x626E87, 0x7D8BAB)
-    static let line = pair(0x0F1E3C, 0x94AAD2, lightAlpha: 0.09, darkAlpha: 0.13)
-    static let lineStrong = pair(0x0F1E3C, 0x94AAD2, lightAlpha: 0.17, darkAlpha: 0.24)
-    static let cardRaised = pair(0xEBF0F8, 0x19243B)
-    static let ok = pair(0x047857, 0x34D399)
-    static let warn = pair(0xB45309, 0xFBBF24)
+    static let text = pair(0x0B1220, 0xE7EBF3)
+    static let faintText = pair(0x626E87, 0x8892A6)
+    static let line = pair(0x0F1E3C, 0x8CA0C8, lightAlpha: 0.09, darkAlpha: 0.14)
+    static let lineStrong = pair(0x0F1E3C, 0x8CA0C8, lightAlpha: 0.17, darkAlpha: 0.25)
+    static let cardRaised = pair(0xEBF0F8, 0x161E30)
+    static let ok = pair(0x047857, 0x3CCF91)
+    static let warn = pair(0xB45309, 0xF2B44B)
+    // The map (WorldMap.swift), as the desktop's map colours (app/globals.css).
+    static let mapSea = pair(0xEEF2F8, 0x0B101B)
+    static let mapLand = pair(0xD9E0EC, 0x1A2234)
+    static let mapHomeOn = pair(0xB6E3CF, 0x1F4A44)
+    static let mapHomeWarn = pair(0xF0D9B0, 0x4A3D22)
+    static let mapHomeOff = pair(0xC5CFE0, 0x27324A)
     static let danger = pair(0xC8211F, 0xF87171)
-    /* The orb (PowerOrb): its edge and the shadow under it, lighter by day. */
-    static let orbEdge = pair(0x0F1E3C, 0xFFFFFF, lightAlpha: 0.10, darkAlpha: 0.22)
     static let shadow = pair(0x0F1E3C, 0x000000, lightAlpha: 0.16, darkAlpha: 0.45)
     static let radius: CGFloat = 18
     static let radiusSmall: CGFloat = 12

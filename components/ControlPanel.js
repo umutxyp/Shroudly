@@ -3,8 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { exitWithPlace } from './exitPlace';
-import { BugIcon, CableIcon, CheckIcon, GamepadIcon, MessageIcon, PhoneIcon, PowerThinIcon, SpinnerIcon, WifiIcon, ZapIcon } from './icons';
+import { ArrowDownIcon, ArrowUpIcon, BugIcon, CableIcon, GlobeIcon, PhoneIcon, ShieldCheckIcon, ShieldIcon, SpinnerIcon, WifiIcon } from './icons';
+import WorldMap, { flagOf } from './WorldMap';
+import SitesPanel from './SitesPanel';
+import useConnections from './useConnections';
+import { duration, fmtInt, rate } from './fmt';
 import ReportDialog from './ReportDialog';
+import QuickModes from './QuickModes';
 import useReportOffered from './useReportOffered';
 import Toast from './Toast';
 import ClampedText from './ClampedText';
@@ -12,7 +17,7 @@ import { proxyNotice, PROXY_ACTIONS } from './proxyNotice';
 import { OWN_SERVER_WHY } from './ownServerText';
 import { bytesIn } from './StatsPanel';
 
-export default function ControlPanel({ dpiStatus, onStatusChange }) {
+export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
   const { t, language, isRTL } = useLanguage();
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState(null);
@@ -123,207 +128,328 @@ export default function ControlPanel({ dpiStatus, onStatusChange }) {
     : act('startDPI', 'protectionStarted', 'startFailed'));
 
   // On but not working (browsers not going through it, or the user's own
-  // server not answering): the circle in amber, as the title.
+  // server not answering): amber, as the title.
   const warned = notRouting || !!ownServerDown;
   const busy = loading || starting;
   const look = warned ? 'warn' : active ? 'on' : busy ? 'busy' : 'off';
-  const orbLabel = busy ? (active ? t('stopping') : t('starting')) : active ? t('stop') : t('start');
+  const powerLabel = busy ? (active ? t('stopping') : t('starting')) : active ? t('stop') : t('start');
   const net = active ? netLabel(dpiStatus.net, language, t) : null;
-  const modes = Array.isArray(dpiStatus.modes) ? dpiStatus.modes : [];
   const last = active && !warned && !offline ? dpiStatus.lastOpened : null;
+  const working = active && !warned && !offline && !starting;
+
+  // The country this network is in (Cloudflare's trace, engine-manager.js),
+  // remembered for the map while protection is off.
+  const loc = active && dpiStatus.net && /^[A-Z]{2}$/.test(dpiStatus.net.loc || '') ? dpiStatus.net.loc : null;
+  const [lastLoc, setLastLoc] = useState(null);
+  useEffect(() => {
+    try {
+      if (loc) { localStorage.setItem('shroudly_mapLoc', loc); setLastLoc(loc); }
+      else setLastLoc((p) => p || (/^[A-Z]{2}$/.test(localStorage.getItem('shroudly_mapLoc') || '') ? localStorage.getItem('shroudly_mapLoc') : null));
+    } catch {}
+  }, [loc]);
+  const home = loc || lastLoc;
+  const homeName = placeName(home, language);
+  // The user's own server, while it carries the traffic: a line to its country.
+  const exitLoc = ownServerExit && /^[A-Z]{2}$/.test(ownServerExit.loc || '') ? ownServerExit.loc : null;
+
+  // Download and upload speed, from the counters the status brings every second.
+  const [speed, setSpeed] = useState({ down: [], up: [] });
+  const prev = useRef(null);
+  useEffect(() => {
+    const s = dpiStatus.stats || {};
+    const now = Date.now();
+    const p = prev.current;
+    prev.current = { at: now, down: Number(s.bytesDown) || 0, up: Number(s.bytesUp) || 0 };
+    if (!active) { setSpeed({ down: [], up: [] }); return; }
+    if (!p || now - p.at < 400) return;
+    const sec = (now - p.at) / 1000;
+    const d = Math.max(0, (prev.current.down - p.down) / sec);
+    const u = Math.max(0, (prev.current.up - p.up) / sec);
+    setSpeed((o) => ({ down: [...o.down, d].slice(-40), up: [...o.up, u].slice(-40) }));
+  }, [dpiStatus.stats, active]);
+
+  const wide = useWide();
+  const { data } = useConnections(active && wide);
+
+  const stateTitle = notRouting ? t('notWorkingYet') : ownServerDown ? t('ownServerDown') : ownProxy ? t('ownProxyTitle') : nationalOnly ? t('nationalOnlyTitle') : offline ? t('noInternet') : active ? t('protected') : starting ? t('starting') : t('notProtected');
+  const stateColor = warned || offline ? 'var(--warn)' : active ? 'var(--ok)' : starting ? 'var(--text-dim)' : 'var(--warn)';
+  const StateIcon = active && !warned && !offline ? ShieldCheckIcon : ShieldIcon;
+
+  const detail = notRouting ? (
+    <ClampedText text={t(pn ? pn.body : 'proxyFailedBody', pn ? pn.params : undefined)} lines={5}
+                 className="text-[13px] leading-snug" style={{ color: 'var(--text-dim)' }} />
+  ) : starting ? null : repair && repair.missing ? (
+    <p className="m-0 text-[13px] leading-snug wrap-anywhere" style={{ color: 'var(--warn)' }}>
+      {t('repairFilesMissing', { files: repair.missing.join(', ') })}{' '}
+      <a href="https://github.com/umutxyp/Shroudly/releases/latest" target="_blank" rel="noreferrer"
+         className="font-semibold underline">{t('repairDownload')}</a>
+    </p>
+  ) : ownServerDown ? (
+    <p className="m-0 text-[13px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>
+      {t('ownServerDownBody', {
+        server: ownServerDown.server,
+        why: t(OWN_SERVER_WHY[ownServerDown.why] || 'ownServerWhyProtocol'),
+        path: [t('navSettings'), t('tabSharing'), t('ownServer')].join(isRTL ? ' ← ' : ' → '),
+      })}
+    </p>
+  ) : nationalOnly ? (
+    <p className="m-0 text-[13px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>
+      {t('nationalOnlyBody')}{' '}
+      <a href={`https://github.com/umutxyp/Shroudly/wiki/Shutdowns-${language}`} target="_blank" rel="noreferrer"
+         className="font-semibold underline">{t('nationalOnlyHelp')}</a>
+    </p>
+  ) : failed ? (
+    <p className="m-0 text-[13px] leading-snug wrap-anywhere" style={{ color: 'var(--warn)' }}>{t('startFailedBody', { repair: t('repairApp') })}</p>
+  ) : ownProxy || offline || (!active && (dpiStatus.blocked || !wide)) ? (
+    <p className="m-0 text-[13px] leading-snug wrap-anywhere" style={{ color: !active && dpiStatus.blocked ? 'var(--warn)' : 'var(--text-dim)' }}>
+      {ownProxy ? t('ownProxyBody') : offline ? t('noInternetBody') : dpiStatus.blocked ? t('securityStatus') : t('dpiBypassStopped')}
+    </p>
+  ) : null;
+
+  const lastResortLine = lastResort && (
+    <p className="m-0 text-[12px] leading-snug wrap-anywhere" style={{ color: lastResort.state === 'failed' ? 'var(--warn)' : 'var(--text-faint)' }}>
+      {lastResort.state === 'ready' ? t('lastResortReady')
+        : lastResort.state === 'failed' ? t('lastResortFailed')
+        : lastResort.state === 'downloading' ? t('lastResortDownloading', { progress: lastResort.progress || 0 })
+        : t('lastResortStarting', { progress: lastResort.progress || 0 })}
+    </p>
+  );
+
+  const torAskCard = torAsk != null && (
+    <div data-tor-ask className="b-card p-4">
+      <p className="m-0 text-[14px] font-semibold leading-snug wrap-anywhere" style={{ color: 'var(--text)' }}>
+        {t('torAskTitle', { host: torAsk || '…' })}
+      </p>
+      <p className="mt-1 mb-0 text-[12px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>
+        {t('torAskCard', { host: torAsk || '…' })}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <button type="button" disabled={torAnswering} onClick={() => answerTor(true)}
+                className="btn btn-primary rounded-[8px] px-4 py-2 text-[13px] font-semibold">
+          <span className="min-w-0 wrap-anywhere">{t('torAskYes')}</span>
+        </button>
+        <button type="button" disabled={torAnswering} onClick={() => answerTor(false)}
+                className="btn btn-ghost rounded-[8px] px-4 py-2 text-[13px] font-semibold">
+          <span className="min-w-0 wrap-anywhere">{t('torAskNo')}</span>
+        </button>
+      </div>
+    </div>
+  );
+
+  // What fixes it, when something is wrong: Repair, or the one button for
+  // the proxy (proxyNotice.js).
+  const fixButtons = (failed && !(repair && repair.missing)) || fix ? (
+    <div ref={buttonsRef} className="flex w-full flex-col items-center gap-3">
+      {failed && !(repair && repair.missing) && (
+        <button type="button" onClick={runRepair} disabled={repair === 'busy'} aria-busy={repair === 'busy'}
+                className="btn btn-warn w-full max-w-xs rounded-[10px] px-5 py-3 text-[14px] font-semibold">
+          {repair === 'busy' && <SpinnerIcon className="spin h-[16px] w-[16px]" />}
+          <span className="min-w-0 wrap-anywhere">{t('repairApp')}</span>
+        </button>
+      )}
+      {fix && (
+        <button type="button" onClick={runFix} disabled={fixing} aria-busy={fixing} data-proxy-action={pn.action}
+                className="btn btn-primary w-full max-w-xs rounded-[10px] px-5 py-3 text-[14px] font-semibold">
+          {fixing && <SpinnerIcon className="spin h-[16px] w-[16px]" />}
+          <span className="min-w-0 wrap-anywhere">{t(fix.label)}</span>
+        </button>
+      )}
+    </div>
+  ) : null;
+
+  // Telling us what does not work, after Shroudly itself went wrong.
+  const reportLink = reportOn && (
+    <div className="flex justify-center">
+      <button type="button" onClick={() => setReportOpen(true)} data-report-link
+              className="row-hover inline-flex max-w-xs items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-[12.5px] font-medium"
+              style={{ color: 'var(--text-dim)' }}>
+        <BugIcon className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+        <span className="min-w-0 wrap-anywhere">{t('reportLink')}</span>
+      </button>
+    </div>
+  );
+
+  // The one switch: Stop (quiet) while on, Start (the accent) while off.
+  const power = (extra = '') => (
+    <button type="button" data-power data-tour="power"
+            onClick={onClick} disabled={busy || repair === 'busy'} aria-busy={busy}
+            aria-label={powerLabel} title={powerLabel}
+            className={`power-btn ${active ? 'btn btn-ghost' : 'btn btn-primary'} ${extra}`} data-look={look}>
+      {busy && <SpinnerIcon className="spin h-4 w-4" />}
+      <span className="min-w-0 truncate">{busy ? powerLabel : active ? t('powerStop') : t('powerStart')}</span>
+    </button>
+  );
+
+  const place = (size, cc = home) => (
+    <span className="flex min-w-0 items-center gap-2.5">
+      {cc ? <Flag cc={cc} size={size} /> : <GlobeIcon className="h-5 w-5" style={{ color: 'var(--text-faint)' }} />}
+      <span className="truncate">{(cc === home ? homeName : placeName(cc, language)) || t('unknownPlace')}</span>
+    </span>
+  );
+  // Where sites see the user: the own server's country while it carries the
+  // traffic, else the user's own place.
+  const fromLoc = working && exitLoc ? exitLoc : home;
+
+  const totalBytes = ((dpiStatus.stats && dpiStatus.stats.bytesUp) || 0) + ((dpiStatus.stats && dpiStatus.stats.bytesDown) || 0);
+  const tiles = [
+    [fmtInt(dpiStatus.opened || 0, language), t('homeSitesOpened'), 'opened'],
+    [duration((dpiStatus.stats && dpiStatus.stats.uptime) || 0, language), t('uptime'), 'uptime'],
+    [bytesIn(totalBytes, language), t('dataTransferred'), 'bytes'],
+  ];
+  const curDown = speed.down.length ? speed.down[speed.down.length - 1] : 0;
+  const curUp = speed.up.length ? speed.up[speed.up.length - 1] : 0;
+  const mapLabel = homeName ? t('mapAria', { country: homeName }) : t('mapAriaWorld');
+  const technique = last && last.strategy ? last.strategy : '—';
+  const seenIp = ownServerExit ? exitWithPlace(ownServerExit.ip, ownServerExit.loc, language) : t('yourOwnIp');
+
+  const notices = (
+    <>
+      {torAskCard}
+      {fixButtons}
+      {reportLink}
+    </>
+  );
 
   return (
     <>
       {toast && <Toast message={toast.message} detail={toast.detail} type={toast.type} onClose={closeToast} />}
+      <h1 className="sr-only">{t('navProtection')}</h1>
 
-      {/* The B design: the screen's name and the network on top, the one
-          round button, the state in large type, the modes at work, the last
-          site opened. */}
-      <div className="b-page power-panel flex min-h-full flex-col">
-        {/* The page's name for screen readers only: the tab bar already
-            says where you are, and a small word over the button looked lost.
-            The network, when on, in a quiet pill in the middle. */}
-        <div className="flex min-h-[26px] items-center justify-center">
-          <h1 className="sr-only">{t('navProtection')}</h1>
-          {net && (
-            <span className="b-net flex min-w-0 shrink items-center gap-1.5 text-[12px]" style={{ color: 'var(--text-dim)' }}>
-              <net.Icon className="h-3.5 w-3.5" />
-              <span className="truncate">{net.text}</span>
-            </span>
-          )}
-        </div>
-
-        <div className="flex flex-col items-center gap-[18px] py-2">
-          {/* The round button starts and stops, for the mouse, the keyboard
-              and screen readers alike. */}
-          <div className="b-halo flex items-center justify-center" data-look={look}>
-            <button type="button" data-orb data-tour="power"
-                    onClick={onClick} disabled={busy || repair === 'busy'} aria-busy={busy}
-                    aria-label={orbLabel} title={orbLabel}
-                    className="b-orb flex flex-col items-center justify-center gap-2" data-look={look}>
-              {busy ? <SpinnerIcon className="spin h-10 w-10" /> : <PowerThinIcon className="h-10 w-10" />}
-              <span className="b-orb-label">{busy ? '' : active ? t('orbOn') : t('orbOff')}</span>
-            </button>
-          </div>
-
-          {/* Status text */}
-          <div ref={statusRef} className="flex w-full max-w-sm flex-col gap-1.5 text-center" aria-live="polite">
-            <h2 className="b-state wrap-anywhere"
-                style={{ color: notRouting || ownServerDown ? 'var(--warn)' : 'var(--text)' }}>
-              {notRouting ? t('notWorkingYet') : ownServerDown ? t('ownServerDown') : ownProxy ? t('ownProxyTitle') : nationalOnly ? t('nationalOnlyTitle') : offline ? t('noInternet') : active ? t('protected') : starting ? t('starting') : t('notProtected')}
-            </h2>
-            {notRouting ? (
-              <ClampedText text={t(pn ? pn.body : 'proxyFailedBody', pn ? pn.params : undefined)} lines={5}
-                           className="text-[13px] leading-snug" style={{ color: 'var(--text-dim)' }} />
-            ) : starting ? null : repair && repair.missing ? (
-              <p className="m-0 text-[13px] leading-snug wrap-anywhere" style={{ color: 'var(--warn)' }}>
-                {t('repairFilesMissing', { files: repair.missing.join(', ') })}{' '}
-                <a href="https://github.com/umutxyp/Shroudly/releases/latest" target="_blank" rel="noreferrer"
-                   className="font-semibold underline">{t('repairDownload')}</a>
+      {wide ? (
+        <div className="pp" data-look={look}>
+          <SitesPanel active={active} data={data} />
+          <section className="pp-main">
+            <WorldMap className="pp-map" home={home} to={exitLoc} tone={look === 'on' ? 'on' : look === 'off' ? 'off' : 'warn'} zoom={3.4} label={mapLabel} />
+            <div className="pp-head" ref={statusRef} aria-live="polite">
+              <h2 className="pp-place">{place(26)}</h2>
+              <p className="pp-state" style={{ color: stateColor }}>
+                <StateIcon className="h-4 w-4" />
+                <span className="min-w-0 wrap-anywhere">{stateTitle}{net ? <span style={{ color: 'var(--text-dim)' }}> · {net.text}</span> : null}</span>
               </p>
-            ) : ownServerDown ? (
-              <p className="m-0 text-[13px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>
-                {t('ownServerDownBody', {
-                  server: ownServerDown.server,
-                  why: t(OWN_SERVER_WHY[ownServerDown.why] || 'ownServerWhyProtocol'),
-                  path: [t('navSettings'), t('tabSharing'), t('ownServer')].join(isRTL ? ' ← ' : ' → '),
-                })}
-              </p>
-            ) : nationalOnly ? (
-              <p className="m-0 text-[13px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>
-                {t('nationalOnlyBody')}{' '}
-                <a href={`https://github.com/umutxyp/Shroudly/wiki/Shutdowns-${language}`} target="_blank" rel="noreferrer"
-                   className="font-semibold underline">{t('nationalOnlyHelp')}</a>
-              </p>
-            ) : failed ? (
-              <p className="m-0 text-[13px] leading-snug wrap-anywhere" style={{ color: 'var(--warn)' }}>{t('startFailedBody', { repair: t('repairApp') })}</p>
-            ) : (
-              <p className="m-0 text-[13px] leading-snug" style={{ color: !active && dpiStatus.blocked ? 'var(--warn)' : 'var(--text-dim)' }}>
-                {ownProxy ? t('ownProxyBody') : offline ? t('noInternetBody') : ownServerExit ? t('ownServerExit', { ip: exitWithPlace(ownServerExit.ip, ownServerExit.loc, language) })
-                  : active ? null : dpiStatus.blocked ? t('securityStatus') : t('dpiBypassStopped')}
-              </p>
-            )}
-            {lastResort && (
-              <p className="m-0 text-[12px] leading-snug wrap-anywhere" style={{ color: lastResort.state === 'failed' ? 'var(--warn)' : 'var(--text-faint)' }}>
-                {lastResort.state === 'ready' ? t('lastResortReady')
-                  : lastResort.state === 'failed' ? t('lastResortFailed')
-                  : lastResort.state === 'downloading' ? t('lastResortDownloading', { progress: lastResort.progress || 0 })
-                  : t('lastResortStarting', { progress: lastResort.progress || 0 })}
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* While it works: what it did, in three numbers that move (blocked
-            sites opened, how long it has run, the traffic it carried). */}
-        {active && !warned && !offline && !starting && (
-          <div className="b-card flex gap-3 p-4" data-home-tiles>
-            {[[fmtInt(dpiStatus.opened || 0, language), t('homeSitesOpened'), 'opened'],
-              [duration((dpiStatus.stats && dpiStatus.stats.uptime) || 0, language), t('uptime'), 'uptime'],
-              [bytesIn(((dpiStatus.stats && dpiStatus.stats.bytesUp) || 0) + ((dpiStatus.stats && dpiStatus.stats.bytesDown) || 0), language), t('dataTransferred'), 'bytes']].map(([v, l, k]) => (
-              <div key={k} data-tile={k} className="flex min-w-0 flex-1 flex-col items-center gap-1 text-center">
-                <span className="b-stat truncate font-semibold" dir="ltr">{v}</span>
-                <span className="text-[11.5px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>{l}</span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {torAsk != null && (
-          <div data-tor-ask className="b-card p-4">
-            <p className="m-0 text-[14px] font-semibold leading-snug wrap-anywhere" style={{ color: 'var(--text)' }}>
-              {t('torAskTitle', { host: torAsk || '…' })}
-            </p>
-            <p className="mt-1 mb-0 text-[12px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>
-              {t('torAskCard', { host: torAsk || '…' })}
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" disabled={torAnswering} onClick={() => answerTor(true)}
-                      className="btn btn-primary rounded-full px-4 py-2 text-[13px] font-semibold">
-                <span className="min-w-0 wrap-anywhere">{t('torAskYes')}</span>
-              </button>
-              <button type="button" disabled={torAnswering} onClick={() => answerTor(false)}
-                      className="btn btn-ghost rounded-full px-4 py-2 text-[13px] font-semibold">
-                <span className="min-w-0 wrap-anywhere">{t('torAskNo')}</span>
-              </button>
+              {detail && <div className="pp-detail">{detail}</div>}
+              {lastResortLine}
+              {power('px-6')}
             </div>
-          </div>
-        )}
-
-        {/* What fixes it, when something is wrong: Repair, or the one button
-            for the proxy (proxyNotice.js). */}
-        <div ref={buttonsRef} className="flex w-full flex-col items-center gap-3 empty:hidden">
-          {failed && !(repair && repair.missing) && (
-            <button type="button" onClick={runRepair} disabled={repair === 'busy'} aria-busy={repair === 'busy'}
-                    className="btn btn-warn w-full max-w-xs rounded-full px-5 py-3 text-[14px] font-semibold">
-              {repair === 'busy' && <SpinnerIcon className="spin h-[16px] w-[16px]" />}
-              <span className="min-w-0 wrap-anywhere">{t('repairApp')}</span>
-            </button>
-          )}
-          {fix && (
-            <button type="button" onClick={runFix} disabled={fixing} aria-busy={fixing} data-proxy-action={pn.action}
-                    className="btn btn-primary w-full max-w-xs rounded-full px-5 py-3 text-[14px] font-semibold">
-              {fixing && <SpinnerIcon className="spin h-[16px] w-[16px]" />}
-              <span className="min-w-0 wrap-anywhere">{t(fix.label)}</span>
-            </button>
-          )}
+            <div className="pp-notices empty:hidden">{notices}</div>
+            {working && (
+              <div className="pp-strip" data-home-tiles>
+                <div className="pp-cell" data-tile="state">
+                  <span className="pp-cell-v flex items-center gap-1.5" style={{ color: 'var(--ok)' }}><ShieldCheckIcon className="h-4 w-4" />{t('protected')}</span>
+                  <span className="pp-cell-k num">{duration((dpiStatus.stats && dpiStatus.stats.uptime) || 0, language)}</span>
+                </div>
+                <div className="pp-cell" data-tile="opened">
+                  <span className="pp-cell-k">{t('homeSitesOpened')}</span>
+                  <span className="pp-cell-v num">{fmtInt(dpiStatus.opened || 0, language)}</span>
+                </div>
+                <div className="pp-cell pp-cell-wide" data-tile="ip">
+                  <span className="pp-cell-k">{t('sitesSeeIp')}</span>
+                  <span className="pp-cell-v truncate" dir="auto">{seenIp}</span>
+                </div>
+                <div className="pp-cell" data-tile="technique">
+                  <span className="pp-cell-k">{t('techniqueLabel')}</span>
+                  <span className="pp-cell-v truncate" dir="ltr">{technique}</span>
+                </div>
+                <div className="pp-cell" data-tile="bytes">
+                  <span className="pp-cell-k">{t('dataTransferred')}</span>
+                  <span className="pp-cell-v num">{bytesIn(totalBytes, language)}</span>
+                </div>
+                <div className="pp-cell pp-speed" data-tile="speed">
+                  <span className="pp-cell-k">{t('download')} · {t('upload')}</span>
+                  <span className="pp-cell-v num flex flex-wrap gap-x-3 text-[13px]">
+                    <span className="inline-flex items-center gap-1"><ArrowDownIcon className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />{rate(curDown, language)}</span>
+                    <span className="inline-flex items-center gap-1"><ArrowUpIcon className="h-3.5 w-3.5" style={{ color: 'var(--ok)' }} />{rate(curUp, language)}</span>
+                  </span>
+                  <Spark down={speed.down} up={speed.up} />
+                </div>
+              </div>
+            )}
+          </section>
         </div>
-
-        {/* The modes this computer has: on ones filled, off ones outlined. */}
-        {modes.length > 0 && (
-          <div className="flex flex-wrap justify-center gap-2">
-            {modes.map((m) => {
-              const Icon = MODE_ICONS[m.id];
-              return (
-                <span key={m.id} data-mode={m.id} data-on={m.on ? '1' : '0'} className="b-chip" >
-                  {Icon && <Icon className="h-3.5 w-3.5" />}
-                  <span className="min-w-0 wrap-anywhere">{modeName(t, m.id)}</span>
-                </span>
-              );
-            })}
+      ) : (
+        <div className="pm" data-look={look}>
+          <WorldMap className="pm-map" home={home} to={exitLoc} tone={look === 'on' ? 'on' : look === 'off' ? 'off' : 'warn'} zoom={4.2} label={mapLabel} />
+          <div className="pm-top b-card" ref={statusRef} aria-live="polite">
+            <p className="pm-state" data-look={look} style={{ color: stateColor }}>
+              <StateIcon className="h-[18px] w-[18px]" />
+              <span className="min-w-0 wrap-anywhere">{stateTitle}</span>
+            </p>
+            {working ? (
+              <div className="pm-tiles" data-home-tiles>
+                {tiles.map(([v, l, k]) => (
+                  <div key={k} data-tile={k} className="flex min-w-0 flex-1 flex-col items-center gap-0.5 text-center">
+                    <span className="num truncate text-[16px] font-semibold" dir="ltr">{v}</span>
+                    <span className="text-[11.5px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>{l}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (detail || lastResortLine) ? (
+              <div className="pm-detail">{detail}{lastResortLine}</div>
+            ) : null}
+            {working && lastResortLine && <div className="pm-detail">{lastResortLine}</div>}
           </div>
-        )}
-
-        {/* The last blocked site opened. */}
-        {last && last.host && (
-          <div className="b-card flex items-center gap-3 px-4 py-3.5" data-last-opened>
-            <span className="b-tick flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full">
-              <CheckIcon className="h-4 w-4" />
-            </span>
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="truncate text-[14px] font-semibold" dir="auto">{t('lastOpenedTitle', { host: last.host })}</span>
-              <span className="truncate text-[12px]" style={{ color: 'var(--text-dim)' }}>
-                {/* A site opened with a technique already known has no time of its own. */}
-                {Number.isFinite(last.ms) ? t('lastOpenedVia', { strategy: last.strategy || '—', time: seconds(last.ms, language) })
-                  : last.strategy ? t('lastOpenedKnown', { strategy: last.strategy }) : t('wasBlocked')}
+          <div className="pm-notices empty:hidden">{notices}</div>
+          <QuickModes modes={dpiStatus.modes} onChanged={onStatusChange} onMessage={onMessage} variant="chips" />
+          <div className="pm-card b-card">
+            <span className="text-[12px]" style={{ color: 'var(--text-faint)' }}>{active ? t('sitesOpenFrom') : t('youAreIn')}</span>
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-[15px] font-semibold">{place(26, fromLoc)}</span>
+                <span className="truncate text-[12.5px]" dir="auto" style={{ color: 'var(--text-dim)' }}>
+                  {[working && ownServerExit && ownServerExit.ip, net && net.text, working && !ownServerExit && last && last.strategy, working && duration((dpiStatus.stats && dpiStatus.stats.uptime) || 0, language)].filter(Boolean).join(' · ')}
+                </span>
               </span>
             </div>
-            <span className="shrink-0 text-[12px]" style={{ color: 'var(--text-faint)' }}>{ago(last.at, language)}</span>
+            {power('w-full justify-center')}
           </div>
-        )}
-
-        {/* Telling us what does not work, after Shroudly itself went wrong. */}
-        {reportOn && (
-          <div className="flex justify-center">
-            <button type="button" onClick={() => setReportOpen(true)} data-report-link
-                    className="row-hover inline-flex max-w-xs items-center gap-1.5 rounded-full px-3 py-1.5 text-[12.5px] font-medium"
-                    style={{ color: 'var(--text-dim)' }}>
-              <BugIcon className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-              <span className="min-w-0 wrap-anywhere">{t('reportLink')}</span>
-            </button>
-          </div>
-        )}
-        {reportOpen && <ReportDialog onClose={() => setReportOpen(false)} />}
-      </div>
+        </div>
+      )}
+      {reportOpen && <ReportDialog onClose={() => setReportOpen(false)} />}
     </>
   );
 }
 
-const MODE_ICONS = { apps: GamepadIcon, advanced: ZapIcon, discord: MessageIcon };
-function modeName(t, id) {
-  if (id === 'apps') return t('appModeLabel').replace(/\s*[(（][^)）]*[)）]\s*$/, '');
-  if (id === 'advanced') return t('advancedRowTitle');
-  return t('discordModeLabel');
+/* The window is wide enough for the site list beside the map. */
+function useWide() {
+  const q = '(min-width: 980px)';
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setWide(m.matches);
+    on();
+    m.addEventListener?.('change', on);
+    return () => m.removeEventListener?.('change', on);
+  }, []);
+  return wide;
+}
+
+/* Download (accent) and upload (green) over the last 40 seconds. */
+function Spark({ down, up }) {
+  const W = 220; const H = 30;
+  const max = Math.max(1, ...down, ...up);
+  const line = (v) => (v.length < 2 ? '' : v.map((x, i) => `${i ? 'L' : 'M'}${((i / (v.length - 1)) * W).toFixed(1)} ${(H - 2 - (x / max) * (H - 4)).toFixed(1)}`).join(''));
+  const d = line(down); const u = line(up);
+  return (
+    <svg className="pp-spark" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden>
+      {d && <path d={`${d}L${W} ${H}L0 ${H}Z`} className="spark-fill" />}
+      {d && <path d={d} className="spark-down" />}
+      {u && <path d={u} className="spark-up" />}
+    </svg>
+  );
+}
+
+/* A country's flag: the picture where the system draws flag emoji, else its
+ * two letters in a small box (Windows draws no flags). */
+export function Flag({ cc, size = 22 }) {
+  const [emoji, setEmoji] = useState(true);
+  useEffect(() => { setEmoji(!/^win/i.test(window.electron?.platform || '') && !/Windows/i.test(navigator.userAgent || '')); }, []);
+  if (!/^[A-Z]{2}$/.test(cc || '')) return null;
+  if (!emoji) return <span className="flag-code" style={{ fontSize: Math.round(size * 0.42), height: Math.round(size * 0.74), minWidth: size }} aria-hidden>{cc}</span>;
+  return <span className="flag-emoji" style={{ fontSize: Math.round(size * 0.92) }} aria-hidden>{flagOf(cc)}</span>;
+}
+
+function placeName(cc, language) {
+  if (!/^[A-Z]{2}$/.test(cc || '')) return '';
+  try { return new Intl.DisplayNames([language || 'en', 'en'], { type: 'region' }).of(cc) || cc; } catch { return cc; }
 }
 
 /* The network, as the system names it: Wi-Fi, mobile data, a VPN, or
@@ -331,8 +457,6 @@ function modeName(t, id) {
  * only a device name (en0, eth0). */
 function netLabel(n, language, t) {
   if (!n) return null;
-  let place = '';
-  try { place = n.loc ? new Intl.DisplayNames([language], { type: 'region' }).of(n.loc) || '' : ''; } catch {}
   let kind = null;
   const name = String(n.name || '');
   if (n.kind === 'Wi-Fi') kind = { Icon: WifiIcon, text: 'Wi-Fi' };
@@ -341,35 +465,5 @@ function netLabel(n, language, t) {
   else if (name && !/^(en|eth|eno|enp|ens|wl|wlan|wlp|utun|tun|tap|pdp_ip|rmnet|ww|bridge|br)\d/i.test(name)) {
     kind = { Icon: /wi-?fi|wlan|wireless|kablosuz/i.test(name) ? WifiIcon : CableIcon, text: name };
   }
-  const text = [kind && kind.text, place].filter(Boolean).join(' · ');
-  return text ? { Icon: kind ? kind.Icon : WifiIcon, text } : null;
-}
-
-function fmtInt(n, language) {
-  try { return new Intl.NumberFormat(language).format(n); } catch { return String(n); }
-}
-function unit(n, u, language) {
-  let s;
-  try { s = new Intl.NumberFormat(language, { style: 'unit', unit: u, unitDisplay: 'short', maximumFractionDigits: 1 }).format(n); } catch { return `${n} ${u[0]}`; }
-  // Turkish and Azerbaijani write "2 sa 14 dk", not "2 sa. 14 dk.".
-  return /^(tr|az)\b/.test(language) ? s.replace(/\.$/, '') : s;
-}
-function duration(ms, language) {
-  const min = Math.floor(ms / 60000);
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  return h ? `${unit(h, 'hour', language)} ${unit(m, 'minute', language)}` : unit(m, 'minute', language);
-}
-function seconds(ms, language) {
-  return Number.isFinite(ms) && ms >= 0 ? unit(Math.round(ms / 100) / 10, 'second', language) : '—';
-}
-/* "now", "3 min ago", in the user's language. */
-function ago(at, language) {
-  const sec = Math.max(0, Math.round((Date.now() - (at || Date.now())) / 1000));
-  try {
-    const rtf = new Intl.RelativeTimeFormat(language, { numeric: 'auto', style: 'short' });
-    if (sec < 45) return rtf.format(0, 'second');
-    if (sec < 3600) return rtf.format(-Math.round(sec / 60), 'minute');
-    return rtf.format(-Math.round(sec / 3600), 'hour');
-  } catch { return ''; }
+  return kind ? { Icon: kind.Icon, text: kind.text } : null;
 }

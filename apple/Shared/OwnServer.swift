@@ -209,12 +209,20 @@ enum OwnServer {
     /* The address sites see now, asked of Cloudflare's trace page the way any
      * app's connection goes (through the tunnel, the engine and the server). */
     static func exitAddress(session: URLSession = .shared, timeout: TimeInterval = 10) async -> String? {
+        guard let t = await trace(session: session, timeout: timeout) else { return nil }
+        return withPlace(t.ip, t.cc)
+    }
+
+    /* The address and its country (nil if unknown) from the same page: the
+     * map's line to the server's country, and where the device is when no
+     * server of the user's own carries the traffic. */
+    static func trace(session: URLSession = .shared, timeout: TimeInterval = 10) async -> (ip: String, cc: String?)? {
         var req = URLRequest(url: URL(string: "https://cloudflare.com/cdn-cgi/trace")!, cachePolicy: .reloadIgnoringLocalAndRemoteCacheData, timeoutInterval: timeout)
         req.httpMethod = "GET"
         guard let (data, resp) = try? await session.data(for: req), (resp as? HTTPURLResponse)?.statusCode == 200 else { return nil }
         let page = String(decoding: data, as: UTF8.self)
         guard let ip = traceIp(page) else { return nil }
-        return withPlace(ip, traceLoc(page))
+        return (ip, traceLoc(page))
     }
 
     /* The engine's --upstream-file, readable by this process alone (0600

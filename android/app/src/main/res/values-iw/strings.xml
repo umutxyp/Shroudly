@@ -190,9 +190,7 @@
     <string name="inactive">לא פעיל</string>
     <string name="language">שפה</string>
     <string name="languageSystem">ברירת המחדל של המערכת</string>
-    <string name="lastOpenedKnown">היה חסום · עם {strategy}</string>
     <string name="lastOpenedTitle">{host} נפתח</string>
-    <string name="lastOpenedVia">היה חסום · עם {strategy}, {time}</string>
     <string name="lastResort">כשום דבר אחר לא עובד: רשת Tor</string>
     <string name="lastResortAsks">Shroudly שואל אתכם לפני השימוש הראשון.</string>
     <string name="lastResortDesc">אתר ששום טכניקה לא פותחת עובר דרך Tor, שאליו מגיעים דרך Snowflake: החיבורים של מתנדבים, ובהם כל מי שהפעיל את „לעזור לאנשים במדינות עם צנזורה”. איטי יותר, וחלק מהאתרים מבקשים ממבקרים שמגיעים מ-Tor לפתור קפצ\'ה. Tor מופעל רק כשאתר צריך אותו.</string>
@@ -223,6 +221,9 @@
     <string name="logsTries">{count} ניסיונות</string>
     <string name="logsWarnings">אזהרות</string>
     <string name="madeBy">מוצר של Codeshare Technology Ltd</string>
+    <string name="mapAria">מפה: אתה ב{country}</string>
+    <string name="mapAriaWorld">מפת העולם</string>
+    <string name="modeAds">פרסומות</string>
     <string name="nationalOnlyBody">החיבור לשאר העולם מנותק; אתרים בתוך המדינה עדיין נפתחים. אף אפליקציה או VPN לא יכולים לעקוף את זה. Shroudly ימשיך מעצמו כשהחיבור יחזור.</string>
     <string name="nationalOnlyHelp">מה עוד יכול לעזור</string>
     <string name="nationalOnlyTitle">רק הרשת של המדינה הזו עובדת</string>
@@ -230,6 +231,7 @@
     <string name="navInfo">אודות</string>
     <string name="navLogs">יומנים</string>
     <string name="navProtection">הגנה</string>
+    <string name="navRoutes">דרכים</string>
     <string name="navSettings">הגדרות</string>
     <string name="navStats">נתונים</string>
     <string name="netMobile">נתונים סלולריים</string>
@@ -242,8 +244,6 @@
     <string name="onlineNowDesc">אנשים שמשתמשים ב-Shroudly ברגע זה, בכל העולם</string>
     <string name="openSourceDesc">Shroudly הוא תוכנה חינמית בקוד פתוח ברישיון MIT: כל אחד יכול לקרוא, לבדוק ולבנות את הקוד שלו.</string>
     <string name="openSourceTitle">קוד פתוח</string>
-    <string name="orbOff">כבוי</string>
-    <string name="orbOn">פועל</string>
     <string name="ownServer">שרת משלכם</string>
     <string name="ownServerDesc">כל האתרים עוברים דרך שרת שתבחרו: הדביקו את הקישור שלו מסוג SOCKS5, HTTP, Shadowsocks, VLESS או Trojan. בזמן ניתוק אינטרנט, שרת בתוך המדינה שעדיין מגיע לעולם הוא דרך החוצה. השרת הזה רואה אילו אתרים אתם פותחים: השתמשו רק בשרת שאתם סומכים עליו.</string>
     <string name="ownServerDown">השרת שלכם לא עובד</string>
@@ -269,8 +269,13 @@
     <string name="ownServerWhyRefused">הוא דחה את החיבור</string>
     <string name="ownServerWhySilent">שום דבר לא חזר; ייתכן שהסיסמה או השיטה שגויות</string>
     <string name="ownServerWhyTls">הוא עונה, אבל שום אתר לא עבר דרכו</string>
+    <string name="powerStart">הפעל</string>
+    <string name="powerStop">עצור</string>
     <string name="protected_">מוגן</string>
     <string name="protectionStopped">ההגנה הופסקה</string>
+    <string name="rememberedDesc">אתרים שנפתחו מאז שההגנה התחילה, והדרך של כל אחד.</string>
+    <string name="rememberedEmpty">עדיין אף אתר לא היה צריך את Shroudly. פתח אתר והוא יופיע כאן.</string>
+    <string name="rememberedTitle">אתרים לפי דרך</string>
     <string name="reopenAppsHint">אפליקציות שכבר היו פתוחות: אם אחת לא מתחברת, סגרו אותה ופתחו אותה שוב פעם אחת.</string>
     <string name="reportAgree">אני מסכים/ה לשלוח את הדיווח עם יומן האפליקציה, ומקבל/ת את מדיניות הפרטיות.</string>
     <string name="reportBadContact">יש להזין כתובת אימייל שאת/ה קורא/ת. כתובות זמניות או מומצאות ושמות טלגרם אינם מתקבלים.</string>
@@ -296,9 +301,33 @@
     <string name="reportTitle">משהו לא עובד?</string>
     <string name="reportWhat">מה לא עובד, ומה עשיתם באותו רגע?</string>
     <string name="reportWhatHint">לפחות 80 תווים, במילים שלך: מה לא עובד, איפה, ומה עשית כשזה קרה.</string>
+    <string name="routeAddServer">הוסף שרת</string>
     <string name="routeAllDesc">כל האתרים עוברים דרך Shroudly ומקבלים את ה-DNS המוצפן שלו, כך שאתר חסום עובד בלי שצריך לציין אותו מראש. חיבורים שאינם חסומים מועברים ישירות וללא שינוי, כך שהמהירות נשארת כפי שהייתה.</string>
+    <string name="routeChosenSites">אתרים שאתה שולח דרך Tor</string>
+    <string name="routeConnected">מחובר</string>
+    <string name="routeDirect">ישיר</string>
+    <string name="routeEditServer">שנה בהגדרות</string>
+    <string name="routeEverySite">כל אתר עובר דרכו</string>
     <string name="routeListed">רק אתרים מהרשימה</string>
     <string name="routeListedDesc">רק האתרים שלמטה עוברים דרך Shroudly; כל השאר מתחברים ישירות ומשתמשים ב-DNS של ספק האינטרנט. כדאי לבחור באפשרות הזו כדי להשאיר טביעת רגל קטנה ככל האפשר.</string>
+    <string name="routeNotBlocked">לא חסום</string>
+    <string name="routeNotSet">לא נוסף</string>
+    <string name="routeNotUsed">לא בשימוש כל עוד השרת שלך מוגדר</string>
+    <string name="routeOff">כבוי</string>
+    <string name="routeOn">פועל</string>
+    <string name="routeOpened">אתרים שנפתחו</string>
+    <string name="routeOwnServer">שרת משלכם</string>
+    <string name="routeServer">שרת</string>
+    <string name="routeStep">שלב {n}</string>
+    <string name="routeTechnique">ישיר · בטכניקה</string>
+    <string name="routeTechniqueNamed">ישיר · {technique}</string>
+    <string name="routeTor">דרך Tor</string>
+    <string name="routeTorSettings">הגדרות Tor</string>
+    <string name="routeTorTitle">Tor, הדרך האחרונה</string>
+    <string name="routeUnavailable">לא זמין במחשב הזה</string>
+    <string name="routeWhenNeeded">מוכן, רק כשצריך</string>
+    <string name="routesDesc">Shroudly פותח כל אתר קודם ישירות, מהכתובת שלך. אם אף טכניקה לא עוברת, Tor היא הדרך האחרונה. מה שעובד נזכר.</string>
+    <string name="routesDescOwn">השרת שלך מוגדר, ולכן כל אתר עובר דרכו.</string>
     <string name="searchApps">חיפוש אפליקציות</string>
     <string name="shareApp">שיתוף Shroudly</string>
     <string name="shareAppText">Shroudly {version} לאנדרואיד, לפתיחת אתרים ואפליקציות חסומים. כדי להתקין, פתחו את הקובץ הזה; אם הטלפון שואל, אפשרו התקנת אפליקציות מהמקור הזה.</string>
@@ -307,6 +336,10 @@
     <string name="showNotifications">הצגת התראות</string>
     <string name="siteListHint">דומיין אחד בכל שורה. תת-דומיינים נכללים אוטומטית (discord.com כולל גם את cdn.discord.com).</string>
     <string name="siteListLabel">אתרים שמנותבים דרך Shroudly</string>
+    <string name="siteOpenNow">פתוח עכשיו</string>
+    <string name="sitesOpenFrom">האתרים נפתחים מכאן</string>
+    <string name="sitesSeeIp">הכתובת שהאתרים רואים</string>
+    <string name="sitesTor">Tor</string>
     <string name="snowflake">לעזור לאנשים במדינות עם צנזורה</string>
     <string name="snowflakeDevice">לעזור דרך המכשיר הזה</string>
     <string name="snowflakeWhenAndroid">Shroudly עוזר כל עוד ההגנה פועלת והטלפון נטען ברשת Wi-Fi, כך שאין צריכת סוללה או גלישה סלולרית. כבוי עד שתפעילו אותו.</string>
@@ -338,6 +371,7 @@
     <string name="tabGeneral">כללי</string>
     <string name="tabSharing">שרת ושיתוף</string>
     <string name="tagline">בלתי נראה. בלתי ניתן לעצירה.</string>
+    <string name="techniqueLabel">טכניקה</string>
     <string name="testing">בודק…</string>
     <string name="theme">ערכת נושא</string>
     <string name="themeDark">כהה</string>
@@ -363,6 +397,7 @@
     <string name="torUsedPhone">{host} נפתח רק דרך רשת Tor, הדרך האחרונה של Shroudly: שום דבר אחר לא עבר ברשת הזו. זה איטי יותר, ויש אתרים שמבקשים captcha; שאר האפליקציות והאתרים שלך ממשיכים כרגיל.</string>
     <string name="torUsedTv">{host} נפתח רק דרך רשת Tor, הדרך האחרונה של Shroudly. סרטונים ממנו עלולים להיטען לאט או באיכות נמוכה יותר; שאר האפליקציות שלך ממשיכות כרגיל.</string>
     <string name="totalCount">סה״כ: {count}</string>
+    <string name="unknownPlace">המיקום עוד לא ידוע</string>
     <string name="updAvailable">גרסה {version} זמינה</string>
     <string name="updDownload">להוריד ולהתקין</string>
     <string name="updDownloading" formatted="false">מוריד את גרסה {version}… {percent}%</string>
@@ -373,8 +408,9 @@
     <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
-    <string name="wasBlocked">היה חסום</string>
-    <string name="whatsNewAndroid">תוקנה קריסה שעלולה הייתה לסגור את Shroudly כשההגנה פועלת.\nכל המסכים עוצבו מחדש כמו במחשב; קל יותר לחפש ביומנים.\nהסטטיסטיקה חזרה לדף הקודם: מהירות הורדה והעלאה בזמן אמת, ארבעת המונים, חיבורים לפי אתר ומי מחובר.\nגשרי Tor: מאות גשרים טריים, מתחדשים כל 24 שעות; ההגדרות מראות כמה יש ומאפשרות לעדכן אותם ידנית.\nחדש בהגדרות ← צבע הדגשה: אפקט זכוכית, עם כרטיסים, כפתורים וסרגל לשוניות שקופים ושוליים מוארים דקים.\nמסך ההגנה ממורכז וגדול יותר, זהה בכל מכשיר.</string>
+    <string name="whatsNewAndroid">מסך הגנה חדש: מפה עם המדינה שלך מודגשת, המצב למעלה, ולמטה מאיפה אתרים נפתחים עם הפעלה / עצירה.\nחמש לשוניות, כמו במחשב: הגנה, דרכים, סטטיסטיקה, יומנים והגדרות; «אודות» ו«עקבו» נמצאים בהגדרות.\nעמוד דרכים חדש: הדרכים שאתר יכול לעבור, בסדר שבו Shroudly מנסה אותן, והדרך של כל אתר; שלח משם אתר דרך Tor או החזר אותו.\nמתגים מהירים לפרסומות ול-Tor כדרך האחרונה, ישר במסך ההגנה.</string>
     <string name="whatsNewOk">הבנתי</string>
     <string name="whatsNewTitle">מה חדש בגרסה {version}</string>
+    <string name="youAreIn">אתה כאן</string>
+    <string name="yourOwnIp">הכתובת שלך</string>
 </resources>

@@ -190,9 +190,7 @@
     <string name="inactive">Işjeň däl</string>
     <string name="language">Dil</string>
     <string name="languageSystem">Ulgamdaky ýaly</string>
-    <string name="lastOpenedKnown">Petiklenipdi · {strategy} bilen</string>
     <string name="lastOpenedTitle">{host} açyldy</string>
-    <string name="lastOpenedVia">Petiklenipdi · {strategy} bilen, {time}</string>
     <string name="lastResort">Başga hiç zat işlemese: Tor ulgamy</string>
     <string name="lastResortAsks">Shroudly ony ilkinji gezek ulanmazdan öň sizden soraýar.</string>
     <string name="lastResortDesc">Hiç bir usulyň açyp bilmedik saýty Tor arkaly açylýar, Tor-a bolsa Snowflake arkaly, ýagny meýletinçileriň birikmeleri arkaly ýetilýär (olaryň arasynda «Senzuraly ýurtlardaky adamlara kömek et» funksiýasyny açanlaryň hemmesi bar). Haýalrak, käbir saýtlar Tor-dan gelenlerden kapça soraýar. Tor diňe bir saýta gerek bolanda işe başlaýar.</string>
@@ -223,6 +221,9 @@
     <string name="logsTries">{count} synanyşyk</string>
     <string name="logsWarnings">Duýduryşlar</string>
     <string name="madeBy">Codeshare Technology Ltd önümi</string>
+    <string name="mapAria">Karta: siz {country} ýurdundasyňyz</string>
+    <string name="mapAriaWorld">Dünýä kartasy</string>
+    <string name="modeAds">Mahabat</string>
     <string name="nationalOnlyBody">Dünýäniň galan bölegi bilen baglanyşyk kesildi; ýurduň içindäki saýtlar entek açylýar. Muny hiç bir programma ýa-da VPN aýlanyp geçip bilmez. Baglanyşyk gaýdyp gelende Shroudly özi dowam edýär.</string>
     <string name="nationalOnlyHelp">Ýene näme kömek edip biler</string>
     <string name="nationalOnlyTitle">Diňe şu ýurduň tory işleýär</string>
@@ -230,6 +231,7 @@
     <string name="navInfo">Maglumat</string>
     <string name="navLogs">Ýazgylar</string>
     <string name="navProtection">Gorag</string>
+    <string name="navRoutes">Ýollar</string>
     <string name="navSettings">Sazlamalar</string>
     <string name="navStats">Statistika</string>
     <string name="netMobile">Mobil internet</string>
@@ -242,8 +244,6 @@
     <string name="onlineNowDesc">Häzir Shroudly-ni ulanýan adamlar, bütin dünýä boýunça</string>
     <string name="openSourceDesc">Shroudly mugt we MIT ygtyýarnamasy boýunça açyk çeşmeli: islendik adam onuň koduny okap, barlap we ýygnap bilýär.</string>
     <string name="openSourceTitle">Açyk çeşme</string>
-    <string name="orbOff">Öçük</string>
-    <string name="orbOn">Açyk</string>
     <string name="ownServer">Öz serweriňiz</string>
     <string name="ownServerDesc">Her bir saýt siziň görkezen serweriňizden geçýär: onuň SOCKS5, HTTP, Shadowsocks, VLESS ýa-da Trojan baglanyşygyny goýuň. Internet öçürilende, ýurduň içinde bolup dünýä bilen henizem baglanyşygy bar serwer çykalga bolup biler. Bu serwer haýsy saýtlary açýandygyňyzy görýär: diňe ynanýan serweriňizi ulanyň.</string>
     <string name="ownServerDown">Öz serweriňiz işlemeýär</string>
@@ -269,8 +269,13 @@
     <string name="ownServerWhyRefused">ol baglanyşykdan ýüz öwürdi</string>
     <string name="ownServerWhySilent">hiç zat gaýdyp gelmedi; parol ýa-da usul nädogry bolup biler</string>
     <string name="ownServerWhyTls">ol jogap berýär, ýöne onuň üsti bilen hiç bir saýt gelmedi</string>
+    <string name="powerStart">Başlat</string>
+    <string name="powerStop">Duruz</string>
     <string name="protected_">Goragly</string>
     <string name="protectionStopped">Gorag togtadyldy</string>
+    <string name="rememberedDesc">Gorag başlanaly bäri açylan sahypalar we olaryň her biriniň ýoly.</string>
+    <string name="rememberedEmpty">Entek hiç bir sahypa Shroudly gerek bolmady. Bir sahypa açyň, ol şu ýerde görüner.</string>
+    <string name="rememberedTitle">Ýola görä sahypalar</string>
     <string name="reopenAppsHint">Öň açyk duran programmalar: biri birikmese, ony ýapyp, bir gezek täzeden açyň.</string>
     <string name="reportAgree">Bu hasabaty programmanyň žurnaly bilen ibermäge razy we gizlinlik syýasatyny kabul edýärin.</string>
     <string name="reportBadContact">Özüňiz okaýan e-poçta salgyny ýazyň. Wagtlaýyn ýa-da oýlanyp tapylan salgylar we Telegram atlary kabul edilmeýär.</string>
@@ -296,9 +301,33 @@
     <string name="reportTitle">Bir zat işlemeýärmi?</string>
     <string name="reportWhat">Näme işlemeýär we şol wagt näme edýärdiňiz?</string>
     <string name="reportWhatHint">Azyndan 80 belgi, öz sözleriňiz bilen: näme işlänok, nirede we şol wagt näme edýärdiňiz.</string>
+    <string name="routeAddServer">Serwer goş</string>
     <string name="routeAllDesc">Her bir saýt Shroudly arkaly geçýär we onuň şifrlenen DNS-ini ulanýar, şonuň üçin petiklenen saýt siz ony öňünden görkezmeseňiz hem işleýär. Petiklenmedik birikmeler hiç üýtgedilmän göni geçirilýär, şonuň üçin tizligiňiz öňküsi ýaly galýar.</string>
+    <string name="routeChosenSites">Tor arkaly iberýän sahypalaryňyz</string>
+    <string name="routeConnected">Birikdi</string>
+    <string name="routeDirect">Göni</string>
+    <string name="routeEditServer">Sazlamalarda üýtget</string>
+    <string name="routeEverySite">Her sahypa şonuň üsti bilen geçýär</string>
     <string name="routeListed">Diňe sanawdaky saýtlar</string>
     <string name="routeListedDesc">Diňe aşakdaky saýtlar Shroudly arkaly geçýär; galan ähli zat göni birikýär we üpjün edijiňiziň DNS-ini ulanýar. Mümkin boldugyça az yz galdyrmak isleseňiz, şuny saýlaň.</string>
+    <string name="routeNotBlocked">Petiklenmedik</string>
+    <string name="routeNotSet">Goşulmadyk</string>
+    <string name="routeNotUsed">Öz serweriňiz goýlanda ulanylmaýar</string>
+    <string name="routeOff">Ýapyk</string>
+    <string name="routeOn">Açyk</string>
+    <string name="routeOpened">Açylan sahypalar</string>
+    <string name="routeOwnServer">Öz serweriňiz</string>
+    <string name="routeServer">Serwer</string>
+    <string name="routeStep">{n}-nji ädim</string>
+    <string name="routeTechnique">Göni · usul bilen</string>
+    <string name="routeTechniqueNamed">Göni · {technique}</string>
+    <string name="routeTor">Tor arkaly</string>
+    <string name="routeTorSettings">Tor sazlamalary</string>
+    <string name="routeTorTitle">Tor, soňky ýol</string>
+    <string name="routeUnavailable">Bu kompýuterde ýok</string>
+    <string name="routeWhenNeeded">Taýýar, diňe gerek bolanda</string>
+    <string name="routesDesc">Shroudly her sahypany ilki göni, öz salgyňyzdan açýar. Hiç bir usul geçmese, soňky ýol Tor. Işlän ýol ýatda saklanýar.</string>
+    <string name="routesDescOwn">Öz serweriňiz goýlan, şonuň üçin her sahypa onuň üsti bilen geçýär.</string>
     <string name="searchApps">Programma gözle</string>
     <string name="shareApp">Shroudly-ni paýlaş</string>
     <string name="shareAppText">Petiklenen saýtlary we programmalary açmak üçin Android üçin Shroudly {version}. Gurmak üçin şu faýly açyň; telefon sorasa, şu çeşmeden programma gurmaga rugsat beriň.</string>
@@ -307,6 +336,10 @@
     <string name="showNotifications">Bildirişleri görkezmek</string>
     <string name="siteListHint">Her setirde bir domen. Kiçi domenler awtomatik goşulýar (discord.com cdn.discord.com-y hem öz içine alýar).</string>
     <string name="siteListLabel">Shroudly arkaly geçýän saýtlar</string>
+    <string name="siteOpenNow">häzir açyk</string>
+    <string name="sitesOpenFrom">Sahypalar şu ýerden açylýar</string>
+    <string name="sitesSeeIp">Sahypalaryň görýän salgysy</string>
+    <string name="sitesTor">Tor</string>
     <string name="snowflake">Senzuraly ýurtlardaky adamlara kömek et</string>
     <string name="snowflakeDevice">Şu enjam arkaly kömek et</string>
     <string name="snowflakeWhenAndroid">Shroudly gorag açyk we telefon Wi-Fi arkaly zarýad alýarka kömek edýär, şonuň üçin batareýany-da, mobil traffigi-de harçlamaýar. Siz açýançaňyz öçük.</string>
@@ -338,6 +371,7 @@
     <string name="tabGeneral">Umumy</string>
     <string name="tabSharing">Serwer we paýlaşmak</string>
     <string name="tagline">Görünmez. Saklanmaz.</string>
+    <string name="techniqueLabel">Usul</string>
     <string name="testing">Barlanýar…</string>
     <string name="theme">Tema</string>
     <string name="themeDark">Garaňky</string>
@@ -363,6 +397,7 @@
     <string name="torUsedPhone">{host} diňe Tor tory arkaly açyldy — bu Shroudly-niň iň soňky ýoly: bu torda başga hiç zat geçmedi. Bu haýalrak, käbir saýtlar kapça soraýar; beýleki programmalaryňyz we saýtlar öňküsi ýaly işleýär.</string>
     <string name="torUsedTv">{host} diňe Tor tory arkaly açyldy — bu Shroudly-niň iň soňky ýoly. Ondaky wideolar haýal ýa-da pes hilde ýüklenip biler; beýleki programmalaryňyz öňküsi ýaly işleýär.</string>
     <string name="totalCount">Jemi: {count}</string>
+    <string name="unknownPlace">Ýerleşýän ýeri entek belli däl</string>
     <string name="updAvailable">{version} wersiýasy elýeterli</string>
     <string name="updDownload">Ýükläp alyň we gurnaň</string>
     <string name="updDownloading" formatted="false">{version} wersiýasy ýüklenýär… {percent}%</string>
@@ -373,8 +408,9 @@
     <string name="upload">Iberiş</string>
     <string name="uptime">Işlän wagty</string>
     <string name="versionLabel">Wersiýa {version}</string>
-    <string name="wasBlocked">Petiklenipdi</string>
-    <string name="whatsNewAndroid">Gorag açyk wagty Shroudly-ni ýapyp bilýän näsazlyk düzedildi.\nÄhli ekranlar kompýuterdäki ýaly täzeden düzüldi; Ýazgylarda gözlemek aňsatlaşdy.\nStatistika köne sahypasyna gaýdyp geldi: göçürip almak we ýüklemek tizligi göni, dört hasaplaýjy, saýtlar boýunça birikmeler we onlaýndakylar.\nTor köprüleri: ýüzlerçe täze köpri, her 24 sagatdan täzelenýär; Sazlamalar olaryň sanyny görkezýär we olary el bilen täzeläp bilýär.\nSazlamalar → Nygtaw reňki bölüminde täze: Suwuk aýna — aýdyň kartlar, düwmeler we inçe ýagty gyraly bellik zolagy.\nGorag ekrany ortada we has uly, her enjamda birmeňzeş.</string>
+    <string name="whatsNewAndroid">Täze gorag ekrany: ýurduňyz bellenen karta, ýokarda ýagdaý, aşakda saýtlaryň nireden açylýandygy we Başla / Togta.\nKompýuterdäki ýaly bäş bölüm: Gorag, Ýollar, Statistika, Ýazgylar we Sazlamalar; «Barada» we «Yzarla» Sazlamalarda.\nTäze «Ýollar» sahypasy: saýtyň ýollary Shroudly-nyň synanyşýan tertibinde we her saýtyň ýoly; şol ýerden saýty Tor arkaly iber ýa-da yzyna al.\nMahabat we iň soňky ýol Tor üçin çalt düwmeler göni gorag ekranynda.</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
+    <string name="youAreIn">Siz şu ýerde</string>
+    <string name="yourOwnIp">Öz salgyňyz</string>
 </resources>

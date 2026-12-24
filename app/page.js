@@ -16,7 +16,10 @@ import { SupportBanner, useSupport } from '../components/Support';
 import { HelpBanner, useHelpNudge } from '../components/HelpBanner';
 import { WhatsNewBanner, useWhatsNew } from '../components/WhatsNew';
 import { useUpdate } from '../components/useUpdate';
-import { ChartIcon, InfoIcon, ListIcon, ShieldCheckIcon, SlidersIcon, UsersIcon } from '../components/icons';
+import RoutesPanel from '../components/RoutesPanel';
+import QuickModes from '../components/QuickModes';
+import Toast from '../components/Toast';
+import { ChartIcon, FileTextIcon, InfoIcon, RouteIcon, ShieldCheckIcon, SlidersIcon, UsersIcon } from '../components/icons';
 import { useLanguage } from '../contexts/LanguageContext';
 
 const CODESHARE_URL = 'https://codeshare.me';
@@ -38,6 +41,12 @@ function Footer({ t }) {
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState('control');
+  // Settings opened on one of its tabs (the Routes page's buttons).
+  const [settingsTab, setSettingsTab] = useState('general');
+  const openTab = (id) => { if (id === 'settings') setSettingsTab('general'); setActiveTab(id); };
+  const openSettings = (tab) => { setSettingsTab(tab || 'general'); setActiveTab('settings'); };
+  const [toast, setToast] = useState(null);
+  const wide = useRail();
   const { t, isLoaded } = useLanguage();
   const [dpiStatus, setDpiStatus] = useState({ active: false, stats: {} });
   const [version, setVersion] = useState(null);
@@ -120,9 +129,10 @@ export default function Home() {
 
   const nav = [
     { id: 'control',  label: t('navProtection'), Icon: ShieldCheckIcon },
+    { id: 'routes',   label: t('navRoutes'),     Icon: RouteIcon },
     { id: 'stats',    label: t('navStats'),      Icon: ChartIcon },
+    { id: 'logs',     label: t('navLogs'),       Icon: FileTextIcon },
     { id: 'settings', label: t('navSettings'),   Icon: SlidersIcon },
-    { id: 'logs',     label: t('navLogs'),       Icon: ListIcon },
     // Follow Shroudly: a tab of its own, not a card deep in About.
     { id: 'follow',   label: t('navFollow'),     Icon: UsersIcon },
     { id: 'info',     label: t('navInfo'),       Icon: InfoIcon },
@@ -139,65 +149,93 @@ export default function Home() {
 
       <Onboarding onNavigate={setActiveTab} />
 
-      {/* Notices sit apart from the header above them, as from the content
-          below; with none showing, the space goes too. One at a time, the
-          first that has something to say (.notices): stacked, a problem, an
-          update and the support card took a small window's whole height,
-          and the status and the Start/Stop button went off the screen. */}
-      <div className="notices pt-3 empty:hidden">
-        <NoticeBanner />
-        {updateFirst && <UpdateBanner />}
-        <BlockedNotice onNavigate={setActiveTab} active={active} proxyInPanel={activeTab === 'control'} />
-        {!updateFirst && !(notRouting && activeTab === 'control') && <UpdateBanner />}
-        <WhatsNewBanner show={activeTab === 'control'} news={news} />
-        <SupportBanner show={supportCard} support={support} onOpen={openSupport} />
-        <HelpBanner show={helpCard} help={help} />
+      {toast && <Toast message={toast.text || toast.message} type={toast.tone === 'danger' ? 'error' : toast.tone || 'warning'} onClose={() => setToast(null)} />}
+
+      {/* The pages on the right on a wide window (names under their icons,
+          then the quick switches), a tab bar at the bottom on a narrow one. */}
+      <div className="app-body">
+        <div className="app-col">
+          {/* Notices sit apart from the header above them, as from the content
+              below; with none showing, the space goes too. One at a time, the
+              first that has something to say (.notices): stacked, a problem, an
+              update and the support card took a small window's whole height,
+              and the status and the Start/Stop button went off the screen. */}
+          <div className="notices pt-3 empty:hidden">
+            <NoticeBanner />
+            {updateFirst && <UpdateBanner />}
+            <BlockedNotice onNavigate={setActiveTab} active={active} proxyInPanel={activeTab === 'control'} />
+            {!updateFirst && !(notRouting && activeTab === 'control') && <UpdateBanner />}
+            <WhatsNewBanner show={activeTab === 'control'} news={news} />
+            <SupportBanner show={supportCard} support={support} onOpen={openSupport} />
+            <HelpBanner show={helpCard} help={help} />
+          </div>
+
+        <main
+          key={activeTab}
+          id="main"
+          data-page={activeTab}
+          className={`scroll rise min-h-0 flex-1 overflow-x-hidden ${activeTab === 'control' ? 'main-full overflow-y-auto' : 'overflow-y-auto px-4 pb-4 sm:px-6 [&>*]:mx-auto [&>*]:w-full [&>*]:max-w-[1040px]'}`}
+        >
+          {activeTab === 'control'  && <ControlPanel dpiStatus={dpiStatus} onStatusChange={refresh} onMessage={setToast} />}
+          {activeTab === 'routes'   && <RoutesPanel dpiStatus={dpiStatus} onOpenSettings={openSettings} />}
+          {activeTab === 'stats'    && <StatsPanel active={active} />}
+          {activeTab === 'settings' && <SettingsPanel active={active} version={version} initialTab={settingsTab} />}
+          {activeTab === 'logs'     && <LogsPanel />}
+          {activeTab === 'follow'   && <div className="b-page b-page-list flex flex-col"><h1 className="b-title wrap-anywhere">{t('navFollow')}</h1><FollowSection /></div>}
+          {activeTab === 'info'     && <><InfoPanel version={version} supportFocus={supportFocus} /><Footer t={t} /></>}
+        </main>
+        </div>
+
+        {wide && (
+          <nav className="rail no-drag" aria-label={t('navSections')}>
+            {nav.map(({ id, label, Icon }) => {
+              const on = activeTab === id;
+              return (
+                <button key={id} type="button" onClick={() => openTab(id)} data-tour={`nav-${id}`}
+                        aria-current={on ? 'page' : undefined} aria-label={label} title={label} className="rail-btn">
+                  <Icon className="h-5 w-5" aria-hidden />
+                  <span className="rail-label" aria-hidden>{label}</span>
+                </button>
+              );
+            })}
+            <span aria-hidden className="rail-sep" />
+            <QuickModes modes={dpiStatus.modes} onChanged={refresh} onMessage={setToast} />
+          </nav>
+        )}
       </div>
 
-      {/* Content */}
-      {/* A maximised window: each screen keeps a readable width, centred,
-          instead of rows stretched from edge to edge (on its own children,
-          so the screens' heights still follow the window's). */}
-      <main
-        key={activeTab}
-        id="main"
-        className="scroll rise min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-4 pb-4 sm:px-5 [&>*]:mx-auto [&>*]:w-full [&>*]:max-w-[760px]"
-      >
-        {activeTab === 'control'  && <ControlPanel dpiStatus={dpiStatus} onStatusChange={refresh} />}
-        {activeTab === 'stats'    && <StatsPanel active={active} />}
-        {activeTab === 'settings' && <SettingsPanel active={active} version={version} />}
-        {activeTab === 'logs'     && <LogsPanel />}
-        {activeTab === 'follow'   && <div className="b-page b-page-list flex flex-col"><h1 className="b-title wrap-anywhere">{t('navFollow')}</h1><FollowSection /></div>}
-        {activeTab === 'info'     && <><InfoPanel version={version} supportFocus={supportFocus} /><Footer t={t} /></>}
-      </main>
-
-      {/* Bottom navigation: a capsule floating over the bottom edge, each tab
-          its icon (the name shows on hover), the same on the phones and the
-          Mac App Store app. */}
-      <div className="dock no-drag shrink-0 px-4 pt-1 sm:px-5"
-           style={{ paddingBottom: 'calc(18px + env(safe-area-inset-bottom, 0px))' }}>
-      <nav className="nav-capsule mx-auto flex w-full max-w-[560px]" aria-label={t('navSections')}>
-        {nav.map(({ id, label, Icon }) => {
-          const on = activeTab === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setActiveTab(id)}
-              data-tour={`nav-${id}`}
-              aria-current={on ? 'page' : undefined}
-              title={label}
-              aria-label={label}
-              className="nav-btn flex min-w-0 flex-1 items-center justify-center px-1"
-            >
-              {/* Icons only (owner, 2.7.12): the name is the tooltip and what a
-                  screen reader says. */}
-              <Icon className="h-[22px] w-[22px]" aria-hidden />
-            </button>
-          );
-        })}
-      </nav>
-      </div>
+      {!wide && (
+        <div className="dock no-drag shrink-0 px-4 pt-1 sm:px-5"
+             style={{ paddingBottom: 'calc(14px + env(safe-area-inset-bottom, 0px))' }}>
+          <nav className="nav-capsule mx-auto flex w-full max-w-[600px]" aria-label={t('navSections')}>
+            {nav.map(({ id, label, Icon }) => {
+              const on = activeTab === id;
+              return (
+                <button key={id} type="button" onClick={() => openTab(id)} data-tour={`nav-${id}`}
+                        aria-current={on ? 'page' : undefined} title={label} aria-label={label}
+                        className="nav-btn flex min-w-0 flex-1 items-center justify-center px-1">
+                  {/* Icons only on a narrow window: the name is the tooltip and
+                      what a screen reader says. */}
+                  <Icon className="h-[22px] w-[22px]" aria-hidden />
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      )}
     </div>
   );
+}
+
+/* Wide enough for the pages down the right side (the rail). */
+function useRail() {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia('(min-width: 760px)');
+    const on = () => setWide(m.matches);
+    on();
+    m.addEventListener?.('change', on);
+    return () => m.removeEventListener?.('change', on);
+  }, []);
+  return wide;
 }

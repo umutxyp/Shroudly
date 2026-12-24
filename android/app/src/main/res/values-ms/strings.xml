@@ -190,9 +190,7 @@
     <string name="inactive">Tidak aktif</string>
     <string name="language">Bahasa</string>
     <string name="languageSystem">Lalai sistem</string>
-    <string name="lastOpenedKnown">Tadinya disekat · dengan {strategy}</string>
     <string name="lastOpenedTitle">{host} dibuka</string>
-    <string name="lastOpenedVia">Tadinya disekat · dengan {strategy}, {time}</string>
     <string name="lastResort">Apabila tiada yang lain berjaya: rangkaian Tor</string>
     <string name="lastResortAsks">Shroudly bertanya dahulu sebelum menggunakannya kali pertama.</string>
     <string name="lastResortDesc">Laman yang tidak dapat dibuka oleh sebarang teknik melalui Tor, yang dicapai melalui Snowflake: sambungan sukarelawan, termasuk semua yang menghidupkan “Bantu orang di negara yang ditapis”. Lebih perlahan, dan sesetengah laman meminta captcha daripada pelawat dari Tor. Tor hanya bermula apabila sesebuah laman memerlukannya.</string>
@@ -223,6 +221,9 @@
     <string name="logsTries">{count} cubaan</string>
     <string name="logsWarnings">Amaran</string>
     <string name="madeBy">Produk Codeshare Technology Ltd</string>
+    <string name="mapAria">Peta: anda di {country}</string>
+    <string name="mapAriaWorld">Peta dunia</string>
+    <string name="modeAds">Iklan</string>
     <string name="nationalOnlyBody">Sambungan ke seluruh dunia terputus; laman dalam negara masih terbuka. Tiada aplikasi atau VPN yang dapat melepasinya. Shroudly akan meneruskan sendiri apabila sambungan kembali.</string>
     <string name="nationalOnlyHelp">Apa yang masih boleh membantu</string>
     <string name="nationalOnlyTitle">Hanya rangkaian negara ini yang berfungsi</string>
@@ -230,6 +231,7 @@
     <string name="navInfo">Perihal</string>
     <string name="navLogs">Log</string>
     <string name="navProtection">Perlindungan</string>
+    <string name="navRoutes">Laluan</string>
     <string name="navSettings">Tetapan</string>
     <string name="navStats">Statistik</string>
     <string name="netMobile">Data mudah alih</string>
@@ -242,8 +244,6 @@
     <string name="onlineNowDesc">Orang yang sedang menggunakan Shroudly sekarang, di seluruh dunia</string>
     <string name="openSourceDesc">Shroudly percuma dan bersumber terbuka di bawah lesen MIT: sesiapa sahaja boleh membaca, mengaudit dan membina kodnya.</string>
     <string name="openSourceTitle">Sumber terbuka</string>
-    <string name="orbOff">Mati</string>
-    <string name="orbOn">Hidup</string>
     <string name="ownServer">Pelayan sendiri</string>
     <string name="ownServerDesc">Setiap laman melalui pelayan yang anda tetapkan: tampal pautan SOCKS5, HTTP, Shadowsocks, VLESS atau Trojan miliknya. Semasa internet diputuskan, pelayan dalam negara yang masih sampai ke dunia ialah jalan keluar. Pelayan itu nampak laman yang anda buka: guna hanya pelayan yang anda percayai.</string>
     <string name="ownServerDown">Pelayan sendiri anda tidak berfungsi</string>
@@ -269,8 +269,13 @@
     <string name="ownServerWhyRefused">ia menolak sambungan</string>
     <string name="ownServerWhySilent">tiada apa yang kembali; kata laluan atau kaedahnya mungkin salah</string>
     <string name="ownServerWhyTls">ia menjawab, tetapi tiada laman yang melaluinya</string>
+    <string name="powerStart">Mula</string>
+    <string name="powerStop">Henti</string>
     <string name="protected_">Dilindungi</string>
     <string name="protectionStopped">Perlindungan dihentikan</string>
+    <string name="rememberedDesc">Tapak yang dibuka sejak perlindungan bermula, dan laluan setiap satu.</string>
+    <string name="rememberedEmpty">Belum ada tapak yang memerlukan Shroudly. Buka satu dan ia muncul di sini.</string>
+    <string name="rememberedTitle">Tapak mengikut laluan</string>
     <string name="reopenAppsHint">Aplikasi yang sudah dibuka: jika satu tidak bersambung, tutup dan buka semula sekali.</string>
     <string name="reportAgree">Saya bersetuju menghantar laporan ini bersama log aplikasi, dan saya menerima dasar privasi.</string>
     <string name="reportBadContact">Masukkan alamat e-mel yang anda baca. Alamat sementara atau rekaan dan nama Telegram tidak diterima.</string>
@@ -296,9 +301,33 @@
     <string name="reportTitle">Ada yang tidak berfungsi?</string>
     <string name="reportWhat">Apa yang tidak berfungsi, dan apa yang sedang anda lakukan?</string>
     <string name="reportWhatHint">Sekurang-kurangnya 80 aksara, dalam kata-kata sendiri: apa yang tidak berfungsi, di mana, dan apa yang anda lakukan ketika itu.</string>
+    <string name="routeAddServer">Tambah pelayan</string>
     <string name="routeAllDesc">Setiap laman melalui Shroudly dan menggunakan DNS tersulitnya, jadi laman yang disekat dapat dibuka tanpa anda perlu menamakannya terlebih dahulu. Sambungan yang tidak disekat diteruskan secara terus tanpa diubah, jadi kelajuan anda kekal sama.</string>
+    <string name="routeChosenSites">Tapak yang anda hantar melalui Tor</string>
+    <string name="routeConnected">Bersambung</string>
+    <string name="routeDirect">Terus</string>
+    <string name="routeEditServer">Tukar dalam Tetapan</string>
+    <string name="routeEverySite">Setiap tapak melaluinya</string>
     <string name="routeListed">Hanya laman tersenarai</string>
     <string name="routeListedDesc">Hanya laman di bawah yang melalui Shroudly; selebihnya bersambung secara terus dan menggunakan DNS pembekal internet anda. Pilih ini jika anda mahu kesan yang sekecil mungkin.</string>
+    <string name="routeNotBlocked">Tidak disekat</string>
+    <string name="routeNotSet">Belum ditambah</string>
+    <string name="routeNotUsed">Tidak digunakan selagi pelayan sendiri ditetapkan</string>
+    <string name="routeOff">Mati</string>
+    <string name="routeOn">Hidup</string>
+    <string name="routeOpened">Tapak dibuka</string>
+    <string name="routeOwnServer">Pelayan sendiri</string>
+    <string name="routeServer">Pelayan</string>
+    <string name="routeStep">Langkah {n}</string>
+    <string name="routeTechnique">Terus · dengan teknik</string>
+    <string name="routeTechniqueNamed">Terus · {technique}</string>
+    <string name="routeTor">Melalui Tor</string>
+    <string name="routeTorSettings">Tetapan Tor</string>
+    <string name="routeTorTitle">Tor, jalan terakhir</string>
+    <string name="routeUnavailable">Tiada pada komputer ini</string>
+    <string name="routeWhenNeeded">Sedia, hanya bila perlu</string>
+    <string name="routesDesc">Shroudly membuka setiap tapak secara terus dahulu, daripada alamat anda sendiri. Jika tiada teknik yang lepas, Tor ialah jalan terakhir. Yang berjaya akan diingati.</string>
+    <string name="routesDescOwn">Pelayan anda sendiri ditetapkan, jadi setiap tapak melaluinya.</string>
     <string name="searchApps">Cari aplikasi</string>
     <string name="shareApp">Kongsi Shroudly</string>
     <string name="shareAppText">Shroudly {version} untuk Android, untuk membuka laman dan aplikasi yang disekat. Untuk memasangnya, buka fail ini; jika telefon bertanya, benarkan pemasangan aplikasi daripada sumber ini.</string>
@@ -307,6 +336,10 @@
     <string name="showNotifications">Tunjukkan pemberitahuan</string>
     <string name="siteListHint">Satu domain bagi setiap baris. Subdomain disertakan secara automatik (discord.com juga merangkumi cdn.discord.com).</string>
     <string name="siteListLabel">Laman yang dihalakan melalui Shroudly</string>
+    <string name="siteOpenNow">terbuka sekarang</string>
+    <string name="sitesOpenFrom">Tapak dibuka dari sini</string>
+    <string name="sitesSeeIp">Alamat yang dilihat tapak</string>
+    <string name="sitesTor">Tor</string>
     <string name="snowflake">Bantu orang di negara yang ditapis</string>
     <string name="snowflakeDevice">Bantu melalui peranti ini</string>
     <string name="snowflakeWhenAndroid">Shroudly membantu selagi perlindungan hidup dan telefon dicas melalui Wi-Fi, jadi ia tidak menggunakan bateri atau data mudah alih. Dimatikan sehingga anda menghidupkannya.</string>
@@ -338,6 +371,7 @@
     <string name="tabGeneral">Umum</string>
     <string name="tabSharing">Pelayan dan perkongsian</string>
     <string name="tagline">Tidak kelihatan. Tidak terhalang.</string>
+    <string name="techniqueLabel">Teknik</string>
     <string name="testing">Menguji…</string>
     <string name="theme">Tema</string>
     <string name="themeDark">Gelap</string>
@@ -363,6 +397,7 @@
     <string name="torUsedPhone">{host} hanya dibuka melalui rangkaian Tor, jalan terakhir Shroudly: tiada cara lain yang berjaya pada rangkaian ini. Ia lebih perlahan dan sesetengah laman meminta captcha; aplikasi dan laman anda yang lain kekal seperti biasa.</string>
     <string name="torUsedTv">{host} hanya dibuka melalui rangkaian Tor, jalan terakhir Shroudly. Videonya mungkin dimuatkan perlahan atau dengan kualiti lebih rendah; aplikasi anda yang lain kekal seperti biasa.</string>
     <string name="totalCount">Jumlah: {count}</string>
+    <string name="unknownPlace">Lokasi belum diketahui</string>
     <string name="updAvailable">Versi {version} tersedia</string>
     <string name="updDownload">Muat turun dan pasang</string>
     <string name="updDownloading" formatted="false">Memuat turun versi {version}… {percent}%</string>
@@ -373,8 +408,9 @@
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="wasBlocked">Tadinya disekat</string>
-    <string name="whatsNewAndroid">Membetulkan ranap yang boleh menutup Shroudly semasa perlindungan dihidupkan.\nSemua skrin direka semula seperti di komputer; lebih mudah mencari dalam Log.\nStatistik kembali ke halaman lama: kelajuan muat turun dan muat naik secara langsung, empat pembilang, sambungan mengikut laman dan orang dalam talian.\nJambatan Tor: ratusan jambatan baharu, diperbaharui setiap 24 jam; Tetapan menunjukkan bilangannya dan boleh mengemas kininya secara manual.\nBaharu dalam Tetapan → Warna aksen: Kaca cecair, dengan kad, butang dan bar tab jernih bertepi bercahaya halus.\nSkrin Perlindungan berada di tengah dan lebih besar, sama pada setiap peranti.</string>
+    <string name="whatsNewAndroid">Skrin Perlindungan baharu: peta dengan negara anda diserlahkan, status di atas, dan di bawah dari mana tapak dibuka dengan Mula / Henti.\nLima tab, seperti di komputer: Perlindungan, Laluan, Statistik, Log dan Tetapan; Perihal dan Ikuti ada dalam Tetapan.\nHalaman Laluan baharu: laluan yang boleh diambil tapak, mengikut urutan Shroudly mencubanya, dan laluan setiap tapak; hantar tapak melalui Tor atau kembalikan dari situ.\nSuis pantas untuk iklan dan Tor sebagai jalan terakhir, terus pada skrin Perlindungan.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
+    <string name="youAreIn">Anda di sini</string>
+    <string name="yourOwnIp">Alamat anda sendiri</string>
 </resources>

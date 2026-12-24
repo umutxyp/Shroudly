@@ -190,9 +190,7 @@
     <string name="inactive">Đã tắt</string>
     <string name="language">Ngôn ngữ</string>
     <string name="languageSystem">Mặc định của hệ thống</string>
-    <string name="lastOpenedKnown">Từng bị chặn · bằng {strategy}</string>
     <string name="lastOpenedTitle">Đã mở {host}</string>
-    <string name="lastOpenedVia">Từng bị chặn · bằng {strategy}, {time}</string>
     <string name="lastResort">Khi không cách nào khác hiệu quả: mạng Tor</string>
     <string name="lastResortAsks">Shroudly hỏi bạn trước khi dùng lần đầu.</string>
     <string name="lastResortDesc">Trang mà không kỹ thuật nào mở được sẽ đi qua Tor, được kết nối thông qua Snowflake: kết nối của các tình nguyện viên, trong đó có mọi người đã bật “Giúp người ở các nước bị kiểm duyệt”. Chậm hơn, và một số trang yêu cầu captcha với người đến từ Tor. Tor chỉ khởi động khi có trang cần đến.</string>
@@ -223,6 +221,9 @@
     <string name="logsTries">{count} lần thử</string>
     <string name="logsWarnings">Cảnh báo</string>
     <string name="madeBy">Một sản phẩm của Codeshare Technology Ltd</string>
+    <string name="mapAria">Bản đồ: bạn đang ở {country}</string>
+    <string name="mapAriaWorld">Bản đồ thế giới</string>
+    <string name="modeAds">Quảng cáo</string>
     <string name="nationalOnlyBody">Kết nối với phần còn lại của thế giới đã bị cắt; các trang trong nước vẫn mở được. Không ứng dụng hay VPN nào vượt qua được điều này. Shroudly sẽ tự tiếp tục khi kết nối trở lại.</string>
     <string name="nationalOnlyHelp">Điều gì vẫn có thể giúp</string>
     <string name="nationalOnlyTitle">Chỉ mạng trong nước hoạt động</string>
@@ -230,6 +231,7 @@
     <string name="navInfo">Giới thiệu</string>
     <string name="navLogs">Nhật ký</string>
     <string name="navProtection">Bảo vệ</string>
+    <string name="navRoutes">Đường đi</string>
     <string name="navSettings">Cài đặt</string>
     <string name="navStats">Thống kê</string>
     <string name="netMobile">Dữ liệu di động</string>
@@ -242,8 +244,6 @@
     <string name="onlineNowDesc">Số người đang dùng Shroudly ngay lúc này trên toàn thế giới</string>
     <string name="openSourceDesc">Shroudly miễn phí và là mã nguồn mở theo giấy phép MIT: bất kỳ ai cũng có thể đọc, kiểm tra và tự biên dịch mã của nó.</string>
     <string name="openSourceTitle">Mã nguồn mở</string>
-    <string name="orbOff">Tắt</string>
-    <string name="orbOn">Bật</string>
     <string name="ownServer">Máy chủ riêng</string>
     <string name="ownServerDesc">Mọi trang đều đi qua một máy chủ do bạn chỉ định: hãy dán liên kết SOCKS5, HTTP, Shadowsocks, VLESS hoặc Trojan của nó. Khi internet bị cắt, một máy chủ trong nước vẫn còn kết nối ra thế giới là một lối thoát. Máy chủ đó thấy bạn mở những trang nào: chỉ dùng máy chủ bạn tin tưởng.</string>
     <string name="ownServerDown">Máy chủ riêng của bạn không hoạt động</string>
@@ -269,8 +269,13 @@
     <string name="ownServerWhyRefused">nó từ chối kết nối</string>
     <string name="ownServerWhySilent">không có gì trả về; có thể mật khẩu hoặc phương thức bị sai</string>
     <string name="ownServerWhyTls">nó trả lời, nhưng không trang nào đi qua được</string>
+    <string name="powerStart">Bắt đầu</string>
+    <string name="powerStop">Dừng</string>
     <string name="protected_">Đang được bảo vệ</string>
     <string name="protectionStopped">Đã tắt bảo vệ</string>
+    <string name="rememberedDesc">Các trang đã mở từ khi bảo vệ bắt đầu, và cách mỗi trang đi qua.</string>
+    <string name="rememberedEmpty">Chưa có trang nào cần Shroudly. Hãy mở một trang, nó sẽ hiện ở đây.</string>
+    <string name="rememberedTitle">Trang theo cách</string>
     <string name="reopenAppsHint">Ứng dụng đã mở từ trước: nếu một ứng dụng không kết nối được, hãy đóng rồi mở lại một lần.</string>
     <string name="reportAgree">Tôi đồng ý gửi báo cáo này kèm nhật ký của ứng dụng và chấp nhận chính sách quyền riêng tư.</string>
     <string name="reportBadContact">Hãy nhập một email bạn thường đọc. Không chấp nhận địa chỉ tạm thời, địa chỉ bịa hay tên Telegram.</string>
@@ -296,9 +301,33 @@
     <string name="reportTitle">Có gì đó không hoạt động?</string>
     <string name="reportWhat">Điều gì không hoạt động, và lúc đó bạn đang làm gì?</string>
     <string name="reportWhatHint">Ít nhất 80 ký tự, bằng lời của bạn: điều gì không hoạt động, ở đâu và lúc đó bạn đang làm gì.</string>
+    <string name="routeAddServer">Thêm máy chủ</string>
     <string name="routeAllDesc">Mọi trang đều đi qua Shroudly và dùng DNS mã hóa của nó, nên một trang bị chặn vẫn hoạt động mà bạn không cần thêm tên trang đó trước. Các kết nối không bị chặn được chuyển thẳng đi, không bị thay đổi gì, nên tốc độ của bạn vẫn như cũ.</string>
+    <string name="routeChosenSites">Các trang bạn gửi qua Tor</string>
+    <string name="routeConnected">Đã kết nối</string>
+    <string name="routeDirect">Trực tiếp</string>
+    <string name="routeEditServer">Đổi trong Cài đặt</string>
+    <string name="routeEverySite">Mọi trang đều đi qua nó</string>
     <string name="routeListed">Chỉ các trang trong danh sách</string>
     <string name="routeListedDesc">Chỉ các trang bên dưới đi qua Shroudly; mọi thứ khác kết nối trực tiếp và dùng DNS của nhà mạng. Hãy chọn mục này nếu bạn muốn Shroudly can thiệp ít nhất có thể.</string>
+    <string name="routeNotBlocked">Không bị chặn</string>
+    <string name="routeNotSet">Chưa thêm</string>
+    <string name="routeNotUsed">Không dùng khi đã đặt máy chủ riêng</string>
+    <string name="routeOff">Tắt</string>
+    <string name="routeOn">Bật</string>
+    <string name="routeOpened">Trang đã mở</string>
+    <string name="routeOwnServer">Máy chủ riêng</string>
+    <string name="routeServer">Máy chủ</string>
+    <string name="routeStep">Bước {n}</string>
+    <string name="routeTechnique">Trực tiếp · bằng một kỹ thuật</string>
+    <string name="routeTechniqueNamed">Trực tiếp · {technique}</string>
+    <string name="routeTor">Qua Tor</string>
+    <string name="routeTorSettings">Cài đặt Tor</string>
+    <string name="routeTorTitle">Tor, lối thoát cuối cùng</string>
+    <string name="routeUnavailable">Không có trên máy tính này</string>
+    <string name="routeWhenNeeded">Sẵn sàng, chỉ khi cần</string>
+    <string name="routesDesc">Shroudly mở mỗi trang trực tiếp trước, từ địa chỉ của chính bạn. Nếu không kỹ thuật nào vượt qua được, Tor là lối thoát cuối cùng. Cách hiệu quả sẽ được ghi nhớ.</string>
+    <string name="routesDescOwn">Máy chủ riêng của bạn đã được đặt, nên mọi trang đều đi qua nó.</string>
     <string name="searchApps">Tìm ứng dụng</string>
     <string name="shareApp">Chia sẻ Shroudly</string>
     <string name="shareAppText">Shroudly {version} cho Android, để mở các trang và ứng dụng bị chặn. Để cài đặt, hãy mở tệp này; nếu điện thoại hỏi, hãy cho phép cài ứng dụng từ nguồn này.</string>
@@ -307,6 +336,10 @@
     <string name="showNotifications">Hiện thông báo</string>
     <string name="siteListHint">Mỗi dòng một tên miền. Tên miền con được tự động bao gồm (discord.com bao gồm cả cdn.discord.com).</string>
     <string name="siteListLabel">Các trang đi qua Shroudly</string>
+    <string name="siteOpenNow">đang mở</string>
+    <string name="sitesOpenFrom">Các trang mở từ đây</string>
+    <string name="sitesSeeIp">Địa chỉ các trang nhìn thấy</string>
+    <string name="sitesTor">Tor</string>
     <string name="snowflake">Giúp người ở các nước bị kiểm duyệt</string>
     <string name="snowflakeDevice">Giúp qua thiết bị này</string>
     <string name="snowflakeWhenAndroid">Shroudly giúp khi bảo vệ đang bật và điện thoại đang sạc qua Wi-Fi, nên không tốn pin hay dữ liệu di động. Tắt cho đến khi bạn bật.</string>
@@ -338,6 +371,7 @@
     <string name="tabGeneral">Chung</string>
     <string name="tabSharing">Máy chủ và chia sẻ</string>
     <string name="tagline">Vô hình. Không thể ngăn cản.</string>
+    <string name="techniqueLabel">Kỹ thuật</string>
     <string name="testing">Đang kiểm tra…</string>
     <string name="theme">Giao diện</string>
     <string name="themeDark">Tối</string>
@@ -363,6 +397,7 @@
     <string name="torUsedPhone">{host} chỉ mở được qua mạng Tor, đường cuối cùng của Shroudly: trên mạng này không cách nào khác vượt qua được. Tốc độ chậm hơn và một số trang yêu cầu captcha; các ứng dụng và trang khác của bạn vẫn như cũ.</string>
     <string name="torUsedTv">{host} chỉ mở được qua mạng Tor, đường cuối cùng của Shroudly. Video từ đó có thể tải chậm hoặc chất lượng thấp hơn; các ứng dụng khác của bạn vẫn như cũ.</string>
     <string name="totalCount">Tổng: {count}</string>
+    <string name="unknownPlace">Chưa rõ vị trí</string>
     <string name="updAvailable">Đã có phiên bản {version}</string>
     <string name="updDownload">Tải xuống và cài đặt</string>
     <string name="updDownloading" formatted="false">Đang tải xuống phiên bản {version}… {percent}%</string>
@@ -373,8 +408,9 @@
     <string name="upload">Tải lên</string>
     <string name="uptime">Thời gian chạy</string>
     <string name="versionLabel">Phiên bản {version}</string>
-    <string name="wasBlocked">Từng bị chặn</string>
-    <string name="whatsNewAndroid">Đã sửa lỗi có thể khiến Shroudly bị đóng khi đang bật bảo vệ.\nMọi màn hình được thiết kế lại giống trên máy tính; tìm trong Nhật ký dễ hơn.\nThống kê trở lại trang cũ: tốc độ tải xuống và tải lên trực tiếp, bốn bộ đếm, kết nối theo trang và người đang trực tuyến.\nCầu Tor: hàng trăm cầu mới, làm mới mỗi 24 giờ; Cài đặt cho biết có bao nhiêu và có thể cập nhật thủ công.\nMới trong Cài đặt → Màu nhấn: Hiệu ứng kính, với thẻ, nút và thanh tab trong suốt có viền sáng mảnh.\nMàn hình Bảo vệ nằm giữa và lớn hơn, giống nhau trên mọi thiết bị.</string>
+    <string name="whatsNewAndroid">Màn hình Bảo vệ mới: bản đồ làm nổi bật quốc gia của bạn, trạng thái ở trên, và bên dưới là nơi các trang được mở cùng nút Bắt đầu / Dừng.\nNăm thẻ, như trên máy tính: Bảo vệ, Đường đi, Thống kê, Nhật ký và Cài đặt; Giới thiệu và Theo dõi nằm trong Cài đặt.\nTrang Đường đi mới: các cách một trang có thể đi, theo thứ tự Shroudly thử, và cách mỗi trang đã đi; gửi một trang qua Tor hoặc đưa về từ đó.\nCông tắc nhanh cho quảng cáo và cho Tor làm lối thoát cuối cùng, ngay trên màn hình Bảo vệ.</string>
     <string name="whatsNewOk">Đã hiểu</string>
     <string name="whatsNewTitle">Có gì mới trong {version}</string>
+    <string name="youAreIn">Bạn ở đây</string>
+    <string name="yourOwnIp">Địa chỉ của bạn</string>
 </resources>

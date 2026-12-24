@@ -897,7 +897,7 @@ function windowLook() {
   let pick = 'system';
   try { pick = String((store.get('uiPrefs') || {}).shroudly_theme || 'system'); } catch {}
   const dark = pick === 'dark' || (pick !== 'light' && (() => { try { return !!nativeTheme.shouldUseDarkColors; } catch { return true; } })());
-  return dark ? { bg: '#070b16', symbol: '#9aa8c7' } : { bg: '#f3f6fb', symbol: '#46536b' };
+  return dark ? { bg: '#111727', symbol: '#9aa3b5' } : { bg: '#ffffff', symbol: '#46536b' };
 }
 function rebuildTrayMenu(active = trayActive) {
   trayActive = active;
@@ -2437,7 +2437,8 @@ function modesShown() {
     try { adv = !!(advanced && advanced.available()); } catch {}
     modesKnown = { at: Date.now(), discord, advanced: adv };
   }
-  const list = [];
+  // Ad blocking is on every computer: the first of the quick switches.
+  const list = [{ id: 'ads', on: store.get('adBlock') === true }];
   if (appModeSupported()) list.push({ id: 'apps', on: store.get('appMode') === true });
   if (modesKnown.advanced || (advanced && advanced.active)) list.push({ id: 'advanced', on: !!(advanced && advanced.active) });
   if (modesKnown.discord || store.get('discordMode') === true) list.push({ id: 'discord', on: store.get('discordMode') === true });
@@ -4185,8 +4186,19 @@ ipcMain.handle('conns:list', async () => {
   const rows = engine ? await engine.connsList() : [];
   let own = null;
   try { const p = OwnServer.parseLink(store.get('ownServer')); if (p.ok) own = p.host; } catch {}
+  // The technique each site was opened with (the Routes page), from what
+  // the engine learned: for the name itself or a name it is under.
+  let learned = null;
+  try { learned = engine ? new Map(engine._learned().map(([h, v]) => [h, v && v.s])) : null; } catch {}
+  const techniqueOf = (host) => {
+    for (let h = String(host || ''); h && learned; h = h.includes('.') ? h.slice(h.indexOf('.') + 1) : '') {
+      const s = learned.get(h);
+      if (s) return String(s);
+    }
+    return '';
+  };
   return {
-    rows: rows.map((r) => ({ ...r, system: SystemHosts.isSystemHost(r.host, [own]) })),
+    rows: rows.map((r) => ({ ...r, system: SystemHosts.isSystemHost(r.host, [own]), technique: r.route === 'technique' ? techniqueOf(r.host) : '' })),
     blocked: store.get('userBlocked', []),
     torSites: store.get('torSites', []),
     // "Apps always through Tor": the ones picked, and the list to pick from.

@@ -190,9 +190,7 @@
     <string name="inactive">無効</string>
     <string name="language">言語</string>
     <string name="languageSystem">システムの既定</string>
-    <string name="lastOpenedKnown">ブロックされていました · {strategy}</string>
     <string name="lastOpenedTitle">{host} を開きました</string>
-    <string name="lastOpenedVia">ブロックされていました · {strategy}、{time}</string>
     <string name="lastResort">ほかに何も効かないとき: Tor ネットワーク</string>
     <string name="lastResortAsks">初めて使う前に Shroudly が確認します。</string>
     <string name="lastResortDesc">どの手法でも開けないサイトは Tor を通ります。Tor には Snowflake、つまりボランティアの接続を通じてつながります(「検閲されている国の人を助ける」をオンにした人たちもその一部です)。速度は遅く、Tor から来た訪問者に CAPTCHA を求めるサイトもあります。Tor はサイトが必要としたときだけ起動します。</string>
@@ -223,6 +221,9 @@
     <string name="logsTries">{count}回の試行</string>
     <string name="logsWarnings">警告</string>
     <string name="madeBy">Codeshare Technology Ltd の製品</string>
+    <string name="mapAria">地図: 現在地は{country}</string>
+    <string name="mapAriaWorld">世界地図</string>
+    <string name="modeAds">広告</string>
     <string name="nationalOnlyBody">世界のほかの地域との接続が切断されています。国内のサイトはまだ開けます。アプリや VPN でもこれは回避できません。接続が戻れば Shroudly は自動で続けます。</string>
     <string name="nationalOnlyHelp">まだ役立つこと</string>
     <string name="nationalOnlyTitle">この国のネットワークしか使えません</string>
@@ -230,6 +231,7 @@
     <string name="navInfo">情報</string>
     <string name="navLogs">ログ</string>
     <string name="navProtection">保護</string>
+    <string name="navRoutes">経路</string>
     <string name="navSettings">設定</string>
     <string name="navStats">統計</string>
     <string name="netMobile">モバイルデータ</string>
@@ -242,8 +244,6 @@
     <string name="onlineNowDesc">いま世界中で Shroudly を使っている人の数</string>
     <string name="openSourceDesc">Shroudly は MIT ライセンスの無料オープンソースソフトウェアです。誰でもコードを読み、検証し、ビルドできます。</string>
     <string name="openSourceTitle">オープンソース</string>
-    <string name="orbOff">オフ</string>
-    <string name="orbOn">オン</string>
     <string name="ownServer">自分のサーバー</string>
     <string name="ownServerDesc">すべてのサイトが、指定したサーバーを経由します。そのサーバーの SOCKS5、HTTP、Shadowsocks、VLESS、または Trojan のリンクを貼り付けてください。インターネットが遮断されたとき、国内にあってまだ世界につながっているサーバーが抜け道になります。そのサーバーには、どのサイトを開いたかが見えます。信頼できるサーバーだけを使ってください。</string>
     <string name="ownServerDown">自分のサーバーが動いていません</string>
@@ -269,8 +269,13 @@
     <string name="ownServerWhyRefused">接続が拒否されました</string>
     <string name="ownServerWhySilent">何も返ってきません。パスワードか方式が違う可能性があります</string>
     <string name="ownServerWhyTls">応答はありますが、経由してサイトが開きません</string>
+    <string name="powerStart">開始</string>
+    <string name="powerStop">停止</string>
     <string name="protected_">保護されています</string>
     <string name="protectionStopped">保護を停止しました</string>
+    <string name="rememberedDesc">保護を始めてから開いたサイトと、それぞれが通った方法。</string>
+    <string name="rememberedEmpty">まだ Shroudly が必要だったサイトはありません。サイトを開くとここに表示されます。</string>
+    <string name="rememberedTitle">方法別のサイト</string>
     <string name="reopenAppsHint">すでに開いていたアプリ：つながらないものがあれば、一度閉じて開き直してください。</string>
     <string name="reportAgree">アプリのログと一緒にこのレポートを送ることに同意し、プライバシーポリシーに同意します。</string>
     <string name="reportBadContact">ふだん読んでいるメールアドレスを入力してください。使い捨てや架空のアドレス、Telegram の名前は受け付けません。</string>
@@ -296,9 +301,33 @@
     <string name="reportTitle">うまく動かないものがありますか？</string>
     <string name="reportWhat">何が動かず、そのとき何をしていましたか？</string>
     <string name="reportWhatHint">80文字以上で、ご自分の言葉で：何が動かないか、どこで、そのとき何をしていたか。</string>
+    <string name="routeAddServer">サーバーを追加</string>
     <string name="routeAllDesc">すべてのサイトが Shroudly を経由し、暗号化 DNS を使います。そのため、あらかじめ登録しなくてもブロックされたサイトが開きます。ブロックされていない通信はそのまま素通りするので、速度は変わりません。</string>
+    <string name="routeChosenSites">Tor 経由にしたサイト</string>
+    <string name="routeConnected">接続中</string>
+    <string name="routeDirect">直接</string>
+    <string name="routeEditServer">設定で変更</string>
+    <string name="routeEverySite">すべてのサイトがここを通ります</string>
     <string name="routeListed">リストのサイトのみ</string>
     <string name="routeListedDesc">下のサイトだけが Shroudly を経由し、その他は直接接続してプロバイダーの DNS を使います。介入を最小限にしたい場合はこちらを選んでください。</string>
+    <string name="routeNotBlocked">ブロックされていない</string>
+    <string name="routeNotSet">未追加</string>
+    <string name="routeNotUsed">自分のサーバーを設定している間は使いません</string>
+    <string name="routeOff">オフ</string>
+    <string name="routeOn">オン</string>
+    <string name="routeOpened">開いたサイト</string>
+    <string name="routeOwnServer">自分のサーバー</string>
+    <string name="routeServer">サーバー</string>
+    <string name="routeStep">ステップ {n}</string>
+    <string name="routeTechnique">直接 · 技術を使用</string>
+    <string name="routeTechniqueNamed">直接 · {technique}</string>
+    <string name="routeTor">Tor 経由</string>
+    <string name="routeTorSettings">Tor の設定</string>
+    <string name="routeTorTitle">Tor、最後の手段</string>
+    <string name="routeUnavailable">このコンピューターでは使えません</string>
+    <string name="routeWhenNeeded">準備完了、必要なときだけ</string>
+    <string name="routesDesc">Shroudly は各サイトをまず自分のアドレスから直接開きます。どの技術でも通らなければ、最後の手段は Tor です。うまくいった方法は記憶されます。</string>
+    <string name="routesDescOwn">自分のサーバーが設定されているため、すべてのサイトがそこを通ります。</string>
     <string name="searchApps">アプリを検索</string>
     <string name="shareApp">Shroudly を共有</string>
     <string name="shareAppText">ブロックされたサイトやアプリを開くための Android 版 Shroudly {version}。インストールするにはこのファイルを開き、スマートフォンに尋ねられたらこの提供元からのアプリのインストールを許可してください。</string>
@@ -307,6 +336,10 @@
     <string name="showNotifications">通知を表示</string>
     <string name="siteListHint">1 行に 1 つのドメイン。サブドメインは自動的に含まれます（discord.com は cdn.discord.com も対象）。</string>
     <string name="siteListLabel">Shroudly を経由するサイト</string>
+    <string name="siteOpenNow">現在開いています</string>
+    <string name="sitesOpenFrom">サイトはここから開きます</string>
+    <string name="sitesSeeIp">サイトから見えるアドレス</string>
+    <string name="sitesTor">Tor</string>
     <string name="snowflake">検閲のある国の人々を助ける</string>
     <string name="snowflakeDevice">このデバイスで手伝う</string>
     <string name="snowflakeWhenAndroid">Shroudly は保護がオンで、スマートフォンが Wi-Fi 接続で充電中のときだけ手伝うので、バッテリーもモバイルデータも使いません。オンにするまではオフです。</string>
@@ -338,6 +371,7 @@
     <string name="tabGeneral">一般</string>
     <string name="tabSharing">サーバーと共有</string>
     <string name="tagline">見えない。止められない。</string>
+    <string name="techniqueLabel">技術</string>
     <string name="testing">テスト中…</string>
     <string name="theme">テーマ</string>
     <string name="themeDark">ダーク</string>
@@ -363,6 +397,7 @@
     <string name="torUsedPhone">{host} は Shroudly の最後の手段である Tor ネットワーク経由でしか開けませんでした。このネットワークでは他の方法が通りませんでした。速度が遅くなり、一部のサイトでは CAPTCHA が求められます。他のアプリやサイトはこれまでどおりです。</string>
     <string name="torUsedTv">{host} は Shroudly の最後の手段である Tor ネットワーク経由でしか開けませんでした。そこからの動画は読み込みが遅くなったり画質が下がったりすることがあります。他のアプリはこれまでどおりです。</string>
     <string name="totalCount">合計：{count}</string>
+    <string name="unknownPlace">場所はまだ分かりません</string>
     <string name="updAvailable">バージョン {version} が利用可能です</string>
     <string name="updDownload">ダウンロードしてインストール</string>
     <string name="updDownloading" formatted="false">バージョン {version} をダウンロード中… {percent}%</string>
@@ -373,8 +408,9 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="wasBlocked">ブロックされていました</string>
-    <string name="whatsNewAndroid">保護がオンのときに Shroudly が終了することがあるクラッシュを修正しました。\nすべての画面をパソコンと同じように一新しました。ログが検索しやすくなりました。\n統計が以前のページに戻りました：ダウンロードとアップロードのリアルタイム速度、4つのカウンター、サイト別の接続、オンラインの人数。\nTorブリッジ：数百の新しいブリッジを24時間ごとに更新。設定で数を確認でき、手動で更新もできます。\n設定 → アクセントカラーに新機能：リキッドグラス。透明なカード、ボタン、細く光る縁のタブバー。\n保護画面が中央に大きく表示され、どの端末でも同じです。</string>
+    <string name="whatsNewAndroid">新しい保護画面: 現在地の国を強調した地図、上に状態、下にサイトがどこから開くかと開始 / 停止ボタン。\nコンピューターと同じ 5 つのタブ: 保護、経路、統計、ログ、設定。情報とフォローは設定にあります。\n新しい経路ページ: サイトが通れる方法を Shroudly が試す順に表示し、各サイトの方法も表示。そこからサイトを Tor 経由にしたり戻したりできます。\n広告と最後の手段としての Tor のクイックスイッチを保護画面に。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
+    <string name="youAreIn">現在地</string>
+    <string name="yourOwnIp">自分のアドレス</string>
 </resources>

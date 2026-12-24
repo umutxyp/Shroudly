@@ -68,8 +68,8 @@ class CoverageTest {
         assertFalse(render.contains("getString(R.string.androidAllApps))"))
         // The window's own words for a reason, not the notice's "open Shroudly".
         assertTrue(render.contains("detail.show(getString(here(error)))"))
-        // The line under the circle starts and stops too.
-        assertTrue(main.contains("hint.setOnClickListener { onToggle() }"))
+        // Start / Stop on the card at the bottom (the map design) is the switch.
+        assertTrue(main.contains("toggle.setOnClickListener { onToggle() }"))
         val layout = File(src, "res/layout/activity_main.xml").readText()
         val detail = layout.substringAfter("android:id=\"@+id/detail\"").substringBefore("/>")
         assertFalse("a warning is never cut off", detail.contains("maxLines") || detail.contains("ellipsize"))

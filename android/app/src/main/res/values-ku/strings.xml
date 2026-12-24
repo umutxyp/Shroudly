@@ -190,9 +190,7 @@
     <string name="inactive">Neçalak</string>
     <string name="language">Ziman</string>
     <string name="languageSystem">Zimanê pergalê</string>
-    <string name="lastOpenedKnown">Astengkirî bû · bi {strategy}</string>
     <string name="lastOpenedTitle">{host} vebû</string>
-    <string name="lastOpenedVia">Astengkirî bû · bi {strategy}, {time}</string>
     <string name="lastResort">Gava tiştekî din bi kar neyê: tora Tor</string>
     <string name="lastResortAsks">Shroudly berî ku cara yekem bi kar bîne ji te dipirse.</string>
     <string name="lastResortDesc">Malperek ku tu teknîk venake bi riya Tor vedibe; Tor bi Snowflake tê gihîştin, ango girêdanên dilxwazan (di nav wan de her kesê ku “Alîkariya mirovên li welatên sansûrkirî bike” vekiriye). Hêdîtir e, û hin malper ji kesên ku ji Tor tên captcha dixwazin. Tor tenê dema ku malperek hewcedarê wê be dest pê dike.</string>
@@ -223,6 +221,9 @@
     <string name="logsTries">{count} ceribandin</string>
     <string name="logsWarnings">Hişyarî</string>
     <string name="madeBy">Berhemeke Codeshare Technology Ltd</string>
+    <string name="mapAria">Nexşe: tu li {country} yî</string>
+    <string name="mapAriaWorld">Nexşeya cîhanê</string>
+    <string name="modeAds">Reklam</string>
     <string name="nationalOnlyBody">Girêdana bi cîhana mayî re qut bûye; malperên hundirê welat hîn vedibin. Tu sepan an VPN nikare vê derbas bike. Dema girêdan vegere, Shroudly bi xwe berdewam dike.</string>
     <string name="nationalOnlyHelp">Hîn çi dikare alîkariyê bike</string>
     <string name="nationalOnlyTitle">Tenê tora vî welatî dixebite</string>
@@ -230,6 +231,7 @@
     <string name="navInfo">Derbarê</string>
     <string name="navLogs">Tomar</string>
     <string name="navProtection">Parastin</string>
+    <string name="navRoutes">Rê</string>
     <string name="navSettings">Mîheng</string>
     <string name="navStats">Amar</string>
     <string name="netMobile">Daneyên mobîl</string>
@@ -242,8 +244,6 @@
     <string name="onlineNowDesc">Kesên ku niha li seranserê cîhanê Shroudly bi kar tînin</string>
     <string name="openSourceDesc">Shroudly belaş e û bi lîsansa MIT çavkaniya vekirî ye: her kes dikare koda wê bixwîne, kontrol bike û ava bike.</string>
     <string name="openSourceTitle">Çavkaniya vekirî</string>
-    <string name="orbOff">Vemirî</string>
-    <string name="orbOn">Pêketî</string>
     <string name="ownServer">Pêşkêşkara te ya xwe</string>
     <string name="ownServerDesc">Hemû malper di ser pêşkêşkareke ku tu destnîşan dikî re derbas dibin: girêdana wê ya SOCKS5, HTTP, Shadowsocks, VLESS an Trojan bi cih bike. Dema ku înternet tê birîn, pêşkêşkareke li hundirê welat ku hîn digihîje cîhanê rêyeke derketinê ye. Ew pêşkêşkar dibîne tu kîjan malperan vedikî: tenê yeke ku tu pê bawer dikî bi kar bîne.</string>
     <string name="ownServerDown">Pêşkêşkara te ya xwe naxebite</string>
@@ -269,8 +269,13 @@
     <string name="ownServerWhyRefused">wê girêdan red kir</string>
     <string name="ownServerWhySilent">tiştek venegeriya; dibe ku şîfre an rêbaz şaş be</string>
     <string name="ownServerWhyTls">ew bersiv dide, lê tu malper di ser wê re nehat</string>
+    <string name="powerStart">Dest pê bike</string>
+    <string name="powerStop">Rawestîne</string>
     <string name="protected_">Parastî</string>
     <string name="protectionStopped">Parastin rawestiya</string>
+    <string name="rememberedDesc">Malperên ku ji destpêka parastinê ve vebûne, û riya her yekê.</string>
+    <string name="rememberedEmpty">Hîn tu malperê hewcedarî Shroudly nebûye. Malperekê veke, dê li vir xuya bibe.</string>
+    <string name="rememberedTitle">Malper li gorî rê</string>
     <string name="reopenAppsHint">Sepanên ku berê vekirî bûn: heke yek girê nede, wê bigire û carekê dîsa veke.</string>
     <string name="reportAgree">Ez razî me ku ev rapor bi tomarên sepanê re were şandin, û polîtîkaya nepeniyê qebûl dikim.</string>
     <string name="reportBadContact">Navnîşaneke e-nameyê ku tu dixwînî binivîse. Navnîşanên demkî an çêkirî û navên Telegram nayên qebûlkirin.</string>
@@ -296,9 +301,33 @@
     <string name="reportTitle">Tiştek naxebite?</string>
     <string name="reportWhat">Çi naxebite, û wê demê te çi dikir?</string>
     <string name="reportWhatHint">Herî kêm 80 tîp, bi gotinên xwe: çi naxebite, li ku derê û wê demê te çi dikir.</string>
+    <string name="routeAddServer">Serverekê lê zêde bike</string>
     <string name="routeAllDesc">Her malper di ser Shroudly re diçe û DNS-a wê ya şîfrekirî distîne, ji ber vê yekê malpereke astengkirî dixebite bêyî ku tu pêşî navê wê binivîsî. Girêdanên ku ne astengkirî ne bêyî destwerdanê rasterast derbas dibin, ji ber vê yekê leza te wekî xwe dimîne.</string>
+    <string name="routeChosenSites">Malperên ku tu bi Tor dişînî</string>
+    <string name="routeConnected">Girêdayî</string>
+    <string name="routeDirect">Rasterast</string>
+    <string name="routeEditServer">Di Mîhengan de biguherîne</string>
+    <string name="routeEverySite">Her malper di nav wê re derbas dibe</string>
     <string name="routeListed">Tenê malperên di lîsteyê de</string>
     <string name="routeListedDesc">Tenê malperên li jêr di ser Shroudly re diçin; yên din hemû rasterast girê didin û DNS-a pêşkêşkerê te bi kar tînin. Heke tu şopa herî biçûk dixwazî, vê hilbijêre.</string>
+    <string name="routeNotBlocked">Ne astengkirî</string>
+    <string name="routeNotSet">Nehatiye zêdekirin</string>
+    <string name="routeNotUsed">Heta ku servera te ya xwe hatibe danîn nayê bikaranîn</string>
+    <string name="routeOff">Girtî</string>
+    <string name="routeOn">Vekirî</string>
+    <string name="routeOpened">Malperên vekirî</string>
+    <string name="routeOwnServer">Pêşkêşkara te ya xwe</string>
+    <string name="routeServer">Server</string>
+    <string name="routeStep">Gava {n}</string>
+    <string name="routeTechnique">Rasterast · bi teknîkekê</string>
+    <string name="routeTechniqueNamed">Rasterast · {technique}</string>
+    <string name="routeTor">Bi rêya Tor</string>
+    <string name="routeTorSettings">Mîhengên Tor</string>
+    <string name="routeTorTitle">Tor, riya dawî</string>
+    <string name="routeUnavailable">Li ser vê komputerê tune</string>
+    <string name="routeWhenNeeded">Amade, tenê dema hewce be</string>
+    <string name="routesDesc">Shroudly her malperê pêşî rasterast, ji navnîşana te ya xwe vedike. Ger tu teknîk derbas nebe, riya dawî Tor e. Ya ku dixebite tê bîrkirin.</string>
+    <string name="routesDescOwn">Servera te ya xwe hatiye danîn, ji ber vê her malper di nav wê re derbas dibe.</string>
     <string name="searchApps">Li sepanan bigere</string>
     <string name="shareApp">Shroudly parve bike</string>
     <string name="shareAppText">Shroudly {version} ji bo Android, ji bo vekirina malper û sepanên astengkirî. Ji bo sazkirinê vê pelê veke; heke telefon bipirse, destûrê bide sazkirina sepanan ji vê çavkaniyê.</string>
@@ -307,6 +336,10 @@
     <string name="showNotifications">Agahdariyan nîşan bide</string>
     <string name="siteListHint">Di her rêzê de domainek. Binedomain bi xweber tê de ne (discord.com cdn.discord.com jî dihewîne).</string>
     <string name="siteListLabel">Malperên ku di ser Shroudly re diçin</string>
+    <string name="siteOpenNow">niha vekirî</string>
+    <string name="sitesOpenFrom">Malper ji vir vedibin</string>
+    <string name="sitesSeeIp">Navnîşana ku malper dibînin</string>
+    <string name="sitesTor">Tor</string>
     <string name="snowflake">Alîkariya mirovên li welatên bi sansûr bike</string>
     <string name="snowflakeDevice">Bi rêya vê amûrê alîkarî bike</string>
     <string name="snowflakeWhenAndroid">Shroudly dema ku parastin vekirî ye û telefon bi Wi-Fi tê şarjkirin alîkarî dike, ji ber vê yekê ne bataryayê ne jî daneyên mobîl xerc dike. Heta ku tu vê vekî, girtî ye.</string>
@@ -338,6 +371,7 @@
     <string name="tabGeneral">Giştî</string>
     <string name="tabSharing">Pêşkêşkar û parvekirin</string>
     <string name="tagline">Nayê dîtin. Nayê rawestandin.</string>
+    <string name="techniqueLabel">Teknîk</string>
     <string name="testing">Tê ceribandin…</string>
     <string name="theme">Rûkar</string>
     <string name="themeDark">Tarî</string>
@@ -363,6 +397,7 @@
     <string name="torUsedPhone">{host} tenê bi tora Tor vebû — riya dawî ya Shroudly: li ser vê torê tiştekî din derbas nebû. Ev hêdîtir e û hin malper captcha dixwazin; sepan û malperên te yên din wek berê dixebitin.</string>
     <string name="torUsedTv">{host} tenê bi tora Tor vebû — riya dawî ya Shroudly. Vîdyoyên wê dibe ku hêdî an bi kalîteya kêmtir bar bibin; sepanên te yên din wek berê dixebitin.</string>
     <string name="totalCount">Bi giştî: {count}</string>
+    <string name="unknownPlace">Cih hîn nayê zanîn</string>
     <string name="updAvailable">Guhertoya {version} heye</string>
     <string name="updDownload">Daxe û saz bike</string>
     <string name="updDownloading" formatted="false">Guhertoya {version} tê daxistin… %{percent}</string>
@@ -373,8 +408,9 @@
     <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
-    <string name="wasBlocked">Astengkirî bû</string>
-    <string name="whatsNewAndroid">Têkçûnek ku dikaribû Shroudly dema parastin vekirî bû bigire hate rastkirin.\nHemû ekran wek li ser komputerê ji nû ve hatin sêwirandin; lêgerîn di Tomarê de hêsantir e.\nStatîstîk vegeriya rûpela berê: leza daxistin û barkirinê ya zindî, çar jimêr, girêdan li gorî malperê û kesên serhêl.\nPirên Tor: bi sedan pirên nû, her 24 saetan têne nûkirin; Mîheng nîşan dide çend in û dikare wan bi destan nû bike.\nNû di Mîheng → Rengê sereke de: Cama herikbar, bi kart, bişkok û darika tabê ya zelal û keviyeke ronî ya zirav.\nEkrana Parastinê li navend û mezintir e, li ser her amûrê heman e.</string>
+    <string name="whatsNewAndroid">Ekrana parastinê ya nû: nexşeyek ku welatê te tê de ronî ye, rewş li jor, û li jêr malper ji ku vedibin bi Dest pê bike / Rawestîne.\nWek li ser komputerê pênc tab: Parastin, Rê, Statîstîk, Tomar û Mîheng; Derbar û Bişopîne di Mîhengan de ne.\nRûpela Rê ya nû: riyên ku malperek dikare bigire, bi rêza ku Shroudly diceribîne, û riya her malperê; ji wir malperekê bi Tor bişîne an vegerîne.\nGuhêrkerên bilez ji bo reklaman û Tor wek riya dawî, rasterast li ser ekrana parastinê.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
+    <string name="youAreIn">Tu li vir î</string>
+    <string name="yourOwnIp">Navnîşana te ya xwe</string>
 </resources>

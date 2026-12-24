@@ -173,4 +173,27 @@ object Country {
         val locale = try { android.content.res.Resources.getSystem().configuration.locales[0].country } catch (_: Exception) { null }
         return pick(sim, network, locale)
     }
+
+    /* Where the phone is now, for the map (the Protection page): the mobile
+     * network it is on first (a SIM from home abroad says the wrong
+     * country), then the SIM's, then the phone's region. No request is made. */
+    fun here(ctx: Context): String? {
+        val tm = try { ctx.getSystemService(android.telephony.TelephonyManager::class.java) } catch (_: Exception) { null }
+        val sim = try { tm?.simCountryIso } catch (_: Exception) { null }
+        val network = try { tm?.networkCountryIso } catch (_: Exception) { null }
+        val locale = try { android.content.res.Resources.getSystem().configuration.locales[0].country } catch (_: Exception) { null }
+        return pick(network, sim, locale)
+    }
+
+    /* A country's name in the user's language, or null. */
+    fun name(cc: String?, locale: java.util.Locale): String? {
+        val c = code(cc) ?: return null
+        return java.util.Locale("", c).getDisplayCountry(locale).takeIf { it.isNotBlank() && it != c }
+    }
+
+    /* Its flag: the two regional-indicator letters, or null. */
+    fun flag(cc: String?): String? {
+        val c = code(cc) ?: return null
+        return String(Character.toChars(0x1F1E6 + (c[0] - 'A'))) + String(Character.toChars(0x1F1E6 + (c[1] - 'A')))
+    }
 }

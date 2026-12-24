@@ -190,9 +190,7 @@
     <string name="inactive">Белсенді емес</string>
     <string name="language">Тіл</string>
     <string name="languageSystem">Жүйедегідей</string>
-    <string name="lastOpenedKnown">Бұғатталған еді · {strategy} арқылы</string>
     <string name="lastOpenedTitle">{host} ашылды</string>
-    <string name="lastOpenedVia">Бұғатталған еді · {strategy} арқылы, {time}</string>
     <string name="lastResort">Басқа ештеңе көмектеспесе: Tor желісі</string>
     <string name="lastResortAsks">Shroudly оны алғаш қолданар алдында сізден сұрайды.</string>
     <string name="lastResortDesc">Ешбір әдіс аша алмаған сайт Tor арқылы ашылады, ал Tor-ға Snowflake арқылы, яғни еріктілердің қосылымдары арқылы жетеді (олардың арасында «Цензура бар елдердегі адамдарға көмектесу» функциясын қосқандардың бәрі бар). Баяуырақ, кейбір сайттар Tor-дан келгендерден капча сұрайды. Tor тек сайтқа керек болғанда іске қосылады.</string>
@@ -223,6 +221,9 @@
     <string name="logsTries">{count} әрекет</string>
     <string name="logsWarnings">Ескертулер</string>
     <string name="madeBy">Codeshare Technology Ltd өнімі</string>
+    <string name="mapAria">Карта: сіз {country} елдесіз</string>
+    <string name="mapAriaWorld">Әлем картасы</string>
+    <string name="modeAds">Жарнама</string>
     <string name="nationalOnlyBody">Әлемнің қалған бөлігімен байланыс үзілген; ел ішіндегі сайттар әлі ашылады. Мұны ешбір қолданба не VPN айналып өте алмайды. Байланыс қайтқанда Shroudly өздігінен жалғастырады.</string>
     <string name="nationalOnlyHelp">Тағы не көмектесе алады</string>
     <string name="nationalOnlyTitle">Тек осы елдің желісі жұмыс істейді</string>
@@ -230,6 +231,7 @@
     <string name="navInfo">Ақпарат</string>
     <string name="navLogs">Журнал</string>
     <string name="navProtection">Қорғаныс</string>
+    <string name="navRoutes">Жолдар</string>
     <string name="navSettings">Баптаулар</string>
     <string name="navStats">Статистика</string>
     <string name="netMobile">Мобильді дерек</string>
@@ -242,8 +244,6 @@
     <string name="onlineNowDesc">Дәл қазір Shroudly пайдаланып отырғандар, бүкіл әлем бойынша</string>
     <string name="openSourceDesc">Shroudly — MIT лицензиясы бойынша тегін әрі ашық бастапқы кодты бағдарлама: кез келген адам оның кодын оқып, тексеріп, құрастыра алады.</string>
     <string name="openSourceTitle">Ашық бастапқы код</string>
-    <string name="orbOff">Өшірулі</string>
-    <string name="orbOn">Қосулы</string>
     <string name="ownServer">Өз серверіңіз</string>
     <string name="ownServerDesc">Барлық сайт сіз көрсеткен сервер арқылы өтеді: оның SOCKS5, HTTP, Shadowsocks, VLESS немесе Trojan сілтемесін қойыңыз. Интернет өшірілгенде, әлеммен байланысы әлі бар ел ішіндегі сервер шығу жолы бола алады. Бұл сервер қай сайттарды ашатыныңызды көреді: тек өзіңіз сенетін серверді қолданыңыз.</string>
     <string name="ownServerDown">Өз серверіңіз жұмыс істемей тұр</string>
@@ -269,8 +269,13 @@
     <string name="ownServerWhyRefused">ол қосылымнан бас тартты</string>
     <string name="ownServerWhySilent">жауап ештеңе келмеді; құпиясөз немесе әдіс қате болуы мүмкін</string>
     <string name="ownServerWhyTls">ол жауап береді, бірақ ол арқылы ешбір сайт ашылмады</string>
+    <string name="powerStart">Бастау</string>
+    <string name="powerStop">Тоқтату</string>
     <string name="protected_">Қорғалған</string>
     <string name="protectionStopped">Қорғаныс тоқтатылды</string>
+    <string name="rememberedDesc">Қорғаныс басталғаннан бері ашылған сайттар және әрқайсысының жолы.</string>
+    <string name="rememberedEmpty">Әзірге бірде-бір сайтқа Shroudly қажет болмады. Сайтты ашыңыз, ол осында көрінеді.</string>
+    <string name="rememberedTitle">Жол бойынша сайттар</string>
     <string name="reopenAppsHint">Бұрын ашық тұрған қолданбалар: біреуі қосылмаса, оны жауып, бір рет қайта ашыңыз.</string>
     <string name="reportAgree">Осы есепті қолданба журналымен бірге жіберуге келісемін және құпиялылық саясатын қабылдаймын.</string>
     <string name="reportBadContact">Өзіңіз оқитын поштаны жазыңыз. Уақытша не ойдан шығарылған мекенжайлар және Telegram аттары қабылданбайды.</string>
@@ -296,9 +301,33 @@
     <string name="reportTitle">Бірдеңе жұмыс істемей ме?</string>
     <string name="reportWhat">Не жұмыс істемейді және сол кезде не істеп жатыр едіңіз?</string>
     <string name="reportWhatHint">Кемінде 80 таңба, өз сөзіңізбен: не жұмыс істемейді, қай жерде және сол кезде не істеп жатқан едіңіз.</string>
+    <string name="routeAddServer">Сервер қосу</string>
     <string name="routeAllDesc">Барлық сайт Shroudly арқылы өтеді және шифрланған DNS пайдаланады, сондықтан бұғатталған сайт оны алдын ала көрсетпей-ақ жұмыс істейді. Бұғатталмаған қосылымдар еш өзгеріссіз тікелей өткізіледі, сондықтан жылдамдығыңыз өзгермейді.</string>
+    <string name="routeChosenSites">Tor арқылы жіберетін сайттарыңыз</string>
+    <string name="routeConnected">Қосылды</string>
+    <string name="routeDirect">Тікелей</string>
+    <string name="routeEditServer">Баптаулардан өзгерту</string>
+    <string name="routeEverySite">Әр сайт осы арқылы өтеді</string>
     <string name="routeListed">Тек тізімдегі сайттар</string>
     <string name="routeListedDesc">Shroudly арқылы тек төмендегі сайттар өтеді; қалғанының бәрі тікелей қосылып, провайдеріңіздің DNS серверін пайдаланады. Мүмкіндігінше аз із қалдырғыңыз келсе, осыны таңдаңыз.</string>
+    <string name="routeNotBlocked">Бұғатталмаған</string>
+    <string name="routeNotSet">Қосылмаған</string>
+    <string name="routeNotUsed">Өз серверіңіз орнатылғанда қолданылмайды</string>
+    <string name="routeOff">Өшірулі</string>
+    <string name="routeOn">Қосулы</string>
+    <string name="routeOpened">Ашылған сайттар</string>
+    <string name="routeOwnServer">Өз серверіңіз</string>
+    <string name="routeServer">Сервер</string>
+    <string name="routeStep">{n}-қадам</string>
+    <string name="routeTechnique">Тікелей · техникамен</string>
+    <string name="routeTechniqueNamed">Тікелей · {technique}</string>
+    <string name="routeTor">Tor арқылы</string>
+    <string name="routeTorSettings">Tor баптаулары</string>
+    <string name="routeTorTitle">Tor, соңғы жол</string>
+    <string name="routeUnavailable">Бұл компьютерде жоқ</string>
+    <string name="routeWhenNeeded">Дайын, тек қажет болғанда</string>
+    <string name="routesDesc">Shroudly әр сайтты алдымен тікелей, өз мекенжайыңыздан ашады. Ешбір техника өтпесе, соңғы жол — Tor. Жұмыс істегені есте сақталады.</string>
+    <string name="routesDescOwn">Өз серверіңіз орнатылған, сондықтан әр сайт сол арқылы өтеді.</string>
     <string name="searchApps">Қолданба іздеу</string>
     <string name="shareApp">Shroudly-мен бөлісу</string>
     <string name="shareAppText">Бұғатталған сайттар мен қолданбаларды ашуға арналған Android-қа Shroudly {version}. Орнату үшін осы файлды ашыңыз; телефон сұраса, осы көзден қолданба орнатуға рұқсат беріңіз.</string>
@@ -307,6 +336,10 @@
     <string name="showNotifications">Хабарландыруларды көрсету</string>
     <string name="siteListHint">Әр жолға бір домен. Ішкі домендер автоматты түрде қамтылады (discord.com cdn.discord.com доменін де қамтиды).</string>
     <string name="siteListLabel">Shroudly арқылы өтетін сайттар</string>
+    <string name="siteOpenNow">қазір ашық</string>
+    <string name="sitesOpenFrom">Сайттар осы жерден ашылады</string>
+    <string name="sitesSeeIp">Сайттар көретін мекенжай</string>
+    <string name="sitesTor">Tor</string>
     <string name="snowflake">Цензурасы бар елдердегі адамдарға көмектесу</string>
     <string name="snowflakeDevice">Осы құрылғы арқылы көмектесу</string>
     <string name="snowflakeWhenAndroid">Shroudly қорғаныс қосулы тұрғанда және телефон Wi-Fi арқылы зарядталып жатқанда көмектеседі, сондықтан батарея мен мобильді трафикті жұмсамайды. Өзіңіз қоспайынша өшірулі.</string>
@@ -338,6 +371,7 @@
     <string name="tabGeneral">Жалпы</string>
     <string name="tabSharing">Сервер және бөлісу</string>
     <string name="tagline">Көрінбес. Тоқтатылмас.</string>
+    <string name="techniqueLabel">Техника</string>
     <string name="testing">Тексерілуде…</string>
     <string name="theme">Тақырып</string>
     <string name="themeDark">Күңгірт</string>
@@ -363,6 +397,7 @@
     <string name="torUsedPhone">{host} тек Tor желісі арқылы ашылды — бұл Shroudly-дің соңғы жолы: бұл желіде басқа ештеңе өтпеді. Бұл баяуырақ, кейбір сайттар капча сұрайды; басқа қолданбалар мен сайттар бұрынғыдай жұмыс істейді.</string>
     <string name="torUsedTv">{host} тек Tor желісі арқылы ашылды — бұл Shroudly-дің соңғы жолы. Ондағы бейнелер баяу немесе төмен сапада жүктелуі мүмкін; басқа қолданбалар бұрынғыдай жұмыс істейді.</string>
     <string name="totalCount">Барлығы: {count}</string>
+    <string name="unknownPlace">Орны әлі белгісіз</string>
     <string name="updAvailable">{version} нұсқасы қолжетімді</string>
     <string name="updDownload">Жүктеп алып орнату</string>
     <string name="updDownloading" formatted="false">{version} нұсқасы жүктелуде… {percent}%</string>
@@ -373,8 +408,9 @@
     <string name="upload">Жүктеп салу</string>
     <string name="uptime">Жұмыс уақыты</string>
     <string name="versionLabel">Нұсқа {version}</string>
-    <string name="wasBlocked">Бұғатталған еді</string>
-    <string name="whatsNewAndroid">Қорғаныс қосулы кезде Shroudly-ді жабуы мүмкін ақау түзетілді.\nБарлық экран компьютердегідей қайта жасалды; Журналдан іздеу оңайырақ.\nСтатистика бұрынғы бетіне оралды: жүктеп алу мен жүктеп салу жылдамдығы тікелей, төрт есептегіш, сайттар бойынша қосылымдар және желідегілер.\nTor көпірлері: жүздеген жаңа көпір, әр 24 сағат сайын жаңарады; Баптаулар олардың санын көрсетеді және оларды қолмен жаңарта алады.\nБаптаулар → Акцент түсі бөлімінде жаңа: Шыны әсері — мөлдір карточкалар, түймелер және жіңішке жарық жиекті қойынды жолағы.\nҚорғаныс экраны ортада және үлкенірек, әр құрылғыда бірдей.</string>
+    <string name="whatsNewAndroid">Жаңа қорғаныс экраны: еліңіз белгіленген карта, жоғарыда күй, төменде сайттар қайдан ашылатыны және Бастау / Тоқтату.\nКомпьютердегідей бес қойынды: Қорғаныс, Жолдар, Статистика, Журнал және Баптаулар; «Туралы» мен «Жазылу» Баптауларда.\nЖаңа «Жолдар» беті: сайттың жолдары Shroudly байқап көретін ретпен және әр сайттың жолы; сол жерден сайтты Tor арқылы жібер не қайтар.\nЖарнама мен соңғы жол Tor үшін жылдам қосқыштар тікелей қорғаныс экранында.</string>
     <string name="whatsNewOk">Түсінікті</string>
     <string name="whatsNewTitle">{version} нұсқасындағы жаңалықтар</string>
+    <string name="youAreIn">Сіз осындасыз</string>
+    <string name="yourOwnIp">Өз мекенжайыңыз</string>
 </resources>

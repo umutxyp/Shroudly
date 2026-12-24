@@ -949,6 +949,7 @@ if [ "${SHROUDLY_SHOTS:-0}" = 1 ]; then
       shot "$tag-main"; scroll_down; shot "$tag-main-scrolled"
       # The other tabs of the bottom bar (Statistics, Logs), then back.
       tap_id "tabStats" && shot "$tag-stats"
+      tap_id "tabRoutes" && shot "$tag-routes"
       tap_id "tabLogs" && shot "$tag-logs"
       tap_id "tabProtection"
       # The other screens are not exported: opened from the window, as a person would.

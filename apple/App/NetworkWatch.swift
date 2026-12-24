@@ -21,6 +21,15 @@ final class NetworkWatch: ObservableObject {
     @Published private(set) var ownServerDown: Down?
     @Published private(set) var national: String?
     @Published private(set) var exit: String?
+    /* The own server's country, for the map's line to it. */
+    @Published private(set) var exitCc: String?
+    /* Where the device is (the map, the card under it): the country of the
+     * address sites see while no server of the user's own carries the
+     * traffic, looked at every half hour while protected, and kept for when
+     * it is off; until then the region set on the device. */
+    @Published private(set) var home: String? = UserDefaults.standard.string(forKey: NetworkWatch.homeKey) ?? Locale.current.region?.identifier
+    static let homeKey = "mapHome"
+    private var homeAt = Date.distantPast
     /* The network underneath, for the top of Protection (the B design):
      * "wifi", "cellular" or "wired"; nil when none or another kind. */
     @Published private(set) var kind: String?
@@ -42,8 +51,8 @@ final class NetworkWatch: ObservableObject {
         switch UserDefaults.standard.string(forKey: "ShroudlyScreen") {
         case "warn-server": ownServerDown = Down(server: "SOCKS5 203.0.113.5:1080", why: "noAnswer"); preview = true
         case "warn-national": national = "IR"; preview = true
-        case "exit": exit = "203.0.113.7"; preview = true
-        case "help", "whatsnew", "on": preview = true; SiteHistory.shared.seedPreview()
+        case "exit": exit = "203.0.113.7 · 🇩🇪 Germany"; exitCc = "DE"; home = "TR"; preview = true
+        case "help", "whatsnew", "on": preview = true; home = "TR"; SiteHistory.shared.seedPreview()
         default: break
         }
         #endif
@@ -58,7 +67,9 @@ final class NetworkWatch: ObservableObject {
             national = nil
             nationalAt = .distantPast
             exit = nil
+            exitCc = nil
             exitAt = .distantPast
+            homeAt = .distantPast
             return
         }
         let d = AppGroup.defaults
@@ -75,10 +86,22 @@ final class NetworkWatch: ObservableObject {
         }
         if SettingsStore().load().ownServer.isEmpty || ownServerDown != nil {
             exit = nil
+            exitCc = nil
             exitAt = .distantPast
+            // No server of the user's own: the address sites see is the
+            // device's, and its country is where the device is.
+            if national == nil, Date().timeIntervalSince(homeAt) >= (homeAt == .distantPast ? 0 : 1800) {
+                homeAt = Date()
+                if let cc = await OwnServer.trace()?.cc {
+                    home = cc
+                    UserDefaults.standard.set(cc, forKey: Self.homeKey)
+                }
+            }
         } else if Date().timeIntervalSince(exitAt) >= (exit == nil ? 60 : 600) {
             exitAt = Date()
-            exit = await OwnServer.exitAddress()
+            let t = await OwnServer.trace()
+            exit = t.map { OwnServer.withPlace($0.ip, $0.cc) }
+            exitCc = t?.cc
         }
     }
 }

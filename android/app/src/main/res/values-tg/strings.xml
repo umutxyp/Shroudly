@@ -190,9 +190,7 @@
     <string name="inactive">Ғайрифаъол</string>
     <string name="language">Забон</string>
     <string name="languageSystem">Мисли система</string>
-    <string name="lastOpenedKnown">Баста буд · бо {strategy}</string>
     <string name="lastOpenedTitle">{host} кушода шуд</string>
-    <string name="lastOpenedVia">Баста буд · бо {strategy}, {time}</string>
     <string name="lastResort">Вақте ки чизи дигар кор намекунад: шабакаи Tor</string>
     <string name="lastResortAsks">Shroudly пеш аз истифодаи нахустин аз шумо мепурсад.</string>
     <string name="lastResortDesc">Сайте, ки ҳеҷ як усул кушода натавонист, тавассути Tor кушода мешавад, ва ба Tor тавассути Snowflake, яъне пайвастҳои ихтиёриён мерасад (дар байни онҳо ҳамаи онҳое, ки «Ба мардуми кишварҳои сензурашуда кӯмак кардан»-ро фаъол кардаанд). Сусттар аст ва баъзе сайтҳо аз меҳмонони Tor капча мепурсанд. Tor танҳо вақте оғоз мешавад, ки сайт ба он ниёз дорад.</string>
@@ -223,6 +221,9 @@
     <string name="logsTries">{count} кӯшиш</string>
     <string name="logsWarnings">Огоҳиҳо</string>
     <string name="madeBy">Маҳсули Codeshare Technology Ltd</string>
+    <string name="mapAria">Харита: шумо дар {country} ҳастед</string>
+    <string name="mapAriaWorld">Харитаи ҷаҳон</string>
+    <string name="modeAds">Реклама</string>
     <string name="nationalOnlyBody">Пайваст бо дигар ҷаҳон бурида шудааст; сайтҳои дохили кишвар ҳоло кушода мешаванд. Ягон барнома ё VPN инро гузашта наметавонад. Вақте пайваст бармегардад, Shroudly худаш идома медиҳад.</string>
     <string name="nationalOnlyHelp">Боз чӣ кӯмак карда метавонад</string>
     <string name="nationalOnlyTitle">Танҳо шабакаи ҳамин кишвар кор мекунад</string>
@@ -230,6 +231,7 @@
     <string name="navInfo">Маълумот</string>
     <string name="navLogs">Сабтҳо</string>
     <string name="navProtection">Ҳимоя</string>
+    <string name="navRoutes">Роҳҳо</string>
     <string name="navSettings">Танзимот</string>
     <string name="navStats">Омор</string>
     <string name="netMobile">Интернети мобилӣ</string>
@@ -242,8 +244,6 @@
     <string name="onlineNowDesc">Одамоне, ки ҳозир дар саросари ҷаҳон Shroudly-ро истифода мебаранд</string>
     <string name="openSourceDesc">Shroudly ройгон ва бо коди кушода таҳти иҷозатномаи MIT аст: ҳар кас метавонад коди онро хонад, санҷад ва худаш созад.</string>
     <string name="openSourceTitle">Коди кушода</string>
-    <string name="orbOff">Хомӯш</string>
-    <string name="orbOn">Фаъол</string>
     <string name="ownServer">Сервери худи шумо</string>
     <string name="ownServerDesc">Ҳар сайт тавассути сервере мегузарад, ки шумо нишон медиҳед: пайванди SOCKS5, HTTP, Shadowsocks, VLESS ё Trojan-и онро гузоред. Ҳангоми қатъи интернет сервере дар дохили кишвар, ки ҳоло ба ҷаҳон пайваст аст, роҳи берун шудан аст. Ин сервер мебинад, ки шумо кадом сайтҳоро мекушоед: танҳо аз сервере истифода баред, ки ба он бовар доред.</string>
     <string name="ownServerDown">Сервери худи шумо кор намекунад</string>
@@ -269,8 +269,13 @@
     <string name="ownServerWhyRefused">он пайвастро рад кард</string>
     <string name="ownServerWhySilent">ҳеҷ чиз барнагашт; шояд парол ё усул нодуруст бошад</string>
     <string name="ownServerWhyTls">он ҷавоб медиҳад, вале тавассути он ягон сайт кушода нашуд</string>
+    <string name="powerStart">Оғоз</string>
+    <string name="powerStop">Қатъ</string>
     <string name="protected_">Ҳимоя шудааст</string>
     <string name="protectionStopped">Ҳимоя қатъ шуд</string>
+    <string name="rememberedDesc">Сайтҳое, ки аз оғози муҳофизат кушода шуданд ва роҳи ҳар яке.</string>
+    <string name="rememberedEmpty">Ҳоло ягон сайт ба Shroudly ниёз надошт. Сайтеро кушоед, он дар ин ҷо пайдо мешавад.</string>
+    <string name="rememberedTitle">Сайтҳо аз рӯи роҳ</string>
     <string name="reopenAppsHint">Барномаҳое, ки пештар кушода буданд: агар яке пайваст нашавад, онро бандед ва як бор аз нав кушоед.</string>
     <string name="reportAgree">Ман розӣ ҳастам, ки ин гузориш бо сабти барнома фиристода шавад ва сиёсати махфиятро қабул дорам.</string>
     <string name="reportBadContact">Почтаеро нависед, ки онро мехонед. Суроғаҳои муваққатӣ ё сохта ва номҳои Telegram қабул намешаванд.</string>
@@ -296,9 +301,33 @@
     <string name="reportTitle">Чизе кор намекунад?</string>
     <string name="reportWhat">Чӣ кор намекунад ва он вақт шумо чӣ мекардед?</string>
     <string name="reportWhatHint">Ақаллан 80 аломат, бо суханони худ: чӣ кор намекунад, дар куҷо ва он вақт шумо чӣ кор мекардед.</string>
+    <string name="routeAddServer">Илова кардани сервер</string>
     <string name="routeAllDesc">Ҳар сомона аз Shroudly мегузарад ва DNS-и рамзгузоришудаи онро мегирад, бинобар ин сомонаи басташуда бе он ки Шумо аввал номашро нависед, кор мекунад. Пайвастҳое, ки баста нестанд, бе тағйир мустақиман гузаронида мешаванд, бинобар ин суръати Шумо ҳамон хел мемонад.</string>
+    <string name="routeChosenSites">Сайтҳое, ки тавассути Tor мефиристед</string>
+    <string name="routeConnected">Пайваст</string>
+    <string name="routeDirect">Мустақим</string>
+    <string name="routeEditServer">Дар Танзимот иваз кунед</string>
+    <string name="routeEverySite">Ҳар сайт аз он мегузарад</string>
     <string name="routeListed">Танҳо сомонаҳои рӯйхат</string>
     <string name="routeListedDesc">Танҳо сомонаҳои дар поён буда аз Shroudly мегузаранд; ҳамаи дигарҳо мустақиман пайваст мешаванд ва DNS-и провайдери Шуморо истифода мебаранд. Инро интихоб кунед, агар хоҳед, ки изи Шумо то ҳадди имкон хурд бошад.</string>
+    <string name="routeNotBlocked">Масдуд нест</string>
+    <string name="routeNotSet">Илова нашудааст</string>
+    <string name="routeNotUsed">Ҳангоми танзим будани сервери худатон истифода намешавад</string>
+    <string name="routeOff">Хомӯш</string>
+    <string name="routeOn">Фаъол</string>
+    <string name="routeOpened">Сайтҳои кушодашуда</string>
+    <string name="routeOwnServer">Сервери худи шумо</string>
+    <string name="routeServer">Сервер</string>
+    <string name="routeStep">Қадами {n}</string>
+    <string name="routeTechnique">Мустақим · бо усул</string>
+    <string name="routeTechniqueNamed">Мустақим · {technique}</string>
+    <string name="routeTor">Тавассути Tor</string>
+    <string name="routeTorSettings">Танзимоти Tor</string>
+    <string name="routeTorTitle">Tor, роҳи охирин</string>
+    <string name="routeUnavailable">Дар ин компютер дастрас нест</string>
+    <string name="routeWhenNeeded">Омода, танҳо ҳангоми зарурат</string>
+    <string name="routesDesc">Shroudly ҳар сайтро аввал мустақим, аз суроғаи худатон мекушояд. Агар ягон усул нагузарад, роҳи охирин Tor аст. Он чи кор кард, дар хотир мемонад.</string>
+    <string name="routesDescOwn">Сервери худатон танзим шудааст, бинобар ин ҳар сайт аз он мегузарад.</string>
     <string name="searchApps">Ҷустуҷӯи барнома</string>
     <string name="shareApp">Мубодилаи Shroudly</string>
     <string name="shareAppText">Shroudly {version} барои Android, барои кушодани сайтҳо ва барномаҳои басташуда. Барои насб ин файлро кушоед; агар телефон пурсад, ба насби барномаҳо аз ин манбаъ иҷозат диҳед.</string>
@@ -307,6 +336,10 @@
     <string name="showNotifications">Нишон додани огоҳиномаҳо</string>
     <string name="siteListHint">Дар ҳар сатр як домен. Зердоменҳо ба таври худкор дохил мешаванд (discord.com инчунин cdn.discord.com-ро фаро мегирад).</string>
     <string name="siteListLabel">Сомонаҳое, ки аз Shroudly мегузаранд</string>
+    <string name="siteOpenNow">ҳоло кушода</string>
+    <string name="sitesOpenFrom">Сайтҳо аз ин ҷо кушода мешаванд</string>
+    <string name="sitesSeeIp">Суроғае, ки сайтҳо мебинанд</string>
+    <string name="sitesTor">Tor</string>
     <string name="snowflake">Ба одамон дар кишварҳои сензурадор кӯмак кардан</string>
     <string name="snowflakeDevice">Тавассути ин дастгоҳ кӯмак кардан</string>
     <string name="snowflakeWhenAndroid">Shroudly вақте кӯмак мекунад, ки муҳофизат фаъол аст ва телефон тавассути Wi-Fi пур мешавад, бинобар ин батарея ва трафики мобилиро сарф намекунад. То шумо фаъол накунед, хомӯш аст.</string>
@@ -338,6 +371,7 @@
     <string name="tabGeneral">Умумӣ</string>
     <string name="tabSharing">Сервер ва мубодила</string>
     <string name="tagline">Ноаён. Боздоштнашаванда.</string>
+    <string name="techniqueLabel">Усул</string>
     <string name="testing">Санҷиш…</string>
     <string name="theme">Мавзӯъ</string>
     <string name="themeDark">Торик</string>
@@ -363,6 +397,7 @@
     <string name="torUsedPhone">{host} танҳо тавассути шабакаи Tor кушода шуд — роҳи охирини Shroudly: дар ин шабака чизи дигар кор накард. Ин сусттар аст ва баъзе сайтҳо капча мепурсанд; дигар барномаҳо ва сайтҳо мисли пештара кор мекунанд.</string>
     <string name="torUsedTv">{host} танҳо тавассути шабакаи Tor кушода шуд — роҳи охирини Shroudly. Видеоҳои он метавонанд суст ё бо сифати пасттар бор шаванд; дигар барномаҳо мисли пештара кор мекунанд.</string>
     <string name="totalCount">Ҳамагӣ: {count}</string>
+    <string name="unknownPlace">Макон ҳоло маълум нест</string>
     <string name="updAvailable">Версияи {version} дастрас аст</string>
     <string name="updDownload">Боргирӣ ва насб</string>
     <string name="updDownloading" formatted="false">Боргирии версияи {version}… {percent}%</string>
@@ -373,8 +408,9 @@
     <string name="upload">Ирсол</string>
     <string name="uptime">Вақти кор</string>
     <string name="versionLabel">Версияи {version}</string>
-    <string name="wasBlocked">Баста буд</string>
-    <string name="whatsNewAndroid">Хатогие ислоҳ шуд, ки ҳангоми фаъол будани ҳимоя метавонист Shroudly-ро пӯшад.\nҲамаи экранҳо мисли компютер аз нав тарҳрезӣ шуданд; ҷустуҷӯ дар Сабтҳо осонтар шуд.\nОмор ба саҳифаи пештараи худ баргашт: суръати боргирӣ ва борфиристӣ зинда, чор ҳисобкунак, пайвастҳо аз рӯи сомона ва онлайнҳо.\nПулҳои Tor: садҳо пули нав, ҳар 24 соат нав мешаванд; Танзимот шумораи онҳоро нишон медиҳад ва онҳоро дастӣ нав карда метавонад.\nНав дар Танзимот → Ранги таъкидӣ: Шишаи моеъ, бо кортҳо, тугмаҳо ва лавҳаи ҷадвалҳои шаффоф бо канори борики равшан.\nЭкрани Ҳимоя дар марказ ва калонтар аст, дар ҳар дастгоҳ якхела.</string>
+    <string name="whatsNewAndroid">Экрани нави ҳимоя: харита бо кишвари шумо равшан, ҳолат дар боло ва дар поён аз куҷо кушода шудани сайтҳо бо Оғоз / Қатъ.\nПанҷ ҷадвал, мисли компютер: Ҳимоя, Роҳҳо, Омор, Сабтҳо ва Танзимот; «Дар бораи» ва «Пайгирӣ» дар Танзимот.\nСаҳифаи нави «Роҳҳо»: роҳҳои сайт бо тартибе, ки Shroudly онҳоро месанҷад, ва роҳи ҳар сайт; аз он ҷо сайтро тавассути Tor фирист ё баргардон.\nКалидҳои зуд барои реклама ва Tor ҳамчун роҳи охирин рост дар экрани ҳимоя.</string>
     <string name="whatsNewOk">Фаҳмо</string>
     <string name="whatsNewTitle">Навигариҳои {version}</string>
+    <string name="youAreIn">Шумо дар ин ҷоед</string>
+    <string name="yourOwnIp">Суроғаи худатон</string>
 </resources>

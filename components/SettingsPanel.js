@@ -6,7 +6,7 @@ import { exitWithPlace } from './exitPlace';
 import { ACCENTS, THEMES, LOGO_ACCENT, LOGO_GROUPS, LOGO_IDS, applyAppearance, chooseLogo, logoSrc, readAppearance, readLogoAccent, setLogoAccent, useLogo } from './Appearance';
 import {
   AlertTriangleIcon, CheckCircleIcon, CheckIcon, InfoIcon, ShieldAlertIcon,
-  FlagIcon, SpinnerIcon, XCircleIcon, ZapIcon,
+  FlagIcon, SpinnerIcon, XCircleIcon, ZapIcon, SlidersIcon, RouteIcon, ServerIcon, EyeIcon,
 } from './icons';
 import Select from './Select';
 import ReportDialog from './ReportDialog';
@@ -74,7 +74,7 @@ function advReasonText(info, t) {
 
 /* What went wrong, in words. The system's own error ("WinDivertOpen failed:
  * error 577") is in the log, for a report, not here. */
-function advErrorMessage(r, t) {
+export function advErrorMessage(r, t) {
   // The WinDivert driver refused: said with Windows' error code, for a report.
   if (r && r.code === 'security_blocked' && r.kind === 'driver') {
     return { text: t('securityDriverBody', { code: r.win32 ?? '?' }), tone: 'warn' };
@@ -585,10 +585,10 @@ function SnowflakeHelp({ onChange }) {
 
 /* Settings' tabs, in order: their id and the locale key of their name. */
 const SETTINGS_TABS = [
-  { id: 'general', key: 'tabGeneral' },
-  { id: 'connection', key: 'tabConnection' },
-  { id: 'sharing', key: 'tabSharing' },
-  { id: 'app', key: 'tabApp' },
+  { id: 'general', key: 'tabGeneral', Icon: SlidersIcon },
+  { id: 'connection', key: 'tabConnection', Icon: RouteIcon },
+  { id: 'sharing', key: 'tabSharing', Icon: ServerIcon },
+  { id: 'app', key: 'tabApp', Icon: EyeIcon },
 ];
 
 /* Where Shroudly keeps what it saves (electron/data-dir.js, issue #72): the
@@ -773,7 +773,7 @@ function DataFolder({ t }) {
   );
 }
 
-export default function SettingsPanel({ active = false, version = '' }) {
+export default function SettingsPanel({ active = false, version = '', initialTab = 'general' }) {
   const { language, setLanguage, t, availableLanguages, locale, isRTL } = useLanguage();
   const strategyLabelId = useId();
   const languageLabelId = useId();
@@ -970,7 +970,7 @@ export default function SettingsPanel({ active = false, version = '' }) {
   // The tab shown: the first each time Settings opens, which is also where
   // the tour points at the site test (Onboarding.js).
   const tabsId = useId();
-  const [tab, setTab] = useState('general');
+  const [tab, setTab] = useState(SETTINGS_TABS.some((x) => x.id === initialTab) ? initialTab : 'general');
   // The tabs get their see-through ground only while the page scrolls under
   // them (globals.css .b-tabs[data-stuck]): once the title has gone up out
   // of the scrolling area.
@@ -1070,17 +1070,18 @@ export default function SettingsPanel({ active = false, version = '' }) {
   const probeBlocked = probeShown.blocked;
 
   return (
-    <div className="b-page b-page-list flex flex-col">
+    <div className="settings-page b-page b-page-list flex flex-col">
       <h1 ref={titleRef} className="b-title wrap-anywhere">{t('navSettings')}</h1>
       {/* Four tabs instead of one long page (2.6.48): what most people
           look for first, the connection's details, a server and sharing,
           and the app itself; the B design's underlined row, kept in sight
           while a long tab scrolls under it. */}
       <div ref={tabsRef} role="tablist" aria-label={t('navSettings')} className="b-tabs sticky top-0 z-10 flex gap-x-5 overflow-x-auto">
-        {SETTINGS_TABS.map(({ id, key }) => (
+        {SETTINGS_TABS.map(({ id, key, Icon }) => (
           <button key={id} type="button" role="tab" id={`${tabsId}-${id}`} aria-selected={tab === id}
                   aria-controls={`${tabsId}-panel`} data-settings-tab={id} onClick={() => setTab(id)}
                   className="b-tab shrink-0 whitespace-nowrap text-[13px] font-semibold leading-tight">
+            <span className="b-tab-icon" aria-hidden><Icon className="h-[17px] w-[17px]" /></span>
             {t(key)}
           </button>
         ))}

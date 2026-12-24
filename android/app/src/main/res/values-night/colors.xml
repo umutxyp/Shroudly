@@ -2,20 +2,29 @@
 <!-- The dark look (app/globals.css :root): the colours that change with it;
      the rest are in values/colors.xml. -->
 <resources>
-    <color name="bg">#FF070B16</color>
-    <color name="surface">#FF0E1526</color>
-    <color name="surface_pop">#FF111A2E</color>
-    <color name="surface_2">#FF121B30</color>
-    <color name="line">#2194AAD2</color>
-    <color name="line_strong">#3D94AAD2</color>
-    <color name="text">#FFEAF0FF</color>
-    <color name="text_dim">#FF9AA8C7</color>
-    <color name="text_faint">#FF7D8BAB</color>
-    <color name="ok">#FF34D399</color>
-    <color name="warn">#FFFBBF24</color>
+    <color name="bg">#FF0B101B</color>
+    <color name="surface">#FF111727</color>
+    <color name="surface_pop">#FF151C2D</color>
+    <color name="surface_2">#FF161E30</color>
+    <color name="line">#248CA0C8</color>
+    <color name="line_strong">#408CA0C8</color>
+    <color name="text">#FFE7EBF3</color>
+    <color name="text_dim">#FF9AA3B5</color>
+    <color name="text_faint">#FF8892A6</color>
+    <color name="ok">#FF3CCF91</color>
+    <color name="warn">#FFF2B44B</color>
     <color name="danger">#FFF87171</color>
     <!-- Liquid glass (Surface.Glass): the card's fill and its lit edge. -->
     <color name="glass_fill_start">#24FFFFFF</color>
     <color name="glass_fill_end">#0DFFFFFF</color>
     <color name="glass_edge">#2EFFFFFF</color>
+    <!-- The map (WorldMap.kt), as the desktop's map colours (app/globals.css). -->
+    <color name="map_sea">#FF0B101B</color>
+    <color name="map_land">#FF1A2234</color>
+    <color name="map_border">#FF0B101B</color>
+    <color name="map_home_on">#FF1F4A44</color>
+    <color name="map_home_warn">#FF4A3D22</color>
+    <color name="map_home_off">#FF27324A</color>
+    <color name="ok_soft">#1F3CCF91</color>
+    <color name="warn_soft">#1AF2B44B</color>
 </resources>

@@ -187,7 +187,7 @@ function Connections({ active }) {
               return (
                 <button key={a.id} type="button" aria-pressed={on} onClick={() => torApp(a.id, !on)}
                         className="rounded-full px-2.5 py-1 text-[11.5px] font-semibold"
-                        style={on ? { background: 'var(--accent)', color: 'var(--on-accent)' } : { background: 'var(--surface)', color: 'var(--text-dim)', border: '1px solid var(--line)' }}>
+                        style={on ? { background: 'var(--accent-solid)', color: 'var(--on-accent)' } : { background: 'var(--surface)', color: 'var(--text-dim)', border: '1px solid var(--line)' }}>
                   {a.name}
                 </button>
               );

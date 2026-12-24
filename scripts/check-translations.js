@@ -181,6 +181,13 @@ const SAME_AS_ENGLISH = {
   appSection: 'fr',
   openSourceTitle: 'fr',
   dnsServer: 'uz',
+  // The map design (2.7.15): a product's name, and words these languages share.
+  modeDiscord: '*',
+  routeServer: 'az de id ku uz',
+  colSite: 'fr pt tr',
+  routeDirect: 'fr',
+  routeTechniqueNamed: 'fr',
+  techniqueLabel: 'fr',
 };
 for (const language of languages) {
   if (language === 'en') continue;

@@ -65,9 +65,10 @@ const kt = accentOf(read('android', 'app', 'src', 'main', 'java', 'me', 'codesha
 const sw = accentOf(read('apple', 'App', 'Accent.swift').split('logoAccent: [String: String] = [')[1].split(']')[0], /"(\w+)": "(\w+)"/g);
 t.ok(Logos.IDS.every((id) => js[id] && js[id] === kt[id] && js[id] === sw[id]), 'every logo has its accent, the same on the desktop, Android and the Apple apps');
 const cp = read('components', 'ControlPanel.js');
-// The B design (2.7.11): the Protection screen's round button shows the power
-// sign, as on the phones; the chosen logo stays the app's icon, Dock and tray.
-t.ok(/<PowerThinIcon/.test(cp) && !/logoSrc\(/.test(cp), 'the round button shows the power sign, not a logo');
+// The map design (2.7.15): the Protection screen's button says Start / Stop;
+// the chosen logo is the app's icon, Dock, tray and title bar.
+t.ok(/t\('powerStop'\) : t\('powerStart'\)/.test(cp) && !/logoSrc\(/.test(cp), 'the Start / Stop button shows words, not a logo');
+t.ok(/src=\{logoSrc\(logo\)\}/.test(read('components', 'TitleBar.js')) && /const logo = useLogo\(\);/.test(read('components', 'TitleBar.js')), 'the title bar shows the logo the user picked');
 t.ok(/Logos\.picture\(Logos\.id\(a\)\)/.test(read('android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly', 'Chrome.kt')), 'Android\'s header shows the chosen logo');
 const pkg = JSON.parse(read('package.json'));
 t.ok(pkg.build.extraResources.some((x) => x && x.from === 'logos' && x.to === 'logos'), 'the files ship with the app');

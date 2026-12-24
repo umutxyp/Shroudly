@@ -1,0 +1,110 @@
+'use strict';
+
+/* The map design (2.7.15) on every device: the same world map file for the
+ * desktop, Android and the Apple apps, read the same way; the same five
+ * tabs on a phone (Protection, Routes, Stats, Logs, Settings); the Routes
+ * page's real order (direct, then Tor; the user's own server carries every
+ * site when it is set); and the words it uses in all 31 languages. */
+
+const fs = require('fs');
+const path = require('path');
+const { ROOT, suite } = require('./helpers');
+
+const t = suite('map-design');
+const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
+
+// ── the map file ─────────────────────────────────────────────────────────
+const files = [['public', 'world-map.txt'], ['android', 'app', 'src', 'main', 'assets', 'world-map.txt'], ['apple', 'App', 'world-map.txt']];
+const maps = files.map((f) => read(...f));
+t.ok(maps.every((m) => m === maps[0]), 'the desktop, Android and the Apple apps have the same map (scripts/world-map.js writes all three)');
+t.ok(!fs.existsSync(path.join(ROOT, 'apple', 'Shared', 'world-map.txt')), 'the Apple map is the app\'s alone (not in Shared, which the tunnel gets too)');
+
+// The JS reader (components/WorldMap.js), run here as the window runs it.
+const src = read('components', 'WorldMap.js');
+const body = src.slice(src.indexOf('export function parseMap'), src.indexOf('/* A gentle curve'));
+// eslint-disable-next-line no-new-func
+const parseMap = new Function(`${body.replace('export function parseMap', 'return function parseMap')}`)();
+const m = parseMap(maps[0]);
+t.ok(m && m.w === 4000 && m.h === 2832, 'its plane: 4000 x 2832 (Mercator)');
+const codes = Object.keys(m.places);
+t.ok(codes.length >= 200 && ['TR', 'IR', 'RU', 'CN', 'US', 'DE', 'IN', 'BR', 'EG', 'PK'].every((c) => codes.includes(c)),
+  `every country a user may be in has its point (${codes.length})`);
+t.ok(m.shapes.length >= 170 && m.shapes.every((s) => /^M[-\d. ]+l[-\d. lMz]*z$/.test(s.d.trim())),
+  'each shape is the plain path every reader understands: M, relative l, z');
+const [tx, ty] = m.places.TR;
+t.ok(tx > 2200 && tx < 2500 && ty > 1400 && ty < 1600, 'Turkey sits where a Mercator map has it');
+t.ok(maps[0].length < 160 * 1024, `small enough to ship in every app (${Math.round(maps[0].length / 1024)} KB)`);
+
+// Android's and Apple's readers take the same commands.
+const kt = read('android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly', 'WorldMap.kt');
+const sw = read('apple', 'App', 'WorldMap.swift');
+t.ok(/c == 'M' \|\| c == 'l'/.test(kt) && /c == 'z' \|\| c == 'Z'/.test(kt) && /assets\.open\("world-map\.txt"\)/.test(kt),
+  'Android reads M, l and z from its assets');
+t.ok(/case "M", "l"/.test(sw) && /case "z", "Z"/.test(sw) && /forResource: "world-map", withExtension: "txt"/.test(sw),
+  'the Apple apps read M, l and z from the app\'s bundle');
+
+// ── the tabs ─────────────────────────────────────────────────────────────
+const chrome = read('android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly', 'Chrome.kt');
+t.ok(/fun tabs\(a: Activity\): List<Tab> = listOf\(Tab\.PROTECTION, Tab\.ROUTES, Tab\.STATS, Tab\.LOGS, Tab\.SETTINGS\)/.test(chrome)
+  && /PROTECTION\(R\.drawable\.ic_tab_shield, R\.string\.navProtection\)/.test(chrome) && /ROUTES\(R\.drawable\.ic_tab_route, R\.string\.navRoutes\)/.test(chrome),
+'Android: Protection, Routes, Stats, Logs, Settings, with the desktop\'s icons');
+const cv = read('apple', 'App', 'ContentView.swift');
+t.ok(/return \[\.protection, \.routes, \.stats, \.logs, \.settings\]/.test(cv) && /case \.routes: RoutesView\(watch: watch\)/.test(cv),
+  'iPhone and iPad: the same five; the Mac\'s sidebar all of them');
+const page = read('app', 'page.js');
+const ids = [...page.matchAll(/\{ id: '(\w+)', +label: t\('(\w+)'\)/g)].map((x) => x[1]);
+t.ok(['control', 'routes', 'stats', 'logs', 'settings'].every((id, i) => ids[i] === id), `the desktop: the same order first (${ids.join(', ')})`);
+
+// ── the Routes page's order ──────────────────────────────────────────────
+const rp = read('components', 'RoutesPanel.js');
+const kr = read('android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly', 'RoutesPage.kt');
+const sr = read('apple', 'App', 'RoutesView.swift');
+t.ok(/const order = ownOn \? \[server, direct, torCard\] : \[direct, torCard, server\];/.test(rp)
+  && /if \(ownOn\) listOf\(server, direct, tor\) else listOf\(direct, tor, server\)/.test(kr)
+  && /ownOn \? \[\.server, \.direct, \.tor\] : \[\.direct, \.tor, \.server\]/.test(sr),
+'the same order everywhere: direct, then Tor; the own server first when set');
+t.ok(/Conns\.setTorSite\(a, chosen \?: r\.host, chosen == null\)/.test(kr) && /Conns\.set\(chosen \?\? r\.host, tor: chosen == nil\)/.test(sr)
+  && /setTor\(chosen, false\)/.test(rp),
+'a site sent through Tor goes back by the name that sent it');
+
+// ── the Start / Stop card ────────────────────────────────────────────────
+const main = read('android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly', 'MainActivity.kt');
+t.ok(/Protection\.State\.ON -> R\.string\.powerStop/.test(main) && /tr\("powerStop"\)/.test(cv) && /t\('powerStop'\)/.test(read('components', 'ControlPanel.js')),
+  'Start / Stop says the same on every device');
+t.ok(/homeMap\.show\(here, exitCc, tone,/.test(main) && /WorldMap\(home: watch\.home, to: phase == \.on \? watch\.exitCc : nil, tone: mapTone/.test(cv),
+  'the map lights where the device is, with a line to the own server\'s country while it carries the traffic');
+
+// ── the words ────────────────────────────────────────────────────────────
+const keys = ['navRoutes', 'powerStart', 'powerStop', 'sitesOpenFrom', 'youAreIn', 'unknownPlace', 'mapAria', 'mapAriaWorld', 'routesDesc', 'routesDescOwn',
+  'routeDirect', 'routeTorTitle', 'routeStep', 'routeTechniqueNamed', 'rememberedTitle', 'modeAds', 'sitesTor'];
+const langs = fs.readdirSync(path.join(ROOT, 'locales')).filter((f) => f.endsWith('.json'));
+const bad = [];
+for (const f of langs) {
+  const d = JSON.parse(read('locales', f));
+  for (const k of keys) if (!d[k] || !String(d[k]).trim()) bad.push(`${f}:${k}`);
+  if (!/\{country\}/.test(d.mapAria || '') || !/\{n\}/.test(d.routeStep || '') || !/\{technique\}/.test(d.routeTechniqueNamed || '')) bad.push(`${f}:placeholders`);
+}
+t.ok(!bad.length && langs.length === 31, `in all ${langs.length} languages, with their {placeholders}${bad.length ? ` (${bad.slice(0, 5).join(', ')})` : ''}`);
+
+// Apple's .strings hold only the keys its code names (apple/scripts/
+// gen-strings.js): tr(on ? "a" : "b") names both, or the screen showed "a".
+const lproj = read('apple', 'Localization', 'en.lproj', 'Localizable.strings');
+const missing = [];
+for (const dir of ['App', 'Shared']) {
+  for (const f of fs.readdirSync(path.join(ROOT, 'apple', dir)).filter((x) => x.endsWith('.swift'))) {
+    const src = read('apple', dir, f);
+    for (const m of src.matchAll(/\btr\(([^(),\n]*\?[^(),\n]*)\)/g)) {
+      for (const k of m[1].matchAll(/(?:^|(?<!\?)\?(?!\?)|:)\s*"(\w+)"/g)) if (!lproj.includes(`"${k[1]}" =`)) missing.push(`${f}:${k[1]}`);
+    }
+  }
+}
+t.ok(!missing.length, `Apple: every key a tr(a ? "x" : "y") names is in Localizable.strings${missing.length ? ` (${missing.slice(0, 5).join(', ')})` : ''}`);
+
+// Back on another tab than Protection goes to Protection, also with
+// Android 16's back gesture (which never calls onBackPressed).
+const back = read('android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly', 'BackHome.kt');
+t.ok(/registerOnBackInvokedCallback/.test(back) && /set\(v\) \{ field = v; backHome\.follow\(this, v != Chrome\.Tab\.PROTECTION\) \}/.test(main),
+  'Android: back goes to Protection from the other tabs, with a back gesture too');
+
+console.log(`map-design: ${t.count} passed`);
+process.exit(0);
