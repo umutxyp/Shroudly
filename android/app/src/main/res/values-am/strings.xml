@@ -148,6 +148,7 @@
     <string name="connsTorName">{host}ን በTor በኩል ላክ</string>
     <string name="copyLogs">መዝገቡን ይቅዱ</string>
     <string name="dataTransferred">የተላለፈ ውሂብ</string>
+    <string name="discordTryAgain">እንደገና ሞክር</string>
     <string name="dnsAroundAndroid">በዚህ መሣሪያ ላይ ሌላ ነገር የመተግበሪያዎችን የስም ፍለጋ እየመለሰ ነው (Private DNS ወይም የDNS መተግበሪያ)፣ ስለዚህ የታገዱ መተግበሪያዎች ላይከፈቱ ይችላሉ። በቅንብሮች → አውታረ መረብ → Private DNS ውስጥ ጠፍቷል ወይም ራስ-ሰር ይምረጡ፣ የDNS መተግበሪያዎችን ይዝጉ፣ ከዚያ Shroudlyን እንደገና ያስጀምሩ።</string>
     <string name="dnsErrorEmpty">የአገልጋዩን አድራሻ ይጻፉ፣ ለምሳሌ {example}።</string>
     <string name="dnsErrorHost">ይህ የIP አድራሻም የአገልጋይ ስምም አይደለም፤ እንደ {example} ይጻፉት።</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} እዚህ እንደታገደ ነው</string>
     <string name="logAll">ሁሉም</string>
     <string name="logEntries">ግቤቶች: {count}</string>
+    <string name="logError">ስህተት</string>
     <string name="logoAccent">ቀለሙ አዶውን ይከተል</string>
     <string name="logoAccentDesc">የመተግበሪያው ቀለም ከተመረጠው አዶ ጋር ይስማማል። ከላይ ቀለም መምረጥ ይህን ያጠፋል።</string>
     <string name="logoChoice">አርማ</string>

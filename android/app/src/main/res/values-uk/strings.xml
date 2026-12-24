@@ -148,6 +148,7 @@
     <string name="connsTorName">Надсилати {host} через Tor</string>
     <string name="copyLogs">Скопіювати журнал</string>
     <string name="dataTransferred">Передано даних</string>
+    <string name="discordTryAgain">Повторити</string>
     <string name="dnsAroundAndroid">На цьому пристрої запити імен у застосунків обробляє щось інше (приватний DNS або DNS-застосунок), тож заблоковані застосунки можуть не відкриватися. У Налаштуваннях → Мережа → Приватний DNS виберіть «Вимкнено» або «Автоматично», закрийте DNS-застосунки й знову запустіть Shroudly.</string>
     <string name="dnsErrorEmpty">Введіть адресу сервера, наприклад {example}.</string>
     <string name="dnsErrorHost">Це не IP-адреса й не ім’я сервера; введіть її як {example}.</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} тут лишається заблокованим</string>
     <string name="logAll">Усі</string>
     <string name="logEntries">Записів: {count}</string>
+    <string name="logError">Помилка</string>
     <string name="logoAccent">Колір за значком</string>
     <string name="logoAccentDesc">Колір застосунку відповідає вибраному значку. Вибір кольору вище вимикає це.</string>
     <string name="logoChoice">Логотип</string>

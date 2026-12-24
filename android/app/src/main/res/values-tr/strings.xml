@@ -148,6 +148,7 @@
     <string name="connsTorName">{host} sitesini Tor\'dan gönder</string>
     <string name="copyLogs">Kayıtları kopyala</string>
     <string name="dataTransferred">Aktarılan veri</string>
+    <string name="discordTryAgain">Yeniden dene</string>
     <string name="dnsAroundAndroid">Bu cihazda uygulamaların ad sorgularını başka bir şey cevaplıyor (Özel DNS ya da bir DNS uygulaması), bu yüzden engelli uygulamalar açılmayabilir. Ayarlar → Ağ → Özel DNS\'te Kapalı ya da Otomatik\'i seç, varsa DNS uygulamasını kapat, sonra Shroudly\'yi yeniden başlat.</string>
     <string name="dnsErrorEmpty">Sunucunun adresini yaz, örneğin {example}.</string>
     <string name="dnsErrorHost">Bu bir IP adresi ya da sunucu adı değil; {example} gibi yaz.</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} burada engelli kalıyor</string>
     <string name="logAll">Tümü</string>
     <string name="logEntries">Kayıt sayısı: {count}</string>
+    <string name="logError">Hata</string>
     <string name="logoAccent">Renk, simgeyle aynı olsun</string>
     <string name="logoAccentDesc">Uygulamanın rengi seçilen simgeye uyar. Yukarıdan bir renk seçersen bu kapanır.</string>
     <string name="logoChoice">Logo</string>

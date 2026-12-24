@@ -148,6 +148,7 @@
     <string name="connsTorName">{host} کو Tor سے بھیجیں</string>
     <string name="copyLogs">لاگز کاپی کریں</string>
     <string name="dataTransferred">منتقل شدہ ڈیٹا</string>
+    <string name="discordTryAgain">دوبارہ کوشش کریں</string>
     <string name="dnsAroundAndroid">اس ڈیوائس پر ایپس کی نام کی تلاش کا جواب کوئی اور دے رہا ہے (پرائیویٹ DNS یا کوئی DNS ایپ)، اس لیے بلاک ایپس شاید نہ کھلیں۔ سیٹنگز ← نیٹ ورک ← پرائیویٹ DNS میں «آف» یا «خودکار» چنیں، DNS ایپس بند کریں، پھر Shroudly دوبارہ شروع کریں۔</string>
     <string name="dnsErrorEmpty">سرور کا پتا لکھیں، جیسے {example}۔</string>
     <string name="dnsErrorHost">یہ نہ IP پتا ہے نہ سرور کا نام؛ اسے {example} کی طرح لکھیں۔</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} یہاں بلاک ہی رہتا ہے</string>
     <string name="logAll">سب</string>
     <string name="logEntries">اندراجات: {count}</string>
+    <string name="logError">خرابی</string>
     <string name="logoAccent">رنگ آئیکن کے مطابق</string>
     <string name="logoAccentDesc">ایپ کا رنگ منتخب آئیکن سے میل کھاتا ہے۔ اوپر کوئی رنگ چننے سے یہ بند ہو جاتا ہے۔</string>
     <string name="logoChoice">لوگو</string>

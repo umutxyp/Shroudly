@@ -148,6 +148,7 @@
     <string name="connsTorName">{host} を Tor 経由で送る</string>
     <string name="copyLogs">ログをコピー</string>
     <string name="dataTransferred">転送データ量</string>
+    <string name="discordTryAgain">再試行</string>
     <string name="dnsAroundAndroid">このデバイスでは、アプリの名前の問い合わせに別のもの（プライベート DNS や DNS アプリ）が答えているため、ブロックされたアプリが開かないことがあります。設定 → ネットワーク → プライベート DNS で「オフ」か「自動」を選び、DNS アプリを閉じてから Shroudly を起動し直してください。</string>
     <string name="dnsErrorEmpty">サーバーのアドレスを入力してください（例: {example}）。</string>
     <string name="dnsErrorHost">IP アドレスでもサーバー名でもありません。{example} のように入力してください。</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} はここでブロックされたままです</string>
     <string name="logAll">すべて</string>
     <string name="logEntries">項目数：{count}</string>
+    <string name="logError">エラー</string>
     <string name="logoAccent">色をアイコンに合わせる</string>
     <string name="logoAccentDesc">アプリの色を選んだアイコンに合わせます。上で色を選ぶとオフになります。</string>
     <string name="logoChoice">ロゴ</string>

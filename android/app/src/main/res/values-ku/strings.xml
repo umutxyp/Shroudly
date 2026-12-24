@@ -148,6 +148,7 @@
     <string name="connsTorName">{host} bi Tor bişîne</string>
     <string name="copyLogs">Tomaran kopî bike</string>
     <string name="dataTransferred">Daneyên veguhestî</string>
+    <string name="discordTryAgain">Dîsa biceribîne</string>
     <string name="dnsAroundAndroid">Li ser vê amûrê tiştekî din bersiva lêgerînên navan ên sepanan dide (DNS-a taybet an sepaneke DNS), ji ber vê yekê dibe ku sepanên astengkirî venebin. Di Mîheng → Tor → DNS-a taybet de Girtî an Xweber hilbijêre, sepanên DNS bigire, paşê Shroudly dîsa bide destpêkirin.</string>
     <string name="dnsErrorEmpty">Navnîşana pêşkêşkarê binivîse, wekî {example}.</string>
     <string name="dnsErrorHost">Ev ne navnîşana IP ye û ne navê pêşkêşkarê ye; wê wekî {example} binivîse.</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} li vir hê jî astengkirî ye</string>
     <string name="logAll">Hemû</string>
     <string name="logEntries">Tomar: {count}</string>
+    <string name="logError">Çewtî</string>
     <string name="logoAccent">Reng li dû îkonê here</string>
     <string name="logoAccentDesc">Rengê sepanê li gorî îkona hilbijartî ye. Hilbijartina rengekî li jor vê digire.</string>
     <string name="logoChoice">Logo</string>

@@ -148,6 +148,7 @@
     <string name="connsTorName">Kirim {host} lewat Tor</string>
     <string name="copyLogs">Salin log</string>
     <string name="dataTransferred">Data ditransfer</string>
+    <string name="discordTryAgain">Coba lagi</string>
     <string name="dnsAroundAndroid">Ada hal lain di perangkat ini yang menjawab pencarian nama aplikasi (DNS Pribadi atau aplikasi DNS), jadi aplikasi yang diblokir mungkin tidak terbuka. Di Setelan → Jaringan → DNS Pribadi pilih Nonaktif atau Otomatis, tutup aplikasi DNS, lalu mulai Shroudly lagi.</string>
     <string name="dnsErrorEmpty">Ketik alamat server, misalnya {example}.</string>
     <string name="dnsErrorHost">Itu bukan alamat IP atau nama server; ketik seperti {example}.</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} tetap diblokir di sini</string>
     <string name="logAll">Semua</string>
     <string name="logEntries">Entri: {count}</string>
+    <string name="logError">Kesalahan</string>
     <string name="logoAccent">Warna mengikuti ikon</string>
     <string name="logoAccentDesc">Warna aplikasi menyesuaikan ikon yang dipilih. Memilih warna di atas mematikan ini.</string>
     <string name="logoChoice">Logo</string>

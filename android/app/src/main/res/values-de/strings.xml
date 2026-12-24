@@ -148,6 +148,7 @@
     <string name="connsTorName">{host} über Tor senden</string>
     <string name="copyLogs">Protokoll kopieren</string>
     <string name="dataTransferred">Übertragene Daten</string>
+    <string name="discordTryAgain">Erneut versuchen</string>
     <string name="dnsAroundAndroid">Etwas anderes auf diesem Gerät beantwortet die Namensabfragen der Apps (Privates DNS oder eine DNS-App), deshalb öffnen sich gesperrte Apps womöglich nicht. Wähle unter Einstellungen → Netzwerk → Privates DNS „Aus“ oder „Automatisch“, schließe DNS-Apps und starte Shroudly neu.</string>
     <string name="dnsErrorEmpty">Gib die Adresse des Servers ein, etwa {example}.</string>
     <string name="dnsErrorHost">Das ist keine IP-Adresse und kein Servername; gib sie wie {example} ein.</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} bleibt hier gesperrt</string>
     <string name="logAll">Alle</string>
     <string name="logEntries">Einträge: {count}</string>
+    <string name="logError">Fehler</string>
     <string name="logoAccent">Farbe folgt dem Symbol</string>
     <string name="logoAccentDesc">Die Farbe der App passt zum gewählten Symbol. Eine Farbe oben auszuwählen schaltet das aus.</string>
     <string name="logoChoice">Logo</string>

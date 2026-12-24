@@ -148,6 +148,7 @@
     <string name="connsTorName">{host} له Tor څخه ولېږه</string>
     <string name="copyLogs">لاګونه کاپي کړئ</string>
     <string name="dataTransferred">لېږدول شوي معلومات</string>
+    <string name="discordTryAgain">بیا هڅه</string>
     <string name="dnsAroundAndroid">په دې وسیله کې د اپونو د نوم پوښتنو ته بل شی ځواب ورکوي (خصوصي DNS یا د DNS اپ)، نو ښايي بند اپونه پرانیستل نشي. په امستنو ← شبکه ← خصوصي DNS کې «بند» یا «اتومات» وټاکئ، د DNS اپونه وتړئ، بیا Shroudly له سره پیل کړئ.</string>
     <string name="dnsErrorEmpty">د سرور پته ولیکئ، لکه {example}.</string>
     <string name="dnsErrorHost">دا نه IP پته ده او نه د سرور نوم؛ داسې یې ولیکئ لکه {example}.</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} دلته لا هم بند دی</string>
     <string name="logAll">ټول</string>
     <string name="logEntries">ثبتونه: {count}</string>
+    <string name="logError">تېروتنه</string>
     <string name="logoAccent">رنګ د نښې پسې ولاړ شي</string>
     <string name="logoAccentDesc">د اپ رنګ له ټاکل شوې نښې سره سمون خوري. پورته د رنګ ټاکل دا بندوي.</string>
     <string name="logoChoice">لوګو</string>

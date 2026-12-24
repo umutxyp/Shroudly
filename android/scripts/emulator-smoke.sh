@@ -931,6 +931,25 @@ wait_for 20 has_log "Updates: " || fail "the tile's long press did not open Shro
 sh_ "am force-stop $PKG" >/dev/null
 say "a long press on the Quick Settings tile opens Shroudly's window"
 
+# ── a window that crashes as it opens (StartCrash, issue #165) ───────────
+# Twice in a row: the next start shows the bare screen with what happened,
+# and "Try again" there opens the window. Android's own "keeps stopping"
+# dialogs are kept away meanwhile.
+sh_ "settings put global hide_error_dialogs 1; am force-stop $PKG" >/dev/null
+for _ in 1 2; do sh_ "am start -n $PKG/.MainActivity --es crash 1" >/dev/null; sleep 4; done
+sh_ "am start -W -n $PKG/.MainActivity" >/dev/null
+wait_for 20 ui_has 'start crash test' || fail "after two crashes at the start, the window does not say what happened"
+ui_has 'text="Share logs"' || ui_has 'text="SHARE LOGS"' || fail "the start-crash screen has no Share logs"
+sh_ "am force-stop $PKG; am start -W -n $PKG/.MainActivity" >/dev/null
+wait_for 20 ui_has 'start crash test' || fail "the start-crash screen did not come again before Try again"
+b="$(sh_ "cat /sdcard/ui.xml" | tr '>' '\n' | grep -i 'text="Try again"' | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' | head -1)"
+[ -n "$b" ] || fail "the start-crash screen has no Try again"
+read -r x1 y1 x2 y2 <<<"$b"
+sh_ "input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))" >/dev/null
+wait_for 20 eval '! ui_has "start crash test"' || fail "Try again did not open the window"
+sh_ "settings delete global hide_error_dialogs" >/dev/null
+say "two crashes at the start: what happened is shown and can be shared, and Try again opens the window"
+
 # ── Screenshots for a layout review (SHROUDLY_SHOTS=1) ─────────────────────
 # Protection on, then the main screen (top and scrolled), Settings,
 # Connections and Follow on a small phone, a usual phone and a tablet upright and on its side, in

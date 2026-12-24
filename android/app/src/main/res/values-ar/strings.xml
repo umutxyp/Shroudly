@@ -148,6 +148,7 @@
     <string name="connsTorName">إرسال {host} عبر Tor</string>
     <string name="copyLogs">نسخ السجلات</string>
     <string name="dataTransferred">البيانات المنقولة</string>
+    <string name="discordTryAgain">إعادة المحاولة</string>
     <string name="dnsAroundAndroid">شيء آخر على هذا الجهاز يجيب عن استعلامات الأسماء للتطبيقات (DNS خاص أو تطبيق DNS)، لذلك قد لا تفتح التطبيقات المحجوبة. من الإعدادات ← الشبكة ← DNS الخاص اختر «إيقاف» أو «تلقائي»، وأغلق أي تطبيق DNS، ثم شغّل Shroudly من جديد.</string>
     <string name="dnsErrorEmpty">اكتب عنوان الخادم، مثل {example}.</string>
     <string name="dnsErrorHost">هذا ليس عنوان IP ولا اسم خادم؛ اكتبه مثل {example}.</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} لا يزال محجوبًا هنا</string>
     <string name="logAll">الكل</string>
     <string name="logEntries">الإدخالات: {count}</string>
+    <string name="logError">خطأ</string>
     <string name="logoAccent">اللون يتبع الأيقونة</string>
     <string name="logoAccentDesc">يطابق لون التطبيق الأيقونة المختارة. اختيار لون في الأعلى يوقف هذا.</string>
     <string name="logoChoice">الشعار</string>

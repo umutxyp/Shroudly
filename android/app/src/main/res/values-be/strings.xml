@@ -148,6 +148,7 @@
     <string name="connsTorName">Адпраўляць {host} праз Tor</string>
     <string name="copyLogs">Скапіяваць журнал</string>
     <string name="dataTransferred">Перададзена даных</string>
+    <string name="discordTryAgain">Паўтарыць</string>
     <string name="dnsAroundAndroid">На гэтай прыладзе запыты імёнаў у праграм апрацоўвае нешта іншае (прыватны DNS або DNS-праграма), таму заблакаваныя праграмы могуць не адкрывацца. У Наладах → Сетка → Прыватны DNS выберыце «Выключана» або «Аўтаматычна», закрыйце DNS-праграмы і зноў запусціце Shroudly.</string>
     <string name="dnsErrorEmpty">Увядзіце адрас сервера, напрыклад {example}.</string>
     <string name="dnsErrorHost">Гэта не IP-адрас і не імя сервера; увядзіце яго як {example}.</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} тут застаецца заблакаваным</string>
     <string name="logAll">Усе</string>
     <string name="logEntries">Запісаў: {count}</string>
+    <string name="logError">Памылка</string>
     <string name="logoAccent">Колер паводле значка</string>
     <string name="logoAccentDesc">Колер праграмы адпавядае абранаму значку. Выбар колеру вышэй выключае гэта.</string>
     <string name="logoChoice">Лагатып</string>

@@ -148,6 +148,7 @@
     <string name="connsTorName">לשלוח את {host} דרך Tor</string>
     <string name="copyLogs">להעתיק יומנים</string>
     <string name="dataTransferred">נתונים שהועברו</string>
+    <string name="discordTryAgain">לנסות שוב</string>
     <string name="dnsAroundAndroid">משהו אחר במכשיר הזה עונה לבדיקות השמות של האפליקציות (DNS פרטי או אפליקציית DNS), ולכן אפליקציות חסומות עלולות לא להיפתח. בהגדרות ← רשת ← DNS פרטי בחרו כבוי או אוטומטי, סגרו אפליקציות DNS והפעילו את Shroudly מחדש.</string>
     <string name="dnsErrorEmpty">הקלידו את כתובת השרת, למשל {example}.</string>
     <string name="dnsErrorHost">זו לא כתובת IP וגם לא שם שרת; הקלידו אותה כמו {example}.</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} נשאר חסום כאן</string>
     <string name="logAll">הכול</string>
     <string name="logEntries">רשומות: {count}</string>
+    <string name="logError">שגיאה</string>
     <string name="logoAccent">הצבע עוקב אחרי הסמל</string>
     <string name="logoAccentDesc">צבע האפליקציה מתאים לסמל שנבחר. בחירת צבע למעלה מכבה את זה.</string>
     <string name="logoChoice">לוגו</string>

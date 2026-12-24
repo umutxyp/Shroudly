@@ -191,6 +191,15 @@ open class MainActivity : Activity() {
     override fun attachBaseContext(base: Context) = super.attachBaseContext(Look.wrap(Lang.wrap(base)))
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // It closed by itself as it opened, twice: what happened, instead.
+        if (StartCrash.due(this)) {
+            super.onCreate(savedInstanceState)
+            startActivity(Intent(this, CrashActivity::class.java))
+            finish()
+            return
+        }
+        StartCrash.opening(this)
+        if (BuildConfig.DEBUG && intent?.hasExtra("crash") == true) throw IllegalStateException("start crash test")
         Accent.apply(this)
         accentShown = Accent.id(this)
         langShown = Lang.chosen(this)
@@ -489,6 +498,7 @@ open class MainActivity : Activity() {
     }
 
     override fun onStop() {
+        StartCrash.opened(this)
         // Shown once in this run of the app; it does not come back with the window.
         if (storeShown != null) hideStoreCard()
         Protection.windowVisible = false

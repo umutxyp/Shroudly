@@ -148,6 +148,7 @@
     <string name="connsTorName">{host} сайтын Tor аркылуу жөнөтүү</string>
     <string name="copyLogs">Журналды көчүрүү</string>
     <string name="dataTransferred">Берилген маалымат</string>
+    <string name="discordTryAgain">Кайталоо</string>
     <string name="dnsAroundAndroid">Бул түзмөктө колдонмолордун аталыш сурамдарына башка бир нерсе жооп берет (Жеке DNS же DNS колдонмосу), ошондуктан бөгөттөлгөн колдонмолор ачылбашы мүмкүн. Жөндөөлөр → Тармак → Жеке DNS бөлүмүндө «Өчүк» же «Автоматтык» тандаңыз, DNS колдонмолорун жабыңыз, анан Shroudly\'ни кайра иштетиңиз.</string>
     <string name="dnsErrorEmpty">Сервердин дарегин жазыңыз, мисалы {example}.</string>
     <string name="dnsErrorHost">Бул IP дарек да, сервердин аты да эмес; аны {example} сыяктуу жазыңыз.</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} бул жерде бөгөттөлгөн бойдон калууда</string>
     <string name="logAll">Баары</string>
     <string name="logEntries">Жазуулар: {count}</string>
+    <string name="logError">Ката</string>
     <string name="logoAccent">Түс сөлөкөткө ылайыкташсын</string>
     <string name="logoAccentDesc">Колдонмонун түсү тандалган сөлөкөткө туура келет. Жогорудан түс тандасаңыз, бул өчөт.</string>
     <string name="logoChoice">Логотип</string>

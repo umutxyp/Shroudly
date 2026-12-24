@@ -148,6 +148,7 @@
     <string name="connsTorName">ส่ง {host} ผ่าน Tor</string>
     <string name="copyLogs">คัดลอกบันทึก</string>
     <string name="dataTransferred">ข้อมูลที่รับส่ง</string>
+    <string name="discordTryAgain">ลองอีกครั้ง</string>
     <string name="dnsAroundAndroid">มีสิ่งอื่นในอุปกรณ์นี้ตอบการค้นหาชื่อของแอป (DNS ส่วนตัวหรือแอป DNS) แอปที่ถูกบล็อกจึงอาจเปิดไม่ได้ ไปที่ การตั้งค่า → เครือข่าย → DNS ส่วนตัว แล้วเลือกปิดหรืออัตโนมัติ ปิดแอป DNS แล้วเริ่ม Shroudly ใหม่</string>
     <string name="dnsErrorEmpty">พิมพ์ที่อยู่ของเซิร์ฟเวอร์ เช่น {example}</string>
     <string name="dnsErrorHost">นี่ไม่ใช่ที่อยู่ IP หรือชื่อเซิร์ฟเวอร์ พิมพ์แบบ {example}</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} ยังถูกบล็อกอยู่ที่นี่</string>
     <string name="logAll">ทั้งหมด</string>
     <string name="logEntries">รายการ: {count}</string>
+    <string name="logError">ข้อผิดพลาด</string>
     <string name="logoAccent">สีตามไอคอน</string>
     <string name="logoAccentDesc">สีของแอปจะเข้ากับไอคอนที่เลือก การเลือกสีด้านบนจะปิดตัวเลือกนี้</string>
     <string name="logoChoice">โลโก้</string>

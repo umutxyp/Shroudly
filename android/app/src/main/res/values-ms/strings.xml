@@ -148,6 +148,7 @@
     <string name="connsTorName">Hantar {host} melalui Tor</string>
     <string name="copyLogs">Salin log</string>
     <string name="dataTransferred">Data dipindahkan</string>
+    <string name="discordTryAgain">Cuba lagi</string>
     <string name="dnsAroundAndroid">Ada perkara lain pada peranti ini yang menjawab carian nama aplikasi (DNS Peribadi atau aplikasi DNS), jadi aplikasi yang disekat mungkin tidak dibuka. Dalam Tetapan → Rangkaian → DNS Peribadi pilih Mati atau Automatik, tutup aplikasi DNS, kemudian mulakan semula Shroudly.</string>
     <string name="dnsErrorEmpty">Taip alamat pelayan, contohnya {example}.</string>
     <string name="dnsErrorHost">Itu bukan alamat IP atau nama pelayan; taip seperti {example}.</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} masih disekat di sini</string>
     <string name="logAll">Semua</string>
     <string name="logEntries">Catatan: {count}</string>
+    <string name="logError">Ralat</string>
     <string name="logoAccent">Warna ikut ikon</string>
     <string name="logoAccentDesc">Warna aplikasi sepadan dengan ikon yang dipilih. Memilih warna di atas mematikan ini.</string>
     <string name="logoChoice">Logo</string>

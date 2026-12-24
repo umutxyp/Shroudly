@@ -148,6 +148,7 @@
     <string name="connsTorName">{host} Tor দিয়ে পাঠান</string>
     <string name="copyLogs">লগ কপি করুন</string>
     <string name="dataTransferred">স্থানান্তরিত ডেটা</string>
+    <string name="discordTryAgain">আবার চেষ্টা করুন</string>
     <string name="dnsAroundAndroid">এই ডিভাইসে অ্যাপের নাম খোঁজার উত্তর অন্য কিছু দিচ্ছে (প্রাইভেট DNS বা কোনো DNS অ্যাপ), তাই ব্লক করা অ্যাপ নাও খুলতে পারে। সেটিংস → নেটওয়ার্ক → প্রাইভেট DNS-এ বন্ধ বা স্বয়ংক্রিয় বেছে নিন, DNS অ্যাপ বন্ধ করুন, তারপর Shroudly আবার চালু করুন।</string>
     <string name="dnsErrorEmpty">সার্ভারের ঠিকানা লিখুন, যেমন {example}।</string>
     <string name="dnsErrorHost">এটি IP ঠিকানা বা সার্ভারের নাম নয়; {example}-এর মতো লিখুন।</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} এখানে ব্লকই থেকে যাচ্ছে</string>
     <string name="logAll">সব</string>
     <string name="logEntries">এন্ট্রি: {count}</string>
+    <string name="logError">ত্রুটি</string>
     <string name="logoAccent">রং আইকন অনুসরণ করুক</string>
     <string name="logoAccentDesc">অ্যাপের রং বেছে নেওয়া আইকনের সঙ্গে মেলে। ওপরে একটি রং বাছলে এটি বন্ধ হয়।</string>
     <string name="logoChoice">লোগো</string>

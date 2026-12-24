@@ -148,6 +148,7 @@
     <string name="connsTorName">{host} را از Tor بفرست</string>
     <string name="copyLogs">کپی گزارش‌ها</string>
     <string name="dataTransferred">دادهٔ منتقل‌شده</string>
+    <string name="discordTryAgain">تلاش دوباره</string>
     <string name="dnsAroundAndroid">چیز دیگری روی این دستگاه به پرس‌وجوهای نام برنامه‌ها جواب می‌دهد (DNS خصوصی یا یک برنامهٔ DNS)، پس ممکن است برنامه‌های مسدود باز نشوند. در تنظیمات ← شبکه ← DNS خصوصی، «خاموش» یا «خودکار» را انتخاب کنید، برنامه‌های DNS را ببندید و Shroudly را دوباره روشن کنید.</string>
     <string name="dnsErrorEmpty">نشانی سرور را بنویسید، مثل {example}.</string>
     <string name="dnsErrorHost">این نه نشانی IP است و نه نام سرور؛ آن را مثل {example} بنویسید.</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} اینجا همچنان مسدود است</string>
     <string name="logAll">همه</string>
     <string name="logEntries">موارد: {count}</string>
+    <string name="logError">خطا</string>
     <string name="logoAccent">رنگ از نماد پیروی کند</string>
     <string name="logoAccentDesc">رنگ برنامه با نماد انتخاب‌شده هماهنگ می‌شود. انتخاب یک رنگ در بالا این را خاموش می‌کند.</string>
     <string name="logoChoice">لوگو</string>

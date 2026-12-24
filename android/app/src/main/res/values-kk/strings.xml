@@ -148,6 +148,7 @@
     <string name="connsTorName">{host} сайтын Tor арқылы жіберу</string>
     <string name="copyLogs">Журналды көшіру</string>
     <string name="dataTransferred">Берілген деректер</string>
+    <string name="discordTryAgain">Қайталау</string>
     <string name="dnsAroundAndroid">Бұл құрылғыда қолданбалардың атау сұрауларына басқа бірдеңе жауап береді (Жеке DNS немесе DNS қолданбасы), сондықтан бұғатталған қолданбалар ашылмауы мүмкін. Баптаулар → Желі → Жеке DNS ішінде «Өшірулі» не «Автоматты» таңдаңыз, DNS қолданбаларын жабыңыз, сосын Shroudly-ді қайта іске қосыңыз.</string>
     <string name="dnsErrorEmpty">Сервер мекенжайын енгізіңіз, мысалы {example}.</string>
     <string name="dnsErrorHost">Бұл IP мекенжай да, сервер аты да емес; оны {example} сияқты енгізіңіз.</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} мұнда бұғатталған күйінде қалады</string>
     <string name="logAll">Барлығы</string>
     <string name="logEntries">Жазбалар: {count}</string>
+    <string name="logError">Қате</string>
     <string name="logoAccent">Түс белгішеге ілессін</string>
     <string name="logoAccentDesc">Қолданба түсі таңдалған белгішеге сай болады. Жоғарыдан түс таңдасаңыз, бұл өшеді.</string>
     <string name="logoChoice">Логотип</string>

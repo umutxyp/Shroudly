@@ -148,6 +148,7 @@
     <string name="connsTorName">{host}-ро тавассути Tor фиристодан</string>
     <string name="copyLogs">Нусха бардоштани сабтҳо</string>
     <string name="dataTransferred">Ҳаҷми интиқол</string>
+    <string name="discordTryAgain">Аз нав кӯшиш кардан</string>
     <string name="dnsAroundAndroid">Дар ин дастгоҳ ба дархостҳои номи барномаҳо чизи дигар ҷавоб медиҳад (DNS-и хусусӣ ё барномаи DNS), бинобар ин барномаҳои басташуда шояд кушода нашаванд. Дар Танзимот → Шабака → DNS-и хусусӣ «Хомӯш» ё «Худкор»-ро интихоб кунед, барномаҳои DNS-ро пӯшед ва Shroudly-ро аз нав оғоз кунед.</string>
     <string name="dnsErrorEmpty">Суроғаи серверро нависед, масалан {example}.</string>
     <string name="dnsErrorHost">Ин на суроғаи IP ва на номи сервер аст; онро мисли {example} нависед.</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} дар ин ҷо баста мемонад</string>
     <string name="logAll">Ҳама</string>
     <string name="logEntries">Сабтҳо: {count}</string>
+    <string name="logError">Хато</string>
     <string name="logoAccent">Ранг аз нишона пайравӣ кунад</string>
     <string name="logoAccentDesc">Ранги барнома ба нишонаи интихобшуда мувофиқ мешавад. Интихоби ранг дар боло инро хомӯш мекунад.</string>
     <string name="logoChoice">Логотип</string>

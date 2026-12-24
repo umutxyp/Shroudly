@@ -148,6 +148,7 @@
     <string name="connsTorName">让 {host} 经由 Tor</string>
     <string name="copyLogs">复制日志</string>
     <string name="dataTransferred">已传输数据</string>
+    <string name="discordTryAgain">重试</string>
     <string name="dnsAroundAndroid">此设备上有其他东西在回答应用的域名查询（私人 DNS 或 DNS 应用），因此被封锁的应用可能打不开。请在 设置 → 网络 → 私人 DNS 中选择“关闭”或“自动”，关闭 DNS 应用，然后重新启动 Shroudly。</string>
     <string name="dnsErrorEmpty">请输入服务器地址，例如 {example}。</string>
     <string name="dnsErrorHost">这既不是 IP 地址也不是服务器名称；请按 {example} 的格式输入。</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} 在这里仍被封锁</string>
     <string name="logAll">全部</string>
     <string name="logEntries">条目：{count}</string>
+    <string name="logError">错误</string>
     <string name="logoAccent">颜色跟随图标</string>
     <string name="logoAccentDesc">应用颜色与所选图标相配。在上方选择颜色会关闭此项。</string>
     <string name="logoChoice">标志</string>

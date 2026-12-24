@@ -148,6 +148,7 @@
     <string name="connsTorName">{host} saytini Tor orqali yuborish</string>
     <string name="copyLogs">Jurnalni nusxalash</string>
     <string name="dataTransferred">Uzatilgan maʼlumotlar</string>
+    <string name="discordTryAgain">Qayta urinish</string>
     <string name="dnsAroundAndroid">Bu qurilmada ilovalarning nom soʻrovlariga boshqa narsa javob beradi (Shaxsiy DNS yoki DNS ilovasi), shuning uchun bloklangan ilovalar ochilmasligi mumkin. Sozlamalar → Tarmoq → Shaxsiy DNS boʻlimida “Oʻchiq” yoki “Avtomatik”ni tanlang, DNS ilovalarini yoping, soʻng Shroudly’ni qayta ishga tushiring.</string>
     <string name="dnsErrorEmpty">Server manzilini yozing, masalan {example}.</string>
     <string name="dnsErrorHost">Bu na IP manzil, na server nomi; uni {example} kabi yozing.</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} bu yerda bloklangan holda qolmoqda</string>
     <string name="logAll">Hammasi</string>
     <string name="logEntries">Yozuvlar: {count}</string>
+    <string name="logError">Xato</string>
     <string name="logoAccent">Rang belgiga moslashsin</string>
     <string name="logoAccentDesc">Ilova rangi tanlangan belgiga mos bo\'ladi. Yuqoridan rang tanlasangiz, bu o\'chadi.</string>
     <string name="logoChoice">Logotip</string>

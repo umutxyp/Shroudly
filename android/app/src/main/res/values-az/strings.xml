@@ -148,6 +148,7 @@
     <string name="connsTorName">{host} saytını Tor ilə göndər</string>
     <string name="copyLogs">Qeydləri köçür</string>
     <string name="dataTransferred">Ötürülən məlumat</string>
+    <string name="discordTryAgain">Yenidən cəhd et</string>
     <string name="dnsAroundAndroid">Bu cihazda tətbiqlərin ad sorğularına başqa bir şey cavab verir (Şəxsi DNS və ya DNS tətbiqi), ona görə bloklanmış tətbiqlər açılmaya bilər. Ayarlar → Şəbəkə → Şəxsi DNS bölməsində «Söndürülü» və ya «Avtomatik» seçin, DNS tətbiqlərini bağlayın, sonra Shroudly-ni yenidən başladın.</string>
     <string name="dnsErrorEmpty">Serverin ünvanını yazın, məsələn {example}.</string>
     <string name="dnsErrorHost">Bu nə IP ünvanı, nə də server adıdır; onu {example} kimi yazın.</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} burada bloklanmış qalır</string>
     <string name="logAll">Hamısı</string>
     <string name="logEntries">Qeydlər: {count}</string>
+    <string name="logError">Xəta</string>
     <string name="logoAccent">Rəng ikonu izləsin</string>
     <string name="logoAccentDesc">Tətbiqin rəngi seçilmiş ikona uyğunlaşır. Yuxarıdan rəng seçsəniz, bu söndürülür.</string>
     <string name="logoChoice">Loqo</string>

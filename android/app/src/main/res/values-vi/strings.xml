@@ -148,6 +148,7 @@
     <string name="connsTorName">Gửi {host} qua Tor</string>
     <string name="copyLogs">Sao chép nhật ký</string>
     <string name="dataTransferred">Dữ liệu đã truyền</string>
+    <string name="discordTryAgain">Thử lại</string>
     <string name="dnsAroundAndroid">Có thứ khác trên thiết bị này đang trả lời việc tra cứu tên của ứng dụng (DNS riêng hoặc ứng dụng DNS), nên ứng dụng bị chặn có thể không mở được. Vào Cài đặt → Mạng → DNS riêng chọn Tắt hoặc Tự động, đóng ứng dụng DNS, rồi khởi động lại Shroudly.</string>
     <string name="dnsErrorEmpty">Nhập địa chỉ máy chủ, ví dụ {example}.</string>
     <string name="dnsErrorHost">Đó không phải địa chỉ IP hay tên máy chủ; hãy nhập như {example}.</string>
@@ -209,6 +210,7 @@
     <string name="liteOfferTitle">{host} vẫn bị chặn ở đây</string>
     <string name="logAll">Tất cả</string>
     <string name="logEntries">Số mục: {count}</string>
+    <string name="logError">Lỗi</string>
     <string name="logoAccent">Màu theo biểu tượng</string>
     <string name="logoAccentDesc">Màu của ứng dụng hợp với biểu tượng đã chọn. Chọn một màu ở trên sẽ tắt tùy chọn này.</string>
     <string name="logoChoice">Logo</string>
