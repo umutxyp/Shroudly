@@ -7,6 +7,10 @@ pluginManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
+        // Google's copy of Maven Central, asked first: GitHub's runners now and
+        // then get nothing from Maven Central itself, and Gradle does not go
+        // on to the next source after such a failure (v2.7.16's release).
+        maven("https://maven-central.storage-download.googleapis.com/maven2")
         mavenCentral()
         // A second source for plugins (their markers and the Kotlin Gradle
         // plugin): a CI runner that cannot get one from Maven Central gets
@@ -26,6 +30,7 @@ dependencyResolutionManagement {
                 includeGroupByRegex("androidx.*")
             }
         }
+        maven("https://maven-central.storage-download.googleapis.com/maven2")
         mavenCentral()
     }
 }
