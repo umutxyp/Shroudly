@@ -175,6 +175,12 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
   const stateColor = warned || offline ? 'var(--warn)' : active ? 'var(--ok)' : starting ? 'var(--text-dim)' : 'var(--warn)';
   const StateIcon = active && !warned && !offline ? ShieldCheckIcon : ShieldIcon;
 
+  // Which address sites see through the user's own server, said in the
+  // status region (screen readers, and the e2e check read it there).
+  // The address itself is shown in the strip / the card below.
+  const exitLine = working && ownServerExit && (
+    <span className="sr-only">{t('ownServerExit', { ip: exitWithPlace(ownServerExit.ip, ownServerExit.loc, language) })}</span>
+  );
   const detail = notRouting ? (
     <ClampedText text={t(pn ? pn.body : 'proxyFailedBody', pn ? pn.params : undefined)} lines={5}
                  className="text-[13px] leading-snug" style={{ color: 'var(--text-dim)' }} />
@@ -324,9 +330,10 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
               <h2 className="pp-place">{place(26)}</h2>
               <p className="pp-state" style={{ color: stateColor }}>
                 <StateIcon className="h-4 w-4" />
-                <span className="min-w-0 wrap-anywhere">{stateTitle}{net ? <span style={{ color: 'var(--text-dim)' }}> · {net.text}</span> : null}</span>
+                <span className="min-w-0 wrap-anywhere"><span>{stateTitle}</span>{net ? <span style={{ color: 'var(--text-dim)' }}> · {net.text}</span> : null}</span>
               </p>
               {detail && <div className="pp-detail">{detail}</div>}
+              {exitLine}
               {lastResortLine}
               {power('px-6')}
             </div>
@@ -385,6 +392,7 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
             ) : (detail || lastResortLine) ? (
               <div className="pm-detail">{detail}{lastResortLine}</div>
             ) : null}
+            {exitLine}
             {working && lastResortLine && <div className="pm-detail">{lastResortLine}</div>}
           </div>
           <div className="pm-notices empty:hidden">{notices}</div>

@@ -106,5 +106,15 @@ const back = read('android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 's
 t.ok(/registerOnBackInvokedCallback/.test(back) && /set\(v\) \{ field = v; backHome\.follow\(this, v != Chrome\.Tab\.PROTECTION\) \}/.test(main),
   'Android: back goes to Protection from the other tabs, with a back gesture too');
 
+// Through the user's own server: the status region (read aloud, and by the
+// e2e check) says which address sites see, in both layouts.
+{
+  const cp = read('components', 'ControlPanel.js');
+  t.ok(/const exitLine = working && ownServerExit && \(\s*<span className="sr-only">\{t\('ownServerExit'/.test(cp)
+    && /\{detail && <div className="pp-detail">\{detail\}<\/div>\}\s*\{exitLine\}/.test(cp)
+    && /\) : null\}\s*\{exitLine\}/.test(cp),
+  'desktop: own server: the status region says which address sites see, wide and narrow');
+}
+
 console.log(`map-design: ${t.count} passed`);
 process.exit(0);
