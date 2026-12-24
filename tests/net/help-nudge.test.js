@@ -184,15 +184,17 @@ function load(rel) {
     const panel = src('components/SettingsPanel.js');
     const page = src('app/page.js');
     const control = src('components/ControlPanel.js');
-    t.ok(/{ id: 'general', key: 'tabGeneral' }/.test(panel) && /role="tablist"/.test(panel) && /role="tab"/.test(panel) && /aria-selected=\{tab === id\}/.test(panel)
-      && /useState\('general'\)/.test(panel) && !/moreOpen/.test(panel), 'Settings: four tabs, the first shown first, no fold left');
+    t.ok(/{ id: 'general', key: 'tabGeneral', Icon: SlidersIcon }/.test(panel) && /role="tablist"/.test(panel) && /role="tab"/.test(panel) && /aria-selected=\{tab === id\}/.test(panel)
+      && /useState\(SETTINGS_TABS\.some\(\(x\) => x\.id === initialTab\) \? initialTab : 'general'\)/.test(panel) && !/moreOpen/.test(panel), 'Settings: four tabs, the first shown first, no fold left');
     t.ok(panel.indexOf("tab === 'general'") < panel.indexOf('data-tour="sitetest"') && panel.indexOf('data-tour="sitetest"') < panel.indexOf("tab === 'connection'"),
       'the site test the tour points at is on the first tab');
     t.ok(/<WhatsNewBanner show=\{activeTab === 'control'\} news=\{news\} \/>\s*<SupportBanner/.test(page) && /<SupportBanner[^\n]*\/>\s*<HelpBanner show=\{helpCard\} help=\{help\} \/>/.test(page)
       && /const helpCard = activeTab === 'control' && active && !notRouting && !offline && !ownServerDown;/.test(page),
     'the main window: what changed, then the support card, then the card asking for help, one at a time and only while protection works');
-    t.ok(/ownServerExit \? t\('ownServerExit', \{ ip: exitWithPlace\(ownServerExit\.ip, ownServerExit\.loc, language\) \}\)/.test(control) && /path: \[t\('navSettings'\), t\('tabSharing'\), t\('ownServer'\)\]/.test(control),
-      'the panel: the address sites see under "Protected", with its country (#60); the way to the server by its tab');
+    t.ok(/const seenIp = ownServerExit \? exitWithPlace\(ownServerExit\.ip, ownServerExit\.loc, language\) : t\('yourOwnIp'\);/.test(control)
+      && /<span className="pp-cell-k">\{t\('sitesSeeIp'\)\}<\/span>\s*<span className="pp-cell-v truncate" dir="auto">\{seenIp\}<\/span>/.test(control)
+      && /\[working && ownServerExit && ownServerExit\.ip,/.test(control) && /path: \[t\('navSettings'\), t\('tabSharing'\), t\('ownServer'\)\]/.test(control),
+      'the panel: the address sites see, with its country (#60), in the wide strip and the phone card; the way to the server by its tab');
     t.ok(/ownServerExit: \(engine && engine\.isActive\(\) && engine\.advice && engine\.advice\.ownServerExit\) \|\| null/.test(src('electron/main.js'))
       && /this\._watchExit\(\);\n    return \{ success: true \};/.test(src('electron/engine-manager.js')), 'main.js and the engine: the address watched after each start, and passed on');
   }

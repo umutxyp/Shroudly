@@ -44,7 +44,7 @@ object Tv {
     private fun ring(v: View, accent: Int, d: Float): StateListDrawable {
         val shape = GradientDrawable().apply {
             setStroke((3 * d).toInt(), accent)
-            if (v.id == R.id.toggle) shape = GradientDrawable.OVAL else cornerRadius = 12 * d
+            cornerRadius = 12 * d
         }
         return StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_focused), shape)

@@ -190,9 +190,7 @@
     <string name="inactive">निष्क्रिय</string>
     <string name="language">भाषा</string>
     <string name="languageSystem">सिस्टम डिफ़ॉल्ट</string>
-    <string name="lastOpenedKnown">ब्लॉक थी · {strategy} से</string>
     <string name="lastOpenedTitle">{host} खुल गई</string>
-    <string name="lastOpenedVia">ब्लॉक थी · {strategy} से, {time}</string>
     <string name="lastResort">जब कुछ और काम न करे: Tor नेटवर्क</string>
     <string name="lastResortAsks">पहली बार इस्तेमाल से पहले Shroudly आपसे पूछता है।</string>
     <string name="lastResortDesc">जिस साइट को कोई तकनीक नहीं खोल पाती, वह Tor से होकर खुलती है, और Tor तक Snowflake से पहुँचा जाता है: स्वयंसेवकों के कनेक्शन, जिनमें वे सब शामिल हैं जिन्होंने “सेंसर वाले देशों के लोगों की मदद करें” चालू किया है। यह धीमा है, और कुछ साइटें Tor से आने वालों से कैप्चा माँगती हैं। Tor तभी शुरू होता है जब किसी साइट को उसकी ज़रूरत हो।</string>
@@ -223,6 +221,9 @@
     <string name="logsTries">{count} कोशिशें</string>
     <string name="logsWarnings">चेतावनियाँ</string>
     <string name="madeBy">Codeshare Technology Ltd का एक उत्पाद</string>
+    <string name="mapAria">नक्शा: आप {country} में हैं</string>
+    <string name="mapAriaWorld">विश्व का नक्शा</string>
+    <string name="modeAds">विज्ञापन</string>
     <string name="nationalOnlyBody">बाकी दुनिया से कनेक्शन कटा हुआ है; देश के अंदर की साइटें अब भी खुलती हैं। कोई ऐप या VPN इसे पार नहीं कर सकता। कनेक्शन लौटने पर Shroudly अपने-आप जारी रखेगा।</string>
     <string name="nationalOnlyHelp">अब भी क्या मदद कर सकता है</string>
     <string name="nationalOnlyTitle">केवल इस देश का नेटवर्क चल रहा है</string>
@@ -230,6 +231,7 @@
     <string name="navInfo">परिचय</string>
     <string name="navLogs">लॉग</string>
     <string name="navProtection">सुरक्षा</string>
+    <string name="navRoutes">रास्ते</string>
     <string name="navSettings">सेटिंग्स</string>
     <string name="navStats">आँकड़े</string>
     <string name="netMobile">मोबाइल डेटा</string>
@@ -242,8 +244,6 @@
     <string name="onlineNowDesc">दुनिया भर में इस समय Shroudly इस्तेमाल कर रहे लोग</string>
     <string name="openSourceDesc">Shroudly मुफ़्त है और MIT लाइसेंस के तहत ओपन सोर्स है: कोई भी इसका कोड पढ़, जाँच और बिल्ड कर सकता है।</string>
     <string name="openSourceTitle">ओपन सोर्स</string>
-    <string name="orbOff">बंद</string>
-    <string name="orbOn">चालू</string>
     <string name="ownServer">अपना सर्वर</string>
     <string name="ownServerDesc">हर साइट आपके बताए सर्वर से होकर जाती है: उसका SOCKS5, HTTP, Shadowsocks, VLESS या Trojan लिंक यहाँ चिपकाएँ। इंटरनेट बंद होने पर देश के अंदर का ऐसा सर्वर जो अब भी दुनिया तक पहुँचता हो, बाहर निकलने का रास्ता है। वह सर्वर देखता है कि आप कौन-सी साइटें खोलते हैं: केवल ऐसा सर्वर इस्तेमाल करें जिस पर आपको भरोसा हो।</string>
     <string name="ownServerDown">आपका अपना सर्वर काम नहीं कर रहा</string>
@@ -269,8 +269,13 @@
     <string name="ownServerWhyRefused">इसने कनेक्शन ठुकरा दिया</string>
     <string name="ownServerWhySilent">कुछ वापस नहीं आया; शायद पासवर्ड या तरीका गलत है</string>
     <string name="ownServerWhyTls">यह जवाब देता है, पर इसके ज़रिए कोई साइट नहीं खुली</string>
+    <string name="powerStart">शुरू करें</string>
+    <string name="powerStop">रोकें</string>
     <string name="protected_">सुरक्षित</string>
     <string name="protectionStopped">सुरक्षा बंद हो गई</string>
+    <string name="rememberedDesc">सुरक्षा शुरू होने के बाद से खुली साइटें, और हर एक का रास्ता।</string>
+    <string name="rememberedEmpty">अभी तक किसी साइट को Shroudly की ज़रूरत नहीं पड़ी। कोई साइट खोलें, वह यहाँ दिखेगी।</string>
+    <string name="rememberedTitle">रास्ते के अनुसार साइटें</string>
     <string name="reopenAppsHint">जो ऐप पहले से खुले थे: अगर कोई कनेक्ट न हो, तो उसे बंद करके एक बार फिर खोलें।</string>
     <string name="reportAgree">मैं यह रिपोर्ट ऐप के लॉग के साथ भेजने के लिए सहमत हूँ और गोपनीयता नीति स्वीकार करता/करती हूँ।</string>
     <string name="reportBadContact">ऐसा ईमेल पता लिखें जिसे आप पढ़ते हैं। अस्थायी या बनावटी पते और Telegram नाम स्वीकार नहीं हैं।</string>
@@ -296,9 +301,33 @@
     <string name="reportTitle">कुछ काम नहीं कर रहा?</string>
     <string name="reportWhat">क्या काम नहीं कर रहा, और उस समय आप क्या कर रहे थे?</string>
     <string name="reportWhatHint">कम से कम 80 अक्षर, अपने शब्दों में: क्या काम नहीं कर रहा, कहाँ, और उस समय आप क्या कर रहे थे।</string>
+    <string name="routeAddServer">सर्वर जोड़ें</string>
     <string name="routeAllDesc">हर साइट Shroudly से होकर जाती है और उसका एन्क्रिप्टेड DNS पाती है, इसलिए ब्लॉक की गई साइट बिना पहले नाम जोड़े खुल जाती है। जो कनेक्शन ब्लॉक नहीं हैं वे ज्यों के त्यों निकल जाते हैं, इसलिए गति वही रहती है।</string>
+    <string name="routeChosenSites">वे साइटें जिन्हें आप Tor से भेजते हैं</string>
+    <string name="routeConnected">जुड़ा हुआ</string>
+    <string name="routeDirect">सीधे</string>
+    <string name="routeEditServer">सेटिंग्स में बदलें</string>
+    <string name="routeEverySite">हर साइट इसी से जाती है</string>
     <string name="routeListed">केवल सूचीबद्ध साइटें</string>
     <string name="routeListedDesc">केवल नीचे दी गई साइटें Shroudly से जाती हैं; बाकी सब सीधे जुड़ता है और आपके प्रदाता का DNS उपयोग करता है। यदि आप न्यूनतम हस्तक्षेप चाहते हैं तो इसे चुनें।</string>
+    <string name="routeNotBlocked">ब्लॉक नहीं</string>
+    <string name="routeNotSet">नहीं जोड़ा गया</string>
+    <string name="routeNotUsed">आपका अपना सर्वर सेट रहने तक उपयोग नहीं होता</string>
+    <string name="routeOff">बंद</string>
+    <string name="routeOn">चालू</string>
+    <string name="routeOpened">खुली साइटें</string>
+    <string name="routeOwnServer">अपना सर्वर</string>
+    <string name="routeServer">सर्वर</string>
+    <string name="routeStep">चरण {n}</string>
+    <string name="routeTechnique">सीधे · किसी तकनीक से</string>
+    <string name="routeTechniqueNamed">सीधे · {technique}</string>
+    <string name="routeTor">Tor से</string>
+    <string name="routeTorSettings">Tor सेटिंग्स</string>
+    <string name="routeTorTitle">Tor, आख़िरी रास्ता</string>
+    <string name="routeUnavailable">इस कंप्यूटर पर उपलब्ध नहीं</string>
+    <string name="routeWhenNeeded">तैयार, सिर्फ़ ज़रूरत पर</string>
+    <string name="routesDesc">Shroudly हर साइट को पहले सीधे, आपके अपने पते से खोलता है। अगर कोई तकनीक काम न करे, तो Tor आख़िरी रास्ता है। जो काम करे, वह याद रखा जाता है।</string>
+    <string name="routesDescOwn">आपका अपना सर्वर सेट है, इसलिए हर साइट उसी से जाती है।</string>
     <string name="searchApps">ऐप खोजें</string>
     <string name="shareApp">Shroudly साझा करें</string>
     <string name="shareAppText">ब्लॉक की गई साइटें और ऐप खोलने के लिए Android के लिए Shroudly {version}। इंस्टॉल करने के लिए यह फ़ाइल खोलें; फ़ोन पूछे तो इस स्रोत से ऐप इंस्टॉल करने की अनुमति दें।</string>
@@ -307,6 +336,10 @@
     <string name="showNotifications">सूचनाएँ दिखाएँ</string>
     <string name="siteListHint">हर पंक्ति में एक डोमेन। सबडोमेन स्वतः शामिल हैं (discord.com में cdn.discord.com भी आता है)।</string>
     <string name="siteListLabel">Shroudly से जाने वाली साइटें</string>
+    <string name="siteOpenNow">अभी खुली</string>
+    <string name="sitesOpenFrom">साइटें यहाँ से खुलती हैं</string>
+    <string name="sitesSeeIp">साइटों को दिखने वाला पता</string>
+    <string name="sitesTor">Tor</string>
     <string name="snowflake">सेंसरशिप वाले देशों के लोगों की मदद करें</string>
     <string name="snowflakeDevice">इस डिवाइस से मदद करें</string>
     <string name="snowflakeWhenAndroid">Shroudly तब मदद करता है जब सुरक्षा चालू हो और फ़ोन Wi-Fi पर चार्ज हो रहा हो, इसलिए न बैटरी खर्च होती है न मोबाइल डेटा। आपके चालू करने तक बंद रहता है।</string>
@@ -338,6 +371,7 @@
     <string name="tabGeneral">सामान्य</string>
     <string name="tabSharing">सर्वर और साझा करना</string>
     <string name="tagline">अदृश्य। अजेय।</string>
+    <string name="techniqueLabel">तकनीक</string>
     <string name="testing">परीक्षण हो रहा है…</string>
     <string name="theme">थीम</string>
     <string name="themeDark">डार्क</string>
@@ -363,6 +397,7 @@
     <string name="torUsedPhone">{host} सिर्फ़ Tor नेटवर्क से खुला, जो Shroudly का आख़िरी रास्ता है: इस नेटवर्क पर और कुछ काम नहीं आया। यह धीमा है और कुछ साइटें कैप्चा माँगती हैं; आपके बाकी ऐप और साइटें पहले की तरह चलते हैं।</string>
     <string name="torUsedTv">{host} सिर्फ़ Tor नेटवर्क से खुला, जो Shroudly का आख़िरी रास्ता है। इसके वीडियो धीमे या कम क्वालिटी में लोड हो सकते हैं; आपके बाकी ऐप पहले की तरह चलते हैं।</string>
     <string name="totalCount">कुल: {count}</string>
+    <string name="unknownPlace">स्थान अभी पता नहीं</string>
     <string name="updAvailable">संस्करण {version} उपलब्ध है</string>
     <string name="updDownload">डाउनलोड करें और इंस्टॉल करें</string>
     <string name="updDownloading" formatted="false">संस्करण {version} डाउनलोड हो रहा है… {percent}%</string>
@@ -373,8 +408,9 @@
     <string name="upload">अपलोड</string>
     <string name="uptime">सक्रिय समय</string>
     <string name="versionLabel">संस्करण {version}</string>
-    <string name="wasBlocked">ब्लॉक थी</string>
-    <string name="whatsNewAndroid">एक क्रैश ठीक किया गया जो सुरक्षा चालू रहते Shroudly को बंद कर सकता था।\nहर स्क्रीन कंप्यूटर की तरह नए सिरे से डिज़ाइन की गई है; लॉग में खोजना आसान हो गया है।\nआँकड़े पुराने पेज पर लौट आए: डाउनलोड और अपलोड की लाइव गति, चारों काउंटर, साइट के अनुसार कनेक्शन और ऑनलाइन लोग।\nTor ब्रिज: सैकड़ों नए ब्रिज, हर 24 घंटे में नए होते हैं; सेटिंग्स बताती हैं कितने हैं और उन्हें हाथ से अपडेट कर सकती हैं।\nसेटिंग्स → एक्सेंट रंग में नया: लिक्विड ग्लास, पारदर्शी कार्ड, बटन और पतले चमकदार किनारे वाले टैब बार के साथ।\nसुरक्षा स्क्रीन बीच में और बड़ी है, हर डिवाइस पर एक जैसी।</string>
+    <string name="whatsNewAndroid">नई सुरक्षा स्क्रीन: आपके देश को उभारता नक्शा, ऊपर स्थिति, और नीचे साइटें कहाँ से खुलती हैं, शुरू करें / रोकें के साथ।\nकंप्यूटर की तरह पाँच टैब: सुरक्षा, रास्ते, आँकड़े, लॉग और सेटिंग्स; «परिचय» और «फ़ॉलो करें» सेटिंग्स में हैं।\nनया रास्ते पेज: साइट के रास्ते उसी क्रम में जिसमें Shroudly उन्हें आज़माता है, और हर साइट का रास्ता; वहीं से किसी साइट को Tor से भेजें या वापस लाएँ।\nविज्ञापनों और आख़िरी रास्ते Tor के त्वरित स्विच सीधे सुरक्षा स्क्रीन पर।</string>
     <string name="whatsNewOk">समझ गया</string>
     <string name="whatsNewTitle">{version} में नया क्या है</string>
+    <string name="youAreIn">आप यहाँ हैं</string>
+    <string name="yourOwnIp">आपका अपना पता</string>
 </resources>

@@ -49,6 +49,21 @@ function usedKeys() {
         const src = fs.readFileSync(full, 'utf8');
         // tr("key"), labelKey: "key", and the App Intents' titles (Intents.swift).
         for (const m of src.matchAll(/\btr\(\s*"(\w+)"|\blabelKey:\s*"(\w+)"|LocalizedStringResource\s*=\s*"(\w+)"|\bshortTitle:\s*"(\w+)"/g)) keys.add(m[1] || m[2] || m[3] || m[4]);
+        // tr(on ? "a" : "b"): every branch of a choice in tr's first argument.
+        for (const at of src.matchAll(/\btr\(/g)) {
+          let depth = 0, end = at.index + at[0].length;
+          for (; end < src.length; end++) {
+            const c = src[end];
+            if (c === '(' || c === '[') depth++;
+            else if (c === ')' || c === ']') { if (depth-- === 0) break; }
+            else if (c === ',' && depth === 0) break;
+            else if (c === '\n') break;
+          }
+          const arg = src.slice(at.index + at[0].length, end);
+          // (not x ?? "fallback": that one is a value, not a key)
+          if (!/(?<!\?)\?(?!\?)/.test(arg)) continue;
+          for (const b of arg.matchAll(/(?:^|(?<!\?)\?(?!\?)|:)\s*"(\w+)"/g)) keys.add(b[1]);
+        }
       }
     })(path.join(apple, dir));
   }

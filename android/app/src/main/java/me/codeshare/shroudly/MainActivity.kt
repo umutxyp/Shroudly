@@ -55,26 +55,40 @@ open class MainActivity : Activity() {
     }
 
     private lateinit var toggle: View
-    private lateinit var orb: Orb
+    // The map behind the Protection page, and the card at its bottom.
+    private lateinit var homeMap: WorldMap
+    private lateinit var homePlace: TextView
+    private lateinit var homeCardLabel: TextView
     private lateinit var status: TextView
     private lateinit var detail: TextView
     private lateinit var detailMore: TextView
-    private lateinit var hint: View
     private lateinit var hintLabel: TextView
-    private lateinit var tapHint: TextView
     // The state the phone last ticked for (render).
     private var lastFelt: Protection.State? = null
     // The desktop's frame (Chrome): the status pill on top, the tab shown.
     private lateinit var pill: TextView
     private var tab = Chrome.Tab.PROTECTION
+        set(v) { field = v; backHome.follow(this, v != Chrome.Tab.PROTECTION) }
+    // Back from another tab than Protection goes to Protection (onBackPressed
+    // below; from Android 16 on a back gesture asks this callback instead).
+    private val backHome = BackHome { onBackPressedHere() }
     private lateinit var connections: TextView
     private lateinit var connectionsTotal: TextView
     private lateinit var onlineCard: View
     private lateinit var statsHint: View
     private lateinit var onlineNow: TextView
     private val logsPage by lazy { LogsPage(this, findViewById(R.id.logsB)) }
+    // The Routes page (RoutesPage), put in the column after Protection.
+    private val routesPage by lazy {
+        RoutesPage(this).also { p ->
+            val home = findViewById<View>(R.id.pageHome)
+            val col = home.parent as android.view.ViewGroup
+            col.addView(p.view, col.indexOfChild(home) + 1, android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+    }
     private lateinit var homeNet: TextView
-    private lateinit var toggleLabel: TextView
+    // The network's kind (Wi-Fi, mobile data, wired), for the card.
+    private var netKind: String? = null
     private lateinit var rateUp: TextView
     private lateinit var rateDown: TextView
     private lateinit var sparkUp: Spark
@@ -177,18 +191,18 @@ open class MainActivity : Activity() {
             visibility = View.GONE
         }
         tab = intent?.getStringExtra(Chrome.EXTRA_TAB)?.let { n -> Chrome.Tab.values().firstOrNull { it.name == n } } ?: Chrome.Tab.PROTECTION
+        homeMap = findViewById(R.id.homeMap)
         showTab(tab)
         edgeToEdge()
         Tv.rings(window)
 
         toggle = findViewById(R.id.toggle)
-        orb = Orb(findViewById(R.id.halo), findViewById(R.id.ring), findViewById(R.id.toggleIconClosed), findViewById(R.id.toggleIcon))
+        homePlace = findViewById(R.id.homePlace)
+        homeCardLabel = findViewById(R.id.homeCardLabel)
         status = findViewById(R.id.status)
         detail = findViewById(R.id.detail)
         detailMore = findViewById(R.id.detailMore)
-        hint = findViewById(R.id.hint)
         hintLabel = findViewById(R.id.hintLabel)
-        tapHint = findViewById(R.id.tapHint)
         connections = findViewById(R.id.connections)
         // Connections by site, with blocking (issue #74).
         findViewById<View>(R.id.connectionsTile).setOnClickListener { startActivity(android.content.Intent(this, ConnectionsActivity::class.java)) }
@@ -206,7 +220,6 @@ open class MainActivity : Activity() {
         transferred = findViewById(R.id.transferred)
         uptime = findViewById(R.id.uptime)
         homeNet = findViewById(R.id.homeNet)
-        toggleLabel = findViewById(R.id.toggleLabel)
         update = findViewById(R.id.update)
         updateText = findViewById(R.id.updateText)
         releases = findViewById(R.id.releases)
@@ -223,10 +236,8 @@ open class MainActivity : Activity() {
         findViewById<View>(R.id.about).clipToOutline = true
         Fit.apply(findViewById(R.id.root))
 
-        // The logo's circle is the switch, the one control for on and off;
-        // the line under it, which reads like a link, does the same.
+        // Start / Stop on the card at the bottom, the one control for on and off.
         toggle.setOnClickListener { onToggle() }
-        hint.setOnClickListener { onToggle() }
         findViewById<TextView>(R.id.version).text = text(R.string.versionLabel, "version" to BuildConfig.VERSION_NAME)
         findViewById<View>(R.id.notices).setOnClickListener { showNotices() }
         findViewById<View>(R.id.privacy).setOnClickListener { open(UpdateCheck.PRIVACY_URL) }
@@ -392,7 +403,6 @@ open class MainActivity : Activity() {
         ShroudlyVpnService.clearAlert(this)
         ShroudlyProxyService.clearAlert(this)
         Protection.listen(onChange)
-        orb.resume()
         coverage = Coverage.text(this)
         proxySet = null
         checkProxyUse()
@@ -466,7 +476,6 @@ open class MainActivity : Activity() {
         Protection.windowVisible = false
         Protection.unlisten(onChange)
         main.removeCallbacks(ticker)
-        orb.pause()
         super.onStop()
     }
 
@@ -774,7 +783,6 @@ open class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && toggle.stateDescription?.toString() != statusText) {
             toggle.stateDescription = statusText
         }
-        orb.set(if (busy) Orb.Mode.BUSY else if (on) Orb.Mode.ON else Orb.Mode.OFF)
         support.visibility = if (supportDue && on) View.VISIBLE else View.GONE
         // Only while protection works, and never beside another card.
         val working = on && !proxyIdle && Protection.troubleRes == 0 && Protection.ownServerDown == null && Protection.national == null
@@ -785,10 +793,22 @@ open class MainActivity : Activity() {
         // Set only when it changes: status and detail are live regions, and
         // TalkBack reads every change out.
         status.show(statusText)
-        status.setTextColor(
-            if (on && Protection.ownServerDown != null) getColor(R.color.warn)
-            else getColor(R.color.text),
-        )
+        // The card's band (the map design): green while protected, amber
+        // with a problem or while off, the shield before the words.
+        val problem = on && (proxyIdle || Protection.troubleRes != 0 || Protection.ownServerDown != null || Protection.national != null)
+        val look = if (busy) 0 else if (on && !problem) 1 else 2
+        if (status.tag != look) {
+            status.tag = look
+            val c = when (look) { 1 -> getColor(R.color.ok); 2 -> getColor(R.color.warn); else -> getColor(R.color.text_dim) }
+            status.setTextColor(c)
+            status.setBackgroundColor(when (look) { 1 -> getColor(R.color.ok_soft); 2 -> getColor(R.color.warn_soft); else -> 0 })
+            val icon = getDrawable(R.drawable.ic_shield)?.mutate()?.apply {
+                val px = (18 * resources.displayMetrics.density).toInt()
+                setBounds(0, 0, px, px)
+                setTint(c)
+            }
+            status.setCompoundDrawablesRelative(if (busy) null else icon, null, null, null)
+        }
 
         val error = Protection.errorRes
         val off = st == Protection.State.OFF
@@ -890,6 +910,7 @@ open class MainActivity : Activity() {
                 detail.setTextColor(getColor(R.color.text_dim))
             }
         }
+        detail.visibility = if (detail.text.isNullOrEmpty()) View.GONE else View.VISIBLE
         detailMore.visibility = if (more != 0) View.VISIBLE else View.GONE
         if (more != 0 && detailMore.tag != more) {
             detailMore.tag = more
@@ -905,19 +926,11 @@ open class MainActivity : Activity() {
             }
         }
 
-        // Phones and tablets: the round switch is the button ("Tap to start"
-        // under it), with a tick of the phone as it comes on or goes off.
-        // Android TV keeps the desktop's one button under the status, for
-        // the remote; nothing while it works. Filled in the accent to start,
-        // quieter to stop.
         val tv = Tv.isTv(this)
-        // The B design: On / Off in the circle, no "Tap to start" under it.
-        tapHint.visibility = View.GONE
-        toggleLabel.show(if (busy) "" else getString(if (on) R.string.orbOn else R.string.orbOff))
-        toggleLabel.setTextColor(if (on && !proxyIdle) Accent.color(this, R.attr.accent) else getColor(R.color.text_dim))
-        renderOpened(on && !proxyIdle)
         renderTiles(on && !proxyIdle && !busy)
         renderNet()
+        renderHome(on, busy, on && !problem)
+        renderChips()
         if (!tv && lastFelt != null && lastFelt != Protection.state && (on || Protection.state == Protection.State.OFF)) {
             toggle.performHapticFeedback(
                 if (android.os.Build.VERSION.SDK_INT >= 30) {
@@ -926,14 +939,24 @@ open class MainActivity : Activity() {
             )
         }
         lastFelt = Protection.state
-        if (!busy) hintLabel.show(getString(if (on) R.string.stop else R.string.start))
-        hint.visibility = if (!tv) View.GONE else if (busy) View.INVISIBLE else View.VISIBLE
-        hint.setBackgroundResource(if (on) R.drawable.card else R.drawable.button_accent)
-        val onButton = getColor(if (on) R.color.text else R.color.on_accent)
-        hintLabel.setTextColor(onButton)
-        findViewById<android.widget.ImageView>(R.id.hintIcon).imageTintList = android.content.res.ColorStateList.valueOf(onButton)
+        // Start filled in the accent, Stop quieter once on (as the desktop).
+        hintLabel.show(getString(when (st) {
+            Protection.State.STARTING -> R.string.starting
+            Protection.State.STOPPING -> R.string.stopping
+            Protection.State.ON -> R.string.powerStop
+            Protection.State.OFF -> R.string.powerStart
+        }))
+        if (toggle.tag != on) {
+            toggle.tag = on
+            toggle.setBackgroundResource(if (on) R.drawable.button_ghost else R.drawable.button_accent)
+            val onButton = getColor(if (on) R.color.text else R.color.on_accent)
+            hintLabel.setTextColor(onButton)
+            findViewById<android.widget.ImageView>(R.id.hintIcon).imageTintList = android.content.res.ColorStateList.valueOf(onButton)
+        }
+        toggle.alpha = if (busy) 0.6f else 1f
         Chrome.updatePill(this, pill)
         if (tab == Chrome.Tab.LOGS) renderLogs()
+        if (tab == Chrome.Tab.ROUTES) routesPage.render()
 
         val s = Protection.stats
         if (on && s != null) {
@@ -996,10 +1019,6 @@ open class MainActivity : Activity() {
     private fun renderTiles(working: Boolean) {
         val box = findViewById<android.widget.LinearLayout>(R.id.homeTiles)
         box.visibility = if (working) View.VISIBLE else View.GONE
-        // The line under the state keeps two lines' room only while there
-        // are no tiles under it to jump.
-        val room = if (working && detail.text.isEmpty()) 0 else 2
-        if (detail.minLines != room) detail.minLines = room
         if (!working) return
         if (box.childCount == 0) {
             listOf(R.string.homeSitesOpened, R.string.uptime, R.string.dataTransferred).forEachIndexed { i, label ->
@@ -1029,25 +1048,6 @@ open class MainActivity : Activity() {
         tileValues[2]?.show(Format.bytes((s?.bytesUp ?: 0L) + (s?.bytesDown ?: 0L), loc))
     }
 
-    /* The last blocked site that opened: its name, the technique and the
-     * time it took, how long ago (the B design's card). */
-    private fun renderOpened(working: Boolean) {
-        val last = if (working) Protection.lastOpened else null
-        findViewById<View>(R.id.lastOpenedCard).visibility = if (last != null) View.VISIBLE else View.GONE
-        if (last == null) return
-        val took = Format.seconds(last.ms, resources.configuration.locales[0])
-        findViewById<TextView>(R.id.lastOpenedTitle).show(text(R.string.lastOpenedTitle, "host" to last.host))
-        // A site opened with a technique already known has no time of its own (ms -1).
-        findViewById<TextView>(R.id.lastOpenedVia).show(when {
-            last.ms >= 0 -> text(R.string.lastOpenedVia, "strategy" to last.technique.ifEmpty { "—" }, "time" to took)
-            last.technique.isNotEmpty() -> text(R.string.lastOpenedKnown, "strategy" to last.technique)
-            else -> getString(R.string.wasBlocked)
-        })
-        findViewById<TextView>(R.id.lastOpenedAgo).show(
-            android.text.format.DateUtils.getRelativeTimeSpanString(last.at, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS).toString(),
-        )
-    }
-
     /* The network on top of the page: Wi-Fi, mobile data or wired. */
     private fun renderNet() {
         val kind = try {
@@ -1061,16 +1061,89 @@ open class MainActivity : Activity() {
                 else -> null
             }
         } catch (_: Exception) { null }
-        homeNet.visibility = if (kind != null) View.VISIBLE else View.GONE
-        if (kind != null && homeNet.text.toString() != kind) {
-            homeNet.text = kind
-            // The Wi-Fi sign beside Wi-Fi, as on the desktop.
-            val icon = if (kind == "Wi-Fi") getDrawable(R.drawable.ic_wifi)?.mutate()?.apply {
-                val px = (14 * resources.displayMetrics.density).toInt()
-                setBounds(0, 0, px, px)
-                setTint(getColor(R.color.text_dim))
-            } else null
-            homeNet.setCompoundDrawablesRelative(icon, null, null, null)
+        netKind = kind
+    }
+
+    /* The card at the bottom and the map behind (the map design): where
+     * sites open from (the phone's country, or the own server's while it
+     * carries the traffic), the network, the technique and the time on. */
+    private fun renderHome(on: Boolean, busy: Boolean, working: Boolean) {
+        val loc = resources.configuration.locales[0]
+        val here = Country.here(this)
+        val exitCc = if (working) Protection.ownServerExitCc?.takeIf { it.length == 2 } else null
+        val exitIp = if (working) Protection.ownServerExit else null
+        val from = exitCc ?: here
+        homeCardLabel.show(getString(if (on) R.string.sitesOpenFrom else R.string.youAreIn))
+        val name = Country.name(from, loc) ?: getString(R.string.unknownPlace)
+        homePlace.show(Country.flag(from)?.let { "$it  $name" } ?: name)
+        val technique = if (working && exitIp == null) Protection.lastOpened?.technique?.takeIf { it.isNotEmpty() } else null
+        val time = if (working && Protection.startedAt > 0) Format.spoken(SystemClock.elapsedRealtime() - Protection.startedAt, loc) else null
+        homeNet.show(listOfNotNull(exitIp, netKind, technique, time).joinToString(" · "))
+        homeNet.visibility = if (homeNet.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+        val tone = if (working) WorldMap.Tone.ON else if (on && !busy) WorldMap.Tone.WARN else WorldMap.Tone.OFF
+        homeMap.show(here, exitCc, tone, here?.let { text(R.string.mapAria, "country" to (Country.name(it, loc) ?: it)) } ?: getString(R.string.mapAriaWorld))
+    }
+
+    /* The quick switches under the cards, as the desktop's chips: ads and
+     * trackers (the copy from GitHub, AdBlock.offered) and the last way out
+     * (not in the lite APK, which has no Tor: TorRoute.bundled). */
+    private fun renderChips() {
+        val box = findViewById<android.widget.LinearLayout>(R.id.homeChips)
+        val want = listOfNotNull(
+            if (AdBlock.offered(this)) Triple("ads", R.string.modeAds, AdBlock.enabled(this)) else null,
+            if (TorRoute.bundled(this)) Triple("tor", R.string.sitesTor, TorRoute.enabled(this)) else null,
+        )
+        box.visibility = if (want.isEmpty()) View.GONE else View.VISIBLE
+        val key = want.joinToString { "${it.first}${it.third}" }
+        if (box.tag == key) return
+        box.tag = key
+        box.removeAllViews()
+        val dp = resources.displayMetrics.density
+        for ((id, label, chipOn) in want) {
+            val c = if (chipOn) Accent.color(this, R.attr.accentLight) else getColor(R.color.text_dim)
+            box.addView(TextView(this).apply {
+                setText(label)
+                textSize = 13f
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                setTextColor(c)
+                gravity = android.view.Gravity.CENTER
+                minHeight = (40 * dp).toInt()
+                setPadding((14 * dp).toInt(), 0, (14 * dp).toInt(), 0)
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = 100 * dp
+                    setColor(if (chipOn) (c and 0x00FFFFFF) or 0x24000000 else getColor(R.color.surface))
+                    setStroke((1 * dp).toInt(), if (chipOn) (c and 0x00FFFFFF) or 0x55000000 else getColor(R.color.line_strong))
+                }
+                val icon = getDrawable(if (id == "ads") R.drawable.ic_ads_off else R.drawable.ic_globe)?.mutate()?.apply {
+                    val px = (15 * dp).toInt(); setBounds(0, 0, px, px); setTint(c)
+                }
+                setCompoundDrawablesRelative(icon, null, null, null)
+                compoundDrawablePadding = (6 * dp).toInt()
+                isClickable = true
+                isFocusable = true
+                // A switch to TalkBack: its name, on or off.
+                accessibilityDelegate = object : View.AccessibilityDelegate() {
+                    override fun onInitializeAccessibilityNodeInfo(host: View, info: android.view.accessibility.AccessibilityNodeInfo) {
+                        super.onInitializeAccessibilityNodeInfo(host, info)
+                        info.className = android.widget.Switch::class.java.name
+                        info.isCheckable = true
+                        info.isChecked = chipOn
+                    }
+                }
+                setOnClickListener {
+                    if (id == "ads") {
+                        AdBlock.setEnabled(this@MainActivity, !chipOn)
+                        Protector.tell(this@MainActivity, ShroudlyVpnService.ACTION_ADBLOCK)
+                    } else {
+                        TorRoute.setEnabled(this@MainActivity, !chipOn)
+                        if (chipOn) TorAsk.rest(this@MainActivity)
+                        Protector.tell(this@MainActivity, ShroudlyVpnService.ACTION_SETTINGS, "torLastResort")
+                    }
+                    render()
+                }
+            }, android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                marginStart = (4 * dp).toInt(); marginEnd = (4 * dp).toInt()
+            })
         }
     }
 
@@ -1373,6 +1446,24 @@ open class MainActivity : Activity() {
     // A sideways swipe goes to the tab beside it (Chrome.Swipe).
     private val swipe by lazy { Chrome.Swipe(this, { tab }) { showTab(it) } }
 
+    /* Back from About goes to Settings, where its row is; from another
+     * tab's page to Protection; from Protection, out as usual. */
+    // Android 16+ never calls this for a back gesture: BackHome's callback,
+    // registered while another tab is shown, does the same there.
+    @Deprecated("Activity's own; the window has no AndroidX dispatcher")
+    @Suppress("DEPRECATION", "GestureBackNavigation")
+    override fun onBackPressed() {
+        if (tab == Chrome.Tab.PROTECTION) super.onBackPressed() else onBackPressedHere()
+    }
+
+    private fun onBackPressedHere() {
+        when (tab) {
+            Chrome.Tab.ABOUT -> Chrome.go(this, Chrome.Tab.SETTINGS)
+            Chrome.Tab.PROTECTION -> Unit
+            else -> showTab(Chrome.Tab.PROTECTION)
+        }
+    }
+
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
         swipe.feed(ev)
         return super.dispatchTouchEvent(ev)
@@ -1393,11 +1484,9 @@ open class MainActivity : Activity() {
         }
         tab = t
         findViewById<View>(R.id.pageHome).visibility = if (t == Chrome.Tab.PROTECTION) View.VISIBLE else View.GONE
-        // Protection sits in the middle of the screen, as on the desktop and
-        // the iPhone (not under the top with the rest empty); the lists start
-        // at the top.
-        (findViewById<View>(R.id.pageHome).parent as? android.widget.LinearLayout)?.gravity =
-            android.view.Gravity.CENTER_HORIZONTAL or (if (t == Chrome.Tab.PROTECTION) android.view.Gravity.CENTER_VERTICAL else android.view.Gravity.TOP)
+        // The map behind Protection only; the other pages on the plain background.
+        homeMap.visibility = if (t == Chrome.Tab.PROTECTION) View.VISIBLE else View.GONE
+        routesPage.view.visibility = if (t == Chrome.Tab.ROUTES) View.VISIBLE else View.GONE
         findViewById<View>(R.id.pageStats).visibility = if (t == Chrome.Tab.STATS) View.VISIBLE else View.GONE
         findViewById<View>(R.id.pageLogs).visibility = if (t == Chrome.Tab.LOGS) View.VISIBLE else View.GONE
         findViewById<View>(R.id.pageAbout).visibility = if (t == Chrome.Tab.ABOUT) View.VISIBLE else View.GONE
@@ -1405,6 +1494,7 @@ open class MainActivity : Activity() {
         host.removeAllViews()
         host.addView(Chrome.bottomBar(this, t) { showTab(it) })
         findViewById<ScrollView>(R.id.root).scrollTo(0, 0)
+        if (t == Chrome.Tab.ROUTES) routesPage.render()
         if (t == Chrome.Tab.LOGS) {
             findViewById<TextView>(R.id.logsCopy).setText(R.string.copyLogs)
             renderLogs()

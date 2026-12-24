@@ -14,7 +14,7 @@ import { useEffect, useState } from 'react';
 import { setUiPref } from './uiPrefs';
 
 export const ACCENTS = [
-  { id: 'sky',     swatch: '#38bdf8' },
+  { id: 'sky',     swatch: '#5b93ff' },
   { id: 'teal',    swatch: '#2dd4bf' },
   { id: 'emerald', swatch: '#34d399' },
   { id: 'lime',    swatch: '#a3e635' },

@@ -190,9 +190,7 @@
     <string name="inactive">ပိတ်ထားသည်</string>
     <string name="language">ဘာသာစကား</string>
     <string name="languageSystem">စနစ်မူလ</string>
-    <string name="lastOpenedKnown">ပိတ်ဆို့ခံထားရသည် · {strategy} ဖြင့်</string>
     <string name="lastOpenedTitle">{host} ပွင့်ပြီ</string>
-    <string name="lastOpenedVia">ပိတ်ဆို့ခံထားရသည် · {strategy} ဖြင့်၊ {time}</string>
     <string name="lastResort">အခြားနည်းလမ်း မရတော့သည့်အခါ - Tor ကွန်ရက်</string>
     <string name="lastResortAsks">ပထမဆုံး အသုံးမပြုမီ Shroudly က သင့်ကို မေးပါမည်။</string>
     <string name="lastResortDesc">မည်သည့်နည်းလမ်းဖြင့်မျှ မဖွင့်နိုင်သော ဝဘ်ဆိုက်ကို Tor မှတစ်ဆင့် ဖွင့်ပါသည်။ Tor သို့ Snowflake ဖြင့် ရောက်ပါသည် - စေတနာ့ဝန်ထမ်းများ၏ ချိတ်ဆက်မှုများဖြစ်ပြီး “ဆင်ဆာဖြတ်ခံရသော နိုင်ငံများမှ လူများကို ကူညီပါ” ကို ဖွင့်ထားသူအားလုံး ပါဝင်ပါသည်။ ပိုနှေးပြီး အချို့ဝဘ်ဆိုက်များက Tor မှလာသူများကို captcha တောင်းပါသည်။ ဝဘ်ဆိုက်တစ်ခု လိုအပ်မှသာ Tor စတင်ပါသည်။</string>
@@ -223,6 +221,9 @@
     <string name="logsTries">{count} ကြိမ် ကြိုးစား</string>
     <string name="logsWarnings">သတိပေးချက်များ</string>
     <string name="madeBy">Codeshare Technology Ltd ၏ ထုတ်ကုန်</string>
+    <string name="mapAria">မြေပုံ- သင် {country} တွင် ရှိသည်</string>
+    <string name="mapAriaWorld">ကမ္ဘာ့မြေပုံ</string>
+    <string name="modeAds">ကြော်ငြာ</string>
     <string name="nationalOnlyBody">ကမ္ဘာ့ကျန်အပိုင်းနှင့် ချိတ်ဆက်မှု ပြတ်တောက်နေသည်။ နိုင်ငံတွင်းဆိုက်များ ဖွင့်၍ရဆဲဖြစ်သည်။ မည်သည့်အက်ပ် သို့မဟုတ် VPN မျှ ၎င်းကို မကျော်နိုင်ပါ။ ချိတ်ဆက်မှု ပြန်ရလာသောအခါ Shroudly ကိုယ်တိုင် ဆက်လုပ်မည်။</string>
     <string name="nationalOnlyHelp">အခြား ဘာက ကူညီနိုင်သနည်း</string>
     <string name="nationalOnlyTitle">ဤနိုင်ငံ၏ ကွန်ရက်သာ အလုပ်လုပ်သည်</string>
@@ -230,6 +231,7 @@
     <string name="navInfo">အကြောင်း</string>
     <string name="navLogs">မှတ်တမ်းများ</string>
     <string name="navProtection">ကာကွယ်မှု</string>
+    <string name="navRoutes">လမ်းကြောင်းများ</string>
     <string name="navSettings">ဆက်တင်များ</string>
     <string name="navStats">စာရင်းအင်း</string>
     <string name="netMobile">မိုဘိုင်းဒေတာ</string>
@@ -242,8 +244,6 @@
     <string name="onlineNowDesc">ယခုအချိန် Shroudly ကို သုံးနေသူများ (ကမ္ဘာတစ်ဝှမ်း)</string>
     <string name="openSourceDesc">Shroudly သည် MIT လိုင်စင်ဖြင့် အခမဲ့ ပွင့်လင်းရင်းမြစ် ဆော့ဖ်ဝဲ ဖြစ်သည်: မည်သူမဆို ၎င်း၏ ကုဒ်ကို ဖတ်ရှု၊ စစ်ဆေး၊ တည်ဆောက်နိုင်သည်။</string>
     <string name="openSourceTitle">ပွင့်လင်းရင်းမြစ်</string>
-    <string name="orbOff">ပိတ်ထား</string>
-    <string name="orbOn">ဖွင့်ထား</string>
     <string name="ownServer">ကိုယ်ပိုင် ဆာဗာ</string>
     <string name="ownServerDesc">ဆိုက်တိုင်းသည် သင်သတ်မှတ်သော ဆာဗာမှတစ်ဆင့် သွားသည်- ၎င်း၏ SOCKS5၊ HTTP၊ Shadowsocks၊ VLESS သို့မဟုတ် Trojan လင့်ခ်ကို ကူးထည့်ပါ။ အင်တာနက် ဖြတ်တောက်ခံရချိန်တွင် ကမ္ဘာကို ရောက်နိုင်ဆဲဖြစ်သော နိုင်ငံတွင်း ဆာဗာသည် ထွက်ပေါက်တစ်ခု ဖြစ်သည်။ ထိုဆာဗာသည် သင်ဖွင့်သော ဆိုက်များကို မြင်သည်- သင်ယုံကြည်သော ဆာဗာကိုသာ အသုံးပြုပါ။</string>
     <string name="ownServerDown">ကိုယ်ပိုင် ဆာဗာ အလုပ်မလုပ်ပါ</string>
@@ -269,8 +269,13 @@
     <string name="ownServerWhyRefused">၎င်းက ချိတ်ဆက်မှုကို ငြင်းပယ်သည်</string>
     <string name="ownServerWhySilent">ဘာမျှ ပြန်မလာပါ။ စကားဝှက် သို့မဟုတ် နည်းလမ်း မှားနိုင်သည်</string>
     <string name="ownServerWhyTls">၎င်း ဖြေကြားသော်လည်း ၎င်းမှတစ်ဆင့် ဆိုက်တစ်ခုမျှ မရောက်ပါ</string>
+    <string name="powerStart">စတင်ရန်</string>
+    <string name="powerStop">ရပ်ရန်</string>
     <string name="protected_">ကာကွယ်ထားသည်</string>
     <string name="protectionStopped">ကာကွယ်မှု ရပ်ပြီးပါပြီ</string>
+    <string name="rememberedDesc">ကာကွယ်မှု စတင်ကတည်းက ဖွင့်ခဲ့သည့် ဆိုက်များနှင့် တစ်ခုချင်းစီ၏ လမ်း။</string>
+    <string name="rememberedEmpty">Shroudly လိုအပ်သည့် ဆိုက် မရှိသေးပါ။ ဆိုက်တစ်ခု ဖွင့်လျှင် ဤနေရာတွင် ပေါ်လာမည်။</string>
+    <string name="rememberedTitle">လမ်းအလိုက် ဆိုက်များ</string>
     <string name="reopenAppsHint">ယခင်ကတည်းက ဖွင့်ထားသော အက်ပ်များ- တစ်ခုခု မချိတ်ဆက်နိုင်ပါက ပိတ်ပြီး တစ်ကြိမ် ပြန်ဖွင့်ပါ။</string>
     <string name="reportAgree">ဤအစီရင်ခံစာကို အက်ပ်၏မှတ်တမ်းနှင့်အတူ ပို့ရန် သဘောတူပြီး ကိုယ်ရေးအချက်အလက်မူဝါဒကို လက်ခံပါသည်။</string>
     <string name="reportBadContact">သင်ဖတ်သော အီးမေးလ်လိပ်စာကို ထည့်ပါ။ ယာယီ သို့မဟုတ် လုပ်ကြံထားသော လိပ်စာများနှင့် Telegram အမည်များကို လက်မခံပါ။</string>
@@ -296,9 +301,33 @@
     <string name="reportTitle">တစ်ခုခု အလုပ်မလုပ်ဘူးလား။</string>
     <string name="reportWhat">ဘာက အလုပ်မလုပ်တာလဲ၊ အဲဒီအချိန်မှာ ဘာလုပ်နေခဲ့လဲ။</string>
     <string name="reportWhatHint">အနည်းဆုံး စာလုံး ၈၀၊ ကိုယ့်စကားဖြင့်- ဘာအလုပ်မလုပ်သလဲ၊ ဘယ်မှာလဲ၊ အဲဒီအချိန် ဘာလုပ်နေခဲ့သလဲ။</string>
+    <string name="routeAddServer">ဆာဗာ ထည့်ရန်</string>
     <string name="routeAllDesc">ဆိုက်တိုင်း Shroudly မှတစ်ဆင့် သွားပြီး ၎င်း၏ ကုဒ်ဝှက်ထားသော DNS ကို ရသည်။ ထို့ကြောင့် ပိတ်ဆို့ထားသော ဆိုက်ကို ကြိုတင် ထည့်ရန် မလိုဘဲ အလုပ်ဖြစ်သည်။ ပိတ်ဆို့မထားသော ချိတ်ဆက်မှုများကို မပြင်ဘဲ တိုက်ရိုက် ဖြတ်သွားစေသဖြင့် သင့်အမြန်နှုန်း မပြောင်းပါ။</string>
+    <string name="routeChosenSites">Tor မှတစ်ဆင့် ပို့သည့် ဆိုက်များ</string>
+    <string name="routeConnected">ချိတ်ဆက်ထားသည်</string>
+    <string name="routeDirect">တိုက်ရိုက်</string>
+    <string name="routeEditServer">ဆက်တင်တွင် ပြောင်းရန်</string>
+    <string name="routeEverySite">ဆိုက်တိုင်း ၎င်းမှတစ်ဆင့် သွားသည်</string>
     <string name="routeListed">စာရင်းထဲရှိ ဆိုက်များသာ</string>
     <string name="routeListedDesc">အောက်ပါ ဆိုက်များသာ Shroudly မှတစ်ဆင့် သွားသည်။ ကျန်အားလုံး တိုက်ရိုက် ချိတ်ဆက်ပြီး သင့်အင်တာနက် ဝန်ဆောင်မှုပေးသူ၏ DNS ကို သုံးသည်။ ခြေရာ အနည်းဆုံး ဖြစ်စေလိုပါက ဤအရာကို ရွေးပါ။</string>
+    <string name="routeNotBlocked">ပိတ်ဆို့မထားပါ</string>
+    <string name="routeNotSet">မထည့်ရသေးပါ</string>
+    <string name="routeNotUsed">ကိုယ်ပိုင်ဆာဗာ သတ်မှတ်ထားစဉ် မသုံးပါ</string>
+    <string name="routeOff">ပိတ်</string>
+    <string name="routeOn">ဖွင့်</string>
+    <string name="routeOpened">ဖွင့်ခဲ့သည့် ဆိုက်များ</string>
+    <string name="routeOwnServer">ကိုယ်ပိုင် ဆာဗာ</string>
+    <string name="routeServer">ဆာဗာ</string>
+    <string name="routeStep">အဆင့် {n}</string>
+    <string name="routeTechnique">တိုက်ရိုက် · နည်းလမ်းဖြင့်</string>
+    <string name="routeTechniqueNamed">တိုက်ရိုက် · {technique}</string>
+    <string name="routeTor">Tor မှတစ်ဆင့်</string>
+    <string name="routeTorSettings">Tor ဆက်တင်များ</string>
+    <string name="routeTorTitle">Tor၊ နောက်ဆုံးထွက်ပေါက်</string>
+    <string name="routeUnavailable">ဤကွန်ပျူတာတွင် မရနိုင်ပါ</string>
+    <string name="routeWhenNeeded">အဆင်သင့်၊ လိုအပ်မှသာ</string>
+    <string name="routesDesc">Shroudly သည် ဆိုက်တိုင်းကို ပထမဦးစွာ သင့်ကိုယ်ပိုင်လိပ်စာမှ တိုက်ရိုက်ဖွင့်သည်။ နည်းလမ်းတစ်ခုမျှ မဖြတ်နိုင်လျှင် Tor သည် နောက်ဆုံးထွက်ပေါက်ဖြစ်သည်။ အလုပ်ဖြစ်သည့်လမ်းကို မှတ်ထားသည်။</string>
+    <string name="routesDescOwn">သင့်ကိုယ်ပိုင်ဆာဗာ သတ်မှတ်ထားသဖြင့် ဆိုက်တိုင်း ၎င်းမှတစ်ဆင့် သွားသည်။</string>
     <string name="searchApps">အက်ပ် ရှာရန်</string>
     <string name="shareApp">Shroudly ကို မျှဝေရန်</string>
     <string name="shareAppText">ပိတ်ဆို့ထားသော ဆိုက်များနှင့် အက်ပ်များကို ဖွင့်ရန် Android အတွက် Shroudly {version}။ ထည့်သွင်းရန် ဤဖိုင်ကို ဖွင့်ပါ။ ဖုန်းက မေးလျှင် ဤရင်းမြစ်မှ အက်ပ်များ ထည့်သွင်းခွင့်ပြုပါ။</string>
@@ -307,6 +336,10 @@
     <string name="showNotifications">အသိပေးချက်များ ပြရန်</string>
     <string name="siteListHint">တစ်ကြောင်းလျှင် ဒိုမိန်း တစ်ခု။ ဒိုမိန်းခွဲများ အလိုအလျောက် ပါဝင်သည် (discord.com တွင် cdn.discord.com လည်း ပါဝင်သည်)။</string>
     <string name="siteListLabel">Shroudly မှတစ်ဆင့် သွားသော ဆိုက်များ</string>
+    <string name="siteOpenNow">ယခု ဖွင့်ထားသည်</string>
+    <string name="sitesOpenFrom">ဆိုက်များ ဤနေရာမှ ဖွင့်သည်</string>
+    <string name="sitesSeeIp">ဆိုက်များ မြင်ရသည့် လိပ်စာ</string>
+    <string name="sitesTor">Tor</string>
     <string name="snowflake">ဆင်ဆာရှိသော နိုင်ငံများရှိ လူများကို ကူညီရန်</string>
     <string name="snowflakeDevice">ဤစက်ပစ္စည်းမှတစ်ဆင့် ကူညီပါ</string>
     <string name="snowflakeWhenAndroid">ကာကွယ်မှုဖွင့်ထားပြီး ဖုန်းကို Wi-Fi ဖြင့် အားသွင်းနေစဉ် Shroudly ကူညီပေးသည်၊ ထို့ကြောင့် ဘက်ထရီနှင့် မိုဘိုင်းဒေတာ မကုန်ပါ။ သင်ဖွင့်သည်အထိ ပိတ်ထားသည်။</string>
@@ -338,6 +371,7 @@
     <string name="tabGeneral">အထွေထွေ</string>
     <string name="tabSharing">ဆာဗာနှင့် မျှဝေခြင်း</string>
     <string name="tagline">မမြင်ရ။ မတားဆီးနိုင်။</string>
+    <string name="techniqueLabel">နည်းလမ်း</string>
     <string name="testing">စမ်းသပ်နေသည်…</string>
     <string name="theme">အပြင်အဆင်</string>
     <string name="themeDark">အမှောင်</string>
@@ -363,6 +397,7 @@
     <string name="torUsedPhone">{host} ကို Shroudly ၏ နောက်ဆုံးနည်းလမ်းဖြစ်သော Tor ကွန်ရက်မှတစ်ဆင့်သာ ဖွင့်နိုင်ခဲ့သည်- ဤကွန်ရက်တွင် အခြားဘာမျှ မအောင်မြင်ခဲ့ပါ။ ပိုနှေးပြီး ဆိုက်အချို့က captcha တောင်းသည်။ သင်၏ အခြားအက်ပ်နှင့် ဆိုက်များ ယခင်အတိုင်း အလုပ်လုပ်သည်။</string>
     <string name="torUsedTv">{host} ကို Shroudly ၏ နောက်ဆုံးနည်းလမ်းဖြစ်သော Tor ကွန်ရက်မှတစ်ဆင့်သာ ဖွင့်နိုင်ခဲ့သည်။ ၎င်းမှ ဗီဒီယိုများ နှေးကွေးစွာ သို့မဟုတ် အရည်အသွေးနိမ့်စွာ ဖွင့်နိုင်သည်။ သင်၏ အခြားအက်ပ်များ ယခင်အတိုင်း အလုပ်လုပ်သည်။</string>
     <string name="totalCount">စုစုပေါင်း: {count}</string>
+    <string name="unknownPlace">တည်နေရာ မသိရသေးပါ</string>
     <string name="updAvailable">ဗားရှင်း {version} ရနိုင်ပါပြီ</string>
     <string name="updDownload">ဒေါင်းလုဒ်လုပ်ပြီး ထည့်သွင်းရန်</string>
     <string name="updDownloading" formatted="false">ဗားရှင်း {version} ကို ဒေါင်းလုဒ်လုပ်နေသည်… {percent}%</string>
@@ -373,8 +408,9 @@
     <string name="upload">အပ်လုဒ်</string>
     <string name="uptime">လုပ်ဆောင်ချိန်</string>
     <string name="versionLabel">ဗားရှင်း {version}</string>
-    <string name="wasBlocked">ပိတ်ဆို့ခံထားရသည်</string>
-    <string name="whatsNewAndroid">ကာကွယ်မှု ဖွင့်ထားစဉ် Shroudly ကို ပိတ်သွားစေနိုင်သော ပျက်ကျမှုကို ပြင်ဆင်ထားသည်။\nမျက်နှာပြင်အားလုံးကို ကွန်ပျူတာပေါ်ကဲ့သို့ ဒီဇိုင်းအသစ်ပြောင်းထားသည်။ မှတ်တမ်းများတွင် ရှာဖွေရ ပိုလွယ်ပါပြီ။\nစာရင်းအင်းများ ယခင်စာမျက်နှာသို့ ပြန်ရောက်ပြီ- တိုက်ရိုက် ဒေါင်းလုဒ်နှင့် အပ်လုဒ် အမြန်နှုန်း၊ ရေတွက်ကိရိယာ လေးခု၊ ဆိုက်အလိုက် ချိတ်ဆက်မှုများနှင့် အွန်လိုင်းရှိသူများ။\nTor တံတားများ- အသစ် ရာနှင့်ချီ၊ ၂၄ နာရီတိုင်း အသစ်လဲသည်။ ဆက်တင်များတွင် အရေအတွက်ကို ပြပြီး လက်ဖြင့် အပ်ဒိတ်လုပ်နိုင်သည်။\nဆက်တင်များ → အသားပေးအရောင် တွင် အသစ်- ဖန်သားအသွင်၊ ကြည်လင်သော ကတ်များ၊ ခလုတ်များနှင့် ပါးလွှာသော အလင်းအနားပါ တဘ်ဘား။\nကာကွယ်မှု မျက်နှာပြင်သည် အလယ်တွင်ရှိပြီး ပိုကြီးသည်၊ စက်တိုင်းတွင် အတူတူပင်။</string>
+    <string name="whatsNewAndroid">ကာကွယ်မှု မျက်နှာပြင်အသစ်- သင့်နိုင်ငံကို ထင်ရှားစေသော မြေပုံ၊ အပေါ်တွင် အခြေအနေ၊ အောက်တွင် ဆိုက်များ ဖွင့်ရာနေရာနှင့် စတင် / ရပ်။\nကွန်ပျူတာကဲ့သို့ တဘ်ငါးခု- ကာကွယ်မှု၊ လမ်းကြောင်း၊ စာရင်းအင်း၊ မှတ်တမ်းနှင့် ဆက်တင်၊ အကြောင်းနှင့် လိုက်ကြည့်ရန်သည် ဆက်တင်ထဲတွင်။\nလမ်းကြောင်း စာမျက်နှာအသစ်- Shroudly စမ်းသည့် အစီအစဉ်အတိုင်း ဆိုက်တစ်ခု သွားနိုင်သော လမ်းများနှင့် ဆိုက်တိုင်း၏ လမ်း၊ ထိုနေရာမှ ဆိုက်ကို Tor ဖြင့် ပို့ သို့ ပြန်ယူနိုင်သည်။\nကြော်ငြာနှင့် နောက်ဆုံးထွက်ပေါက် Tor အတွက် အမြန်ခလုတ်များ ကာကွယ်မှု မျက်နှာပြင်ပေါ်တွင်ပင်။</string>
     <string name="whatsNewOk">နားလည်ပါပြီ</string>
     <string name="whatsNewTitle">{version} တွင် အသစ်များ</string>
+    <string name="youAreIn">သင် ဤနေရာတွင် ရှိသည်</string>
+    <string name="yourOwnIp">သင့်ကိုယ်ပိုင် လိပ်စာ</string>
 </resources>

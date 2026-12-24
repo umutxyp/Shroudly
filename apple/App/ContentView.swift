@@ -44,6 +44,10 @@ struct ContentView: View {
     @AppStorage(Accent.followKey) private var accentFollows = false
     // The logo chosen in Settings, in the header.
     @AppStorage(Logos.key) private var logo = "classic"
+    // The quick switches on Protection (as Settings' own).
+    @AppStorage(AdBlock.Key.on, store: AppGroup.defaults) private var adBlock = false
+    // Drawn again after a switch kept outside @AppStorage (the Mac's Tor).
+    @State private var chipTick = 0
 
     var body: some View {
         layout
@@ -94,16 +98,18 @@ struct ContentView: View {
             #if DEBUG
             #if os(tvOS)
             switch UserDefaults.standard.string(forKey: "ShroudlyTab") {
-            case "stats": tvTab = 1
-            case "settings": tvTab = 2
-            case "follow": tvTab = 3
-            case "about": tvTab = 4
+            case "routes": tvTab = 1
+            case "stats": tvTab = 2
+            case "settings": tvTab = 3
+            case "follow": tvTab = 4
+            case "about": tvTab = 5
             default: break
             }
             #endif
             #if !os(tvOS)
-            // Screenshots of each tab (a debug build only): -ShroudlyTab stats|settings|logs|follow|about.
+            // Screenshots of each tab (a debug build only): -ShroudlyTab routes|stats|settings|logs|follow|about.
             switch UserDefaults.standard.string(forKey: "ShroudlyTab") {
+            case "routes": tab = .routes
             case "stats": tab = .stats
             case "settings": tab = .settings
             case "logs": tab = .logs
@@ -189,15 +195,17 @@ struct ContentView: View {
         TabView(selection: $tvTab) {
             // The icons alone along the top, their names read out.
             NavigationStack { tvHome }
-                .tabItem { Image("TabMark").accessibilityLabel(tr("navProtection")) }.tag(0)
+                .tabItem { Image(systemName: "checkmark.shield").accessibilityLabel(tr("navProtection")) }.tag(0)
+            NavigationStack { TVPage(title: tr("navRoutes"), symbol: "point.topleft.down.to.point.bottomright.curvepath") { RoutesView(watch: watch) } }
+                .tabItem { Image(systemName: "point.topleft.down.to.point.bottomright.curvepath").accessibilityLabel(tr("navRoutes")) }.tag(1)
             NavigationStack { tvStats }
-                .tabItem { Image(systemName: "chart.bar").accessibilityLabel(tr("navStats")) }.tag(1)
+                .tabItem { Image(systemName: "chart.bar").accessibilityLabel(tr("navStats")) }.tag(2)
             NavigationStack { TVPage(title: tr("navSettings"), symbol: "slider.vertical.3") { SettingsView() } }
-                .tabItem { Image(systemName: "slider.vertical.3").accessibilityLabel(tr("navSettings")) }.tag(2)
+                .tabItem { Image(systemName: "slider.vertical.3").accessibilityLabel(tr("navSettings")) }.tag(3)
             NavigationStack { TVPage(title: tr("followTitle"), symbol: "person.2", text: "\(tr("followDesc"))\n\n\(tr("followTv"))") { FollowView() } }
-                .tabItem { Image(systemName: "person.2").accessibilityLabel(tr("navFollow")) }.tag(3)
+                .tabItem { Image(systemName: "person.2").accessibilityLabel(tr("navFollow")) }.tag(4)
             NavigationStack { TVPage(title: "Shroudly", text: "\(tr("versionLabel", ["version": Diagnostics.version]))\n\(tr("madeBy"))") { AboutView() } }
-                .tabItem { Image(systemName: "info.circle").accessibilityLabel(tr("navInfo")) }.tag(4)
+                .tabItem { Image(systemName: "info.circle").accessibilityLabel(tr("navInfo")) }.tag(5)
         }
         #else
         // iPhone, iPad and the Mac: the system's own tabs, Liquid Glass on
@@ -224,23 +232,32 @@ struct ContentView: View {
     }
 
     #if os(tvOS)
-    /* Apple TV's Protection, as on every other screen (the desktop's
-     * ControlPanel.js, the iPhone, Android TV): one column in the middle,
-     * the orb (the remote's switch) and the state, then the three numbers
-     * while on; the counters themselves are under Stats. */
+    /* Apple TV's Protection, as on every other screen (the map design: the
+     * desktop's ControlPanel.js, the iPhone, Android TV): the map behind,
+     * how things stand on top, the one card with something to say, and
+     * where sites open from with Start / Stop (the remote's button) at the
+     * bottom; the counters themselves are under Stats. */
     private var tvHome: some View {
         ZStack {
-            Theme.background.ignoresSafeArea()
-            VStack(spacing: 30) {
-                status
-                    .frame(maxWidth: 760)
-                card
-                    .frame(maxWidth: 760)
-                if phase == .on, !hasCard, controller.notice == nil {
-                    homeTiles.frame(maxWidth: 760)
+            WorldMap(home: watch.home, to: phase == .on ? watch.exitCc : nil, tone: mapTone, zoom: 3.6)
+                .ignoresSafeArea()
+            VStack(spacing: 24) {
+                statusCard.frame(maxWidth: 900)
+                card.frame(maxWidth: 900)
+                if Report.offered(faultAt: reportFaultAt) {
+                    NavigationLink {
+                        // Laid out as the other pages: its name on the left,
+                        // the form beside it, not stretched across the TV.
+                        TVPage(title: tr("reportTitle"), symbol: "exclamationmark.bubble") { ReportView(watch: watch) }
+                    } label: {
+                        Label(tr("reportLink"), systemImage: "exclamationmark.bubble")
+                    }
                 }
+                Spacer(minLength: 20)
+                placeCard.frame(maxWidth: 900)
             }
             .padding(.horizontal, 90)
+            .padding(.vertical, 40)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
@@ -265,24 +282,27 @@ struct ContentView: View {
     #if !os(tvOS)
     /* The desktop app's tabs (app/page.js), in its order. */
     enum MainTab: CaseIterable {
-        case protection, stats, settings, logs, follow, about
+        case protection, routes, stats, logs, settings, follow, about
 
-        /* The tabs at the bottom: on iPhone and iPad, Logs is a row of About
-         * instead, so the bar keeps room for each name; the Mac has all six. */
+        /* The tabs at the bottom on iPhone and iPad, as the desktop's
+         * narrow window: About and Follow are rows of Settings there. The
+         * Mac's sidebar has all seven, as the desktop's rail. */
         static var shown: [MainTab] {
             #if os(iOS)
-            return allCases.filter { $0 != .logs }
+            return [.protection, .routes, .stats, .logs, .settings]
             #else
             return allCases
             #endif
         }
 
+        /* SF Symbols for the desktop's lucide icons (components/icons.js). */
         var icon: String {
             switch self {
-            case .protection: return "shield"
+            case .protection: return "checkmark.shield"
+            case .routes: return "point.topleft.down.to.point.bottomright.curvepath"
             case .stats: return "chart.bar"
+            case .logs: return "doc.text"
             case .settings: return "slider.vertical.3"
-            case .logs: return "list.bullet.rectangle"
             case .follow: return "person.2"
             case .about: return "info.circle"
             }
@@ -291,9 +311,10 @@ struct ContentView: View {
         var title: String {
             switch self {
             case .protection: return tr("navProtection")
+            case .routes: return tr("navRoutes")
             case .stats: return tr("navStats")
-            case .settings: return tr("navSettings")
             case .logs: return tr("navLogs")
+            case .settings: return tr("navSettings")
             case .follow: return tr("navFollow")
             case .about: return tr("navInfo")
             }
@@ -324,28 +345,32 @@ struct ContentView: View {
      * says the name), both in the iPad's bar and in a sidebar. */
     @ViewBuilder private func tabLabel(_ t: MainTab) -> some View {
         #if os(iOS)
-        // Protection is Shroudly's own logo, in one colour (TabMark, made by
-        // scripts/logo/make-tab.py), tinted by the bar as the symbols are.
-        let label = Label { Text(t.title) } icon: { t == .protection ? Image("TabMark") : Image(systemName: t.icon) }
+        // The desktop's icons, as SF Symbols (the shield for Protection).
+        let label = Label { Text(t.title) } icon: { Image(systemName: t.icon) }
         if UIDevice.current.userInterfaceIdiom == .phone {
             label.labelStyle(.iconOnly)
         } else {
             label
         }
         #else
-        // The Mac's sidebar: the logo at a sidebar icon's size (TabMark's
-        // own Mac image).
-        Label { Text(t.title) } icon: { t == .protection ? Image("TabMark") : Image(systemName: t.icon) }
+        Label { Text(t.title) } icon: { Image(systemName: t.icon) }
         #endif
     }
 
     @ViewBuilder private func page(_ t: MainTab) -> some View {
         switch t {
         case .protection: home
+        case .routes: RoutesView(watch: watch).pageWidth()
         case .stats:
             StatsPage(on: phase == .on, since: watch.preview ? Self.previewSince : controller.connectedSince,
                       stats: watch.preview ? Self.previewStats : stats)
-        case .settings: SettingsView().pageWidth()
+        case .settings:
+            #if os(iOS)
+            // About and Follow: Settings' rows on iPhone and iPad.
+            SettingsView(more: true).pageWidth()
+            #else
+            SettingsView().pageWidth()
+            #endif
         case .logs: LogsView().pageWidth()
         case .follow: titled(tr("navFollow")) { FollowView() }
         case .about: titled(tr("navInfo")) { AboutView().pageWidth() }
@@ -356,9 +381,6 @@ struct ContentView: View {
     /* What opened; believable numbers in a debug build's screenshots. */
     private var openedNow: Int { watch.preview ? 12 : controller.opened }
     #if !os(tvOS)
-    private var lastOpenedNow: TunnelController.Opened? {
-        watch.preview ? TunnelController.Opened(host: "discord.com", strategy: "tlsrec", ms: 1240, at: Self.previewSince.addingTimeInterval(40 * 60)) : controller.lastOpened
-    }
 
     /* A page under its own large title (the B design: no bar on top). */
     private func titled<C: View>(_ title: String, @ViewBuilder _ c: () -> C) -> some View {
@@ -373,59 +395,20 @@ struct ContentView: View {
         }
     }
 
-    /* The Protection tab in the B design (the desktop's ControlPanel.js):
-     * the page's name and the network on top, the round switch with the
-     * power sign (the switch on every device, the Mac too), the state in
-     * large type, the sites opened and the time on, the last site opened. */
+    /* The Protection tab in the map design (the desktop's narrow window,
+     * ControlPanel.js; Android's MainActivity): the map behind, how things
+     * stand on a card at the top with three numbers while it works, the
+     * one card with something to say, the quick switches, and at the
+     * bottom where sites open from, with Start / Stop. */
     private var home: some View {
         GeometryReader { screen in
-            ScrollView {
-                VStack(spacing: 0) {
-                    // No name over the button (the tab bar says where you
-                    // are); the network, when known, quietly in the middle.
-                    HStack(spacing: 8) {
-                        if let k = watch.kind {
-                            Label(k == "wifi" ? "Wi-Fi" : k == "cellular" ? tr("netMobile") : tr("netWired"),
-                                  systemImage: k == "wifi" ? "wifi" : k == "cellular" ? "antenna.radiowaves.left.and.right" : "cable.connector")
-                                .font(.system(size: 12))
-                                .foregroundStyle(Theme.secondaryText)
-                                .lineLimit(1)
-                        }
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 14)
-                    Spacer(minLength: Self.compact ? 12 : 24)
-                    PowerOrb(look: orbLook, size: Self.pad ? 180 : Self.compact ? 120 : 140) { toggle() }
-                        .accessibilityLabel(controller.phase == .off ? tr("start") : tr("stop"))
-                        #if os(iOS)
-                        // A firm tap when it is on, a light one when off.
-                        .onChange(of: controller.phase) { new in
-                            if new == .on { Feel.on() } else if new == .off { Feel.off() }
-                        }
-                        #endif
-                    VStack(spacing: 8) {
-                        Text(title)
-                            .font(.system(size: Self.pad ? 40 : Self.compact ? 26 : 32, weight: .bold))
-                            .foregroundStyle(phase == .on && orbLook == .warn ? Theme.warn : Theme.text)
-                            .multilineTextAlignment(.center)
-                            .accessibilityAddTraits(.isHeader)
-                        if !(controller.notice ?? homeSubtitle).isEmpty {
-                            Text(controller.notice ?? homeSubtitle)
-                                .font(.system(size: 14))
-                                .foregroundStyle(controller.notice == nil ? Theme.secondaryText : Theme.warn)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal, 24)
-                        }
-                        if controller.vpnNotAllowed {
-                            Link(tr("appleInstallHelp"), destination: VpnErrors.installHelp)
-                                .font(.callout.weight(.semibold))
-                        }
-                    }
-                    .padding(.top, 14)
+            ZStack {
+                WorldMap(home: watch.home, to: phase == .on ? watch.exitCc : nil, tone: mapTone, zoom: Self.pad ? 3.6 : 4.2)
+                    .ignoresSafeArea()
+                ScrollView {
                     VStack(spacing: 12) {
+                        statusCard
                         card
-                        if phase == .on, !hasCard, controller.notice == nil { homeTiles }
-                        if phase == .on, !hasCard, let last = lastOpenedNow { lastOpenedCard(last) }
                         if Report.offered(faultAt: reportFaultAt) {
                             NavigationLink { ReportView(watch: watch).pageWidth().background(Theme.background.ignoresSafeArea()) } label: {
                                 Label(tr("reportLink"), systemImage: "ladybug")
@@ -434,53 +417,54 @@ struct ContentView: View {
                             }
                             .buttonStyle(.plain)
                         }
+                        quickChips
+                        Spacer(minLength: 120)
+                        placeCard
+                        footer
                     }
                     .frame(maxWidth: Self.pad ? 560 : 440)
                     .padding(.horizontal, 16)
-                    .padding(.top, 20)
-                    Spacer(minLength: 0)
-                    footer
+                    .padding(.top, 12)
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: screen.size.height)
                 }
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: screen.size.height)
+                .macScrollBarHidden()
             }
-            .macScrollBarHidden()
         }
     }
 
-    /* The last blocked site that opened: its name, the technique and the
-     * time it took, how long ago (the desktop's card). */
-    private func lastOpenedCard(_ l: TunnelController.Opened) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: "checkmark")
-                .font(.system(size: 13, weight: .bold))
-                .foregroundStyle(Theme.accent)
-                .frame(width: 34, height: 34)
-                .background(Circle().fill(Theme.accent.opacity(0.14)))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(tr("lastOpenedTitle", ["host": l.host]))
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Theme.text)
-                    .lineLimit(1)
-                // A site opened with a technique already known has no time of its own (ms -1).
-                Text(l.ms >= 0 ? tr("lastOpenedVia", ["strategy": l.strategy.isEmpty ? "—" : l.strategy, "time": Self.seconds(l.ms)])
-                     : l.strategy.isEmpty ? tr("wasBlocked") : tr("lastOpenedKnown", ["strategy": l.strategy]))
-                    .font(.system(size: 12))
-                    .foregroundStyle(Theme.secondaryText)
-                    .lineLimit(1)
+    /* The quick switches (as the desktop's chips): ads and trackers, and on
+     * the Mac the last way out. */
+    private var quickChips: some View {
+        HStack(spacing: 8) {
+            let _ = chipTick
+            Chip(title: tr("modeAds"), symbol: "shield.slash", on: adBlock) {
+                adBlock.toggle()
+                controller.adblockChanged()
             }
-            Spacer(minLength: 4)
-            Text(l.at, format: .relative(presentation: .named, unitsStyle: .abbreviated))
-                .font(.system(size: 12))
-                .foregroundStyle(Theme.faintText)
-                .lineLimit(1)
-                .fixedSize()
+            #if os(macOS)
+            Chip(title: tr("sitesTor"), symbol: "globe", on: torLastResort) { setTorLastResort(!torLastResort) }
+            #endif
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-        .panel(18)
-        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.line, lineWidth: 1))
+        .frame(maxWidth: .infinity)
     }
+
+    #if os(macOS)
+    /* As the switch in Settings does it (SettingsView's onChange). */
+    private var torLastResort: Bool { SettingsStore().load().torLastResort }
+    private func setTorLastResort(_ on: Bool) {
+        let store = SettingsStore()
+        let old = store.load()
+        var new = old
+        new.torLastResort = on
+        guard old != new else { return }
+        AppGroup.defaults.set(on, forKey: "torApproved")
+        if !on { AppGroup.defaults.set(Date().timeIntervalSince1970, forKey: "torAskRest") }
+        store.save(new)
+        chipTick += 1
+        Task { await controller.settingsChanged(from: old, to: new) }
+    }
+    #endif
 
     #endif
     /* "9.9 s", "2 h 14 min" in the user's language (short units; Turkish and
@@ -504,19 +488,6 @@ struct ContentView: View {
         let mm = unit(Double(m), .minutes)
         return h > 0 ? "\(unit(Double(h), .hours)) \(mm)" : mm
     }
-    #if !os(tvOS)
-
-    /* Under the title: the desktop's words for the state, or what the
-     * engine is doing now (your own server, the last way out). */
-    private var homeSubtitle: String {
-        let s = subtitle
-        if s != tr("tagline") { return s }
-        guard phase == .on else { return phase == .off ? tr("dpiBypassStopped") : " " }
-        // Nothing more: the numbers are in the tiles under it.
-        return ""
-    }
-
-    #endif
     /* The traffic carried, as the Stats page writes it. */
     private static func carried(_ n: Int64) -> String {
         #if os(tvOS)
@@ -527,8 +498,9 @@ struct ContentView: View {
     }
 
     /* While it works, three numbers that move, as on the desktop: blocked
-     * sites opened, how long it has been on, the traffic it carried. */
-    private var homeTiles: some View {
+     * sites opened, how long it has been on, the traffic it carried (in
+     * the status card, under its band). */
+    private var tiles: some View {
         TimelineView(.periodic(from: .now, by: 20)) { _ in
             let st = watch.preview ? Self.previewStats : stats
             let since = watch.preview ? Self.previewSince : controller.connectedSince
@@ -546,9 +518,7 @@ struct ContentView: View {
                 }
             }
             .padding(.horizontal, 8)
-            .padding(.vertical, Theme.isTV ? 26 : 14)
-            .panel(18)
-            .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.line, lineWidth: 1))
+            .padding(.vertical, Theme.isTV ? 22 : 12)
         }
     }
     #if !os(tvOS)
@@ -565,43 +535,141 @@ struct ContentView: View {
     }
     #endif
 
-    /* The button and what it says. */
-    private var status: some View {
-        VStack(spacing: Self.compact ? 18 : 28) {
-            PowerOrb(look: orbLook, size: 250) { toggle() }
-            VStack(spacing: 8) {
+    /* How things stand (the map design's top card): the state on a band,
+     * green while protected and amber with a problem or while off, what
+     * the engine is doing under it, and the three numbers while it works. */
+    private var statusCard: some View {
+        let band: Color = mapTone == .on ? Theme.ok : mapTone == .warn || phase == .off ? Theme.warn : Theme.secondaryText
+        let line = controller.notice ?? homeLine
+        return VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                if phase == .on || phase == .off {
+                    Image(systemName: phase == .on && mapTone == .on ? "checkmark.shield" : "shield")
+                        .font(.system(size: Theme.isTV ? 30 : 16, weight: .semibold))
+                }
                 Text(title)
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(Theme.text)
-                Text(controller.notice ?? subtitle)
-                    .font(.callout)
+                    .font(.system(size: Theme.isTV ? 34 : Self.pad ? 19 : 16, weight: .semibold))
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            .foregroundStyle(band)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, Theme.isTV ? 22 : 12)
+            .padding(.horizontal, 14)
+            .background(phase == .starting || phase == .stopping ? Color.clear : band.opacity(0.12))
+            if !line.isEmpty {
+                Text(line)
+                    .font(.system(size: Theme.isTV ? 24 : 13.5))
                     .foregroundStyle(controller.notice == nil ? Theme.secondaryText : Theme.warn)
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
-                // A copy that may not make a VPN: how to install one that can.
-                if controller.vpnNotAllowed {
-                    Link(tr("appleInstallHelp"), destination: VpnErrors.installHelp)
-                        .font(.callout.weight(.semibold))
-                }
-                // "Something not working?": under the status, once Shroudly
-                // itself went wrong (ReportView, Report.offered).
-                if Report.offered(faultAt: reportFaultAt) {
-                NavigationLink {
-                    #if os(tvOS)
-                    // Laid out as the other pages: its name on the left, the
-                    // form beside it, not stretched across the TV.
-                    TVPage(title: tr("reportTitle"), symbol: "exclamationmark.bubble") { ReportView(watch: watch) }
-                    #else
-                    ReportView(watch: watch).pageWidth().background(Theme.background.ignoresSafeArea())
-                    #endif
-                } label: {
-                    Label(tr("reportLink"), systemImage: "exclamationmark.bubble")
-                        .font(.callout.weight(.medium))
-                        .foregroundStyle(Theme.accent)
-                }
-                .buttonStyle(.plain)
-                }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .frame(maxWidth: .infinity)
+                    .overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
             }
+            if controller.vpnNotAllowed {
+                Link(tr("appleInstallHelp"), destination: VpnErrors.installHelp)
+                    .font(.callout.weight(.semibold))
+                    .padding(.bottom, 10)
+            }
+            if phase == .on, !hasCard, controller.notice == nil {
+                tiles.overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+            }
+        }
+        .panel(14)
+        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.line, lineWidth: 1))
+        .accessibilityElement(children: .combine)
+    }
+
+    /* Under the state: the desktop's words, or what the engine is doing now
+     * (the address sites see is on the card at the bottom). */
+    private var homeLine: String {
+        if phase == .on, watch.exit != nil, watch.ownServerDown == nil, watch.national == nil { return "" }
+        let s = subtitle
+        if s != tr("tagline") { return s }
+        return phase == .off ? tr("dpiBypassStopped") : ""
+    }
+
+    /* Where sites open from (the device's country, or the own server's while
+     * it carries the traffic), the network, the technique and the time on,
+     * and the one button: Start filled in the accent, Stop quieter. */
+    private var placeCard: some View {
+        let exitCc = phase == .on && watch.ownServerDown == nil ? watch.exitCc : nil
+        let from = exitCc ?? watch.home
+        let working = phase == .on && mapTone == .on
+        let since = watch.preview ? Self.previewSince : controller.connectedSince
+        return TimelineView(.periodic(from: .now, by: 30)) { _ in
+            VStack(alignment: .leading, spacing: Theme.isTV ? 14 : 8) {
+                Text(tr(phase == .on ? "sitesOpenFrom" : "youAreIn"))
+                    .font(.system(size: Theme.isTV ? 22 : 12))
+                    .foregroundStyle(Theme.faintText)
+                HStack(spacing: 10) {
+                    if let f = WorldMap.flag(from) { Text(f).font(.system(size: Theme.isTV ? 40 : 22)) }
+                    else { Image(systemName: "globe").foregroundStyle(Theme.faintText) }
+                    Text(WorldMap.name(from) ?? tr("unknownPlace"))
+                        .font(.system(size: Theme.isTV ? 34 : 17, weight: .semibold))
+                        .foregroundStyle(Theme.text)
+                        .lineLimit(1)
+                }
+                let parts = [exitCc != nil ? watch.exit : nil, netName,
+                             working && exitCc == nil ? (watch.preview ? "tlsrec" : controller.lastOpened?.strategy).flatMap { $0.isEmpty ? nil : $0 } : nil,
+                             working ? since.map { Self.spoken(Date().timeIntervalSince($0)) } : nil].compactMap { $0 }
+                if !parts.isEmpty {
+                    Text(parts.joined(separator: " · "))
+                        .font(.system(size: Theme.isTV ? 22 : 13))
+                        .foregroundStyle(Theme.secondaryText)
+                        .lineLimit(2)
+                }
+                Button { toggle() } label: {
+                    HStack(spacing: 9) {
+                        if phase == .starting || phase == .stopping { ProgressView().controlSize(.small) }
+                        else { Image(systemName: "power") }
+                        Text(buttonTitle)
+                    }
+                    .font(.system(size: Theme.isTV ? 30 : 16, weight: .semibold))
+                    .frame(maxWidth: .infinity, minHeight: Theme.isTV ? 70 : 48)
+                }
+                #if os(tvOS)
+                // The system's style, for the remote's focus.
+                .buttonStyle(.borderedProminent)
+                .tint(phase == .off ? Theme.accent : Theme.cardRaised)
+                #else
+                .buttonStyle(PowerButtonStyle(filled: phase == .off))
+                #endif
+                .disabled(phase == .stopping)
+                .accessibilityLabel(phase == .off ? tr("start") : tr("stop"))
+                .padding(.top, 4)
+                #if os(iOS)
+                // A firm tap when it is on, a light one when off.
+                .onChange(of: controller.phase) { new in
+                    if new == .on { Feel.on() } else if new == .off { Feel.off() }
+                }
+                #endif
+            }
+            .padding(Theme.isTV ? 28 : 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .panel(14)
+            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.line, lineWidth: 1))
+        }
+    }
+
+    private var buttonTitle: String {
+        switch phase {
+        case .off: return tr("powerStart")
+        case .on: return tr("powerStop")
+        case .starting: return tr("starting")
+        case .stopping: return tr("stopping")
+        }
+    }
+
+    /* The network's kind, as the system names it. */
+    private var netName: String? {
+        switch watch.kind {
+        case "wifi": return "Wi-Fi"
+        case "cellular": return tr("netMobile")
+        case "wired": return tr("netWired")
+        default: return nil
         }
     }
 
@@ -668,12 +736,11 @@ struct ContentView: View {
     /* The tunnel's phase; "on" for a debug build's warning screenshots. */
     private var phase: TunnelController.Phase { watch.preview ? .on : controller.phase }
 
-    /* The orb's look: amber when on but your own server or the world does
+    /* The map's look: amber when on but your own server or the world does
      * not answer. */
-    private var orbLook: PowerOrb.Look {
+    private var mapTone: WorldMap.Tone {
         switch phase {
-        case .off: return .off
-        case .starting, .stopping: return .busy
+        case .off, .starting, .stopping: return .off
         case .on: return watch.ownServerDown != nil || watch.national != nil ? .warn : .on
         }
     }
@@ -699,6 +766,49 @@ struct ContentView: View {
             case .stopping: break
             }
         }
+    }
+}
+
+/* A quick switch on Protection (the desktop's chips): its name and sign,
+ * lit in the accent while on; a switch to VoiceOver. */
+private struct Chip: View {
+    let title: String
+    let symbol: String
+    let on: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(on ? Theme.accent : Theme.secondaryText)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 36)
+                .background(Capsule().fill(on ? Theme.accent.opacity(0.14) : Theme.card))
+                .overlay(Capsule().strokeBorder(on ? Theme.accent.opacity(0.35) : Theme.lineStrong, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? [.isSelected] : [])
+        .accessibilityValue(on ? tr("routeOn") : tr("routeOff"))
+    }
+}
+
+/* Start filled in the accent, Stop quieter on the card's raised fill. */
+struct PowerButtonStyle: ButtonStyle {
+    let filled: Bool
+    @Environment(\.isEnabled) private var enabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(filled ? Color.white : Theme.text)
+            .background(
+                RoundedRectangle(cornerRadius: 11, style: .continuous)
+                    .fill(filled ? Theme.accent : Theme.cardRaised)
+            )
+            .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(filled ? Color.clear : Theme.lineStrong, lineWidth: 1))
+            .opacity(enabled ? (configuration.isPressed ? 0.85 : 1) : 0.6)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 

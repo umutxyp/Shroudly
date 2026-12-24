@@ -190,9 +190,7 @@
     <string name="inactive">Nofaol</string>
     <string name="language">Til</string>
     <string name="languageSystem">Tizimdagidek</string>
-    <string name="lastOpenedKnown">Bloklangan edi · {strategy} bilan</string>
     <string name="lastOpenedTitle">{host} ochildi</string>
-    <string name="lastOpenedVia">Bloklangan edi · {strategy} bilan, {time}</string>
     <string name="lastResort">Boshqa hech narsa ishlamasa: Tor tarmog\'i</string>
     <string name="lastResortAsks">Shroudly undan birinchi marta foydalanishdan oldin sizdan so\'raydi.</string>
     <string name="lastResortDesc">Hech bir usul ocha olmagan sayt Tor orqali ochiladi, Tor\'ga esa Snowflake orqali, ya\'ni ko\'ngillilarning ulanishlari orqali yetiladi (ular orasida «Senzura bor mamlakatlardagi odamlarga yordam berish»ni yoqqanlarning barchasi bor). Sekinroq, ba\'zi saytlar Tor\'dan kelganlardan kapcha so\'raydi. Tor faqat sayt unga muhtoj bo\'lganda ishga tushadi.</string>
@@ -223,6 +221,9 @@
     <string name="logsTries">{count} urinish</string>
     <string name="logsWarnings">Ogohlantirishlar</string>
     <string name="madeBy">Codeshare Technology Ltd mahsuloti</string>
+    <string name="mapAria">Xarita: siz {country} hududidasiz</string>
+    <string name="mapAriaWorld">Dunyo xaritasi</string>
+    <string name="modeAds">Reklama</string>
     <string name="nationalOnlyBody">Dunyoning qolgan qismi bilan aloqa uzilgan; mamlakat ichidagi saytlar hali ochilmoqda. Buni hech bir ilova yoki VPN chetlab oʻta olmaydi. Aloqa qaytganda Shroudly oʻzi davom etadi.</string>
     <string name="nationalOnlyHelp">Yana nima yordam berishi mumkin</string>
     <string name="nationalOnlyTitle">Faqat shu mamlakat tarmogʻi ishlayapti</string>
@@ -230,6 +231,7 @@
     <string name="navInfo">Haqida</string>
     <string name="navLogs">Jurnal</string>
     <string name="navProtection">Himoya</string>
+    <string name="navRoutes">Yoʻllar</string>
     <string name="navSettings">Sozlamalar</string>
     <string name="navStats">Statistika</string>
     <string name="netMobile">Mobil internet</string>
@@ -242,8 +244,6 @@
     <string name="onlineNowDesc">Hozir butun dunyo boʻylab Shroudly ishlatayotgan odamlar</string>
     <string name="openSourceDesc">Shroudly bepul va MIT litsenziyasi ostidagi ochiq manbali dastur: istalgan kishi uning kodini oʻqishi, tekshirishi va yigʻishi mumkin.</string>
     <string name="openSourceTitle">Ochiq manba</string>
-    <string name="orbOff">Oʻchiq</string>
-    <string name="orbOn">Yoqilgan</string>
     <string name="ownServer">Oʻz serveringiz</string>
     <string name="ownServerDesc">Har bir sayt siz koʻrsatgan server orqali oʻtadi: uning SOCKS5, HTTP, Shadowsocks, VLESS yoki Trojan havolasini qoʻying. Internet oʻchirilganda, mamlakat ichidagi va dunyo bilan aloqasi hali bor server chiqish yoʻli boʻlishi mumkin. Bu server qaysi saytlarni ochayotganingizni koʻradi: faqat oʻzingiz ishonadigan serverdan foydalaning.</string>
     <string name="ownServerDown">Oʻz serveringiz ishlamayapti</string>
@@ -269,8 +269,13 @@
     <string name="ownServerWhyRefused">u ulanishni rad etdi</string>
     <string name="ownServerWhySilent">hech narsa qaytmadi; parol yoki usul notoʻgʻri boʻlishi mumkin</string>
     <string name="ownServerWhyTls">u javob beradi, lekin u orqali hech bir sayt ochilmadi</string>
+    <string name="powerStart">Boshlash</string>
+    <string name="powerStop">Toʻxtatish</string>
     <string name="protected_">Himoyalangan</string>
     <string name="protectionStopped">Himoya oʻchirildi</string>
+    <string name="rememberedDesc">Himoya boshlanganidan beri ochilgan saytlar va har birining yoʻli.</string>
+    <string name="rememberedEmpty">Hozircha hech bir saytga Shroudly kerak boʻlmadi. Saytni oching, u shu yerda koʻrinadi.</string>
+    <string name="rememberedTitle">Yoʻl boʻyicha saytlar</string>
     <string name="reopenAppsHint">Oldin ochiq boʻlgan ilovalar: biri ulanmasa, uni yopib, bir marta qayta oching.</string>
     <string name="reportAgree">Ushbu hisobotni ilova jurnali bilan yuborishga roziman va maxfiylik siyosatini qabul qilaman.</string>
     <string name="reportBadContact">O\'zingiz o\'qiydigan pochta manzilini yozing. Vaqtinchalik yoki to\'qib chiqarilgan manzillar va Telegram nomlari qabul qilinmaydi.</string>
@@ -296,9 +301,33 @@
     <string name="reportTitle">Nimadir ishlamayaptimi?</string>
     <string name="reportWhat">Nima ishlamayapti va oʻsha paytda nima qilayotgan edingiz?</string>
     <string name="reportWhatHint">Kamida 80 belgi, o\'z so\'zlaringiz bilan: nima ishlamayapti, qayerda va o\'sha paytda nima qilayotgan edingiz.</string>
+    <string name="routeAddServer">Server qoʻshish</string>
     <string name="routeAllDesc">Har bir sayt Shroudly orqali oʻtadi va uning shifrlangan DNS xizmatidan foydalanadi, shuning uchun bloklangan sayt uni oldindan koʻrsatmasangiz ham ishlaydi. Bloklanmagan ulanishlar hech qanday oʻzgarishsiz toʻgʻridan-toʻgʻri oʻtkaziladi, shuning uchun tezligingiz oʻzgarmaydi.</string>
+    <string name="routeChosenSites">Tor orqali yuboradigan saytlaringiz</string>
+    <string name="routeConnected">Ulangan</string>
+    <string name="routeDirect">Toʻgʻridan-toʻgʻri</string>
+    <string name="routeEditServer">Sozlamalarda oʻzgartirish</string>
+    <string name="routeEverySite">Har bir sayt shu orqali oʻtadi</string>
     <string name="routeListed">Faqat roʻyxatdagi saytlar</string>
     <string name="routeListedDesc">Faqat quyidagi saytlar Shroudly orqali oʻtadi; qolgan hammasi toʻgʻridan-toʻgʻri ulanadi va provayderingizning DNS xizmatidan foydalanadi. Imkon qadar kam iz qoldirishni istasangiz, shuni tanlang.</string>
+    <string name="routeNotBlocked">Bloklanmagan</string>
+    <string name="routeNotSet">Qoʻshilmagan</string>
+    <string name="routeNotUsed">Oʻz serveringiz oʻrnatilganda ishlatilmaydi</string>
+    <string name="routeOff">Oʻchiq</string>
+    <string name="routeOn">Yoqilgan</string>
+    <string name="routeOpened">Ochilgan saytlar</string>
+    <string name="routeOwnServer">Oʻz serveringiz</string>
+    <string name="routeServer">Server</string>
+    <string name="routeStep">{n}-qadam</string>
+    <string name="routeTechnique">Toʻgʻridan-toʻgʻri · usul bilan</string>
+    <string name="routeTechniqueNamed">Toʻgʻridan-toʻgʻri · {technique}</string>
+    <string name="routeTor">Tor orqali</string>
+    <string name="routeTorSettings">Tor sozlamalari</string>
+    <string name="routeTorTitle">Tor, oxirgi yoʻl</string>
+    <string name="routeUnavailable">Bu kompyuterda mavjud emas</string>
+    <string name="routeWhenNeeded">Tayyor, faqat kerak boʻlganda</string>
+    <string name="routesDesc">Shroudly har bir saytni avval toʻgʻridan-toʻgʻri, oʻz manzilingizdan ochadi. Hech bir usul oʻtmasa, oxirgi yoʻl — Tor. Ishlagan yoʻl eslab qolinadi.</string>
+    <string name="routesDescOwn">Oʻz serveringiz oʻrnatilgan, shuning uchun har bir sayt u orqali oʻtadi.</string>
     <string name="searchApps">Ilova qidirish</string>
     <string name="shareApp">Shroudly’ni ulashish</string>
     <string name="shareAppText">Bloklangan saytlar va ilovalarni ochish uchun Android uchun Shroudly {version}. Oʻrnatish uchun shu faylni oching; telefon soʻrasa, shu manbadan ilova oʻrnatishga ruxsat bering.</string>
@@ -307,6 +336,10 @@
     <string name="showNotifications">Bildirishnomalarni koʻrsatish</string>
     <string name="siteListHint">Har bir qatorga bitta domen. Subdomenlar avtomatik qoʻshiladi (discord.com yozilsa, cdn.discord.com ham kiradi).</string>
     <string name="siteListLabel">Shroudly orqali oʻtadigan saytlar</string>
+    <string name="siteOpenNow">hozir ochiq</string>
+    <string name="sitesOpenFrom">Saytlar shu yerdan ochiladi</string>
+    <string name="sitesSeeIp">Saytlar koʻradigan manzil</string>
+    <string name="sitesTor">Tor</string>
     <string name="snowflake">Senzura bor mamlakatlardagi odamlarga yordam berish</string>
     <string name="snowflakeDevice">Shu qurilma orqali yordam berish</string>
     <string name="snowflakeWhenAndroid">Shroudly himoya yoqilgan va telefon Wi-Fi orqali quvvatlanayotganda yordam beradi, shuning uchun batareya va mobil internetni sarflamaydi. Siz yoqmaguningizcha o‘chiq.</string>
@@ -338,6 +371,7 @@
     <string name="tabGeneral">Umumiy</string>
     <string name="tabSharing">Server va ulashish</string>
     <string name="tagline">Koʻrinmas. Toʻxtatib boʻlmas.</string>
+    <string name="techniqueLabel">Usul</string>
     <string name="testing">Tekshirilmoqda…</string>
     <string name="theme">Mavzu</string>
     <string name="themeDark">Tungi</string>
@@ -363,6 +397,7 @@
     <string name="torUsedPhone">{host} faqat Tor tarmogʻi orqali ochildi — bu Shroudly’ning soʻnggi yoʻli: bu tarmoqda boshqa hech narsa oʻtmadi. Bu sekinroq va ayrim saytlar kapcha soʻraydi; boshqa ilovalar va saytlar avvalgidek ishlaydi.</string>
     <string name="torUsedTv">{host} faqat Tor tarmogʻi orqali ochildi — bu Shroudly’ning soʻnggi yoʻli. Undagi videolar sekin yoki pastroq sifatda yuklanishi mumkin; boshqa ilovalar avvalgidek ishlaydi.</string>
     <string name="totalCount">Jami: {count}</string>
+    <string name="unknownPlace">Joylashuv hali nomaʼlum</string>
     <string name="updAvailable">{version} versiyasi mavjud</string>
     <string name="updDownload">Yuklab olish va oʻrnatish</string>
     <string name="updDownloading" formatted="false">{version} versiyasi yuklab olinmoqda… {percent}%</string>
@@ -373,8 +408,9 @@
     <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="wasBlocked">Bloklangan edi</string>
-    <string name="whatsNewAndroid">Himoya yoqilganda Shroudlyni yopib qoʻyishi mumkin boʻlgan nosozlik tuzatildi.\nBarcha ekranlar kompyuterdagidek qayta ishlandi; Jurnalda qidirish osonlashdi.\nStatistika eski sahifasiga qaytdi: yuklab olish va yuklash tezligi jonli, to\'rtta hisoblagich, saytlar bo\'yicha ulanishlar va onlayndagilar.\nTor ko\'priklari: yuzlab yangi ko\'priklar, har 24 soatda yangilanadi; Sozlamalar ularning sonini ko\'rsatadi va ularni qo\'lda yangilay oladi.\nSozlamalar → Urgʻu rangi bo\'limida yangi: Suyuq shisha — shaffof kartalar, tugmalar va ingichka yorug\' chetli yorliqlar paneli.\nHimoya ekrani o\'rtada va kattaroq, har bir qurilmada bir xil.</string>
+    <string name="whatsNewAndroid">Yangi himoya ekrani: mamlakatingiz ajratilgan xarita, tepada holat, pastda saytlar qayerdan ochilishi va Boshlash / To‘xtatish.\nKompyuterdagidek beshta varaq: Himoya, Yo‘llar, Statistika, Jurnal va Sozlamalar; «Haqida» va «Kuzatish» Sozlamalarda.\nYangi «Yo‘llar» sahifasi: sayt yo‘llari Shroudly sinab ko‘radigan tartibda va har bir saytning yo‘li; u yerdan saytni Tor orqali yubor yoki qaytar.\nReklama va oxirgi yo‘l Tor uchun tezkor kalitlar to‘g‘ridan-to‘g‘ri himoya ekranida.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
+    <string name="youAreIn">Siz shu yerdasiz</string>
+    <string name="yourOwnIp">Oʻz manzilingiz</string>
 </resources>

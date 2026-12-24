@@ -51,15 +51,22 @@ const F = JSON.parse(read('components', 'follow.json'));
   t.ok(/@string\/navFollow" \/>\s*<LinearLayout[\s\S]{0,400}@\+id\/followRow/.test(layout) && !/@\+id\/about"[\s\S]{0,300}followRow/.test(layout)
     && /@\+id\/followRow/.test(layout) && /R\.id\.followRow\)\.setOnClickListener \{ startActivity\(android\.content\.Intent\(this, FollowActivity::class\.java\)\) \}/.test(main)
     && /android:name="\.FollowActivity"/.test(manifest), 'Android: a section of its own on the main screen opens the page');
+  const settingsKt = read('android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly', 'SettingsActivity.kt');
+  t.ok(/Triple\(R\.id\.settingsFollow, R\.drawable\.ic_users, R\.string\.navFollow\)/.test(settingsKt) && /Chrome\.go\(this@SettingsActivity, if \(id == R\.id\.settingsAbout\) Chrome\.Tab\.ABOUT else Chrome\.Tab\.FOLLOW\)/.test(settingsKt),
+    'Android: Settings has About and Follow under its title (the bar has five tabs)');
   t.ok(/if \(tv\) root\.addView\(label\(13f, R\.color\.text_dim\)\.apply \{ setText\(R\.string\.followTv\)/.test(kt) && /ActivityNotFoundException/.test(kt),
     'Android TV: the addresses shown in full, and a tap with nothing to open it says the address');
   const cv = read('apple', 'App', 'ContentView.swift');
-  // iPhone, iPad and Mac: one of the desktop's tabs at the bottom, before
-  // About; Apple TV: one of the system's tabs along the top, and it says to
-  // open them elsewhere.
-  t.ok(/case protection, stats, settings, logs, follow, about/.test(cv) && /case \.follow: (titled\(tr\("navFollow"\)\) \{ )?FollowView\(\)/.test(cv)
+  // The Mac: one of the sidebar's tabs, before About; iPhone and iPad: a
+  // row of Settings (the bar has the desktop's narrow window's five); Apple
+  // TV: one of the system's tabs along the top, and it says to open them
+  // elsewhere.
+  const sv = read('apple', 'App', 'SettingsView.swift');
+  t.ok(/case protection, routes, stats, logs, settings, follow, about/.test(cv) && /case \.follow: (titled\(tr\("navFollow"\)\) \{ )?FollowView\(\)/.test(cv)
+    && /return \[\.protection, \.routes, \.stats, \.logs, \.settings\]/.test(cv) && /SettingsView\(more: true\)/.test(cv)
+    && /NavigationLink \{\s*FollowView\(\)\.pageWidth\(\)/.test(sv)
     && /NavigationStack \{ TVPage\(title: tr\("followTitle"\), symbol: "person\.2", text: [^\n]{0,80}tr\("followTv"\)[^\n]{0,10}\) \{ FollowView\(\) \} \}\s*\.tabItem \{ Image\(systemName: "person\.2"\)\.accessibilityLabel\(tr\("navFollow"\)\) \}/.test(cv),
-    'Apple: a tab of its own beside About; Apple TV says to open them elsewhere');
+    'Apple: a tab of its own beside About on the Mac, a row of Settings on iPhone and iPad; Apple TV says to open them elsewhere');
 
   const keys = ['navFollow', 'followTitle', 'followDesc', 'followCodeshare', 'followDeveloper', 'followTv'];
   const langs = fs.readdirSync(path.join(ROOT, 'locales')).filter((f) => f.endsWith('.json'));

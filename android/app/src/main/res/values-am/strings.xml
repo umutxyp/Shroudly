@@ -190,9 +190,7 @@
     <string name="inactive">ንቁ አይደለም</string>
     <string name="language">ቋንቋ</string>
     <string name="languageSystem">የሥርዓቱ ነባሪ</string>
-    <string name="lastOpenedKnown">ታግዶ ነበር · በ{strategy}</string>
     <string name="lastOpenedTitle">{host} ተከፍቷል</string>
-    <string name="lastOpenedVia">ታግዶ ነበር · በ{strategy}፣ {time}</string>
     <string name="lastResort">ሌላ ምንም ካልሰራ፦ የTor አውታረ መረብ</string>
     <string name="lastResortAsks">Shroudly ለመጀመሪያ ጊዜ ከመጠቀሙ በፊት ይጠይቅዎታል።</string>
     <string name="lastResortDesc">ምንም ዘዴ ሊከፍተው ያልቻለ ድር ጣቢያ በTor በኩል ይከፈታል፤ ወደ Tor የሚደረሰው በSnowflake፣ ማለትም በበጎ ፈቃደኞች ግንኙነቶች ነው (“ሳንሱር በሚደረግባቸው አገሮች ያሉ ሰዎችን እርዳ”ን ያበሩ ሁሉ ከነሱ መካከል ናቸው)። ቀርፋፋ ነው፤ አንዳንድ ጣቢያዎችም ከTor ለሚመጡ ጎብኚዎች captcha ይጠይቃሉ። Tor የሚጀምረው አንድ ጣቢያ ሲፈልገው ብቻ ነው።</string>
@@ -223,6 +221,9 @@
     <string name="logsTries">{count} ሙከራዎች</string>
     <string name="logsWarnings">ማስጠንቀቂያዎች</string>
     <string name="madeBy">የCodeshare Technology Ltd ምርት</string>
+    <string name="mapAria">ካርታ፦ እርስዎ በ{country} ነዎት</string>
+    <string name="mapAriaWorld">የዓለም ካርታ</string>
+    <string name="modeAds">ማስታወቂያዎች</string>
     <string name="nationalOnlyBody">ከቀረው ዓለም ጋር ያለው ግንኙነት ተቋርጧል፤ በአገር ውስጥ ያሉ ጣቢያዎች አሁንም ይከፈታሉ። ይህን ማንኛውም መተግበሪያ ወይም VPN ሊያልፈው አይችልም። ግንኙነቱ ሲመለስ Shroudly በራሱ ይቀጥላል።</string>
     <string name="nationalOnlyHelp">አሁንም ምን ሊረዳ ይችላል</string>
     <string name="nationalOnlyTitle">የዚህ አገር አውታረ መረብ ብቻ ነው የሚሠራው</string>
@@ -230,6 +231,7 @@
     <string name="navInfo">መረጃ</string>
     <string name="navLogs">መዝገብ</string>
     <string name="navProtection">ጥበቃ</string>
+    <string name="navRoutes">መንገዶች</string>
     <string name="navSettings">ቅንብሮች</string>
     <string name="navStats">ስታቲስቲክስ</string>
     <string name="netMobile">የሞባይል ዳታ</string>
@@ -242,8 +244,6 @@
     <string name="onlineNowDesc">በአሁኑ ጊዜ በዓለም ዙሪያ Shroudlyን የሚጠቀሙ ሰዎች</string>
     <string name="openSourceDesc">Shroudly በMIT ፈቃድ ስር ነፃ እና ክፍት ምንጭ ነው፤ ማንኛውም ሰው ኮዱን ማንበብ፣ መመርመር እና መገንባት ይችላል።</string>
     <string name="openSourceTitle">ክፍት ምንጭ</string>
-    <string name="orbOff">ጠፍቷል</string>
-    <string name="orbOn">በርቷል</string>
     <string name="ownServer">የራስዎ አገልጋይ</string>
     <string name="ownServerDesc">ሁሉም ጣቢያዎች እርስዎ በሚሰጡት አገልጋይ በኩል ያልፋሉ፤ የSOCKS5፣ HTTP፣ Shadowsocks፣ VLESS ወይም Trojan ማገናኛውን ይለጥፉ። ኢንተርኔት ሲቋረጥ፣ በአገር ውስጥ ያለና አሁንም ዓለምን የሚደርስ አገልጋይ መውጫ መንገድ ነው። ያ አገልጋይ የትኞቹን ጣቢያዎች እንደሚከፍቱ ያያል፤ የሚያምኑትን አገልጋይ ብቻ ይጠቀሙ።</string>
     <string name="ownServerDown">የራስዎ አገልጋይ እየሠራ አይደለም</string>
@@ -269,8 +269,13 @@
     <string name="ownServerWhyRefused">ግንኙነቱን አልተቀበለም</string>
     <string name="ownServerWhySilent">ምንም አልተመለሰም፤ የይለፍ ቃሉ ወይም ዘዴው የተሳሳተ ሊሆን ይችላል</string>
     <string name="ownServerWhyTls">ምላሽ ይሰጣል፣ ግን በእሱ በኩል ምንም ጣቢያ አልመጣም</string>
+    <string name="powerStart">ጀምር</string>
+    <string name="powerStop">አቁም</string>
     <string name="protected_">ተጠብቋል</string>
     <string name="protectionStopped">ጥበቃ ቆሟል</string>
+    <string name="rememberedDesc">ጥበቃ ከጀመረ በኋላ የተከፈቱ ጣቢያዎች፣ እና የእያንዳንዳቸው መንገድ።</string>
+    <string name="rememberedEmpty">እስካሁን Shroudly የሚያስፈልገው ጣቢያ የለም። አንድ ጣቢያ ይክፈቱ፣ እዚህ ይታያል።</string>
+    <string name="rememberedTitle">ጣቢያዎች በመንገድ</string>
     <string name="reopenAppsHint">ቀድሞ ክፍት የነበሩ መተግበሪያዎች፦ አንዱ ካልተገናኘ ዝጉትና አንድ ጊዜ እንደገና ይክፈቱት።</string>
     <string name="reportAgree">ይህን ሪፖርት ከመተግበሪያው መዝገብ ጋር ለመላክ እስማማለሁ፣ የግላዊነት ፖሊሲውንም እቀበላለሁ።</string>
     <string name="reportBadContact">የሚያነቡትን የኢሜይል አድራሻ ያስገቡ። ጊዜያዊ ወይም የተፈጠሩ አድራሻዎች እና የቴሌግራም ስሞች ተቀባይነት የላቸውም።</string>
@@ -296,9 +301,33 @@
     <string name="reportTitle">የማይሰራ ነገር አለ?</string>
     <string name="reportWhat">ምን አይሰራም፣ በዚያን ጊዜ ምን እያደረጉ ነበር?</string>
     <string name="reportWhatHint">ቢያንስ 80 ፊደላት፣ በራስዎ ቃላት፦ ምን እየሰራ እንዳልሆነ፣ የት፣ እና በዚያ ጊዜ ምን እየሰሩ እንደነበር።</string>
+    <string name="routeAddServer">አገልጋይ ያክሉ</string>
     <string name="routeAllDesc">እያንዳንዱ ድረ-ገጽ በShroudly በኩል ያልፋል እና የተመሰጠረ DNS ያገኛል፤ ስለዚህ የታገደ ድረ-ገጽ አስቀድመው ስሙን መጥቀስ ሳያስፈልግዎ ይሰራል። ያልታገዱ ግንኙነቶች ሳይነኩ በቀጥታ ይተላለፋሉ፤ ስለዚህ ፍጥነትዎ እንዳለ ይቆያል።</string>
+    <string name="routeChosenSites">በTor የሚልኳቸው ጣቢያዎች</string>
+    <string name="routeConnected">ተገናኝቷል</string>
+    <string name="routeDirect">በቀጥታ</string>
+    <string name="routeEditServer">በቅንብሮች ውስጥ ይቀይሩ</string>
+    <string name="routeEverySite">እያንዳንዱ ጣቢያ በእሱ በኩል ያልፋል</string>
     <string name="routeListed">የተዘረዘሩ ድረ-ገጾች ብቻ</string>
     <string name="routeListedDesc">በShroudly በኩል የሚያልፉት ከታች ያሉት ድረ-ገጾች ብቻ ናቸው፤ ሌላው ሁሉ በቀጥታ ይገናኛል እና የአገልግሎት አቅራቢዎን DNS ይጠቀማል። በተቻለ መጠን አነስተኛ አሻራ እንዲኖር ከፈለጉ ይህን ይምረጡ።</string>
+    <string name="routeNotBlocked">ያልታገደ</string>
+    <string name="routeNotSet">አልታከለም</string>
+    <string name="routeNotUsed">የራስዎ አገልጋይ እስከተቀናበረ ድረስ ጥቅም ላይ አይውልም</string>
+    <string name="routeOff">ጠፍቷል</string>
+    <string name="routeOn">በርቷል</string>
+    <string name="routeOpened">የተከፈቱ ጣቢያዎች</string>
+    <string name="routeOwnServer">የራስዎ አገልጋይ</string>
+    <string name="routeServer">አገልጋይ</string>
+    <string name="routeStep">ደረጃ {n}</string>
+    <string name="routeTechnique">በቀጥታ · በዘዴ</string>
+    <string name="routeTechniqueNamed">በቀጥታ · {technique}</string>
+    <string name="routeTor">በTor በኩል</string>
+    <string name="routeTorSettings">የTor ቅንብሮች</string>
+    <string name="routeTorTitle">Tor፣ የመጨረሻው መውጫ</string>
+    <string name="routeUnavailable">በዚህ ኮምፒውተር ላይ የለም</string>
+    <string name="routeWhenNeeded">ዝግጁ፣ ሲያስፈልግ ብቻ</string>
+    <string name="routesDesc">Shroudly እያንዳንዱን ጣቢያ መጀመሪያ በቀጥታ ከራስዎ አድራሻ ይከፍታል። ምንም ዘዴ ካላለፈ፣ የመጨረሻው መውጫ Tor ነው። የሠራው መንገድ ይታወሳል።</string>
+    <string name="routesDescOwn">የራስዎ አገልጋይ ተቀናብሯል፣ ስለዚህ እያንዳንዱ ጣቢያ በእሱ በኩል ያልፋል።</string>
     <string name="searchApps">መተግበሪያ ፈልግ</string>
     <string name="shareApp">Shroudlyን አጋራ</string>
     <string name="shareAppText">የታገዱ ጣቢያዎችን እና መተግበሪያዎችን ለመክፈት Shroudly {version} ለAndroid። ለመጫን ይህን ፋይል ይክፈቱ፤ ስልኩ ከጠየቀ ከዚህ ምንጭ መተግበሪያዎችን መጫን ይፍቀዱ።</string>
@@ -307,6 +336,10 @@
     <string name="showNotifications">ማሳወቂያዎችን ማሳየት</string>
     <string name="siteListHint">በእያንዳንዱ መስመር አንድ ዶሜይን። ንዑስ ዶሜይኖች በራስ-ሰር ይካተታሉ (discord.com cdn.discord.comንም ያካትታል)።</string>
     <string name="siteListLabel">በShroudly በኩል የሚያልፉ ድረ-ገጾች</string>
+    <string name="siteOpenNow">አሁን ክፍት</string>
+    <string name="sitesOpenFrom">ጣቢያዎች ከዚህ ይከፈታሉ</string>
+    <string name="sitesSeeIp">ጣቢያዎች የሚያዩት አድራሻ</string>
+    <string name="sitesTor">Tor</string>
     <string name="snowflake">ሳንሱር ባለባቸው አገሮች ያሉ ሰዎችን እርዳ</string>
     <string name="snowflakeDevice">በዚህ መሣሪያ በኩል እርዱ</string>
     <string name="snowflakeWhenAndroid">Shroudly ጥበቃው በርቶ ስልኩ በWi-Fi ላይ ሲሞላ ይረዳል፤ ስለዚህ ባትሪም የሞባይል ዳታም አያባክንም። እስኪያበሩት ድረስ ጠፍቷል።</string>
@@ -338,6 +371,7 @@
     <string name="tabGeneral">አጠቃላይ</string>
     <string name="tabSharing">አገልጋይና ማጋራት</string>
     <string name="tagline">የማይታይ። የማይቆም።</string>
+    <string name="techniqueLabel">ዘዴ</string>
     <string name="testing">በመሞከር ላይ…</string>
     <string name="theme">ገጽታ</string>
     <string name="themeDark">ጨለማ</string>
@@ -363,6 +397,7 @@
     <string name="torUsedPhone">{host} የተከፈተው በ Shroudly የመጨረሻ መንገድ፣ በ Tor አውታረ መረብ ብቻ ነው፦ በዚህ አውታረ መረብ ሌላ ምንም አልሰራም። ይህ ቀርፋፋ ነው፣ አንዳንድ ድረ-ገጾችም captcha ይጠይቃሉ፤ ሌሎች መተግበሪያዎችዎና ድረ-ገጾች እንደቀድሞው ይሰራሉ።</string>
     <string name="torUsedTv">{host} የተከፈተው በ Shroudly የመጨረሻ መንገድ፣ በ Tor አውታረ መረብ ብቻ ነው። ከዚያ የሚመጡ ቪዲዮዎች በዝግታ ወይም በዝቅተኛ ጥራት ሊጫኑ ይችላሉ፤ ሌሎች መተግበሪያዎችዎ እንደቀድሞው ይሰራሉ።</string>
     <string name="totalCount">ጠቅላላ: {count}</string>
+    <string name="unknownPlace">አካባቢው ገና አልታወቀም</string>
     <string name="updAvailable">ስሪት {version} ይገኛል</string>
     <string name="updDownload">አውርደው ይጫኑ</string>
     <string name="updDownloading" formatted="false">ስሪት {version} በማውረድ ላይ… {percent}%</string>
@@ -373,8 +408,9 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="wasBlocked">ታግዶ ነበር</string>
-    <string name="whatsNewAndroid">ጥበቃ በበራበት ጊዜ Shroudlyን ሊዘጋ የሚችል ብልሽት ተስተካክሏል።\nእያንዳንዱ ገጽ እንደ ኮምፒውተሩ በአዲስ መልክ ተሠርቷል፤ መዝገብ ውስጥ መፈለግ ቀላል ሆኗል።\nስታቲስቲክስ ወደ ቀድሞው ገጹ ተመልሷል፦ የቀጥታ የማውረድና የመጫን ፍጥነት፣ አራቱ ቆጣሪዎች፣ በጣቢያ የተደረጉ ግንኙነቶችና በመስመር ላይ ያሉ ሰዎች።\nየTor ድልድዮች፦ በመቶዎች የሚቆጠሩ አዳዲስ ድልድዮች፣ በየ24 ሰዓቱ ይታደሳሉ፤ ቅንብሮች ብዛታቸውን ያሳያሉ፣ በእጅም ማዘመን ይችላሉ።\nበቅንብሮች → የማድመቂያ ቀለም ውስጥ አዲስ፦ ፈሳሽ መስታወት፣ ግልጽ ካርዶች፣ አዝራሮችና ቀጭን የሚያበራ ጠርዝ ያለው የትር አሞሌ።\nየጥበቃ ማያ ገጹ መሃል ላይና ትልቅ ነው፣ በሁሉም መሣሪያ ላይ አንድ ዓይነት።</string>
+    <string name="whatsNewAndroid">አዲስ የጥበቃ ማያ፦ አገርዎን የሚያጎላ ካርታ፣ ከላይ ሁኔታው፣ ከታች ጣቢያዎች የሚከፈቱበት ቦታ ከጀምር / አቁም ጋር።\nእንደ ኮምፒውተሩ አምስት ትሮች፦ ጥበቃ፣ መንገዶች፣ ስታቲስቲክስ፣ ምዝግቦች እና ቅንብሮች፤ ስለ እና ተከተሉ በቅንብሮች ውስጥ ናቸው።\nአዲስ የመንገዶች ገጽ፦ አንድ ጣቢያ ሊሄድባቸው የሚችሉ መንገዶች Shroudly በሚሞክራቸው ቅደም ተከተል፣ እና የእያንዳንዱ ጣቢያ መንገድ፤ ከዚያ ጣቢያን በTor ይላኩ ወይም ይመልሱ።\nለማስታወቂያዎች እና ለመጨረሻው መውጫ Tor ፈጣን ማብሪያዎች በቀጥታ በጥበቃ ማያ ላይ።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
+    <string name="youAreIn">እዚህ ነዎት</string>
+    <string name="yourOwnIp">የራስዎ አድራሻ</string>
 </resources>

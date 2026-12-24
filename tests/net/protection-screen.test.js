@@ -15,10 +15,16 @@ const css = read('app', 'globals.css');
 const page = read('app', 'page.js');
 const panel = read('components', 'ControlPanel.js');
 
-t.ok(/<button type="button" data-orb data-tour="power"[\s\S]{0,200}onClick=\{onClick\}[\s\S]{0,200}aria-label=\{orbLabel\}/.test(panel),
-  'the round button starts and stops, with a name for screen readers, and the tour points at it');
+// The map design (2.7.15): Start / Stop under the place, as in the mock-up.
+t.ok(/<button type="button" data-power data-tour="power"[\s\S]{0,200}onClick=\{onClick\}[\s\S]{0,200}aria-label=\{powerLabel\}/.test(panel)
+  && /t\('powerStop'\) : t\('powerStart'\)/.test(panel),
+  'the button starts and stops, with a name for screen readers, and the tour points at it');
 t.ok(!/supportTitle|onSupport/.test(panel), 'no support link on the Protection screen (the B design)');
-t.ok(/@media \(max-height: ?640px\) \{\r?\n(?:  [^\r\n]*\r?\n)*?  \.b-orb \{ width: \d+px/.test(css), 'a short window gets a smaller button, so the status stays on screen');
+t.ok(/@media \(max-height: 600px\) \{ \.pm \{ gap: 8px;/.test(css), 'a short window gets a tighter phone layout, so the status and the button stay on screen');
+t.ok(/useWide\(\)/.test(panel) && /\(min-width: 980px\)/.test(panel) && /className="pp"/.test(panel) && /className="pm"/.test(panel),
+  'a wide window gets the sites list beside the map; a narrow one the phone layout');
+t.ok(/\{!wide && \(/.test(page) && /\{wide && \(/.test(page) && /\(min-width: 760px\)/.test(page),
+  'one menu at a time: the side rail in a wide window, the bottom bar in a narrow one');
 t.ok(/reportOn && \(/.test(panel) && /useReportOffered\(\)/.test(panel), '"Something not working?" only when Shroudly itself went wrong');
 
 // One notice at a time: the slot shows its first child only, in this order.

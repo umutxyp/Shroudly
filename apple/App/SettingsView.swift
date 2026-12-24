@@ -28,6 +28,13 @@ struct SettingsView: View {
     @State private var dnsStrict = SettingsStore().load().dnsStrict
     @State private var dnsResult: (ok: Bool, text: String)?
     @State private var dnsTesting = false
+    /* iPhone and iPad: About and Follow as rows under the title (the tabs
+     * at the bottom are the desktop's narrow window's five). */
+    let more: Bool
+
+    init(more: Bool = false) {
+        self.more = more
+    }
 
     #if !os(tvOS)
     // The desktop's four tabs of Settings (components/SettingsPanel.js).
@@ -60,6 +67,34 @@ struct SettingsView: View {
         #endif
     }
 
+    #if !os(tvOS)
+    /* About and Follow, side by side, each opening its page. */
+    private var moreRows: some View {
+        HStack(spacing: 10) {
+            NavigationLink {
+                AboutView().pageWidth()
+                    .background(Theme.background.ignoresSafeArea())
+                    .navigationTitle(tr("navInfo"))
+            } label: { moreLabel(tr("navInfo"), "info.circle") }
+            NavigationLink {
+                FollowView().pageWidth()
+                    .background(Theme.background.ignoresSafeArea())
+                    .navigationTitle(tr("navFollow"))
+            } label: { moreLabel(tr("navFollow"), "person.2") }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func moreLabel(_ title: String, _ symbol: String) -> some View {
+        Label { Text(title).foregroundStyle(Theme.text) } icon: { Image(systemName: symbol).foregroundStyle(Theme.accent) }
+            .font(.system(size: 15, weight: .medium))
+            .frame(maxWidth: .infinity, minHeight: 46)
+            .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Theme.card))
+            .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Theme.lineStrong, lineWidth: 1))
+            .contentShape(Rectangle())
+    }
+    #endif
+
     var body: some View {
         #if os(tvOS)
         form
@@ -71,6 +106,7 @@ struct SettingsView: View {
                 .accessibilityAddTraits(.isHeader)
                 .padding(.horizontal, 20)
                 .padding(.top, 14)
+            if more { moreRows.padding(.horizontal, 16).padding(.top, 10) }
             groupBar
                 .padding(.top, 8)
             form

@@ -190,9 +190,7 @@
     <string name="inactive">Inactive</string>
     <string name="language">Language</string>
     <string name="languageSystem">System default</string>
-    <string name="lastOpenedKnown">Was blocked · with {strategy}</string>
     <string name="lastOpenedTitle">{host} opened</string>
-    <string name="lastOpenedVia">Was blocked · with {strategy}, {time}</string>
     <string name="lastResort">When nothing else works: the Tor network</string>
     <string name="lastResortAsks">Shroudly asks you before it first uses it.</string>
     <string name="lastResortDesc">A site that no technique opens goes through Tor, reached through Snowflake: the connections of volunteers, among them everyone who turned on “Help people in censored countries”. Slower, and some sites ask Tor\'s visitors for a captcha. Tor starts only when a site needs it.</string>
@@ -223,6 +221,9 @@
     <string name="logsTries">{count} tries</string>
     <string name="logsWarnings">Warnings</string>
     <string name="madeBy">A Codeshare Technology Ltd product</string>
+    <string name="mapAria">Map: you are in {country}</string>
+    <string name="mapAriaWorld">World map</string>
+    <string name="modeAds">Ads</string>
     <string name="nationalOnlyBody">The connection to the rest of the world is cut; sites inside the country still open. No app or VPN gets past that. Shroudly carries on by itself when it is back.</string>
     <string name="nationalOnlyHelp">What can still help</string>
     <string name="nationalOnlyTitle">Only this country\'s network works</string>
@@ -230,6 +231,7 @@
     <string name="navInfo">About</string>
     <string name="navLogs">Logs</string>
     <string name="navProtection">Protection</string>
+    <string name="navRoutes">Routes</string>
     <string name="navSettings">Settings</string>
     <string name="navStats">Stats</string>
     <string name="netMobile">Mobile data</string>
@@ -242,8 +244,6 @@
     <string name="onlineNowDesc">People using Shroudly right now, worldwide</string>
     <string name="openSourceDesc">Shroudly is free and open source under the MIT license: anyone can read, audit and build its code.</string>
     <string name="openSourceTitle">Open source</string>
-    <string name="orbOff">Off</string>
-    <string name="orbOn">On</string>
     <string name="ownServer">Your own server</string>
     <string name="ownServerDesc">Every site goes through a server you name: paste its SOCKS5, HTTP, Shadowsocks, VLESS or Trojan link. In a shutdown, a server inside the country that still reaches the world is a way out. That server sees which sites you open: use only one you trust.</string>
     <string name="ownServerDown">Your own server is not working</string>
@@ -269,8 +269,13 @@
     <string name="ownServerWhyRefused">it refused the connection</string>
     <string name="ownServerWhySilent">nothing came back; the password or the method may be wrong</string>
     <string name="ownServerWhyTls">it answers, but no site came through it</string>
+    <string name="powerStart">Start</string>
+    <string name="powerStop">Stop</string>
     <string name="protected_">Protected</string>
     <string name="protectionStopped">Protection stopped</string>
+    <string name="rememberedDesc">Sites opened since protection started, and the way each one went.</string>
+    <string name="rememberedEmpty">No site has needed Shroudly yet. Open one and it shows here.</string>
+    <string name="rememberedTitle">Sites by way</string>
     <string name="reopenAppsHint">Apps that were already open: if one does not connect, close it and open it again once.</string>
     <string name="reportAgree">I agree to send this report with the app\'s log, and I accept the privacy policy.</string>
     <string name="reportBadContact">Enter an email address you can read. Temporary or made-up addresses and Telegram names aren\'t accepted.</string>
@@ -296,9 +301,33 @@
     <string name="reportTitle">Something not working?</string>
     <string name="reportWhat">What doesn\'t work, and what were you doing?</string>
     <string name="reportWhatHint">At least 80 characters, in your own words: what doesn\'t work, where, and what you were doing when it happened.</string>
+    <string name="routeAddServer">Add a server</string>
     <string name="routeAllDesc">Every site goes through Shroudly and gets its encrypted DNS, so a blocked site works without you having to name it first. Connections that are not blocked are passed straight through untouched, so your speed stays the same.</string>
+    <string name="routeChosenSites">Sites you send through Tor</string>
+    <string name="routeConnected">Connected</string>
+    <string name="routeDirect">Direct</string>
+    <string name="routeEditServer">Change in Settings</string>
+    <string name="routeEverySite">Every site goes through it</string>
     <string name="routeListed">Only listed sites</string>
     <string name="routeListedDesc">Only the sites below go through Shroudly; everything else connects directly and uses your provider’s DNS. Choose this if you want the smallest possible footprint.</string>
+    <string name="routeNotBlocked">Not blocked</string>
+    <string name="routeNotSet">Not added</string>
+    <string name="routeNotUsed">Not used while your own server is set</string>
+    <string name="routeOff">Off</string>
+    <string name="routeOn">On</string>
+    <string name="routeOpened">Sites opened</string>
+    <string name="routeOwnServer">Your own server</string>
+    <string name="routeServer">Server</string>
+    <string name="routeStep">Step {n}</string>
+    <string name="routeTechnique">Direct · a technique</string>
+    <string name="routeTechniqueNamed">Direct · {technique}</string>
+    <string name="routeTor">Through Tor</string>
+    <string name="routeTorSettings">Tor settings</string>
+    <string name="routeTorTitle">Tor, the last way out</string>
+    <string name="routeUnavailable">Not available on this computer</string>
+    <string name="routeWhenNeeded">Ready, used only when needed</string>
+    <string name="routesDesc">Shroudly opens each site directly first, from your own address. If no technique gets through, Tor is the last way out. What works is remembered.</string>
+    <string name="routesDescOwn">Your own server is set, so every site goes through it.</string>
     <string name="searchApps">Search apps</string>
     <string name="shareApp">Share Shroudly</string>
     <string name="shareAppText">Shroudly {version} for Android, to open blocked sites and apps. To install it, open this file; if the phone asks, allow installing apps from this source.</string>
@@ -307,6 +336,10 @@
     <string name="showNotifications">Show notifications</string>
     <string name="siteListHint">One domain per line. Subdomains are included automatically (discord.com also covers cdn.discord.com).</string>
     <string name="siteListLabel">Sites routed through Shroudly</string>
+    <string name="siteOpenNow">open now</string>
+    <string name="sitesOpenFrom">Sites open from here</string>
+    <string name="sitesSeeIp">Address sites see</string>
+    <string name="sitesTor">Tor</string>
     <string name="snowflake">Help people in censored countries</string>
     <string name="snowflakeDevice">Help through this device</string>
     <string name="snowflakeWhenAndroid">Shroudly helps while protection is on and the phone is charging on Wi-Fi, so it costs no battery and no mobile data. Off until you turn it on.</string>
@@ -338,6 +371,7 @@
     <string name="tabGeneral">General</string>
     <string name="tabSharing">Server and sharing</string>
     <string name="tagline">Unseen. Unstoppable.</string>
+    <string name="techniqueLabel">Technique</string>
     <string name="testing">Testing…</string>
     <string name="theme">Theme</string>
     <string name="themeDark">Dark</string>
@@ -363,6 +397,7 @@
     <string name="torUsedPhone">{host} opened only through the Tor network, Shroudly\'s last way out: nothing else got through on this network. It is slower, and some sites ask for a captcha; your other apps and sites go as before.</string>
     <string name="torUsedTv">{host} opened only through the Tor network, Shroudly\'s last way out. Videos from it can load slowly or in lower quality; your other apps go as before.</string>
     <string name="totalCount">Total: {count}</string>
+    <string name="unknownPlace">Location not known yet</string>
     <string name="updAvailable">Version {version} is available</string>
     <string name="updDownload">Download and install</string>
     <string name="updDownloading" formatted="false">Downloading version {version}… {percent}%</string>
@@ -373,8 +408,9 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="wasBlocked">Was blocked</string>
-    <string name="whatsNewAndroid">Fixed a crash that could close Shroudly while protection was on.\nEvery screen redesigned as on the computer; Logs are easier to search.\nStatistics is back to the old page: live download and upload speeds, the four counters, connections by site and people online.\nTor bridges: hundreds of fresh ones, renewed every 24 hours; Settings shows how many and can update them by hand.\nNew in Settings → Accent colour: Liquid glass, with clear cards, buttons and tab bar with a fine lit edge.\nThe Protection screen is centred and larger, the same on every device.</string>
+    <string name="whatsNewAndroid">New Protection screen: a map with your country lit, how things stand on top, and where sites open from with Start / Stop at the bottom.\nFive tabs, as on the computer: Protection, Routes, Statistics, Logs and Settings; About and Follow are in Settings.\nNew Routes page: the ways a site can take, in the order Shroudly tries them, and the way each site took; send a site through Tor or back from there.\nQuick switches for ads and for Tor as the last way out, right on the Protection screen.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
+    <string name="youAreIn">You are here</string>
+    <string name="yourOwnIp">Your own address</string>
 </resources>

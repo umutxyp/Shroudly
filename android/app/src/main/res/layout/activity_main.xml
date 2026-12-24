@@ -14,12 +14,23 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
+<!-- The map behind the Protection page (WorldMap.kt), the pages over it. -->
+<FrameLayout
+    android:id="@+id/pageHost"
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1">
+
+<me.codeshare.shroudly.WorldMap
+    android:id="@+id/homeMap"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />
+
 <ScrollView
     android:id="@+id/root"
     android:defaultFocusHighlightEnabled="false"
     android:layout_width="match_parent"
-    android:layout_height="0dp"
-    android:layout_weight="1"
+    android:layout_height="match_parent"
     android:fillViewport="true">
 
     <me.codeshare.shroudly.Column
@@ -40,256 +51,69 @@
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
             android:orientation="vertical">
-        <!-- The B design (as on the desktop): the page's name and the
-             network on top, then the round switch with the power sign. -->
+        <!-- The map design (as on the desktop's narrow window, ControlPanel.js):
+             how things stand on a card at the top, with three numbers that
+             move while it works; the notices; the quick switches; and at the
+             bottom where sites open from, with Start / Stop. The map is
+             behind it all (homeMap). -->
         <LinearLayout
-            android:id="@+id/homeTop"
+            android:id="@+id/statusCard"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
-            android:minHeight="24dp"
-            android:orientation="horizontal">
+            android:background="@drawable/card"
+            android:orientation="vertical">
 
             <TextView
-                android:id="@+id/homeNet"
-                android:layout_width="wrap_content"
+                android:id="@+id/status"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:drawablePadding="6dp"
-                android:gravity="center_vertical"
-                android:maxLines="1"
-                android:textColor="@color/text_dim"
-                android:textSize="12sp"
-                android:visibility="gone" />
-        </LinearLayout>
-
-        <FrameLayout
-            android:layout_width="212dp"
-            android:layout_height="212dp"
-            android:layout_marginTop="18dp"
-            >
-
-            <View
-                android:id="@+id/halo"
-                android:layout_width="208dp"
-                android:layout_height="208dp"
-                android:layout_gravity="center"
-                android:alpha="0"
-                android:importantForAccessibility="no" />
-
-            <View
-                android:id="@+id/ring"
-                android:layout_width="152dp"
-                android:layout_height="152dp"
-                android:layout_gravity="center"
-                android:background="@drawable/orb_ring"
-                android:importantForAccessibility="no"
-                android:visibility="invisible" />
-
-            <FrameLayout
-                android:id="@+id/toggle"
-                android:layout_width="140dp"
-                android:layout_height="140dp"
-                android:layout_gravity="center"
-                android:background="@drawable/orb"
-                android:clickable="true"
-                android:focusable="true"
-                android:stateListAnimator="@animator/press">
-
-                <!-- The power sign, grey while off and in the accent once on
-                     (Orb fades one into the other), and On / Off under it. -->
-                <ImageView
-                    android:id="@+id/toggleIconClosed"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_gravity="center"
-                    android:layout_marginBottom="14dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_power"
-                    android:tint="@color/text_dim" />
-
-                <ImageView
-                    android:id="@+id/toggleIcon"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_gravity="center"
-                    android:layout_marginBottom="14dp"
-                    android:alpha="0"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_power"
-                    android:tint="?attr/accent" />
-
-                <TextView
-                    android:id="@+id/toggleLabel"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:layout_marginTop="30dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:importantForAccessibility="no"
-                    android:letterSpacing="0.06"
-                    android:textAllCaps="true"
-                    android:textColor="@color/text_dim"
-                    android:textSize="13sp" />
-            </FrameLayout>
-        </FrameLayout>
-
-        <!-- Phones and tablets: the switch is the button; this says so. -->
-        <TextView
-            android:id="@+id/tapHint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-medium"
-            android:gravity="center"
-            android:importantForAccessibility="no"
-            android:letterSpacing="0.05"
-            android:textAllCaps="true"
-            android:textColor="@color/text_faint"
-            android:textSize="12sp" />
-
-        <TextView
-            android:id="@+id/status"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:accessibilityLiveRegion="polite"
-            android:gravity="center"
-            android:letterSpacing="-0.01"
-            android:textColor="@color/text"
-            android:textSize="30sp"
-            android:textStyle="bold" />
-
-        <!-- What a tap on the switch does, and a tap here does the same (it
-             looks like a link); the switch says it to TalkBack. -->
-        <LinearLayout
-            android:id="@+id/hint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="24dp"
-            android:layout_marginTop="14dp"
-            android:layout_marginEnd="24dp"
-            android:background="@drawable/button_accent"
-            android:gravity="center"
-            android:importantForAccessibility="noHideDescendants"
-            android:minHeight="58dp"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp">
-
-            <!-- The desktop's one button (components/ControlPanel.js):
-                 "Start protection" filled in the accent, "Stop protection"
-                 quieter once on (MainActivity.render). -->
-            <ImageView
-                android:id="@+id/hintIcon"
-                android:importantForAccessibility="no"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:src="@drawable/ic_power"
-                android:tint="@color/on_accent" />
-
-            <TextView
-                android:id="@+id/hintLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="9dp"
+                android:accessibilityLiveRegion="polite"
+                android:drawablePadding="8dp"
                 android:fontFamily="sans-serif-medium"
-                android:textColor="@color/on_accent"
+                android:gravity="center"
+                android:paddingStart="14dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="12dp"
+                android:textColor="@color/text"
                 android:textSize="16sp" />
-        </LinearLayout>
 
-        <!-- Whole, however long: a warning ends with what to do. -->
-        <TextView
-            android:id="@+id/detail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:accessibilityLiveRegion="polite"
-            android:gravity="center"
-            android:lineSpacingMultiplier="1.1"
-            android:minLines="2"
-            android:textColor="@color/text_dim"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/detailMore"
-            style="@style/Link"
-            android:text="@string/androidDetails"
-            android:visibility="gone" />
-
-        <!-- While it works: blocked sites opened, time on, traffic carried
-             (MainActivity.renderTiles fills it). -->
-        <LinearLayout
-            android:id="@+id/homeTiles"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:background="@drawable/card"
-            android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingTop="14dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="14dp"
-            android:visibility="gone" />
-
-        <!-- The last blocked site opened (the B design): its name, the
-             technique and the time it took, how long ago. -->
-        <LinearLayout
-            android:id="@+id/lastOpenedCard"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/card"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="16dp"
-            android:paddingTop="14dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="14dp"
-            android:visibility="gone">
-
-            <ImageView
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:background="@drawable/tick_circle"
-                android:importantForAccessibility="no"
-                android:padding="9dp"
-                android:src="@drawable/ic_check"
-                android:tint="?attr/accent" />
-
-            <LinearLayout
-                android:layout_width="0dp"
+            <!-- Whole, however long: a warning ends with what to do. -->
+            <TextView
+                android:id="@+id/detail"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/lastOpenedTitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
-                    android:maxLines="1"
-                    android:textColor="@color/text"
-                    android:textSize="14sp" />
-
-                <TextView
-                    android:id="@+id/lastOpenedVia"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textColor="@color/text_dim"
-                    android:textSize="12sp" />
-            </LinearLayout>
+                android:accessibilityLiveRegion="polite"
+                android:gravity="center"
+                android:lineSpacingMultiplier="1.1"
+                android:paddingStart="14dp"
+                android:paddingTop="10dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="10dp"
+                android:textColor="@color/text_dim"
+                android:textSize="13.5sp"
+                android:visibility="gone" />
 
             <TextView
-                android:id="@+id/lastOpenedAgo"
-                android:layout_width="wrap_content"
+                android:id="@+id/detailMore"
+                style="@style/Link"
+                android:layout_marginTop="0dp"
+                android:paddingBottom="10dp"
+                android:text="@string/androidDetails"
+                android:visibility="gone" />
+
+            <!-- While it works: blocked sites opened, time on, traffic
+                 carried (MainActivity.renderTiles fills it). -->
+            <LinearLayout
+                android:id="@+id/homeTiles"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:textColor="@color/text_faint"
-                android:textSize="12sp" />
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingTop="12dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="12dp"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- "Something not working?", under the switch (ReportActivity):
@@ -794,6 +618,101 @@
                     android:textAllCaps="false"
                     android:textColor="@color/on_accent"
                     android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- The quick switches (as the desktop's chips): ads, the last way
+             out (MainActivity.renderChips). -->
+        <LinearLayout
+            android:id="@+id/homeChips"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:orientation="horizontal" />
+
+        <!-- The map shows through here; the card stays at the bottom. -->
+        <Space
+            android:id="@+id/homeSpace"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:minHeight="120dp" />
+
+        <!-- Where sites open from (the phone's country, or the own server's),
+             the network and the technique, and Start / Stop. -->
+        <LinearLayout
+            android:id="@+id/homeCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/homeCardLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_faint"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/homePlace"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:drawablePadding="10dp"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center_vertical|start"
+                android:maxLines="1"
+                android:textColor="@color/text"
+                android:textSize="17sp" />
+
+            <TextView
+                android:id="@+id/homeNet"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/text_dim"
+                android:textSize="13sp" />
+
+            <!-- The one button: "Start" filled in the accent, "Stop" quieter
+                 once on (MainActivity.render). -->
+            <LinearLayout
+                android:id="@+id/toggle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/button_accent"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:minHeight="50dp"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:stateListAnimator="@animator/press">
+
+                <ImageView
+                    android:id="@+id/hintIcon"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_power"
+                    android:tint="@color/on_accent" />
+
+                <TextView
+                    android:id="@+id/hintLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="9dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:importantForAccessibility="no"
+                    android:textColor="@color/on_accent"
+                    android:textSize="16sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -1474,8 +1393,10 @@
         </LinearLayout>
     </me.codeshare.shroudly.Column>
 </ScrollView>
+</FrameLayout>
 
-    <!-- The six tabs and "A Codeshare product" (Chrome.bottomBar). -->
+
+    <!-- The tabs and "A Codeshare product" (Chrome.bottomBar). -->
     <FrameLayout
         android:id="@+id/bottomHost"
         android:layout_width="match_parent"

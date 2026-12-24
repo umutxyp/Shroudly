@@ -19,14 +19,17 @@ import android.widget.TextView
 /*
  * What every screen of the app has around it, as the desktop app's window
  * (app/page.js): the logo, the name and tagline with the Active / Inactive
- * pill on top, and the six tabs at the bottom with "A Codeshare product"
- * under them. Protection, Stats, Logs and About are pages of the main
- * screen; Settings and Follow are screens of their own with the same top
- * and bottom, so a tab goes where the desktop's would.
+ * pill on top, and the five tabs at the bottom with "A Codeshare product"
+ * under them, as the desktop's narrow window: Protection, Routes, Stats,
+ * Logs and Settings. About and Follow are rows of Settings (their pages
+ * keep Settings lit). Protection, Routes, Stats, Logs and About are pages
+ * of the main screen; Settings and Follow are screens of their own with the
+ * same top and bottom, so a tab goes where the desktop's would.
  */
 object Chrome {
     enum class Tab(val icon: Int, val label: Int) {
-        PROTECTION(R.drawable.ic_tab_logo, R.string.navProtection),
+        PROTECTION(R.drawable.ic_tab_shield, R.string.navProtection),
+        ROUTES(R.drawable.ic_tab_route, R.string.navRoutes),
         STATS(R.drawable.ic_tab_stats, R.string.navStats),
         SETTINGS(R.drawable.ic_tab_settings, R.string.navSettings),
         LOGS(R.drawable.ic_file_text, R.string.navLogs),
@@ -36,10 +39,13 @@ object Chrome {
 
     const val EXTRA_TAB = "me.codeshare.shroudly.TAB"
 
-    /* The tabs at the bottom: Logs is a row of About instead (on a phone the
-     * bar keeps room for each name; on a TV the bar stays short). */
+    /* The tabs at the bottom, as the desktop's: About and Follow are rows of
+     * Settings instead. */
     @Suppress("UNUSED_PARAMETER")
-    fun tabs(a: Activity): List<Tab> = Tab.values().filter { it != Tab.LOGS }
+    fun tabs(a: Activity): List<Tab> = listOf(Tab.PROTECTION, Tab.ROUTES, Tab.STATS, Tab.LOGS, Tab.SETTINGS)
+
+    /* The tab lit for a page: About and Follow are Settings' rows. */
+    fun litFor(a: Activity, t: Tab): Tab = if (t in tabs(a)) t else Tab.SETTINGS
 
     private fun dp(a: Activity, v: Float): Int =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, a.resources.displayMetrics).toInt()
@@ -142,8 +148,8 @@ object Chrome {
         val accent = Accent.color(a, R.attr.accentLight)
         val faint = a.getColor(R.color.text_dim)
         val shown = tabs(a)
-        // Logs opened from About: About stays lit.
-        val lit = if (selected in shown) selected else Tab.ABOUT
+        // About or Follow, opened from Settings: Settings stays lit.
+        val lit = litFor(a, selected)
         val box = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(a.getColor(R.color.bg))
@@ -194,6 +200,7 @@ object Chrome {
                 contentDescription = a.getString(t.label)
                 id = when (t) {
                     Tab.PROTECTION -> R.id.tabProtection
+                    Tab.ROUTES -> R.id.tabRoutes
                     Tab.STATS -> R.id.tabStats
                     Tab.SETTINGS -> R.id.tabSettings
                     Tab.LOGS -> R.id.tabLogs
@@ -333,7 +340,7 @@ object Chrome {
                 if (kotlin.math.abs(dx) < far || kotlin.math.abs(dx) < kotlin.math.abs(dy) * 2 || kotlin.math.abs(vx) < 500) return false
                 val rtl = a.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
                 val tabs = tabs(a)
-                val now = current().let { if (it in tabs) it else Tab.ABOUT }
+                val now = litFor(a, current())
                 val j = tabs.indexOf(now) + if ((dx < 0) != rtl) 1 else -1
                 if (j !in tabs.indices) return false
                 go(tabs[j])

@@ -190,9 +190,7 @@
     <string name="inactive">Неактивно</string>
     <string name="language">Язык</string>
     <string name="languageSystem">Как в системе</string>
-    <string name="lastOpenedKnown">Был заблокирован · через {strategy}</string>
     <string name="lastOpenedTitle">{host} открыт</string>
-    <string name="lastOpenedVia">Был заблокирован · через {strategy}, {time}</string>
     <string name="lastResort">Когда ничего не помогает: сеть Tor</string>
     <string name="lastResortAsks">Shroudly спросит вас перед первым использованием.</string>
     <string name="lastResortDesc">Сайт, который не открыла ни одна техника, идёт через Tor, а к Tor — через Snowflake: соединения добровольцев, в том числе всех, кто включил «Помогать людям в странах с цензурой». Медленнее, и некоторые сайты просят у посетителей из Tor пройти капчу. Tor запускается, только когда он нужен сайту.</string>
@@ -223,6 +221,9 @@
     <string name="logsTries">попыток: {count}</string>
     <string name="logsWarnings">Предупреждения</string>
     <string name="madeBy">Продукт Codeshare Technology Ltd</string>
+    <string name="mapAria">Карта: вы в стране {country}</string>
+    <string name="mapAriaWorld">Карта мира</string>
+    <string name="modeAds">Реклама</string>
     <string name="nationalOnlyBody">Связь с остальным миром отрезана; сайты внутри страны ещё открываются. Это не обойти ни одному приложению или VPN. Когда связь вернётся, Shroudly продолжит сам.</string>
     <string name="nationalOnlyHelp">Что ещё может помочь</string>
     <string name="nationalOnlyTitle">Работает только сеть этой страны</string>
@@ -230,6 +231,7 @@
     <string name="navInfo">О программе</string>
     <string name="navLogs">Журнал</string>
     <string name="navProtection">Защита</string>
+    <string name="navRoutes">Способы</string>
     <string name="navSettings">Настройки</string>
     <string name="navStats">Статистика</string>
     <string name="netMobile">Мобильные данные</string>
@@ -242,8 +244,6 @@
     <string name="onlineNowDesc">Сколько человек пользуется Shroudly прямо сейчас по всему миру</string>
     <string name="openSourceDesc">Shroudly бесплатен и распространяется с открытым исходным кодом по лицензии MIT: любой может прочитать, проверить и собрать его код.</string>
     <string name="openSourceTitle">Открытый исходный код</string>
-    <string name="orbOff">Выкл.</string>
-    <string name="orbOn">Вкл.</string>
     <string name="ownServer">Свой сервер</string>
     <string name="ownServerDesc">Все сайты идут через сервер, который вы укажете: вставьте его ссылку SOCKS5, HTTP, Shadowsocks, VLESS или Trojan. При отключении интернета выходом может стать сервер внутри страны, у которого ещё есть связь с миром. Этот сервер видит, какие сайты вы открываете: используйте только тот, которому доверяете.</string>
     <string name="ownServerDown">Свой сервер не работает</string>
@@ -269,8 +269,13 @@
     <string name="ownServerWhyRefused">он отказал в соединении</string>
     <string name="ownServerWhySilent">в ответ ничего не пришло; возможно, неверен пароль или метод</string>
     <string name="ownServerWhyTls">он отвечает, но ни один сайт через него не открылся</string>
+    <string name="powerStart">Включить</string>
+    <string name="powerStop">Выключить</string>
     <string name="protected_">Защищено</string>
     <string name="protectionStopped">Защита выключена</string>
+    <string name="rememberedDesc">Сайты, открытые с начала защиты, и способ для каждого.</string>
+    <string name="rememberedEmpty">Пока ни одному сайту не понадобился Shroudly. Откройте сайт, и он появится здесь.</string>
+    <string name="rememberedTitle">Сайты по способу</string>
     <string name="reopenAppsHint">Приложения, открытые раньше: если какое-то не подключается, закройте его и откройте снова.</string>
     <string name="reportAgree">Я согласен отправить этот отчёт вместе с журналом приложения и принимаю политику конфиденциальности.</string>
     <string name="reportBadContact">Укажите почту, которую вы читаете. Временные и выдуманные адреса и имена в Telegram не принимаются.</string>
@@ -296,9 +301,33 @@
     <string name="reportTitle">Что-то не работает?</string>
     <string name="reportWhat">Что не работает и что вы в это время делали?</string>
     <string name="reportWhatHint">Не меньше 80 символов, своими словами: что не работает, где и что вы делали в этот момент.</string>
+    <string name="routeAddServer">Добавить сервер</string>
     <string name="routeAllDesc">Через Shroudly идут все сайты и используют его шифрованный DNS, поэтому заблокированный сайт открывается без добавления в список. Незаблокированные соединения проходят нетронутыми, скорость не меняется.</string>
+    <string name="routeChosenSites">Сайты, которые вы отправляете через Tor</string>
+    <string name="routeConnected">Подключено</string>
+    <string name="routeDirect">Напрямую</string>
+    <string name="routeEditServer">Изменить в настройках</string>
+    <string name="routeEverySite">Через него идёт каждый сайт</string>
     <string name="routeListed">Только сайты из списка</string>
     <string name="routeListedDesc">Через Shroudly идут только сайты из списка ниже; остальное подключается напрямую и использует DNS провайдера. Выберите это, если хотите минимальное вмешательство.</string>
+    <string name="routeNotBlocked">Не заблокирован</string>
+    <string name="routeNotSet">Не добавлен</string>
+    <string name="routeNotUsed">Не используется, пока задан свой сервер</string>
+    <string name="routeOff">Выключено</string>
+    <string name="routeOn">Включено</string>
+    <string name="routeOpened">Открыто сайтов</string>
+    <string name="routeOwnServer">Свой сервер</string>
+    <string name="routeServer">Сервер</string>
+    <string name="routeStep">Шаг {n}</string>
+    <string name="routeTechnique">Напрямую · техникой</string>
+    <string name="routeTechniqueNamed">Напрямую · {technique}</string>
+    <string name="routeTor">Через Tor</string>
+    <string name="routeTorSettings">Настройки Tor</string>
+    <string name="routeTorTitle">Tor, последний выход</string>
+    <string name="routeUnavailable">Недоступно на этом компьютере</string>
+    <string name="routeWhenNeeded">Готово, только когда нужно</string>
+    <string name="routesDesc">Shroudly сначала открывает каждый сайт напрямую, с вашего адреса. Если ни одна техника не проходит, последний выход — Tor. То, что сработало, запоминается.</string>
+    <string name="routesDescOwn">Задан ваш собственный сервер, поэтому каждый сайт идёт через него.</string>
     <string name="searchApps">Поиск приложений</string>
     <string name="shareApp">Поделиться Shroudly</string>
     <string name="shareAppText">Shroudly {version} для Android — открывает заблокированные сайты и приложения. Чтобы установить, откройте этот файл; если телефон спросит, разрешите установку приложений из этого источника.</string>
@@ -307,6 +336,10 @@
     <string name="showNotifications">Показывать уведомления</string>
     <string name="siteListHint">По одному домену в строке. Поддомены включаются автоматически (discord.com охватывает и cdn.discord.com).</string>
     <string name="siteListLabel">Сайты через Shroudly</string>
+    <string name="siteOpenNow">открыт сейчас</string>
+    <string name="sitesOpenFrom">Сайты открываются отсюда</string>
+    <string name="sitesSeeIp">Адрес, который видят сайты</string>
+    <string name="sitesTor">Tor</string>
     <string name="snowflake">Помогать людям в странах с цензурой</string>
     <string name="snowflakeDevice">Помогать через это устройство</string>
     <string name="snowflakeWhenAndroid">Shroudly помогает, пока защита включена и телефон заряжается в сети Wi-Fi, поэтому не тратит ни заряд, ни мобильный трафик. Выключено, пока вы не включите.</string>
@@ -338,6 +371,7 @@
     <string name="tabGeneral">Общие</string>
     <string name="tabSharing">Сервер и общий доступ</string>
     <string name="tagline">Невидимый. Неудержимый.</string>
+    <string name="techniqueLabel">Техника</string>
     <string name="testing">Проверка…</string>
     <string name="theme">Тема</string>
     <string name="themeDark">Тёмная</string>
@@ -363,6 +397,7 @@
     <string name="torUsedPhone">{host} открылся только через сеть Tor — последний способ Shroudly: в этой сети больше ничего не сработало. Это медленнее, и некоторые сайты просят капчу; другие приложения и сайты работают как прежде.</string>
     <string name="torUsedTv">{host} открылся только через сеть Tor — последний способ Shroudly. Видео оттуда могут грузиться медленно или в худшем качестве; другие приложения работают как прежде.</string>
     <string name="totalCount">Всего: {count}</string>
+    <string name="unknownPlace">Местоположение пока неизвестно</string>
     <string name="updAvailable">Доступна версия {version}</string>
     <string name="updDownload">Скачать и установить</string>
     <string name="updDownloading" formatted="false">Загрузка версии {version}… {percent}%</string>
@@ -373,8 +408,9 @@
     <string name="upload">Выгрузка</string>
     <string name="uptime">Время работы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="wasBlocked">Был заблокирован</string>
-    <string name="whatsNewAndroid">Исправлен сбой, из-за которого Shroudly мог закрываться при включённой защите.\nВсе экраны переделаны, как на компьютере; в Журнале проще искать.\nСтатистика вернулась к прежней странице: скорость загрузки и отдачи в реальном времени, четыре счётчика, подключения по сайтам и кто онлайн.\nМосты Tor: сотни свежих, обновляются каждые 24 часа; в Настройках видно, сколько их, и их можно обновить вручную.\nНовое в Настройки → Акцентный цвет: Жидкое стекло — прозрачные карточки, кнопки и панель вкладок с тонкой светлой гранью.\nЭкран Защиты по центру и крупнее, одинаковый на всех устройствах.</string>
+    <string name="whatsNewAndroid">Новый экран защиты: карта с вашей страной, состояние сверху, а внизу — откуда открываются сайты и кнопка Запустить / Остановить.\nПять вкладок, как на компьютере: Защита, Пути, Статистика, Журнал и Настройки; «О программе» и «Подписаться» — в настройках.\nНовая страница «Пути»: пути сайта в том порядке, в каком их пробует Shroudly, и путь каждого сайта; отсюда можно отправить сайт через Tor или вернуть.\nБыстрые переключатели рекламы и Tor как последнего выхода прямо на экране защиты.</string>
     <string name="whatsNewOk">Понятно</string>
     <string name="whatsNewTitle">Что нового в {version}</string>
+    <string name="youAreIn">Вы здесь</string>
+    <string name="yourOwnIp">Ваш собственный адрес</string>
 </resources>

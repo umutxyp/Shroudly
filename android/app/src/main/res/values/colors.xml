@@ -38,4 +38,13 @@
     <color name="glass_fill_start">#D9FFFFFF</color>
     <color name="glass_fill_end">#A6FFFFFF</color>
     <color name="glass_edge">#260F1E3C</color>
+    <!-- The map (WorldMap.kt), as the desktop's map colours (app/globals.css). -->
+    <color name="map_sea">#FFEEF2F8</color>
+    <color name="map_land">#FFD9E0EC</color>
+    <color name="map_border">#FFEEF2F8</color>
+    <color name="map_home_on">#FFB6E3CF</color>
+    <color name="map_home_warn">#FFF0D9B0</color>
+    <color name="map_home_off">#FFC5CFE0</color>
+    <color name="ok_soft">#1A047857</color>
+    <color name="warn_soft">#1AB45309</color>
 </resources>

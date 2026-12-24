@@ -190,9 +190,7 @@
     <string name="inactive">غير نشط</string>
     <string name="language">اللغة</string>
     <string name="languageSystem">لغة النظام</string>
-    <string name="lastOpenedKnown">كان محجوبًا · عبر {strategy}</string>
     <string name="lastOpenedTitle">فُتح {host}</string>
-    <string name="lastOpenedVia">كان محجوبًا · عبر {strategy}، {time}</string>
     <string name="lastResort">عندما لا ينجح شيء آخر: شبكة تور</string>
     <string name="lastResortAsks">يسألك Shroudly قبل استخدامها لأول مرة.</string>
     <string name="lastResortDesc">الموقع الذي لا تفتحه أي تقنية يمرّ عبر تور، ويُوصَل إلى تور عبر سنوفليك: اتصالات متطوعين، ومنهم كل من فعّل «مساعدة الناس في البلدان الخاضعة للرقابة». أبطأ، وبعض المواقع تطلب من القادمين عبر تور اختبار كابتشا. لا يبدأ تور إلا عندما يحتاجه موقع.</string>
@@ -223,6 +221,9 @@
     <string name="logsTries">{count} محاولات</string>
     <string name="logsWarnings">التحذيرات</string>
     <string name="madeBy">منتج من Codeshare Technology Ltd</string>
+    <string name="mapAria">الخريطة: أنت في {country}</string>
+    <string name="mapAriaWorld">خريطة العالم</string>
+    <string name="modeAds">الإعلانات</string>
     <string name="nationalOnlyBody">الاتصال ببقية العالم مقطوع؛ ولا تزال مواقع داخل البلد تفتح. لا يستطيع أي تطبيق أو VPN تجاوز ذلك. سيتابع Shroudly من تلقاء نفسه عند عودته.</string>
     <string name="nationalOnlyHelp">ما الذي قد يساعد بعد</string>
     <string name="nationalOnlyTitle">لا تعمل إلا شبكة هذا البلد</string>
@@ -230,6 +231,7 @@
     <string name="navInfo">حول</string>
     <string name="navLogs">السجلات</string>
     <string name="navProtection">الحماية</string>
+    <string name="navRoutes">الطرق</string>
     <string name="navSettings">الإعدادات</string>
     <string name="navStats">إحصاءات</string>
     <string name="netMobile">بيانات الجوال</string>
@@ -242,8 +244,6 @@
     <string name="onlineNowDesc">عدد من يستخدمون Shroudly الآن حول العالم</string>
     <string name="openSourceDesc">Shroudly مجاني ومفتوح المصدر بموجب ترخيص MIT: يمكن لأي شخص قراءة شيفرته وتدقيقها وبناؤها.</string>
     <string name="openSourceTitle">مفتوح المصدر</string>
-    <string name="orbOff">إيقاف</string>
-    <string name="orbOn">تشغيل</string>
     <string name="ownServer">خادمك الخاص</string>
     <string name="ownServerDesc">تمرّ كل المواقع عبر خادم تحدّده أنت: الصق رابط SOCKS5 أو HTTP أو Shadowsocks أو VLESS أو Trojan الخاص به. أثناء قطع الإنترنت، يكون خادم داخل البلد لا يزال يصل إلى العالم مخرجًا. يرى ذلك الخادم المواقع التي تفتحها: لا تستخدم إلا خادمًا تثق به.</string>
     <string name="ownServerDown">خادمك الخاص لا يعمل</string>
@@ -269,8 +269,13 @@
     <string name="ownServerWhyRefused">رفض الاتصال</string>
     <string name="ownServerWhySilent">لم يعد شيء؛ ربما كلمة المرور أو الطريقة خاطئة</string>
     <string name="ownServerWhyTls">يجيب، لكن لم يمرّ عبره أي موقع</string>
+    <string name="powerStart">تشغيل</string>
+    <string name="powerStop">إيقاف</string>
     <string name="protected_">محمي</string>
     <string name="protectionStopped">توقفت الحماية</string>
+    <string name="rememberedDesc">المواقع التي فُتحت منذ بدء الحماية، والطريق الذي سلكه كل منها.</string>
+    <string name="rememberedEmpty">لم يحتج أي موقع إلى Shroudly بعد. افتح موقعًا وسيظهر هنا.</string>
+    <string name="rememberedTitle">المواقع حسب الطريق</string>
     <string name="reopenAppsHint">التطبيقات التي كانت مفتوحة من قبل: إن لم يتصل أحدها فأغلقه وافتحه مرة أخرى.</string>
     <string name="reportAgree">أوافق على إرسال هذا التقرير مع سجل التطبيق، وأقبل سياسة الخصوصية.</string>
     <string name="reportBadContact">اكتب بريدًا إلكترونيًا تقرؤه. لا تُقبل العناوين المؤقتة أو المختلقة ولا أسماء تيليجرام.</string>
@@ -296,9 +301,33 @@
     <string name="reportTitle">هل هناك شيء لا يعمل؟</string>
     <string name="reportWhat">ما الذي لا يعمل، وماذا كنت تفعل حينها؟</string>
     <string name="reportWhatHint">80 حرفًا على الأقل وبكلماتك: ما الذي لا يعمل، وأين، وماذا كنت تفعل حين حدث ذلك.</string>
+    <string name="routeAddServer">إضافة خادم</string>
     <string name="routeAllDesc">كل المواقع تمر عبر Shroudly وتستخدم نظام DNS المشفَّر الخاص به، فيفتح الموقع المحجوب دون أن تضيف اسمه مسبقًا. أما الاتصالات غير المحجوبة فتمر كما هي دون أي تعديل، لذا تبقى سرعتك كما هي.</string>
+    <string name="routeChosenSites">المواقع التي ترسلها عبر تور</string>
+    <string name="routeConnected">متصل</string>
+    <string name="routeDirect">مباشر</string>
+    <string name="routeEditServer">تغيير في الإعدادات</string>
+    <string name="routeEverySite">كل موقع يمر عبره</string>
     <string name="routeListed">المواقع المدرجة فقط</string>
     <string name="routeListedDesc">المواقع أدناه فقط تمر عبر Shroudly؛ وكل ما عداها يتصل مباشرةً ويستخدم نظام DNS الخاص بمزوّدك. اختر هذا إن أردت أقل تدخل ممكن.</string>
+    <string name="routeNotBlocked">غير محجوب</string>
+    <string name="routeNotSet">لم يُضَف</string>
+    <string name="routeNotUsed">لا يُستخدم ما دام خادمك الخاص مضبوطًا</string>
+    <string name="routeOff">متوقف</string>
+    <string name="routeOn">مفعّل</string>
+    <string name="routeOpened">المواقع المفتوحة</string>
+    <string name="routeOwnServer">خادمك الخاص</string>
+    <string name="routeServer">الخادم</string>
+    <string name="routeStep">الخطوة {n}</string>
+    <string name="routeTechnique">مباشر · بتقنية</string>
+    <string name="routeTechniqueNamed">مباشر · {technique}</string>
+    <string name="routeTor">عبر تور</string>
+    <string name="routeTorSettings">إعدادات تور</string>
+    <string name="routeTorTitle">تور، المخرج الأخير</string>
+    <string name="routeUnavailable">غير متاح على هذا الحاسوب</string>
+    <string name="routeWhenNeeded">جاهز، عند الحاجة فقط</string>
+    <string name="routesDesc">يفتح Shroudly كل موقع مباشرةً أولًا، من عنوانك أنت. إن لم تنجح أي تقنية، فتور هو المخرج الأخير. ويُحفظ ما ينجح.</string>
+    <string name="routesDescOwn">خادمك الخاص مضبوط، لذا يمر كل موقع عبره.</string>
     <string name="searchApps">ابحث عن تطبيق</string>
     <string name="shareApp">مشاركة Shroudly</string>
     <string name="shareAppText">Shroudly {version} لأندرويد، لفتح المواقع والتطبيقات المحجوبة. لتثبيته افتح هذا الملف، وإن سأل الهاتف فاسمح بتثبيت التطبيقات من هذا المصدر.</string>
@@ -307,6 +336,10 @@
     <string name="showNotifications">إظهار الإشعارات</string>
     <string name="siteListHint">نطاق واحد في كل سطر. النطاقات الفرعية تُضمَّن تلقائيًا (discord.com يشمل أيضًا cdn.discord.com).</string>
     <string name="siteListLabel">المواقع التي تمر عبر Shroudly</string>
+    <string name="siteOpenNow">مفتوح الآن</string>
+    <string name="sitesOpenFrom">تُفتح المواقع من هنا</string>
+    <string name="sitesSeeIp">العنوان الذي تراه المواقع</string>
+    <string name="sitesTor">تور</string>
     <string name="snowflake">مساعدة الناس في البلدان الخاضعة للرقابة</string>
     <string name="snowflakeDevice">المساعدة عبر هذا الجهاز</string>
     <string name="snowflakeWhenAndroid">يساعد Shroudly ما دامت الحماية مفعّلة والهاتف يُشحن على شبكة Wi-Fi، فلا يستهلك البطارية ولا بيانات الجوال. يبقى متوقفًا حتى تشغّله.</string>
@@ -338,6 +371,7 @@
     <string name="tabGeneral">عام</string>
     <string name="tabSharing">الخادم والمشاركة</string>
     <string name="tagline">غير مرئي. لا يُقهر.</string>
+    <string name="techniqueLabel">التقنية</string>
     <string name="testing">جارٍ الاختبار…</string>
     <string name="theme">المظهر</string>
     <string name="themeDark">داكن</string>
@@ -363,6 +397,7 @@
     <string name="torUsedPhone">لم يُفتح {host} إلا عبر شبكة Tor، آخر طريق لدى Shroudly: لم ينجح شيء آخر على هذه الشبكة. الاتصال أبطأ وبعض المواقع تطلب اختبار captcha؛ وبقية تطبيقاتك ومواقعك تعمل كما كانت.</string>
     <string name="torUsedTv">لم يُفتح {host} إلا عبر شبكة Tor، آخر طريق لدى Shroudly. قد تُحمَّل مقاطع الفيديو منه ببطء أو بجودة أقل؛ وبقية تطبيقاتك تعمل كما كانت.</string>
     <string name="totalCount">الإجمالي: {count}</string>
+    <string name="unknownPlace">الموقع غير معروف بعد</string>
     <string name="updAvailable">الإصدار {version} متاح</string>
     <string name="updDownload">تنزيل وتثبيت</string>
     <string name="updDownloading" formatted="false">جارٍ تنزيل الإصدار {version}… {percent}%</string>
@@ -373,8 +408,9 @@
     <string name="upload">الرفع</string>
     <string name="uptime">مدة التشغيل</string>
     <string name="versionLabel">الإصدار {version}</string>
-    <string name="wasBlocked">كان محجوبًا</string>
-    <string name="whatsNewAndroid">إصلاح عطل كان قد يُغلق Shroudly أثناء تشغيل الحماية.\nأُعيد تصميم كل الشاشات كما على الكمبيوتر؛ وأصبح البحث في السجلات أسهل.\nعادت الإحصاءات إلى صفحتها القديمة: سرعة التنزيل والرفع مباشرة، والعدادات الأربعة، والاتصالات حسب الموقع، والمتصلون الآن.\nجسور Tor: مئات الجسور الجديدة، تتجدد كل 24 ساعة؛ وتعرض الإعدادات عددها ويمكن تحديثها يدويًا.\nجديد في الإعدادات ← لون التمييز: الزجاج السائل، ببطاقات وأزرار وشريط تبويب شفافة بحافة مضيئة رفيعة.\nشاشة الحماية في المنتصف وأكبر، وهي نفسها على كل جهاز.</string>
+    <string name="whatsNewAndroid">شاشة حماية جديدة: خريطة تُبرز بلدك، والحالة في الأعلى، وفي الأسفل المكان الذي تُفتح منه المواقع مع تشغيل / إيقاف.\nخمسة تبويبات كما في الحاسوب: الحماية والطرق والإحصاءات والسجلات والإعدادات؛ «حول» و«تابعنا» في الإعدادات.\nصفحة طرق جديدة: الطرق التي يمكن أن يسلكها الموقع بالترتيب الذي يجربها به Shroudly، وطريق كل موقع؛ أرسل موقعًا عبر تور أو أعده من هناك.\nمفاتيح سريعة للإعلانات ولتور كمخرج أخير، مباشرة في شاشة الحماية.</string>
     <string name="whatsNewOk">حسنًا</string>
     <string name="whatsNewTitle">الجديد في {version}</string>
+    <string name="youAreIn">أنت هنا</string>
+    <string name="yourOwnIp">عنوانك أنت</string>
 </resources>

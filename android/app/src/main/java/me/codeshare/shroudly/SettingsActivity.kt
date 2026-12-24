@@ -1578,6 +1578,31 @@ class SettingsActivity : Activity() {
         bar.addView(View(this).apply { setBackgroundColor(getColor(R.color.line)) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dpx(1f)))
         col.addView(bar, 0, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpx(4f) })
         col.addView(Chrome.pageTitle(this, R.string.navSettings), 0)
+        // About and Follow: Settings' rows on a phone (the tabs at the bottom
+        // are the desktop's narrow window's five), first under the title.
+        val links = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        for ((id, icon, label) in listOf(
+            Triple(R.id.settingsAbout, R.drawable.ic_info, R.string.navInfo),
+            Triple(R.id.settingsFollow, R.drawable.ic_users, R.string.navFollow),
+        )) {
+            links.addView(TextView(this).apply {
+                this.id = id
+                setText(label)
+                textSize = 14f
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                setTextColor(getColor(R.color.text))
+                gravity = android.view.Gravity.CENTER
+                minHeight = dpx(48f)
+                setPadding(dpx(14f), 0, dpx(14f), 0)
+                setBackgroundResource(R.drawable.button_ghost)
+                val d = getDrawable(icon)?.mutate()?.apply { setBounds(0, 0, dpx(17f), dpx(17f)); setTint(Accent.color(this@SettingsActivity, R.attr.accentLight)) }
+                setCompoundDrawablesRelative(d, null, null, null)
+                compoundDrawablePadding = dpx(8f)
+                isFocusable = true
+                setOnClickListener { Chrome.go(this@SettingsActivity, if (id == R.id.settingsAbout) Chrome.Tab.ABOUT else Chrome.Tab.FOLLOW) }
+            }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { if (id == R.id.settingsFollow) marginStart = dpx(10f) })
+        }
+        col.addView(links, 1, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dpx(6f) })
         pick(getSharedPreferences("ui", MODE_PRIVATE).getInt("settingsTab", 0).coerceIn(0, 3))
     }
 

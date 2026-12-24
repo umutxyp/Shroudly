@@ -190,9 +190,7 @@
     <string name="inactive">Qeyri-aktiv</string>
     <string name="language">Dil</string>
     <string name="languageSystem">Sistem dili</string>
-    <string name="lastOpenedKnown">Bloklanmışdı · {strategy} ilə</string>
     <string name="lastOpenedTitle">{host} açıldı</string>
-    <string name="lastOpenedVia">Bloklanmışdı · {strategy} ilə, {time}</string>
     <string name="lastResort">Başqa heç nə işləməsə: Tor şəbəkəsi</string>
     <string name="lastResortAsks">Shroudly ilk dəfə istifadə etməzdən əvvəl sizdən soruşur.</string>
     <string name="lastResortDesc">Heç bir texnikanın aça bilmədiyi sayt Tor üzərindən açılır; Tor-a Snowflake ilə, yəni könüllülərin bağlantıları ilə çatılır (“Senzuralı ölkələrdəki insanlara kömək et”i açan hər kəs də onların arasındadır). Daha yavaşdır və bəzi saytlar Tor-dan gələnlərdən captcha istəyir. Tor yalnız bir sayta lazım olanda başlayır.</string>
@@ -223,6 +221,9 @@
     <string name="logsTries">{count} cəhd</string>
     <string name="logsWarnings">Xəbərdarlıqlar</string>
     <string name="madeBy">Codeshare Technology Ltd məhsulu</string>
+    <string name="mapAria">Xəritə: siz {country} ərazisindəsiniz</string>
+    <string name="mapAriaWorld">Dünya xəritəsi</string>
+    <string name="modeAds">Reklamlar</string>
     <string name="nationalOnlyBody">Dünyanın qalan hissəsi ilə bağlantı kəsilib; ölkə daxilindəki saytlar hələ açılır. Heç bir tətbiq və ya VPN bunu keçə bilməz. Bağlantı qayıdanda Shroudly özü davam edir.</string>
     <string name="nationalOnlyHelp">Hələ nə kömək edə bilər</string>
     <string name="nationalOnlyTitle">Yalnız bu ölkənin şəbəkəsi işləyir</string>
@@ -230,6 +231,7 @@
     <string name="navInfo">Haqqında</string>
     <string name="navLogs">Qeydlər</string>
     <string name="navProtection">Qoruma</string>
+    <string name="navRoutes">Yollar</string>
     <string name="navSettings">Ayarlar</string>
     <string name="navStats">Statistika</string>
     <string name="netMobile">Mobil internet</string>
@@ -242,8 +244,6 @@
     <string name="onlineNowDesc">Hazırda bütün dünyada Shroudly istifadə edən insanlar</string>
     <string name="openSourceDesc">Shroudly pulsuzdur və MIT lisenziyası ilə açıq mənbəlidir: hər kəs onun kodunu oxuya, yoxlaya və yığa bilər.</string>
     <string name="openSourceTitle">Açıq mənbə</string>
-    <string name="orbOff">Sönülü</string>
-    <string name="orbOn">Açıq</string>
     <string name="ownServer">Öz serveriniz</string>
     <string name="ownServerDesc">Hər sayt sizin göstərdiyiniz serverdən keçir: onun SOCKS5, HTTP, Shadowsocks, VLESS və ya Trojan linkini yapışdırın. İnternet kəsiləndə ölkə daxilində olub dünyaya hələ də çıxışı olan server bir çıxış yoludur. Bu server hansı saytları açdığınızı görür: yalnız etibar etdiyiniz serverdən istifadə edin.</string>
     <string name="ownServerDown">Öz serveriniz işləmir</string>
@@ -269,8 +269,13 @@
     <string name="ownServerWhyRefused">bağlantını rədd etdi</string>
     <string name="ownServerWhySilent">heç nə geri gəlmədi; şifrə və ya metod səhv ola bilər</string>
     <string name="ownServerWhyTls">cavab verir, amma onun üzərindən heç bir sayt gəlmədi</string>
+    <string name="powerStart">Başlat</string>
+    <string name="powerStop">Dayandır</string>
     <string name="protected_">Qorunur</string>
     <string name="protectionStopped">Qoruma dayandırıldı</string>
+    <string name="rememberedDesc">Qoruma başlayandan bəri açılan saytlar və hər birinin yolu.</string>
+    <string name="rememberedEmpty">Hələ heç bir sayta Shroudly lazım olmayıb. Bir sayt açın, burada görünəcək.</string>
+    <string name="rememberedTitle">Yola görə saytlar</string>
     <string name="reopenAppsHint">Əvvəlcədən açıq olan tətbiqlər: biri qoşulmasa, onu bağlayıb bir dəfə yenidən açın.</string>
     <string name="reportAgree">Bu hesabatı tətbiqin jurnalı ilə göndərməyə razıyam və məxfilik siyasətini qəbul edirəm.</string>
     <string name="reportBadContact">Oxuduğunuz e-poçt ünvanını yazın. Müvəqqəti və ya uydurma ünvanlar və Telegram adları qəbul edilmir.</string>
@@ -296,9 +301,33 @@
     <string name="reportTitle">Nəsə işləmir?</string>
     <string name="reportWhat">Nə işləmir və o vaxt nə edirdiniz?</string>
     <string name="reportWhatHint">Ən azı 80 simvol, öz sözlərinizlə: nə işləmir, harada və o vaxt nə edirdiniz.</string>
+    <string name="routeAddServer">Server əlavə et</string>
     <string name="routeAllDesc">Hər sayt Shroudly üzərindən keçir və onun şifrələnmiş DNS-ini istifadə edir, beləliklə bloklanmış sayt adını əvvəlcədən yazmağına ehtiyac olmadan işləyir. Bloklanmayan bağlantılar heç toxunulmadan birbaşa ötürülür, ona görə sürətin dəyişmir.</string>
+    <string name="routeChosenSites">Tor ilə göndərdiyiniz saytlar</string>
+    <string name="routeConnected">Qoşulub</string>
+    <string name="routeDirect">Birbaşa</string>
+    <string name="routeEditServer">Ayarlarda dəyiş</string>
+    <string name="routeEverySite">Hər sayt ondan keçir</string>
     <string name="routeListed">Yalnız siyahıdakı saytlar</string>
     <string name="routeListedDesc">Yalnız aşağıdakı saytlar Shroudly üzərindən keçir; qalan hər şey birbaşa qoşulur və provayderinizin DNS-ini istifadə edir. Mümkün qədər az iz qoymaq istəyirsinizsə, bunu seçin.</string>
+    <string name="routeNotBlocked">Bloklanmayıb</string>
+    <string name="routeNotSet">Əlavə edilməyib</string>
+    <string name="routeNotUsed">Öz serveriniz quraşdırılanda istifadə olunmur</string>
+    <string name="routeOff">Bağlı</string>
+    <string name="routeOn">Açıq</string>
+    <string name="routeOpened">Açılan saytlar</string>
+    <string name="routeOwnServer">Öz serveriniz</string>
+    <string name="routeServer">Server</string>
+    <string name="routeStep">{n}-ci addım</string>
+    <string name="routeTechnique">Birbaşa · üsulla</string>
+    <string name="routeTechniqueNamed">Birbaşa · {technique}</string>
+    <string name="routeTor">Tor ilə</string>
+    <string name="routeTorSettings">Tor ayarları</string>
+    <string name="routeTorTitle">Tor, son çarə</string>
+    <string name="routeUnavailable">Bu kompüterdə yoxdur</string>
+    <string name="routeWhenNeeded">Hazırdır, yalnız lazım olanda</string>
+    <string name="routesDesc">Shroudly hər saytı əvvəlcə birbaşa, öz ünvanınızdan açır. Heç bir üsul keçməsə, son çarə Tor-dur. İşləyən yol yadda saxlanılır.</string>
+    <string name="routesDescOwn">Öz serveriniz quraşdırılıb, buna görə hər sayt ondan keçir.</string>
     <string name="searchApps">Tətbiq axtar</string>
     <string name="shareApp">Shroudly-ni paylaş</string>
     <string name="shareAppText">Bloklanmış saytları və tətbiqləri açmaq üçün Android üçün Shroudly {version}. Quraşdırmaq üçün bu faylı açın; telefon soruşsa, bu mənbədən tətbiq quraşdırmağa icazə verin.</string>
@@ -307,6 +336,10 @@
     <string name="showNotifications">Bildirişləri göstər</string>
     <string name="siteListHint">Hər sətirdə bir domen. Alt domenlər avtomatik daxil edilir (discord.com həm də cdn.discord.com-u əhatə edir).</string>
     <string name="siteListLabel">Shroudly üzərindən keçən saytlar</string>
+    <string name="siteOpenNow">indi açıq</string>
+    <string name="sitesOpenFrom">Saytlar buradan açılır</string>
+    <string name="sitesSeeIp">Saytların gördüyü ünvan</string>
+    <string name="sitesTor">Tor</string>
     <string name="snowflake">Senzuralı ölkələrdəki insanlara kömək et</string>
     <string name="snowflakeDevice">Bu cihaz vasitəsilə kömək et</string>
     <string name="snowflakeWhenAndroid">Shroudly qoruma açıq olanda və telefon Wi-Fi-da şarj olanda kömək edir, buna görə nə batareya, nə də mobil internet sərf edir. Siz açana qədər söndürülüdür.</string>
@@ -338,6 +371,7 @@
     <string name="tabGeneral">Ümumi</string>
     <string name="tabSharing">Server və paylaşım</string>
     <string name="tagline">Görünməz. Dayandırılmaz.</string>
+    <string name="techniqueLabel">Üsul</string>
     <string name="testing">Yoxlanılır…</string>
     <string name="theme">Mövzu</string>
     <string name="themeDark">Tünd</string>
@@ -363,6 +397,7 @@
     <string name="torUsedPhone">{host} yalnız Tor şəbəkəsi ilə açıldı — Shroudly-nin son yolu: bu şəbəkədə başqa heç nə keçmədi. Bu daha yavaşdır və bəzi saytlar captcha istəyir; digər tətbiqləriniz və saytlar əvvəlki kimi işləyir.</string>
     <string name="torUsedTv">{host} yalnız Tor şəbəkəsi ilə açıldı — Shroudly-nin son yolu. Oradakı videolar yavaş və ya aşağı keyfiyyətdə yüklənə bilər; digər tətbiqləriniz əvvəlki kimi işləyir.</string>
     <string name="totalCount">Cəmi: {count}</string>
+    <string name="unknownPlace">Məkan hələ bilinmir</string>
     <string name="updAvailable">{version} versiyası mövcuddur</string>
     <string name="updDownload">Endir və quraşdır</string>
     <string name="updDownloading" formatted="false">{version} versiyası endirilir… {percent}%</string>
@@ -373,8 +408,9 @@
     <string name="upload">Göndərmə</string>
     <string name="uptime">İş müddəti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="wasBlocked">Bloklanmışdı</string>
-    <string name="whatsNewAndroid">Qoruma açıq olanda Shroudly-ni bağlaya bilən çökmə düzəldildi.\nBütün ekranlar kompüterdəki kimi yenidən dizayn edildi; Qeydlərdə axtarış daha asandır.\nStatistika köhnə səhifəsinə qayıtdı: canlı endirmə və yükləmə sürəti, dörd sayğac, sayta görə bağlantılar və onlayn olanlar.\nTor körpüləri: yüzlərlə təzə körpü, hər 24 saatdan bir yenilənir; Ayarlar neçə olduğunu göstərir və onları əllə yeniləyə bilir.\nAyarlar → Vurğu rəngi bölməsində yeni: Maye şüşə, şəffaf kartlar, düymələr və incə işıqlı kənarlı tab paneli ilə.\nQoruma ekranı ortadadır və daha böyükdür, hər cihazda eyni.</string>
+    <string name="whatsNewAndroid">Yeni Qoruma ekranı: ölkənin işıqlandığı xəritə, yuxarıda vəziyyət, aşağıda saytların haradan açıldığı və Başlat / Dayandır.\nKompüterdəki kimi beş bölmə: Qoruma, Yollar, Statistika, Qeydlər və Ayarlar; Haqqında və İzlə Ayarlardadır.\nYeni Yollar səhifəsi: saytın gedə biləcəyi yollar Shroudly-nin sınadığı ardıcıllıqla və hər saytın yolu; saytı oradan Tor ilə göndər və ya geri qaytar.\nReklamlar və son çıxış yolu Tor üçün sürətli açarlar birbaşa Qoruma ekranında.</string>
     <string name="whatsNewOk">Aydındır</string>
     <string name="whatsNewTitle">{version} versiyasında yeniliklər</string>
+    <string name="youAreIn">Buradasınız</string>
+    <string name="yourOwnIp">Öz ünvanınız</string>
 </resources>

@@ -152,6 +152,38 @@ const t = suite('launch');
   t.ok(/if \(key === 'advancedAtLaunch'\) store\.set\('advancedAtLaunchByHand', true\);/.test(mainSrc) && /store\.get\('advancedAtLaunchByHand', false\) === true\) return;/.test(mainSrc),
     '…unless the user set "Start Advanced mode with Shroudly" by hand');
 
+  // Protection left off at launch: "Start Advanced mode with Shroudly"
+  // brings Advanced mode with the user's first Start of the session (#171),
+  // once; a launch start that brought it already counts.
+  {
+    const a = mainSrc.indexOf('function advancedAtLaunch(r)');
+    // Windows checks the files out with CRLF line ends.
+    const tail = /\r?\n\}\r?\n/.exec(mainSrc.slice(mainSrc.indexOf('function advancedWithFirstStart()')));
+    const b = mainSrc.indexOf('function advancedWithFirstStart()') + tail.index + tail[0].length;
+    const make = (setting, adv) => {
+      const env = { resume: false, logs: [], started: 0 };
+      const fn = new Function('store', 'advanced', 'advancedProtection', 'addLog',
+        `${mainSrc.slice(a, b)}; return { advancedAtLaunch, advancedWithFirstStart };`);
+      const ap = { set resume(v) { env.resume = v; }, get resume() { return env.resume; }, started: async () => { env.started++; } };
+      return Object.assign(env, fn({ get: (k, d) => (k === 'advancedAtLaunch' ? setting : d) }, adv, ap, (l, m) => env.logs.push(m)));
+    };
+    const adv = () => ({ active: false, available: () => true });
+    let e = make(true, adv());
+    e.advancedWithFirstStart();
+    t.ok(e.resume === true, 'the setting on, protection off at launch: the first Start brings Advanced mode');
+    e.resume = false; e.advancedWithFirstStart();
+    t.ok(e.resume === false, '…only the first: after a Stop it comes back only if it was on');
+    e = make(false, adv()); e.advancedWithFirstStart();
+    t.ok(e.resume === false, 'the setting off: not brought');
+    e = make(true, adv()); e.advancedAtLaunch({ success: true }); e.resume = false; e.advancedWithFirstStart();
+    t.ok(e.started === 1 && e.resume === false, 'started at launch already: the first Start does not bring it again');
+    e = make(true, adv()); e.advancedAtLaunch({ success: false }); e.advancedWithFirstStart();
+    t.ok(e.resume === true, 'the launch start failed: the user\'s Start brings it');
+    e = make(true, { active: true, available: () => true }); e.advancedWithFirstStart();
+    t.ok(e.resume === false, 'already on: left as it is');
+    t.ok(/if \(user\) \{ advancedWithFirstStart\(\); advancedProtection\.started\(\)\.catch\(\(\) => \{\}\); \}/.test(mainSrc), 'the user\'s Start asks it, before Advanced mode\'s way back');
+  }
+
   console.log(`launch: ${t.count} passed`);
   process.exit(0);
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });
