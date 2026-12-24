@@ -418,7 +418,7 @@
     <string name="upload">Enviado</string>
     <string name="uptime">Tempo ativo</string>
     <string name="versionLabel">Versão {version}</string>
-    <string name="whatsNewAndroid">O mapa escreve os países no seu idioma e mostra em verde quantos têm o Shroudly aberto em cada um agora: só números, nada sobre ninguém.\nSeu ponto agora fica na sua própria cidade, não no meio do país.\nO mapa pode ser arrastado e ampliado com os dedos; um toque duplo o coloca de volta.\nO vidro líquido foi refeito: o mapa fica sob cada página, e o menu, os cartões e os painéis são placas de vidro sobre ele.\nTablets: a lista de sites, o mapa e o menu lado a lado.</string>
+    <string name="whatsNewAndroid">Em celulares mais novos (Android 16 e 17), o app fechava assim que era aberto. Agora ele abre.\nO mapa escreve os países no seu idioma e mostra em verde quantos têm o Shroudly aberto em cada um agora: só números, nada sobre ninguém.\nSeu ponto agora fica na sua própria cidade, não no meio do país.\nO mapa pode ser arrastado e ampliado com os dedos; um toque duplo o coloca de volta.\nO vidro líquido foi refeito: o mapa fica sob cada página, e o menu, os cartões e os painéis são placas de vidro sobre ele.\nTablets: a lista de sites, o mapa e o menu lado a lado.</string>
     <string name="whatsNewOk">Entendi</string>
     <string name="whatsNewTitle">Novidades da {version}</string>
     <string name="youAreIn">Você está aqui</string>

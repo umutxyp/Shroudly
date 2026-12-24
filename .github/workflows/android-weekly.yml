@@ -1,8 +1,10 @@
 name: Android weekly
 
 # The app on the Android versions every push does not reach: the oldest the
-# emulator test still runs well on (API 28, Android 9) and the one it is
-# built for (API 36, Android 16, targetSdk), on x86_64 emulators with KVM.
+# emulator test still runs well on (API 28, Android 9), the one it is
+# built for (API 36, Android 16, targetSdk) and the ones after it, where a
+# change of Android's own shows first (36.1, Android 16 QPR2: the app closed
+# as it opened, issue #165; 37.2), on x86_64 emulators with KVM.
 # Every push runs API 35 (test.yml); these run once a week, and by hand, so a
 # slow or flaky old image never holds up a push. The same steps as test.yml's
 # android job: hev from its pinned source, the generated files checked, the
@@ -43,7 +45,7 @@ jobs:
       fail-fast: false
       # With "look" one emulator for each screen, at the same time.
       matrix:
-        include: ${{ fromJSON(inputs.look && '[{"api":36,"size":"1080x2400:420"},{"api":36,"size":"720x1280:320"},{"api":36,"size":"1600x2560:320"},{"api":36,"size":"2560x1600:320"},{"api":28,"size":"1080x2400:420"}]' || '[{"api":28},{"api":36}]') }}
+        include: ${{ fromJSON(inputs.look && '[{"api":36,"size":"1080x2400:420"},{"api":36,"size":"720x1280:320"},{"api":36,"size":"1600x2560:320"},{"api":36,"size":"2560x1600:320"},{"api":28,"size":"1080x2400:420"},{"api":37.2,"size":"1080x2400:420"}]' || '[{"api":28},{"api":36},{"api":36.1},{"api":37.2}]') }}
     env:
       NDK_VERSION: 28.2.13676358
     steps:

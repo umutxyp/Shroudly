@@ -418,7 +418,7 @@
     <string name="upload">Gesendet</string>
     <string name="uptime">Laufzeit</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Die Karte nennt die Länder in deiner Sprache und zeigt in Grün, bei wie vielen Shroudly dort gerade offen ist: nur Zahlen, nichts über Personen.\nDein Punkt sitzt jetzt auf deiner eigenen Stadt, nicht in der Mitte des Landes.\nDie Karte lässt sich mit den Fingern verschieben und zoomen; ein Doppeltippen setzt sie zurück.\nFlüssiges Glas ist neu gemacht: Die Karte liegt unter jeder Seite, und Menü, Karten und Leisten sind Glasscheiben darüber.\nTablets: Websiteliste, Karte und Menü nebeneinander.</string>
+    <string name="whatsNewAndroid">Auf neueren Handys (Android 16 und 17) schloss sich die App sofort nach dem Öffnen. Jetzt öffnet sie sich.\nDie Karte nennt die Länder in deiner Sprache und zeigt in Grün, bei wie vielen Shroudly dort gerade offen ist: nur Zahlen, nichts über Personen.\nDein Punkt sitzt jetzt auf deiner eigenen Stadt, nicht in der Mitte des Landes.\nDie Karte lässt sich mit den Fingern verschieben und zoomen; ein Doppeltippen setzt sie zurück.\nFlüssiges Glas ist neu gemacht: Die Karte liegt unter jeder Seite, und Menü, Karten und Leisten sind Glasscheiben darüber.\nTablets: Websiteliste, Karte und Menü nebeneinander.</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
     <string name="youAreIn">Du bist hier</string>

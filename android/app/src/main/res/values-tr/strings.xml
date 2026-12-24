@@ -418,7 +418,7 @@
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Harita ülke adlarını senin dilinde yazıyor ve her ülkede şu anda kaç kişide Shroudly\'nin açık olduğunu yeşille gösteriyor: yalnızca sayılar, kimse hakkında bilgi yok.\nKonum noktan artık ülkenin ortasında değil, kendi şehrinde.\nHarita parmakla kaydırılıp yakınlaştırılabiliyor; çift dokununca eski yerine döner.\nSıvı cam baştan yapıldı: harita her sayfanın altında duruyor; menü, kartlar ve paneller onun üstünde cam levhalar.\nTabletler: site listesi, harita ve menü yan yana.</string>
+    <string name="whatsNewAndroid">Yeni telefonlarda (Android 16 ve 17) uygulama açılır açılmaz kapanıyordu. Artık açılıyor.\nHarita ülke adlarını senin dilinde yazıyor ve her ülkede şu anda kaç kişide Shroudly\'nin açık olduğunu yeşille gösteriyor: yalnızca sayılar, kimse hakkında bilgi yok.\nKonum noktan artık ülkenin ortasında değil, kendi şehrinde.\nHarita parmakla kaydırılıp yakınlaştırılabiliyor; çift dokununca eski yerine döner.\nSıvı cam baştan yapıldı: harita her sayfanın altında duruyor; menü, kartlar ve paneller onun üstünde cam levhalar.\nTabletler: site listesi, harita ve menü yan yana.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
     <string name="youAreIn">Buradasın</string>

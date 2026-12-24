@@ -32,8 +32,13 @@ object Look {
         else -> if (Tv.isTv(ctx)) Configuration.UI_MODE_NIGHT_YES else null
     }
 
-    /* For attachBaseContext, after Lang.wrap: base in the chosen look. */
-    fun wrap(base: Context): Context {
+    /* For attachBaseContext, after Lang.wrap: base in the chosen look. The
+     * window has no context yet, so no system service may be asked here
+     * (Tv.isTv), and whatever fails leaves the system's look: a colour is
+     * never a reason not to open. */
+    fun wrap(base: Context): Context = try { looked(base) } catch (_: Exception) { base }
+
+    private fun looked(base: Context): Context {
         val want = night(base) ?: return base
         val conf = Configuration(base.resources.configuration)
         if (conf.uiMode and Configuration.UI_MODE_NIGHT_MASK == want) return base

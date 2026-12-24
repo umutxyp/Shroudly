@@ -53,7 +53,9 @@ object Lang {
     }
 
     /* Before Android 13: base, in the chosen language (and its direction). */
-    fun wrap(base: Context): Context {
+    fun wrap(base: Context): Context = try { spoken(base) } catch (_: Exception) { base }
+
+    private fun spoken(base: Context): Context {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return base
         val tag = base.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, null) ?: return base
         val locale = Locale.forLanguageTag(tag)
