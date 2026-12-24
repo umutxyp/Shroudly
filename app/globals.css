@@ -80,8 +80,9 @@
   /* The map (WorldMap.js): the sea is the page, the land a step above it. */
   --map-sea:     #0b101b;
   --map-land:    #1a2234;
+  --map-lit:     #35456a;
   --map-border:  #0b101b;
-  --map-home-on:   #1f4a44;
+  --map-home-on:   #1b3a3c;
   --map-home-warn: #4a3d22;
   --map-home-off:  #27324a;
   /* The floating tab bar and the orb: lifted off the page by a shadow that
@@ -168,6 +169,7 @@
   --titlebar:    #ffffff;
   --map-sea:     #eef2f8;
   --map-land:    #d9e0ec;
+  --map-lit:     #b3c2dc;
   --map-border:  #eef2f8;
   --map-home-on:   #b6e3cf;
   --map-home-warn: #f0d9b0;
@@ -509,132 +511,163 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   Liquid glass (2.7.13), as Apple's: panels of clear glass over a coloured
-   backdrop, not lights painted on a dark page.
+   Liquid glass (2.7.13, made anew in 2.7.18): the world map lies under the
+   whole window, and the menu, the site list, the strip and every card are
+   panes of glass floating over it. What makes it glass is what is seen
+   through it, blurred and a little brighter: a pane over a plain colour was
+   only a grey box, so nothing here lies over a plain colour any more.
 
-   What makes it glass: the backdrop seen through every panel, blurred and
-   brightened (backdrop-filter), a thin lit rim where light lands on the
-   glass (the top and leading edges) and a fainter one where it leaves (the
-   bottom and trailing ones), and a soft shadow under it. No bands of light
-   from the top or the bottom of the window. The backdrop is a few large,
-   soft fields of the accent at different depths, so the glass has something
-   to show; it stays dark (or pale by day) wherever text sits, and text on
-   the glass keeps 4.5:1. Menus and toasts that sit over other text stay
-   solid (--surface-pop): seen through, they would read as one jumble.
+   Rules, so that it stays whole:
+   - One blur deep. A pane inside a pane (a tile, a field, a button in a
+     card) is a lighter film without a blur of its own: engines blur only
+     what the outer pane holds, which showed as patches.
+   - One rim. The edge is the border alone, with the light from above inside
+     it; a border and a lit line side by side looked like two frames.
+   - Nothing is cut: panes float inside the window with a gap all around,
+     and a page gets room at the bottom only where the bar is at the bottom.
+   - Text on the glass keeps 4.5:1; menus and toasts over other text stay
+     solid (--surface-pop).
    ───────────────────────────────────────────────────────────────────────── */
 :root[data-surface="glass"] {
-  --surface:       rgba(255, 255, 255, 0.075);
-  --surface-2:     rgba(255, 255, 255, 0.05);
+  --surface:       rgba(255, 255, 255, 0.07);
+  --surface-2:     rgba(255, 255, 255, 0.06);
   --surface-pop:   color-mix(in oklab, var(--accent-deep) 6%, #0f1422);
-  --surface-hover: rgba(255, 255, 255, 0.12);
+  --surface-hover: rgba(255, 255, 255, 0.11);
   --surface-press: rgba(255, 255, 255, 0.16);
-  --line:          rgba(255, 255, 255, 0.12);
-  --line-strong:   rgba(255, 255, 255, 0.22);
-  --bg-sunk:       rgba(255, 255, 255, 0.035);
-  --glass-blur:    26px;
-  --glass-fill:    linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.05) 45%, rgba(255, 255, 255, 0.035) 100%);
-  --glass-edge:    rgba(255, 255, 255, 0.13);
-  /* the lit rim: where light lands, where it leaves */
-  --glass-rim:     inset 1px 1px 0 0 rgba(255, 255, 255, 0.24), inset -1px -1px 0 0 rgba(255, 255, 255, 0.07);
-  --glass-depth:   0 12px 32px rgba(0, 0, 0, 0.30), 0 2px 6px rgba(0, 0, 0, 0.18);
+  --line:          rgba(255, 255, 255, 0.10);
+  --line-strong:   rgba(255, 255, 255, 0.20);
+  --bg-sunk:       rgba(0, 0, 0, 0.18);
+  --glass-gap:     12px;
+  --glass-radius:  20px;
+  --glass-filter:  blur(22px) saturate(170%) brightness(1.08);
+  --glass-fill:    linear-gradient(160deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.055) 38%, rgba(255, 255, 255, 0.075) 100%), rgba(16, 23, 40, 0.46);
+  --glass-film:    rgba(255, 255, 255, 0.065);
+  --glass-edge:    rgba(255, 255, 255, 0.16);
+  --glass-shine:   inset 0 1px 0 0 rgba(255, 255, 255, 0.20), inset 0 0 18px 0 rgba(255, 255, 255, 0.045);
+  --glass-depth:   0 10px 30px rgba(0, 0, 0, 0.28), 0 1px 4px rgba(0, 0, 0, 0.20);
   /* The strip at the very top (window buttons) is chrome: Windows and Linux
      paint it behind their caption buttons too (Appearance sends it). */
-  --titlebar:      #0a0e18;
+  --titlebar:      #0b101b;
+}
+:root[data-theme="light"][data-surface="glass"] {
+  --surface:       rgba(255, 255, 255, 0.55);
+  --surface-2:     rgba(255, 255, 255, 0.50);
+  --surface-pop:   #ffffff;
+  --surface-hover: rgba(255, 255, 255, 0.80);
+  --surface-press: rgba(255, 255, 255, 0.92);
+  --line:          rgba(15, 30, 60, 0.10);
+  --line-strong:   rgba(15, 30, 60, 0.18);
+  --bg-sunk:       rgba(15, 30, 60, 0.04);
+  --glass-filter:  blur(22px) saturate(160%);
+  --glass-fill:    linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.50) 45%, rgba(255, 255, 255, 0.60) 100%);
+  --glass-film:    rgba(255, 255, 255, 0.55);
+  --glass-edge:    rgba(255, 255, 255, 0.92);
+  --glass-shine:   inset 0 1px 0 0 #ffffff, 0 0 0 1px rgba(15, 30, 60, 0.05);
+  --glass-depth:   0 10px 28px rgba(15, 30, 60, 0.12), 0 1px 3px rgba(15, 30, 60, 0.08);
+  --titlebar:      #eef2f8;
 }
 
-/* The backdrop: plain, the page's own colour (no coloured fields, no
-   bands of light): the glass shows what moves under it, as Apple's does. */
-:root[data-surface="glass"] .shell { background: var(--bg) !important; }
+/* Under everything: the map (page.js GlassBackdrop), quiet behind text. */
+:root[data-surface="glass"] .shell { background: var(--map-sea) !important; }
+.glass-back { display: none; }
+:root[data-surface="glass"] .glass-back { display: block; position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.glass-back > .wm { position: absolute; inset: 0; }
+:root[data-surface="glass"] .app-body { position: relative; z-index: 1; }
+:root[data-surface="glass"] .title-bar { position: relative; z-index: 2; }
 
-/* The glass itself. */
-:root[data-surface="glass"] :is(.b-card, .card, .b-search, .b-btn-outline, .b-seg, .nav-capsule, .b-orb) {
+/* A pane. */
+:root[data-surface="glass"] :is(.b-card, .card, .rail, .sites-panel, .pp-strip, .nav-capsule) {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-edge);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shine), var(--glass-depth);
+}
+:root[data-surface="glass"] :is(.b-card, .card) { border-radius: var(--glass-radius); }
+/* Buttons, fields and choices straight on the page: glass as well. */
+:root[data-surface="glass"] :is(.b-search, .b-btn-outline, .b-seg, .btn-ghost, .b-pill, .quick-chip) {
   background: var(--glass-fill);
   border-color: var(--glass-edge);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-  box-shadow: var(--glass-rim), var(--glass-depth);
+  -webkit-backdrop-filter: var(--glass-filter);
+  backdrop-filter: var(--glass-filter);
 }
-/* Glass on glass (a tile in a card, a chosen segment): lighter, no shadow
-   of its own, no second blur. */
-:root[data-surface="glass"] :is(.card-2, .b-seg > button[aria-checked='true']) {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.10);
-  box-shadow: var(--glass-rim);
+:root[data-surface="glass"] .quick-chip { box-shadow: inset 0 0 0 1px var(--glass-edge); }
+:root[data-surface="glass"] .quick-chip[aria-checked='true'] { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--glass-fill); box-shadow: inset 0 0 0 1px var(--accent-line); }
+:root[data-surface="glass"] .b-pill[aria-pressed='true'] { background: var(--text); border-color: var(--text); }
+:root[data-surface="glass"] :is(.b-btn-outline, .b-search, .btn-ghost:not(:disabled)):hover { background: linear-gradient(var(--surface-hover), var(--surface-hover)), var(--glass-fill); }
+/* The small tiles that stand on the page by themselves are cards too... */
+:root[data-surface="glass"] .card-2 {
+  background: var(--glass-fill); border: 1px solid var(--glass-edge); border-radius: 16px;
+  -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shine), var(--glass-depth);
 }
-:root[data-surface="glass"] :is(.b-btn-outline, .b-search):hover { background: var(--surface-hover); }
+/* ...and inside a pane everything is one film: no blur, no shadow. */
+:root[data-surface="glass"] :is(.b-card, .card, .card-2, .rail, .sites-panel, .pp-strip) :is(.b-card, .card, .card-2, .b-search, .b-btn-outline, .b-seg, .btn-ghost, .b-pill:not([aria-pressed='true']), .sites-search, .seg, .auto-row) {
+  background: var(--glass-film);
+  border-color: var(--line);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+:root[data-surface="glass"] :is(.b-card, .card, .card-2, .sites-panel) :is(.b-btn-outline, .btn-ghost:not(:disabled), .auto-row, .site-row):hover { background: var(--surface-hover); }
+:root[data-surface="glass"] :is(.sites-search, .seg) { background: var(--bg-sunk) !important; }
+:root[data-surface="glass"] :is(.b-seg > button[aria-checked='true'], .seg > button[aria-selected='true'], .rail-btn[aria-current='page']) {
+  background: var(--surface-press);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
+}
+:root[data-surface="glass"] input.field, :root[data-surface="glass"] textarea.field { background: var(--bg-sunk); }
 
-/* The tab bar floats over the page, which goes on under it. */
+/* The menu and the site list float over the map, a gap all around them. */
+:root[data-surface="glass"] .rail {
+  position: absolute; z-index: 5; inset-block: var(--glass-gap); inset-inline-end: var(--glass-gap);
+  border-radius: 24px; padding: 8px 0;
+}
+:root[data-surface="glass"] .rail-btn { border-radius: 16px; }
+:root[data-surface="glass"] .mode-dot { border-color: transparent; background-clip: padding-box; }
+:root[data-surface="glass"] [data-nav="rail"] .app-col { padding-inline-end: calc(84px + var(--glass-gap) * 2); }
+:root[data-surface="glass"] [data-nav="rail"][data-tab="control"] .app-col { padding-inline-end: 0; }
+:root[data-surface="glass"] [data-nav="rail"][data-tab="control"] .notices { padding-inline-end: calc(100px + var(--glass-gap)); }
+:root[data-surface="glass"] .pp { position: relative; }
+:root[data-surface="glass"] .sites-panel {
+  position: absolute; z-index: 3; inset-block: var(--glass-gap); inset-inline-start: var(--glass-gap); width: 292px;
+  border-radius: 24px; padding: 14px 10px 6px;
+}
+:root[data-surface="glass"] .pp-main { padding-inline: calc(292px + var(--glass-gap) * 2) calc(84px + var(--glass-gap) * 2); padding-bottom: var(--glass-gap); }
+:root[data-surface="glass"] [data-nav="rail"] .pm { padding-inline-end: calc(84px + var(--glass-gap) * 2); }
+:root[data-surface="glass"] .pp-strip { border-radius: 20px; }
+
+/* Settings' sections down the side of a wide window: a pane of their own. */
+@media (min-width: 900px) {
+  :root[data-surface="glass"] .settings-page > .b-tabs {
+    background: var(--glass-fill); border: 1px solid var(--glass-edge); border-radius: var(--glass-radius); padding: 6px;
+    -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); box-shadow: var(--glass-shine), var(--glass-depth);
+  }
+  :root[data-surface="glass"] .settings-page > .b-tabs .b-tab { border-radius: 14px; }
+  :root[data-surface="glass"] .settings-page > .b-tabs .b-tab[aria-selected='true'] { background: var(--surface-press); box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.16); }
+}
+
+/* A narrow window: the bar at the bottom floats over the page, which goes on
+   under it; what scrolls there fades into a blur toward the edge. */
 :root[data-surface="glass"] .dock { position: absolute; inset-inline: 0; bottom: 0; z-index: 20; }
-/* What scrolls under it fades into a blur toward the bottom edge (Apple's
-   scroll edge), instead of showing sharp under and below the bar. */
 :root[data-surface="glass"] .dock::before {
-  content: ''; position: absolute; inset: -28px 0 0 0; z-index: -1; pointer-events: none;
-  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  -webkit-mask-image: linear-gradient(to top, #000 45%, transparent); mask-image: linear-gradient(to top, #000 45%, transparent);
+  content: ''; position: absolute; inset: -24px 0 0 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(to top, var(--map-sea) 40%, transparent);
 }
-:root[data-surface="glass"] main#main { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
-:root[data-surface="glass"] .nav-capsule {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.06) 100%), rgba(10, 14, 24, 0.38);
-  --glass-blur: 30px;
-}
-:root[data-surface="glass"] .nav-btn[aria-current='page'] {
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 1px 1px 0 0 rgba(255, 255, 255, 0.20), inset -1px -1px 0 0 rgba(255, 255, 255, 0.06);
-}
-
-/* The round button: a lens of the same glass, its light the state's. */
-:root[data-surface="glass"] .b-orb {
-  background:
-    radial-gradient(120% 120% at 30% 22%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(255, 255, 255, 0.02) 100%);
-  border-color: color-mix(in srgb, var(--state) 42%, rgba(255, 255, 255, 0.16));
-  box-shadow: var(--glass-rim), 0 0 52px color-mix(in srgb, var(--state) 24%, transparent), var(--glass-depth);
-}
-:root[data-surface="glass"] .b-orb[data-look='off'],
-:root[data-surface="glass"] .b-orb[data-look='busy'] { border-color: var(--glass-edge); box-shadow: var(--glass-rim), var(--glass-depth); }
-:root[data-surface="glass"] .b-orb[data-look='warn'] { border-color: color-mix(in srgb, var(--warn) 42%, rgba(255, 255, 255, 0.16)); box-shadow: var(--glass-rim), 0 0 52px color-mix(in srgb, var(--warn) 24%, transparent), var(--glass-depth); }
+:root[data-surface="glass"] [data-tab="control"] .dock::before { display: none; }
+:root[data-surface="glass"] [data-nav="dock"] main#main:not(.main-full) { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+:root[data-surface="glass"] [data-nav="dock"] .pm { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+:root[data-surface="glass"] .nav-btn[aria-current='page'] { background: var(--surface-press); box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18); }
+:root[data-surface="glass"] .b-tabs[data-stuck] { background: color-mix(in srgb, var(--map-sea) 90%, transparent); }
 
 /* Filled buttons: the colour through glass, a lit top edge, no glow band. */
 :root[data-surface="glass"] .btn-primary {
-  background: linear-gradient(180deg, color-mix(in oklab, var(--accent-hover) 92%, white 8%), var(--accent));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 6px 18px color-mix(in oklab, var(--accent) 26%, transparent);
+  background: linear-gradient(180deg, color-mix(in oklab, var(--accent-solid) 88%, white 12%), var(--accent-solid));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30);
 }
 :root[data-surface="glass"] .btn-state {
   background: linear-gradient(180deg, color-mix(in oklab, var(--state-hover) 92%, white 8%), var(--state));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 6px 18px color-mix(in oklab, var(--state) 26%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30);
 }
-
-/* Glass by day: white frost over pale fields of the accent. */
-:root[data-theme="light"][data-surface="glass"] {
-  --surface:       rgba(255, 255, 255, 0.55);
-  --surface-2:     rgba(255, 255, 255, 0.42);
-  --surface-pop:   #ffffff;
-  --surface-hover: rgba(255, 255, 255, 0.78);
-  --surface-press: rgba(255, 255, 255, 0.9);
-  --line:          rgba(15, 30, 60, 0.10);
-  --line-strong:   rgba(15, 30, 60, 0.18);
-  --bg-sunk:       rgba(15, 30, 60, 0.03);
-  --glass-fill:    linear-gradient(155deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0.52) 50%, rgba(255, 255, 255, 0.44) 100%);
-  --glass-edge:    rgba(255, 255, 255, 0.85);
-  --glass-rim:     inset 1px 1px 0 0 rgba(255, 255, 255, 0.95), inset -1px -1px 0 0 rgba(255, 255, 255, 0.45);
-  --glass-depth:   0 10px 30px rgba(15, 30, 60, 0.10), 0 1px 3px rgba(15, 30, 60, 0.06);
-  --titlebar:      #eef2f9;
-}
-:root[data-theme="light"][data-surface="glass"] .shell { background: var(--bg) !important; }
-:root[data-theme="light"][data-surface="glass"] :is(.card-2, .b-seg > button[aria-checked='true']) {
-  background: rgba(255, 255, 255, 0.6);
-  border-color: rgba(255, 255, 255, 0.8);
-}
-:root[data-theme="light"][data-surface="glass"] .nav-capsule {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.55) 100%);
-}
-:root[data-theme="light"][data-surface="glass"] .nav-btn[aria-current='page'] {
-  background: rgba(255, 255, 255, 0.85);
-  box-shadow: inset 1px 1px 0 0 #fff, 0 2px 8px rgba(15, 30, 60, 0.08);
-}
-:root[data-theme="light"][data-surface="glass"] .b-orb {
-  background: radial-gradient(120% 120% at 30% 22%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.62) 55%, rgba(255, 255, 255, 0.5) 100%);
-}
-:root[data-theme="light"][data-surface="glass"] :is(.btn-primary, .btn-state) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 6px 16px color-mix(in oklab, var(--accent) 20%, transparent); }
 :root[data-theme="light"] .shell {
   background:
     radial-gradient(120% 60% at 50% -10%, rgba(2, 112, 173, 0.07), transparent 60%),
@@ -665,20 +698,14 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  :root[data-surface="glass"] :is(.b-card, .card, .card-2, .b-search, .b-btn-outline, .b-seg, .nav-capsule, .b-orb, .b-tabs) {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
   :root[data-surface="glass"] {
     --surface: #141b2c; --surface-2: #121829; --bg-sunk: #0a0e18;
-    --glass-fill: #141b2c;
+    --glass-fill: #141b2c; --glass-film: #1a2236; --glass-filter: none;
   }
-  :root[data-surface="glass"] .nav-capsule { background: #141b2c; }
   :root[data-theme="light"][data-surface="glass"] {
     --surface: #ffffff; --surface-2: #f4f7fc; --bg-sunk: #eaeff7;
-    --glass-fill: #ffffff;
+    --glass-fill: #ffffff; --glass-film: #f4f7fc; --glass-filter: none;
   }
-  :root[data-theme="light"][data-surface="glass"] .nav-capsule { background: #ffffff; }
 }
 
 /* ── Windows contrast themes (forced colours) ──
@@ -710,13 +737,7 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
   .tour-dim { background: rgba(8, 11, 18, 0.78); }
   :root[data-surface="glass"] { --surface-pop: #121a2c; }
   :root[data-theme="light"] .tour-dim { background: rgba(243, 246, 251, 0.8); }
-  :root[data-theme="light"][data-surface="glass"] .shell { background: linear-gradient(170deg, #f6f8fc 0%, #eef2f8 58%) !important; }
-  :root[data-theme="light"][data-surface="glass"] nav.nav-capsule { background: rgba(255, 255, 255, 0.9) !important; }
-  :root[data-surface="glass"] nav.nav-capsule { background: var(--titlebar) !important; }
   .nav-btn:hover::before { background: rgba(148, 163, 184, 0.10); }
-  :root[data-surface="glass"] .shell {
-    background: linear-gradient(170deg, #0d1220 0%, #080b12 58%) !important;
-  }
   :root[data-surface="glass"] .btn-primary {
     background: linear-gradient(180deg, var(--accent-solid-hover), var(--accent-solid));
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
@@ -861,13 +882,13 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .rail { width: 84px; flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
   padding: 10px 0; border-inline-start: 1px solid var(--line); background: var(--surface); overflow-y: auto; scrollbar-width: none; }
 .rail::-webkit-scrollbar { display: none; }
-.rail-btn { position: relative; width: 70px; min-height: 56px; flex: none; border-radius: 10px; display: flex; flex-direction: column;
+.rail-btn { position: relative; width: 74px; min-height: 56px; flex: none; border-radius: 10px; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 4px; padding: 6px 2px; color: var(--text-dim); transition: background-color 0.12s, color 0.12s; }
 .rail-btn:hover:not(:disabled) { background: var(--surface-hover); color: var(--text); }
 .rail-btn[aria-current='page'] { background: var(--surface-hover); color: var(--text); }
 .rail-btn[aria-current='page'] > svg { color: var(--accent); }
 .rail-btn:focus-visible { outline-offset: -2px; }
-.rail-label { font-size: 11px; line-height: 1.2; text-align: center; max-width: 66px; overflow-wrap: anywhere; }
+.rail-label { font-size: 11px; line-height: 1.2; text-align: center; max-width: 73px; overflow-wrap: anywhere; hyphens: auto; }
 .rail-btn[aria-current='page'] .rail-label { font-weight: 600; }
 .rail-sep { width: 40px; height: 1px; flex: none; background: var(--line); margin: 6px 0; }
 .rail-modes { display: flex; flex-direction: column; align-items: center; gap: 2px; }
@@ -948,6 +969,8 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .pm-notices { display: flex; flex-direction: column; gap: 10px; }
 .pm-card { margin-top: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
 .chip-modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+/* Over the map: never see-through to the names under it. */
+.quick-chip[aria-checked='true'] { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--bg); }
 .quick-chip[aria-checked='false'] { background: var(--surface); color: var(--text-dim); box-shadow: inset 0 0 0 1px var(--line-strong); }
 .quick-chip:disabled { opacity: 0.7; }
 
@@ -960,7 +983,23 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .wm { display: block; background: var(--map-sea); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .wm > .wm-svg, .wm > .wm-heat { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .wm > .wm-heat { pointer-events: none; }
-.wm-heat-hit circle { pointer-events: all; }
+.wm-heat-hit :is(circle, path) { pointer-events: all; }
+/* The countries' names, in the user's language, over the land and the heat. */
+.wm-names text { fill: var(--text-dim); stroke: var(--map-sea); stroke-opacity: 0.75; stroke-linejoin: round; paint-order: stroke;
+  direction: ltr; dominant-baseline: central; font-weight: 500; pointer-events: none; }
+.wm-names :is(text[data-home], [data-home] text:not(.wm-on)) { fill: var(--text); font-weight: 650; }
+/* Some are open in this country, in a city not known: the land tinted. */
+.wm-land path.wm-tint { fill: var(--map-lit); stroke: none; }
+/* The country the user is in: its border drawn, over the heat. */
+.wm-edge { fill: none; stroke: var(--ok); stroke-opacity: 0.55; stroke-linejoin: round; }
+.wm[data-tone='warn'] .wm-edge { stroke: var(--warn); }
+.wm[data-tone='off'] .wm-edge { stroke: var(--text-faint); }
+/* How many are open there now, after its name. */
+.wm-names text.wm-on { fill: var(--ok); font-weight: 650; }
+.wm-names circle.wm-on { fill: var(--ok); stroke-width: 0; }
+.on-count { display: inline-flex; align-items: center; gap: 5px; flex: none; margin-inline-start: 9px; padding: 3px 9px; border-radius: 9999px;
+  background: var(--ok-soft); color: var(--ok); font-size: 12px; font-weight: 650; letter-spacing: 0; line-height: 1.3; }
+.on-count::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .wm:active { cursor: grabbing; }
 .wm:focus { outline: none; }
 .wm:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
@@ -970,8 +1009,8 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .wm[data-tone='off'] .wm-home { fill: var(--map-home-off); }
 .wm-route path { stroke: var(--accent); }
 .wm-route circle { fill: var(--map-sea); stroke: var(--accent); }
-.wm-glow { fill: var(--ok); opacity: 0.12; }
-.wm-dot { fill: var(--ok); stroke: var(--map-sea); }
+.wm-glow { fill: var(--ok); opacity: 0.18; }
+.wm-dot { fill: var(--ok); stroke: #fff; }
 .wm-pulse { fill: none; stroke: var(--ok); stroke-width: 2; vector-effect: non-scaling-stroke; opacity: 0;
   transform-box: fill-box; transform-origin: center; animation: wm-pulse 2.6s ease-out infinite; }
 .wm[data-tone='warn'] :is(.wm-glow, .wm-dot) { fill: var(--warn); }
@@ -1018,10 +1057,6 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .b-tab-icon { display: none; }
 @media (min-width: 900px) { .settings-page .b-tab-icon { display: inline-flex; color: var(--text-dim); } .settings-page .b-tab[aria-selected='true'] .b-tab-icon { color: var(--accent); } }
 
-/* The glass look keeps its glass on the new pieces. */
-:root[data-surface="glass"] :is(.rail, .sites-panel, .pp-strip) {
-  background: var(--glass-fill); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%); backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-}
 @media (forced-colors: active) {
   .rail-btn[aria-current='page'], .seg > button[aria-selected='true'] { outline: 2px solid Highlight; }
   .wm-land path { fill: Canvas; stroke: CanvasText; }

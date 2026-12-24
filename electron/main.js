@@ -2085,6 +2085,8 @@ app.whenReady().then(async () => {
   presence = new Presence({
     onCount: (n) => toWindow('presence:count', n),
     where: () => homeLoc.known(),
+    // Not through the user's own server: its city is not the user's.
+    onPlace: (p) => { if (engine && engine.isActive() && !engine._upstreamFile) homeLoc.foundPlace(p); },
   });
   syncPresence();
 
@@ -2465,6 +2467,8 @@ ipcMain.handle('dpi:status', () => ({
     if (n && n.loc && !engine._upstreamFile) homeLoc.found(n.loc);
     return homeLoc.known();
   })(),
+  // ...and the city there, once known, for the dot on the map.
+  homePlace: homeLoc.place(),
   modes: modesShown(),
 }));
 /* The modes the Protection screen lists: each one this computer can have,

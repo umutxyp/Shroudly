@@ -23,7 +23,7 @@ t.ok(!fs.existsSync(path.join(ROOT, 'apple', 'Shared', 'world-map.txt')), 'the A
 const src = read('components', 'WorldMap.js');
 const body = src.slice(src.indexOf('export function parseMap'), src.indexOf('/* A gentle curve'));
 // eslint-disable-next-line no-new-func
-const parseMap = new Function(`${body.replace('export function parseMap', 'return function parseMap')}`)();
+const { parseMap } = new Function(`${body.replace(/export function/g, 'function')}; return { parseMap };`)();
 const m = parseMap(maps[0]);
 t.ok(m && m.w === 4000 && m.h === 2832, 'its plane: 4000 x 2832 (Mercator)');
 const codes = Object.keys(m.places);

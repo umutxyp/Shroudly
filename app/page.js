@@ -19,6 +19,7 @@ import { useUpdate } from '../components/useUpdate';
 import RoutesPanel from '../components/RoutesPanel';
 import QuickModes from '../components/QuickModes';
 import Toast from '../components/Toast';
+import WorldMap from '../components/WorldMap';
 import { ChartIcon, FileTextIcon, InfoIcon, RouteIcon, ShieldCheckIcon, SlidersIcon, UsersIcon } from '../components/icons';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -47,6 +48,7 @@ export default function Home() {
   const openSettings = (tab) => { setSettingsTab(tab || 'general'); setActiveTab('settings'); };
   const [toast, setToast] = useState(null);
   const wide = useRail();
+  const glass = useGlass();
   const { t, isLoaded } = useLanguage();
   const [dpiStatus, setDpiStatus] = useState({ active: false, stats: {} });
   const [version, setVersion] = useState(null);
@@ -139,7 +141,7 @@ export default function Home() {
   ];
 
   return (
-    <div className="shell" style={{ opacity: isLoaded ? 1 : 0 }}>
+    <div className="shell" data-nav={wide ? 'rail' : 'dock'} data-tab={activeTab} style={{ opacity: isLoaded ? 1 : 0 }}>
       <TitleBar />
 
       {/* No app header (the B design): each screen names itself on top;
@@ -153,6 +155,8 @@ export default function Home() {
 
       {/* The pages on the right on a wide window (names under their icons,
           then the quick switches), a tab bar at the bottom on a narrow one. */}
+      {/* The glass look: the map under everything, the panels glass over it. */}
+      {glass && <GlassBackdrop home={dpiStatus.homeLoc} place={dpiStatus.homePlace} />}
       <div className="app-body">
         <div className="app-col">
           {/* Notices sit apart from the header above them, as from the content
@@ -225,6 +229,27 @@ export default function Home() {
       )}
     </div>
   );
+}
+
+function GlassBackdrop({ home, place }) {
+  let cc = home;
+  if (!cc) { try { cc = localStorage.getItem('shroudly_mapLoc'); } catch {} }
+  const at = place && place.cc === cc ? place : null;
+  return <div className="glass-back" aria-hidden><WorldMap home={cc || null} place={at} zoom={3.4} decor /></div>;
+}
+
+/* The glass look is on (<html data-surface>, Appearance.js). */
+function useGlass() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const el = document.documentElement;
+    const read = () => setOn(el.getAttribute('data-surface') === 'glass');
+    read();
+    const m = new MutationObserver(read);
+    m.observe(el, { attributes: true, attributeFilter: ['data-surface'] });
+    return () => m.disconnect();
+  }, []);
+  return on;
 }
 
 /* Wide enough for the pages down the right side (the rail). */

@@ -12,7 +12,8 @@
  * many are open in each country and city (GET /v1/map) while the map is on
  * screen. The server holds the country, and the city Cloudflare names for the
  * connection, in memory beside the random id while it is counted, never on
- * disk. Both only while counted, like the ping itself. Requests follow the system proxy like any
+ * disk. The ping's answer says which city that is ("place"), so the dot on
+ * this user's own map is on their city, not on the country's middle. Both only while counted, like the ping itself. Requests follow the system proxy like any
  * other app traffic, so with protection on they go through Shroudly's engine.
  */
 
@@ -44,8 +45,16 @@ function call(method, path, body, timeoutMs = 10000) {
 }
 const post = (path, body, timeoutMs) => call('POST', path, body, timeoutMs);
 
+/* The server's { cc, city, lat, lon } for this country, or null. */
+function placeIn(p, cc) {
+  if (!p || p.cc !== cc || typeof p.city !== 'string' || !p.city || p.city.length > 60) return null;
+  if (!Number.isFinite(p.lat) || !Number.isFinite(p.lon) || Math.abs(p.lat) > 90 || Math.abs(p.lon) > 180) return null;
+  return { cc, city: p.city, lat: p.lat, lon: p.lon };
+}
+
 class Presence {
-  constructor({ onCount, where } = {}) {
+  constructor({ onCount, where, onPlace } = {}) {
+    this.onPlace = onPlace || (() => {});
     this.where = where || (() => null);
     this.id = crypto.randomUUID();
     this.online = null;
@@ -63,6 +72,7 @@ class Presence {
       const cc = this.where();
       const r = await post('/v1/ping', /^[A-Z]{2}$/.test(cc || '') ? { id: this.id, cc } : { id: this.id });
       if (Number.isFinite(r.online)) { this.online = r.online; this.onCount(this.online); }
+      if (cc && !this.stopped) { const at = placeIn(r.place, cc); if (at) this.onPlace(at); }
       next = Math.min(MAX_INTERVAL_S, Math.max(MIN_INTERVAL_S, Number(r.interval) || 60));
     } catch { /* offline or blocked: keep the last count, try again soon */ }
     if (!this.stopped) this.timer = setTimeout(() => this._ping(), next * 1000);
@@ -114,4 +124,5 @@ class Presence {
   }
 }
 
+Presence.placeIn = placeIn;
 module.exports = Presence;
