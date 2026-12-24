@@ -173,6 +173,96 @@ ctl() { sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd $1" >
 fault() { sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd test --es what $1" >/dev/null; }
 vpn_up() { grep -q "198.18.0.1" <<<"$(sh_ "ip addr")"; }
 
+# ── what is on the screen ─────────────────────────────────────────────────
+ui_has() { sh_ "uiautomator dump /sdcard/ui.xml" >/dev/null; grep -q -- "$1" <<<"$(sh_ "cat /sdcard/ui.xml")"; }
+# The rows are at the bottom, more than a small screen shows at once: from
+# the top, a little further down each time until the text is on screen. The
+# About tab grew (Logs, Follow, donations): on API 28's small screen ten
+# steps no longer reached "Release notes", so up to thirty.
+ui_seek() {
+  local i
+  for _ in 1 2 3; do sh_ "input swipe 160 150 160 600 200" >/dev/null; done
+  for i in $(seq 1 30); do
+    ui_has "$1" && return 0
+    sh_ "input swipe 160 450 160 250 400" >/dev/null
+    sleep 1
+  done
+  return 1
+}
+# The middle of the first node in the last dump whose attributes match $1.
+ui_center() {
+  local bounds
+  bounds="$(grep -o "$1"'[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' <<<"$(sh_ "cat /sdcard/ui.xml")" | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | head -1)"
+  sed 's/\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]/\1 \2 \3 \4/' <<<"$bounds" | awk '{ print int(($1+$3)/2), int(($2+$4)/2) }'
+}
+
+# ── Screenshots for a layout review ────────────────────────────────────────
+# SHROUDLY_SHOTS=1: after the checks, on a small phone, a usual phone and a
+# tablet upright and on its side, in English, Turkish, Persian (right to
+# left) and German, and with large text. SHROUDLY_SHOTS=only: no checks, one
+# size (SHROUDLY_SIZE), Turkish, and Persian once. Both in the phone's light
+# and dark look (the app follows it), with solid cards and with glass.
+# Pictures only: nothing is checked here (android/smoke-out/shots).
+shot() { sleep 2; adb_ exec-out screencap -p > "$SHOTS/$1.png" 2>/dev/null || true; }
+tap_id() { ui_has "resource-id=\"$PKG:id/$1\"" || return 1; sh_ "input tap $(ui_center "resource-id=\"$PKG:id/$1\"")" >/dev/null; sleep 2; }
+surface() { sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd surface --es kind $1" >/dev/null; sleep 1; }
+# Up the middle of the page, whatever the size (w, h: the screen's).
+scroll_down() { sh_ "input swipe $((w / 2)) $((h * 7 / 10)) $((w / 2)) $((h * 2 / 10)) 400" >/dev/null; }
+# One size, look, surface and language: every page.
+pages() {
+  local size="$1" look="$2" glass="$3" lang="$4" tag
+  sh_ "wm size ${size%%:*}; wm density ${size##*:}" >/dev/null
+  w=${size%%x*}; h=${size#*x}; h=${h%%:*}
+  sh_ "cmd uimode night $look" >/dev/null 2>&1
+  sh_ "cmd locale set-app-locales $PKG --locales $lang" >/dev/null 2>&1
+  surface "$glass"
+  sh_ "am force-stop $PKG" >/dev/null; ctl start; sleep 6
+  sh_ "cmd statusbar collapse" >/dev/null 2>&1
+  sh_ "am start -W -n $PKG/.MainActivity" >/dev/null; tag="${size%%:*}-$lang-$([ "$look" = yes ] && echo dark || echo light)-$glass"
+  sleep 3
+  shot "$tag-main"; scroll_down; shot "$tag-main-scrolled"
+  # The other tabs of the bottom bar, then back.
+  tap_id "tabStats" && shot "$tag-stats"
+  tap_id "tabRoutes" && shot "$tag-routes"
+  tap_id "tabLogs" && shot "$tag-logs"
+  tap_id "tabProtection"
+  # The other screens are not exported: opened from the window, as a person would.
+  tap_id "connectionsTile" && { shot "$tag-connections"; sh_ "input keyevent KEYCODE_BACK" >/dev/null; sleep 1; }
+  ui_seek "resource-id=\"$PKG:id/followRow\"" && tap_id "followRow" && { shot "$tag-follow"; sh_ "input keyevent KEYCODE_BACK" >/dev/null; sleep 1; }
+  # Back to the top with swipes from the middle: one from the top edge
+  # pulls the notification shade down on Android 15 and later, where the
+  # window is drawn under the status bar.
+  for _ in 1 2 3; do sh_ "input swipe $((w / 2)) $((h * 4 / 10)) $((w / 2)) $((h * 8 / 10)) 200" >/dev/null; done
+  sh_ "cmd statusbar collapse" >/dev/null 2>&1
+  { tap_id "settingsTop" || tap_id "tabSettings"; } && { shot "$tag-settings"; sh_ "input keyevent KEYCODE_BACK" >/dev/null; sleep 1; }
+  return 0
+}
+take_shots() {
+  local size look glass lang
+  SHOTS="$(dirname "$0")/../smoke-out/shots"; mkdir -p "$SHOTS"
+  if [ "$SHROUDLY_SHOTS" = only ]; then
+    size="${SHROUDLY_SIZE:-1080x2400:420}"
+    for look in yes no; do for glass in glass solid; do pages "$size" $look $glass tr; done; done
+    pages "$size" yes glass fa
+  else
+    for size in "720x1280:320" "1080x2400:420" "1600x2560:320" "2560x1600:320"; do
+      for look in no yes; do
+        for lang in en tr fa de; do pages "$size" $look "$([ $lang = tr ] || [ $lang = fa ] && echo glass || echo solid)" $lang; done
+      done
+    done
+    surface solid
+    sh_ "cmd uimode night no" >/dev/null 2>&1
+    sh_ "wm size 1080x2400; wm density 420; settings put system font_scale 1.3" >/dev/null; w=1080; h=2400
+    sh_ "cmd locale set-app-locales $PKG --locales en" >/dev/null 2>&1
+    sh_ "am force-stop $PKG" >/dev/null; ctl start; sleep 4
+    sh_ "am start -W -n $PKG/.MainActivity" >/dev/null; shot "large-text-main"; scroll_down; shot "large-text-main-scrolled"
+    sh_ "settings put system font_scale 1.0" >/dev/null
+  fi
+  surface solid
+  sh_ "cmd uimode night no; wm size reset; wm density reset" >/dev/null 2>&1
+  say "screenshots in $SHOTS: $(ls "$SHOTS" | wc -l | tr -d ' ')"
+}
+
 # ── emulator ─────────────────────────────────────────────────────────────
 IMAGE="system-images;android-$API;$TAG;$ABI"
 "$ADB" start-server >/dev/null
@@ -184,7 +274,7 @@ else
   # The screenshots need a screen as big as a tablet's: Android draws no more
   # than twice the real one, and a picture is only as sharp as it. The checks
   # run at the usual 320x640 all the same (below).
-  SKIN=""; [ "${SHROUDLY_SHOTS:-0}" = 1 ] && SKIN="-skin 1600x2560"
+  SKIN=""; [ "${SHROUDLY_SHOTS:-0}" != 0 ] && SKIN="-skin 1600x2560"
   # shellcheck disable=SC2086
   "$EMULATOR" -avd "$AVD" $SKIN -port "$PORT" -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \
     -no-snapshot -no-metrics > "$OUT/emulator.txt" 2>&1 &
@@ -195,7 +285,7 @@ fi
 boot_done() { [ "$(sh_ getprop sys.boot_completed)" = 1 ]; }
 wait_for 600 boot_done || fail "emulator did not finish booting"
 say "booted: $(sh_ getprop ro.build.fingerprint)"
-[ "${SHROUDLY_SHOTS:-0}" = 1 ] && sh_ "wm size 320x640; wm density 160" >/dev/null
+[ "${SHROUDLY_SHOTS:-0}" != 0 ] && sh_ "wm size 320x640; wm density 160" >/dev/null
 SDK="$(sh_ getprop ro.build.version.sdk | tr -dc 0-9)"
 # Android 8 has netcat in toybox but no "nc" of its own.
 NC="$(sh_ 'command -v nc >/dev/null 2>&1 && echo nc || echo toybox nc')"
@@ -247,6 +337,13 @@ wait_for 60 has_log "Protection on" || fail "protection did not come on"
 say "$(applog | grep -m1 'Protection on' | sed 's/.*: Protection/Protection/')"
 grep -q "198.18.0.1" <<<"$(sh_ "ip addr show tun0")" || fail "no VPN interface"
 say "VPN interface tun0 is up"
+
+# ── only the pictures (SHROUDLY_SHOTS=only) ───────────────────────────────
+if [ "${SHROUDLY_SHOTS:-0}" = only ]; then
+  sleep 10   # the map's numbers and the phone's own city come with the first ping
+  take_shots
+  exit 0
+fi
 
 # ── through the VPN ──────────────────────────────────────────────────────
 ip="$(resolved)"
@@ -867,21 +964,6 @@ window() {
 }
 # The links and Share logs are on the About tab, as on the desktop.
 about_tab() { sh_ "am start -W -n $PKG/.MainActivity --es me.codeshare.shroudly.TAB ABOUT" >/dev/null; sleep 2; }
-ui_has() { sh_ "uiautomator dump /sdcard/ui.xml" >/dev/null; grep -q -- "$1" <<<"$(sh_ "cat /sdcard/ui.xml")"; }
-# The rows are at the bottom, more than a small screen shows at once: from
-# the top, a little further down each time until the text is on screen. The
-# About tab grew (Logs, Follow, donations): on API 28's small screen ten
-# steps no longer reached "Release notes", so up to thirty.
-ui_seek() {
-  local i
-  for _ in 1 2 3; do sh_ "input swipe 160 150 160 600 200" >/dev/null; done
-  for i in $(seq 1 30); do
-    ui_has "$1" && return 0
-    sh_ "input swipe 160 450 160 250 400" >/dev/null
-    sleep 1
-  done
-  return 1
-}
 # A phone proxy where nothing runs (a proxy app that has gone): the window
 # says so, with a way to Wi-Fi settings.
 sh_ "settings put global http_proxy 127.0.0.1:1" >/dev/null
@@ -907,12 +989,6 @@ say "installed by Google Play: no GitHub update check, links the source code ins
 # "Share logs": the row is there; it says first who to send the log to and
 # that it names the sites (with the choice to leave them out), then opens
 # Android's share sheet.
-# The middle of the first node in the last dump whose attributes match $1.
-ui_center() {
-  local bounds
-  bounds="$(grep -o "$1"'[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' <<<"$(sh_ "cat /sdcard/ui.xml")" | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | head -1)"
-  sed 's/\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]/\1 \2 \3 \4/' <<<"$bounds" | awk '{ print int(($1+$3)/2), int(($2+$4)/2) }'
-}
 wait_for 40 ui_seek 'text="Share logs"' || fail "no Share logs row"
 sh_ "input tap $(ui_center 'text="Share logs"')" >/dev/null
 # The dialog: its message, and the button that leaves the sites out (by id:
@@ -956,55 +1032,8 @@ wait_for 20 eval '! ui_has "start crash test"' || fail "Try again did not open t
 sh_ "settings delete global hide_error_dialogs" >/dev/null
 say "two crashes at the start: what happened is shown and can be shared, and Try again opens the window"
 
-# ── Screenshots for a layout review (SHROUDLY_SHOTS=1) ─────────────────────
-# Protection on, then the main screen (top and scrolled), Settings,
-# Connections and Follow on a small phone, a usual phone and a tablet upright and on its side, in
-# English, Turkish, Persian (right to left) and German, in the phone's light
-# and dark look (the app follows it), and with large text.
-# Pictures only: nothing is checked here (android/smoke-out/shots).
-if [ "${SHROUDLY_SHOTS:-0}" = 1 ]; then
-  out="$(dirname "$0")/../smoke-out/shots"; mkdir -p "$out"
-  ctl start; sleep 8
-  shot() { sleep 2; adb_ exec-out screencap -p > "$out/$1.png" 2>/dev/null || true; }
-  tap_id() { ui_has "resource-id=\"$PKG:id/$1\"" || return 1; sh_ "input tap $(ui_center "resource-id=\"$PKG:id/$1\"")" >/dev/null; sleep 2; }
-  # Up the middle of the page, whatever the size (w, h: the screen's).
-  scroll_down() { sh_ "input swipe $((w / 2)) $((h * 7 / 10)) $((w / 2)) $((h * 2 / 10)) 400" >/dev/null; }
-  for size in "720x1280:320" "1080x2400:420" "1600x2560:320" "2560x1600:320"; do
-    sh_ "wm size ${size%%:*}; wm density ${size##*:}" >/dev/null
-    w=${size%%x*}; h=${size#*x}; h=${h%%:*}
-    for look in no yes; do
-    sh_ "cmd uimode night $look" >/dev/null 2>&1
-    for lang in en tr fa de; do
-      sh_ "cmd locale set-app-locales $PKG --locales $lang" >/dev/null 2>&1
-      sh_ "am force-stop $PKG" >/dev/null; ctl start; sleep 4
-      sh_ "cmd statusbar collapse" >/dev/null 2>&1
-      sh_ "am start -W -n $PKG/.MainActivity" >/dev/null; tag="${size%%:*}-$lang-$([ $look = yes ] && echo dark || echo light)"
-      shot "$tag-main"; scroll_down; shot "$tag-main-scrolled"
-      # The other tabs of the bottom bar (Statistics, Logs), then back.
-      tap_id "tabStats" && shot "$tag-stats"
-      tap_id "tabRoutes" && shot "$tag-routes"
-      tap_id "tabLogs" && shot "$tag-logs"
-      tap_id "tabProtection"
-      # The other screens are not exported: opened from the window, as a person would.
-      tap_id "connectionsTile" && shot "$tag-connections"; sh_ "input keyevent KEYCODE_BACK" >/dev/null; sleep 1
-      ui_seek "resource-id=\"$PKG:id/followRow\"" && tap_id "followRow" && shot "$tag-follow"; sh_ "input keyevent KEYCODE_BACK" >/dev/null; sleep 1
-      # Back to the top with swipes from the middle: one from the top edge
-      # pulls the notification shade down on Android 15 and later, where the
-      # window is drawn under the status bar.
-      for _ in 1 2 3; do sh_ "input swipe $((w / 2)) $((h * 4 / 10)) $((w / 2)) $((h * 8 / 10)) 200" >/dev/null; done
-      sh_ "cmd statusbar collapse" >/dev/null 2>&1
-      tap_id "settingsTop" && shot "$tag-settings"; sh_ "input keyevent KEYCODE_BACK" >/dev/null; sleep 1
-    done
-    done
-  done
-  sh_ "cmd uimode night no" >/dev/null 2>&1
-  sh_ "wm size 1080x2400; wm density 420; settings put system font_scale 1.3" >/dev/null; w=1080; h=2400
-  sh_ "cmd locale set-app-locales $PKG --locales en" >/dev/null 2>&1
-  sh_ "am force-stop $PKG" >/dev/null; ctl start; sleep 4
-  sh_ "am start -W -n $PKG/.MainActivity" >/dev/null; shot "large-text-main"; scroll_down; shot "large-text-main-scrolled"
-  sh_ "settings put system font_scale 1.0; wm size reset; wm density reset" >/dev/null
-  say "screenshots in $out: $(ls "$out" | wc -l | tr -d ' ')"
-fi
+# ── Screenshots for a layout review (take_shots) ──────────────────────────
+if [ "${SHROUDLY_SHOTS:-0}" = 1 ]; then ctl start; sleep 8; take_shots; fi
 
 # ── the APK people download (--release) ─────────────────────────────────
 # Everything above is the debug build; what is released has been through R8
@@ -1032,6 +1061,23 @@ if [ -n "$RELEASE" ]; then
     sh_ "am force-stop $PKG" >/dev/null
   done
   sh_ "cmd uimode night no" >/dev/null 2>&1 || true
+  # The glass look too (Settings has it; set here in the app's own file, as
+  # root: these images allow it).
+  prefs="/data/data/$PKG/shared_prefs/settings.xml"
+  adb_ root >/dev/null 2>&1 || true; sleep 3; adb_ wait-for-device
+  if [ "$(sh_ "id -u")" = 0 ] && grep -q '</map>' <<<"$(sh_ "cat $prefs")"; then
+    # Written back into the same file: it stays the app's own.
+    sh_ "am force-stop $PKG; sed '/name=\"surface\"/d; s#</map>#<string name=\"surface\">glass</string></map>#' $prefs > /data/local/tmp/s.xml; cat /data/local/tmp/s.xml > $prefs; rm /data/local/tmp/s.xml" >/dev/null
+    grep -q '"surface">glass' <<<"$(sh_ "cat $prefs")" || fail "the glass look could not be set: $(sh_ "cat $prefs" | head -5)"
+    for t in PROTECTION ROUTES STATS LOGS ABOUT; do
+      sh_ "am start -W -n $PKG/.MainActivity --es me.codeshare.shroudly.TAB $t" >/dev/null; sleep 2
+      ! crashed || { adb_ logcat -b crash -d | tail -40; fail "the release APK crashed on its $t page in the glass look"; }
+      [ -n "$(sh_ "pidof $PKG")" ] || fail "the release APK is not running after opening its $t page in the glass look"
+    done
+    say "the release APK in the glass look: every page opens"
+  else
+    say "the release APK in the glass look: not tried (this image gives no root, or no settings file yet)"
+  fi
   rm -f "$OUT/release-test.apk"
   say "the release APK opens and stays up on every page, light and dark"
 fi

@@ -18,6 +18,7 @@ import android.os.Bundle
  * "exclude" (extra "pkg", empty for none) sets "Apps that skip Shroudly".
  * "dns" (extras "kind" and "server"; no kind: automatic; "strict": "true"
  * for "Only this server") sets "DNS server".
+ * "surface" (extra "kind": "glass" or "solid") sets "Liquid glass".
  */
 class DebugControlActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,6 +37,8 @@ class DebugControlActivity : Activity() {
                 AdBlock.setEnabled(this, intent.getStringExtra("cmd") == "adblock-on")
                 Protector.tell(this, ShroudlyVpnService.ACTION_ADBLOCK)
             }
+            // Solid cards or glass, as Settings sets it (extra "kind").
+            "surface" -> Glass.set(this, intent.getStringExtra("kind") == "glass")
             // "Apps that skip Shroudly", as Settings sets it: one package, or none.
             "exclude" -> {
                 val pkg = intent.getStringExtra("pkg")
