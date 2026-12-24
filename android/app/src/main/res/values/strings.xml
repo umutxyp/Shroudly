@@ -418,7 +418,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">The map shows where Shroudly is open right now, as a heat map by country and city: only numbers, nothing about anyone.\nThe map can be dragged and zoomed with your fingers; a double tap puts it back.\nTablets: the site list, the map and the menu side by side.</string>
+    <string name="whatsNewAndroid">The map names the countries in your language and shows, in green, how many have Shroudly open in each right now: only numbers, nothing about anyone.\nYour dot is on your own city now, not in the middle of the country.\nThe map can be dragged and zoomed with your fingers; a double tap puts it back.\nLiquid glass is made anew: the map lies under every page, and the menu, cards and panels are panes of glass over it.\nTablets: the site list, the map and the menu side by side.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
     <string name="youAreIn">You are here</string>

@@ -298,8 +298,8 @@
 "upload" = "Upload";
 "uptime" = "Uptime";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "The map shows where Shroudly is open right now, as a heat map by country and city: only numbers, nothing about anyone.\niPad: the site list, the map and the menu side by side.";
-"whatsNewMac" = "The map shows where Shroudly is open right now, as a heat map by country and city: only numbers, nothing about anyone.\nThe window opens wide now: the site list, the map and the menu side by side. It opens at the size you last gave it.";
+"whatsNewApple" = "The map names the countries in your language and shows, in green, how many have Shroudly open in each right now: only numbers, nothing about anyone.\nYour dot is on your own city now, not in the middle of the country.\nThe map can be dragged and zoomed with your fingers; a double tap puts it back.\nLiquid glass is made anew: the map lies under every page, and the menu, cards and panels are panes of glass over it.\niPad: the site list, the map and the menu side by side.";
+"whatsNewMac" = "The map names the countries in your language and shows, in green, how many have Shroudly open in each right now: only numbers, nothing about anyone.\nYour dot is on your own city now, not in the middle of the country.\nThe map can be dragged and zoomed with the mouse, the wheel or your fingers; a double click puts it back.\nLiquid glass is made anew: the map lies under every page, and the menu, cards and panels are panes of glass over it.\nThe window opens wide now: the site list, the map and the menu side by side. It opens at the size you last gave it.";
 "whatsNewOk" = "Got it";
 "whatsNewTitle" = "What's new in {version}";
 "youAreIn" = "You are here";

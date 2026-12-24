@@ -418,7 +418,7 @@
     <string name="upload">Unggah</string>
     <string name="uptime">Waktu aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Peta menunjukkan di mana Shroudly sedang terbuka saat ini, sebagai peta panas per negara dan kota: hanya angka, tidak ada apa pun tentang siapa pun.\nPeta bisa digeser dan diperbesar dengan jari; ketuk dua kali mengembalikannya.\nTablet: daftar situs, peta, dan menu berdampingan.</string>
+    <string name="whatsNewAndroid">Peta menuliskan nama negara dalam bahasamu dan menunjukkan dengan warna hijau berapa yang sedang membuka Shroudly di tiap negara: hanya angka, tidak ada apa pun tentang siapa pun.\nTitikmu sekarang ada di kotamu sendiri, bukan di tengah negara.\nPeta bisa digeser dan diperbesar dengan jari; ketuk dua kali mengembalikannya.\nKaca cair dibuat ulang: peta ada di bawah setiap halaman, dan menu, kartu, serta panel adalah lembaran kaca di atasnya.\nTablet: daftar situs, peta, dan menu berdampingan.</string>
     <string name="whatsNewOk">Mengerti</string>
     <string name="whatsNewTitle">Yang baru di {version}</string>
     <string name="youAreIn">Anda di sini</string>

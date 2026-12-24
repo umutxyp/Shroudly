@@ -298,8 +298,8 @@
 "upload" = "Tải lên";
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
-"whatsNewApple" = "Bản đồ cho thấy Shroudly đang mở ở đâu ngay lúc này, dạng bản đồ nhiệt theo quốc gia và thành phố: chỉ có con số, không có gì về bất kỳ ai.\niPad: danh sách trang, bản đồ và menu cạnh nhau.";
-"whatsNewMac" = "Bản đồ cho thấy Shroudly đang mở ở đâu ngay lúc này, dạng bản đồ nhiệt theo quốc gia và thành phố: chỉ có con số, không có gì về bất kỳ ai.\nCửa sổ giờ mở rộng: danh sách trang, bản đồ và menu cạnh nhau. Cửa sổ mở theo kích thước bạn đặt lần cuối.";
+"whatsNewApple" = "Bản đồ ghi tên các nước bằng ngôn ngữ của bạn và cho thấy bằng màu xanh lá có bao nhiêu người đang mở Shroudly ở mỗi nước: chỉ có con số, không có gì về bất kỳ ai.\nChấm của bạn giờ nằm ở chính thành phố của bạn, không phải giữa đất nước.\nCó thể kéo và phóng to bản đồ bằng ngón tay; chạm đúp để đưa về chỗ cũ.\nHiệu ứng kính được làm lại: bản đồ nằm dưới mọi trang, còn menu, thẻ và bảng là những tấm kính phía trên.\niPad: danh sách trang, bản đồ và menu cạnh nhau.";
+"whatsNewMac" = "Bản đồ ghi tên các nước bằng ngôn ngữ của bạn và cho thấy bằng màu xanh lá có bao nhiêu người đang mở Shroudly ở mỗi nước: chỉ có con số, không có gì về bất kỳ ai.\nChấm của bạn giờ nằm ở chính thành phố của bạn, không phải giữa đất nước.\nCó thể kéo và phóng to bản đồ bằng chuột, con lăn hoặc ngón tay; nhấp đúp để đưa về chỗ cũ.\nHiệu ứng kính được làm lại: bản đồ nằm dưới mọi trang, còn menu, thẻ và bảng là những tấm kính phía trên.\nCửa sổ giờ mở rộng: danh sách trang, bản đồ và menu cạnh nhau. Cửa sổ mở theo kích thước bạn đặt lần cuối.";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";
 "youAreIn" = "Bạn ở đây";

@@ -298,8 +298,8 @@
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Xəritə Shroudly-nin hazırda harada açıq olduğunu ölkə və şəhər üzrə istilik xəritəsi kimi göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.\niPad: sayt siyahısı, xəritə və menyu yan-yana.";
-"whatsNewMac" = "Xəritə Shroudly-nin hazırda harada açıq olduğunu ölkə və şəhər üzrə istilik xəritəsi kimi göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.\nPəncərə indi geniş açılır: sayt siyahısı, xəritə və menyu yan-yana. O, son verdiyiniz ölçüdə açılır.";
+"whatsNewApple" = "Xəritə ölkələrin adını sənin dilində yazır və hər ölkədə hazırda neçə nəfərdə Shroudly-nin açıq olduğunu yaşılla göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.\nNöqtən artıq ölkənin ortasında deyil, öz şəhərindədir.\nXəritəni barmaqla sürüşdürüb yaxınlaşdırmaq olar; iki dəfə toxunanda yerinə qayıdır.\nMaye şüşə yenidən hazırlandı: xəritə hər səhifənin altındadır, menyu, kartlar və panellər onun üstündəki şüşə lövhələrdir.\niPad: sayt siyahısı, xəritə və menyu yan-yana.";
+"whatsNewMac" = "Xəritə ölkələrin adını sənin dilində yazır və hər ölkədə hazırda neçə nəfərdə Shroudly-nin açıq olduğunu yaşılla göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.\nNöqtən artıq ölkənin ortasında deyil, öz şəhərindədir.\nXəritəni siçan, təkər və ya barmaqla sürüşdürüb yaxınlaşdırmaq olar; iki dəfə klikləyəndə yerinə qayıdır.\nMaye şüşə yenidən hazırlandı: xəritə hər səhifənin altındadır, menyu, kartlar və panellər onun üstündəki şüşə lövhələrdir.\nPəncərə indi geniş açılır: sayt siyahısı, xəritə və menyu yan-yana. O, son verdiyiniz ölçüdə açılır.";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";
 "youAreIn" = "Buradasınız";

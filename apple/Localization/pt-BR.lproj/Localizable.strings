@@ -298,8 +298,8 @@
 "upload" = "Enviado";
 "uptime" = "Tempo ativo";
 "versionLabel" = "Versão {version}";
-"whatsNewApple" = "O mapa mostra onde o Shroudly está aberto agora, como mapa de calor por país e cidade: só números, nada sobre ninguém.\niPad: a lista de sites, o mapa e o menu lado a lado.";
-"whatsNewMac" = "O mapa mostra onde o Shroudly está aberto agora, como mapa de calor por país e cidade: só números, nada sobre ninguém.\nA janela agora abre larga: a lista de sites, o mapa e o menu lado a lado. Ela abre no último tamanho que você deu.";
+"whatsNewApple" = "O mapa escreve os países no seu idioma e mostra em verde quantos têm o Shroudly aberto em cada um agora: só números, nada sobre ninguém.\nSeu ponto agora fica na sua própria cidade, não no meio do país.\nO mapa pode ser arrastado e ampliado com os dedos; um toque duplo o coloca de volta.\nO vidro líquido foi refeito: o mapa fica sob cada página, e o menu, os cartões e os painéis são placas de vidro sobre ele.\niPad: a lista de sites, o mapa e o menu lado a lado.";
+"whatsNewMac" = "O mapa escreve os países no seu idioma e mostra em verde quantos têm o Shroudly aberto em cada um agora: só números, nada sobre ninguém.\nSeu ponto agora fica na sua própria cidade, não no meio do país.\nO mapa pode ser arrastado e ampliado com o mouse, a roda ou os dedos; um clique duplo o coloca de volta.\nO vidro líquido foi refeito: o mapa fica sob cada página, e o menu, os cartões e os painéis são placas de vidro sobre ele.\nA janela agora abre larga: a lista de sites, o mapa e o menu lado a lado. Ela abre no último tamanho que você deu.";
 "whatsNewOk" = "Entendi";
 "whatsNewTitle" = "Novidades da {version}";
 "youAreIn" = "Você está aqui";

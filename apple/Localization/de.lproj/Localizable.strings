@@ -298,8 +298,8 @@
 "upload" = "Gesendet";
 "uptime" = "Laufzeit";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Die Karte zeigt als Heatmap nach Land und Stadt, wo Shroudly gerade offen ist: nur Zahlen, nichts über Personen.\niPad: Websiteliste, Karte und Menü nebeneinander.";
-"whatsNewMac" = "Die Karte zeigt als Heatmap nach Land und Stadt, wo Shroudly gerade offen ist: nur Zahlen, nichts über Personen.\nDas Fenster öffnet sich jetzt breit: Websiteliste, Karte und Menü nebeneinander. Es öffnet sich in der zuletzt gewählten Größe.";
+"whatsNewApple" = "Die Karte nennt die Länder in deiner Sprache und zeigt in Grün, bei wie vielen Shroudly dort gerade offen ist: nur Zahlen, nichts über Personen.\nDein Punkt sitzt jetzt auf deiner eigenen Stadt, nicht in der Mitte des Landes.\nDie Karte lässt sich mit den Fingern verschieben und zoomen; ein Doppeltippen setzt sie zurück.\nFlüssiges Glas ist neu gemacht: Die Karte liegt unter jeder Seite, und Menü, Karten und Leisten sind Glasscheiben darüber.\niPad: Websiteliste, Karte und Menü nebeneinander.";
+"whatsNewMac" = "Die Karte nennt die Länder in deiner Sprache und zeigt in Grün, bei wie vielen Shroudly dort gerade offen ist: nur Zahlen, nichts über Personen.\nDein Punkt sitzt jetzt auf deiner eigenen Stadt, nicht in der Mitte des Landes.\nDie Karte lässt sich mit Maus, Mausrad oder Fingern verschieben und zoomen; ein Doppelklick setzt sie zurück.\nFlüssiges Glas ist neu gemacht: Die Karte liegt unter jeder Seite, und Menü, Karten und Leisten sind Glasscheiben darüber.\nDas Fenster öffnet sich jetzt breit: Websiteliste, Karte und Menü nebeneinander. Es öffnet sich in der zuletzt gewählten Größe.";
 "whatsNewOk" = "Verstanden";
 "whatsNewTitle" = "Neu in {version}";
 "youAreIn" = "Du bist hier";

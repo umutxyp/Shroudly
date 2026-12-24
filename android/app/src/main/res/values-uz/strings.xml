@@ -418,7 +418,7 @@
     <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Xarita Shroudly hozir qayerlarda ochiqligini mamlakat va shahar bo‘yicha issiqlik xaritasi qilib ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.\nXaritani barmoq bilan surish va yaqinlashtirish mumkin; ikki marta tegilsa, joyiga qaytadi.\nPlanshetlar: saytlar ro‘yxati, xarita va menyu yonma-yon.</string>
+    <string name="whatsNewAndroid">Xarita mamlakatlar nomini sizning tilingizda yozadi va har birida hozir nechta odamda Shroudly ochiqligini yashil rangda ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.\nNuqtangiz endi mamlakat o‘rtasida emas, o‘z shahringizda.\nXaritani barmoq bilan surish va yaqinlashtirish mumkin; ikki marta tegilsa, joyiga qaytadi.\nSuyuq shisha qaytadan yasaldi: xarita har bir sahifa ostida turadi, menyu, kartalar va panellar esa uning ustidagi shisha plitalardir.\nPlanshetlar: saytlar ro‘yxati, xarita va menyu yonma-yon.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
     <string name="youAreIn">Siz shu yerdasiz</string>

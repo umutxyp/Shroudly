@@ -298,8 +298,8 @@
 "upload" = "Envoi";
 "uptime" = "Durée d’activité";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "La carte montre où Shroudly est ouvert en ce moment, en carte de chaleur par pays et par ville : seulement des nombres, rien sur personne.\niPad : la liste des sites, la carte et le menu côte à côte.";
-"whatsNewMac" = "La carte montre où Shroudly est ouvert en ce moment, en carte de chaleur par pays et par ville : seulement des nombres, rien sur personne.\nLa fenêtre s'ouvre maintenant en large : la liste des sites, la carte et le menu côte à côte. Elle s'ouvre à la dernière taille choisie.";
+"whatsNewApple" = "La carte nomme les pays dans votre langue et montre en vert combien ont Shroudly ouvert dans chacun en ce moment : seulement des nombres, rien sur personne.\nVotre point est maintenant sur votre propre ville, plus au milieu du pays.\nLa carte se déplace et se zoome au doigt ; un double appui la remet en place.\nLe verre liquide est refait : la carte est sous chaque page, et le menu, les cartes et les panneaux sont des plaques de verre posées dessus.\niPad : la liste des sites, la carte et le menu côte à côte.";
+"whatsNewMac" = "La carte nomme les pays dans votre langue et montre en vert combien ont Shroudly ouvert dans chacun en ce moment : seulement des nombres, rien sur personne.\nVotre point est maintenant sur votre propre ville, plus au milieu du pays.\nLa carte se déplace et se zoome à la souris, à la molette ou au doigt ; un double clic la remet en place.\nLe verre liquide est refait : la carte est sous chaque page, et le menu, les cartes et les panneaux sont des plaques de verre posées dessus.\nLa fenêtre s'ouvre maintenant en large : la liste des sites, la carte et le menu côte à côte. Elle s'ouvre à la dernière taille choisie.";
 "whatsNewOk" = "Compris";
 "whatsNewTitle" = "Nouveautés de la {version}";
 "youAreIn" = "Vous êtes ici";
