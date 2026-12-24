@@ -39,6 +39,8 @@ open class MainActivity : Activity() {
         private const val KEY_NOTIFICATIONS_LATER = "notificationsLater"
         // How long the window has been up before a store card may show.
         private const val STORE_CARD_AFTER_MS = 3000L
+        // Under this many dp a screen is too low for a message and the numbers above Stop (a TV has 540).
+        private const val LOW_DP = 560
         /* Start protection as soon as the window is up (from the tile). */
         const val EXTRA_START = "start"
         /* Install the update Google Play has downloaded (PlayUpdates' notice). */
@@ -970,7 +972,9 @@ open class MainActivity : Activity() {
         }
 
         val tv = Tv.isTv(this)
-        renderTiles(on && !proxyIdle && !busy)
+        // On a low screen (a TV) a message takes the numbers' place, or Stop went under the bar; Stats has them.
+        val room = detail.visibility != View.VISIBLE || resources.configuration.screenHeightDp >= LOW_DP
+        renderTiles(on && !proxyIdle && !busy && room)
         renderNet()
         renderHome(on, busy, on && !problem)
         renderChips()

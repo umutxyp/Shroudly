@@ -102,6 +102,24 @@ for (const dir of ['App', 'Shared']) {
 }
 t.ok(!missing.length, `Apple: every key a tr(a ? "x" : "y") names is in Localizable.strings${missing.length ? ` (${missing.slice(0, 5).join(', ')})` : ''}`);
 
+// Android and Apple lay a text out by its first letter: a sentence of a
+// right-to-left language beginning with "Shroudly" needs the mark before it
+// (gen-strings.js, both), or its words stand in the wrong order.
+{
+  const RTL = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
+  const wrong = []; let marked = 0;
+  for (const c of ['ar', 'fa', 'he', 'ps', 'ur']) {
+    const droid = read('android', 'app', 'src', 'main', 'res', `values-${c === 'he' ? 'iw' : c}`, 'strings.xml');
+    const apple = read('apple', 'Localization', `${c}.lproj`, 'Localizable.strings');
+    for (const v of [...[...droid.matchAll(/<string name="[^"]+"[^>]*>([^<]*)</g)], ...[...apple.matchAll(/^"\w+" = "(.*)";$/gm)]].map((m) => m[1])) {
+      const first = v.replace(/\\n/g, ' ').match(/\p{L}/u);
+      if (!first || !RTL.test(v) || RTL.test(first[0])) continue;
+      if (v[0] === '\u200F') marked++; else wrong.push(`${c}: ${v.slice(0, 30)}`);
+    }
+  }
+  t.ok(!wrong.length && marked > 100, `right-to-left texts that begin with a Latin word say so (${marked})${wrong.length ? `: ${wrong.slice(0, 3).join(' | ')}` : ''}`);
+}
+
 // Back on another tab than Protection goes to Protection, also with
 // Android 16's back gesture (which never calls onBackPressed).
 const back = read('android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly', 'BackHome.kt');

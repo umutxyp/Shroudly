@@ -64,7 +64,9 @@ class CoverageTest {
         // What VPN mode covers, never "every app" whatever is set: said
         // whenever it is not simply every app (the numbers are in the tiles).
         assertTrue(render.contains("else -> coverage.takeIf { it != getString(R.string.androidAllApps) } ?: \"\""))
-        assertTrue(render.contains("renderTiles(on && !proxyIdle && !busy)"))
+        assertTrue(render.contains("renderTiles(on && !proxyIdle && !busy && room)"))
+        // A message on a low screen (a TV): in place of the numbers, or Stop was under the bar.
+        assertTrue(render.contains("val room = detail.visibility != View.VISIBLE || resources.configuration.screenHeightDp >= LOW_DP"))
         assertFalse(render.contains("getString(R.string.androidAllApps))"))
         // The window's own words for a reason, not the notice's "open Shroudly".
         assertTrue(render.contains("detail.show(getString(here(error)))"))

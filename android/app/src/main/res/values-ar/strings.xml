@@ -13,7 +13,7 @@
     <string name="androidAdvancedDesc">لا تغيّر هذه الإعدادات إلا إذا طلب منك ذلك من يساعدك. يجد Shroudly ما ينجح من تلقاء نفسه.</string>
     <string name="androidAlertsChannel">تنبيهات الحماية</string>
     <string name="androidAllApps">كل التطبيقات على هذا الجهاز تمر عبر Shroudly.</string>
-    <string name="androidAppsLockdown">Android مضبوط على حظر الاتصالات دون VPN، لذا لا يكون للتطبيقات المستثناة من Shroudly إنترنت.</string>
+    <string name="androidAppsLockdown">‏Android مضبوط على حظر الاتصالات دون VPN، لذا لا يكون للتطبيقات المستثناة من Shroudly إنترنت.</string>
     <string name="androidAppsModeOnly">تمر التطبيقات المحددة فقط عبر Shroudly</string>
     <string name="androidAppsModeSkip">تمر كل التطبيقات عبر Shroudly، باستثناء المحددة</string>
     <string name="androidAppsOnly">تطبيقات تمر عبر Shroudly</string>
@@ -40,7 +40,7 @@
     <string name="androidIpv6OffDesc">تستخدم التطبيقات وShroudly ‏IPv4 فقط، وتعرف التطبيقات فورًا أنه لا يوجد IPv6 بدل انتظاره. للشبكات التي يكون فيها IPv6 معطّلًا أو بطيئًا.</string>
     <string name="androidKeepOnOffer">أغلق هاتفك Shroudly. اضغط لتشغيل الحماية مجددًا.</string>
     <string name="androidLockdownOffline">لا يوجد إنترنت: لا يستطيع Shroudly الاتصال على هذه الشبكة حاليًا، وAndroid مضبوط على حظر الاتصالات دون VPN. يواصل Shroudly المحاولة.</string>
-    <string name="androidLockdownStop">Android مضبوط على حظر الاتصالات دون VPN، لذا لا يكون للتطبيقات إنترنت ما دام Shroudly متوقفًا.</string>
+    <string name="androidLockdownStop">‏Android مضبوط على حظر الاتصالات دون VPN، لذا لا يكون للتطبيقات إنترنت ما دام Shroudly متوقفًا.</string>
     <string name="androidMakerHuawei">الإعدادات ← البطارية ← تشغيل التطبيقات ← Shroudly: أوقف «الإدارة التلقائية» واترك المفاتيح الثلاثة مفعّلة.</string>
     <string name="androidMakerKills">يسمح Android لـ Shroudly بالعمل، لكن مدير البطارية الخاص بهذا الهاتف أغلقه مع ذلك أثناء حمايتك، فانقطعت الألعاب والمكالمات. اسمح له هناك أيضًا:</string>
     <string name="androidMakerOppo">الإعدادات ← البطارية ← Shroudly (أو التطبيقات ← Shroudly ← البطارية): فعّل «السماح بالنشاط في الخلفية» و«السماح بالتشغيل التلقائي».</string>
@@ -56,7 +56,7 @@
     <string name="androidModeVpnDesc">تمر كل التطبيقات عبر Shroudly. يسمح أندرويد بشبكة افتراضية خاصة واحدة في كل مرة، لذا يُقطع اتصال تطبيق VPN آخر.</string>
     <string name="androidMoveBody">احصل على التحديثات تلقائيًا من Google Play: في صفحة Shroudly هناك، اضغط «إلغاء التثبيت» ثم «تثبيت». بعدها شغّل الحماية من جديد؛ وتعود الإعدادات التي غيّرتها إلى بدايتها.</string>
     <string name="androidMoveOpen">افتح Google Play</string>
-    <string name="androidMoveTitle">Shroudly متوفر على Google Play</string>
+    <string name="androidMoveTitle">‏Shroudly متوفر على Google Play</string>
     <string name="androidNetworkSection">الشبكة</string>
     <string name="androidNoInternet">توقفت الحماية لأن Shroudly لم يتمكن من الوصول إلى الإنترنت على هذه الشبكة، لذا تتصل تطبيقاتك الآن مباشرةً. افتح Shroudly للمحاولة مجددًا.</string>
     <string name="androidNoInternetHere">توقفت الحماية لأن Shroudly لم يتمكن من الوصول إلى الإنترنت على هذه الشبكة، لذا تتصل تطبيقاتك الآن مباشرةً.</string>
@@ -131,7 +131,7 @@
     <string name="connsBlocked">محظور</string>
     <string name="connsDesc">ما يمرّ عبر Shroudly، حسب الموقع، منذ بدء الحماية. حظر موقع يقطع اتصالاته ويرفض الجديدة؛ وتبقى قائمة الحظر على هذا الجهاز.</string>
     <string name="connsEmpty">لا شيء بعد. افتح موقعًا وسيظهر هنا.</string>
-    <string name="connsOpen">{count} مفتوح</string>
+    <string name="connsOpen">‏{count} مفتوح</string>
     <string name="connsRefused">رُفض {count} مرة</string>
     <string name="connsRouteServer">خادمك الخاص</string>
     <string name="connsRouteTechnique">تقنية</string>
@@ -155,10 +155,10 @@
     <string name="dnsErrorPort">يجب أن يكون المنفذ رقمًا من 1 إلى 65535.</string>
     <string name="dnsErrorProxy">هذا ليس عنوان وكيل؛ اكتبه مثل socks5://127.0.0.1:1080 أو http://127.0.0.1:8080.</string>
     <string name="dnsErrorUrl">هذا العنوان لا يناسب هذا النوع؛ اكتبه مثل {example}.</string>
-    <string name="dnsKindDoh">DNS عبر HTTPS (DoH)</string>
-    <string name="dnsKindDot">DNS عبر TLS (DoT)</string>
-    <string name="dnsKindTcp">DNS عبر TCP</string>
-    <string name="dnsKindUdp">DNS عادي (UDP)</string>
+    <string name="dnsKindDoh">‏DNS عبر HTTPS (DoH)</string>
+    <string name="dnsKindDot">‏DNS عبر TLS (DoT)</string>
+    <string name="dnsKindTcp">‏DNS عبر TCP</string>
+    <string name="dnsKindUdp">‏DNS عادي (UDP)</string>
     <string name="dnsServer">خادم DNS</string>
     <string name="dnsServerAuto">تلقائي (DNS المشفَّر من Shroudly)</string>
     <string name="dnsServerDesc">كل استعلام أسماء يجريه Shroudly يذهب إلى هذا الخادم. إن توقف عن الإجابة، يجيب DNS المشفَّر من Shroudly حتى يعود.</string>
@@ -174,7 +174,7 @@
     <string name="excludedApps">تطبيقات تتجاوز Shroudly</string>
     <string name="excludedAppsCount">تطبيقات تتجاوز Shroudly: {count}</string>
     <string name="excludedAppsDesc">يخرج اتصالها مباشرةً دون المرور عبر Shroudly: مثل لعبة لا تحتاج إليه.</string>
-    <string name="followCodeshare">Codeshare، صانعو Shroudly</string>
+    <string name="followCodeshare">‏Codeshare، صانعو Shroudly</string>
     <string name="followDesc">أخبار الحجب والإصدارات الجديدة وطرق التجاوز، أولًا بأول. المتابعة والمشاركة هما ما يوصل Shroudly إلى من يحتاجه، ولا تكلّفان شيئًا.</string>
     <string name="followDeveloper">أوموت بيرقدار، مطوّر Shroudly</string>
     <string name="followTitle">تابع Shroudly</string>
@@ -207,7 +207,7 @@
     <string name="liteOfferCard">لا تفتح أي تقنية {host} على هذه الشبكة: فالشبكة تحجبه أو تحجب عناوينه حجبًا تامًا. هذه هي النسخة الخفيفة من Shroudly، وهي بلا Tor؛ أما النسخة الكاملة فتفتح مثل هذه المواقع والتطبيقات عبر شبكة Tor (بشكل أبطأ). تُثبَّت فوق هذه النسخة وتبقى إعداداتك كما هي.</string>
     <string name="liteOfferGet">احصل على النسخة الكاملة</string>
     <string name="liteOfferNotice">لا تفتح أي تقنية {host} على هذه الشبكة. يمكن لنسخة Shroudly الكاملة، المزوّدة بـ Tor، فتحه. افتح Shroudly للحصول عليها.</string>
-    <string name="liteOfferTitle">{host} لا يزال محجوبًا هنا</string>
+    <string name="liteOfferTitle">‏{host} لا يزال محجوبًا هنا</string>
     <string name="logAll">الكل</string>
     <string name="logEntries">الإدخالات: {count}</string>
     <string name="logError">خطأ</string>
@@ -222,7 +222,7 @@
     <string name="logsCopied">تم النسخ</string>
     <string name="logsOpened">المفتوحة</string>
     <string name="logsSearch">ابحث في السجل</string>
-    <string name="logsTries">{count} محاولات</string>
+    <string name="logsTries">‏{count} محاولات</string>
     <string name="logsWarnings">التحذيرات</string>
     <string name="madeBy">منتج من Codeshare Technology Ltd</string>
     <string name="mapAria">الخريطة: أنت في {country}</string>
@@ -246,12 +246,12 @@
     <string name="noticeOpen">فتح</string>
     <string name="onlineNow">متصل الآن</string>
     <string name="onlineNowDesc">عدد من يستخدمون Shroudly الآن حول العالم</string>
-    <string name="openSourceDesc">Shroudly مجاني ومفتوح المصدر بموجب ترخيص MIT: يمكن لأي شخص قراءة شيفرته وتدقيقها وبناؤها.</string>
+    <string name="openSourceDesc">‏Shroudly مجاني ومفتوح المصدر بموجب ترخيص MIT: يمكن لأي شخص قراءة شيفرته وتدقيقها وبناؤها.</string>
     <string name="openSourceTitle">مفتوح المصدر</string>
     <string name="ownServer">خادمك الخاص</string>
     <string name="ownServerDesc">تمرّ كل المواقع عبر خادم تحدّده أنت: الصق رابط SOCKS5 أو HTTP أو Shadowsocks أو VLESS أو Trojan الخاص به. أثناء قطع الإنترنت، يكون خادم داخل البلد لا يزال يصل إلى العالم مخرجًا. يرى ذلك الخادم المواقع التي تفتحها: لا تستخدم إلا خادمًا تثق به.</string>
     <string name="ownServerDown">خادمك الخاص لا يعمل</string>
-    <string name="ownServerDownBody">{server}: {why}. لن تُفتح المواقع حتى يعمل. لإيقاف استخدامه: {path}.</string>
+    <string name="ownServerDownBody">‏{server}: {why}. لن تُفتح المواقع حتى يعمل. لإيقاف استخدامه: {path}.</string>
     <string name="ownServerErrFormat">ليس رابطًا يستطيع Shroudly استخدامه. يبدو هكذا: socks5://1.2.3.4:1080 أو http://user:pass@host:3128 أو ss://… أو vless://… أو trojan://…</string>
     <string name="ownServerErrMethod">طريقة Shadowsocks هذه ({method}) غير مدعومة؛ استخدم chacha20-ietf-poly1305 أو aes-256-gcm أو aes-128-gcm.</string>
     <string name="ownServerErrUnsupported">هذا النوع من الروابط غير مدعوم بعد ({what}). يقبل Shroudly روابط VLESS و Trojan عبر TCP أو WebSocket أو HTTPUpgrade، مع TLS أو بدونه.</string>
@@ -335,7 +335,7 @@
     <string name="routesDescOwn">خادمك الخاص مضبوط، لذا يمر كل موقع عبره.</string>
     <string name="searchApps">ابحث عن تطبيق</string>
     <string name="shareApp">مشاركة Shroudly</string>
-    <string name="shareAppText">Shroudly {version} لأندرويد، لفتح المواقع والتطبيقات المحجوبة. لتثبيته افتح هذا الملف، وإن سأل الهاتف فاسمح بتثبيت التطبيقات من هذا المصدر.</string>
+    <string name="shareAppText">‏Shroudly {version} لأندرويد، لفتح المواقع والتطبيقات المحجوبة. لتثبيته افتح هذا الملف، وإن سأل الهاتف فاسمح بتثبيت التطبيقات من هذا المصدر.</string>
     <string name="shareOnlineCount">احسبني ضمن العدد المباشر</string>
     <string name="shareOnlineCountDesc">يرسل رقمًا عشوائيًا يتغير مع كل تشغيل، ليتمكن التطبيق من عرض عدد النسخ العاملة. ولا يُرسل إلا والحماية مفعّلة، فيسلك المسار المحمي نفسه الذي تسلكه بقية بياناتك. أوقفه إن كنت تفضّل ألا ترى شبكتك شيئًا من Shroudly إطلاقًا. ويُرسَل معه البلد الذي أنت فيه، ويضيف الخادم المدينة التي تراها Cloudflare للاتصال: يُحفظ الاثنان في الذاكرة فقط ما دمت محسوبًا، ولا تعرض الخريطة إلا عدد النسخ المفتوحة في كل مدينة.</string>
     <string name="showNotifications">إظهار الإشعارات</string>
@@ -370,10 +370,10 @@
     <string name="stratSplitMid">التقسيم في منتصف SNI</string>
     <string name="stratSplitSni">التقسيم عند SNI</string>
     <string name="strategy">استراتيجية التجاوز</string>
-    <string name="supportBanner">Shroudly مجاني ويستمر بفضل التبرعات. إن كان يفيدك، يمكنك دعمه.</string>
+    <string name="supportBanner">‏Shroudly مجاني ويستمر بفضل التبرعات. إن كان يفيدك، يمكنك دعمه.</string>
     <string name="supportBannerLater">ليس الآن</string>
     <string name="supportBannerOpen">ادعم</string>
-    <string name="supportDesc">Shroudly مجاني، بلا إعلانات ولا تتبّع، وسيبقى كذلك. تغطي التبرعات خوادمه وتوقيع الشيفرة والعمل على مواكبة أساليب الحظر الجديدة. ننشر ما يصلنا وفيمَ يُنفَق.</string>
+    <string name="supportDesc">‏Shroudly مجاني، بلا إعلانات ولا تتبّع، وسيبقى كذلك. تغطي التبرعات خوادمه وتوقيع الشيفرة والعمل على مواكبة أساليب الحظر الجديدة. ننشر ما يصلنا وفيمَ يُنفَق.</string>
     <string name="supportPaypal">تبرّع عبر PayPal</string>
     <string name="supportTitle">ادعم Shroudly</string>
     <string name="tabApp">البرنامج</string>

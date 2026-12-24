@@ -381,6 +381,9 @@ class StatusStrip(context: Context) : LinearLayout(context) {
     private val speed = value()
 
     init {
+        // The numbers that change each second keep their cell's width, so the lines between them stand still.
+        bytes.minWidth = bytes.paint.measureText("888.8 MB").toInt()
+        speed.minWidth = speed.paint.measureText("↓ 888 KB/s  ↑ 888 KB/s").toInt()
         orientation = HORIZONTAL
         background = context.getDrawable(R.drawable.card)
         // The lines between the cells: the row's own dividers. A View as tall as its
@@ -416,7 +419,9 @@ class StatusStrip(context: Context) : LinearLayout(context) {
         val c = LinearLayout(context).apply { orientation = VERTICAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14f), dp(12f), dp(10f), dp(12f)) }
         c.addView(top)
         c.addView(under, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4f) })
-        addView(c, LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+        // As wide as its words, and an equal share of what is left: with equal
+        // cells the speeds and the longer names ended in "…" on a tablet.
+        addView(c, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
     }
 
     fun show(uptime: String, sites: String, seen: String, way: String, carried: String, down: CharSequence, up: CharSequence) {

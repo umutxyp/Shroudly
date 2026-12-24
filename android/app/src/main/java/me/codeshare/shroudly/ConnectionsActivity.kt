@@ -95,13 +95,19 @@ class ConnectionsActivity : Activity() {
         search = EditText(this).apply {
             setHint(R.string.connsSearch)
             isSingleLine = true
-            textDirection = View.TEXT_DIRECTION_LTR
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            // The hint from its own side (cut at its first letters in Persian); what is typed is a name, left to right.
+            textDirection = View.TEXT_DIRECTION_LOCALE
             setTextColor(getColor(R.color.text))
             setHintTextColor(getColor(R.color.text_faint))
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
                 override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun afterTextChanged(s: Editable?) = render()
+                override fun afterTextChanged(s: Editable?) {
+                    val way = if (s.isNullOrEmpty()) View.TEXT_DIRECTION_LOCALE else View.TEXT_DIRECTION_LTR
+                    if (textDirection != way) textDirection = way
+                    render()
+                }
             })
         }
         sites.addView(search, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))

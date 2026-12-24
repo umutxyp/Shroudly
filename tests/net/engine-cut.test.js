@@ -9,6 +9,7 @@
  * real sites check for false alarms. */
 
 const tls = require('tls');
+const dns = require('dns');
 const net = require('net');
 const { startEngine, sleep, freePort, socks, getViaEngine, requestWatcher, testServerOptions, suite } = require('./helpers');
 
@@ -287,7 +288,14 @@ function shape(buf, name) {
 
   // Real sites: no false alarms.
   const before = eng.out.length;
-  const sites = ['discord.com', 'www.wikipedia.org', 'github.com', 'www.bbc.com', 'www.google.com', 'www.cloudflare.com'];
+  // This engine asks the system's DNS: a name a network answers with its own
+  // machine (a provider's block, BBC in Vietnam) has no site behind it to load.
+  const all = ['discord.com', 'www.wikipedia.org', 'github.com', 'www.bbc.com', 'www.google.com', 'www.cloudflare.com'];
+  const forged = async (h) => { try { return /^(127\.|0\.|::1?$)/.test((await dns.promises.lookup(h, { family: 4 })).address); } catch { return false; } };
+  const blocked = await Promise.all(all.map(forged));
+  const sites = all.filter((h, i) => !blocked[i]);
+  if (sites.length < all.length) console.log(`  --  the system's DNS here blocks ${all.filter((h, i) => blocked[i]).join(', ')}: left out`);
+  t.ok(sites.length >= 3, `enough real sites to ask (${sites.length})`);
   const res = await Promise.all(sites.map((h) => getViaEngine(P, h)));
   // A CI machine's own connection drops one now and then: one more try for a
   // site that did not answer, so only the engine can fail this.
