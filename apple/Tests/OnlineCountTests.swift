@@ -56,4 +56,12 @@ final class OnlineCountTests: XCTestCase {
         XCTAssertNotNil(Pinger.response(br, ended: false))
         XCTAssertNil(Pinger.response(br, ended: false)?.text, "Brotli cannot be read here")
     }
+
+    // The map (2.7.16): the country goes with the ping as the desktop sends it, nothing else.
+    func testBodyWithCountry() {
+        XCTAssertEqual(OnlineCount.body("abc", cc: "TR"), "{\"id\":\"abc\",\"cc\":\"TR\"}")
+        XCTAssertEqual(OnlineCount.body("abc", cc: "tr"), "{\"id\":\"abc\"}")
+        XCTAssertEqual(OnlineCount.body("abc", cc: "TUR"), "{\"id\":\"abc\"}")
+        XCTAssertEqual(OnlineCount.body("abc", cc: nil), "{\"id\":\"abc\"}")
+    }
 }

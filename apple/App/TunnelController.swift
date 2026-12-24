@@ -174,6 +174,20 @@ final class TunnelController: ObservableObject {
         try? session.sendProviderMessage(Data(ProviderMessage.count.rawValue.utf8)) { _ in }
     }
 
+    /* How many are open in each country and city now, for the map's heat;
+     * nil while not protected or not counted. */
+    func crowd() async -> WorldMap.Crowd? {
+        guard phase == .on, let session = manager?.connection as? NETunnelProviderSession else { return nil }
+        let data: Data? = await withCheckedContinuation { done in
+            do {
+                try session.sendProviderMessage(Data(ProviderMessage.map.rawValue.utf8)) { done.resume(returning: $0) }
+            } catch {
+                done.resume(returning: nil)
+            }
+        }
+        return data.flatMap(WorldMap.Crowd.init(json:))
+    }
+
     /* The engine's counters, while protection is on. */
     func stats() async -> EngineStats? {
         guard phase == .on, let session = manager?.connection as? NETunnelProviderSession else { return nil }

@@ -522,8 +522,12 @@ function get(url, { socksPort, connect, toFile, timeoutMs = 60000, redirects = 3
       }, (res) => {
         if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && redirects > 0) {
           res.resume();
+          // A Location that is no address: refused here, not thrown out of
+          // the response's handler (which nothing would catch).
+          let next;
+          try { next = new URL(res.headers.location, u).toString(); } catch { fail(new Error('a redirect to no address')); return; }
           clearTimeout(timer); done = true;
-          get(new URL(res.headers.location, u).toString(), { socksPort, connect, toFile, timeoutMs, redirects: redirects - 1, tlsOptions, maxBytes }).then(resolve, reject);
+          get(next, { socksPort, connect, toFile, timeoutMs, redirects: redirects - 1, tlsOptions, maxBytes }).then(resolve, reject);
           return;
         }
         if (res.statusCode !== 200 && !(settingsProbe && res.statusCode === 403)) { res.resume(); fail(new Error(`HTTP ${res.statusCode}`)); return; }

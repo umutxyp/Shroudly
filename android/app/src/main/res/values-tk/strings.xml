@@ -332,7 +332,7 @@
     <string name="shareApp">Shroudly-ni paýlaş</string>
     <string name="shareAppText">Petiklenen saýtlary we programmalary açmak üçin Android üçin Shroudly {version}. Gurmak üçin şu faýly açyň; telefon sorasa, şu çeşmeden programma gurmaga rugsat beriň.</string>
     <string name="shareOnlineCount">Meni onlaýn sana goşmak</string>
-    <string name="shareOnlineCountDesc">Her işledilende üýtgeýän tötänleýin san iberilýär, şonuň üçin programma özüniň näçe nusgasynyň işleýändigini görkezip bilýär. Ol diňe gorag açyk wagty iberilýär, şonuň üçin beýleki trafigiňiz ýaly şol goralýan ýol bilen geçýär. Toruňyzyň Shroudly-den asla hiç zat görmezligini isleseňiz, muny öçüriň.</string>
+    <string name="shareOnlineCountDesc">Her işledilende üýtgeýän tötänleýin san iberilýär, şonuň üçin programma özüniň näçe nusgasynyň işleýändigini görkezip bilýär. Ol diňe gorag açyk wagty iberilýär, şonuň üçin beýleki trafigiňiz ýaly şol goralýan ýol bilen geçýär. Toruňyzyň Shroudly-den asla hiç zat görmezligini isleseňiz, muny öçüriň. Onuň bilen bile siziň bolýan ýurduňyz hem iberilýär, serwer bolsa Cloudflare-iň baglanyşyk üçin görýän şäherini goşýar: ikisi hem diňe siz sanalýarkaňyz ýatda saklanýar, kartada bolsa diňe her şäherde näçesiniň açykdygy görünýär.</string>
     <string name="showNotifications">Bildirişleri görkezmek</string>
     <string name="siteListHint">Her setirde bir domen. Kiçi domenler awtomatik goşulýar (discord.com cdn.discord.com-y hem öz içine alýar).</string>
     <string name="siteListLabel">Shroudly arkaly geçýän saýtlar</string>
@@ -408,7 +408,7 @@
     <string name="upload">Iberiş</string>
     <string name="uptime">Işlän wagty</string>
     <string name="versionLabel">Wersiýa {version}</string>
-    <string name="whatsNewAndroid">Täze gorag ekrany: ýurduňyz bellenen karta, ýokarda ýagdaý, aşakda saýtlaryň nireden açylýandygy we Başla / Togta.\nKompýuterdäki ýaly bäş bölüm: Gorag, Ýollar, Statistika, Ýazgylar we Sazlamalar; «Barada» we «Yzarla» Sazlamalarda.\nTäze «Ýollar» sahypasy: saýtyň ýollary Shroudly-nyň synanyşýan tertibinde we her saýtyň ýoly; şol ýerden saýty Tor arkaly iber ýa-da yzyna al.\nMahabat we iň soňky ýol Tor üçin çalt düwmeler göni gorag ekranynda.</string>
+    <string name="whatsNewAndroid">Karta Shroudly-niň häzir nirede açykdygyny ýurt we şäher boýunça ýylylyk kartasy bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
     <string name="youAreIn">Siz şu ýerde</string>

@@ -332,7 +332,7 @@
     <string name="shareApp">שיתוף Shroudly</string>
     <string name="shareAppText">Shroudly {version} לאנדרואיד, לפתיחת אתרים ואפליקציות חסומים. כדי להתקין, פתחו את הקובץ הזה; אם הטלפון שואל, אפשרו התקנת אפליקציות מהמקור הזה.</string>
     <string name="shareOnlineCount">לכלול אותי בספירה החיה</string>
-    <string name="shareOnlineCountDesc">נשלח מספר אקראי שמשתנה בכל הפעלה, כדי שהאפליקציה תוכל להציג כמה עותקים פועלים. הוא נשלח רק כשההגנה פועלת, ולכן עובר באותו נתיב מוגן כמו שאר התעבורה שלך. אפשר לכבות את האפשרות אם עדיף שהרשת לא תראה שום דבר מ-Shroudly.</string>
+    <string name="shareOnlineCountDesc">נשלח מספר אקראי שמשתנה בכל הפעלה, כדי שהאפליקציה תוכל להציג כמה עותקים פועלים. הוא נשלח רק כשההגנה פועלת, ולכן עובר באותו נתיב מוגן כמו שאר התעבורה שלך. אפשר לכבות את האפשרות אם עדיף שהרשת לא תראה שום דבר מ-Shroudly. יחד איתו נשלחת המדינה שבה אתם נמצאים, והשרת מוסיף את העיר ש-Cloudflare רואה עבור החיבור: שניהם נשמרים רק בזיכרון כל עוד אתם נספרים, והמפה מראה רק כמה עותקים פתוחים בכל עיר.</string>
     <string name="showNotifications">הצגת התראות</string>
     <string name="siteListHint">דומיין אחד בכל שורה. תת-דומיינים נכללים אוטומטית (discord.com כולל גם את cdn.discord.com).</string>
     <string name="siteListLabel">אתרים שמנותבים דרך Shroudly</string>
@@ -408,7 +408,7 @@
     <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
-    <string name="whatsNewAndroid">מסך הגנה חדש: מפה עם המדינה שלך מודגשת, המצב למעלה, ולמטה מאיפה אתרים נפתחים עם הפעלה / עצירה.\nחמש לשוניות, כמו במחשב: הגנה, דרכים, סטטיסטיקה, יומנים והגדרות; «אודות» ו«עקבו» נמצאים בהגדרות.\nעמוד דרכים חדש: הדרכים שאתר יכול לעבור, בסדר שבו Shroudly מנסה אותן, והדרך של כל אתר; שלח משם אתר דרך Tor או החזר אותו.\nמתגים מהירים לפרסומות ול-Tor כדרך האחרונה, ישר במסך ההגנה.</string>
+    <string name="whatsNewAndroid">המפה מראה היכן Shroudly פתוח ממש עכשיו, כמפת חום לפי מדינה ועיר: רק מספרים, שום דבר על אף אחד.</string>
     <string name="whatsNewOk">הבנתי</string>
     <string name="whatsNewTitle">מה חדש בגרסה {version}</string>
     <string name="youAreIn">אתה כאן</string>

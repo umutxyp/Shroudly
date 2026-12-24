@@ -332,7 +332,7 @@
     <string name="shareApp">Shroudly teilen</string>
     <string name="shareAppText">Shroudly {version} für Android, um gesperrte Seiten und Apps zu öffnen. Zum Installieren diese Datei öffnen; fragt das Telefon, die Installation von Apps aus dieser Quelle erlauben.</string>
     <string name="shareOnlineCount">Mich bei der Live-Zahl mitzählen</string>
-    <string name="shareOnlineCountDesc">Sendet eine Zufallszahl, die sich bei jedem Start ändert, damit die App zeigen kann, wie viele Kopien laufen. Sie wird nur bei aktivem Schutz gesendet und nimmt damit denselben geschützten Weg wie dein übriger Verkehr. Schalte sie ab, wenn dein Netz lieber gar nichts von Shroudly sehen soll.</string>
+    <string name="shareOnlineCountDesc">Sendet eine Zufallszahl, die sich bei jedem Start ändert, damit die App zeigen kann, wie viele Kopien laufen. Sie wird nur bei aktivem Schutz gesendet und nimmt damit denselben geschützten Weg wie dein übriger Verkehr. Schalte sie ab, wenn dein Netz lieber gar nichts von Shroudly sehen soll. Mit ihr geht das Land, in dem du bist, und der Server fügt die Stadt hinzu, die Cloudflare für die Verbindung sieht: beides wird nur im Arbeitsspeicher gehalten, solange du mitgezählt wirst, und die Karte zeigt nur, wie viele in jeder Stadt offen sind.</string>
     <string name="showNotifications">Benachrichtigungen anzeigen</string>
     <string name="siteListHint">Eine Domain pro Zeile. Subdomains sind automatisch enthalten (discord.com deckt auch cdn.discord.com ab).</string>
     <string name="siteListLabel">Seiten über Shroudly</string>
@@ -408,7 +408,7 @@
     <string name="upload">Gesendet</string>
     <string name="uptime">Laufzeit</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Neuer Schutz-Bildschirm: eine Karte mit deinem Land hervorgehoben, oben der Stand, unten von wo Seiten öffnen, mit Starten / Stoppen.\nFünf Tabs wie am Computer: Schutz, Wege, Statistik, Protokolle und Einstellungen; Über und Folgen sind in den Einstellungen.\nNeue Seite „Wege“: die Wege einer Seite in der Reihenfolge, in der Shroudly sie versucht, und der Weg jeder Seite; schicke eine Seite von dort über Tor oder zurück.\nSchnellschalter für Werbung und Tor als letzten Ausweg direkt auf dem Schutz-Bildschirm.</string>
+    <string name="whatsNewAndroid">Die Karte zeigt als Heatmap nach Land und Stadt, wo Shroudly gerade offen ist: nur Zahlen, nichts über Personen.</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
     <string name="youAreIn">Du bist hier</string>

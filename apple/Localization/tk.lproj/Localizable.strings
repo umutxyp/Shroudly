@@ -228,7 +228,7 @@
 "routesDescOwn" = "Öz serweriňiz goýlan, şonuň üçin her sahypa onuň üsti bilen geçýär.";
 "saveLogs" = "Ýazgylary sakla";
 "shareOnlineCount" = "Meni onlaýn sana goşmak";
-"shareOnlineCountDesc" = "Her işledilende üýtgeýän tötänleýin san iberilýär, şonuň üçin programma özüniň näçe nusgasynyň işleýändigini görkezip bilýär. Ol diňe gorag açyk wagty iberilýär, şonuň üçin beýleki trafigiňiz ýaly şol goralýan ýol bilen geçýär. Toruňyzyň Shroudly-den asla hiç zat görmezligini isleseňiz, muny öçüriň.";
+"shareOnlineCountDesc" = "Her işledilende üýtgeýän tötänleýin san iberilýär, şonuň üçin programma özüniň näçe nusgasynyň işleýändigini görkezip bilýär. Ol diňe gorag açyk wagty iberilýär, şonuň üçin beýleki trafigiňiz ýaly şol goralýan ýol bilen geçýär. Toruňyzyň Shroudly-den asla hiç zat görmezligini isleseňiz, muny öçüriň. Onuň bilen bile siziň bolýan ýurduňyz hem iberilýär, serwer bolsa Cloudflare-iň baglanyşyk üçin görýän şäherini goşýar: ikisi hem diňe siz sanalýarkaňyz ýatda saklanýar, kartada bolsa diňe her şäherde näçesiniň açykdygy görünýär.";
 "siteListHint" = "Her setirde bir domen. Kiçi domenler awtomatik goşulýar (discord.com cdn.discord.com-y hem öz içine alýar).";
 "siteListLabel" = "Shroudly arkaly geçýän saýtlar";
 "siteOpenNow" = "häzir açyk";
@@ -290,8 +290,8 @@
 "upload" = "Iberiş";
 "uptime" = "Işlän wagty";
 "versionLabel" = "Wersiýa {version}";
-"whatsNewApple" = "Täze gorag ekrany: ýurduňyz bellenen karta, ýokarda ýagdaý, aşakda saýtlaryň nireden açylýandygy we Başla / Togta.\nKompýuterdäki ýaly bäş bölüm: Gorag, Ýollar, Statistika, Ýazgylar we Sazlamalar; «Barada» we «Yzarla» Sazlamalarda.\nTäze «Ýollar» sahypasy: saýtyň ýollary Shroudly-nyň synanyşýan tertibinde we her saýtyň ýoly.\nMahabat üçin çalt düwme göni gorag ekranynda.";
-"whatsNewMac" = "Täze gorag ekrany: ýurduňyz bellenen karta, ýokarda ýagdaý, aşakda saýtlaryň nireden açylýandygy we Başla / Togta.\n«Ýollar» gapdal panelde; reňkler we nyşanlar kompýuterdäki ýaly.\nTäze «Ýollar» sahypasy: saýtyň ýollary Shroudly-nyň synanyşýan tertibinde we her saýtyň ýoly; şol ýerden saýty Tor arkaly iber ýa-da yzyna al.\nMahabat we iň soňky ýol Tor üçin çalt düwmeler göni gorag ekranynda.";
+"whatsNewApple" = "Karta Shroudly-niň häzir nirede açykdygyny ýurt we şäher boýunça ýylylyk kartasy bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.";
+"whatsNewMac" = "Karta Shroudly-niň häzir nirede açykdygyny ýurt we şäher boýunça ýylylyk kartasy bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.";
 "whatsNewOk" = "Düşnükli";
 "whatsNewTitle" = "{version} wersiýasynda täzelikler";
 "youAreIn" = "Siz şu ýerde";

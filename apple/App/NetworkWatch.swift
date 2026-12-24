@@ -95,6 +95,8 @@ final class NetworkWatch: ObservableObject {
                 if let cc = await OwnServer.trace()?.cc {
                     home = cc
                     UserDefaults.standard.set(cc, forKey: Self.homeKey)
+                    // For the live count's map (2.7.16): the tunnel sends it with its ping.
+                    AppGroup.defaults.set(cc, forKey: OnlineCount.countryKey)
                 }
             }
         } else if Date().timeIntervalSince(exitAt) >= (exit == nil ? 60 : 600) {

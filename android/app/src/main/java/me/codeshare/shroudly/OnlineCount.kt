@@ -53,6 +53,8 @@ class Pinger(
     private val newId: () -> String = { UUID.randomUUID().toString() },
     /* The phone is in Doze: nothing is sent. */
     private val dozing: () -> Boolean = { false },
+    /* The country the phone is in (two letters) for the map, or null. */
+    private val where: () -> String? = { null },
 ) {
     companion object {
         const val PING = "/v1/ping"
@@ -65,8 +67,32 @@ class Pinger(
         const val PING_TIMEOUT_MS = 10000
         const val LEAVE_TIMEOUT_MS = 1500
 
-        /* Exactly what the desktop sends: JSON.stringify({ id }). */
-        fun body(id: String) = "{\"id\":\"$id\"}"
+        const val MAP = "/v1/map"
+        private val CC = Regex("^[A-Z]{2}$")
+
+        /* Exactly what the desktop sends: JSON.stringify({ id }), or with the
+         * country for the map (2.7.16) JSON.stringify({ id, cc }). */
+        fun body(id: String, cc: String? = null) =
+            if (cc != null && CC.matches(cc)) "{\"id\":\"$id\",\"cc\":\"$cc\"}" else "{\"id\":\"$id\"}"
+
+        /* The map's answer (server/stats: countries and cities, counts only),
+         * or null when it is not one. */
+        fun crowdIn(answer: String): WorldMap.Crowd? = try {
+            val j = org.json.JSONObject(answer)
+            val cs = j.optJSONObject("countries") ?: return null
+            val countries = HashMap<String, Int>()
+            for (k in cs.keys()) { val n = cs.optInt(k, 0); if (CC.matches(k) && n > 0) countries[k] = n }
+            val cities = ArrayList<WorldMap.City>()
+            val arr = j.optJSONArray("cities")
+            if (arr != null) for (i in 0 until minOf(arr.length(), 2000)) {
+                val c = arr.optJSONObject(i) ?: continue
+                val cc = c.optString("cc"); val n = c.optInt("n", 0)
+                val lat = c.optDouble("lat", Double.NaN); val lon = c.optDouble("lon", Double.NaN)
+                if (!CC.matches(cc) || n <= 0 || lat.isNaN() || lon.isNaN() || kotlin.math.abs(lat) > 90 || kotlin.math.abs(lon) > 180) continue
+                cities.add(WorldMap.City(cc, c.optString("city").take(60), lat, lon, n))
+            }
+            WorldMap.Crowd(countries, cities)
+        } catch (_: Exception) { null }
 
         private val INTERVAL = Regex("\"interval\"\\s*:\\s*(-?[0-9]+(?:\\.[0-9]+)?)")
         private val ONLINE = Regex("\"online\"\\s*:\\s*([0-9]{1,9})")
@@ -142,7 +168,7 @@ class Pinger(
             next = lastDelayS
         } else {
             try {
-                val answer = post(PING, body(current), PING_TIMEOUT_MS)
+                val answer = post(PING, body(current, try { where() } catch (_: Exception) { null }), PING_TIMEOUT_MS)
                 // Counted. An answer in an encoding that cannot be read keeps
                 // the pace; one that is not the server's (like the desktop's
                 // failed JSON.parse) is a failure.
@@ -293,6 +319,7 @@ object OnlineCount {
     private const val KEY = "shareOnlineCount"
 
     @Volatile private var power: PowerManager? = null
+    @Volatile private var app: Context? = null
 
     private val pinger: Pinger by lazy {
         // One thread, ended while nothing is scheduled.
@@ -311,6 +338,7 @@ object OnlineCount {
             dozing = {
                 try { power?.isDeviceIdleMode == true } catch (_: Exception) { false }
             },
+            where = { app?.let { Country.here(it) } },
         )
     }
 
@@ -332,6 +360,16 @@ object OnlineCount {
         }
     }
 
+    /* How many are open in each country and city now, for the map, or null:
+     * asked only while this phone is counted (as the desktop does), through
+     * the engine like the ping. Blocks: call it off the main thread. */
+    fun crowd(): WorldMap.Crowd? {
+        if (!pinger.counting) return null
+        val port = Protection.socksPort
+        if (port <= 0) return null
+        return try { send(Pinger.MAP, "{}", Pinger.PING_TIMEOUT_MS, port, Protection.socksAuth)?.let { Pinger.crowdIn(it) } } catch (_: Exception) { null }
+    }
+
     /* The live total while this phone is counted in it, else null. */
     fun online(): Int? = if (pinger.counting) pinger.online else null
 
@@ -349,6 +387,7 @@ object OnlineCount {
      * dropped here goes on a thread of its own: this may be the main thread. */
     fun sync(ctx: Context) {
         if (power == null) power = ctx.applicationContext.getSystemService(PowerManager::class.java)
+        if (app == null) app = ctx.applicationContext
         val port = Protection.socksPort
         val auth = Protection.socksAuth
         val dropped = pinger.sync(enabled(ctx), Protection.state == Protection.State.ON) ?: return

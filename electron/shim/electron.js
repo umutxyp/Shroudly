@@ -248,6 +248,8 @@ class BrowserWindow extends EventEmitter {
   isNormal() { const s = this._state(); return !s.minimized && !s.maximized; }
   getBounds() { const s = this._state(); return s.bounds || { x: 0, y: 0, width: this.opts.width || 0, height: this.opts.height || 0 }; }
   getSize() { const b = this.getBounds(); return [b.width, b.height]; }
+  /* Without the system's frame or shadow: what win.create is given. */
+  innerSize() { const s = this._state(); return s.inner ? [s.inner.width, s.inner.height] : this.getSize(); }
   getPosition() { const b = this.getBounds(); return [b.x, b.y]; }
   getContentBounds() { return this.getBounds(); }
   setBounds(b) { if (b.width && b.height) this._call('setSize', { width: b.width, height: b.height }); if (b.x != null && b.y != null) this._call('setPosition', { x: b.x, y: b.y }); }

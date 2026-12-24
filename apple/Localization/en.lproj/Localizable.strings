@@ -228,7 +228,7 @@
 "routesDescOwn" = "Your own server is set, so every site goes through it.";
 "saveLogs" = "Save logs";
 "shareOnlineCount" = "Count me in the live total";
-"shareOnlineCountDesc" = "Sends a random number that changes every launch, so the app can show how many copies are running. It is only sent while protection is on, so it travels the same protected path as the rest of your traffic. Turn it off if you would rather your network saw nothing from Shroudly at all.";
+"shareOnlineCountDesc" = "Sends a random number that changes every launch, so the app can show how many copies are running. It is only sent while protection is on, so it travels the same protected path as the rest of your traffic. Turn it off if you would rather your network saw nothing from Shroudly at all. The country you are in goes with it, and the server adds the city Cloudflare sees for the connection: both are held only in memory while you are counted, and the map shows only how many are open in each city.";
 "siteListHint" = "One domain per line. Subdomains are included automatically (discord.com also covers cdn.discord.com).";
 "siteListLabel" = "Sites routed through Shroudly";
 "siteOpenNow" = "open now";
@@ -290,8 +290,8 @@
 "upload" = "Upload";
 "uptime" = "Uptime";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "New Protection screen: a map with your country lit, how things stand on top, and where sites open from with Start / Stop at the bottom.\nFive tabs, as on the computer: Protection, Routes, Statistics, Logs and Settings; About and Follow are in Settings.\nNew Routes page: the ways a site can take, in the order Shroudly tries them, and the way each site took.\nA quick switch for ads, right on the Protection screen.";
-"whatsNewMac" = "New Protection screen: a map with your country lit, how things stand on top, and where sites open from with Start / Stop at the bottom.\nRoutes is in the sidebar, and colours and icons are the same as on the computer.\nNew Routes page: the ways a site can take, in the order Shroudly tries them, and the way each site took; send a site through Tor or back from there.\nQuick switches for ads and for Tor as the last way out, right on the Protection screen.";
+"whatsNewApple" = "The map shows where Shroudly is open right now, as a heat map by country and city: only numbers, nothing about anyone.";
+"whatsNewMac" = "The map shows where Shroudly is open right now, as a heat map by country and city: only numbers, nothing about anyone.";
 "whatsNewOk" = "Got it";
 "whatsNewTitle" = "What's new in {version}";
 "youAreIn" = "You are here";

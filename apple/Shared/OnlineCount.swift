@@ -25,6 +25,7 @@ enum OnlineCount {
     static let host = "shroudly.codeshare.me"
     static let ping = "/v1/ping"
     static let leave = "/v1/leave"
+    static let map = "/v1/map"
     static let minInterval: TimeInterval = 30
     static let maxInterval: TimeInterval = 900
     static let retry: TimeInterval = 30
@@ -42,7 +43,15 @@ enum OnlineCount {
     }
 
     /* Exactly what the desktop sends: JSON.stringify({ id }). */
-    static func body(_ id: String) -> String { "{\"id\":\"\(id)\"}" }
+    /* The desktop's JSON.stringify({ id }), or with the country for the map
+     * (2.7.16) JSON.stringify({ id, cc }): two capital letters or nothing. */
+    static func body(_ id: String, cc: String? = nil) -> String {
+        if let cc, cc.count == 2, cc.allSatisfy({ ("A"..."Z").contains($0) }) { return "{\"id\":\"\(id)\",\"cc\":\"\(cc)\"}" }
+        return "{\"id\":\"\(id)\"}"
+    }
+    /* Where the app last saw this network to be (NetworkWatch), for the map. */
+    static let countryKey = "onlineCountry"
+    static func country(_ d: UserDefaults = AppGroup.defaults) -> String? { d.string(forKey: countryKey) }
 
     /* How many are online, as the server's answer says ({"online": n}). */
     static func online(in answer: String) -> Int? {

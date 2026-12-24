@@ -1178,9 +1178,9 @@ certificate by [SignPath Foundation](https://signpath.org/).
 - **Approvers:** [umutxyp](https://github.com/umutxyp). Every release is approved by
   hand before it is signed.
 - **Privacy:** see [Privacy](#privacy), which also links the privacy policies
-  of the services Shroudly talks to. Shroudly sends nothing about you to any
-  server; the only things it contacts are listed there, and the one optional
-  report, the anonymous live count, can be turned off in Settings.
+  of the services Shroudly talks to. Shroudly sends nothing that identifies you to
+  any server; the only things it contacts are listed there, and the one optional
+  report, the anonymous live count (and its map), can be turned off in Settings.
 
 The Android app (`Shroudly-<version>-Android.apk`) is signed with the project's
 own key, the same for every version, so an update installs over the previous
@@ -1207,19 +1207,44 @@ Shroudly does not collect personal data; the only personal data that ever reache
   and only if *Count me in the live total* is left on (in Settings on the
   desktop and on Android), it sends a random id that is created fresh
   each time protection starts and never stored on the device: the request's
-  body is `{"id":"<random id>"}` and nothing else. It travels through the
+  body is `{"id":"<random id>","cc":"<country>"}`, with the two-letter code
+  of the country the device is in, and nothing else (before 2.7.16, the id
+  alone). It travels through the
   protected connection like everything else. The Android app sends the same
   request, headers included, as Shroudly on a Windows computer, so the server
   cannot tell a phone from a computer: both are counted in one total, the same
   way. The
   server only keeps those ids and when each was last seen, to count how many
-  apps are online. An id disappears when protection is stopped, when the app
+  apps are online, and holds the country and city for the map (below) in
+  memory. An id disappears when protection is stopped, when the app
   quits, or a few minutes after it stops pinging (a computer or phone that
   sleeps, too). No IP addresses or other details are logged: the server keeps
-  no access log, and it is reached through a Cloudflare tunnel, so it never
-  sees your address anyway.
+  no access log. It is reached through Cloudflare, which carries the
+  connection and so knows the address it comes from; our program does not
+  read or keep that address.
   The server code, with its service and web-server settings, is in
-  [`server/stats`](server/stats/server.js).
+  [`server/stats`](https://github.com/umutxyp/Shroudly/blob/main/server/stats/server.js).
+- **The map of where Shroudly is open** (from 2.7.16): the Protection screen
+  shows, as a heat map, how many apps are open at this moment in each country
+  and city. It is made from the live count above and from nothing else:
+  - The country is the code the app sends. The city is the approximate one
+    Cloudflare, which carries the connection, works out from it and passes
+    on; our server reads the city's name and its rough position (rounded to
+    a tenth of a degree, about 10 km), and does not read the address. A connection
+    that comes out in another country (your own server) is put on no city.
+  - Country and city are held only in the server's memory, beside the random
+    id, while the app is counted, and are gone with it: at once when
+    protection is stopped or the app quits, and otherwise within minutes. They
+    are never written to a disk or a log, and no history is kept.
+  - What anyone can see is numbers: how many in a country, and in a city only
+    when at least three are open there; fewer are counted on the country
+    alone. There is no id, address, name, device, network or site on the map,
+    and nothing that tells one person from another.
+  - Because none of it is kept, there is no record of who used Shroudly or
+    where that we could look up, sell or hand to anyone who asks.
+  - The app reads the map through the protected connection, while protection
+    is on and its window is open. *Count me in the live total* switched off
+    stops both: nothing is sent, and no map of others is shown.
 - **Update checks** (GitHub): the app downloads the release feed from
   `github.com/umutxyp/Shroudly` (the Android app asks GitHub's API for the
   latest release, when its window opens and now and then while protection is

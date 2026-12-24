@@ -496,6 +496,26 @@ async function robloxInstaller(proxy, socksPort) {
       `Roblox's version asked through the engine's connection (${JSON.stringify(r.error || seen)})`);
   }
 
+  {
+    // A redirect to something that is no address: the download fails and
+    // says so; nothing is thrown out of the response's handler.
+    const srv = require('https').createServer({ key: fixture('test-only-key.pem'), cert: fixture('test-only-cert.pem') }, (req, res) => {
+      res.writeHead(302, { location: 'https://[::1' }); res.end();
+    });
+    await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+    const connect = () => new Promise((resolve, reject) => { const c = net.connect(srv.address().port, '127.0.0.1', () => resolve(c)); c.on('error', reject); });
+    let thrown = null;
+    const onUncaught = (e) => { thrown = e; };
+    process.on('uncaughtException', onUncaught);
+    const r = await RobloxApp.get('https://clientsettingscdn.roblox.com/v2/client-version/WindowsPlayer', {
+      socksPort: 1, connect, timeoutMs: 3000, tlsOptions: { ca: fixture('test-only-cert.pem'), servername: 'test.local' },
+    }).then(() => 'resolved', (e) => e.message);
+    await new Promise((r2) => setTimeout(r2, 100));
+    process.removeListener('uncaughtException', onUncaught);
+    srv.close();
+    t.ok(r === 'a redirect to no address' && !thrown, `a redirect to no address: refused at once, nothing thrown (${r}${thrown ? `; thrown: ${thrown.message}` : ''})`);
+  }
+
   t.ok(socksAddress('roblox.com').equals(Buffer.concat([Buffer.from([3, 10]), Buffer.from('roblox.com')])), 'SOCKS: a name sent as a name (resolved by the engine)');
 
   // What reg.exe prints for HKCU\Environment, as Windows prints it.

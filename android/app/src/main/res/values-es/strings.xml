@@ -332,7 +332,7 @@
     <string name="shareApp">Compartir Shroudly</string>
     <string name="shareAppText">Shroudly {version} para Android, para abrir sitios y apps bloqueados. Para instalarlo, abre este archivo; si el teléfono lo pide, permite instalar apps desde esta fuente.</string>
     <string name="shareOnlineCount">Contarme en el total en vivo</string>
-    <string name="shareOnlineCountDesc">Envía un número aleatorio que cambia en cada inicio, para que la app pueda mostrar cuántas copias están en marcha. Solo se envía con la protección activa, así que viaja por el mismo camino protegido que el resto de tu tráfico. Desactívalo si prefieres que tu red no vea nada de Shroudly.</string>
+    <string name="shareOnlineCountDesc">Envía un número aleatorio que cambia en cada inicio, para que la app pueda mostrar cuántas copias están en marcha. Solo se envía con la protección activa, así que viaja por el mismo camino protegido que el resto de tu tráfico. Desactívalo si prefieres que tu red no vea nada de Shroudly. Con él va el país en el que estás, y el servidor añade la ciudad que Cloudflare ve para la conexión: ambos se guardan solo en memoria mientras se te cuenta, y el mapa muestra solo cuántos están abiertos en cada ciudad.</string>
     <string name="showNotifications">Mostrar notificaciones</string>
     <string name="siteListHint">Un dominio por línea. Los subdominios se incluyen solos (discord.com también cubre cdn.discord.com).</string>
     <string name="siteListLabel">Sitios que pasan por Shroudly</string>
@@ -408,7 +408,7 @@
     <string name="upload">Subida</string>
     <string name="uptime">Tiempo activo</string>
     <string name="versionLabel">Versión {version}</string>
-    <string name="whatsNewAndroid">Nueva pantalla de Protección: un mapa con tu país resaltado, el estado arriba y, abajo, desde dónde se abren los sitios con Iniciar / Detener.\nCinco pestañas, como en el ordenador: Protección, Rutas, Estadísticas, Registros y Ajustes; Acerca de y Seguir están en Ajustes.\nNueva página Rutas: los caminos que puede tomar un sitio, en el orden en que Shroudly los prueba, y el que tomó cada sitio; envía un sitio por Tor o devuélvelo desde allí.\nInterruptores rápidos para anuncios y para Tor como última salida, en la misma pantalla de Protección.</string>
+    <string name="whatsNewAndroid">El mapa muestra dónde está abierto Shroudly ahora mismo, como mapa de calor por país y ciudad: solo números, nada sobre nadie.</string>
     <string name="whatsNewOk">Entendido</string>
     <string name="whatsNewTitle">Novedades de la {version}</string>
     <string name="youAreIn">Estás aquí</string>

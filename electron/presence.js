@@ -5,7 +5,14 @@
  *
  * Anonymous: a random id made fresh at every launch (never stored), pinged at
  * the interval the server asks for. The server keeps nothing but those ids
- * and when they were last seen. Requests follow the system proxy like any
+ * and when they were last seen.
+ *
+ * The map of where Shroudly is open (2.7.16): the ping also says the country
+ * this network is in (two letters, from HomeLoc), and the window reads how
+ * many are open in each country and city (GET /v1/map) while the map is on
+ * screen. The server holds the country, and the city Cloudflare names for the
+ * connection, in memory beside the random id while it is counted, never on
+ * disk. Both only while counted, like the ping itself. Requests follow the system proxy like any
  * other app traffic, so with protection on they go through Shroudly's engine.
  */
 
@@ -38,7 +45,8 @@ function call(method, path, body, timeoutMs = 10000) {
 const post = (path, body, timeoutMs) => call('POST', path, body, timeoutMs);
 
 class Presence {
-  constructor({ onCount } = {}) {
+  constructor({ onCount, where } = {}) {
+    this.where = where || (() => null);
     this.id = crypto.randomUUID();
     this.online = null;
     this.onCount = onCount || (() => {});
@@ -52,7 +60,8 @@ class Presence {
     if (this.stopped) return;
     let next = RETRY_S;
     try {
-      const r = await post('/v1/ping', { id: this.id });
+      const cc = this.where();
+      const r = await post('/v1/ping', /^[A-Z]{2}$/.test(cc || '') ? { id: this.id, cc } : { id: this.id });
       if (Number.isFinite(r.online)) { this.online = r.online; this.onCount(this.online); }
       next = Math.min(MAX_INTERVAL_S, Math.max(MIN_INTERVAL_S, Number(r.interval) || 60));
     } catch { /* offline or blocked: keep the last count, try again soon */ }
@@ -68,6 +77,23 @@ class Presence {
       if (Number.isFinite(r.online)) { this.online = r.online; this.onCount(this.online); }
     } catch {}
     return this.online;
+  }
+
+  /* How many are open in each country and city, now, or null. Only while
+   * counted: otherwise nothing at all goes to the server. */
+  async crowd() {
+    if (this.stopped) return null;
+    try {
+      const r = await call('GET', '/v1/map', null, 8000);
+      if (!r || typeof r.countries !== 'object' || !r.countries) return null;
+      if (Number.isFinite(r.online)) { this.online = r.online; this.onCount(this.online); }
+      const countries = {};
+      for (const [cc, n] of Object.entries(r.countries)) if (/^[A-Z]{2}$/.test(cc) && Number.isInteger(n) && n > 0) countries[cc] = n;
+      const cities = (Array.isArray(r.cities) ? r.cities : []).filter((c) => c && /^[A-Z]{2}$/.test(c.cc) && typeof c.city === 'string' && c.city.length <= 60 &&
+        Number.isFinite(c.lat) && Number.isFinite(c.lon) && Math.abs(c.lat) <= 90 && Math.abs(c.lon) <= 180 && Number.isInteger(c.n) && c.n > 0)
+        .slice(0, 2000).map((c) => ({ cc: c.cc, city: c.city, lat: c.lat, lon: c.lon, n: c.n }));
+      return { online: Number.isFinite(r.online) ? r.online : null, countries, cities };
+    } catch { return null; }
   }
 
   /* Begin counting again after a leave(), with a fresh id: the previous one

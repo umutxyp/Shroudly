@@ -228,7 +228,7 @@
 "routesDescOwn" = "Server Anda sendiri sudah diatur, jadi setiap situs melewatinya.";
 "saveLogs" = "Simpan log";
 "shareOnlineCount" = "Hitung saya dalam jumlah pengguna online";
-"shareOnlineCountDesc" = "Mengirim angka acak yang berubah setiap kali dibuka, agar aplikasi bisa menampilkan berapa salinan yang sedang berjalan. Hanya dikirim saat perlindungan aktif, jadi melewati jalur terlindungi yang sama dengan lalu lintas Anda. Matikan jika Anda lebih suka jaringan Anda tidak melihat apa pun dari Shroudly.";
+"shareOnlineCountDesc" = "Mengirim angka acak yang berubah setiap kali dibuka, agar aplikasi bisa menampilkan berapa salinan yang sedang berjalan. Hanya dikirim saat perlindungan aktif, jadi melewati jalur terlindungi yang sama dengan lalu lintas Anda. Matikan jika Anda lebih suka jaringan Anda tidak melihat apa pun dari Shroudly. Bersamanya ikut negara tempat Anda berada, dan server menambahkan kota yang dilihat Cloudflare untuk koneksi itu: keduanya hanya disimpan di memori selama Anda dihitung, dan peta hanya menunjukkan berapa yang terbuka di tiap kota.";
 "siteListHint" = "Satu domain per baris. Subdomain otomatis termasuk (discord.com juga mencakup cdn.discord.com).";
 "siteListLabel" = "Situs yang melewati Shroudly";
 "siteOpenNow" = "sedang terbuka";
@@ -290,8 +290,8 @@
 "upload" = "Unggah";
 "uptime" = "Waktu aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Layar Perlindungan baru: peta dengan negaramu disorot, status di atas, dan di bawah dari mana situs dibuka dengan Mulai / Hentikan.\nLima tab, seperti di komputer: Perlindungan, Jalur, Statistik, Log, dan Pengaturan; Tentang dan Ikuti ada di Pengaturan.\nHalaman Jalur baru: jalan yang bisa ditempuh situs, sesuai urutan Shroudly mencobanya, dan jalan tiap situs.\nSakelar cepat untuk iklan, langsung di layar Perlindungan.";
-"whatsNewMac" = "Layar Perlindungan baru: peta dengan negaramu disorot, status di atas, dan di bawah dari mana situs dibuka dengan Mulai / Hentikan.\nJalur ada di bilah samping; warna dan ikon sama seperti di komputer.\nHalaman Jalur baru: jalan yang bisa ditempuh situs, sesuai urutan Shroudly mencobanya, dan jalan tiap situs; kirim situs lewat Tor atau kembalikan dari sana.\nSakelar cepat untuk iklan dan Tor sebagai jalan terakhir, langsung di layar Perlindungan.";
+"whatsNewApple" = "Peta menunjukkan di mana Shroudly sedang terbuka saat ini, sebagai peta panas per negara dan kota: hanya angka, tidak ada apa pun tentang siapa pun.";
+"whatsNewMac" = "Peta menunjukkan di mana Shroudly sedang terbuka saat ini, sebagai peta panas per negara dan kota: hanya angka, tidak ada apa pun tentang siapa pun.";
 "whatsNewOk" = "Mengerti";
 "whatsNewTitle" = "Yang baru di {version}";
 "youAreIn" = "Anda di sini";

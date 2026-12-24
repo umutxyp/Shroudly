@@ -332,7 +332,7 @@
     <string name="shareApp">Shroudly’ni ulashish</string>
     <string name="shareAppText">Bloklangan saytlar va ilovalarni ochish uchun Android uchun Shroudly {version}. Oʻrnatish uchun shu faylni oching; telefon soʻrasa, shu manbadan ilova oʻrnatishga ruxsat bering.</string>
     <string name="shareOnlineCount">Meni jonli hisobga qoʻshish</string>
-    <string name="shareOnlineCountDesc">Har safar ishga tushganda oʻzgaradigan tasodifiy raqam yuboriladi, shunda ilova nechta nusxa ishlayotganini koʻrsata oladi. U faqat himoya yoqilganida yuboriladi, shuning uchun trafikingizning qolgan qismi bilan bir xil himoyalangan yoʻldan oʻtadi. Agar tarmogʻingiz Shroudlydan umuman hech narsa koʻrmasligini istasangiz, buni oʻchiring.</string>
+    <string name="shareOnlineCountDesc">Har safar ishga tushganda oʻzgaradigan tasodifiy raqam yuboriladi, shunda ilova nechta nusxa ishlayotganini koʻrsata oladi. U faqat himoya yoqilganida yuboriladi, shuning uchun trafikingizning qolgan qismi bilan bir xil himoyalangan yoʻldan oʻtadi. Agar tarmogʻingiz Shroudlydan umuman hech narsa koʻrmasligini istasangiz, buni oʻchiring. U bilan birga siz turgan mamlakat ham yuboriladi, server esa Cloudflare ulanish uchun ko‘rgan shaharni qo‘shadi: ikkalasi ham siz sanalayotgan paytdagina xotirada saqlanadi, xaritada esa faqat har bir shaharda nechtasi ochiqligi ko‘rinadi.</string>
     <string name="showNotifications">Bildirishnomalarni koʻrsatish</string>
     <string name="siteListHint">Har bir qatorga bitta domen. Subdomenlar avtomatik qoʻshiladi (discord.com yozilsa, cdn.discord.com ham kiradi).</string>
     <string name="siteListLabel">Shroudly orqali oʻtadigan saytlar</string>
@@ -408,7 +408,7 @@
     <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Yangi himoya ekrani: mamlakatingiz ajratilgan xarita, tepada holat, pastda saytlar qayerdan ochilishi va Boshlash / To‘xtatish.\nKompyuterdagidek beshta varaq: Himoya, Yo‘llar, Statistika, Jurnal va Sozlamalar; «Haqida» va «Kuzatish» Sozlamalarda.\nYangi «Yo‘llar» sahifasi: sayt yo‘llari Shroudly sinab ko‘radigan tartibda va har bir saytning yo‘li; u yerdan saytni Tor orqali yubor yoki qaytar.\nReklama va oxirgi yo‘l Tor uchun tezkor kalitlar to‘g‘ridan-to‘g‘ri himoya ekranida.</string>
+    <string name="whatsNewAndroid">Xarita Shroudly hozir qayerlarda ochiqligini mamlakat va shahar bo‘yicha issiqlik xaritasi qilib ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
     <string name="youAreIn">Siz shu yerdasiz</string>

@@ -228,7 +228,7 @@
 "routesDescOwn" = "Kendi sunucun ayarlı: her site onun üzerinden geçer.";
 "saveLogs" = "Kayıtları kaydet";
 "shareOnlineCount" = "Canlı sayıma beni de kat";
-"shareOnlineCountDesc" = "Her açılışta değişen rastgele bir numara gönderir; uygulama böylece kaç kopyanın çalıştığını gösterebilir. Yalnızca koruma açıkken gönderilir, yani diğer trafiğinle aynı korumalı yoldan gider. Ağının Shroudly’den hiçbir şey görmesini istemiyorsan kapat.";
+"shareOnlineCountDesc" = "Her açılışta değişen rastgele bir numara gönderir; uygulama böylece kaç kopyanın çalıştığını gösterebilir. Yalnızca koruma açıkken gönderilir, yani diğer trafiğinle aynı korumalı yoldan gider. Ağının Shroudly’den hiçbir şey görmesini istemiyorsan kapat. Bununla birlikte bulunduğun ülke de gider; sunucu buna Cloudflare'in bağlantı için gördüğü şehri ekler. İkisi de yalnızca sen sayıldığın sürece bellekte tutulur ve haritada yalnızca her şehirde kaç uygulamanın açık olduğu görünür.";
 "siteListHint" = "Her satıra bir alan adı. Alt alan adları otomatik dahildir (discord.com, cdn.discord.com’u da kapsar).";
 "siteListLabel" = "Shroudly üzerinden geçecek siteler";
 "siteOpenNow" = "şu an açık";
@@ -290,8 +290,8 @@
 "upload" = "Yükleme";
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
-"whatsNewApple" = "Yeni Koruma ekranı: ülkenin vurgulandığı bir harita, üstte durum, altta sitelerin nereden açıldığı ve Başlat / Durdur.\nBilgisayardaki gibi beş sekme: Koruma, Yollar, İstatistikler, Kayıtlar ve Ayarlar; Hakkında ve Takip et Ayarlar'da.\nYeni Yollar sayfası: bir sitenin gidebileceği yollar, Shroudly'nin deneme sırasıyla ve her sitenin izlediği yol.\nReklamlar için hızlı anahtar doğrudan Koruma ekranında.";
-"whatsNewMac" = "Yeni Koruma ekranı: ülkenin vurgulandığı bir harita, üstte durum, altta sitelerin nereden açıldığı ve Başlat / Durdur.\nYollar kenar çubuğunda; renkler ve simgeler bilgisayardakiyle aynı.\nYeni Yollar sayfası: bir sitenin gidebileceği yollar, Shroudly'nin deneme sırasıyla ve her sitenin izlediği yol; bir siteyi oradan Tor'a gönder ya da geri al.\nReklamlar ve son çare Tor için hızlı anahtarlar doğrudan Koruma ekranında.";
+"whatsNewApple" = "Harita, Shroudly'nin şu anda nerelerde açık olduğunu ülke ve şehre göre ısı haritası olarak gösteriyor: yalnızca sayılar, kimse hakkında bilgi yok.";
+"whatsNewMac" = "Harita, Shroudly'nin şu anda nerelerde açık olduğunu ülke ve şehre göre ısı haritası olarak gösteriyor: yalnızca sayılar, kimse hakkında bilgi yok.";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";
 "youAreIn" = "Buradasın";

@@ -9,13 +9,26 @@
  * Anonymous by design: each running app picks a random id when it starts (not
  * stored on the device) and pings every `interval` seconds. An id that stops
  * pinging expires; quitting removes it at once. Only the ids and their
- * last-seen times are kept: no IPs, headers or anything else about the user is
- * read, stored or logged (nginx keeps no access log for this host, and behind
- * the tunnel it never sees the user's address anyway).
+ * last-seen times are saved: no IPs or anything else about the user is read,
+ * stored or logged (nginx keeps no access log for this host; the address
+ * Cloudflare passes along with a request is not read here).
  *
- *   POST /v1/ping   {"id": "<random>"}  -> {"online": n, "interval": s}
+ * The map of where Shroudly is open (2.7.16): a ping may also say the country
+ * the app is in, as its two-letter code. The city is the one Cloudflare puts
+ * on the request (its own look-up of the connection; the address itself is
+ * not read here), taken only when Cloudflare's country is the app's own, so a
+ * ping through the user's own server or Tor is put on no city. Country, city
+ * and the city's point (rounded to a tenth of a degree) are held in memory
+ * next to the random id while it is counted, go with it, and are never
+ * written to disk or logged; what anyone can read is how many apps are open
+ * in each country, and in each city with at least three, right now.
+ *
+ *   POST /v1/ping   {"id": "<random>", "cc": "TR"} -> {"online": n, "interval": s}
+ *                   ("cc" may be left out: counted, on no country)
  *   POST /v1/leave  {"id": "<random>"}  -> {"online": n, "interval": s}
  *   GET  /v1/online                     -> {"online": n, "interval": s}
+ *   GET  /v1/map    (POST too)          -> {"online": n, "countries": {"TR": n, ...},
+ *                                          "cities": [{"cc", "city", "lat", "lon", "n"}, ...], "interval": s}
  *   GET  /dl                            -> 302 to the latest release page
  *   GET  /dl/<key>                      -> 302 to that installer in the latest release
  *   GET  /dl/<key>?mirror               -> 302 to /dl/<its file name>: served from here
@@ -40,6 +53,11 @@ const STATE = arg('--state', process.env.STATE_FILE || '');
 const ID_RE = /^[A-Za-z0-9-]{16,64}$/;
 const MAX_IDS = 500000;        // memory bound against a flood of made-up ids
 const seen = new Map();        // id -> last ping (ms)
+const where = new Map();       // id -> { cc, city?, lat?, lon? }; memory only, never saved
+const CC_RE = /^[A-Z]{2}$/;
+const NO_PLACE = new Set(['XX', 'T1', 'ZZ', 'EU', 'AP']);   // "unknown", Tor, regions
+const MIN_IN_CITY = 3;         // fewer than this in a city: counted on the country alone,
+                               // so no point on the map is ever one or two people
 
 // The interval the apps are asked to ping at, widening as the count grows.
 function interval() {
@@ -50,7 +68,38 @@ function interval() {
 // Expire ids that missed more than two pings.
 function prune(now = Date.now()) {
   const ttl = interval() * 2.5 * 1000;
-  for (const [id, t] of seen) if (now - t > ttl) seen.delete(id);
+  for (const [id, t] of seen) if (now - t > ttl) { seen.delete(id); where.delete(id); }
+  for (const id of where.keys()) if (!seen.has(id)) where.delete(id);
+}
+
+// How many apps are open in each country, now: counts and nothing else.
+function crowd() {
+  const countries = {};
+  const cities = new Map();
+  for (const [id, w] of where) {
+    if (!seen.has(id)) continue;
+    countries[w.cc] = (countries[w.cc] || 0) + 1;
+    if (w.city == null) continue;
+    const k = `${w.cc}|${w.city}`;
+    const c = cities.get(k);
+    if (c) c.n++; else cities.set(k, { cc: w.cc, city: w.city, lat: w.lat, lon: w.lon, n: 1 });
+  }
+  return { countries, cities: [...cities.values()].filter((c) => c.n >= MIN_IN_CITY).sort((a, b) => b.n - a.n).slice(0, 2000) };
+}
+
+/* The city Cloudflare put on the request, for an app in country cc, or
+ * null: Cloudflare's own country must be the app's, and its point a real
+ * one. A header carries UTF-8 as Latin-1 characters. */
+function cityOf(req, cc) {
+  const h = (k) => String(req.headers[k] || '');
+  if (!cc || h('cf-ipcountry').toUpperCase() !== cc) return null;
+  const lat = Number(h('cf-iplatitude')); const lon = Number(h('cf-iplongitude'));
+  if (!h('cf-iplatitude') || !h('cf-iplongitude') || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  let city = h('cf-ipcity');
+  try { city = Buffer.from(city, 'latin1').toString('utf8'); } catch {}
+  city = city.normalize('NFC').trim();
+  if (!city || city.length > 60 || /[\u0000-\u001f\u007f<>"\\]/.test(city) || city.includes('\ufffd')) return null;
+  return { city, lat: Math.round(lat * 10) / 10, lon: Math.round(lon * 10) / 10 };
 }
 
 // A restart (an update, a reboot) keeps the count: the ids are written out
@@ -354,13 +403,19 @@ async function bridgesFor(cc) {
   return bridges;
 }
 
-function readId(req) {
+function readPing(req) {
   return new Promise((resolve) => {
     let body = '';
     req.setEncoding('utf8');
-    req.on('data', (c) => { body += c; if (body.length > 1024) { req.destroy(); resolve(''); } });
-    req.on('end', () => { try { resolve(String(JSON.parse(body).id || '')); } catch { resolve(''); } });
-    req.on('error', () => resolve(''));
+    req.on('data', (c) => { body += c; if (body.length > 1024) { req.destroy(); resolve({ id: '' }); } });
+    req.on('end', () => {
+      try {
+        const j = JSON.parse(body);
+        const cc = String(j.cc || '').toUpperCase();
+        resolve({ id: String(j.id || ''), cc: CC_RE.test(cc) && !NO_PLACE.has(cc) ? cc : '' });
+      } catch { resolve({ id: '' }); }
+    });
+    req.on('error', () => resolve({ id: '' }));
   });
 }
 
@@ -378,14 +433,22 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     if (route === 'POST /v1/ping' || route === 'POST /v1/leave') {
-      const id = await readId(req);
+      const { id, cc } = await readPing(req);
       if (!ID_RE.test(id)) { send(res, 400, { error: 'bad id' }); return; }
-      if (route === 'POST /v1/leave') seen.delete(id);
-      else if (seen.has(id) || seen.size < MAX_IDS) seen.set(id, Date.now());
+      if (route === 'POST /v1/leave') { seen.delete(id); where.delete(id); }
+      else if (seen.has(id) || seen.size < MAX_IDS) {
+        seen.set(id, Date.now());
+        if (cc) where.set(id, { cc, ...(cityOf(req, cc) || {}) }); else where.delete(id);
+      }
       send(res, 200, { online: seen.size, interval: interval() });
       return;
     }
     if (route === 'GET /v1/online') { send(res, 200, { online: seen.size, interval: interval() }); return; }
+    if (route === 'GET /v1/map' || route === 'POST /v1/map') {
+      if (req.method === 'POST') req.resume();
+      send(res, 200, { online: seen.size, ...crowd(), interval: interval() });
+      return;
+    }
     if (route === 'GET /v1/bridges') {
       const head = String(req.headers['cf-ipcountry'] || '').toUpperCase();
       const asked = String(searchParams.get('cc') || '').toUpperCase();

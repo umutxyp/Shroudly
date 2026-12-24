@@ -68,6 +68,9 @@ async function record(label, pid) {
   // measured (store-apps.js; tests/lab/uwp-loopback.js does that).
   fs.writeFileSync(path.join(ud, 'config.json'), JSON.stringify({
     autoMode: false, showNotifications: false, minimizeToTray: true, autoStart: false, language: 'tr', shareOnlineCount: true,
+    // The narrow layout (a phone's), which these checks walk through; a new
+    // window opens wide (launch.test.js, tauri.test.js).
+    windowSize: { width: 460, height: 760 },
     storeAppsModeOffAt: Date.now(),
   }));
   fs.mkdirSync(SHOTS, { recursive: true });

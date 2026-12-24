@@ -81,6 +81,9 @@ async function launch(language, extra = {}, moreEnv = {}) {
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-e2e-settings-'));
   fs.writeFileSync(path.join(ud, 'config.json'), JSON.stringify({
     autoMode: false, showNotifications: false, minimizeToTray: true, autoStart: false, language, shareOnlineCount: false,
+    // The narrow layout (a phone's), which these checks walk through; a new
+    // window opens wide (launch.test.js, tauri.test.js).
+    windowSize: { width: 460, height: 760 },
     storeAppsModeOffAt: Date.now(), ...extra,
   }));
   const env = { ...process.env, SHROUDLY_TRAY: 'present', SHROUDLY_E2E: '1', SHROUDLY_IDLE_RELEASE_MS: String(10 * 60 * 1000), ...moreEnv };

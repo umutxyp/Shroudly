@@ -228,7 +228,7 @@
 "routesDescOwn" = "Servera te ya xwe hatiye danîn, ji ber vê her malper di nav wê re derbas dibe.";
 "saveLogs" = "Tomaran tomar bike";
 "shareOnlineCount" = "Min jî têxe hejmara zindî";
-"shareOnlineCountDesc" = "Hejmareke rasthatî ya ku her carê sepan vedibe diguhere dişîne, da ku sepan nîşan bide çend kopî dixebitin. Ew tenê dema parastin çalak e tê şandin, ji ber vê yekê ew jî wekî trafîka te ya din di heman rêya parastî de diçe. Heke tu dixwazî tora te qet tiştekî ji Shroudly nebîne, vê neçalak bike.";
+"shareOnlineCountDesc" = "Hejmareke rasthatî ya ku her carê sepan vedibe diguhere dişîne, da ku sepan nîşan bide çend kopî dixebitin. Ew tenê dema parastin çalak e tê şandin, ji ber vê yekê ew jî wekî trafîka te ya din di heman rêya parastî de diçe. Heke tu dixwazî tora te qet tiştekî ji Shroudly nebîne, vê neçalak bike. Welatê ku tu lê yî jî bi wê re diçe, û server bajarê ku Cloudflare ji bo girêdanê dibîne lê zêde dike: herdu tenê heta ku tu têyî hejmartin di bîrê de têne girtin, û nexşe tenê nîşan dide ka li her bajarî çend vekirî ne.";
 "siteListHint" = "Di her rêzê de domainek. Binedomain bi xweber tê de ne (discord.com cdn.discord.com jî dihewîne).";
 "siteListLabel" = "Malperên ku di ser Shroudly re diçin";
 "siteOpenNow" = "niha vekirî";
@@ -290,8 +290,8 @@
 "upload" = "Barkirin";
 "uptime" = "Dema xebatê";
 "versionLabel" = "Guherto {version}";
-"whatsNewApple" = "Ekrana parastinê ya nû: nexşeyek ku welatê te tê de ronî ye, rewş li jor, û li jêr malper ji ku vedibin bi Dest pê bike / Rawestîne.\nWek li ser komputerê pênc tab: Parastin, Rê, Statîstîk, Tomar û Mîheng; Derbar û Bişopîne di Mîhengan de ne.\nRûpela Rê ya nû: riyên ku malperek dikare bigire, bi rêza ku Shroudly diceribîne, û riya her malperê.\nGuhêrkera bilez ji bo reklaman, rasterast li ser ekrana parastinê.";
-"whatsNewMac" = "Ekrana parastinê ya nû: nexşeyek ku welatê te tê de ronî ye, rewş li jor, û li jêr malper ji ku vedibin bi Dest pê bike / Rawestîne.\nRê di darika kêlekê de ye; reng û sembol wek li ser komputerê ne.\nRûpela Rê ya nû: riyên ku malperek dikare bigire, bi rêza ku Shroudly diceribîne, û riya her malperê; ji wir malperekê bi Tor bişîne an vegerîne.\nGuhêrkerên bilez ji bo reklaman û Tor wek riya dawî, rasterast li ser ekrana parastinê.";
+"whatsNewApple" = "Nexşe nîşan dide ku Shroudly niha li ku derê vekirî ye, wek nexşeya germê li gorî welat û bajar: tenê hejmar, tiştek li ser kesî tune.";
+"whatsNewMac" = "Nexşe nîşan dide ku Shroudly niha li ku derê vekirî ye, wek nexşeya germê li gorî welat û bajar: tenê hejmar, tiştek li ser kesî tune.";
 "whatsNewOk" = "Baş e";
 "whatsNewTitle" = "Tiştên nû di {version} de";
 "youAreIn" = "Tu li vir î";

@@ -332,7 +332,7 @@
     <string name="shareApp">Bagikan Shroudly</string>
     <string name="shareAppText">Shroudly {version} untuk Android, untuk membuka situs dan aplikasi yang diblokir. Untuk memasangnya, buka berkas ini; jika ponsel bertanya, izinkan pemasangan aplikasi dari sumber ini.</string>
     <string name="shareOnlineCount">Hitung saya dalam jumlah pengguna online</string>
-    <string name="shareOnlineCountDesc">Mengirim angka acak yang berubah setiap kali dibuka, agar aplikasi bisa menampilkan berapa salinan yang sedang berjalan. Hanya dikirim saat perlindungan aktif, jadi melewati jalur terlindungi yang sama dengan lalu lintas Anda. Matikan jika Anda lebih suka jaringan Anda tidak melihat apa pun dari Shroudly.</string>
+    <string name="shareOnlineCountDesc">Mengirim angka acak yang berubah setiap kali dibuka, agar aplikasi bisa menampilkan berapa salinan yang sedang berjalan. Hanya dikirim saat perlindungan aktif, jadi melewati jalur terlindungi yang sama dengan lalu lintas Anda. Matikan jika Anda lebih suka jaringan Anda tidak melihat apa pun dari Shroudly. Bersamanya ikut negara tempat Anda berada, dan server menambahkan kota yang dilihat Cloudflare untuk koneksi itu: keduanya hanya disimpan di memori selama Anda dihitung, dan peta hanya menunjukkan berapa yang terbuka di tiap kota.</string>
     <string name="showNotifications">Tampilkan notifikasi</string>
     <string name="siteListHint">Satu domain per baris. Subdomain otomatis termasuk (discord.com juga mencakup cdn.discord.com).</string>
     <string name="siteListLabel">Situs yang melewati Shroudly</string>
@@ -408,7 +408,7 @@
     <string name="upload">Unggah</string>
     <string name="uptime">Waktu aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Layar Perlindungan baru: peta dengan negaramu disorot, status di atas, dan di bawah dari mana situs dibuka dengan Mulai / Hentikan.\nLima tab, seperti di komputer: Perlindungan, Jalur, Statistik, Log, dan Pengaturan; Tentang dan Ikuti ada di Pengaturan.\nHalaman Jalur baru: jalan yang bisa ditempuh situs, sesuai urutan Shroudly mencobanya, dan jalan tiap situs; kirim situs lewat Tor atau kembalikan dari sana.\nSakelar cepat untuk iklan dan Tor sebagai jalan terakhir, langsung di layar Perlindungan.</string>
+    <string name="whatsNewAndroid">Peta menunjukkan di mana Shroudly sedang terbuka saat ini, sebagai peta panas per negara dan kota: hanya angka, tidak ada apa pun tentang siapa pun.</string>
     <string name="whatsNewOk">Mengerti</string>
     <string name="whatsNewTitle">Yang baru di {version}</string>
     <string name="youAreIn">Anda di sini</string>

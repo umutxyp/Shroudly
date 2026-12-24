@@ -228,7 +228,7 @@
 "routesDescOwn" = "Tienes tu propio servidor, así que todos los sitios pasan por él.";
 "saveLogs" = "Guardar registros";
 "shareOnlineCount" = "Contarme en el total en vivo";
-"shareOnlineCountDesc" = "Envía un número aleatorio que cambia en cada inicio, para que la app pueda mostrar cuántas copias están en marcha. Solo se envía con la protección activa, así que viaja por el mismo camino protegido que el resto de tu tráfico. Desactívalo si prefieres que tu red no vea nada de Shroudly.";
+"shareOnlineCountDesc" = "Envía un número aleatorio que cambia en cada inicio, para que la app pueda mostrar cuántas copias están en marcha. Solo se envía con la protección activa, así que viaja por el mismo camino protegido que el resto de tu tráfico. Desactívalo si prefieres que tu red no vea nada de Shroudly. Con él va el país en el que estás, y el servidor añade la ciudad que Cloudflare ve para la conexión: ambos se guardan solo en memoria mientras se te cuenta, y el mapa muestra solo cuántos están abiertos en cada ciudad.";
 "siteListHint" = "Un dominio por línea. Los subdominios se incluyen solos (discord.com también cubre cdn.discord.com).";
 "siteListLabel" = "Sitios que pasan por Shroudly";
 "siteOpenNow" = "abierto ahora";
@@ -290,8 +290,8 @@
 "upload" = "Subida";
 "uptime" = "Tiempo activo";
 "versionLabel" = "Versión {version}";
-"whatsNewApple" = "Nueva pantalla de Protección: un mapa con tu país resaltado, el estado arriba y, abajo, desde dónde se abren los sitios con Iniciar / Detener.\nCinco pestañas, como en el ordenador: Protección, Rutas, Estadísticas, Registros y Ajustes; Acerca de y Seguir están en Ajustes.\nNueva página Rutas: los caminos que puede tomar un sitio, en el orden en que Shroudly los prueba, y el que tomó cada sitio.\nUn interruptor rápido para anuncios, en la misma pantalla de Protección.";
-"whatsNewMac" = "Nueva pantalla de Protección: un mapa con tu país resaltado, el estado arriba y, abajo, desde dónde se abren los sitios con Iniciar / Detener.\nRutas está en la barra lateral; colores e iconos son los mismos que en el ordenador.\nNueva página Rutas: los caminos que puede tomar un sitio, en el orden en que Shroudly los prueba, y el que tomó cada sitio; envía un sitio por Tor o devuélvelo desde allí.\nInterruptores rápidos para anuncios y para Tor como última salida, en la misma pantalla de Protección.";
+"whatsNewApple" = "El mapa muestra dónde está abierto Shroudly ahora mismo, como mapa de calor por país y ciudad: solo números, nada sobre nadie.";
+"whatsNewMac" = "El mapa muestra dónde está abierto Shroudly ahora mismo, como mapa de calor por país y ciudad: solo números, nada sobre nadie.";
 "whatsNewOk" = "Entendido";
 "whatsNewTitle" = "Novedades de la {version}";
 "youAreIn" = "Estás aquí";

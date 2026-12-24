@@ -332,7 +332,7 @@
     <string name="shareApp">分享 Shroudly</string>
     <string name="shareAppText">Shroudly {version} Android 版，用于打开被封锁的网站和应用。安装时打开此文件；如果手机询问，请允许安装来自此来源的应用。</string>
     <string name="shareOnlineCount">将我计入在线人数</string>
-    <string name="shareOnlineCountDesc">发送一个每次启动都会变化的随机编号，以便应用显示有多少副本正在运行。它只在保护开启时发送，因此与你的其他流量走同一条受保护的路径。如果你不希望网络看到来自 Shroudly 的任何内容，请关闭。</string>
+    <string name="shareOnlineCountDesc">发送一个每次启动都会变化的随机编号，以便应用显示有多少副本正在运行。它只在保护开启时发送，因此与你的其他流量走同一条受保护的路径。如果你不希望网络看到来自 Shroudly 的任何内容，请关闭。同时会发送你所在的国家，服务器再加上 Cloudflare 为该连接看到的城市：两者仅在你被计数期间保存在内存中，地图只显示每个城市有多少个正在打开。</string>
     <string name="showNotifications">显示通知</string>
     <string name="siteListHint">每行一个域名。子域名自动包含（discord.com 也涵盖 cdn.discord.com）。</string>
     <string name="siteListLabel">通过 Shroudly 的网站</string>
@@ -408,7 +408,7 @@
     <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">全新保护界面: 突出显示你所在国家的地图,上方显示状态,下方显示网站从哪里打开以及开始 / 停止按钮。\n和电脑上一样的五个标签: 保护、线路、统计、日志和设置;关于和关注在设置中。\n全新线路页面: 按 Shroudly 尝试的顺序列出网站可走的方式,以及每个网站走的方式;可在那里让网站走 Tor 或改回。\n广告和作为最后出路的 Tor 的快捷开关,直接在保护界面上。</string>
+    <string name="whatsNewAndroid">地图以热力图按国家和城市显示 Shroudly 此刻在哪些地方打开：只有数字，不含任何人的信息。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
     <string name="youAreIn">你在这里</string>
