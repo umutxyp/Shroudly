@@ -56,7 +56,11 @@ function placeIn(p, cc) {
 }
 
 class Presence {
-  constructor({ onCount, where, onPlace } = {}) {
+  /* may: whether anything may be sent at this moment (counted, with
+   * protection on). Asked right before each request as well: an engine that
+   * dies takes the protected way with it. */
+  constructor({ onCount, where, onPlace, may } = {}) {
+    this.may = may || (() => true);
     this.onPlace = onPlace || (() => {});
     this.where = where || (() => null);
     this.id = crypto.randomUUID();
@@ -64,29 +68,32 @@ class Presence {
     this.onCount = onCount || (() => {});
     this.timer = null;
     this.stopped = true;    // nothing is sent until something asks for it
+    this.run = 0;           // which counting this is: an older one's answers are dropped
+    this.left = false;      // told the server: the next counting needs a new id
   }
 
   start() { this.restart(); }
 
   async _ping() {
     if (this.stopped) return;
-    const id = this.id;   // this counting's own; after a leave and a restart it is another
+    if (!this.may()) { this.halt(); return; }
+    const { id, run } = this;
     let next = RETRY_S;
     try {
       const cc = this.where();
       const r = await post('/v1/ping', /^[A-Z]{2}$/.test(cc || '') ? { id, cc } : { id });
-      if (this.id !== id) return;
+      if (this.run !== run) return;
       if (Number.isFinite(r.online)) { this.online = r.online; this.onCount(this.online); }
       if (cc && !this.stopped) { const at = placeIn(r.place, cc); if (at) this.onPlace(at); }
       next = Math.min(MAX_INTERVAL_S, Math.max(MIN_INTERVAL_S, Number(r.interval) || 60));
     } catch { /* offline or blocked: keep the last count, try again soon */ }
-    if (!this.stopped && this.id === id) this.timer = setTimeout(() => this._ping(), next * 1000);
+    if (!this.stopped && this.run === run) this.timer = setTimeout(() => this._ping(), next * 1000);
   }
 
   /* Read the current count without pinging (the Stats tab polls this while
    * it is on screen, so the number moves as others come and go). */
   async refresh() {
-    if (this.stopped) return this.online;
+    if (this.stopped || !this.may()) return this.online;
     try {
       const r = await call('GET', '/v1/online', null, 8000);
       if (Number.isFinite(r.online)) { this.online = r.online; this.onCount(this.online); }
@@ -97,7 +104,7 @@ class Presence {
   /* How many are open in each country and city, now, or null. Only while
    * counted: otherwise nothing at all goes to the server. */
   async crowd() {
-    if (this.stopped) return null;
+    if (this.stopped || !this.may()) return null;
     try {
       const r = await call('GET', '/v1/map', null, 8000);
       if (!r || typeof r.countries !== 'object' || !r.countries) return null;
@@ -111,21 +118,34 @@ class Presence {
     } catch { return null; }
   }
 
-  /* Begin counting again after a leave(), with a fresh id: the previous one
-   * was discarded and nothing links the two. */
+  /* Begin counting again. After a leave() with a fresh id: the previous one
+   * was discarded and nothing links the two. After a halt() with the same
+   * one: the server still counts it, and a second would count this copy
+   * twice. */
   restart() {
     if (!this.stopped) return;
     this.stopped = false;
-    this.id = crypto.randomUUID();
+    this.run++;
+    if (this.left) { this.id = crypto.randomUUID(); this.left = false; }
     this._ping();
   }
 
-  /* Best effort on quit: drop out of the count right away instead of
-   * waiting for the server to expire us. */
-  leave() {
+  /* Stop at once and send nothing: protection ended by itself, so there is
+   * no protected way left to say so. The server drops us when no ping comes. */
+  halt() {
     this.stopped = true;
     clearTimeout(this.timer);
-    return post('/v1/leave', { id: this.id }, 1500).catch(() => {});
+    this.timer = null;
+  }
+
+  /* Drop out of the count right away instead of waiting for the server to
+   * expire us. Best effort, and given up (not sent later) after waitMs: what
+   * comes next may be the end of the protected way. */
+  leave(waitMs = 1500) {
+    const send = !this.stopped;
+    this.halt();
+    this.left = true;
+    return send ? post('/v1/leave', { id: this.id }, waitMs).catch(() => {}) : Promise.resolve();
   }
 }
 

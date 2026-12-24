@@ -14,6 +14,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 import { CheckIcon, CloseIcon, CopyIcon, SpinnerIcon } from './icons';
 
@@ -104,7 +105,9 @@ export default function ReportDialog({ onClose }) {
   };
   const rateText = (limit) => t(limit === 'day' ? 'reportRateDay' : 'reportRateHour');
 
-  return (
+  // On the page itself, not inside the panel it is opened from: in the glass
+  // look the menu and the title bar lie over the panels, and lay over this.
+  return createPortal(
     <div className="no-drag fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="report-title">
       <div className="tour-dim absolute inset-0" onClick={() => state !== 'sending' && onClose()} />
       <div
@@ -191,6 +194,7 @@ export default function ReportDialog({ onClose }) {
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -166,7 +166,9 @@ object Glass {
         return GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(full, full, full, sea or (0xC8 shl 24), sea))
     }
 
-    /* The map under the pages: the land alone, still. Made once and kept. */
+    /* The map under the pages: the land alone, still, without borders and
+     * so faint and soft that no title or line of text over it is hard to
+     * read. Made once and kept. */
     private class Wallpaper(private val ctx: Context) : Drawable() {
         private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
         override fun draw(canvas: Canvas) {
@@ -184,23 +186,24 @@ object Glass {
     private var kept: Pair<String, Bitmap>? = null
     private fun picture(ctx: Context, width: Int, height: Int): Bitmap? {
         val home = Country.here(ctx)
-        val land = ctx.getColor(R.color.map_land)
+        val sea = ctx.getColor(R.color.map_sea)
+        val full = ctx.getColor(R.color.map_land)
+        fun mix(a: Int, b: Int) = b + (a - b) * 45 / 100
+        val land = Color.rgb(mix(Color.red(full), Color.red(sea)), mix(Color.green(full), Color.green(sea)), mix(Color.blue(full), Color.blue(sea)))
         val key = "$width $height $home $land"
         kept?.let { if (it.first == key) return it.second }
         val m = WorldMap.load(ctx) ?: return null
         val at = OnlineCount.place(ctx)?.takeIf { it.cc == home }?.let { WorldMap.project(m.w, m.h, it.lat, it.lon) } ?: home?.let { m.places[it] } ?: floatArrayOf(m.w / 2, m.h * 0.46f)
-        val w = maxOf(1, width / 2); val h = maxOf(1, height / 2)
+        // (Small: drawn larger with the bitmap filter, its edges are soft.)
+        val w = maxOf(1, width / 10); val h = maxOf(1, height / 10)
         val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(out)
         c.drawColor(ctx.getColor(R.color.map_sea))
         val s = w / (m.w / (if (width > height) 3.4f else 4.2f))
         c.translate(w / 2f, h / 2f); c.scale(s, s); c.translate(-at[0], -at[1])
-        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = land }
-        val border = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE; strokeJoin = Paint.Join.ROUND
-            color = ctx.getColor(R.color.map_border); strokeWidth = 0.55f * ctx.resources.displayMetrics.density / s
-        }
-        for ((_, p) in m.shapes) { c.drawPath(p, fill); c.drawPath(p, border) }
+        // The edge in the land's own colour: no gap shows between two countries.
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = land; style = Paint.Style.FILL_AND_STROKE; strokeJoin = Paint.Join.ROUND; strokeWidth = 1f / s }
+        for ((_, p) in m.shapes) c.drawPath(p, fill)
         kept = key to out
         return out
     }
@@ -354,7 +357,11 @@ class CardDrawable : Drawable() {
         val v = host() ?: return
         if (!v.isAttachedToWindow || !v.isShown) return
         v.getLocationInWindow(at)
-        if (at[0] != seenX || at[1] != seenY) invalidateSelf()
+        if (at[0] == seenX && at[1] == seenY) return
+        // Noted here and not only as it is drawn: a pane that has come to lie inside another one
+        // no longer draws what is behind it, and asked for a new frame after every frame.
+        seenX = at[0]; seenY = at[1]
+        invalidateSelf()
     }
 
     override fun getOutline(outline: Outline) {

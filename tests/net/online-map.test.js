@@ -93,6 +93,9 @@ const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
   const lands = heatLands(crowd);
   t.ok(lands.TR === 0.7 && lands.DE === 0.7 && !('US' in lands), `those without a city tint their whole country instead (${JSON.stringify(lands)})`);
   t.ok(heatLands({ countries: { TR: 50, DE: 1 }, cities: [] }).DE < heatLands({ countries: { TR: 50, DE: 1 }, cities: [] }).TR, '…the stronger the more there are');
+  // Bahrain, Singapore, Malta: a place on the map, no outline to tint.
+  const tiny = heatSpots(map, { countries: { BH: 2, TR: 5 }, cities: [] });
+  t.ok(tiny.length === 1 && tiny[0].cc === 'BH' && tiny[0].n === 2, 'a country too small for an outline has its glow on it');
   t.ok(!heatSpots(map, null).length && !Object.keys(heatLands(null)).length, 'nothing without an answer');
 
   // ── to every edge ─────────────────────────────────────────────────────
@@ -125,6 +128,8 @@ const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
     const dotted = (d) => labels(map, (c) => tr.of(c), 2, all, 'VN', [], {}, String, d).find((l) => l.cc === 'VN').y * 2;
     t.ok(dotted(null) === vn[1] * 2 && Math.abs(dotted([vn[0], vn[1] - 1]) - (vn[1] * 2 - 2 + 17)) < 0.01 && Math.abs(dotted([vn[0], vn[1] + 1]) - (vn[1] * 2 + 2 - 17)) < 0.01,
       'the user\'s country is written over or under their dot, not on it');
+    const bh = (px, home, counts) => labels(map, (c) => tr.of(c), px, all, home, [], counts).find((l) => l.cc === 'BH');
+    t.ok(!map.wide.BH && map.places.BH && bh(2, null, { BH: 2 })?.n === '2' && !bh(0.5, null, { BH: 2 }) && !bh(2, null, {}) && bh(0.5, 'BH', {})?.name, 'and its name, from close by, or when it is the user\'s own');
     const fa = labels(map, () => '\u0627\u06cc\u0631\u0627\u0646', 2, all, 'IR', [], { IR: 3 })[0];
     t.ok(fa.rtl && fa.cut < fa.x, 'a name read from the right has its count on its left');
   }

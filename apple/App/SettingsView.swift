@@ -9,22 +9,25 @@ import UIKit
 struct SettingsView: View {
     @EnvironmentObject private var controller: TunnelController
     @State private var settings = SettingsStore().load()
+    // What is typed and not applied yet stays while another page is looked
+    // at (Drafts.swift); so does the tab open here.
+    @ObservedObject private var drafts = Drafts.shared
     // "Your own server": what is being typed, why it cannot be used.
-    @State private var draft = ""
+    private var draft: String { get { drafts.server } nonmutating set { drafts.server = newValue } }
     @State private var serverError: String?
     @FocusState private var editingServer: Bool
     // "Block ads and trackers" and its exceptions (AdBlock.swift): told to
     // the running engine at once, no restart.
     @AppStorage(AdBlock.Key.on, store: AppGroup.defaults) private var adBlock = false
-    @State private var allowText = AdBlock.allow().joined(separator: "\n")
+    private var allowText: String { get { drafts.allow } nonmutating set { drafts.allow = newValue } }
     // Only the listed sites through Shroudly's ways (Shared/Conns.swift).
     @State private var onlyMode = Conns.onlyMode()
     @State private var onlyText = AppGroup.defaults.string(forKey: Conns.onlyKey) ?? ""
     // "Count me in the live total" (Shared/OnlineCount.swift): on by default.
     @AppStorage(OnlineCount.key, store: AppGroup.defaults) private var countMe = true
     // "DNS server": the kind and address being typed, and the test's result.
-    @State private var dnsKind = SettingsStore().load().dnsKind
-    @State private var dnsText = SettingsStore().load().dnsServer
+    private var dnsKind: String { drafts.dnsKind }
+    private var dnsText: String { get { drafts.dnsServer } nonmutating set { drafts.dnsServer = newValue } }
     @State private var dnsStrict = SettingsStore().load().dnsStrict
     @State private var dnsResult: (ok: Bool, text: String)?
     @State private var dnsTesting = false
@@ -48,12 +51,7 @@ struct SettingsView: View {
             }
         }
     }
-    #if DEBUG
-    // Screenshots (a debug build only): -ShroudlyGroup connection|sharing|app.
-    @State private var group: Group = Group.allCases.first { "\($0)" == UserDefaults.standard.string(forKey: "ShroudlyGroup") } ?? .general
-    #else
-    @State private var group: Group = .general
-    #endif
+    private var group: Group { get { drafts.group } nonmutating set { drafts.group = newValue } }
     #else
     enum Group { case general, connection, sharing, app }
     #endif
@@ -251,7 +249,7 @@ struct SettingsView: View {
                 .onChange(of: adBlock) { _ in controller.adblockChanged() }
                 if adBlock {
                     #if os(tvOS)
-                    TextField(tr("adBlockAllow"), text: $allowText)
+                    TextField(tr("adBlockAllow"), text: $drafts.allow)
                         .onSubmit { saveAllow() }
                     #else
                     VStack(alignment: .leading, spacing: 6) {
@@ -260,7 +258,7 @@ struct SettingsView: View {
                             .font(.footnote)
                             .foregroundStyle(Theme.secondaryText)
                             .fixedSize(horizontal: false, vertical: true)
-                        TextEditor(text: $allowText)
+                        TextEditor(text: $drafts.allow)
                             .font(.callout.monospaced())
                             .frame(minHeight: 70)
                             .scrollContentBackground(.hidden)
@@ -282,7 +280,7 @@ struct SettingsView: View {
                     .font(.footnote)
                     .foregroundStyle(Theme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
-                Picker(tr("dnsServer"), selection: $dnsKind) {
+                Picker(tr("dnsServer"), selection: $drafts.dnsKind) {
                     Text(tr("dnsServerAuto")).tag("auto")
                     Text(tr("dnsKindDoh")).tag("doh")
                     Text(tr("dnsKindDot")).tag("dot")
@@ -294,7 +292,7 @@ struct SettingsView: View {
                     if k == "auto" { settings.dnsKind = "auto"; settings.dnsServer = ""; dnsText = "" }
                 }
                 if dnsKind != "auto" {
-                    TextField(CustomDns.examples[dnsKind] ?? "", text: $dnsText)
+                    TextField(CustomDns.examples[dnsKind] ?? "", text: $drafts.dnsServer)
                         .font(.callout.monospaced())
                         .autocorrectionDisabled()
                         #if os(iOS)

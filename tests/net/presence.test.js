@@ -70,10 +70,34 @@ const reply = (res, v) => { res.emit('data', JSON.stringify(v)); res.emit('end')
   t.ok(map === null && uncaught === null, 'an answer cut in the middle: no map this time, nothing worse');
   p.leave();
 
+  // Protection ended by itself (an antivirus, a crash): nothing more is
+  // sent, in the clear least of all; back on, the same id goes on.
+  answer = (r, res) => reply(res, { online: 3, interval: 60 });
+  let may = true;
+  const q = new Presence({ where: () => 'TR', may: () => may });
+  q.restart();
+  await sleep(30);
+  may = false; sent.length = 0;
+  await q.refresh();
+  t.ok(await q.crowd() === null && !sent.length, 'no protected way: neither the count nor the map is asked for');
+  await q._ping();
+  t.ok(!sent.length && q.stopped, 'and no ping goes out, the counting ends');
+  const same = q.id;
+  may = true; q.restart();
+  await sleep(30);
+  t.ok(sent.length === 1 && sent[0].body.id === same, 'protection back: the same id goes on (another would count this copy twice)');
+  q.halt(); sent.length = 0;
+  await q.leave();
+  t.ok(!sent.length, 'nothing to leave once halted');
+
   // The switch, and the X the window draws itself (main.js).
   const main = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8').replace(/\r\n/g, '\n');
   t.ok(/if \(key === 'shareOnlineCount'\) syncPresence\(\);/.test(main) && /presence\.stopped && presenceWanted\(\)\) presence\.restart\(\)/.test(main),
     '"Count me in the live total" holds at once, while protected too');
+  const stop = main.slice(main.indexOf('async function safeStop'));
+  t.ok(stop.indexOf('presence.leave(700)') > 0 && stop.indexOf('presence.leave(700)') < stop.indexOf('await engine.stop({ user })') && /may: presenceWanted,/.test(main) &&
+    /function broadcastStatus\(active\) \{\n  syncOwnProxy\(\);\n(  \/\/.*\n)*  syncPresence\(\);/.test(main),
+  'Stop leaves the count while the protected way is there; an engine that ended takes the count with it');
   t.ok(/ipcMain\.on\('window:close', \(\) => \{ if \(windowAlive\(\)\) mainWindow\.close\(\); \}\);/.test(main),
     'the drawn X does what the system\'s does ("Keep running in the tray")');
 

@@ -227,7 +227,7 @@ let appEnv = null;
 // Flatpak programs are sandboxed and never see the session's environment, so
 // on Linux the program proxy reaches them only through a per-program override
 // (flatpak-env.js). Where there is no flatpak, this stays null.
-const flatpakEnv = FlatpakEnv.availableSync() ? new FlatpakEnv({ stateFile: flatpakStateFile(), log: (l, m) => addLog(l, m) }) : null;
+const flatpakEnv = FlatpakEnv.availableSync() ? new FlatpakEnv({ stateFile: flatpakStateFile(), log: (l, m) => addLog(l, m), watch: (file) => { if (watchdogOpts) Watchdog.watch(watchdogOpts, 'env', file); } }) : null;
 /* Games and apps mode can be offered where either way of reaching programs
  * works: the session's environment (macOS, Windows) or Flatpak (Linux). */
 const appModeSupported = () => AppEnv.supported() || !!flatpakEnv;
@@ -368,7 +368,9 @@ function syncPresence() {
   // would be routed by the system's PAC file, and Chromium would start (and
   // keep) a proxy-resolver process just for that.
   if (wanted && presence.stopped) ownProxyReady.then(() => { if (presence.stopped && presenceWanted()) presence.restart(); });
-  else if (!wanted && !presence.stopped) presence.leave();
+  // Switched off while protected: told through the engine. An engine that
+  // ended took that way with it: nothing is sent then.
+  else if (!wanted && !presence.stopped) { if (engine && engine.active) presence.leave(); else presence.halt(); }
 }
 
 /* A notification; clicking it opens the window. Shroudly never brings its
@@ -1057,6 +1059,9 @@ function syncOwnProxy() {
 
 function broadcastStatus(active) {
   syncOwnProxy();
+  // The live count goes through the engine or not at all: it ends with an
+  // engine that ended by itself (an antivirus, a crash) too.
+  syncPresence();
   if (active) scheduleSiteListCheck(20000);
   rebuildTrayMenu(active);
   toWindow('dpi:status-changed', active);
@@ -1489,7 +1494,6 @@ async function safeStart({ user = false } = {}) {
     // start (at sign-in too) said what the tray icon and the window show.
     const routed = !notRouting();
     if (!routed) { notify('Shroudly', tr().notifyStartedNotRouted); reportFault(); }
-    syncPresence();
     if (user) { advancedWithFirstStart(); advancedProtection.started().catch(() => {}); }
     // Whether this network blocks what the installed apps need, before they
     // are opened (autopilot.js); soon: a Roblox installer a script started at
@@ -1532,10 +1536,10 @@ async function safeStop({ user = false } = {}) {
     // off. (A crash or quit already stops both; this is the user's Stop.)
     // A start on protection's behalf still waiting for its prompt is
     // stopped when it comes up (advanced-protection.js).
-    await advancedProtection.stopped({ user });
+    // Out of the live count meanwhile, while the protected way is there.
+    await Promise.all([advancedProtection.stopped({ user }), presence && !presence.stopped ? presence.leave(700) : null]);
     await engine.stop({ user });
     broadcastStatus(false);
-    syncPresence();
     return { success: true };
   } catch (e) {
     addLog('error', `Stop failed: ${e.message}`);
@@ -2090,6 +2094,7 @@ app.whenReady().then(async () => {
   presence = new Presence({
     onCount: (n) => toWindow('presence:count', n),
     where: () => homeLoc.known(),
+    may: presenceWanted,
     // Not through the user's own server: its city is not the user's.
     onPlace: (p) => { if (engine && engine.isActive() && !engine._upstreamFile) homeLoc.foundPlace(p); },
   });

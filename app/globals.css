@@ -1003,6 +1003,10 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .wm:focus { outline: none; }
 .wm:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .wm-land path { fill: var(--map-land); stroke: var(--map-border); }
+/* Behind the pages (the glass look): the land alone, faint and without borders,
+   so that no title or line of text over it is hard to read. */
+.wm-decor .wm-land { opacity: 0.45; }
+.wm-decor .wm-land path { stroke: var(--map-land); }
 .wm[data-tone='on'] .wm-home { fill: var(--map-home-on); }
 .wm[data-tone='warn'] .wm-home { fill: var(--map-home-warn); }
 .wm[data-tone='off'] .wm-home { fill: var(--map-home-off); }

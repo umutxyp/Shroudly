@@ -28,6 +28,19 @@ final class MapMathTests: XCTestCase {
         XCTAssertTrue(MapMath.tints(countries: [:], cities: []).isEmpty)
     }
 
+    /* Bahrain, Singapore, Malta: a place on the map, no land of its own there. */
+    func testACountryWithoutAnOutlineIsThereToo() {
+        XCTAssertEqual(MapMath.small(countries: ["BH": 2, "TR": 5], cities: [("TR", 3)], wide: ["TR": CGSize(width: 10, height: 10)]), ["BH": 2])
+        func label(_ dp: CGFloat, _ home: String?, _ counts: [String: Int]) -> MapMath.Label? {
+            MapMath.labels(places: ["BH": CGPoint(x: 2562, y: 1590)], wide: [:], dp: dp, box: CGRect(x: 0, y: 0, width: 4000, height: 2832), home: home,
+                           avoid: [], counts: counts, nameOf: { _ in "Bahrain" }, countOf: { "\($0)" }, measure: { CGFloat($0.count) * 6.4 }).first
+        }
+        XCTAssertEqual(label(2, nil, ["BH": 2])?.count, "2")
+        XCTAssertNil(label(0.5, nil, ["BH": 2]), "not from far away")
+        XCTAssertNil(label(2, nil, [:]), "nothing to say about it")
+        XCTAssertEqual(label(0.5, "BH", [:])?.name, "Bahrain", "the user's own always")
+    }
+
     func testNames() {
         let places = ["TR": CGPoint(x: 100, y: 100), "DE": CGPoint(x: 100, y: 104), "FR": CGPoint(x: 400, y: 100), "LU": CGPoint(x: 300, y: 300), "IR": CGPoint(x: 600, y: 100)]
         let wide = ["TR": CGSize(width: 90, height: 60), "DE": CGSize(width: 120, height: 90), "FR": CGSize(width: 100, height: 90), "LU": CGSize(width: 4, height: 4), "IR": CGSize(width: 100, height: 90)]

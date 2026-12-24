@@ -1506,10 +1506,10 @@ class SettingsActivity : Activity() {
             // Its line stays where it was (the rest of this screen sets it),
             // with no height: nothing above it there any more.
             findViewById<View>(R.id.snowflakeDivider)?.let { d -> d.layoutParams = d.layoutParams.apply { height = 0 } }
-            val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = card.background?.constantState?.newDrawable(); setPadding(card.paddingLeft, card.paddingTop, card.paddingRight, card.paddingBottom) }
+            val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = getDrawable(R.drawable.card); setPadding(card.paddingLeft, card.paddingTop, card.paddingRight, card.paddingBottom) }
             c.addView(snow)
             sharing.addView(TextView(this, null, 0, R.style.SectionTitle).apply { setText(R.string.snowflake) },
-                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpx(24f) })
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpx(24f); bottomMargin = dpx(8f) })
             sharing.addView(c, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
         // The last way out and ad blocking: the desktop's Connection tab,
@@ -1517,7 +1517,7 @@ class SettingsActivity : Activity() {
         // first one with no height).
         val tor = findViewById<View>(R.id.torLastResort)
         (tor?.parent as? LinearLayout)?.let { card ->
-            val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = card.background?.constantState?.newDrawable(); setPadding(card.paddingLeft, card.paddingTop, card.paddingRight, card.paddingBottom) }
+            val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = getDrawable(R.drawable.card); setPadding(card.paddingLeft, card.paddingTop, card.paddingRight, card.paddingBottom) }
             for (id in intArrayOf(R.id.torDivider, R.id.torLastResort, R.id.adBlockDivider, R.id.adBlock, R.id.adBlockAllow)) {
                 val v = findViewById<View>(id) ?: continue
                 (v.parent as? LinearLayout)?.removeView(v)
@@ -1537,7 +1537,7 @@ class SettingsActivity : Activity() {
             setText(R.string.siteListLabel)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) isAccessibilityHeading = true
         }
-        connection.addView(sitesTitle, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        connection.addView(sitesTitle, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpx(22f); bottomMargin = dpx(8f) })
         connection.addView(sitesCard(sitesTitle.id), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         val names = listOf(R.string.tabGeneral, R.string.tabConnection, R.string.tabSharing, R.string.tabApp)
         // The B design's tabs: the names in a row, the chosen one in the

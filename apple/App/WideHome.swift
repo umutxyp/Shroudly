@@ -275,11 +275,9 @@ struct StatusStrip: View {
     let address: String
     let technique: String
     let stats: EngineStats?
+    @ObservedObject var meter: Meter
     /* Room for every cell (the desktop hides two in a window under 1180). */
     let roomy: Bool
-    @State private var last: (at: Date, down: Int64, up: Int64)?
-    @State private var down = 0.0
-    @State private var up = 0.0
 
     var body: some View {
         HStack(spacing: 0) {
@@ -299,19 +297,24 @@ struct StatusStrip: View {
             line
             VStack(alignment: .leading, spacing: 4) {
                 Text("\(tr("download")) · \(tr("upload"))").font(.system(size: 12)).foregroundStyle(Theme.faintText).lineLimit(1).minimumScaleFactor(0.75)
-                HStack(spacing: 10) {
-                    speed("arrow.down", down, Theme.accent)
-                    speed("arrow.up", up, Theme.ok)
+                // Beside each other, or under each other where they were cut off.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { speeds }
+                    VStack(alignment: .leading, spacing: 2) { speeds }
                 }
             }
             .modifier(Cell())
         }
         .fixedSize(horizontal: false, vertical: true)
         .panel(12)
-        .onChange(of: stats) { s in sample(s) }
     }
 
     private var line: some View { Rectangle().fill(Theme.line).frame(width: 1) }
+
+    @ViewBuilder private var speeds: some View {
+        speed("arrow.down", meter.down.last ?? 0, Theme.accent)
+        speed("arrow.up", meter.up.last ?? 0, Theme.ok)
+    }
 
     private func cell(_ name: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -334,17 +337,6 @@ struct StatusStrip: View {
         func body(content: Content) -> some View {
             content.padding(.horizontal, 14).padding(.vertical, 12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
-    }
-
-    private func sample(_ s: EngineStats?) {
-        guard let s else { last = nil; down = 0; up = 0; return }
-        let now = Date()
-        if let l = last, now.timeIntervalSince(l.at) > 0.2 {
-            let dt = now.timeIntervalSince(l.at)
-            down = max(0, Double(s.down - l.down) / dt)
-            up = max(0, Double(s.up - l.up) / dt)
-        }
-        last = (now, s.down, s.up)
     }
 }
 #endif

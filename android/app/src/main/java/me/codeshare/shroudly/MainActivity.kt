@@ -186,6 +186,7 @@ open class MainActivity : Activity() {
     private var accentShown = ""
     private var langShown: String? = null
     private var lookShown = ""
+    private var glassShown = false
 
     // In the language chosen in Settings (Lang; before Android 13).
     override fun attachBaseContext(base: Context) = super.attachBaseContext(Look.wrap(Lang.wrap(base)))
@@ -204,6 +205,7 @@ open class MainActivity : Activity() {
         accentShown = Accent.id(this)
         langShown = Lang.chosen(this)
         lookShown = Look.chosen(this)
+        glassShown = Glass.on(this)
         super.onCreate(savedInstanceState)
         ShroudlyVpnService.attachLog(this)
         setContentView(R.layout.activity_main)
@@ -214,8 +216,10 @@ open class MainActivity : Activity() {
             // The B design: no bar over the pages, each page has its title.
             visibility = View.GONE
         }
-        tab = intent?.getStringExtra(Chrome.EXTRA_TAB)?.let { n -> Chrome.Tab.values().firstOrNull { it.name == n } } ?: Chrome.Tab.PROTECTION
+        // Made anew (turned, unfolded, another look chosen): on the page it was on.
+        tab = (savedInstanceState?.getString(Chrome.EXTRA_TAB) ?: intent?.getStringExtra(Chrome.EXTRA_TAB))?.let { n -> Chrome.Tab.values().firstOrNull { it.name == n } } ?: Chrome.Tab.PROTECTION
         homeMap = findViewById(R.id.homeMap)
+        homeMap.gap = findViewById(R.id.homeSpace)
         homePlace = findViewById(R.id.homePlace)
         // Read the way the screen is: a flag or "Wi-Fi" in front made the whole line left to right.
         val rtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
@@ -429,9 +433,14 @@ open class MainActivity : Activity() {
         installUpdate = true
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(Chrome.EXTRA_TAB, tab.name)
+    }
+
     override fun onStart() {
         super.onStart()
-        if (Accent.id(this) != accentShown || Lang.chosen(this) != langShown || Look.chosen(this) != lookShown) { recreate(); return }
+        if (Accent.id(this) != accentShown || Lang.chosen(this) != langShown || Look.chosen(this) != lookShown || Glass.on(this) != glassShown) { recreate(); return }
         Protection.windowVisible = true
         ShroudlyVpnService.clearAlert(this)
         ShroudlyProxyService.clearAlert(this)

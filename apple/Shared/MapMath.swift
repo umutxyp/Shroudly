@@ -20,16 +20,31 @@ enum MapMath {
         (min(max(cx, 0), size.width), min(max(cy, 0), size.height), min(max(vw, lim.lowerBound), lim.upperBound))
     }
 
+    /* How many in each country have no city known. */
+    private static func unplaced(_ countries: [String: Int], _ cities: [(cc: String, n: Int)]) -> [String: Int] {
+        var rest = countries
+        for c in cities where rest[c.cc] != nil { rest[c.cc]! -= c.n }
+        return rest.filter { $0.value > 0 }
+    }
+
+    /* Those in countries too small for an outline of their own (Bahrain,
+     * Singapore, Malta): there is nothing to tint, so they are a glow on the
+     * country itself, which is as good as a point. */
+    static func small(countries: [String: Int], cities: [(cc: String, n: Int)], wide: [String: CGSize]) -> [String: Int] {
+        unplaced(countries, cities).filter { wide[$0.key] == nil }
+    }
+
     /* The countries with some whose city is not known: how strong their
      * tint is, 0.25 to 0.7, by how many. (A point on the country's middle
      * would be a place nobody is at.) */
     static func tints(countries: [String: Int], cities: [(cc: String, n: Int)]) -> [String: Double] {
-        var rest = countries
-        for c in cities where rest[c.cc] != nil { rest[c.cc]! -= c.n }
-        let left = rest.filter { $0.value > 0 }
+        let left = unplaced(countries, cities)
         let top = log1p(Double(left.values.max() ?? 1))
         return left.mapValues { 0.25 + 0.45 * log1p(Double($0)) / top }
     }
+
+    /* From how close a country without an outline has its name (points per unit). */
+    private static let tiny: CGFloat = 1.6
 
     /* A country's name on the map, and how many are open in it now after it. */
     struct Label: Equatable {
@@ -55,7 +70,9 @@ enum MapMath {
                        dot: CGPoint? = nil, measure: (String) -> CGFloat) -> [Label] {
         var out: [Label] = []
         var taken = avoid
-        let seen = wide.keys.filter { cc in
+        // Those without an outline too, where there is something to say.
+        let small = Set(counts.keys).union([home].compactMap { $0 }).filter { wide[$0] == nil }
+        let seen = (Array(wide.keys) + small).filter { cc in
             guard let at = places[cc] else { return false }
             return at.x >= box.minX && at.x <= box.maxX && at.y >= box.minY && at.y <= box.maxY
         }
@@ -63,21 +80,22 @@ enum MapMath {
             if (a == home) != (b == home) { return a == home }
             let na = counts[a] ?? 0, nb = counts[b] ?? 0
             if na != nb { return na > nb }
-            let sa = wide[a]!.width * wide[a]!.height, sb = wide[b]!.width * wide[b]!.height
+            let sa = wide[a].map { $0.width * $0.height } ?? 0, sb = wide[b].map { $0.width * $0.height } ?? 0
             return sa != sb ? sa > sb : a < b
         }
         for cc in order {
-            guard let at = places[cc], let land = wide[cc] else { continue }
-            let w = land.width * dp, h = land.height * dp
+            guard let at = places[cc] else { continue }
+            let land = wide[cc]
+            let w = (land?.width ?? 0) * dp, h = (land?.height ?? 0) * dp
             let n = counts[cc].flatMap { $0 > 0 ? countOf($0) : nil } ?? ""
             let own = cc == home
-            if !own, n.isEmpty ? (w < 26 || h < 12) : w < 13 { continue }
+            if !own, land == nil ? dp < tiny : n.isEmpty ? (w < 26 || h < 12) : w < 13 { continue }
             guard let name = nameOf(cc) else { continue }
             let nameLen = measure(name)
             let countLen = n.isEmpty ? 0 : 14 + measure(n)
             let len = nameLen + countLen
-            if !own, len > (n.isEmpty ? w * 1.15 + 10 : w * 2 + 60) { continue }
-            var y = at.y * dp
+            if !own, land != nil, len > (n.isEmpty ? w * 1.15 + 10 : w * 2 + 60) { continue }
+            var y = at.y * dp + (land == nil && !own ? 16 : 0)   // under its glow
             if own, let dot, abs(dot.x * dp - at.x * dp) < len / 2 + 12, abs(dot.y * dp - y) < 17 { y = dot.y * dp + (y < dot.y * dp ? -17 : 17) }
             let r = CGRect(x: at.x * dp - len / 2 - 5, y: y - 9, width: len + 10, height: 18)
             if taken.contains(where: { r.minX < $0.maxX && r.maxX > $0.minX && r.minY < $0.maxY && r.maxY > $0.minY }) { continue }

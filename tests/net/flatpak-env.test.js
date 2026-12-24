@@ -164,6 +164,19 @@ function fake({ installed = ['org.vinegarhq.Sober'], start = {}, noUnset = false
     'both the watchdog and the next start do it');
   fs.rmSync(dir, { recursive: true, force: true });
 
+  // The watchdog is told of the file: with protection stopped nothing else
+  // of ours is left that would make it look after a killed Shroudly.
+  const dir2 = fs.mkdtempSync(path.join(require('os').tmpdir(), 'fp-'));
+  const told = [];
+  const fw = fake({ installed: ['org.vinegarhq.Sober'] });
+  const ew = new F({ run: fw.run, stateFile: path.join(dir2, 's.json'), watch: (f) => told.push(f) });
+  await ew.apply(URL);
+  t.ok(told.length > 0 && told.every((f) => f === path.join(dir2, 's.json')) && /watch: \(file\) => \{ if \(watchdogOpts\) Watchdog\.watch\(watchdogOpts, 'env', file\); \}/.test(main),
+    'the watchdog looks after what is set');
+  told.length = 0; await ew.clear();
+  t.ok(!told.length && !fs.existsSync(path.join(dir2, 's.json')), 'and has nothing to look after once it is taken out');
+  fs.rmSync(dir2, { recursive: true, force: true });
+
   // nothing installed: nothing done, no error
   const f5 = fake({ installed: [] });
   const e5 = new F({ run: f5.run });

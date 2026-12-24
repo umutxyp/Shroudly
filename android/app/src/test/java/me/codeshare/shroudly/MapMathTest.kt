@@ -68,6 +68,21 @@ class MapMathTest {
         assertEquals("beside it: as it was", 3400f, at(floatArrayOf(3250f, 1700f)), 0.01f)
     }
 
+    /* Bahrain, Singapore, Malta: a place on the map, no land of its own there. */
+    @Test
+    fun aCountryWithoutAnOutlineIsThereToo() {
+        val crowd = WorldMap.Crowd(mapOf("BH" to 2, "TR" to 5), emptyList())
+        assertEquals(mapOf("BH" to 2), MapMath.small(crowd, mapOf("TR" to floatArrayOf(10f, 10f))))
+        assertTrue(MapMath.small(null, wide).isEmpty())
+        val with = places + ("BH" to floatArrayOf(2562f, 1590f))
+        fun of(dp: Float, home: String?, counts: Map<String, Int>) =
+            MapMath.labels(with, wide, dp, floatArrayOf(0f, 0f, w, h), home, emptyList(), counts, { names[it] ?: "Bahreyn" }, { it.toString() }, { it.length * 6.4f }).find { it.cc == "BH" }
+        assertEquals("2", of(2f, null, mapOf("BH" to 2))!!.count)
+        assertNull("not from far away", of(0.5f, null, mapOf("BH" to 2)))
+        assertNull("nothing to say about it", of(2f, null, emptyMap()))
+        assertEquals("the user's own always", "Bahreyn", of(0.5f, "BH", emptyMap())!!.name)
+    }
+
     @Test
     fun aNameReadFromTheRightHasItsCountOnItsLeft() {
         val fa = labels(2f, null, mapOf("IR" to 3)).first { it.cc == "IR" }

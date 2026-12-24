@@ -33,11 +33,14 @@ import java.text.NumberFormat
  * bottom. A phone, on its side too, keeps the bar at the bottom.
  */
 object Wide {
-    fun rail(widthDp: Int, smallestDp: Int, tv: Boolean) = !tv && smallestDp >= 600 && widthDp >= 700
-    fun rail(ctx: Context): Boolean = ctx.resources.configuration.let { rail(it.screenWidthDp, it.smallestScreenWidthDp, Tv.isTv(ctx)) }
+    /* From 700 dp across, on a screen of 600 or more. A resource by width
+     * (values/wide.xml and its two others), so that Android makes a window
+     * anew when a fold opened or a window drawn wider crosses it: one made
+     * for a phone cannot take the rail. */
+    fun rail(ctx: Context): Boolean = !Tv.isTv(ctx) && ctx.resources.getBoolean(R.bool.wide_rail)
 
-    /* The sites beside the map, from the desktop's width for it. */
-    fun sites(ctx: Context): Boolean = rail(ctx) && ctx.resources.configuration.screenWidthDp >= 980
+    /* The sites beside the map, from the desktop's width for it (980 dp). */
+    fun sites(ctx: Context): Boolean = rail(ctx) && ctx.resources.getBoolean(R.bool.wide_sites)
 
     /* A window's frame (one under the other) with the rail at its side. */
     fun arrange(frame: LinearLayout, rail: View) {

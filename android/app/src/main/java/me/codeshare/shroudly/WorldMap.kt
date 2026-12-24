@@ -179,6 +179,9 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
     var over: List<View> = emptyList()
     /* The part of the screen free for the map: its middle is the map's. */
     var free: View? = null
+    /* The gap between the cards over the map: its middle, the user's own dot,
+     * is kept inside it (a TV and a small phone had the dot under a card). */
+    var gap: View? = null
     /* Counts what was drawn: the glass over it (Glass.kt) follows. */
     var version = 0
         private set
@@ -230,6 +233,11 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
+        // A map is the same way round in every language: the dot is placed
+        // from the left edge, and in a right-to-left one it lay off the screen.
+        layoutDirection = LAYOUT_DIRECTION_LTR
+        // A finger that rests before it drags drags all the same.
+        gestures.setIsLongpressEnabled(false)
         for (v in listOf(land, ring, dot)) v.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         setBackgroundColor(context.getColor(R.color.map_sea))
         map = load(context)
@@ -265,7 +273,8 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
         if (crowd == null && this.crowd == null) return
         val m = map ?: return
         this.crowd = crowd
-        spots = (crowd?.cities ?: emptyList()).map { c -> project(m.w, m.h, c.lat, c.lon).let { Spot(c.cc, it[0], it[1], c.n) } }.sortedBy { it.n }
+        val small = MapMath.small(crowd, m.wide).mapNotNull { (cc, n) -> m.places[cc]?.let { Spot(cc, it[0], it[1], n) } }
+        spots = ((crowd?.cities ?: emptyList()).map { c -> project(m.w, m.h, c.lat, c.lon).let { Spot(c.cc, it[0], it[1], c.n) } } + small).sortedBy { it.n }
         spotTop = max(1, spots.maxOfOrNull { it.n } ?: 1)
         tints = MapMath.tints(crowd)
         land.heatKey = null
@@ -298,7 +307,10 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
         land.invalidate()
     }
 
-    private fun dotAt(m: Data): FloatArray? = place?.let { project(m.w, m.h, it.lat, it.lon) }
+    /* The city's own place; without one no dot (the country is lit), but for
+     * a country too small for an outline: there is nothing else to light. */
+    private fun dotAt(m: Data): FloatArray? =
+        place?.let { project(m.w, m.h, it.lat, it.lon) } ?: home?.takeIf { it !in m.wide }?.let { m.places[it] }
 
     /* The part of the plane shown: centred on the user's city or country
      * (the whole world without one), wide enough for the own server's
@@ -380,6 +392,14 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
             sx = at[0] - me[0] + it.width / 2f - width / 2f
             sy = at[1] - me[1] + it.height / 2f - height / 2f
         }
+        // (A Space counts as not shown: what holds it is asked.)
+        gap?.takeIf { it.height > 0 && (it.parent as? View)?.isShown == true }?.let {
+            it.getLocationInWindow(at)
+            val room = min(22 * d, it.height / 2f)
+            val mid = height / 2f + sy
+            val top = at[1] - me[1] + room
+            sy += mid.coerceIn(top, maxOf(top, at[1] - me[1] + it.height - room)) - mid
+        }
         val same = sx == shiftX && sy == shiftY && next.size == covered.size && next.indices.all { next[it].contentEquals(covered[it]) }
         shiftX = sx; shiftY = sy; covered = next
         return !same
@@ -387,7 +407,7 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
 
     private var pulser: ObjectAnimator? = null
     private fun syncPulse() {
-        val run = tone != Tone.OFF && place != null && isAttachedToWindow && ValueAnimator.areAnimatorsEnabled() && isShown
+        val run = tone != Tone.OFF && dot.visibility == VISIBLE && isAttachedToWindow && ValueAnimator.areAnimatorsEnabled() && isShown
         ring.visibility = if (run) VISIBLE else GONE
         if (run && pulser == null) {
             pulser = ObjectAnimator.ofPropertyValuesHolder(ring,
@@ -551,10 +571,8 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
             val toPlane = Matrix().apply { setTranslate(-b.left, -b.top); postScale(k, k) }
             val clip = Path()
             for ((cc, list) in spots.groupBy { it.cc }) {
-                val land = m.land(cc) ?: continue
                 c.save()
-                land.transform(toPlane, clip)
-                c.clipPath(clip)
+                m.land(cc)?.let { it.transform(toPlane, clip); c.clipPath(clip) }
                 for (p in list) {
                     val x = (p.x - b.left) * k; val y = (p.y - b.top) * k
                     val weight = (ln(1.0 + p.n) / top).toFloat()

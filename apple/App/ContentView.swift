@@ -32,6 +32,10 @@ struct ContentView: View {
     @State private var crowd: WorldMap.Crowd?
     /* Where the user moved the map (kept here, watched by the map alone). */
     @State private var mover = MapMover()
+    #if !os(tvOS)
+    /* The speeds and their last minute (kept here, watched by what draws them). */
+    @State private var meter = Meter()
+    #endif
     // Solid cards, or panes of glass over the map (Glass.swift).
     @AppStorage(Glass.key) private var surface = "solid"
     #if !os(tvOS)
@@ -83,9 +87,20 @@ struct ContentView: View {
             }
         }
         .task(id: controller.phase == .on && scenePhase == .active) {
+            #if !os(tvOS)
+            #if DEBUG
+            if watch.preview { meter.sample() }
+            #endif
+            if controller.phase == .on { meter.pause() } else if !watch.preview { meter.clear() }
+            #endif
             guard controller.phase == .on, scenePhase == .active else { stats = nil; return }
             while !Task.isCancelled {
-                if let s = await controller.stats() { stats = s }
+                if let s = await controller.stats() {
+                    stats = s
+                    #if !os(tvOS)
+                    if !watch.preview { meter.add(s) }
+                    #endif
+                }
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
         }
@@ -225,21 +240,26 @@ struct ContentView: View {
         // along the bottom, Liquid Glass on iOS 26 (icons only on iPhone,
         // press and slide along them as in Apple's apps).
         GeometryReader { g in
-            if Self.railed(g.size.width), surface == "glass" {
-                // Glass: the map under everything, the menu a pane over it.
-                tabScreen(tab, room: g.size.width).id(tab)
-                    .overlay(alignment: .trailing) {
+            if Self.railed(g.size.width) {
+                let glass = surface == "glass"
+                // One page for both looks: changing it (in Settings) does
+                // not open Settings anew.
+                HStack(spacing: 0) {
+                    tabScreen(tab, room: g.size.width).id(tab)
+                    if !glass {
+                        Rectangle().fill(Theme.line).frame(width: 1).ignoresSafeArea()
+                        SideRail(tab: $tab, modes: railModes)
+                            .background(Theme.card.ignoresSafeArea())
+                    }
+                }
+                .overlay(alignment: .trailing) {
+                    // Glass: the map under everything, the menu a pane over it.
+                    if glass {
                         SideRail(tab: $tab, modes: railModes)
                             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                             .panel(20)
                             .padding(Glass.gap)
                     }
-            } else if Self.railed(g.size.width) {
-                HStack(spacing: 0) {
-                    tabScreen(tab, room: g.size.width).id(tab)
-                    Rectangle().fill(Theme.line).frame(width: 1).ignoresSafeArea()
-                    SideRail(tab: $tab, modes: railModes)
-                        .background(Theme.card.ignoresSafeArea())
                 }
             } else {
                 bottomTabs
@@ -276,9 +296,15 @@ struct ContentView: View {
         return m
     }
 
+    /* The tab at the bottom: About and Follow have none (an iPad's window
+     * made narrow with one of them open), they are under Settings there. */
+    private var bottomTab: Binding<MainTab> {
+        Binding(get: { MainTab.shown.contains(tab) ? tab : .settings }, set: { tab = $0 })
+    }
+
     @ViewBuilder private var bottomTabs: some View {
         if #available(iOS 18.0, macOS 15.0, *) {
-            TabView(selection: $tab) {
+            TabView(selection: bottomTab) {
                 ForEach(MainTab.shown, id: \.self) { t in
                     Tab(value: t) { tabScreen(t) } label: { tabLabel(t) }
                 }
@@ -286,7 +312,7 @@ struct ContentView: View {
             .tabViewStyle(.sidebarAdaptable)
             .modifier(TabBarMinimize())
         } else {
-            TabView(selection: $tab) {
+            TabView(selection: bottomTab) {
                 ForEach(MainTab.shown, id: \.self) { t in
                     tabScreen(t).tabItem { tabLabel(t) }.tag(t)
                 }
@@ -378,8 +404,8 @@ struct ContentView: View {
         }
     }
 
-    /* One tab: its page, in a stack of its own (what a page opens stays in
-     * its tab). */
+    /* One tab: its page, in a stack of its own. Beside the rail only the one
+     * shown exists: what must outlive a look at another is in Drafts and Meter. */
     private func tabScreen(_ t: MainTab, room: CGFloat? = nil) -> some View {
         NavigationStack {
             ZStack {
@@ -424,7 +450,7 @@ struct ContentView: View {
         case .routes: RoutesView(watch: watch).pageWidth()
         case .stats:
             StatsPage(on: phase == .on, since: watch.preview ? Self.previewSince : controller.connectedSince,
-                      stats: watch.preview ? Self.previewStats : stats)
+                      stats: watch.preview ? Self.previewStats : stats, meter: meter)
         case .settings:
             // About and Follow: Settings' rows where there is no rail.
             SettingsView(more: room == nil).pageWidth()
@@ -590,7 +616,7 @@ struct ContentView: View {
                         StatusStrip(since: watch.preview ? Self.previewSince : controller.connectedSince, opened: openedNow,
                                     address: watch.exitCc != nil ? watch.exit ?? tr("yourOwnIp") : tr("yourOwnIp"),
                                     technique: (watch.preview ? "tlsrec" : controller.lastOpened?.strategy).flatMap { $0.isEmpty ? nil : $0 } ?? "—",
-                                    stats: watch.preview ? Self.previewStats : stats, roomy: room >= 1300)
+                                    stats: watch.preview ? Self.previewStats : stats, meter: meter, roomy: room >= 1300)
                             .overMap()
                     }
                 }

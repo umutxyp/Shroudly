@@ -169,7 +169,32 @@ t.ok(/registerOnBackInvokedCallback/.test(back) && /set\(v\) \{ field = v; backH
   t.ok(!/canScrollVertically\(-?1\) &&|&& !page\.canScrollVertically/.test(main) && /page\.height - page\.paddingTop - page\.paddingBottom/.test(main),
     'Android: a page longer than the screen scrolls; the map moves only where the whole page is in sight');
   t.ok(/addOnPreDrawListener \{ !room\(\) \}/.test(glass), 'Android: in the glass look nothing is drawn before the page has its room above the bar');
+  const follow = glass.slice(glass.indexOf('fun follow()'), glass.indexOf('\n    }', glass.indexOf('fun follow()')));
+  t.ok(/seenX = at\[0\]; seenY = at\[1\]\r?\n\s*invalidateSelf\(\)/.test(follow), 'Android: a pane that moved asks for one new frame, not for one after every frame (Settings, scrolled, never came to rest)');
   t.ok(/intArrayOf\(R\.id\.homePlace, R\.id\.homeNet\)[^\n]*TEXT_DIRECTION_RTL/.test(main), 'Android: the home card reads the way the screen does');
+  // The review before 2.7.18.
+  const map = at('WorldMap.kt'); const settings = at('SettingsActivity.kt');
+  t.ok(/layoutDirection = LAYOUT_DIRECTION_LTR/.test(map) && /setIsLongpressEnabled\(false\)/.test(map),
+    'Android: the dot is on the map in right-to-left languages too, and a finger that rested first still drags it');
+  t.ok(!/constantState/.test(settings) && (settings.match(/background = getDrawable\(R\.drawable\.card\)/g) || []).length >= 2,
+    'Android: the last way out and helping others are on cards of their own in Settings (a card is a drawable without a constant state)');
+  t.ok(/Glass\.on\(this\) != glassShown\) \{ recreate\(\)/.test(main) && /outState\.putString\(Chrome\.EXTRA_TAB, tab\.name\)/.test(main),
+    'Android: the look changed in Settings reaches the main window, which comes back on the page it was on');
+  t.ok(/R\.bool\.wide_rail/.test(wide) && !/fun (rail|sites)\([^\n]*screenWidthDp/.test(wide), 'Android: the rail goes by a resource by width, so an unfolded phone gets a window made for it');
+  // Nothing to read or press lies straight on the map.
+  t.ok(/card\(/.test(at('ConnectionsActivity.kt')) && /card\(/.test(at('ReportActivity.kt')), 'Android: the lists and the report are on cards');
+}
+{
+  const css = read('app', 'globals.css'); const still = read('apple', 'App', 'WorldMap.swift');
+  t.ok(/\.wm-decor \.wm-land \{ opacity: 0\.\d+; \}/.test(css) && /\.wm-decor \.wm-land path \{ stroke: var\(--map-land\); \}/.test(css), 'desktop: the map behind the other pages is faint and has no borders');
+  t.ok(/struct Still[\s\S]{0,1800}opacity = 0\.\d+/.test(still), 'Apple: the same');
+  t.ok(/return createPortal\(/.test(read('components', 'ReportDialog.js')) && /document\.body,\r?\n  \);/.test(read('components', 'ReportDialog.js')),
+    'desktop: the report lies over the menu and the title bar, not under them');
+  const cv = read('apple', 'App', 'ContentView.swift');
+  t.ok(/get: \{ MainTab\.shown\.contains\(tab\) \? tab : \.settings \}/.test(cv) && !/TabView\(selection: \$tab\)/.test(cv), 'iPad: made narrow with About open, the bar at the bottom has a tab for it');
+  t.ok(!/@State private var fields/.test(read('apple', 'App', 'ReportView.swift')) && !/@State private var (draft|allowText|dnsText|group)\b/.test(read('apple', 'App', 'SettingsView.swift')),
+    'iPad and Mac: what is typed is not lost by a look at another page');
+  t.ok(/meter\.add\(s\)/.test(cv) && !/onChange\(of: stats\)/.test(read('apple', 'App', 'WideHome.swift') + read('apple', 'App', 'StatsPage.swift')), 'iPad and Mac: the speed goes back to 0 when nothing moves');
 }
 
 console.log(`map-design: ${t.count} passed`);

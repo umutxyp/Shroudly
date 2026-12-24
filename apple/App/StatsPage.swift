@@ -13,10 +13,7 @@ struct StatsPage: View {
     let on: Bool
     let since: Date?
     let stats: EngineStats?
-
-    @State private var down: [Double] = []
-    @State private var up: [Double] = []
-    @State private var last: (at: Date, down: Int64, up: Int64)?
+    @ObservedObject var meter: Meter
 
     var body: some View {
         ScrollView {
@@ -59,8 +56,6 @@ struct StatsPage: View {
             .frame(maxWidth: .infinity)
         }
         .macScrollBarHidden()
-        .onChange(of: stats) { s in sample(s) }
-        .onChange(of: on) { _ in down = []; up = []; last = nil }
     }
 
     /* The people using Shroudly now, worldwide (the tunnel's live count). */
@@ -91,25 +86,11 @@ struct StatsPage: View {
 
     private var rates: some View {
         VStack(spacing: 16) {
-            Rate(icon: "arrow.down", label: tr("download"), value: rate(down.last), color: Theme.accent, data: down)
-            Rate(icon: "arrow.up", label: tr("upload"), value: rate(up.last), color: Theme.secondaryText, data: up)
+            Rate(icon: "arrow.down", label: tr("download"), value: rate(meter.down.last), color: Theme.accent, data: meter.down)
+            Rate(icon: "arrow.up", label: tr("upload"), value: rate(meter.up.last), color: Theme.secondaryText, data: meter.up)
         }
         .padding(16)
         .panel(Theme.radius)
-    }
-
-    /* Bytes a second from two readings in a row; the last 30 kept. */
-    private func sample(_ s: EngineStats?) {
-        guard on, let s else { return }
-        let now = Date()
-        if let l = last, now.timeIntervalSince(l.at) > 0.2 {
-            let dt = now.timeIntervalSince(l.at)
-            down.append(max(0, Double(s.down - l.down) / dt))
-            up.append(max(0, Double(s.up - l.up) / dt))
-            if down.count > 30 { down.removeFirst(down.count - 30) }
-            if up.count > 30 { up.removeFirst(up.count - 30) }
-        }
-        last = (now, s.down, s.up)
     }
 
     private func rate(_ v: Double?) -> String { "\(Self.bytes(v ?? 0))/s" }

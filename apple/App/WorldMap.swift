@@ -352,13 +352,17 @@ struct WorldMap: View, Equatable {
         GeometryReader { g in
             if let m = WorldMapData.shared, g.size.width > 0, g.size.height > 0 {
                 let _ = (mover.origin = g.frame(in: .global).origin)
-                let dot = home != nil && place?.cc == home ? place.map { m.project(lat: $0.lat, lon: $0.lon) } : nil
+                // The city's own place; without one no dot (the country is
+                // lit), but for a country too small for an outline: there is
+                // nothing else to light.
+                let dot = home != nil && place?.cc == home ? place.map { m.project(lat: $0.lat, lon: $0.lon) }
+                    : home.flatMap { m.wide[$0] == nil ? m.places[$0] : nil }
                 let at = dot ?? home.flatMap { m.places[$0] }
                 let far = to.flatMap { $0 == home ? nil : m.places[$0] }
                 let f = mover.work(m.size, g.size, at: at, far: far, zoom: zoom)
                 let over = mover.over, moving = mover.moving
                 ZStack {
-                    Canvas { ctx, _ in draw(ctx, m, f, at: at, far: far, over: over, moving: moving) }
+                    Canvas { ctx, _ in draw(ctx, m, f, at: at, dot: dot, far: far, over: over, moving: moving) }
                     if let dot {
                         let r = MapMath.dot(home.flatMap { m.wide[$0] }, dp: f.scale / Self.ui) * Self.ui
                         Dot(r: r, color: mark, beats: tone != .off && !reduceMotion && scenePhase == .active)
@@ -421,7 +425,7 @@ struct WorldMap: View, Equatable {
         }
     }
 
-    private func draw(_ ctx: GraphicsContext, _ m: WorldMapData, _ f: MapMover.Frame, at: CGPoint?, far: CGPoint?, over: [CGRect], moving: Bool) {
+    private func draw(_ ctx: GraphicsContext, _ m: WorldMapData, _ f: MapMover.Frame, at: CGPoint?, dot: CGPoint?, far: CGPoint?, over: [CGRect], moving: Bool) {
         let s = f.scale, b = f.box
         var c = ctx
         c.scaleBy(x: s, y: s)
@@ -446,7 +450,7 @@ struct WorldMap: View, Equatable {
             c.fill(end, with: .color(Theme.mapSea))
             c.stroke(end, with: .color(Theme.accent), lineWidth: 2.2 * px)
         }
-        write(ctx, m, f, over, place?.cc == home ? at : nil)
+        write(ctx, m, f, over, dot)
     }
 
     /* The names, and how many are open there in green. */
@@ -525,7 +529,15 @@ struct WorldMap: View, Equatable {
                 var c = ctx
                 c.scaleBy(x: s, y: s)
                 c.translateBy(x: w / 2 - at.x, y: w * size.height / size.width / 2 - at.y)
-                WorldMap.land(c, m, 1 / s)
+                // Faint and without borders: no title or line of text over it is hard to
+                // read. (One layer: the edges, in the land's own colour, add nothing up.)
+                c.opacity = 0.45
+                c.drawLayer { l in
+                    for p in m.shapes {
+                        l.fill(p.path, with: .color(Theme.mapLand))
+                        l.stroke(p.path, with: .color(Theme.mapLand), lineWidth: 1 / s)
+                    }
+                }
             }
             .background(Theme.mapSea)
             .accessibilityHidden(true)
@@ -572,7 +584,12 @@ final class HeatCache {
     }
 
     func image(_ m: WorldMapData, _ crowd: WorldMap.Crowd?, _ f: MapMover.Frame, ui: CGFloat, moving: Bool) -> (image: CGImage, box: CGRect)? {
-        guard let crowd, !crowd.cities.isEmpty else { key = nil; last = nil; return nil }
+        guard let crowd else { key = nil; last = nil; return nil }
+        var all = crowd.cities.map { (cc: $0.cc, at: m.project(lat: $0.lat, lon: $0.lon), n: $0.n) }
+        for (cc, n) in MapMath.small(countries: crowd.countries, cities: crowd.cities.map { ($0.cc, $0.n) }, wide: m.wide) {
+            if let p = m.places[cc] { all.append((cc, p, n)) }
+        }
+        guard !all.isEmpty else { key = nil; last = nil; return nil }
         let b = f.box
         let k = Key(box: b, size: f.size, crowd: crowd)
         // While it moves: the one there is, on its place.
@@ -588,12 +605,12 @@ final class HeatCache {
         let scale = CGFloat(w) / b.width            // pixels per unit
         let dp = f.scale / ui                       // points per unit
         let closer = min(2.4, max(0.6, sqrt(4000 / 4.2 / b.width)))
-        let top = log1p(Double(crowd.cities.map(\.n).max() ?? 1))
-        for (cc, cities) in Dictionary(grouping: crowd.cities, by: \.cc) {
-            guard let edge = land(m, cc) else { continue }
+        let top = log1p(Double(all.map(\.n).max() ?? 1))
+        for (cc, cities) in Dictionary(grouping: all, by: \.cc) {
+            let edge = land(m, cc)
             var spots: [(x: CGFloat, y: CGFloat, r: CGFloat, weight: CGFloat)] = []
             for c in cities.sorted(by: { $0.n < $1.n }) {
-                let p = m.project(lat: c.lat, lon: c.lon)
+                let p = c.at
                 let weight = CGFloat(log1p(Double(c.n)) / top)
                 let r = MapMath.glow(weight, wide: m.wide[cc], dp: dp, closer: closer) * ui / 2
                 let x = (p.x - b.minX) * scale, y = (p.y - b.minY) * scale
@@ -603,7 +620,7 @@ final class HeatCache {
             if spots.isEmpty { continue }
             ctx.saveGState()
             var t = CGAffineTransform(scaleX: scale, y: scale).translatedBy(x: -b.minX, y: -b.minY)
-            if let clip = edge.copy(using: &t) { ctx.addPath(clip); ctx.clip() }
+            if let clip = edge?.copy(using: &t) { ctx.addPath(clip); ctx.clip() }
             for s in spots {
                 ctx.setAlpha(MapMath.strength(s.weight))
                 let c = CGPoint(x: s.x, y: s.y)

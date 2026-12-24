@@ -80,13 +80,14 @@ struct ShroudlyApp: App {
             }
     }
 
-    /* The main screen; in a debug build, -ShroudlyScreen settings|about opens
+    /* The main screen; in a debug build, -ShroudlyScreen settings|about|report opens
      * that one instead, for screenshots. */
     @ViewBuilder private var screen: some View {
         #if DEBUG
         switch UserDefaults.standard.string(forKey: "ShroudlyScreen") {
         case "settings": NavigationStack { SettingsView() }
         case "about": NavigationStack { AboutView() }
+        case "report": NavigationStack { ReportView(watch: NetworkWatch()).pageWidth().onPage() }
         default: ContentView()
         }
         #else

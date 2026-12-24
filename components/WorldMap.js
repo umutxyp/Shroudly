@@ -68,22 +68,28 @@ function widths(shapes) {
  * how many are open in each country now, written after its name (fmt), and
  * those countries come before the empty ones. dot: the user's own place; the
  * name of their country stands over or under it, not on it. */
+const TINY_PX = 1.6;   // pixels per map unit: half again as close as the start
 export function labels(map, nameOf, px, box, home, avoid = [], counts = {}, fmt = String, dot = null) {
   const out = []; const taken = [...avoid];
-  const order = Object.keys(map.wide).sort((a, b) => (b === home) - (a === home) || (counts[b] || 0) - (counts[a] || 0) || map.wide[b][0] * map.wide[b][1] - map.wide[a][0] * map.wide[a][1]);
+  // Those too small for an outline of their own (Bahrain, Singapore) as well,
+  // where there is something to say about them.
+  const size = (cc) => map.wide[cc] || [0, 0];
+  const small = [...new Set([home, ...Object.keys(counts)])].filter((cc) => cc && map.places[cc] && !map.wide[cc]);
+  const order = [...Object.keys(map.wide), ...small].sort((a, b) => (b === home) - (a === home) || (counts[b] || 0) - (counts[a] || 0) || size(b)[0] * size(b)[1] - size(a)[0] * size(a)[1]);
   for (const cc of order) {
     const at = map.places[cc];
-    const [w, h] = map.wide[cc];
+    const tiny = !map.wide[cc];
+    const [w, h] = size(cc);
     if (!at || at[0] < box[0] || at[0] > box[2] || at[1] < box[1] || at[1] > box[3]) continue;
     const n = counts[cc] ? fmt(counts[cc]) : '';
-    if (cc !== home && (n ? w * px < 13 : w * px < 26 || h * px < 12)) continue;
+    if (cc !== home && (tiny ? px < TINY_PX : n ? w * px < 13 : w * px < 26 || h * px < 12)) continue;
     const name = nameOf(cc);
     if (!name || name === cc) continue;
     let len = 0;
     for (const c of name) len += c.codePointAt(0) >= 0x2e80 ? 12 : 6.4;
     const nl = n ? 14 + 6.4 * n.length : 0; const whole = len; len += nl;
-    if (cc !== home && len > (n ? w * px * 2 + 60 : w * px * 1.15 + 10)) continue;
-    const x = at[0] * px; let y = at[1] * px;
+    if (cc !== home && !tiny && len > (n ? w * px * 2 + 60 : w * px * 1.15 + 10)) continue;
+    const x = at[0] * px; let y = at[1] * px + (tiny && cc !== home ? 16 : 0);   // under its spot
     if (cc === home && dot && Math.abs(dot[0] * px - x) < len / 2 + 12 && Math.abs(dot[1] * px - y) < 17) y = dot[1] * px + (y < dot[1] * px ? -17 : 17);
     const r = [x - len / 2 - 5, y - 9, x + len / 2 + 5, y + 9];
     if (taken.some((t) => r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1])) continue;
@@ -117,7 +123,9 @@ export function project(map, lat, lon) {
 /* The heat of where Shroudly is open now (crowd: { countries: {CC: n},
  * cities: [{cc, city, lat, lon, n}] }): a glow on each city. Those whose city
  * is not known are not put on a point (it would be a place nobody is at):
- * their whole country is tinted instead (heatLands). Counts only. */
+ * their whole country is tinted instead (heatLands). A country too small for
+ * an outline of its own (Bahrain, Singapore, Malta) cannot be tinted: there
+ * the glow is on the country, which is as good as a point. Counts only. */
 export function heatSpots(map, crowd) {
   if (!map || !crowd || !crowd.countries) return [];
   const spots = [];
@@ -125,7 +133,19 @@ export function heatSpots(map, crowd) {
     const [x, y] = project(map, c.lat, c.lon);
     spots.push({ x, y, n: c.n, name: c.city, cc: c.cc });
   }
+  const rest = unplaced(crowd);
+  for (const cc of Object.keys(rest)) {
+    const at = map.places[cc];
+    if (rest[cc] > 0 && at && !map.wide[cc]) spots.push({ x: at[0], y: at[1], n: rest[cc], name: '', cc });
+  }
   return spots.sort((a, b) => a.n - b.n);
+}
+
+/* How many in each country have no city: { CC: n }. */
+function unplaced(crowd) {
+  const rest = { ...crowd.countries };
+  for (const c of crowd.cities || []) if (rest[c.cc]) rest[c.cc] -= c.n;
+  return rest;
 }
 
 /* The countries with some whose city is not known: { CC: how strong the
@@ -133,8 +153,7 @@ export function heatSpots(map, crowd) {
 export function heatLands(crowd) {
   const out = {};
   if (!crowd || !crowd.countries) return out;
-  const rest = { ...crowd.countries };
-  for (const c of crowd.cities || []) if (rest[c.cc]) rest[c.cc] -= c.n;
+  const rest = unplaced(crowd);
   const top = Math.max(1, ...Object.values(rest));
   for (const [cc, n] of Object.entries(rest)) if (n > 0) out[cc] = Math.round((0.25 + 0.45 * (Math.log1p(n) / Math.log1p(top))) * 1000) / 1000;
   return out;
@@ -178,7 +197,9 @@ export default function WorldMap({ home, place = null, to, tone = 'off', zoom = 
 
   const base = useMemo(() => {
     if (!map) return null;
-    const dot = home && place ? project(map, place.lat, place.lon) : null;
+    // The city's own place. Without one no dot (the country is lit), but for
+    // a country too small for an outline: there is nothing else to light.
+    const dot = home && place ? project(map, place.lat, place.lon) : (home && !map.wide[home] && map.places[home]) || null;
     const at = dot || (home && map.places[home]) || null;
     const far = to && to !== home ? map.places[to] || null : null;
     // Centred on home (or the whole world without one); a far point widens
@@ -402,7 +423,7 @@ export default function WorldMap({ home, place = null, to, tone = 'off', zoom = 
           ) : null))}
           {spots.map((p, i) => (
             <circle key={i} cx={p.x} cy={p.y} r={9 * u} fill="transparent">
-              <title>{`${p.name}, ${placeName ? placeName(p.cc) || p.cc : p.cc}: ${p.n}`}</title>
+              <title>{`${p.name ? `${p.name}, ` : ''}${placeName ? placeName(p.cc) || p.cc : p.cc}: ${p.n}`}</title>
             </circle>
           ))}
         </g>

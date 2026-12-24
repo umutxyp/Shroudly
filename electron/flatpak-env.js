@@ -120,6 +120,7 @@ class FlatpakEnv {
     this.apps = opts.apps || KNOWN_APPS;
     this.log = opts.log || (() => {});
     this.stateFile = opts.stateFile || null;
+    this.watch = opts.watch || (() => {});   // told of the state file: the watchdog's
     this.applied = false;
     this.touched = [];
   }
@@ -129,7 +130,10 @@ class FlatpakEnv {
     if (!this.stateFile) return;
     try {
       if (!apps.length) fs.rmSync(this.stateFile, { force: true });
-      else fs.writeFileSync(this.stateFile, JSON.stringify({ v: 1, ...ownerRecord(), apps }));
+      else {
+        fs.writeFileSync(this.stateFile, JSON.stringify({ v: 1, ...ownerRecord(), apps }));
+        this.watch(this.stateFile);
+      }
     } catch {}
   }
 
