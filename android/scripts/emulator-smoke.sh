@@ -31,6 +31,7 @@
 #
 #   android/scripts/emulator-smoke.sh [--abi arm64-v8a|x86_64] [--api 35] [--tag google_apis]
 #                                     [--apk path] [--port 5580] [--keep]
+#                                     [--release path of an unsigned release APK, opened last]
 #
 # Needs ANDROID_HOME with platform-tools, emulator, cmdline-tools and the system
 # image "system-images;android-<api>;<tag>;<abi>" installed. The ABI defaults
@@ -48,6 +49,7 @@ API=35
 TAG=google_apis
 APK="$here/app/build/outputs/apk/debug/app-debug.apk"
 KEEP=0
+RELEASE=""
 PORT=5580
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -57,6 +59,7 @@ while [ $# -gt 0 ]; do
     --apk) APK="$2"; shift 2 ;;
     --port) PORT="$2"; shift 2 ;;
     --keep) KEEP=1; shift ;;
+    --release) RELEASE="$2"; shift 2 ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
 done
@@ -1001,6 +1004,36 @@ if [ "${SHROUDLY_SHOTS:-0}" = 1 ]; then
   sh_ "am start -W -n $PKG/.MainActivity" >/dev/null; shot "large-text-main"; scroll_down; shot "large-text-main-scrolled"
   sh_ "settings put system font_scale 1.0; wm size reset; wm density reset" >/dev/null
   say "screenshots in $out: $(ls "$out" | wc -l | tr -d ' ')"
+fi
+
+# ── the APK people download (--release) ─────────────────────────────────
+# Everything above is the debug build; what is released has been through R8
+# (minified, resources shrunk), and nothing else opens it before a release
+# (issue #165: a phone where the app closes as it opens). Signed here with a
+# throwaway key: every page opened, in both looks, and it must stay up.
+if [ -n "$RELEASE" ]; then
+  tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+  ks="$OUT/release-test.jks"; rm -f "$ks"
+  keytool -genkeypair -keystore "$ks" -storepass android -keypass android -alias t -keyalg RSA -keysize 2048 -validity 30 -dname CN=test >/dev/null 2>&1 || fail "no throwaway key for the release APK"
+  "$tools/apksigner" sign --ks "$ks" --ks-pass pass:android --out "$OUT/release-test.apk" "$RELEASE" || fail "the release APK could not be signed"
+  rm -f "$ks"
+  adb_ uninstall "$PKG" >/dev/null 2>&1 || true
+  adb_ install -g "$OUT/release-test.apk" >/dev/null || fail "the release APK did not install"
+  adb_ logcat -b crash -c >/dev/null 2>&1 || true
+  # Read whole first: grep -q on a pipe can end the writer early.
+  crashed() { grep -q "$PKG" <<<"$(adb_ logcat -b crash -d 2>/dev/null)"; }
+  for look in no yes; do
+    sh_ "cmd uimode night $look" >/dev/null 2>&1 || true
+    for t in PROTECTION ROUTES STATS LOGS ABOUT; do
+      sh_ "am start -W -n $PKG/.MainActivity --es me.codeshare.shroudly.TAB $t" >/dev/null; sleep 2
+      ! crashed || { adb_ logcat -b crash -d | tail -40; fail "the release APK crashed on its $t page (night: $look)"; }
+      [ -n "$(sh_ "pidof $PKG")" ] || fail "the release APK is not running after opening its $t page (night: $look)"
+    done
+    sh_ "am force-stop $PKG" >/dev/null
+  done
+  sh_ "cmd uimode night no" >/dev/null 2>&1 || true
+  rm -f "$OUT/release-test.apk"
+  say "the release APK opens and stays up on every page, light and dark"
 fi
 
 say "PASSED ($ABI, API $API)"

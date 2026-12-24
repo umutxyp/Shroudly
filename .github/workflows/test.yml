@@ -484,7 +484,7 @@ jobs:
             android/app/build/outputs/apk/release/app-release-unsigned.apk \
             android/app/build/outputs/bundle/release/app-release.aab
       - name: The app on an Android emulator (x86_64, API 35)
-        run: bash android/scripts/emulator-smoke.sh --abi x86_64 --api 35
+        run: bash android/scripts/emulator-smoke.sh --abi x86_64 --api 35 --release android/app/build/outputs/apk/release/app-release-unsigned.apk
 
   # The Apple app (apple/): hev-socks5-tunnel from its pinned, verified
   # source (the Android app's pin) built for iOS, the iOS simulator and
