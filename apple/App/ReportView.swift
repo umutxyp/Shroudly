@@ -40,6 +40,7 @@ struct ReportView: View {
 
     var body: some View {
         Form {
+        Group {
             Section {
                 Text(tr("reportIntro"))
                 Text(tr("reportSendDesc")).font(.footnote).foregroundStyle(Theme.secondaryText)
@@ -133,9 +134,10 @@ struct ReportView: View {
                 }
             }
         }
+        .glassRows()
+        }
         .formStyle(.grouped)
         .listBackgroundHidden()
-        .background(Theme.background)
         #if os(tvOS)
         // Apple TV: the page's name is on its left (TVPage), not over it.
         .navigationTitle("")

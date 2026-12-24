@@ -70,7 +70,6 @@ struct SideRail: View {
         .padding(.vertical, 6)
         .frame(width: 72)
         .frame(minHeight: 56)
-        .background(RoundedRectangle(cornerRadius: 10).fill(lit ? Theme.cardRaised : .clear))
         .contentShape(Rectangle())
     }
 }
@@ -167,7 +166,7 @@ struct SitesPanel: View {
         }
         .padding(.horizontal, 10)
         .frame(height: 36)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Theme.background))
+        .background(RoundedRectangle(cornerRadius: 8).fill(Theme.well))
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.line, lineWidth: 1))
     }
 
@@ -190,7 +189,7 @@ struct SitesPanel: View {
             }
         }
         .padding(3)
-        .background(RoundedRectangle(cornerRadius: 9).fill(Theme.background))
+        .background(RoundedRectangle(cornerRadius: 9).fill(Theme.well))
         .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(Theme.line, lineWidth: 1))
     }
 
@@ -309,7 +308,6 @@ struct StatusStrip: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .panel(12)
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.line, lineWidth: 1))
         .onChange(of: stats) { s in sample(s) }
     }
 

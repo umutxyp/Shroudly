@@ -33,6 +33,8 @@ enum OnlineCount {
     static let pingTimeout: TimeInterval = 10
     static let leaveTimeout: TimeInterval = 1.5
     static let maxBody = 4096
+    // The map's answer: every city with someone in it (2000 at most).
+    static let maxMap = 262_144
     // The desktop's Electron (package.json) and its Chromium (OnlineCount.kt).
     static let electron = "43.8.1"
     static let chrome = "150.0.7871.250"
@@ -52,6 +54,37 @@ enum OnlineCount {
     /* Where the app last saw this network to be (NetworkWatch), for the map. */
     static let countryKey = "onlineCountry"
     static func country(_ d: UserDefaults = AppGroup.defaults) -> String? { d.string(forKey: countryKey) }
+
+    /* This device's own city, for the dot on its own map: the one the server
+     * saw the ping come from ("place": Cloudflare's, given only when it is in
+     * the country the ping named). Kept on the device (the app group), so
+     * that the map has it from the start, protection on or off. */
+    struct Place: Equatable {
+        let cc: String
+        let city: String
+        let lat: Double
+        let lon: Double
+
+        init?(cc: String?, city: String?, lat: Double?, lon: Double?) {
+            guard let cc, cc.count == 2, cc.allSatisfy({ ("A"..."Z").contains($0) }), let city, !city.isEmpty, city.count <= 60,
+                  let lat, let lon, abs(lat) <= 90, abs(lon) <= 180 else { return nil }
+            self.cc = cc; self.city = city; self.lat = lat; self.lon = lon
+        }
+        init?(_ o: [String: Any]?) {
+            self.init(cc: o?["cc"] as? String, city: o?["city"] as? String, lat: (o?["lat"] as? NSNumber)?.doubleValue, lon: (o?["lon"] as? NSNumber)?.doubleValue)
+        }
+        var dictionary: [String: Any] { ["cc": cc, "city": city, "lat": lat, "lon": lon] }
+    }
+    static let placeKey = "mapPlace"
+    static func place(in answer: String, cc: String?) -> Place? {
+        guard let o = try? JSONSerialization.jsonObject(with: Data(answer.utf8)) as? [String: Any],
+              let p = Place(o["place"] as? [String: Any]), p.cc == cc else { return nil }
+        return p
+    }
+    static func place(_ d: UserDefaults = AppGroup.defaults) -> Place? { Place(d.dictionary(forKey: placeKey)) }
+    static func keep(_ p: Place, _ d: UserDefaults = AppGroup.defaults) {
+        if place(d) != p { d.set(p.dictionary, forKey: placeKey) }
+    }
 
     /* How many are online, as the server's answer says ({"online": n}). */
     static func online(in answer: String) -> Int? {

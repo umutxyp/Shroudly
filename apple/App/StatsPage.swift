@@ -87,7 +87,6 @@ struct StatsPage: View {
         }
         .padding(16)
         .panel(Theme.radius)
-        .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
     }
 
     private var rates: some View {
@@ -97,7 +96,6 @@ struct StatsPage: View {
         }
         .padding(16)
         .panel(Theme.radius)
-        .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
     }
 
     /* Bytes a second from two readings in a row; the last 30 kept. */
@@ -248,7 +246,6 @@ struct StatsPage: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(16)
             .panel(Theme.radius)
-            .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
             .accessibilityElement(children: .combine)
         }
 
@@ -309,7 +306,7 @@ struct ConnectionsSection: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 9)
-            .background(Theme.background, in: RoundedRectangle(cornerRadius: Theme.radiusSmall))
+            .background(Theme.well, in: RoundedRectangle(cornerRadius: Theme.radiusSmall))
             .overlay(RoundedRectangle(cornerRadius: Theme.radiusSmall).stroke(Theme.line, lineWidth: 1))
             if let typed = Conns.clean(needle), typed.contains("."), !blocked.contains(typed), !rows.contains(where: { $0.host == typed }), !Conns.isSystem(typed, own: own) {
                 Button(tr("connsBlockName", ["host": typed])) { block(typed, true); query = "" }
@@ -341,7 +338,6 @@ struct ConnectionsSection: View {
         }
         .padding(16)
         .panel(Theme.radius)
-        .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
         .task(id: on) {
             while !Task.isCancelled {
                 rows = on ? await controller.conns() : []
@@ -377,7 +373,7 @@ struct ConnectionsSection: View {
             }
         }
         .padding(10)
-        .background(Theme.background, in: RoundedRectangle(cornerRadius: Theme.radiusSmall))
+        .background(Theme.well, in: RoundedRectangle(cornerRadius: Theme.radiusSmall))
         .overlay(RoundedRectangle(cornerRadius: Theme.radiusSmall).stroke(Theme.line, lineWidth: 1))
     }
 

@@ -73,12 +73,12 @@ struct SettingsView: View {
         HStack(spacing: 10) {
             NavigationLink {
                 AboutView().pageWidth()
-                    .background(Theme.background.ignoresSafeArea())
+                    .onPage()
                     .navigationTitle(tr("navInfo"))
             } label: { moreLabel(tr("navInfo"), "info.circle") }
             NavigationLink {
                 FollowView().pageWidth()
-                    .background(Theme.background.ignoresSafeArea())
+                    .onPage()
                     .navigationTitle(tr("navFollow"))
             } label: { moreLabel(tr("navFollow"), "person.2") }
         }
@@ -89,8 +89,7 @@ struct SettingsView: View {
         Label { Text(title).foregroundStyle(Theme.text) } icon: { Image(systemName: symbol).foregroundStyle(Theme.accent) }
             .font(.system(size: 15, weight: .medium))
             .frame(maxWidth: .infinity, minHeight: 46)
-            .background(RoundedRectangle(cornerRadius: 11, style: .continuous).fill(Theme.card))
-            .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(Theme.lineStrong, lineWidth: 1))
+            .panel(11, rim: Theme.lineStrong)
             .contentShape(Rectangle())
     }
     #endif
@@ -111,7 +110,6 @@ struct SettingsView: View {
                 .padding(.top, 8)
             form
         }
-        .background(Theme.background)
         #endif
     }
 
@@ -155,6 +153,7 @@ struct SettingsView: View {
 
     private var form: some View {
         Form {
+        SwiftUI.Group {
             if show(.connection) {
             Section {
                 Picker(tr("strategy"), selection: $settings.strategyId) {
@@ -409,10 +408,11 @@ struct SettingsView: View {
             }
             }
         }
+        .glassRows()
+        }
         .formStyle(.grouped)
         .topRoom(14)
         .listBackgroundHidden()
-        .background(Theme.background)
         .onChange(of: settings) { new in
             let store = SettingsStore()
             let old = store.load()

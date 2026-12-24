@@ -64,4 +64,32 @@ final class OnlineCountTests: XCTestCase {
         XCTAssertEqual(OnlineCount.body("abc", cc: "TUR"), "{\"id\":\"abc\"}")
         XCTAssertEqual(OnlineCount.body("abc", cc: nil), "{\"id\":\"abc\"}")
     }
+
+    // The device's own city, only in the country the ping named, kept for the map.
+    func testPlace() throws {
+        let mine = "{\"online\":5,\"interval\":60,\"place\":{\"cc\":\"VN\",\"city\":\"Da Nang\",\"lat\":16.1,\"lon\":108.2}}"
+        let p = try XCTUnwrap(OnlineCount.place(in: mine, cc: "VN"))
+        XCTAssertEqual(p.city, "Da Nang"); XCTAssertEqual(p.lat, 16.1); XCTAssertEqual(p.lon, 108.2)
+        XCTAssertNil(OnlineCount.place(in: mine, cc: "US"))
+        XCTAssertNil(OnlineCount.place(in: mine, cc: nil))
+        XCTAssertNil(OnlineCount.place(in: "{\"online\":5}", cc: "VN"))
+        XCTAssertNil(OnlineCount.place(in: mine.replacingOccurrences(of: "16.1", with: "99"), cc: "VN"))
+        let name = "OnlineCountTests.place"
+        let d = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { d.removePersistentDomain(forName: name) }
+        XCTAssertNil(OnlineCount.place(d))
+        OnlineCount.keep(p, d)
+        XCTAssertEqual(OnlineCount.place(d), p)
+    }
+
+    // The map's answer is larger than a ping's: read whole, a ping's stays small.
+    func testMapAnswerIsReadWhole() throws {
+        let cities = (0..<800).map { "{\"cc\":\"TR\",\"city\":\"City \($0)\",\"lat\":41.0,\"lon\":28.9,\"n\":\($0 + 1)}" }.joined(separator: ",")
+        let json = Data("{\"countries\":{\"TR\":320400},\"cities\":[\(cities)]}".utf8)
+        XCTAssertGreaterThan(json.count, OnlineCount.maxBody * 4)
+        var gz = Data([0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 3]) + (try (json as NSData).compressed(using: .zlib) as Data)
+        gz += Data(repeating: 0, count: 8)
+        XCTAssertEqual(Pinger.decode(gz, "gzip", max: OnlineCount.maxMap), json)
+        XCTAssertNil(Pinger.decode(gz, "gzip"))
+    }
 }

@@ -30,6 +30,10 @@ struct ContentView: View {
     @State private var stats: EngineStats?
     /* Where Shroudly is open now (the map's heat), every 15 s while seen. */
     @State private var crowd: WorldMap.Crowd?
+    /* Where the user moved the map (kept here, watched by the map alone). */
+    @State private var mover = MapMover()
+    // Solid cards, or panes of glass over the map (Glass.swift).
+    @AppStorage(Glass.key) private var surface = "solid"
     #if !os(tvOS)
     // The tab shown (the desktop app's six, at the bottom).
     @State private var tab: MainTab = .protection
@@ -69,6 +73,9 @@ struct ContentView: View {
             }
         }
         .task(id: controller.phase == .on && scenePhase == .active) {
+            #if DEBUG
+            if watch.preview { crowd = .sample; return }
+            #endif
             guard controller.phase == .on, scenePhase == .active else { crowd = nil; return }
             while !Task.isCancelled {
                 crowd = await controller.crowd()
@@ -218,7 +225,16 @@ struct ContentView: View {
         // along the bottom, Liquid Glass on iOS 26 (icons only on iPhone,
         // press and slide along them as in Apple's apps).
         GeometryReader { g in
-            if Self.railed(g.size.width) {
+            if Self.railed(g.size.width), surface == "glass" {
+                // Glass: the map under everything, the menu a pane over it.
+                tabScreen(tab, room: g.size.width).id(tab)
+                    .overlay(alignment: .trailing) {
+                        SideRail(tab: $tab, modes: railModes)
+                            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                            .panel(20)
+                            .padding(Glass.gap)
+                    }
+            } else if Self.railed(g.size.width) {
                 HStack(spacing: 0) {
                     tabScreen(tab, room: g.size.width).id(tab)
                     Rectangle().fill(Theme.line).frame(width: 1).ignoresSafeArea()
@@ -243,6 +259,9 @@ struct ContentView: View {
     }
     /* The sites beside the map, as the desktop's wide window. */
     static func wide(_ width: CGFloat) -> Bool { railed(width) && width >= 980 }
+
+    /* What the glass menu, floating beside a page, covers of it. */
+    private func side(_ room: CGFloat?) -> CGFloat { room != nil && surface == "glass" ? Glass.rail : 0 }
 
     /* The quick switches under the rail's pages (the narrow page's chips). */
     private var railModes: [SideRail.Mode] {
@@ -284,11 +303,10 @@ struct ContentView: View {
      * bottom; the counters themselves are under Stats. */
     private var tvHome: some View {
         ZStack {
-            WorldMap(home: watch.home, to: phase == .on ? watch.exitCc : nil, tone: mapTone, zoom: 3.6, crowd: crowd)
-                .ignoresSafeArea()
+            map(3.6)
             VStack(spacing: 24) {
-                statusCard.frame(maxWidth: 900)
-                card.frame(maxWidth: 900)
+                statusCard.frame(maxWidth: 900).overMap()
+                card.frame(maxWidth: 900).overMap()
                 if Report.offered(faultAt: reportFaultAt) {
                     NavigationLink {
                         // Laid out as the other pages: its name on the left,
@@ -298,19 +316,20 @@ struct ContentView: View {
                         Label(tr("reportLink"), systemImage: "exclamationmark.bubble")
                     }
                 }
-                Spacer(minLength: 20)
-                placeCard.frame(maxWidth: 900)
+                gap(20)
+                placeCard.frame(maxWidth: 900).overMap()
             }
             .padding(.horizontal, 90)
             .padding(.vertical, 40)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .followsMap(mover)
     }
 
     /* Apple TV's Stats: every counter in tiles of the same size. */
     private var tvStats: some View {
         ZStack {
-            Theme.background.ignoresSafeArea()
+            PageBack()
             tvCounters(full: true)
                 .frame(maxWidth: 1500)
                 .padding(.horizontal, 90)
@@ -364,15 +383,21 @@ struct ContentView: View {
     private func tabScreen(_ t: MainTab, room: CGFloat? = nil) -> some View {
         NavigationStack {
             ZStack {
-                Theme.background.ignoresSafeArea()
+                // Protection has the map itself under it.
+                if t != .protection { PageBack() }
                 // The B design: no bar over the pages, each has its title.
-                page(t, room: room).frame(maxWidth: .infinity, maxHeight: .infinity)
+                page(t, room: room)
+                    .padding(.trailing, t == .protection ? 0 : side(room))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    // Drawn anew when the look changes (Settings, where it is changed, stays).
+                    .id(t == .settings ? "" : surface)
             }
             .navigationTitle("Shroudly")
             #if os(iOS)
             .toolbar(.hidden, for: .navigationBar)
             #endif
         }
+        .environment(\.railRoom, side(room))
     }
 
     /* A tab's icon and name: the icon alone in the iPhone's bar (VoiceOver
@@ -395,7 +420,7 @@ struct ContentView: View {
     @ViewBuilder private func page(_ t: MainTab, room: CGFloat?) -> some View {
         switch t {
         case .protection:
-            if let room, Self.wide(room) { wideHome(room) } else { home(chips: room == nil) }
+            if let room, Self.wide(room) { wideHome(room) } else { home(chips: room == nil, side: side(room)) }
         case .routes: RoutesView(watch: watch).pageWidth()
         case .stats:
             StatsPage(on: phase == .on, since: watch.preview ? Self.previewSince : controller.connectedSince,
@@ -423,6 +448,8 @@ struct ContentView: View {
                 .accessibilityAddTraits(.isHeader)
                 .padding(.horizontal, 20)
                 .padding(.top, 14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .pageWidth()
             c()
         }
     }
@@ -432,17 +459,16 @@ struct ContentView: View {
      * stand on a card at the top with three numbers while it works, the
      * one card with something to say, the quick switches, and at the
      * bottom where sites open from, with Start / Stop. */
-    private func home(chips: Bool) -> some View {
+    private func home(chips: Bool, side: CGFloat) -> some View {
         GeometryReader { screen in
             ZStack {
-                WorldMap(home: watch.home, to: phase == .on ? watch.exitCc : nil, tone: mapTone, zoom: Self.pad ? 3.6 : 4.2, crowd: crowd)
-                    .ignoresSafeArea()
+                map(Self.pad ? 3.6 : 4.2)
                 ScrollView {
                     VStack(spacing: 12) {
-                        statusCard
-                        card
+                        statusCard.overMap()
+                        card.overMap()
                         if Report.offered(faultAt: reportFaultAt) {
-                            NavigationLink { ReportView(watch: watch).pageWidth().background(Theme.background.ignoresSafeArea()) } label: {
+                            NavigationLink { ReportView(watch: watch).pageWidth().onPage() } label: {
                                 Label(tr("reportLink"), systemImage: "ladybug")
                                     .font(.system(size: 14, weight: .medium))
                                     .foregroundStyle(Theme.text.opacity(0.85))
@@ -450,20 +476,30 @@ struct ContentView: View {
                             .buttonStyle(.plain)
                         }
                         // On the rail when there is one.
-                        if chips { quickChips }
-                        Spacer(minLength: 120)
-                        placeCard
-                        footer
+                        if chips { quickChips.overMap() }
+                        gap(120)
+                        placeCard.overMap()
+                        footer.overMap()
                     }
                     .frame(maxWidth: Self.pad ? 560 : 440)
                     .padding(.horizontal, 16)
                     .padding(.top, 12)
+                    .padding(.trailing, side)
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: screen.size.height)
+                    // Between and beside the cards a finger moves the map.
+                    .background(MapTouch(mover: mover))
                 }
                 .macScrollBarHidden()
+                underRail(side)
             }
+            .followsMap(mover)
         }
+    }
+
+    /* The menu's pane over the map's side: no name goes under it. */
+    private func underRail(_ side: CGFloat) -> some View {
+        Color.clear.frame(width: side).overMap().frame(maxWidth: .infinity, alignment: .trailing).allowsHitTesting(false)
     }
 
     /* The Protection tab in a wide window, as the desktop's: the sites, then
@@ -474,15 +510,25 @@ struct ContentView: View {
         let band: Color = mapTone == .on ? Theme.ok : mapTone == .warn || phase == .off ? Theme.warn : Theme.secondaryText
         let line = controller.notice ?? (phase == .off ? "" : homeLine)
         let glow: Color = mapTone == .on ? Theme.ok : mapTone == .warn ? Theme.warn : Theme.mapSea
-        return HStack(spacing: 0) {
-            SitesPanel(on: phase == .on, preview: watch.preview)
-                .frame(width: 300)
-                .background(Theme.card.ignoresSafeArea())
-            Rectangle().fill(Theme.line).frame(width: 1).ignoresSafeArea()
+        let glass = surface == "glass"
+        let sites = SitesPanel(on: phase == .on, preview: watch.preview).frame(width: 300)
+        let wideMap = map(3.4).overlay(MapTouch(mover: mover).ignoresSafeArea())
+        return ZStack {
+            if glass { wideMap }
+            HStack(spacing: 0) {
+            if glass {
+                sites
+                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .panel(20)
+                    .overMap()
+                    .padding([.vertical, .leading], Glass.gap)
+            } else {
+                sites.background(Theme.card.ignoresSafeArea())
+                Rectangle().fill(Theme.line).frame(width: 1).ignoresSafeArea()
+            }
             ZStack {
-                WorldMap(home: watch.home, to: phase == .on ? watch.exitCc : nil, tone: mapTone, zoom: 3.4, crowd: crowd)
-                    .ignoresSafeArea()
-                LinearGradient(colors: [glow.opacity(mapTone == .off ? 0.78 : 0.14), .clear], startPoint: .top, endPoint: .center)
+                if !glass { wideMap }
+                LinearGradient(colors: [glow.opacity(glass ? 0 : mapTone == .off ? 0.78 : 0.14), .clear], startPoint: .top, endPoint: .center)
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
                 VStack(spacing: 14) {
@@ -490,6 +536,7 @@ struct ContentView: View {
                         HStack(spacing: 10) {
                             if let f = WorldMap.flag(watch.home) { Text(f) } else { Image(systemName: "globe").foregroundStyle(Theme.faintText) }
                             Text(WorldMap.name(watch.home) ?? tr("unknownPlace")).foregroundStyle(Theme.text).lineLimit(1)
+                            people(in: watch.home)
                         }
                         .font(.system(size: 22, weight: .semibold))
                         HStack(spacing: 6) {
@@ -518,7 +565,7 @@ struct ContentView: View {
                             .padding(.horizontal, 24)
                             .frame(minHeight: Self.compact ? 36 : 44)
                         }
-                        .buttonStyle(PowerButtonStyle(filled: phase == .off))
+                        .buttonStyle(PowerButtonStyle(filled: phase == .off, bare: glass))
                         .disabled(phase == .stopping)
                         .accessibilityLabel(phase == .off ? tr("start") : tr("stop"))
                         .padding(.top, 4)
@@ -528,28 +575,34 @@ struct ContentView: View {
                         }
                         #endif
                     }
-                    card.frame(maxWidth: 520)
+                    .overMap()
+                    card.frame(maxWidth: 520).overMap()
                     if Report.offered(faultAt: reportFaultAt) {
-                        NavigationLink { ReportView(watch: watch).pageWidth().background(Theme.background.ignoresSafeArea()) } label: {
+                        NavigationLink { ReportView(watch: watch).pageWidth().onPage() } label: {
                             Label(tr("reportLink"), systemImage: "ladybug")
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundStyle(Theme.secondaryText)
                         }
                         .buttonStyle(.plain)
                     }
-                    Spacer(minLength: 20)
+                    gap(20)
                     if working {
                         StatusStrip(since: watch.preview ? Self.previewSince : controller.connectedSince, opened: openedNow,
                                     address: watch.exitCc != nil ? watch.exit ?? tr("yourOwnIp") : tr("yourOwnIp"),
                                     technique: (watch.preview ? "tlsrec" : controller.lastOpened?.strategy).flatMap { $0.isEmpty ? nil : $0 } ?? "—",
                                     stats: watch.preview ? Self.previewStats : stats, roomy: room >= 1300)
+                            .overMap()
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, glass ? Glass.gap : 20)
                 .padding(.top, 22)
-                .padding(.bottom, 18)
+                .padding(.bottom, glass ? Glass.gap : 18)
             }
+            }
+            .padding(.trailing, glass ? Glass.rail - Glass.gap : 0)
+            underRail(side(room))
         }
+        .followsMap(mover)
     }
 
     /* The quick switches (as the desktop's chips): ads and trackers, and on
@@ -654,6 +707,36 @@ struct ContentView: View {
     }
     #endif
 
+    /* The map under Protection. */
+    private func map(_ zoom: CGFloat) -> some View {
+        WorldMap(home: watch.home, place: watch.place, to: phase == .on ? watch.exitCc : nil, tone: mapTone, zoom: zoom, crowd: crowd, mover: mover)
+            .equatable()
+            .ignoresSafeArea()
+    }
+
+    /* The room between the cards, where the map's middle is. */
+    private func gap(_ least: CGFloat) -> some View {
+        Color.clear.frame(maxWidth: .infinity, minHeight: least, maxHeight: .infinity).freeOfMap().allowsHitTesting(false)
+    }
+
+    /* How many are open in this country now, in green after its name. */
+    @ViewBuilder private func people(in cc: String?) -> some View {
+        if let n = crowd?.count(in: cc) {
+            HStack(spacing: Theme.isTV ? 9 : 5) {
+                Circle().fill(Theme.ok).frame(width: Theme.isTV ? 10 : 6, height: Theme.isTV ? 10 : 6)
+                Text(n.formatted(.number)).monospacedDigit()
+            }
+            .font(.system(size: Theme.isTV ? 24 : 12.5, weight: .semibold))
+            .foregroundStyle(Theme.ok)
+            .padding(.horizontal, Theme.isTV ? 14 : 9)
+            .padding(.vertical, Theme.isTV ? 5 : 3)
+            .background(Theme.ok.opacity(0.13), in: Capsule())
+            .fixedSize()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(tr("onlineNow")): \(n.formatted(.number))")
+        }
+    }
+
     /* How things stand (the map design's top card): the state on a band,
      * green while protected and amber with a problem or while off, what
      * the engine is doing under it, and the three numbers while it works. */
@@ -696,8 +779,8 @@ struct ContentView: View {
                 tiles.overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
             }
         }
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .panel(14)
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.line, lineWidth: 1))
         .accessibilityElement(children: .combine)
     }
 
@@ -730,6 +813,7 @@ struct ContentView: View {
                         .font(.system(size: Theme.isTV ? 34 : 17, weight: .semibold))
                         .foregroundStyle(Theme.text)
                         .lineLimit(1)
+                    people(in: from)
                 }
                 let parts = [exitCc != nil ? watch.exit : nil, netName,
                              working && exitCc == nil ? (watch.preview ? "tlsrec" : controller.lastOpened?.strategy).flatMap { $0.isEmpty ? nil : $0 } : nil,
@@ -752,7 +836,7 @@ struct ContentView: View {
                 #if os(tvOS)
                 // The system's style, for the remote's focus.
                 .buttonStyle(.borderedProminent)
-                .tint(phase == .off ? Theme.accent : Theme.cardRaised)
+                .tint(phase == .off ? Theme.accent : Theme.pair(0xEBF0F8, 0x161E30))
                 #else
                 .buttonStyle(PowerButtonStyle(filled: phase == .off))
                 #endif
@@ -769,7 +853,6 @@ struct ContentView: View {
             .padding(Theme.isTV ? 28 : 16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .panel(14)
-            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.line, lineWidth: 1))
         }
     }
 
@@ -903,8 +986,8 @@ private struct Chip: View {
                 .foregroundStyle(on ? Theme.accent : Theme.secondaryText)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 36)
-                .background(Capsule().fill(on ? Theme.accent.opacity(0.14) : Theme.card))
-                .overlay(Capsule().strokeBorder(on ? Theme.accent.opacity(0.35) : Theme.lineStrong, lineWidth: 1))
+                .background(Capsule().fill(on ? Theme.accent.opacity(0.14) : .clear))
+                .capsulePanel(rim: on ? Theme.accent.opacity(0.35) : Theme.lineStrong)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? [.isSelected] : [])
@@ -915,6 +998,8 @@ private struct Chip: View {
 /* Start filled in the accent, Stop quieter on the card's raised fill. */
 struct PowerButtonStyle: ButtonStyle {
     let filled: Bool
+    /* On the map itself, not on a card: a pane of its own with glass. */
+    var bare = false
     @Environment(\.isEnabled) private var enabled
 
     func makeBody(configuration: Configuration) -> some View {
@@ -922,12 +1007,20 @@ struct PowerButtonStyle: ButtonStyle {
             .foregroundStyle(filled ? Color.white : Theme.text)
             .background(
                 RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .fill(filled ? Theme.accent : Theme.cardRaised)
+                    .fill(filled ? Theme.accent : bare ? .clear : Theme.cardRaised)
             )
+            .modifier(Bare(on: bare && !filled))
             .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(filled ? Color.clear : Theme.lineStrong, lineWidth: 1))
             .opacity(enabled ? (configuration.isPressed ? 0.85 : 1) : 0.6)
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
             .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+private struct Bare: ViewModifier {
+    let on: Bool
+    @ViewBuilder func body(content: Content) -> some View {
+        if on { content.panel(11, rim: nil) } else { content }
     }
 }
 
@@ -1145,7 +1238,6 @@ struct LogsView: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
             .panel(12)
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Theme.line, lineWidth: 1))
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
                     ForEach([(Filter.all, tr("logAll")),
@@ -1234,8 +1326,7 @@ struct LogsView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
-        .panel(18)
-        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.line, lineWidth: 1))
+        .panel(18, many: true)
         .textSelection(.enabled)
     }
 
@@ -1249,7 +1340,6 @@ struct LogsView: View {
                 .padding(.horizontal, 11)
                 .padding(.vertical, 7)
                 .panel(Theme.radiusSmall)
-                .overlay(RoundedRectangle(cornerRadius: Theme.radiusSmall).stroke(Theme.line, lineWidth: 1))
         }
         .buttonStyle(.plain)
     }
