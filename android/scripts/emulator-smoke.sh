@@ -162,9 +162,12 @@ http_get_at() {
   sh_ "(printf 'GET / HTTP/1.1\r\nHost: example.com\r\nUser-Agent: shroudly-smoke\r\nConnection: close\r\n\r\n'; sleep 6) | timeout 20 $NC $QUIT -w 15 $1 80 | head -1"
 }
 
-ctl() { sh_ "am start -n $PKG/.DebugControlActivity --es cmd $1" >/dev/null; }
+# Each command in a task of its own (NEW_TASK and MULTIPLE_TASK): one sent
+# before the last one's activity was gone only brought that to the front, and
+# was lost (API 28, 2026-12-24: "the engine was not started again").
+ctl() { sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd $1" >/dev/null; }
 # Makes one part fail while protection is on (debug builds: ShroudlyVpnService.ACTION_TEST).
-fault() { sh_ "am start -n $PKG/.DebugControlActivity --es cmd test --es what $1" >/dev/null; }
+fault() { sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd test --es what $1" >/dev/null; }
 vpn_up() { grep -q "198.18.0.1" <<<"$(sh_ "ip addr")"; }
 
 # ── emulator ─────────────────────────────────────────────────────────────
@@ -316,7 +319,7 @@ say "ad blocking off again: doubleclick.net: ${ad_off%%$'\r'}, no restart"
 # answering, every name still loading, and the log says so; then automatic
 # again. Nothing restarts. (The log is not cleared here: the path check
 # below looks for a line from the start.)
-dns_set() { sh_ "am start -n $PKG/.DebugControlActivity --es cmd dns --es kind $1 --es server $2" >/dev/null; }
+dns_set() { sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd dns --es kind $1 --es server $2" >/dev/null; }
 dns_set dot 1.1.1.1
 wait_for 15 has_log "DNS server: tls://1.1.1.1:853" || fail "DNS server: the setting was not taken"
 d1="$(http_host example.org)"
@@ -332,7 +335,7 @@ grep -q '^HTTP/1' <<<"$d2" || fail "a DNS server that does not answer: example.n
 grep -q '^HTTP/1' <<<"$d3" || fail "a DNS server that does not answer: www.example.org did not load ($d3)"
 wait_for 15 has_log "Your DNS server tcp://127.0.0.1:9 does not answer" || fail "a DNS server that does not answer: not said in the log ($(applog | grep -i 'dns' | tail -3 | tr '\n' ' '))"
 say "$(applog | grep 'does not answer' | tail -1 | sed 's/.*Your DNS/Your DNS/'); example.net: $d2"
-sh_ "am start -n $PKG/.DebugControlActivity --es cmd dns" >/dev/null
+sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd dns" >/dev/null
 wait_for 15 has_log "DNS server: automatic" || fail "DNS server: automatic again was not taken"
 say "DNS server: automatic again"
 
@@ -359,7 +362,7 @@ for a, b in re.findall(r"(\d+)(?:-(\d+))?", uids.group(1)):
 sys.exit(1)' "$1" <<<"$(sh_ "dumpsys connectivity")"
 }
 vpn_has_uid 2000 || fail "before: the shell's uid 2000 is not in the VPN"
-sh_ "am start -n $PKG/.DebugControlActivity --es cmd exclude --es pkg com.android.shell" >/dev/null
+sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd exclude --es pkg com.android.shell" >/dev/null
 wait_for 20 has_log "The apps that go through Shroudly changed" || fail "the app list change did not renew the VPN interface"
 wait_for 20 eval '! vpn_has_uid 2000' || fail "an app set to skip Shroudly is still in the VPN"
 # Android moves the app's routes and DNS a moment after the VPN's change.
@@ -367,7 +370,7 @@ wait_for 20 eval '! vpn_has_uid 2000' || fail "an app set to skip Shroudly is st
 # own (it has answered 503), not the network's.
 wait_for 30 net_up || fail "an app that skips Shroudly lost its internet ($(http_get))"
 skip="$(http_get)"
-sh_ "am start -n $PKG/.DebugControlActivity --es cmd exclude --es pkg ''" >/dev/null
+sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd exclude --es pkg ''" >/dev/null
 wait_for 20 vpn_has_uid 2000 || fail "back in: the shell's uid 2000 is not in the VPN again"
 wait_for 30 net_up || fail "back through Shroudly, the shell's request failed ($(http_get))"
 back="$(http_get)"
@@ -599,7 +602,7 @@ say "direct HTTP after: $(http_get)"
 # http:// request as the Wi-Fi's proxy sends it is answered; the ad blocker
 # stops a listed name there too; the engine is back on the same port after
 # it stops under the service; Stop closes the port.
-mode() { sh_ "am start -n $PKG/.DebugControlActivity --es cmd mode --es mode $1" >/dev/null; }
+mode() { sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd mode --es mode $1" >/dev/null; }
 # A client that speaks at once, as browsers do (the engine reads a first
 # payload for a moment only).
 via_connect() {
@@ -697,7 +700,7 @@ auto START
 wait_for 15 has_log 'Automation: "start" from another app ignored' || fail "automation: a START was not ignored while automation apps are not allowed"
 sleep 3
 vpn_up && fail "automation: protection came on while automation apps are not allowed"
-sh_ "am start -n $PKG/.DebugControlActivity --es cmd remote --es on true" >/dev/null
+sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd remote --es on true" >/dev/null
 sh_ "input keyevent KEYCODE_HOME" >/dev/null
 clear_log
 auto START
@@ -708,7 +711,7 @@ auto TOGGLE
 wait_for 60 vpn_up || fail "automation: TOGGLE did not turn protection on"
 auto TOGGLE
 wait_for 30 tun_gone || fail "automation: TOGGLE did not turn protection off"
-sh_ "am start -n $PKG/.DebugControlActivity --es cmd remote --es on false" >/dev/null
+sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd remote --es on false" >/dev/null
 say "automation apps: ignored until allowed; then START, STOP and TOGGLE from another app turn protection on and off"
 
 # ── the app's own network cut ────────────────────────────────────────────

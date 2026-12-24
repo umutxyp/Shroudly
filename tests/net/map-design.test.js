@@ -49,8 +49,10 @@ t.ok(/fun tabs\(a: Activity\): List<Tab> = listOf\(Tab\.PROTECTION, Tab\.ROUTES,
   && /PROTECTION\(R\.drawable\.ic_tab_shield, R\.string\.navProtection\)/.test(chrome) && /ROUTES\(R\.drawable\.ic_tab_route, R\.string\.navRoutes\)/.test(chrome),
 'Android: Protection, Routes, Stats, Logs, Settings, with the desktop\'s icons');
 const cv = read('apple', 'App', 'ContentView.swift');
-t.ok(/return \[\.protection, \.routes, \.stats, \.logs, \.settings\]/.test(cv) && /case \.routes: RoutesView\(watch: watch\)/.test(cv),
-  'iPhone and iPad: the same five; the Mac\'s sidebar all of them');
+t.ok(/static let shown: \[MainTab\] = \[\.protection, \.routes, \.stats, \.logs, \.settings\]/.test(cv) && /case \.routes: RoutesView\(watch: watch\)/.test(cv)
+  && /ForEach\(ContentView\.MainTab\.allCases/.test(read('apple', 'App', 'WideHome.swift')),
+'iPhone: the same five at the bottom; the rail of an iPad and the Mac all of them');
+t.ok(/if \(Wide\.rail\(a\)\) listOf\(Tab\.FOLLOW, Tab\.ABOUT\)/.test(chrome), 'an Android tablet\'s rail: Follow and About too');
 const page = read('app', 'page.js');
 const ids = [...page.matchAll(/\{ id: '(\w+)', +label: t\('(\w+)'\)/g)].map((x) => x[1]);
 t.ok(['control', 'routes', 'stats', 'logs', 'settings'].every((id, i) => ids[i] === id), `the desktop: the same order first (${ids.join(', ')})`);
