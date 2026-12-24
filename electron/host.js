@@ -9,6 +9,7 @@
 const Module = require('module');
 const path = require('path');
 
+const realExe = path.basename(process.execPath);
 if (process.env.SHROUDLY_EXEC) process.execPath = process.env.SHROUDLY_EXEC;
 process.argv = [process.execPath, ...process.argv.slice(2)];
 if (process.env.SHROUDLY_RESOURCES) process.resourcesPath = process.env.SHROUDLY_RESOURCES;
@@ -22,4 +23,5 @@ Module._load = function (request, parent, isMain) {
 };
 
 shim._start();
+require('./boot').setProcessExe(realExe);
 require(path.join(__dirname, 'main.js'));

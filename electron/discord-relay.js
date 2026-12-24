@@ -292,6 +292,7 @@ class DiscordRelay {
             chunks.push(c);
           });
           ur.on('end', () => {
+            if (!ur.complete || res.destroyed) { res.destroy(); return; }
             const body = Buffer.from(rewriteUrls(Buffer.concat(chunks).toString('utf8'), base));
             delete h['content-encoding'];
             h['content-length'] = String(body.length);

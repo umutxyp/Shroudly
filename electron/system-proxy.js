@@ -957,7 +957,7 @@ ${v6}${local}${directCheck}
     } catch (e) { this.log('warning', `Could not save proxy state: ${e.message}`); }
   }
 
-  static _owner() { return { pid: process.pid, ...Boot.record(), exe: path.basename(process.execPath) }; }
+  static _owner() { return { pid: process.pid, ...Boot.record(), exe: Boot.processExe() }; }
 
   /* Is the Shroudly that wrote a state file still running? Its process, on
    * this boot of the machine, under the same program name: a process id from
@@ -975,7 +975,7 @@ ${v6}${local}${directCheck}
         ? exec.runSync('tasklist.exe', ['/fi', `PID eq ${owner.pid}`, '/fo', 'csv', '/nh'], 3000)
         : exec.runSync('ps', ['-o', 'comm=', '-p', String(owner.pid)], 3000);
     } catch { return true; }
-    return String(out).toLowerCase().includes(name);
+    return Boot.matchesProgram(out, owner.exe);
   }
 
   /* The state file of an earlier run, if it is there and for this system. */

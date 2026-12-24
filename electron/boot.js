@@ -25,11 +25,13 @@
 
 const fs = require('fs');
 const os = require('os');
+const path = require('path');
 const { execFileSync } = require('child_process');
 const WinReg = require('./win-reg');
 
 let cached;
 let reader = defaultReader;
+let procExe = null;
 
 function defaultReader(platform = process.platform) {
   try {
@@ -88,7 +90,26 @@ function sameBoot(rec, toleranceS = 120) {
   return Math.abs(rec.boot - bootTime()) <= toleranceS;
 }
 
+/* The OS process image name of this Node process. In the Tauri build,
+ * host.js replaces process.execPath with the outer shell binary
+ * (Shroudly.exe), while process.pid belongs to shroudly-node.exe: state
+ * files must record the real process name so ownerAlive/sameProgram checks
+ * recognise a live Tauri instance instead of wiping its settings. */
+function setProcessExe(name) { procExe = name ? path.basename(String(name)) : null; }
+function processExe() { return procExe || path.basename(process.execPath); }
+
+/* Does tasklist/ps output `out` show the program named `exe`? Accepts
+ * shroudly-node for legacy Tauri state files that recorded Shroudly[.exe]. */
+function matchesProgram(out, exe) {
+  const name = String(exe || '').toLowerCase().slice(0, 15); // ps shows 15 characters on Linux
+  if (!name) return true;
+  const text = String(out || '').toLowerCase();
+  if (text.includes(name)) return true;
+  if (/^shroudly(\.exe)?$/.test(name) && text.includes('shroudly-node')) return true;
+  return false;
+}
+
 /* Tests: stand in for the system (fn() -> key or null; up() -> seconds). */
 function _setReader(fn, up = null) { reader = fn || defaultReader; cached = undefined; uptimeNow = up || (() => os.uptime()); }
 
-module.exports = { bootKey, bootTime, uptime, record, sameBoot, sameBootKey, _setReader };
+module.exports = { bootKey, bootTime, uptime, record, sameBoot, sameBootKey, setProcessExe, processExe, matchesProgram, _setReader };

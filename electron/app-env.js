@@ -206,7 +206,7 @@ function backend(platform = process.platform) {
     const userKey = () => { if (user === undefined) user = regAll(WIN_USER_ENV); return user; };
     return {
       names: { proxy: ['HTTPS_PROXY'], noProxy: ['NO_PROXY'], node: [NODE_KEY] },
-      refresh: () => { session = undefined; user = undefined; machine = undefined; },
+      refresh: () => { session = undefined; user = undefined; machine = undefined; unread = false; },
       get: (k) => (sessionKey() || new Map()).get(k.toUpperCase()) || null,
       set: (k, v) => {
         // Windows creates the key at logon, volatile. reg.exe would create a
@@ -258,7 +258,7 @@ function sameProgram(pid, exe, platform = process.platform) {
       ? runSync('tasklist.exe', ['/fi', `PID eq ${pid}`, '/fo', 'csv', '/nh'], 3000)
       : runSync('ps', ['-o', 'comm=', '-p', String(pid)], 3000);
   } catch { return true; }
-  return String(out).toLowerCase().includes(name);
+  return Boot.matchesProgram(out, exe);
 }
 
 /* Take the values marked as ours out of one store ({ get, del }): the proxy
@@ -304,6 +304,7 @@ class AppEnv {
     this.links = opts.links !== undefined ? opts.links
       : (this.platform === 'win32' && opts.backend === undefined ? new LinkHandlers({ platform: this.platform }) : null);
     this.applied = false;   // our values were set by this run
+    this.url = null;        // the proxy address applied by this run
     this.broadcast = null;  // what the last change announcement returned (Windows: its process)
   }
 
@@ -384,7 +385,7 @@ class AppEnv {
       let renewed = false;
       for (const k of b.names.noProxy) if (NO_PROXY_OLD.includes(b.get(k))) { b.set(k, NO_PROXY_VALUE); renewed = true; }
       if (migrated || renewed) this._commit(url);
-      this._arm(url); this.applied = true; return renewed ? 'changed' : 'unchanged';
+      this._arm(url); this.applied = true; this.url = url; return renewed ? 'changed' : 'unchanged';
     }
 
     // Another program's values found gone (see _foreign): the session's own
@@ -403,24 +404,39 @@ class AppEnv {
       if (e && this._gone(e)) this.overrode.push({ name: k, value: e });
     }
     this.replaced = Object.keys(replaced).length ? replaced : null;
-    this._arm(url);
-    // From here on something may be written, so quitting must clean up even if
-    // a later step fails.
-    this.applied = true;
-    // The mark first: whatever happens after it, the cleanup can tell which
-    // values are ours.
-    b.set(MARK, url);
-    for (const k of b.names.proxy) b.set(k, url);
-    const noProxyFree = b.names.noProxy.every((k) => { const v = b.get(k); return !v || ourNoProxy(v); }) &&
-                        !b.names.noProxy.some((k) => this._elsewhere(k));
-    if (noProxyFree) for (const k of b.names.noProxy) b.set(k, NO_PROXY_VALUE);
-    // Node.js too, when the user has not said otherwise (mark first).
-    const nodeNames = b.names.node || [];
-    const nodeFree = nodeNames.length && nodeNames.every((k) => !b.get(k) && !this._elsewhere(k));
-    if (nodeFree) { b.set(NODE_MARK, '1'); for (const k of nodeNames) b.set(k, '1'); }
-    this._commit(url);
-    this.applied = true;
-    return 'changed';
+    let wrote = false;
+    try {
+      this._arm(url);
+      // From here on something may be written, so quitting must clean up even if
+      // a later step fails.
+      this.applied = true;
+      this.url = url;
+      // The mark first: whatever happens after it, the cleanup can tell which
+      // values are ours.
+      b.set(MARK, url);
+      wrote = true;
+      for (const k of b.names.proxy) b.set(k, url);
+      const noProxyFree = b.names.noProxy.every((k) => { const v = b.get(k); return !v || ourNoProxy(v); }) &&
+                          !b.names.noProxy.some((k) => this._elsewhere(k));
+      if (noProxyFree) for (const k of b.names.noProxy) b.set(k, NO_PROXY_VALUE);
+      // Node.js too, when the user has not said otherwise (mark first).
+      const nodeNames = b.names.node || [];
+      const nodeFree = nodeNames.length && nodeNames.every((k) => !b.get(k) && !this._elsewhere(k));
+      if (nodeFree) { b.set(NODE_MARK, '1'); for (const k of nodeNames) b.set(k, '1'); }
+      this._commit(url);
+      this.applied = true;
+      return 'changed';
+    } catch (e) {
+      if (wrote) {
+        try { this.clearSync(); } catch {}
+      } else {
+        this.replaced = null;
+        this.applied = false;
+        this.url = null;
+        if (this.opts.stateFile) { try { fs.rmSync(this.opts.stateFile, { force: true }); } catch {} }
+      }
+      throw e;
+    }
   }
 
   /* Remove our values, and an older Shroudly's from the user's kept
@@ -451,17 +467,43 @@ class AppEnv {
     if (links) changed = true;
     this._disarm();
     this.applied = false;
+    this.url = null;
     return changed ? 'changed' : 'unchanged';
   }
 
   _commit(url) { this.broadcast = this.b.commit(url) || null; }
 
+  /* Make sure our values and crash-recovery record are still in place while
+   * applied (after a wake, an Explorer restart, or another tool clearing the
+   * session environment). Respects any foreign proxy that appeared since.
+   * Returns 'ok', 'healed', 'armed' (state file restored), 'foreign', or
+   * 'inactive'. */
+  ensureSync(url = this.url) {
+    if (!this.applied || !this.b || !url || !OURS.test(url)) return 'inactive';
+    if (this.current() !== url) {
+      const r = this.applySync(url);
+      return r === 'foreign' ? 'foreign' : (r === 'changed' ? 'healed' : 'ok');
+    }
+    const { stateFile } = this.opts;
+    if (stateFile && !fs.existsSync(stateFile)) {
+      this._arm(url);
+      return 'armed';
+    }
+    return 'ok';
+  }
+
   /* Tell running programs about our values again (Windows: Explorer, which
-   * builds its environment again from them). */
+   * builds its environment again from them). If our session values vanished
+   * while applied, put them back first (respecting any foreign proxy). */
   announce() {
-    const url = this.applied ? this.current() : null;
-    if (url) this._commit(url);
-    return !!url;
+    if (!this.applied) return false;
+    const url = this.current();
+    if (url) { this._commit(url); return true; }
+    if (!this.url) return false;
+    try {
+      const r = this.ensureSync(this.url);
+      return r === 'healed' || r === 'ok' || r === 'armed';
+    } catch { return false; }
   }
 
   // ── crash safety ──────────────────────────────────────────────────────────
@@ -470,7 +512,7 @@ class AppEnv {
     if (stateFile) {
       try {
         fs.mkdirSync(path.dirname(stateFile), { recursive: true });
-        fs.writeFileSync(stateFile, JSON.stringify({ v: 1, platform: this.platform, pid: process.pid, boot: bootId(), bootKey: Boot.bootKey(), uptime: Boot.uptime(), exe: path.basename(process.execPath), url, replaced: this.replaced || undefined }));
+        fs.writeFileSync(stateFile, JSON.stringify({ v: 1, platform: this.platform, pid: process.pid, boot: bootId(), bootKey: Boot.bootKey(), uptime: Boot.uptime(), exe: Boot.processExe(), url, replaced: this.replaced || undefined }));
       } catch {}
     }
     if (watchdog && stateFile) Watchdog.watch(watchdog, 'env', stateFile);

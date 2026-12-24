@@ -506,6 +506,109 @@ async function realWindows() {
     t.ok(!mv.has(MARK) && mv.get('HTTPS_PROXY') === 'http://user.choice:3128' && mv.get('NO_PROXY') === NO_PROXY_VALUE, 'installer: a proxy the user put in after us stays');
   }
 
+  // ── self-healing (ensureSync / announce), partial-failure cleanup, and Tauri owner identity ──
+  {
+    const Boot = require(path.join(ROOT, 'electron', 'boot.js'));
+    const SystemProxy = require(path.join(ROOT, 'electron', 'system-proxy.js'));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-envheal-'));
+    const stateFile = path.join(tmp, 'app-env.json');
+    try {
+      const w = fakeWindows();
+      const A = loadWith(w);
+      const e = new A({ platform: 'win32', stateFile });
+      engineAt(ENGINE, () => {
+        t.ok(e.applySync(url) === 'changed' && fs.existsSync(stateFile), 'self-heal: applied and armed state file');
+        const writes0 = writes(w).length;
+        const bc0 = broadcasts(w).length;
+        t.ok(e.ensureSync() === 'ok' && writes(w).length === writes0 && broadcasts(w).length === bc0,
+          'self-heal: intact env and state file -> ok, zero writes and zero broadcasts');
+
+        // Only the crash-recovery state file vanished: re-armed without touching registry.
+        fs.rmSync(stateFile, { force: true });
+        t.ok(e.ensureSync() === 'armed' && fs.existsSync(stateFile) && writes(w).length === writes0 && broadcasts(w).length === bc0,
+          'self-heal: missing state file alone -> re-armed without registry writes or broadcast');
+
+        // HKCU\Volatile Environment values and state file both vanished (sleep/wake, external clear): healed + broadcast.
+        w.keys.get(VOL).clear();
+        fs.rmSync(stateFile, { force: true });
+        t.ok(e.ensureSync() === 'healed' && w.val(VOL, 'HTTPS_PROXY') === url && w.val(VOL, MARK) === url
+          && w.val(VOL, 'NO_PROXY') === NO_PROXY_VALUE && fs.existsSync(stateFile) && broadcasts(w).length === bc0 + 1,
+          'self-heal: vanished HTTPS_PROXY and state file -> restored and broadcast');
+
+        // announce() also heals when values vanished while applied.
+        w.keys.get(VOL).clear();
+        t.ok(e.announce() === true && w.val(VOL, 'HTTPS_PROXY') === url && broadcasts(w).length === bc0 + 2,
+          'self-heal: announce() restores missing values instead of silently failing');
+
+        // Foreign proxy appeared meanwhile: ensureSync and announce both respect it.
+        w.keys.get(VOL).clear();
+        w.keys.get(VOL).set('HTTPS_PROXY', 'http://proxy.corp:8080');
+        t.ok(e.ensureSync() === 'foreign' && w.val(VOL, 'HTTPS_PROXY') === 'http://proxy.corp:8080',
+          'self-heal: foreign proxy that appeared later is never overwritten');
+        t.ok(e.announce() === false && w.val(VOL, 'HTTPS_PROXY') === 'http://proxy.corp:8080',
+          'self-heal: announce() never overwrites a foreign proxy');
+
+        // After clearSync: ensureSync is inactive and writes nothing.
+        w.keys.get(VOL).clear();
+        e.clearSync();
+        t.ok(e.ensureSync() === 'inactive' && !w.val(VOL, 'HTTPS_PROXY'), 'self-heal: inactive after clearSync');
+      });
+
+      // Partial-failure cleanup: ENOTSUP on first write leaves applied=false and no state file.
+      const wFail = fakeWindows();
+      wFail.keys.delete(VOL);
+      const AFail = loadWith(wFail);
+      const ef = new AFail({ platform: 'win32', stateFile });
+      let failErr = null;
+      try { ef.applySync(url); } catch (x) { failErr = x; }
+      t.ok(failErr && failErr.code === 'ENOTSUP' && ef.applied === false && ef.url === null && !fs.existsSync(stateFile),
+        'partial-failure: ENOTSUP does not leave applied=true or a stray state file');
+
+      // Mid-write failure (after MARK written, before HTTPS_PROXY): rolled back cleanly.
+      const envMap = new Map();
+      let setCount = 0;
+      const flaky = {
+        names: { proxy: ['HTTPS_PROXY'], noProxy: ['NO_PROXY'] },
+        get: (k) => envMap.get(k) || null,
+        set: (k, v) => { if (++setCount === 2) throw new Error('disk full'); envMap.set(k, v); },
+        del: (k) => { envMap.delete(k); },
+        machine: () => null,
+        commit: () => {},
+      };
+      const em = new AppEnv({ backend: flaky, stateFile });
+      let midErr = null;
+      try { em.applySync(url); } catch (x) { midErr = x; }
+      t.ok(!!midErr && em.applied === false && em.url === null && !envMap.has(MARK) && !fs.existsSync(stateFile),
+        'partial-failure: mid-write error rolls back MARK, resets applied=false and removes state file');
+
+      // Tauri build process identity: process.pid is shroudly-node.exe while execPath is Shroudly.exe.
+      const origExe = Boot.processExe();
+      try {
+        Boot.setProcessExe('shroudly-node.exe');
+        t.ok(Boot.processExe() === 'shroudly-node.exe', 'tauri owner: Boot.processExe() reports the real Node process name');
+        t.ok(SystemProxy._owner().exe === 'shroudly-node.exe', 'tauri owner: SystemProxy._owner() records shroudly-node.exe');
+        t.ok(Boot.matchesProgram('"shroudly-node.exe","1234","Console","1","42,000 K"', 'shroudly-node.exe'),
+          'tauri owner: matches shroudly-node.exe in tasklist output');
+        t.ok(Boot.matchesProgram('"shroudly-node.exe","1234","Console","1","42,000 K"', 'Shroudly.exe'),
+          'tauri owner: legacy Shroudly.exe state file still matches live shroudly-node.exe');
+        t.ok(!Boot.matchesProgram('"notepad.exe","1234","Console","1","10,000 K"', 'Shroudly.exe'),
+          'tauri owner: unrelated process reusing PID does not match');
+        t.ok(!Boot.matchesProgram('"notepad.exe","1234","Console","1","10,000 K"', 'shroudly-node.exe'),
+          'tauri owner: unrelated process reusing PID does not match shroudly-node.exe');
+      } finally { Boot.setProcessExe(origExe); }
+
+      // main.js wiring: wake, unlock, status, repair, and datadir relaunch args.
+      const mainSrc = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8');
+      t.ok(/healAppEnvSoon\('wake'\)/.test(mainSrc) && /healAppEnvSoon\('unlock'\)/.test(mainSrc)
+        && /healAppEnv\('status'\)/.test(mainSrc) && /healAppEnv\('repair'\)/.test(mainSrc),
+        'main.js: AppEnv self-heal wired into wake, unlock-screen, apps:status, and app:repair');
+      t.ok(/datadir:set[\s\S]*?Launch\.relaunchArgs\(process\.argv\)/.test(mainSrc),
+        'main.js: datadir:set strips one-start args (--autostart) before relaunching');
+    } finally {
+      try { fs.rmSync(tmp, { recursive: true, force: true }); } catch {}
+    }
+  }
+
   await realWindows();
   console.log(`volatile-env: ${t.count} passed`);
   process.exit(0);

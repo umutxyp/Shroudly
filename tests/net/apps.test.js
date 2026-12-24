@@ -911,6 +911,37 @@ async function robloxInstaller(proxy, socksPort) {
     t.ok(LH.isOurs(ours) && await RobloxApp.handler('player', { platform: 'win32', read: read2, found: (f) => f === exe }) === exe,
       '…and while Games and apps mode has the link, the program it stands for, read the same way');
   }
+
+  // Malformed redirect Location header in RobloxApp.get() rejects cleanly rather than throwing uncaught.
+  {
+    const https = require('https');
+    const fixDir = path.join(ROOT, 'tests', 'net', 'fixtures');
+    const badRedir = https.createServer({
+      key: fs.readFileSync(path.join(fixDir, 'test-only-key.pem')),
+      cert: fs.readFileSync(path.join(fixDir, 'test-only-cert.pem')),
+    }, (_req, res) => {
+      res.writeHead(302, { location: 'http://[::1' });
+      res.end();
+    });
+    await new Promise((r) => badRedir.listen(0, '127.0.0.1', r));
+    try {
+      const p = badRedir.address().port;
+      let err = null;
+      try {
+        await RobloxApp.get('https://clientsettingscdn.roblox.com/v2/client-version/WindowsPlayer', {
+          socksPort: 1,
+          connect: () => new Promise((resolve, reject) => {
+            const s = net.connect({ host: '127.0.0.1', port: p });
+            s.once('connect', () => resolve(s));
+            s.once('error', reject);
+          }),
+          tlsOptions: { rejectUnauthorized: false },
+          timeoutMs: 5000,
+        });
+      } catch (e) { err = e; }
+      t.ok(!!err, 'RobloxApp.get(): malformed redirect Location rejects cleanly instead of throwing uncaught');
+    } finally { badRedir.close(); }
+  }
   console.log(`apps: ${t.count} passed`);
   process.exit(0);
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });

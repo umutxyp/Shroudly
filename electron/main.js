@@ -2163,6 +2163,9 @@ function onWake(why) {
   // Programs (VPN clients among them) set their proxy again at a wake: the
   // setting is read again soon, a takeover then counting from one.
   if (engine) engine.checkProxySoon();
+  // Session environment (HTTPS_PROXY) and its crash-recovery record: check
+  // and restore after sleep/wake so programs like Roblox never lose it.
+  healAppEnvSoon('wake');
   // What the network before the sleep answered is not kept either.
   if (engine) engine.networkChanged();
   if (keeper) keeper.poke().catch(() => {});
@@ -2178,7 +2181,7 @@ app.whenReady().then(() => {
   powerMonitor.on('resume', () => { if (engine) engine.resumed(); else wake.resumed('system'); });
   // Back at the computer: the window is in use, not idle for the time the
   // screen was locked.
-  powerMonitor.on('unlock-screen', () => markActive());
+  powerMonitor.on('unlock-screen', () => { markActive(); healAppEnvSoon('unlock'); });
 });
 
 /* Every way of quitting (Cmd+Q, Dock, tray, menu, updater) lands here. Mark
@@ -2200,6 +2203,7 @@ app.on('before-quit', (e) => {
     if (discordRelay) discordRelay.stop();
   }
   // Programs started after Shroudly has gone must go straight out again.
+  clearAppEnvTimers();
   try { if (appEnv && appEnv.applied) appEnv.clearSync(); } catch {}
   try { if (flatpakEnv && flatpakEnv.applied) flatpakEnv.clearSync(); } catch {}
   // Those started before still have the address: named, to be restarted.
@@ -3107,10 +3111,90 @@ function appModeRetryForget() {
   appModeRetry.n = 0;
 }
 
+/* Keep the session environment (HTTPS_PROXY) and its crash-recovery record
+ * intact while Games and apps mode is on (after wake/unlock, Explorer
+ * restarts, or another tool clearing HKCU\Volatile Environment). Serialized
+ * with applyAppMode so it can never race turning the mode off, and
+ * rate-limited in the log like healDiscordLine. */
+let appEnvHealCount = 0;
+let appEnvForeignTold = false;
+let appEnvWakeTimers = [];
+function clearAppEnvTimers() {
+  for (const t of announceTimers) clearTimeout(t);
+  announceTimers = [];
+  for (const t of appEnvWakeTimers) clearTimeout(t);
+  appEnvWakeTimers = [];
+  if (linkTimer) { clearTimeout(linkTimer); linkTimer = null; }
+}
+function healAppEnv(why = 'check') {
+  if (!AppEnv.supported() || app.isQuitting || exitInProgress) return Promise.resolve('inactive');
+  if (store.get('appMode') !== true) return Promise.resolve('inactive');
+  const run = appModeQueue.then(async () => {
+    if (app.isQuitting || exitInProgress || store.get('appMode') !== true) return 'inactive';
+    if (appState.failed) {
+      if (why === 'wake' || why === 'unlock' || why === 'repair') {
+        const r = await applyAppModeNow(true);
+        return r && r.success ? 'healed' : 'failed';
+      }
+      return 'inactive';
+    }
+    if (!appEnv || !appEnv.applied || !appProxy || !appProxy.running || !appProxy.url) return 'inactive';
+    let r = 'ok';
+    try { r = appEnv.ensureSync(appProxy.url); } catch (e) {
+      if (e && e.code === 'EAGAIN') return 'retry';
+      addLog('warning', `Games and apps: could not verify session proxy (${e.message})`);
+      return 'error';
+    }
+    if (r === 'healed') {
+      appEnvHealCount++;
+      appEnvForeignTold = false;
+      if (appState.foreign) { appState.foreign = false; sendAppState(); }
+      if (appEnvHealCount === 1) addLog('info', `Games and apps: session proxy (HTTPS_PROXY) was missing${why && why !== 'check' ? ` after ${why}` : ''}; restored automatically`);
+      else if (appEnvHealCount === 2) addLog('info', 'Games and apps: session proxy (HTTPS_PROXY) went missing again; restored automatically (further restores will not be logged this session)');
+      await applyLinks();
+    } else if (r === 'armed') {
+      if (appEnvHealCount < 2) addLog('info', 'Games and apps: restored crash-recovery record for session proxy');
+      if (why === 'repair') await applyLinks();
+    } else if (r === 'foreign') {
+      if (!appState.foreign) { appState.foreign = true; sendAppState(); }
+      if (!appEnvForeignTold) {
+        appEnvForeignTold = true;
+        addLog('warning', 'Games and apps: another proxy is now set for programs (HTTPS_PROXY), so it was left as it is');
+      }
+    } else if (r === 'ok') {
+      if (appState.foreign) {
+        appState.foreign = false;
+        appEnvForeignTold = false;
+        sendAppState();
+      }
+      if (why === 'repair') await applyLinks();
+    }
+    return r;
+  });
+  appModeQueue = run.catch(() => {});
+  return run;
+}
+function healAppEnvSoon(why) {
+  if (!AppEnv.supported() || store.get('appMode') !== true) return;
+  healAppEnv(why).catch(() => {});
+  for (const t of appEnvWakeTimers) clearTimeout(t);
+  appEnvWakeTimers = [5000].map((ms) => {
+    const t = setTimeout(() => { healAppEnv(why).catch(() => {}); }, ms);
+    if (t.unref) t.unref();
+    return t;
+  });
+}
+if (AppEnv.supported()) {
+  const h = setInterval(() => { healAppEnv('check').catch(() => {}); }, 30000);
+  if (h.unref) h.unref();
+}
+
 async function applyAppModeNow(on) {
   if (!appModeSupported()) return { success: false, code: 'unsupported' };
   appState.failed = false;
   if (!on) {
+    clearAppEnvTimers();
+    appEnvForeignTold = false;
     try { appEnv.clearSync(); } catch {}
     tellAppUsers();
     appModeRetryForget();
@@ -3185,6 +3269,7 @@ async function applyAppModeNow(on) {
     return { success: false, code: 'foreign' };
   }
   appState.foreign = false;
+  appEnvForeignTold = false;
   store.set('appMode', true);
   announceLater();
   // Another program's proxy for programs that points at nothing any more
@@ -3212,6 +3297,7 @@ async function applyAppModeNow(on) {
  * the window first shows the switch. */
 let storeEditionCache = null;
 ipcMain.handle('apps:status', async (e, opts) => {
+  if (store.get('appMode') === true && AppEnv.supported()) { try { await healAppEnv('status'); } catch {} }
   if (opts && opts.running === true && process.platform === 'win32' && storeEditionCache === null) {
     storeEditionCache = await RobloxApp.storeEdition().catch(() => false);
   }
@@ -4160,7 +4246,7 @@ ipcMain.handle('datadir:set', (e, target) => {
   }
   if (r.same) return r;
   addLog('info', `Data folder: everything copied to "${r.dir}"; Shroudly restarts from there (the old folder is left as it was)`);
-  setTimeout(() => { app.relaunch(); app.quit(); }, 300);
+  setTimeout(() => { app.relaunch({ args: Launch.relaunchArgs(process.argv) }); shutdownAndQuit(); }, 300);
   return r;
 });
 
@@ -4326,7 +4412,12 @@ ipcMain.handle('app:repair', () => Repair.repair({
     adblockList.lastTry = -Infinity;
     await ensureAdblock();
   },
-  winHttp: () => (process.platform === 'win32' ? checkWinHttp({ again: true }) : null),
+  winHttp: async () => {
+    if (store.get('appMode') === true && AppEnv.supported()) {
+      await healAppEnv('repair').catch(() => {});
+    }
+    if (process.platform === 'win32') await checkWinHttp({ again: true });
+  },
   log: addLog,
 }));
 ipcMain.handle('app:resetSettings', () => Repair.resetSettings({

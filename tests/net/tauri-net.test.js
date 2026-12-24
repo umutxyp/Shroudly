@@ -126,6 +126,76 @@ function get(url, onResponse) {
     // The updater itself pipes, never a bare EventEmitter's events alone.
     const up = fs.readFileSync(path.join(ROOT, 'electron', 'updater.js'), 'utf8');
     t.ok(/res\.pipe\(out\)/.test(up), 'updater.js writes its download with res.pipe');
+
+    // Redirects strip caller-supplied host and POST body headers on 302 -> GET.
+    const seenHeaders = [];
+    const redirSrv = await new Promise((resolve) => {
+      const s = http.createServer((req, res) => {
+        if (req.url === '/go') { res.writeHead(302, { location: '/land' }); res.end(); return; }
+        seenHeaders.push({ method: req.method, host: req.headers.host, ct: req.headers['content-type'], cl: req.headers['content-length'] });
+        res.writeHead(200); res.end('ok');
+      });
+      s.listen(0, '127.0.0.1', () => resolve(s));
+    });
+    try {
+      const rPort = redirSrv.address().port;
+      const sRedir = session.fromPartition('tauri-net-redir');
+      await sRedir.setProxy({ mode: 'direct' });
+      const body = await new Promise((resolve, reject) => {
+        const req = net.request({ url: `http://127.0.0.1:${rPort}/go`, method: 'POST', session: sRedir, redirect: 'follow', headers: { host: 'old.example', 'content-type': 'application/json' } });
+        req.on('response', (res) => { let txt = ''; res.on('data', (d) => { txt += d; }); res.on('end', () => resolve(txt)); });
+        req.on('error', reject);
+        req.end('{"a":1}');
+      });
+      t.ok(body === 'ok' && seenHeaders.length === 1 && seenHeaders[0].method === 'GET'
+        && seenHeaders[0].host === `127.0.0.1:${rPort}` && !seenHeaders[0].ct && !seenHeaders[0].cl,
+        'redirects strip stale Host and POST body headers on 302 -> GET');
+    } finally { redirSrv.close(); }
+
+    // A SOCKS proxy that closes the connection cleanly during handshake fails immediately (not after 30 s).
+    const netMod = require('net');
+    const deadSocks = await new Promise((resolve) => {
+      const s = netMod.createServer((sock) => { sock.end(); });
+      s.listen(0, '127.0.0.1', () => resolve(s));
+    });
+    try {
+      const sDead = session.fromPartition('tauri-net-dead-socks');
+      await sDead.setProxy({ proxyRules: `socks5://127.0.0.1:${deadSocks.address().port}` });
+      const t0 = Date.now();
+      let err = null;
+      try {
+        await new Promise((resolve, reject) => {
+          const req = net.request({ url: 'http://example.com/', session: sDead });
+          req.on('response', () => resolve());
+          req.on('error', reject);
+          req.end();
+        });
+      } catch (e) { err = e; }
+      t.ok(!!err && Date.now() - t0 < 5000, `SOCKS proxy closing mid-handshake fails immediately (${Date.now() - t0} ms)`);
+    } finally { deadSocks.close(); }
+
+    // An HTTP CONNECT proxy that refuses (403) rejects cleanly instead of hanging.
+    const refuseProxy = await new Promise((resolve) => {
+      const s = netMod.createServer((sock) => {
+        sock.once('data', () => { sock.end('HTTP/1.1 403 Forbidden\r\n\r\n'); });
+      });
+      s.listen(0, '127.0.0.1', () => resolve(s));
+    });
+    try {
+      const sRef = session.fromPartition('tauri-net-refuse-proxy');
+      await sRef.setProxy({ proxyRules: `http://127.0.0.1:${refuseProxy.address().port}` });
+      const t0 = Date.now();
+      let err = null;
+      try {
+        await new Promise((resolve, reject) => {
+          const req = net.request({ url: 'https://example.com/', session: sRef });
+          req.on('response', () => resolve());
+          req.on('error', reject);
+          req.end();
+        });
+      } catch (e) { err = e; }
+      t.ok(!!err && /403/.test(err.message) && Date.now() - t0 < 5000, `HTTP CONNECT proxy 403 rejects cleanly (${err && err.message})`);
+    } finally { refuseProxy.close(); }
   } finally {
     srv.close();
     fs.rmSync(dir, { recursive: true, force: true });

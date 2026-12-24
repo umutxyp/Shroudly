@@ -25,6 +25,7 @@ const { execFile } = require('child_process');
 const { EventEmitter } = require('events');
 const { Readable } = require('stream');
 const { URL } = require('url');
+const WinReg = require('../win-reg');
 
 // ── proxies ─────────────────────────────────────────────────────────────────
 
@@ -96,7 +97,7 @@ async function systemSettings() {
   let v = { direct: true };
   try {
     if (process.platform === 'darwin') v = parseScutil(await run('scutil', ['--proxy']));
-    else if (process.platform === 'win32') v = parseWinReg(await run('reg', ['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings']));
+    else if (process.platform === 'win32') v = parseWinReg(await WinReg.run(['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings'], { timeout: 4000 }).catch(() => ''));
     else v = await linuxSettings();
   } catch {}
   sysCache = { at: Date.now(), v };
@@ -258,9 +259,17 @@ const session = {
 function socksConnect(proxy, host, port, timeoutMs) {
   return new Promise((resolve, reject) => {
     const s = netmod.connect({ host: proxy.host, port: proxy.port });
-    const fail = (e) => { s.destroy(); reject(e instanceof Error ? e : new Error(String(e))); };
+    let done = false;
+    const fail = (e) => {
+      if (done) return;
+      done = true;
+      s.destroy();
+      reject(e instanceof Error ? e : new Error(String(e)));
+    };
+    const onClose = () => fail(new Error('the SOCKS proxy closed the connection'));
     s.setTimeout(timeoutMs, () => fail(new Error('the proxy did not answer')));
     s.once('error', fail);
+    s.once('close', onClose);
     let st = 0;
     let buf = Buffer.alloc(0);
     s.once('connect', () => s.write(Buffer.from([5, 1, 0])));
@@ -284,8 +293,10 @@ function socksConnect(proxy, host, port, timeoutMs) {
         if (buf[1] !== 0) { fail(new Error(`the SOCKS proxy could not connect (${buf[1]})`)); return; }
         const need = buf[3] === 1 ? 10 : buf[3] === 4 ? 22 : 7 + buf[4];
         if (buf.length < need) return;
+        done = true;
         s.removeListener('data', onData);
         s.removeListener('error', fail);
+        s.removeListener('close', onClose);
         s.setTimeout(0);
         const rest = buf.subarray(need);
         if (rest.length) s.unshift(rest);
@@ -307,9 +318,17 @@ function connectProxy(proxy, host, port, timeoutMs) {
   return new Promise((resolve, reject) => {
     const opts = { host: proxy.host, port: proxy.port };
     const s = proxy.type === 'https' ? tls.connect({ ...opts, servername: netmod.isIP(proxy.host) ? undefined : proxy.host }) : netmod.connect(opts);
-    const fail = (e) => { s.destroy(); reject(e); };
+    let done = false;
+    const fail = (e) => {
+      if (done) return;
+      done = true;
+      s.destroy();
+      reject(e);
+    };
+    const onClose = () => fail(new Error('the proxy closed the connection'));
     s.setTimeout(timeoutMs, () => fail(new Error('the proxy did not answer')));
     s.once('error', fail);
+    s.once('close', onClose);
     s.once(proxy.type === 'https' ? 'secureConnect' : 'connect', () => {
       s.write(`CONNECT ${host}:${port} HTTP/1.1\r\nHost: ${host}:${port}\r\n\r\n`);
     });
@@ -318,10 +337,12 @@ function connectProxy(proxy, host, port, timeoutMs) {
       buf += d.toString('latin1');
       const end = buf.indexOf('\r\n\r\n');
       if (end < 0) { if (buf.length > 16384) fail(new Error('the proxy said too much')); return; }
+      if (!/^HTTP\/1\.[01] 2\d\d/.test(buf)) { fail(new Error(`the proxy refused: ${buf.split('\r\n')[0]}`)); return; }
+      done = true;
       s.removeListener('data', onData);
       s.removeListener('error', fail);
+      s.removeListener('close', onClose);
       s.setTimeout(0);
-      if (!/^HTTP\/1\.[01] 2\d\d/.test(buf)) { fail(new Error(`the proxy refused: ${buf.split('\r\n')[0]}`)); return; }
       const rest = Buffer.from(buf.slice(end + 4), 'latin1');
       if (rest.length) s.unshift(rest);
       resolve(s);
@@ -341,9 +362,24 @@ async function openSocket(proxy, u, timeoutMs) {
   if (!secure) return raw;   // null: http.request connects itself (direct, or an HTTP proxy below)
   return new Promise((resolve, reject) => {
     const t = tls.connect({ socket: raw || undefined, host: raw ? undefined : host, port: raw ? undefined : port, servername: netmod.isIP(host) ? undefined : host, ALPNProtocols: ['http/1.1'] });
-    t.setTimeout(timeoutMs, () => { t.destroy(); reject(new Error('the connection timed out')); });
-    t.once('secureConnect', () => { t.setTimeout(0); resolve(t); });
-    t.once('error', reject);
+    let done = false;
+    const fail = (e) => {
+      if (done) return;
+      done = true;
+      t.destroy();
+      reject(e instanceof Error ? e : new Error(String(e)));
+    };
+    const onClose = () => fail(new Error('the connection was closed during TLS handshake'));
+    t.setTimeout(timeoutMs, () => fail(new Error('the connection timed out')));
+    t.once('error', fail);
+    t.once('close', onClose);
+    t.once('secureConnect', () => {
+      done = true;
+      t.removeListener('error', fail);
+      t.removeListener('close', onClose);
+      t.setTimeout(0);
+      resolve(t);
+    });
   });
 }
 
@@ -382,8 +418,17 @@ async function doRequest({ url, method, headers, body, proxies, timeoutMs = 3000
       else opts.agent = false;
       const req = (secure && !sock ? https : http).request(opts);
       return await new Promise((resolve, reject) => {
-        req.once('response', (res) => resolve({ req, res }));
-        req.once('error', reject);
+        const onErr = (e) => reject(e);
+        req.once('error', onErr);
+        req.once('response', (res) => {
+          // Response headers arrived: clear the connect/header timeout so
+          // long downloads are governed by the caller's stall timer, and
+          // keep a guard listener so post-response socket errors never throw.
+          req.setTimeout(0);
+          req.removeListener('error', onErr);
+          req.on('error', () => {});
+          resolve({ req, res });
+        });
         req.setTimeout(timeoutMs, () => req.destroy(new Error('the request timed out')));
         if (body && body.length) req.write(body);
         req.end();
@@ -464,7 +509,9 @@ class ClientRequest extends EventEmitter {
     if (this.done) return;
     const proxies = await this.session.route(url);
     const headers = { 'user-agent': this.headers['user-agent'] || `Shroudly/${process.env.SHROUDLY_VERSION || ''}`, accept: '*/*', ...this.headers };
+    if (this.redirects > 0) delete headers.host;
     if (body.length) headers['content-length'] = String(body.length);
+    else if (this.redirects > 0) { delete headers['content-length']; delete headers['content-type']; }
     const r = await doRequest({ url, method, headers, body, proxies, signal: this.ac.signal });
     if (this.done) { r.req.destroy(); return; }
     this._live = r;

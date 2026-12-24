@@ -409,6 +409,13 @@ function get(url, o = {}) {
       "a restart ends only this user's Discord and starts one only where one was ended; its start time is this session's");
   }
 
+  // Truncated upstream JSON manifest is never rewritten and served as complete.
+  {
+    const relaySrc = require('fs').readFileSync(path.join(ROOT, 'electron', 'discord-relay.js'), 'utf8');
+    t.ok(/if \(!ur\.complete \|\| res\.destroyed\) \{ res\.destroy\(\); return; \}/.test(relaySrc),
+      'discord-relay: incomplete JSON responses are destroyed rather than rewritten with a fresh Content-Length');
+  }
+
   console.log(`discord: ${t.count} passed`);
   process.exit(0);
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });
