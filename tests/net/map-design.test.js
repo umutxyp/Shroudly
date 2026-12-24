@@ -116,5 +116,22 @@ t.ok(/registerOnBackInvokedCallback/.test(back) && /set\(v\) \{ field = v; backH
   'desktop: own server: the status region says which address sites see, wide and narrow');
 }
 
+// Android's vector paths: an arc's two flags written apart. Android 9's
+// path reader drew nothing for "a1.5 1.5 0 00-2.4…" (the Routes page's
+// Direct icon was an empty box).
+{
+  const dir = path.join(ROOT, 'android', 'app', 'src', 'main', 'res', 'drawable');
+  const packed = [];
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.xml'))) {
+    for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/pathData="([^"]*)"/g)) {
+      // rx ry rotation, then the two flags: packed when they touch each
+      // other ("00") or a digit after them ("0 01.5"); a minus sign starts a
+      // new number, which every version reads ("0 1-.67").
+      if (/[aA]\s*[-\d.]+[\s,]*[-\d.]+[\s,]+[-\d.]+[\s,]+[01][01]/.test(m[1]) || /[aA]\s*[-\d.]+[\s,]*[-\d.]+[\s,]+[-\d.]+[\s,]+[01][\s,]+[01][\d.]/.test(m[1])) packed.push(f);
+    }
+  }
+  t.ok(!packed.length, `Android: no vector packs an arc's flags together${packed.length ? ` (${[...new Set(packed)].join(', ')})` : ''}`);
+}
+
 console.log(`map-design: ${t.count} passed`);
 process.exit(0);
