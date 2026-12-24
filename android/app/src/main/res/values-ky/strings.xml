@@ -416,7 +416,7 @@
     <string name="upload">Жөнөтүү</string>
     <string name="uptime">Иштөө убактысы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="whatsNewAndroid">Карта Shroudly азыр кайда ачык экенин өлкө жана шаар боюнча жылуулук картасы менен көрсөтөт: сандар гана, эч ким жөнүндө маалымат жок.</string>
+    <string name="whatsNewAndroid">Карта Shroudly азыр кайда ачык экенин өлкө жана шаар боюнча жылуулук картасы менен көрсөтөт: сандар гана, эч ким жөнүндө маалымат жок.\nКартаны манжа менен жылдырып, жакындатса болот; эки жолу тийсе, ордуна кайтат.\nПланшеттер: сайттардын тизмеси, карта жана меню жанаша турат.</string>
     <string name="whatsNewOk">Түшүнүктүү</string>
     <string name="whatsNewTitle">{version} версиясындагы жаңылыктар</string>
     <string name="youAreIn">Сиз ушул жердесиз</string>

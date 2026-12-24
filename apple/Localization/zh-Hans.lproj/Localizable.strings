@@ -298,8 +298,8 @@
 "upload" = "上传";
 "uptime" = "运行时长";
 "versionLabel" = "版本 {version}";
-"whatsNewApple" = "地图以热力图按国家和城市显示 Shroudly 此刻在哪些地方打开：只有数字，不含任何人的信息。";
-"whatsNewMac" = "地图以热力图按国家和城市显示 Shroudly 此刻在哪些地方打开：只有数字，不含任何人的信息。";
+"whatsNewApple" = "地图以热力图按国家和城市显示 Shroudly 此刻在哪些地方打开：只有数字，不含任何人的信息。\niPad：网站列表、地图和菜单并排显示。";
+"whatsNewMac" = "地图以热力图按国家和城市显示 Shroudly 此刻在哪些地方打开：只有数字，不含任何人的信息。\n窗口现在以宽布局打开：网站列表、地图和菜单并排显示，并按你上次设定的大小打开。";
 "whatsNewOk" = "知道了";
 "whatsNewTitle" = "{version} 的新内容";
 "youAreIn" = "你在这里";

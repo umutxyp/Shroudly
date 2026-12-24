@@ -298,8 +298,8 @@
 "upload" = "Yükleme";
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
-"whatsNewApple" = "Harita, Shroudly'nin şu anda nerelerde açık olduğunu ülke ve şehre göre ısı haritası olarak gösteriyor: yalnızca sayılar, kimse hakkında bilgi yok.";
-"whatsNewMac" = "Harita, Shroudly'nin şu anda nerelerde açık olduğunu ülke ve şehre göre ısı haritası olarak gösteriyor: yalnızca sayılar, kimse hakkında bilgi yok.";
+"whatsNewApple" = "Harita, Shroudly'nin şu anda nerelerde açık olduğunu ülke ve şehre göre ısı haritası olarak gösteriyor: yalnızca sayılar, kimse hakkında bilgi yok.\niPad: site listesi, harita ve menü yan yana.";
+"whatsNewMac" = "Harita, Shroudly'nin şu anda nerelerde açık olduğunu ülke ve şehre göre ısı haritası olarak gösteriyor: yalnızca sayılar, kimse hakkında bilgi yok.\nPencere artık geniş açılıyor: site listesi, harita ve menü yan yana. En son verdiğin boyutta açılır.";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";
 "youAreIn" = "Buradasın";

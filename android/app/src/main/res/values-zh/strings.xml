@@ -416,7 +416,7 @@
     <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">地图以热力图按国家和城市显示 Shroudly 此刻在哪些地方打开：只有数字，不含任何人的信息。</string>
+    <string name="whatsNewAndroid">地图以热力图按国家和城市显示 Shroudly 此刻在哪些地方打开：只有数字，不含任何人的信息。\n可以用手指拖动和缩放地图；双击即可复位。\n平板电脑：网站列表、地图和菜单并排显示。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
     <string name="youAreIn">你在这里</string>

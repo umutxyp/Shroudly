@@ -416,7 +416,7 @@
     <string name="upload">Iberiş</string>
     <string name="uptime">Işlän wagty</string>
     <string name="versionLabel">Wersiýa {version}</string>
-    <string name="whatsNewAndroid">Karta Shroudly-niň häzir nirede açykdygyny ýurt we şäher boýunça ýylylyk kartasy bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.</string>
+    <string name="whatsNewAndroid">Karta Shroudly-niň häzir nirede açykdygyny ýurt we şäher boýunça ýylylyk kartasy bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.\nKartany barmak bilen süýşürip we ýakynlaşdyryp bolýar; iki gezek degilse, ýerine gaýdýar.\nPlanşetler: saýtlaryň sanawy, karta we menýu ýanaşyk.</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
     <string name="youAreIn">Siz şu ýerde</string>

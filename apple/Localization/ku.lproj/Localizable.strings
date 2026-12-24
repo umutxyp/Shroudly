@@ -298,8 +298,8 @@
 "upload" = "Barkirin";
 "uptime" = "Dema xebatê";
 "versionLabel" = "Guherto {version}";
-"whatsNewApple" = "Nexşe nîşan dide ku Shroudly niha li ku derê vekirî ye, wek nexşeya germê li gorî welat û bajar: tenê hejmar, tiştek li ser kesî tune.";
-"whatsNewMac" = "Nexşe nîşan dide ku Shroudly niha li ku derê vekirî ye, wek nexşeya germê li gorî welat û bajar: tenê hejmar, tiştek li ser kesî tune.";
+"whatsNewApple" = "Nexşe nîşan dide ku Shroudly niha li ku derê vekirî ye, wek nexşeya germê li gorî welat û bajar: tenê hejmar, tiştek li ser kesî tune.\niPad: lîsteya malperan, nexşe û menu li kêleka hev.";
+"whatsNewMac" = "Nexşe nîşan dide ku Shroudly niha li ku derê vekirî ye, wek nexşeya germê li gorî welat û bajar: tenê hejmar, tiştek li ser kesî tune.\nPencere niha fireh vedibe: lîsteya malperan, nexşe û menu li kêleka hev. Ew bi mezinahiya dawî ya ku te dayê vedibe.";
 "whatsNewOk" = "Baş e";
 "whatsNewTitle" = "Tiştên nû di {version} de";
 "youAreIn" = "Tu li vir î";

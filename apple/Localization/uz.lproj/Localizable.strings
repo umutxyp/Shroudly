@@ -298,8 +298,8 @@
 "upload" = "Yuklash";
 "uptime" = "Ish vaqti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Xarita Shroudly hozir qayerlarda ochiqligini mamlakat va shahar bo‘yicha issiqlik xaritasi qilib ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.";
-"whatsNewMac" = "Xarita Shroudly hozir qayerlarda ochiqligini mamlakat va shahar bo‘yicha issiqlik xaritasi qilib ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.";
+"whatsNewApple" = "Xarita Shroudly hozir qayerlarda ochiqligini mamlakat va shahar bo‘yicha issiqlik xaritasi qilib ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.\niPad: saytlar ro‘yxati, xarita va menyu yonma-yon.";
+"whatsNewMac" = "Xarita Shroudly hozir qayerlarda ochiqligini mamlakat va shahar bo‘yicha issiqlik xaritasi qilib ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.\nOyna endi keng ochiladi: saytlar ro‘yxati, xarita va menyu yonma-yon. U oxirgi berilgan o‘lchamda ochiladi.";
 "whatsNewOk" = "Tushunarli";
 "whatsNewTitle" = "{version} versiyasida yangiliklar";
 "youAreIn" = "Siz shu yerdasiz";

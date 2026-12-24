@@ -416,7 +416,7 @@
     <string name="upload">Gesendet</string>
     <string name="uptime">Laufzeit</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Die Karte zeigt als Heatmap nach Land und Stadt, wo Shroudly gerade offen ist: nur Zahlen, nichts über Personen.</string>
+    <string name="whatsNewAndroid">Die Karte zeigt als Heatmap nach Land und Stadt, wo Shroudly gerade offen ist: nur Zahlen, nichts über Personen.\nDie Karte lässt sich mit den Fingern verschieben und zoomen; ein Doppeltippen setzt sie zurück.\nTablets: Websiteliste, Karte und Menü nebeneinander.</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
     <string name="youAreIn">Du bist hier</string>

@@ -416,7 +416,7 @@
     <string name="upload">Запампоўка</string>
     <string name="uptime">Час працы</string>
     <string name="versionLabel">Версія {version}</string>
-    <string name="whatsNewAndroid">Мапа паказвае, дзе Shroudly адкрыты проста цяпер, цеплавой мапай па краінах і гарадах: толькі лічбы, нічога пра людзей.</string>
+    <string name="whatsNewAndroid">Мапа паказвае, дзе Shroudly адкрыты проста цяпер, цеплавой мапай па краінах і гарадах: толькі лічбы, нічога пра людзей.\nМапу можна рухаць і набліжаць пальцамі; двайны дотык вяртае яе на месца.\nПланшэты: спіс сайтаў, мапа і меню побач.</string>
     <string name="whatsNewOk">Зразумела</string>
     <string name="whatsNewTitle">Што новага ў {version}</string>
     <string name="youAreIn">Вы тут</string>

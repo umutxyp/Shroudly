@@ -416,7 +416,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">ካርታው Shroudly አሁን የት እንደተከፈተ በአገርና በከተማ የሙቀት ካርታ ያሳያል፦ ቁጥሮች ብቻ፣ ስለ ማንም ምንም የለም።</string>
+    <string name="whatsNewAndroid">ካርታው Shroudly አሁን የት እንደተከፈተ በአገርና በከተማ የሙቀት ካርታ ያሳያል፦ ቁጥሮች ብቻ፣ ስለ ማንም ምንም የለም።\nካርታውን በጣቶች መጎተትና ማጉላት ይቻላል፤ ሁለቴ ሲነካ ወደ ቦታው ይመለሳል።\nታብሌቶች፦ የጣቢያዎች ዝርዝር፣ ካርታው እና ምናሌው ጎን ለጎን።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
     <string name="youAreIn">እዚህ ነዎት</string>

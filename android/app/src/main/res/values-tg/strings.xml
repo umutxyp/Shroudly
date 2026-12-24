@@ -416,7 +416,7 @@
     <string name="upload">Ирсол</string>
     <string name="uptime">Вақти кор</string>
     <string name="versionLabel">Версияи {version}</string>
-    <string name="whatsNewAndroid">Харита нишон медиҳад, ки Shroudly ҳоло дар куҷо кушода аст, ҳамчун харитаи гармӣ аз рӯи кишвар ва шаҳр: танҳо рақамҳо, ҳеҷ чиз дар бораи касе.</string>
+    <string name="whatsNewAndroid">Харита нишон медиҳад, ки Shroudly ҳоло дар куҷо кушода аст, ҳамчун харитаи гармӣ аз рӯи кишвар ва шаҳр: танҳо рақамҳо, ҳеҷ чиз дар бораи касе.\nХаритаро бо ангуштон кашидан ва наздик кардан мумкин аст; ду ламс онро ба ҷояш бармегардонад.\nПланшетҳо: рӯйхати сайтҳо, харита ва меню дар паҳлуи ҳам.</string>
     <string name="whatsNewOk">Фаҳмо</string>
     <string name="whatsNewTitle">Навигариҳои {version}</string>
     <string name="youAreIn">Шумо дар ин ҷоед</string>

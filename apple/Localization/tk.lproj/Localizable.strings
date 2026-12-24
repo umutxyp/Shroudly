@@ -298,8 +298,8 @@
 "upload" = "Iberiş";
 "uptime" = "Işlän wagty";
 "versionLabel" = "Wersiýa {version}";
-"whatsNewApple" = "Karta Shroudly-niň häzir nirede açykdygyny ýurt we şäher boýunça ýylylyk kartasy bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.";
-"whatsNewMac" = "Karta Shroudly-niň häzir nirede açykdygyny ýurt we şäher boýunça ýylylyk kartasy bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.";
+"whatsNewApple" = "Karta Shroudly-niň häzir nirede açykdygyny ýurt we şäher boýunça ýylylyk kartasy bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.\niPad: saýtlaryň sanawy, karta we menýu ýanaşyk.";
+"whatsNewMac" = "Karta Shroudly-niň häzir nirede açykdygyny ýurt we şäher boýunça ýylylyk kartasy bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.\nPenjire indi giň açylýar: saýtlaryň sanawy, karta we menýu ýanaşyk. Ol iň soňky berlen ölçegde açylýar.";
 "whatsNewOk" = "Düşnükli";
 "whatsNewTitle" = "{version} wersiýasynda täzelikler";
 "youAreIn" = "Siz şu ýerde";

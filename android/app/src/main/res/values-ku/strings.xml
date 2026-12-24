@@ -416,7 +416,7 @@
     <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
-    <string name="whatsNewAndroid">Nexşe nîşan dide ku Shroudly niha li ku derê vekirî ye, wek nexşeya germê li gorî welat û bajar: tenê hejmar, tiştek li ser kesî tune.</string>
+    <string name="whatsNewAndroid">Nexşe nîşan dide ku Shroudly niha li ku derê vekirî ye, wek nexşeya germê li gorî welat û bajar: tenê hejmar, tiştek li ser kesî tune.\nNexşe bi tiliyan tê kişandin û nêzîkkirin; du caran lê bixe, ew vedigere cihê xwe.\nTablet: lîsteya malperan, nexşe û menu li kêleka hev.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
     <string name="youAreIn">Tu li vir î</string>

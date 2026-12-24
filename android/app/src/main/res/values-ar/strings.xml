@@ -416,7 +416,7 @@
     <string name="upload">الرفع</string>
     <string name="uptime">مدة التشغيل</string>
     <string name="versionLabel">الإصدار {version}</string>
-    <string name="whatsNewAndroid">تعرض الخريطة أين Shroudly مفتوح الآن، كخريطة حرارية حسب البلد والمدينة: أرقام فقط، ولا شيء عن أي شخص.</string>
+    <string name="whatsNewAndroid">تعرض الخريطة أين Shroudly مفتوح الآن، كخريطة حرارية حسب البلد والمدينة: أرقام فقط، ولا شيء عن أي شخص.\nيمكن سحب الخريطة وتكبيرها بالأصابع؛ والنقر المزدوج يعيدها إلى مكانها.\nالأجهزة اللوحية: قائمة المواقع والخريطة والقائمة جنبًا إلى جنب.</string>
     <string name="whatsNewOk">حسنًا</string>
     <string name="whatsNewTitle">الجديد في {version}</string>
     <string name="youAreIn">أنت هنا</string>

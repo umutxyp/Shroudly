@@ -416,7 +416,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">The map shows where Shroudly is open right now, as a heat map by country and city: only numbers, nothing about anyone.</string>
+    <string name="whatsNewAndroid">The map shows where Shroudly is open right now, as a heat map by country and city: only numbers, nothing about anyone.\nThe map can be dragged and zoomed with your fingers; a double tap puts it back.\nTablets: the site list, the map and the menu side by side.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
     <string name="youAreIn">You are here</string>

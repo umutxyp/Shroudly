@@ -298,8 +298,8 @@
 "upload" = "Gesendet";
 "uptime" = "Laufzeit";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Die Karte zeigt als Heatmap nach Land und Stadt, wo Shroudly gerade offen ist: nur Zahlen, nichts über Personen.";
-"whatsNewMac" = "Die Karte zeigt als Heatmap nach Land und Stadt, wo Shroudly gerade offen ist: nur Zahlen, nichts über Personen.";
+"whatsNewApple" = "Die Karte zeigt als Heatmap nach Land und Stadt, wo Shroudly gerade offen ist: nur Zahlen, nichts über Personen.\niPad: Websiteliste, Karte und Menü nebeneinander.";
+"whatsNewMac" = "Die Karte zeigt als Heatmap nach Land und Stadt, wo Shroudly gerade offen ist: nur Zahlen, nichts über Personen.\nDas Fenster öffnet sich jetzt breit: Websiteliste, Karte und Menü nebeneinander. Es öffnet sich in der zuletzt gewählten Größe.";
 "whatsNewOk" = "Verstanden";
 "whatsNewTitle" = "Neu in {version}";
 "youAreIn" = "Du bist hier";

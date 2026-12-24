@@ -416,7 +416,7 @@
     <string name="upload">Subida</string>
     <string name="uptime">Tiempo activo</string>
     <string name="versionLabel">Versión {version}</string>
-    <string name="whatsNewAndroid">El mapa muestra dónde está abierto Shroudly ahora mismo, como mapa de calor por país y ciudad: solo números, nada sobre nadie.</string>
+    <string name="whatsNewAndroid">El mapa muestra dónde está abierto Shroudly ahora mismo, como mapa de calor por país y ciudad: solo números, nada sobre nadie.\nEl mapa se puede arrastrar y ampliar con los dedos; un doble toque lo devuelve a su sitio.\nTabletas: la lista de sitios, el mapa y el menú, uno al lado del otro.</string>
     <string name="whatsNewOk">Entendido</string>
     <string name="whatsNewTitle">Novedades de la {version}</string>
     <string name="youAreIn">Estás aquí</string>

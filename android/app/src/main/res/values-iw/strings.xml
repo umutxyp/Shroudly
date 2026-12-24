@@ -416,7 +416,7 @@
     <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
-    <string name="whatsNewAndroid">המפה מראה היכן Shroudly פתוח ממש עכשיו, כמפת חום לפי מדינה ועיר: רק מספרים, שום דבר על אף אחד.</string>
+    <string name="whatsNewAndroid">המפה מראה היכן Shroudly פתוח ממש עכשיו, כמפת חום לפי מדינה ועיר: רק מספרים, שום דבר על אף אחד.\nאפשר לגרור את המפה ולהתקרב באצבעות; הקשה כפולה מחזירה אותה למקום.\nטאבלטים: רשימת האתרים, המפה והתפריט זה לצד זה.</string>
     <string name="whatsNewOk">הבנתי</string>
     <string name="whatsNewTitle">מה חדש בגרסה {version}</string>
     <string name="youAreIn">אתה כאן</string>

@@ -416,7 +416,7 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">地図に、Shroudly が今どこで開いているかを国と都市ごとのヒートマップで表示します。数だけで、個人に関する情報はありません。</string>
+    <string name="whatsNewAndroid">地図に、Shroudly が今どこで開いているかを国と都市ごとのヒートマップで表示します。数だけで、個人に関する情報はありません。\n地図は指で動かしたり拡大したりできます。ダブルタップで元に戻ります。\nタブレット：サイト一覧、地図、メニューが横に並びます。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
     <string name="youAreIn">現在地</string>

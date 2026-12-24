@@ -298,8 +298,8 @@
 "upload" = "Upload";
 "uptime" = "Uptime";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "The map shows where Shroudly is open right now, as a heat map by country and city: only numbers, nothing about anyone.";
-"whatsNewMac" = "The map shows where Shroudly is open right now, as a heat map by country and city: only numbers, nothing about anyone.";
+"whatsNewApple" = "The map shows where Shroudly is open right now, as a heat map by country and city: only numbers, nothing about anyone.\niPad: the site list, the map and the menu side by side.";
+"whatsNewMac" = "The map shows where Shroudly is open right now, as a heat map by country and city: only numbers, nothing about anyone.\nThe window opens wide now: the site list, the map and the menu side by side. It opens at the size you last gave it.";
 "whatsNewOk" = "Got it";
 "whatsNewTitle" = "What's new in {version}";
 "youAreIn" = "You are here";

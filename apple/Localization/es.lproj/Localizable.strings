@@ -298,8 +298,8 @@
 "upload" = "Subida";
 "uptime" = "Tiempo activo";
 "versionLabel" = "Versión {version}";
-"whatsNewApple" = "El mapa muestra dónde está abierto Shroudly ahora mismo, como mapa de calor por país y ciudad: solo números, nada sobre nadie.";
-"whatsNewMac" = "El mapa muestra dónde está abierto Shroudly ahora mismo, como mapa de calor por país y ciudad: solo números, nada sobre nadie.";
+"whatsNewApple" = "El mapa muestra dónde está abierto Shroudly ahora mismo, como mapa de calor por país y ciudad: solo números, nada sobre nadie.\niPad: la lista de sitios, el mapa y el menú, uno al lado del otro.";
+"whatsNewMac" = "El mapa muestra dónde está abierto Shroudly ahora mismo, como mapa de calor por país y ciudad: solo números, nada sobre nadie.\nLa ventana se abre ahora ancha: la lista de sitios, el mapa y el menú, uno al lado del otro. Se abre con el último tamaño que le diste.";
 "whatsNewOk" = "Entendido";
 "whatsNewTitle" = "Novedades de la {version}";
 "youAreIn" = "Estás aquí";

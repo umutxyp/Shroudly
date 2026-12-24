@@ -298,8 +298,8 @@
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Xəritə Shroudly-nin hazırda harada açıq olduğunu ölkə və şəhər üzrə istilik xəritəsi kimi göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.";
-"whatsNewMac" = "Xəritə Shroudly-nin hazırda harada açıq olduğunu ölkə və şəhər üzrə istilik xəritəsi kimi göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.";
+"whatsNewApple" = "Xəritə Shroudly-nin hazırda harada açıq olduğunu ölkə və şəhər üzrə istilik xəritəsi kimi göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.\niPad: sayt siyahısı, xəritə və menyu yan-yana.";
+"whatsNewMac" = "Xəritə Shroudly-nin hazırda harada açıq olduğunu ölkə və şəhər üzrə istilik xəritəsi kimi göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.\nPəncərə indi geniş açılır: sayt siyahısı, xəritə və menyu yan-yana. O, son verdiyiniz ölçüdə açılır.";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";
 "youAreIn" = "Buradasınız";

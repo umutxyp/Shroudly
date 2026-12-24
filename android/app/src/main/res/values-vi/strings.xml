@@ -416,7 +416,7 @@
     <string name="upload">Tải lên</string>
     <string name="uptime">Thời gian chạy</string>
     <string name="versionLabel">Phiên bản {version}</string>
-    <string name="whatsNewAndroid">Bản đồ cho thấy Shroudly đang mở ở đâu ngay lúc này, dạng bản đồ nhiệt theo quốc gia và thành phố: chỉ có con số, không có gì về bất kỳ ai.</string>
+    <string name="whatsNewAndroid">Bản đồ cho thấy Shroudly đang mở ở đâu ngay lúc này, dạng bản đồ nhiệt theo quốc gia và thành phố: chỉ có con số, không có gì về bất kỳ ai.\nCó thể kéo và phóng to bản đồ bằng ngón tay; chạm đúp để đưa về chỗ cũ.\nMáy tính bảng: danh sách trang, bản đồ và menu cạnh nhau.</string>
     <string name="whatsNewOk">Đã hiểu</string>
     <string name="whatsNewTitle">Có gì mới trong {version}</string>
     <string name="youAreIn">Bạn ở đây</string>

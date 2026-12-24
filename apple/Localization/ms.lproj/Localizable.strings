@@ -298,8 +298,8 @@
 "upload" = "Muat naik";
 "uptime" = "Masa aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Peta menunjukkan di mana Shroudly sedang dibuka sekarang, sebagai peta haba mengikut negara dan bandar: hanya nombor, tiada apa-apa tentang sesiapa.";
-"whatsNewMac" = "Peta menunjukkan di mana Shroudly sedang dibuka sekarang, sebagai peta haba mengikut negara dan bandar: hanya nombor, tiada apa-apa tentang sesiapa.";
+"whatsNewApple" = "Peta menunjukkan di mana Shroudly sedang dibuka sekarang, sebagai peta haba mengikut negara dan bandar: hanya nombor, tiada apa-apa tentang sesiapa.\niPad: senarai laman, peta dan menu sebelah-menyebelah.";
+"whatsNewMac" = "Peta menunjukkan di mana Shroudly sedang dibuka sekarang, sebagai peta haba mengikut negara dan bandar: hanya nombor, tiada apa-apa tentang sesiapa.\nTetingkap kini dibuka lebar: senarai laman, peta dan menu sebelah-menyebelah. Ia dibuka pada saiz terakhir yang anda berikan.";
 "whatsNewOk" = "Faham";
 "whatsNewTitle" = "Apa yang baharu dalam {version}";
 "youAreIn" = "Anda di sini";

@@ -416,7 +416,7 @@
     <string name="upload">Жүктеп салу</string>
     <string name="uptime">Жұмыс уақыты</string>
     <string name="versionLabel">Нұсқа {version}</string>
-    <string name="whatsNewAndroid">Карта Shroudly дәл қазір қай жерде ашық екенін ел мен қала бойынша жылу картасымен көрсетеді: тек сандар, ешкім туралы дерек жоқ.</string>
+    <string name="whatsNewAndroid">Карта Shroudly дәл қазір қай жерде ашық екенін ел мен қала бойынша жылу картасымен көрсетеді: тек сандар, ешкім туралы дерек жоқ.\nКартаны саусақпен жылжытып, жақындатуға болады; екі рет түртсе, орнына қайтады.\nПланшеттер: сайттар тізімі, карта және мәзір қатар тұрады.</string>
     <string name="whatsNewOk">Түсінікті</string>
     <string name="whatsNewTitle">{version} нұсқасындағы жаңалықтар</string>
     <string name="youAreIn">Сіз осындасыз</string>

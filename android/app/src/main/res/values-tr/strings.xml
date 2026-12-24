@@ -416,7 +416,7 @@
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Harita, Shroudly\'nin şu anda nerelerde açık olduğunu ülke ve şehre göre ısı haritası olarak gösteriyor: yalnızca sayılar, kimse hakkında bilgi yok.</string>
+    <string name="whatsNewAndroid">Harita, Shroudly\'nin şu anda nerelerde açık olduğunu ülke ve şehre göre ısı haritası olarak gösteriyor: yalnızca sayılar, kimse hakkında bilgi yok.\nHarita parmakla kaydırılıp yakınlaştırılabiliyor; çift dokununca eski yerine döner.\nTabletler: site listesi, harita ve menü yan yana.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
     <string name="youAreIn">Buradasın</string>

@@ -298,8 +298,8 @@
 "upload" = "Tải lên";
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
-"whatsNewApple" = "Bản đồ cho thấy Shroudly đang mở ở đâu ngay lúc này, dạng bản đồ nhiệt theo quốc gia và thành phố: chỉ có con số, không có gì về bất kỳ ai.";
-"whatsNewMac" = "Bản đồ cho thấy Shroudly đang mở ở đâu ngay lúc này, dạng bản đồ nhiệt theo quốc gia và thành phố: chỉ có con số, không có gì về bất kỳ ai.";
+"whatsNewApple" = "Bản đồ cho thấy Shroudly đang mở ở đâu ngay lúc này, dạng bản đồ nhiệt theo quốc gia và thành phố: chỉ có con số, không có gì về bất kỳ ai.\niPad: danh sách trang, bản đồ và menu cạnh nhau.";
+"whatsNewMac" = "Bản đồ cho thấy Shroudly đang mở ở đâu ngay lúc này, dạng bản đồ nhiệt theo quốc gia và thành phố: chỉ có con số, không có gì về bất kỳ ai.\nCửa sổ giờ mở rộng: danh sách trang, bản đồ và menu cạnh nhau. Cửa sổ mở theo kích thước bạn đặt lần cuối.";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";
 "youAreIn" = "Bạn ở đây";

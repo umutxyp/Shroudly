@@ -416,7 +416,7 @@
     <string name="upload">اپلوډ</string>
     <string name="uptime">د کار موده</string>
     <string name="versionLabel">نسخه {version}</string>
-    <string name="whatsNewAndroid">نقشه ښيي چې Shroudly همدا اوس چېرته خلاص دی، د هېواد او ښار له مخې د تودوخې نقشې په توګه: یوازې شمېرې، د هېچا په اړه هېڅ نه.</string>
+    <string name="whatsNewAndroid">نقشه ښيي چې Shroudly همدا اوس چېرته خلاص دی، د هېواد او ښار له مخې د تودوخې نقشې په توګه: یوازې شمېرې، د هېچا په اړه هېڅ نه.\nنقشه په ګوتو ښورول او لویېدای شي؛ دوه ځله ټک یې بېرته خپل ځای ته راولي.\nټابلېټونه: د سایټونو لېست، نقشه او مېنو څنګ په څنګ.</string>
     <string name="whatsNewOk">پوه شوم</string>
     <string name="whatsNewTitle">په {version} کې نوي څه</string>
     <string name="youAreIn">تاسو دلته یاست</string>

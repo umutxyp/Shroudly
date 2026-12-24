@@ -416,7 +416,7 @@
     <string name="upload">آپلود</string>
     <string name="uptime">مدت فعالیت</string>
     <string name="versionLabel">نسخهٔ {version}</string>
-    <string name="whatsNewAndroid">نقشه نشان می‌دهد Shroudly همین حالا کجاها باز است، به‌صورت نقشهٔ گرمایی بر اساس کشور و شهر: فقط عدد، بدون هیچ اطلاعاتی دربارهٔ کسی.</string>
+    <string name="whatsNewAndroid">نقشه نشان می‌دهد Shroudly همین حالا کجاها باز است، به‌صورت نقشهٔ گرمایی بر اساس کشور و شهر: فقط عدد، بدون هیچ اطلاعاتی دربارهٔ کسی.\nنقشه را می‌توان با انگشت جابه‌جا و بزرگ‌نمایی کرد؛ دوبار ضربه آن را به جای اول برمی‌گرداند.\nتبلت‌ها: فهرست سایت‌ها، نقشه و منو کنار هم.</string>
     <string name="whatsNewOk">متوجه شدم</string>
     <string name="whatsNewTitle">تازه‌های نسخهٔ {version}</string>
     <string name="youAreIn">شما اینجا هستید</string>

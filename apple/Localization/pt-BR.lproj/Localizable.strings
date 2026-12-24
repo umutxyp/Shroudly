@@ -298,8 +298,8 @@
 "upload" = "Enviado";
 "uptime" = "Tempo ativo";
 "versionLabel" = "Versão {version}";
-"whatsNewApple" = "O mapa mostra onde o Shroudly está aberto agora, como mapa de calor por país e cidade: só números, nada sobre ninguém.";
-"whatsNewMac" = "O mapa mostra onde o Shroudly está aberto agora, como mapa de calor por país e cidade: só números, nada sobre ninguém.";
+"whatsNewApple" = "O mapa mostra onde o Shroudly está aberto agora, como mapa de calor por país e cidade: só números, nada sobre ninguém.\niPad: a lista de sites, o mapa e o menu lado a lado.";
+"whatsNewMac" = "O mapa mostra onde o Shroudly está aberto agora, como mapa de calor por país e cidade: só números, nada sobre ninguém.\nA janela agora abre larga: a lista de sites, o mapa e o menu lado a lado. Ela abre no último tamanho que você deu.";
 "whatsNewOk" = "Entendi";
 "whatsNewTitle" = "Novidades da {version}";
 "youAreIn" = "Você está aqui";
