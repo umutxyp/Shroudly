@@ -366,8 +366,9 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 /* A tab: its icon over its name, 52px high, a round-ended pill (B). */
 .nav-btn { position: relative; color: var(--text-dim); height: 52px; border-radius: 26px; gap: 3px;
   font-size: 11px; line-height: 1.15; transition: color 0.15s, background-color 0.15s; }
-.nav-btn:hover { color: var(--text); background: color-mix(in srgb, var(--text-faint) 10%, transparent); }
-.nav-btn[aria-current='page'] { color: var(--accent); background: var(--accent-soft); }
+.nav-btn:hover { color: var(--text); }
+/* The page shown: its icon in the accent, and nothing behind it. */
+.nav-btn[aria-current='page'] { color: var(--accent); }
 .nav-btn > * { position: relative; }
 .nav-btn:focus-visible { outline-offset: -2px; border-radius: 9999px; }
 
@@ -611,7 +612,7 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 }
 :root[data-surface="glass"] :is(.b-card, .card, .card-2, .sites-panel) :is(.b-btn-outline, .btn-ghost:not(:disabled), .auto-row, .site-row):hover { background: var(--surface-hover); }
 :root[data-surface="glass"] :is(.sites-search, .seg) { background: var(--bg-sunk) !important; }
-:root[data-surface="glass"] :is(.b-seg > button[aria-checked='true'], .seg > button[aria-selected='true'], .rail-btn[aria-current='page']) {
+:root[data-surface="glass"] :is(.b-seg > button[aria-checked='true'], .seg > button[aria-selected='true']) {
   background: var(--surface-press);
   box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
 }
@@ -656,7 +657,6 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 :root[data-surface="glass"] [data-tab="control"] .dock::before { display: none; }
 :root[data-surface="glass"] [data-nav="dock"] main#main:not(.main-full) { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
 :root[data-surface="glass"] [data-nav="dock"] .pm { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
-:root[data-surface="glass"] .nav-btn[aria-current='page'] { background: var(--surface-press); box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.18); }
 :root[data-surface="glass"] .b-tabs[data-stuck] { background: color-mix(in srgb, var(--map-sea) 90%, transparent); }
 
 /* Filled buttons: the colour through glass, a lit top edge, no glow band. */
@@ -737,7 +737,6 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
   .tour-dim { background: rgba(8, 11, 18, 0.78); }
   :root[data-surface="glass"] { --surface-pop: #121a2c; }
   :root[data-theme="light"] .tour-dim { background: rgba(243, 246, 251, 0.8); }
-  .nav-btn:hover::before { background: rgba(148, 163, 184, 0.10); }
   :root[data-surface="glass"] .btn-primary {
     background: linear-gradient(180deg, var(--accent-solid-hover), var(--accent-solid));
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
@@ -884,8 +883,8 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .rail::-webkit-scrollbar { display: none; }
 .rail-btn { position: relative; width: 74px; min-height: 56px; flex: none; border-radius: 10px; display: flex; flex-direction: column;
   align-items: center; justify-content: center; gap: 4px; padding: 6px 2px; color: var(--text-dim); transition: background-color 0.12s, color 0.12s; }
-.rail-btn:hover:not(:disabled) { background: var(--surface-hover); color: var(--text); }
-.rail-btn[aria-current='page'] { background: var(--surface-hover); color: var(--text); }
+.rail-btn:hover:not(:disabled) { color: var(--text); }
+.rail-btn[aria-current='page'] { color: var(--text); }
 .rail-btn[aria-current='page'] > svg { color: var(--accent); }
 .rail-btn:focus-visible { outline-offset: -2px; }
 .rail-label { font-size: 11px; line-height: 1.2; text-align: center; max-width: 73px; overflow-wrap: anywhere; hyphens: auto; }
