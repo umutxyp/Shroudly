@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">การป้องกันหยุดทำงานเพราะ Shroudly เชื่อมต่ออินเทอร์เน็ตบนเครือข่ายนี้ไม่ได้ แอปของคุณจึงเชื่อมต่อโดยตรงอยู่ในขณะนี้</string>
     <string name="androidNoNetwork">ไม่มีเครือข่าย: Shroudly เปิดอยู่และกำลังรอ Wi-Fi หรืออินเทอร์เน็ตมือถือ</string>
     <string name="androidNotificationsOff">การแจ้งเตือนปิดอยู่ Shroudly จึงบอกคุณไม่ได้เมื่อการป้องกันหยุดทำงานหรือต้องแตะเพื่อเปิดกลับมา</string>
-    <string name="androidOffHint">แตะวงกลมเพื่อเปิดเว็บไซต์และแอปที่ถูกบล็อก</string>
+    <string name="androidOffHint">แตะ “เริ่ม”เพื่อเปิดเว็บไซต์และแอปที่ถูกบล็อก</string>
     <string name="androidOtherVpn">มี VPN อื่นเปิดอยู่ Android อนุญาตให้ใช้ VPN ได้ทีละตัว การเปิด Shroudly จึงจะตัดการเชื่อมต่อ VPN นั้น หากต้องการเก็บไว้ ให้ใช้พร็อกซีเท่านั้น</string>
     <string name="androidPrivacyPolicy">นโยบายความเป็นส่วนตัว</string>
     <string name="androidProtectionLost">การป้องกันหยุดทำงานเนื่องจากเกิดข้อผิดพลาด แอปของคุณจึงเชื่อมต่อโดยตรงอยู่ในขณะนี้ เปิด Shroudly เพื่อเริ่มการป้องกันอีกครั้ง</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android ไม่ได้เริ่ม VPN ของ Shroudly รีสตาร์ทโทรศัพท์แล้วลองอีกครั้ง บน Xiaomi, Redmi และ POCO ให้เปิด «เริ่มอัตโนมัติ» สำหรับ Shroudly ด้วย (การตั้งค่า → แอป → Shroudly)</string>
     <string name="androidVpnBlocked">Android ไม่ได้ขอสิทธิ์ VPN: มีแอป VPN อื่นตั้งเป็น VPN แบบเปิดตลอดเวลา หรือโทรศัพท์นี้ไม่อนุญาตให้เปลี่ยน VPN ปิดเปิดตลอดเวลาของแอปนั้นในการตั้งค่า VPN ของ Android หรือใช้พร็อกซีเท่านั้น ซึ่งจะคง VPN อื่นไว้</string>
     <string name="androidVpnDenied">Shroudly ต้องได้รับสิทธิ์ VPN เพื่อส่งผ่านการเชื่อมต่อของแอปต่างๆ ของคุณ</string>
-    <string name="androidVpnDeniedHere">Shroudly ต้องได้รับสิทธิ์ VPN เพื่อส่งผ่านการเชื่อมต่อของแอปต่างๆ ของคุณ แตะวงกลม แล้วเลือกตกลงเมื่อ Android ถาม</string>
+    <string name="androidVpnDeniedHere">Shroudly ต้องได้รับสิทธิ์ VPN เพื่อส่งผ่านการเชื่อมต่อของแอปต่างๆ ของคุณ แตะ “เริ่ม” แล้วเลือกตกลงเมื่อ Android ถาม</string>
     <string name="androidVpnRevoked">Android ปิดการป้องกันแล้ว ซึ่งมักเป็นเพราะมีการเปิดแอป VPN อื่น</string>
     <string name="androidVpnSettings">การตั้งค่า VPN</string>
     <string name="androidWifiProxyDead">พร็อกซีของเครือข่ายนี้ตั้งเป็น {addr} แต่ไม่มีอะไรทำงานอยู่ที่นั่น แอปที่ใช้พร็อกซีนี้ (รวมถึง Chrome) จึงเชื่อมต่อไม่ได้ ในการตั้งค่า Wi-Fi ให้เปิดเครือข่ายนี้แล้วตั้งพร็อกซีเป็น ไม่มี</string>

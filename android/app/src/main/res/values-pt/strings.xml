@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">A proteção parou porque o Shroudly não conseguiu acessar a internet nesta rede, então seus apps estão se conectando diretamente.</string>
     <string name="androidNoNetwork">Sem rede: o Shroudly está ligado e aguarda o Wi-Fi ou os dados móveis.</string>
     <string name="androidNotificationsOff">As notificações estão desligadas, então o Shroudly não consegue avisar quando a proteção parar ou precisar de um toque para voltar.</string>
-    <string name="androidOffHint">Toque no círculo para abrir sites e apps bloqueados.</string>
+    <string name="androidOffHint">Toque em Iniciar para abrir sites e apps bloqueados.</string>
     <string name="androidOtherVpn">Outra VPN está ligada. O Android permite uma VPN por vez, então ligar o Shroudly vai desconectá-la. Para mantê-la, use o Só proxy.</string>
     <string name="androidPrivacyPolicy">Política de privacidade</string>
     <string name="androidProtectionLost">A proteção parou por causa de um erro, então seus apps estão se conectando diretamente. Abra o Shroudly para ativá-la de novo.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">O Android não iniciou a VPN do Shroudly. Reinicie o telefone e tente de novo. Em Xiaomi, Redmi e POCO, ative também a Inicialização automática do Shroudly (Configurações → Apps → Shroudly).</string>
     <string name="androidVpnBlocked">O Android não pediu a permissão de VPN: outro app de VPN está definido como VPN sempre ativa, ou este telefone não permite mudar a VPN. Desligue o sempre ativo desse app nas configurações de VPN do Android, ou use o Só proxy, que mantém sua outra VPN.</string>
     <string name="androidVpnDenied">O Shroudly precisa da permissão de VPN para levar as conexões dos seus apps.</string>
-    <string name="androidVpnDeniedHere">O Shroudly precisa da permissão de VPN para levar as conexões dos seus apps. Toque no círculo e escolha OK quando o Android perguntar.</string>
+    <string name="androidVpnDeniedHere">O Shroudly precisa da permissão de VPN para levar as conexões dos seus apps. Toque em Iniciar e escolha OK quando o Android perguntar.</string>
     <string name="androidVpnRevoked">O Android desligou a proteção, geralmente porque outro app de VPN foi ativado.</string>
     <string name="androidVpnSettings">Configurações de VPN</string>
     <string name="androidWifiProxyDead">O proxy desta rede está em {addr}, mas nada está rodando ali, então os apps que o usam (o Chrome entre eles) não conseguem se conectar. Nas configurações de Wi-Fi, abra esta rede e defina o proxy como Nenhum.</string>

@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">ساتنه ودرېده ځکه چې Shroudly په دې شبکه کې انټرنېټ ته ونه رسېد، نو ستاسو اپونه اوس مستقیم نښلي.</string>
     <string name="androidNoNetwork">شبکه نشته: Shroudly چالان دی او Wi-Fi یا ګرځنده ډېټا ته انتظار باسي.</string>
     <string name="androidNotificationsOff">خبرتیاوې بندې دي، نو Shroudly نه شي کولی تاسو ته ووايي کله چې ساتنه ودرېږي یا د بېرته راتګ لپاره ټک ته اړتیا ولري.</string>
-    <string name="androidOffHint">د بند شویو سایټونو او اپونو د پرانیستو لپاره پر دایره ټک وکړئ.</string>
+    <string name="androidOffHint">د بند شویو سایټونو او اپونو د پرانیستو لپاره پر «پیل» ټک وکړئ.</string>
     <string name="androidOtherVpn">بل VPN چالان دی. Android په یو وخت کې یوازې یو VPN ته اجازه ورکوي، نو د Shroudly چالانول به هغه پرې کړي. د ساتلو لپاره یې «یوازې پراکسي» وکاروئ.</string>
     <string name="androidPrivacyPolicy">د محرمیت تګلاره</string>
     <string name="androidProtectionLost">ساتنه د یوې تېروتنې له امله ودرېده، نو ستاسو اپونه اوس مستقیم نښلي. د بیا پیلولو لپاره Shroudly پرانیزئ.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android د Shroudly VPN پیل نه کړ. تلیفون بیا پیل کړئ او بیا هڅه وکړئ. په Xiaomi، Redmi او POCO کې د Shroudly لپاره «اتومات پیل» هم فعال کړئ (تنظیمات ← اپونه ← Shroudly).</string>
     <string name="androidVpnBlocked">Android د VPN اجازه ونه غوښته: بل VPN اپ د تل چالان VPN په توګه ټاکل شوی، یا دا تلیفون د VPN بدلون ته اجازه نه ورکوي. د Android د VPN په امستنو کې د هغه اپ لپاره «تل چالان» بند کړئ، یا «یوازې پراکسي» وکاروئ چې ستاسو بل VPN ساتي.</string>
     <string name="androidVpnDenied">Shroudly ته د VPN اجازه پکار ده څو ستاسو د اپونو اړیکې ولېږدوي.</string>
-    <string name="androidVpnDeniedHere">Shroudly ته د VPN اجازه پکار ده څو ستاسو د اپونو اړیکې ولېږدوي. پر دایره ټک وکړئ او کله چې Android وپوښتي، OK غوره کړئ.</string>
+    <string name="androidVpnDeniedHere">Shroudly ته د VPN اجازه پکار ده څو ستاسو د اپونو اړیکې ولېږدوي. پر «پیل» ټک وکړئ او کله چې Android وپوښتي، OK غوره کړئ.</string>
     <string name="androidVpnRevoked">Android ساتنه بنده کړه، معمولاً ځکه چې بل VPN اپ چالان شوی و.</string>
     <string name="androidVpnSettings">د VPN امستنې</string>
     <string name="androidWifiProxyDead">د دې شبکې پراکسي {addr} ته ټاکل شوې، خو هلته هېڅ نه چلېږي، نو هغه اپونه چې یې کاروي (Chrome هم) نه شي وصل کېدای. د Wi-Fi په تنظیماتو کې دا شبکه پرانیزئ او پراکسي «هېڅ» ته واړوئ.</string>

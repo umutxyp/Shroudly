@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Захист зупинився, бо Shroudly не зміг вийти в інтернет у цій мережі, тому ваші застосунки зараз підключаються напряму.</string>
     <string name="androidNoNetwork">Немає мережі: Shroudly увімкнено, і він чекає на Wi-Fi або мобільний інтернет.</string>
     <string name="androidNotificationsOff">Сповіщення вимкнено, тож Shroudly не зможе повідомити, коли захист зупиниться або його треба буде повернути одним дотиком.</string>
-    <string name="androidOffHint">Торкніться кола, щоб відкривати заблоковані сайти й застосунки.</string>
+    <string name="androidOffHint">Торкніться «Увімкнути», щоб відкривати заблоковані сайти й застосунки.</string>
     <string name="androidOtherVpn">Увімкнено інший VPN. Android дозволяє лише один VPN одночасно, тож увімкнення Shroudly його від’єднає. Щоб його зберегти, скористайтеся «Лише проксі».</string>
     <string name="androidPrivacyPolicy">Політика конфіденційності</string>
     <string name="androidProtectionLost">Захист зупинився через помилку, тому ваші застосунки зараз підключаються напряму. Відкрийте Shroudly, щоб увімкнути його знову.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android не запустив VPN Shroudly. Перезавантажте телефон і спробуйте знову. На Xiaomi, Redmi та POCO також увімкніть «Автозапуск» для Shroudly (Налаштування → Додатки → Shroudly).</string>
     <string name="androidVpnBlocked">Android не запитав дозвіл VPN: інший VPN-застосунок налаштовано як постійну VPN, або на цьому телефоні не можна змінювати VPN. Вимкніть «Постійну VPN» для того застосунку в налаштуваннях VPN Android або скористайтеся «Лише проксі», який зберігає інший VPN.</string>
     <string name="androidVpnDenied">Shroudly потрібен дозвіл VPN, щоб пропускати з’єднання ваших застосунків.</string>
-    <string name="androidVpnDeniedHere">Shroudly потрібен дозвіл VPN, щоб пропускати з’єднання ваших застосунків. Торкніться кола й виберіть «OK», коли Android запитає.</string>
+    <string name="androidVpnDeniedHere">Shroudly потрібен дозвіл VPN, щоб пропускати з’єднання ваших застосунків. Торкніться «Увімкнути» й виберіть «OK», коли Android запитає.</string>
     <string name="androidVpnRevoked">Android вимкнув захист — зазвичай тому, що увімкнено інший VPN-застосунок.</string>
     <string name="androidVpnSettings">Налаштування VPN</string>
     <string name="androidWifiProxyDead">Проксі цієї мережі задано як {addr}, але там нічого не запущено, тому застосунки, що його використовують (зокрема Chrome), не можуть під’єднатися. У налаштуваннях Wi-Fi відкрийте цю мережу й виберіть для проксі «Немає».</string>

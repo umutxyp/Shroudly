@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">محافظت متوقف شد چون Shroudly نتوانست در این شبکه به اینترنت برسد، پس برنامه‌هایتان اکنون مستقیم وصل می‌شوند.</string>
     <string name="androidNoNetwork">شبکه‌ای نیست: Shroudly روشن است و منتظر Wi-Fi یا دادهٔ همراه است.</string>
     <string name="androidNotificationsOff">اعلان‌ها خاموش‌اند، پس Shroudly نمی‌تواند به شما بگوید کِی محافظت متوقف شده یا برای برگشتن به یک ضربه نیاز دارد.</string>
-    <string name="androidOffHint">برای باز کردن سایت‌ها و برنامه‌های مسدودشده، روی دایره بزنید.</string>
+    <string name="androidOffHint">برای باز کردن سایت‌ها و برنامه‌های مسدودشده، روی «شروع» بزنید.</string>
     <string name="androidOtherVpn">یک VPN دیگر روشن است. Android هم‌زمان فقط یک VPN را اجازه می‌دهد، پس روشن کردن Shroudly آن را قطع می‌کند. برای نگه داشتن آن، از «فقط پراکسی» استفاده کنید.</string>
     <string name="androidPrivacyPolicy">سیاست حریم خصوصی</string>
     <string name="androidProtectionLost">محافظت به‌دلیل یک خطا متوقف شد، پس برنامه‌هایتان اکنون مستقیم وصل می‌شوند. برای روشن کردن دوباره، Shroudly را باز کنید.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android وی‌پی‌ان Shroudly را راه‌اندازی نکرد. گوشی را دوباره راه‌اندازی کنید و دوباره امتحان کنید. در Xiaomi، Redmi و POCO، «شروع خودکار» را هم برای Shroudly روشن کنید (تنظیمات ← برنامه‌ها ← Shroudly).</string>
     <string name="androidVpnBlocked">Android مجوز VPN را درخواست نکرد: یک برنامهٔ VPN دیگر به‌عنوان VPN همیشه روشن تنظیم شده، یا این گوشی اجازهٔ تغییر VPN را نمی‌دهد. در تنظیمات VPN اندروید، «همیشه روشن» را برای آن برنامه خاموش کنید، یا از «فقط پراکسی» استفاده کنید که VPN دیگرتان را نگه می‌دارد.</string>
     <string name="androidVpnDenied">Shroudly برای عبور دادن اتصال‌های برنامه‌هایتان به مجوز VPN نیاز دارد.</string>
-    <string name="androidVpnDeniedHere">Shroudly برای عبور دادن اتصال‌های برنامه‌هایتان به مجوز VPN نیاز دارد. روی دایره بزنید و وقتی Android پرسید، «تأیید» را انتخاب کنید.</string>
+    <string name="androidVpnDeniedHere">Shroudly برای عبور دادن اتصال‌های برنامه‌هایتان به مجوز VPN نیاز دارد. روی «شروع» بزنید و وقتی Android پرسید، «تأیید» را انتخاب کنید.</string>
     <string name="androidVpnRevoked">اندروید محافظت را خاموش کرد؛ معمولاً چون یک برنامهٔ VPN دیگر روشن شده است.</string>
     <string name="androidVpnSettings">تنظیمات VPN</string>
     <string name="androidWifiProxyDead">پراکسی این شبکه روی {addr} تنظیم شده، اما چیزی آنجا اجرا نمی‌شود؛ برای همین برنامه‌هایی که از آن استفاده می‌کنند (از جمله Chrome) نمی‌توانند وصل شوند. در تنظیمات Wi-Fi این شبکه را باز کنید و پراکسی را روی «هیچ‌کدام» بگذارید.</string>

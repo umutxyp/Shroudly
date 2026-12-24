@@ -217,6 +217,9 @@ open class MainActivity : Activity() {
         tab = intent?.getStringExtra(Chrome.EXTRA_TAB)?.let { n -> Chrome.Tab.values().firstOrNull { it.name == n } } ?: Chrome.Tab.PROTECTION
         homeMap = findViewById(R.id.homeMap)
         homePlace = findViewById(R.id.homePlace)
+        // Read the way the screen is: a flag or "Wi-Fi" in front made the whole line left to right.
+        val rtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        for (id in intArrayOf(R.id.homePlace, R.id.homeNet)) findViewById<View>(id).textDirection = if (rtl) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
         status = findViewById(R.id.status)
         detail = findViewById(R.id.detail)
         detailMore = findViewById(R.id.detailMore)
@@ -1144,7 +1147,10 @@ open class MainActivity : Activity() {
         val page = findViewById<ScrollView>(R.id.root)
         page.setOnTouchListener { _, ev ->
             if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN)
-                mapHeld = tab == Chrome.Tab.PROTECTION && !page.canScrollVertically(1) && !page.canScrollVertically(-1)
+                // (canScrollVertically leaves the page's padding out: under the glass look's
+                // bar there was a button to scroll to, and the map moved instead.)
+                mapHeld = tab == Chrome.Tab.PROTECTION && page.scrollY == 0 &&
+                    page.getChildAt(0).height <= page.height - page.paddingTop - page.paddingBottom
             if (!mapHeld) return@setOnTouchListener false
             // In the map's own coordinates (under the whole window in the glass look).
             val a = IntArray(2); val b = IntArray(2)
@@ -1171,7 +1177,7 @@ open class MainActivity : Activity() {
                 val v = TextView(this).apply {
                     textSize = 17f; maxLines = 1; gravity = android.view.Gravity.CENTER
                     typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-                    setTextColor(getColor(R.color.text)); textDirection = View.TEXT_DIRECTION_LTR
+                    setTextColor(getColor(R.color.text)); textDirection = View.TEXT_DIRECTION_FIRST_STRONG
                 }
                 val l = TextView(this).apply {
                     textSize = 12f; gravity = android.view.Gravity.CENTER
@@ -1231,7 +1237,9 @@ open class MainActivity : Activity() {
         }
         val technique = if (working && exitIp == null) Protection.lastOpened?.technique?.takeIf { it.isNotEmpty() } else null
         val time = if (working && Protection.startedAt > 0) Format.spoken(SystemClock.elapsedRealtime() - Protection.startedAt, loc) else null
-        homeNet.show(listOfNotNull(exitIp, netKind, technique, time).joinToString(" · "))
+        // (Marked right to left between the parts there: "tlsrec · 42" was read as one.)
+        val dot = if (resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) "\u200F · \u200F" else " · "
+        homeNet.show(listOfNotNull(exitIp, netKind, technique, time).joinToString(dot))
         homeNet.visibility = if (homeNet.text.isNullOrEmpty()) View.GONE else View.VISIBLE
         val tone = if (working) WorldMap.Tone.ON else if (on && !busy) WorldMap.Tone.WARN else WorldMap.Tone.OFF
         homeMap.show(here, OnlineCount.place(this), exitCc, tone, here?.let { text(R.string.mapAria, "country" to (Country.name(it, loc) ?: it)) } ?: getString(R.string.mapAriaWorld))

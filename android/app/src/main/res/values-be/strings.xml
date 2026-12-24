@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Абарона спынілася, бо Shroudly не змог выйсці ў інтэрнэт у гэтай сетцы, таму вашы праграмы цяпер падключаюцца напрамую.</string>
     <string name="androidNoNetwork">Няма сеткі: Shroudly уключаны і чакае Wi-Fi або мабільны інтэрнэт.</string>
     <string name="androidNotificationsOff">Апавяшчэнні выключаныя, таму Shroudly не можа паведаміць, калі абарона спыніцца або трэба націснуць, каб яе вярнуць.</string>
-    <string name="androidOffHint">Націсніце на круг, каб адкрываць заблакаваныя сайты і праграмы.</string>
+    <string name="androidOffHint">Націсніце «Уключыць», каб адкрываць заблакаваныя сайты і праграмы.</string>
     <string name="androidOtherVpn">Уключаны іншы VPN. Android дазваляе толькі адзін VPN адначасова, таму ўключэнне Shroudly адключыць яго. Каб пакінуць яго, выкарыстоўвайце «Толькі проксі».</string>
     <string name="androidPrivacyPolicy">Палітыка прыватнасці</string>
     <string name="androidProtectionLost">Абарона спынілася з-за памылкі, таму вашы праграмы цяпер падключаюцца напрамую. Адкрыйце Shroudly, каб запусціць яе зноў.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android не запусціў VPN Shroudly. Перазапусціце тэлефон і паспрабуйце зноў. На Xiaomi, Redmi і POCO таксама ўключыце «Аўтазапуск» для Shroudly (Налады → Праграмы → Shroudly).</string>
     <string name="androidVpnBlocked">Android не папрасіў дазволу VPN: іншая праграма VPN настроена як заўсёды ўключаны VPN, або гэты тэлефон не дазваляе мяняць VPN. Выключыце «Заўсёды ўключаны» для той праграмы ў наладах VPN Android або выкарыстоўвайце «Толькі проксі», які пакідае іншы VPN.</string>
     <string name="androidVpnDenied">Shroudly патрэбны дазвол VPN, каб прапускаць злучэнні вашых праграм.</string>
-    <string name="androidVpnDeniedHere">Shroudly патрэбны дазвол VPN, каб прапускаць злучэнні вашых праграм. Націсніце на круг і выберыце «ОК», калі Android спытае.</string>
+    <string name="androidVpnDeniedHere">Shroudly патрэбны дазвол VPN, каб прапускаць злучэнні вашых праграм. Націсніце «Уключыць» і выберыце «ОК», калі Android спытае.</string>
     <string name="androidVpnRevoked">Android выключыў абарону — звычайна таму, што ўключана іншая VPN-праграма.</string>
     <string name="androidVpnSettings">Налады VPN</string>
     <string name="androidWifiProxyDead">Проксі гэтай сеткі зададзены як {addr}, але там нічога не працуе, таму праграмы, якія яго выкарыстоўваюць (у тым ліку Chrome), не могуць падключыцца. У наладах Wi-Fi адкрыйце гэтую сетку і выберыце для проксі «Няма».</string>

@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">ההגנה נעצרה כי Shroudly לא הצליח להגיע לאינטרנט ברשת הזו, ולכן האפליקציות שלך מתחברות עכשיו ישירות.</string>
     <string name="androidNoNetwork">אין רשת: Shroudly פועל ומחכה ל-Wi-Fi או לחבילת גלישה.</string>
     <string name="androidNotificationsOff">ההתראות כבויות, ולכן Shroudly לא יכול להודיע לך כשההגנה נעצרת או צריכה הקשה כדי לחזור.</string>
-    <string name="androidOffHint">הקישו על העיגול כדי לפתוח אתרים ואפליקציות חסומים.</string>
+    <string name="androidOffHint">הקישו על \'הפעל\' כדי לפתוח אתרים ואפליקציות חסומים.</string>
     <string name="androidOtherVpn">VPN אחר פועל. Android מאפשר רק VPN אחד בכל פעם, ולכן הפעלת Shroudly תנתק אותו. כדי לשמור עליו, השתמשו ב\'פרוקסי בלבד\'.</string>
     <string name="androidPrivacyPolicy">מדיניות פרטיות</string>
     <string name="androidProtectionLost">ההגנה נעצרה בגלל שגיאה, ולכן האפליקציות שלך מתחברות עכשיו ישירות. אפשר לפתוח את Shroudly כדי להפעיל אותה מחדש.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android לא הפעיל את ה-VPN של Shroudly. הפעילו מחדש את הטלפון ונסו שוב. ב-Xiaomi, Redmi ו-POCO הפעילו גם «הפעלה אוטומטית» עבור Shroudly (הגדרות ← אפליקציות ← Shroudly).</string>
     <string name="androidVpnBlocked">Android לא ביקש את הרשאת ה-VPN: אפליקציית VPN אחרת מוגדרת כ-VPN שפועל תמיד, או שהטלפון לא מאפשר שינויים ב-VPN. כבו את \'פועל תמיד\' לאותה אפליקציה בהגדרות ה-VPN של Android, או השתמשו ב\'פרוקסי בלבד\', ששומר על ה-VPN האחר.</string>
     <string name="androidVpnDenied">Shroudly צריך הרשאת VPN כדי להעביר את החיבורים של האפליקציות שלך.</string>
-    <string name="androidVpnDeniedHere">Shroudly צריך הרשאת VPN כדי להעביר את החיבורים של האפליקציות שלך. הקישו על העיגול ובחרו \'אישור\' כש-Android שואל.</string>
+    <string name="androidVpnDeniedHere">Shroudly צריך הרשאת VPN כדי להעביר את החיבורים של האפליקציות שלך. הקישו על \'הפעל\' ובחרו \'אישור\' כש-Android שואל.</string>
     <string name="androidVpnRevoked">Android כיבה את ההגנה, בדרך כלל כי הופעלה אפליקציית VPN אחרת.</string>
     <string name="androidVpnSettings">הגדרות VPN</string>
     <string name="androidWifiProxyDead">ה-Proxy של הרשת הזאת מוגדר ל-{addr}, אבל שום דבר לא פועל שם, ולכן אפליקציות שמשתמשות בו (Chrome ביניהן) לא מצליחות להתחבר. בהגדרות Wi-Fi, פתחו את הרשת הזאת והגדירו את ה-Proxy ל\'ללא\'.</string>

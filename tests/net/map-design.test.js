@@ -157,5 +157,20 @@ t.ok(/registerOnBackInvokedCallback/.test(back) && /set\(v\) \{ field = v; backH
   t.ok(own.size > 0 && !bad.length, `Android: the app's own drawables take the theme when Android gives it (${[...own].join(', ')}${bad.length ? `; not ${bad.join(', ')}` : ''})`);
 }
 
+// ── Android: what only a picture showed ─────────────────────────────────
+{
+  const at = (f) => read('android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly', f);
+  const main = at('MainActivity.kt'); const wide = at('Wide.kt'); const glass = at('Glass.kt');
+  const strip = wide.slice(wide.indexOf('class StatusStrip'));
+  t.ok(/showDividers = SHOW_DIVIDER_MIDDLE/.test(strip) && !/addView\(View\(context\)/.test(strip),
+    'Android: the strip along the bottom is as tall as its texts (a View as tall as its parent covered the map with it)');
+  t.ok(/addView\(android\.widget\.Space\(this\), LinearLayout\.LayoutParams\(0, ViewGroup\.LayoutParams\.MATCH_PARENT, 1f\)/.test(at('FollowActivity.kt')),
+    'Android: the last link of an odd number on the Follow page has its height');
+  t.ok(!/canScrollVertically\(-?1\) &&|&& !page\.canScrollVertically/.test(main) && /page\.height - page\.paddingTop - page\.paddingBottom/.test(main),
+    'Android: a page longer than the screen scrolls; the map moves only where the whole page is in sight');
+  t.ok(/addOnPreDrawListener \{ !room\(\) \}/.test(glass), 'Android: in the glass look nothing is drawn before the page has its room above the bar');
+  t.ok(/intArrayOf\(R\.id\.homePlace, R\.id\.homeNet\)[^\n]*TEXT_DIRECTION_RTL/.test(main), 'Android: the home card reads the way the screen does');
+}
+
 console.log(`map-design: ${t.count} passed`);
 process.exit(0);

@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Perlindungan berhenti kerana Shroudly tidak dapat mencapai internet pada rangkaian ini, jadi aplikasi anda kini bersambung secara terus.</string>
     <string name="androidNoNetwork">Tiada rangkaian: Shroudly hidup dan menunggu Wi-Fi atau data mudah alih.</string>
     <string name="androidNotificationsOff">Pemberitahuan dimatikan, jadi Shroudly tidak dapat memberitahu anda apabila perlindungan berhenti atau perlu diketik untuk kembali.</string>
-    <string name="androidOffHint">Ketik bulatan untuk membuka laman dan aplikasi yang disekat.</string>
+    <string name="androidOffHint">Ketik Mula untuk membuka laman dan aplikasi yang disekat.</string>
     <string name="androidOtherVpn">VPN lain sedang hidup. Android hanya membenarkan satu VPN pada satu masa, jadi menghidupkan Shroudly akan memutuskannya. Untuk mengekalkannya, gunakan Proksi sahaja.</string>
     <string name="androidPrivacyPolicy">Dasar privasi</string>
     <string name="androidProtectionLost">Perlindungan berhenti kerana ralat, jadi aplikasi anda kini bersambung secara terus. Buka Shroudly untuk memulakannya semula.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android tidak memulakan VPN Shroudly. Mulakan semula telefon dan cuba lagi. Pada Xiaomi, Redmi dan POCO, hidupkan juga Mula automatik untuk Shroudly (Tetapan → Apl → Shroudly).</string>
     <string name="androidVpnBlocked">Android tidak meminta kebenaran VPN: aplikasi VPN lain ditetapkan sebagai VPN sentiasa hidup, atau telefon ini tidak membenarkan perubahan VPN. Matikan sentiasa hidup untuk aplikasi itu dalam tetapan VPN Android, atau gunakan Proksi sahaja, yang mengekalkan VPN anda yang lain.</string>
     <string name="androidVpnDenied">Shroudly memerlukan kebenaran VPN untuk membawa sambungan aplikasi anda.</string>
-    <string name="androidVpnDeniedHere">Shroudly memerlukan kebenaran VPN untuk membawa sambungan aplikasi anda. Ketik bulatan dan pilih OK apabila Android bertanya.</string>
+    <string name="androidVpnDeniedHere">Shroudly memerlukan kebenaran VPN untuk membawa sambungan aplikasi anda. Ketik Mula dan pilih OK apabila Android bertanya.</string>
     <string name="androidVpnRevoked">Perlindungan dimatikan oleh Android, biasanya kerana aplikasi VPN lain dihidupkan.</string>
     <string name="androidVpnSettings">Tetapan VPN</string>
     <string name="androidWifiProxyDead">Proksi rangkaian ini ditetapkan kepada {addr}, tetapi tiada apa-apa berjalan di situ, jadi aplikasi yang menggunakannya (termasuk Chrome) tidak dapat bersambung. Dalam tetapan Wi-Fi, buka rangkaian ini dan tetapkan Proksi kepada Tiada.</string>

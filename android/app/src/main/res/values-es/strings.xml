@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">La protección se detuvo porque Shroudly no pudo llegar a internet en esta red, así que tus apps se conectan ahora directamente.</string>
     <string name="androidNoNetwork">Sin red: Shroudly está activado y espera al Wi-Fi o a los datos móviles.</string>
     <string name="androidNotificationsOff">Las notificaciones están desactivadas, así que Shroudly no puede avisarte cuando la protección se detenga o necesite un toque para volver.</string>
-    <string name="androidOffHint">Toca el círculo para abrir sitios y apps bloqueados.</string>
+    <string name="androidOffHint">Toca Iniciar para abrir sitios y apps bloqueados.</string>
     <string name="androidOtherVpn">Hay otra VPN activada. Android permite una sola VPN a la vez, así que activar Shroudly la desconectará. Para mantenerla, usa Solo proxy.</string>
     <string name="androidPrivacyPolicy">Política de privacidad</string>
     <string name="androidProtectionLost">La protección se detuvo por un error, así que tus apps se conectan ahora directamente. Abre Shroudly para volver a activarla.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android no inició la VPN de Shroudly. Reinicia el teléfono y vuelve a intentarlo. En Xiaomi, Redmi y POCO, activa también el Inicio automático de Shroudly (Ajustes → Aplicaciones → Shroudly).</string>
     <string name="androidVpnBlocked">Android no pidió el permiso de VPN: otra app de VPN está configurada como VPN siempre activa, o este teléfono no permite cambiar la VPN. Desactiva «siempre activa» para esa app en los ajustes de VPN de Android, o usa Solo proxy, que mantiene tu otra VPN.</string>
     <string name="androidVpnDenied">Shroudly necesita el permiso de VPN para llevar las conexiones de tus apps.</string>
-    <string name="androidVpnDeniedHere">Shroudly necesita el permiso de VPN para llevar las conexiones de tus apps. Toca el círculo y elige Aceptar cuando Android lo pregunte.</string>
+    <string name="androidVpnDeniedHere">Shroudly necesita el permiso de VPN para llevar las conexiones de tus apps. Toca Iniciar y elige Aceptar cuando Android lo pregunte.</string>
     <string name="androidVpnRevoked">Android desactivó la protección, normalmente porque se activó otra app de VPN.</string>
     <string name="androidVpnSettings">Ajustes de VPN</string>
     <string name="androidWifiProxyDead">El proxy de esta red está en {addr}, pero ahí no hay nada en marcha, así que las apps que lo usan (Chrome, entre ellas) no pueden conectarse. En los ajustes de Wi-Fi, abre esta red y pon el proxy en Ninguno.</string>

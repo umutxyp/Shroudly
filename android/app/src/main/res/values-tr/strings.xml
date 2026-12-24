@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Shroudly bu ağda internete ulaşamadığı için koruma durdu, bu yüzden uygulamaların şu anda doğrudan bağlanıyor.</string>
     <string name="androidNoNetwork">Ağ yok: Shroudly açık ve Wi-Fi ya da mobil veriyi bekliyor.</string>
     <string name="androidNotificationsOff">Bildirimler kapalı, bu yüzden koruma durduğunda ya da geri gelmesi için bir dokunuş gerektiğinde Shroudly size haber veremez.</string>
-    <string name="androidOffHint">Engellenen siteleri ve uygulamaları açmak için daireye dokun.</string>
+    <string name="androidOffHint">Engellenen siteleri ve uygulamaları açmak için Başlat\'a dokun.</string>
     <string name="androidOtherVpn">Başka bir VPN açık. Android aynı anda yalnızca bir VPN\'e izin verdiği için Shroudly\'yi açmak onun bağlantısını keser. Onu korumak için Yalnızca proxy\'yi kullan.</string>
     <string name="androidPrivacyPolicy">Gizlilik politikası</string>
     <string name="androidProtectionLost">Koruma bir hata nedeniyle durdu, bu yüzden uygulamaların şu anda doğrudan bağlanıyor. Yeniden başlatmak için Shroudly\'yi aç.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android, Shroudly\'nin VPN\'ini başlatmadı. Telefonu yeniden başlatıp tekrar dene. Xiaomi, Redmi ve POCO\'da Shroudly için Otomatik başlatma\'yı da aç (Ayarlar → Uygulamalar → Shroudly).</string>
     <string name="androidVpnBlocked">Android VPN izni istemedi: başka bir VPN uygulaması her zaman açık VPN olarak ayarlı ya da bu telefon VPN değişikliklerine izin vermiyor. Android\'in VPN ayarlarında o uygulama için her zaman açık seçeneğini kapat ya da diğer VPN\'i açık tutan Yalnızca proxy\'yi kullan.</string>
     <string name="androidVpnDenied">Shroudly, telefonundaki uygulamaların bağlantılarını taşımak için VPN iznine ihtiyaç duyar.</string>
-    <string name="androidVpnDeniedHere">Shroudly, telefonundaki uygulamaların bağlantılarını taşımak için VPN iznine ihtiyaç duyar. Daireye dokun ve Android sorduğunda Tamam\'ı seç.</string>
+    <string name="androidVpnDeniedHere">Shroudly, telefonundaki uygulamaların bağlantılarını taşımak için VPN iznine ihtiyaç duyar. Başlat\'a dokun ve Android sorduğunda Tamam\'ı seç.</string>
     <string name="androidVpnRevoked">Koruma Android tarafından kapatıldı; genellikle başka bir VPN uygulaması açıldığı için.</string>
     <string name="androidVpnSettings">VPN ayarları</string>
     <string name="androidWifiProxyDead">Bu ağın proxy\'si {addr} olarak ayarlı ama orada çalışan bir şey yok; bu yüzden onu kullanan uygulamalar (Chrome dahil) bağlanamıyor. Wi-Fi ayarlarında bu ağı açıp Proxy\'yi Yok yap.</string>

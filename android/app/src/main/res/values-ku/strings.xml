@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Parastin rawestiya ji ber ku Shroudly li ser vê torê negihişt înternetê, ji ber vê yekê sepanên te niha rasterast girêdidin.</string>
     <string name="androidNoNetwork">Tor tune: Shroudly vekirî ye û li benda Wi-Fi an daneyên mobîl e.</string>
     <string name="androidNotificationsOff">Agahdarî girtî ne, ji ber vê yekê Shroudly nikare ji te re bibêje dema parastin radiweste an ji bo vegerê tikandinek hewce dike.</string>
-    <string name="androidOffHint">Ji bo vekirina malper û sepanên astengkirî, li ser xelekê bitikîne.</string>
+    <string name="androidOffHint">Ji bo vekirina malper û sepanên astengkirî, li ser «Dest pê bike» bitikîne.</string>
     <string name="androidOtherVpn">VPN-eke din vekirî ye. Android di carekê de tenê destûrê dide yek VPN, ji ber vê yekê vekirina Shroudly wê qut dike. Ji bo parastina wê, Tenê proksî bi kar bîne.</string>
     <string name="androidPrivacyPolicy">Polîtîkaya nepeniyê</string>
     <string name="androidProtectionLost">Parastin ji ber çewtiyekê rawestiya, ji ber vê yekê sepanên te niha rasterast girêdidin. Ji bo ku tu wê dîsa bidî destpêkirin, Shroudly veke.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android VPNa Shroudly dest pê nekir. Telefonê ji nû ve dest pê bike û dîsa biceribîne. Li ser Xiaomi, Redmi û POCO, ji bo Shroudly «Destpêka xweber» jî veke (Mîheng → Sepan → Shroudly).</string>
     <string name="androidVpnBlocked">Android destûra VPN nexwest: sepaneke VPN ya din wekî VPN-a her dem vekirî hatiye mîhengkirin, an jî ev telefon rê nade guhertinên VPN. Di mîhengên VPN yên Android de \'her dem vekirî\' ji bo wê sepanê bigire, an jî Tenê proksî bi kar bîne, ku VPN-a te ya din diparêze.</string>
     <string name="androidVpnDenied">Shroudly ji bo hilgirtina girêdanên sepanên te destûra VPN hewce dike.</string>
-    <string name="androidVpnDeniedHere">Shroudly ji bo hilgirtina girêdanên sepanên te destûra VPN hewce dike. Li ser xelekê bitikîne û gava Android pirsî OK hilbijêre.</string>
+    <string name="androidVpnDeniedHere">Shroudly ji bo hilgirtina girêdanên sepanên te destûra VPN hewce dike. Li ser «Dest pê bike» bitikîne û gava Android pirsî OK hilbijêre.</string>
     <string name="androidVpnRevoked">Parastin ji aliyê Android ve hate girtin, bi gelemperî ji ber ku sepaneke VPN ya din hate vekirin.</string>
     <string name="androidVpnSettings">Mîhengên VPN</string>
     <string name="androidWifiProxyDead">Proksiya vê torê wekî {addr} hatiye danîn, lê tiştek li wir naxebite, ji ber vê yekê sepanên ku wê bi kar tînin (Chrome jî) nikarin girê bidin. Di mîhengên Wi-Fi de vê torê veke û proksiyê bike «Tune».</string>

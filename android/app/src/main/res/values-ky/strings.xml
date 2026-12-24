@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Shroudly бул тармакта интернетке чыга албагандыктан коргоо токтоду, ошондуктан колдонмолоруңуз азыр түз туташып жатат.</string>
     <string name="androidNoNetwork">Тармак жок: Shroudly күйүк жана Wi-Fi же мобилдик интернетти күтүүдө.</string>
     <string name="androidNotificationsOff">Билдирмелер өчүк, ошондуктан коргоо токтогондо же аны кайтаруу үчүн басуу керек болгондо Shroudly сизге айта албайт.</string>
-    <string name="androidOffHint">Бөгөттөлгөн сайттарды жана колдонмолорду ачуу үчүн тегеректи басыңыз.</string>
+    <string name="androidOffHint">Бөгөттөлгөн сайттарды жана колдонмолорду ачуу үчүн «Баштоо» баскычын басыңыз.</string>
     <string name="androidOtherVpn">Башка VPN күйүк. Android бир эле учурда бир VPN\'ге уруксат берет, ошондуктан Shroudly\'ни күйгүзүү аны ажыратат. Аны калтыруу үчүн «Прокси гана» режимин колдонуңуз.</string>
     <string name="androidPrivacyPolicy">Купуялык саясаты</string>
     <string name="androidProtectionLost">Коргоо катадан улам токтоду, ошондуктан колдонмолоруңуз азыр түз туташып жатат. Кайра иштетүү үчүн Shroudly\'ди ачыңыз.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android Shroudly\'нин VPN\'ин иштеткен жок. Телефонду өчүрүп-күйгүзүп, кайра аракет кылыңыз. Xiaomi, Redmi жана POCO\'до Shroudly үчүн «Автоматтык иштетүүнү» да күйгүзүңүз (Жөндөөлөр → Колдонмолор → Shroudly).</string>
     <string name="androidVpnBlocked">Android VPN уруксатын сураган жок: башка VPN колдонмосу дайыма күйүк VPN катары коюлган, же бул телефон VPN өзгөртүүгө уруксат бербейт. Android\'дин VPN жөндөөлөрүндө ал колдонмо үчүн «Дайыма күйүк» дегенди өчүрүңүз, же башка VPN\'ди калтырган «Прокси гана» режимин колдонуңуз.</string>
     <string name="androidVpnDenied">Колдонмолоруңуздун туташууларын өткөрүү үчүн Shroudly\'ге VPN уруксаты керек.</string>
-    <string name="androidVpnDeniedHere">Колдонмолоруңуздун туташууларын өткөрүү үчүн Shroudly\'ге VPN уруксаты керек. Тегеректи басып, Android сураганда «OK» тандаңыз.</string>
+    <string name="androidVpnDeniedHere">Колдонмолоруңуздун туташууларын өткөрүү үчүн Shroudly\'ге VPN уруксаты керек. «Баштоо» баскычын басып, Android сураганда «OK» тандаңыз.</string>
     <string name="androidVpnRevoked">Android коргоону өчүрдү, адатта башка VPN колдонмосу күйгүзүлгөндүктөн.</string>
     <string name="androidVpnSettings">VPN жөндөөлөрү</string>
     <string name="androidWifiProxyDead">Бул тармактын проксиси {addr} деп коюлган, бирок ал жерде эч нерсе иштебейт, ошондуктан аны колдонгон колдонмолор (анын ичинде Chrome) туташа албайт. Wi-Fi жөндөөлөрүндө ушул тармакты ачып, проксини «Жок» кылып коюңуз.</string>

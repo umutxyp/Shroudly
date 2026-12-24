@@ -133,7 +133,7 @@ const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
   const kt = read('android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly', 'OnlineCount.kt');
   const sw = read('apple', 'Shared', 'OnlineCount.swift');
   t.ok(/\{\\"id\\":\\"\$id\\",\\"cc\\":\\"\$cc\\"\}/.test(kt) && /where = \{ app\?\.let \{ Country\.here\(it\) \} \}/.test(kt), 'Android: {"id","cc"} with the country the map shows');
-  t.ok(sw.includes('{\\"id\\":\\"\\(id)\\",\\"cc\\":\\"\\(cc)\\"}') && /let cc = OnlineCount\.country\(\)\n[^\n]*OnlineCount\.body\(current, cc: cc\)/.test(read('apple', 'Tunnel', 'Pinger.swift')),
+  t.ok(sw.includes('{\\"id\\":\\"\\(id)\\",\\"cc\\":\\"\\(cc)\\"}') && /let cc = OnlineCount\.country\(\)\r?\n[^\n]*OnlineCount\.body\(current, cc: cc\)/.test(read('apple', 'Tunnel', 'Pinger.swift')),
     'Apple: the same body from the tunnel, with the country the app saw');
 
   // ── the setting says so, in every language ────────────────────────────

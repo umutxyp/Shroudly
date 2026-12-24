@@ -380,6 +380,10 @@ class StatusStrip(context: Context) : LinearLayout(context) {
     init {
         orientation = HORIZONTAL
         background = context.getDrawable(R.drawable.card)
+        // The lines between the cells: the row's own dividers. A View as tall as its
+        // parent took all the height left on the page, and the strip covered the map.
+        showDividers = SHOW_DIVIDER_MIDDLE
+        dividerDrawable = android.graphics.drawable.GradientDrawable().apply { setColor(context.getColor(R.color.line)); setSize(dp(1f), 0) }
         val state = value(R.color.ok).apply { setText(R.string.protected_) }
         cell(state, time)
         if (roomy) cell(name(R.string.homeSitesOpened), opened)
@@ -406,7 +410,6 @@ class StatusStrip(context: Context) : LinearLayout(context) {
     }
 
     private fun cell(top: View, under: View) {
-        if (childCount > 0) addView(View(context).apply { setBackgroundColor(context.getColor(R.color.line)) }, LayoutParams(dp(1f), ViewGroup.LayoutParams.MATCH_PARENT))
         val c = LinearLayout(context).apply { orientation = VERTICAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14f), dp(12f), dp(10f), dp(12f)) }
         c.addView(top)
         c.addView(under, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(4f) })

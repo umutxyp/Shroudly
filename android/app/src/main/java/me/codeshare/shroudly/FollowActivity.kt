@@ -145,7 +145,8 @@ class FollowActivity : Activity() {
             })
         }
         // An odd last one keeps half the width.
-        if (perRow == 2 && links.size % 2 == 1) line?.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = dp(8f) })
+        // As tall as the line: with a height of its own the line would take that, and the last card with it.
+        if (perRow == 2 && links.size % 2 == 1) line?.addView(android.widget.Space(this), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { marginStart = dp(8f) })
     }
 
     private fun open(l: Link) {

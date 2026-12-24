@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Shroudly በዚህ አውታረ መረብ ላይ ኢንተርኔት ማግኘት ስላልቻለ ጥበቃው ቆሟል፤ ስለዚህ መተግበሪያዎችዎ አሁን በቀጥታ ይገናኛሉ።</string>
     <string name="androidNoNetwork">አውታረ መረብ የለም፦ Shroudly በርቷል፣ Wi-Fi ወይም የሞባይል ዳታ እየጠበቀ ነው።</string>
     <string name="androidNotificationsOff">ማሳወቂያዎች ጠፍተዋል፤ ስለዚህ Shroudly ጥበቃው ሲቆም ወይም ለመመለስ መንካት ሲያስፈልገው ሊነግርዎ አይችልም።</string>
-    <string name="androidOffHint">የታገዱ ጣቢያዎችንና መተግበሪያዎችን ለመክፈት ክቡን ይንኩ።</string>
+    <string name="androidOffHint">የታገዱ ጣቢያዎችንና መተግበሪያዎችን ለመክፈት «ጀምር»ን ይንኩ።</string>
     <string name="androidOtherVpn">ሌላ VPN በርቷል። Android በአንድ ጊዜ አንድ VPN ብቻ ስለሚፈቅድ Shroudlyን ማብራት ያንን ያቋርጣል። ለማቆየት ፕሮክሲ ብቻ ይጠቀሙ።</string>
     <string name="androidPrivacyPolicy">የግላዊነት መመሪያ</string>
     <string name="androidProtectionLost">በስህተት ምክንያት ጥበቃው ቆሟል፤ ስለዚህ መተግበሪያዎችዎ አሁን በቀጥታ ይገናኛሉ። እንደገና ለማስጀመር Shroudlyን ይክፈቱ።</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android የShroudlyን VPN አላስጀመረም። ስልኩን እንደገና ያስጀምሩና እንደገና ይሞክሩ። በXiaomi፣ Redmi እና POCO ላይ ለShroudly «ራስ-ሰር ጅምር»ንም ያብሩ (ቅንብሮች → መተግበሪያዎች → Shroudly)።</string>
     <string name="androidVpnBlocked">Android የVPN ፈቃድ አልጠየቀም፦ ሌላ የVPN መተግበሪያ ሁልጊዜ የበራ VPN ሆኖ ተቀናብሯል፣ ወይም ይህ ስልክ የVPN ለውጦችን አይፈቅድም። በAndroid የVPN ቅንብሮች ውስጥ ለዚያ መተግበሪያ ሁልጊዜ-በርቷልን ያጥፉ፣ ወይም ሌላውን VPN የሚያቆየውን ፕሮክሲ ብቻ ይጠቀሙ።</string>
     <string name="androidVpnDenied">Shroudly የመተግበሪያዎችዎን ግንኙነቶች ለማሳለፍ የVPN ፈቃድ ያስፈልገዋል።</string>
-    <string name="androidVpnDeniedHere">Shroudly የመተግበሪያዎችዎን ግንኙነቶች ለማሳለፍ የVPN ፈቃድ ያስፈልገዋል። ክቡን ይንኩና Android ሲጠይቅ «እሺ»ን ይምረጡ።</string>
+    <string name="androidVpnDeniedHere">Shroudly የመተግበሪያዎችዎን ግንኙነቶች ለማሳለፍ የVPN ፈቃድ ያስፈልገዋል። «ጀምር»ን ይንኩና Android ሲጠይቅ «እሺ»ን ይምረጡ።</string>
     <string name="androidVpnRevoked">Android ጥበቃውን አጥፍቶታል፤ ብዙ ጊዜ ሌላ የVPN መተግበሪያ ስለበራ ነው።</string>
     <string name="androidVpnSettings">የVPN ቅንብሮች</string>
     <string name="androidWifiProxyDead">የዚህ አውታረ መረብ ፕሮክሲ ወደ {addr} ተቀናብሯል፣ ግን እዚያ ምንም አይሰራም፤ ስለዚህ የሚጠቀሙበት መተግበሪያዎች (Chromeን ጨምሮ) መገናኘት አይችሉም። በWi-Fi ቅንብሮች ውስጥ ይህን አውታረ መረብ ከፍተው Proxyን «ምንም» ያድርጉት።</string>

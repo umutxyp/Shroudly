@@ -99,14 +99,18 @@ object Glass {
         // The page fades out behind the tab bar.
         bar?.background = fade(a, top = false)
         val own = bar?.let { intArrayOf(it.paddingLeft, it.paddingTop, it.paddingRight, it.paddingBottom) } ?: IntArray(4)
-        fun room() {
+        fun room(): Boolean {
             val b = maxOf(under, bar?.height ?: 0)
-            if (scroll.paddingBottom != b) scroll.setPadding(0, scroll.paddingTop, 0, b)
+            if (scroll.paddingBottom == b) return false
+            scroll.setPadding(0, scroll.paddingTop, 0, b)
+            return true
         }
         if (bar != null) {
             (bar.parent as ViewGroup).removeView(bar)
             all.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
-            bar.addOnLayoutChangeListener { _, _, t, _, b, _, ot, _, ob -> if (b - t != ob - ot) scroll.post { room() } }
+            // The bar's height is known only once it is laid out: the page is laid out again
+            // before anything is drawn, not a moment later with its button under the bar.
+            all.viewTreeObserver.addOnPreDrawListener { !room() }
         }
         for (s in sides) (s.layoutParams as LinearLayout.LayoutParams).setMargins(gap, gap, gap, gap)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -156,8 +160,10 @@ object Glass {
     }
     fun fade(ctx: Context, top: Boolean): Drawable {
         val sea = ctx.getColor(R.color.map_sea) and 0x00FFFFFF
-        return GradientDrawable(if (top) GradientDrawable.Orientation.TOP_BOTTOM else GradientDrawable.Orientation.BOTTOM_TOP,
-            intArrayOf(sea or (0xF0 shl 24), sea or (0xC8 shl 24), sea))
+        if (top) return GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(sea or (0xF0 shl 24), sea or (0xC8 shl 24), sea))
+        // Nothing of the page under the bar itself, where the line below it is read.
+        val full = sea or (0xFF shl 24)
+        return GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(full, full, full, sea or (0xC8 shl 24), sea))
     }
 
     /* The map under the pages: the land alone, still. Made once and kept. */

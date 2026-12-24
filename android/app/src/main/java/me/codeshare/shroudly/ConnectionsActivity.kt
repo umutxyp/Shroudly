@@ -71,6 +71,7 @@ class ConnectionsActivity : Activity() {
         appsBox.addView(label(12f, R.color.text_dim).apply { setText(R.string.connsTorAppsDesc); setPadding(0, dp(2f), 0, dp(4f)) })
         for (a in TorAppsList.apps) {
             val sw = Switch(this).apply {
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
                 text = a.name
                 textDirection = View.TEXT_DIRECTION_LTR
                 setTextColor(getColor(R.color.text))

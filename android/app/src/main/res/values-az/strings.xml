@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Shroudly bu şəbəkədə internetə çıxa bilmədiyi üçün qoruma dayandı, ona görə tətbiqləriniz indi birbaşa qoşulur.</string>
     <string name="androidNoNetwork">Şəbəkə yoxdur: Shroudly açıqdır və Wi-Fi və ya mobil data gözləyir.</string>
     <string name="androidNotificationsOff">Bildirişlər söndürülüb, ona görə qoruma dayananda və ya geri qayıtmaq üçün toxunuş lazım olanda Shroudly sizə deyə bilmir.</string>
-    <string name="androidOffHint">Bloklanmış saytları və tətbiqləri açmaq üçün dairəyə toxunun.</string>
+    <string name="androidOffHint">Bloklanmış saytları və tətbiqləri açmaq üçün «Başlat» düyməsinə toxunun.</string>
     <string name="androidOtherVpn">Başqa bir VPN açıqdır. Android eyni anda bir VPN-ə icazə verir, ona görə Shroudly-ni açmaq onu ayıracaq. Onu saxlamaq üçün Yalnız proksi istifadə edin.</string>
     <string name="androidPrivacyPolicy">Məxfilik siyasəti</string>
     <string name="androidProtectionLost">Qoruma xəta səbəbindən dayandı, ona görə tətbiqləriniz indi birbaşa qoşulur. Yenidən başlatmaq üçün Shroudly-ni açın.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android Shroudly-nin VPN-ini başlatmadı. Telefonu yenidən başladın və yenidən cəhd edin. Xiaomi, Redmi və POCO-da Shroudly üçün «Avtomatik başlatma»nı da açın (Ayarlar → Tətbiqlər → Shroudly).</string>
     <string name="androidVpnBlocked">Android VPN icazəsi istəmədi: başqa bir VPN tətbiqi həmişə aktiv VPN kimi ayarlanıb, ya da bu telefon VPN dəyişikliklərinə icazə vermir. Android-in VPN ayarlarında o tətbiq üçün həmişə aktiv rejimini söndürün, ya da digər VPN-i saxlayan Yalnız proksi rejimindən istifadə edin.</string>
     <string name="androidVpnDenied">Tətbiqlərinizin bağlantılarını daşımaq üçün Shroudly-yə VPN icazəsi lazımdır.</string>
-    <string name="androidVpnDeniedHere">Tətbiqlərinizin bağlantılarını daşımaq üçün Shroudly-yə VPN icazəsi lazımdır. Dairəyə toxunun və Android soruşanda OK seçin.</string>
+    <string name="androidVpnDeniedHere">Tətbiqlərinizin bağlantılarını daşımaq üçün Shroudly-yə VPN icazəsi lazımdır. «Başlat» düyməsinə toxunun və Android soruşanda OK seçin.</string>
     <string name="androidVpnRevoked">Qoruma Android tərəfindən söndürüldü; adətən başqa VPN tətbiqi açıldığı üçün.</string>
     <string name="androidVpnSettings">VPN ayarları</string>
     <string name="androidWifiProxyDead">Bu şəbəkənin proksisi {addr} olaraq təyin edilib, amma orada heç nə işləmir, buna görə ondan istifadə edən tətbiqlər (Chrome da daxil) qoşula bilmir. Wi-Fi ayarlarında bu şəbəkəni açın və proksini «Yoxdur» edin.</string>

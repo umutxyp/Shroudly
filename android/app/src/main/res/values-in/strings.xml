@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Perlindungan berhenti karena Shroudly tidak dapat menjangkau internet di jaringan ini, jadi aplikasi Anda kini terhubung langsung.</string>
     <string name="androidNoNetwork">Tidak ada jaringan: Shroudly menyala dan menunggu Wi-Fi atau data seluler.</string>
     <string name="androidNotificationsOff">Notifikasi mati, jadi Shroudly tidak bisa memberi tahu Anda saat perlindungan berhenti atau perlu diketuk untuk kembali.</string>
-    <string name="androidOffHint">Ketuk lingkaran untuk membuka situs dan aplikasi yang diblokir.</string>
+    <string name="androidOffHint">Ketuk Mulai untuk membuka situs dan aplikasi yang diblokir.</string>
     <string name="androidOtherVpn">VPN lain sedang aktif. Android hanya mengizinkan satu VPN dalam satu waktu, jadi menyalakan Shroudly akan memutuskannya. Untuk mempertahankannya, gunakan Hanya proxy.</string>
     <string name="androidPrivacyPolicy">Kebijakan privasi</string>
     <string name="androidProtectionLost">Perlindungan berhenti karena terjadi kesalahan, jadi aplikasi Anda kini terhubung langsung. Buka Shroudly untuk memulainya lagi.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android tidak memulai VPN Shroudly. Mulai ulang ponsel lalu coba lagi. Di Xiaomi, Redmi, dan POCO, aktifkan juga Mulai otomatis untuk Shroudly (Setelan → Aplikasi → Shroudly).</string>
     <string name="androidVpnBlocked">Android tidak meminta izin VPN: aplikasi VPN lain diatur sebagai VPN selalu aktif, atau ponsel ini tidak mengizinkan perubahan VPN. Matikan selalu aktif untuk aplikasi itu di setelan VPN Android, atau gunakan Hanya proxy, yang mempertahankan VPN lain Anda.</string>
     <string name="androidVpnDenied">Shroudly memerlukan izin VPN untuk membawa koneksi aplikasi Anda.</string>
-    <string name="androidVpnDeniedHere">Shroudly memerlukan izin VPN untuk membawa koneksi aplikasi Anda. Ketuk lingkaran dan pilih OK saat Android bertanya.</string>
+    <string name="androidVpnDeniedHere">Shroudly memerlukan izin VPN untuk membawa koneksi aplikasi Anda. Ketuk Mulai dan pilih OK saat Android bertanya.</string>
     <string name="androidVpnRevoked">Perlindungan dimatikan oleh Android, biasanya karena aplikasi VPN lain dinyalakan.</string>
     <string name="androidVpnSettings">Setelan VPN</string>
     <string name="androidWifiProxyDead">Proxy jaringan ini diatur ke {addr}, tetapi tidak ada yang berjalan di sana, sehingga aplikasi yang memakainya (termasuk Chrome) tidak bisa tersambung. Di pengaturan Wi-Fi, buka jaringan ini dan atur Proxy ke Tidak ada.</string>

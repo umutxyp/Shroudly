@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">توقفت الحماية لأن Shroudly لم يتمكن من الوصول إلى الإنترنت على هذه الشبكة، لذا تتصل تطبيقاتك الآن مباشرةً.</string>
     <string name="androidNoNetwork">لا توجد شبكة: Shroudly يعمل وينتظر Wi-Fi أو بيانات الجوال.</string>
     <string name="androidNotificationsOff">الإشعارات متوقفة، لذا لا يستطيع Shroudly إخبارك عندما تتوقف الحماية أو تحتاج إلى نقرة لتعود.</string>
-    <string name="androidOffHint">اضغط على الدائرة لفتح المواقع والتطبيقات المحجوبة.</string>
+    <string name="androidOffHint">اضغط على «تشغيل» لفتح المواقع والتطبيقات المحجوبة.</string>
     <string name="androidOtherVpn">هناك شبكة VPN أخرى تعمل. يسمح Android بشبكة VPN واحدة في كل مرة، لذا يؤدي تشغيل Shroudly إلى قطعها. للإبقاء عليها، استخدم وضع «وكيل فقط».</string>
     <string name="androidPrivacyPolicy">سياسة الخصوصية</string>
     <string name="androidProtectionLost">توقفت الحماية بسبب خطأ، لذا تتصل تطبيقاتك الآن مباشرةً. افتح Shroudly لتشغيلها من جديد.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">لم يشغّل Android شبكة VPN الخاصة بـ Shroudly. أعد تشغيل الهاتف وحاول مرة أخرى. على Xiaomi وRedmi وPOCO، فعّل أيضًا «التشغيل التلقائي» لـ Shroudly (الإعدادات ← التطبيقات ← Shroudly).</string>
     <string name="androidVpnBlocked">لم يطلب Android إذن VPN: إما أن تطبيق VPN آخر مضبوط كشبكة VPN دائمة التشغيل، أو أن هذا الهاتف لا يسمح بتغيير إعدادات VPN. أوقف خيار «التشغيل الدائم» لذلك التطبيق من إعدادات VPN في Android، أو استخدم وضع «وكيل فقط» الذي يُبقي شبكتك الافتراضية الأخرى.</string>
     <string name="androidVpnDenied">يحتاج Shroudly إلى إذن VPN لنقل اتصالات تطبيقاتك.</string>
-    <string name="androidVpnDeniedHere">يحتاج Shroudly إلى إذن VPN لنقل اتصالات تطبيقاتك. اضغط على الدائرة واختر «موافق» عندما يسألك Android.</string>
+    <string name="androidVpnDeniedHere">يحتاج Shroudly إلى إذن VPN لنقل اتصالات تطبيقاتك. اضغط على «تشغيل» واختر «موافق» عندما يسألك Android.</string>
     <string name="androidVpnRevoked">أوقف Android الحماية، غالبًا لأن تطبيق VPN آخر تم تشغيله.</string>
     <string name="androidVpnSettings">إعدادات VPN</string>
     <string name="androidWifiProxyDead">وكيل هذه الشبكة مضبوط على {addr}، لكن لا شيء يعمل هناك، لذا لا تستطيع التطبيقات التي تستخدمه (ومنها Chrome) الاتصال. في إعدادات Wi-Fi، افتح هذه الشبكة واضبط الوكيل على «بلا».</string>

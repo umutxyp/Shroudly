@@ -647,7 +647,7 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:minHeight="120dp" />
+            android:minHeight="48dp" />
 
         <!-- Where sites open from (the phone's country, or the own server's),
              the network and the technique, and Start / Stop. -->

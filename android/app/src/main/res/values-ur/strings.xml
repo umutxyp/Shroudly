@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">تحفظ رک گیا کیونکہ Shroudly اس نیٹ ورک پر انٹرنیٹ تک نہیں پہنچ سکا، اس لیے آپ کی ایپس اب براہِ راست جڑ رہی ہیں۔</string>
     <string name="androidNoNetwork">کوئی نیٹ ورک نہیں: Shroudly آن ہے اور Wi-Fi یا موبائل ڈیٹا کا انتظار کر رہا ہے۔</string>
     <string name="androidNotificationsOff">اطلاعات بند ہیں، اس لیے جب تحفظ رک جائے یا اسے واپس لانے کے لیے ایک ٹیپ درکار ہو تو Shroudly آپ کو نہیں بتا سکتا۔</string>
-    <string name="androidOffHint">بلاک شدہ سائٹس اور ایپس کھولنے کے لیے دائرے پر ٹیپ کریں۔</string>
+    <string name="androidOffHint">بلاک شدہ سائٹس اور ایپس کھولنے کے لیے “شروع کریں” پر ٹیپ کریں۔</string>
     <string name="androidOtherVpn">ایک اور VPN آن ہے۔ Android ایک وقت میں ایک ہی VPN کی اجازت دیتا ہے، اس لیے Shroudly آن کرنے سے وہ منقطع ہو جائے گا۔ اسے برقرار رکھنے کے لیے صرف پراکسی استعمال کریں۔</string>
     <string name="androidPrivacyPolicy">رازداری کی پالیسی</string>
     <string name="androidProtectionLost">ایک خرابی کی وجہ سے تحفظ رک گیا، اس لیے آپ کی ایپس اب براہِ راست جڑ رہی ہیں۔ اسے دوبارہ شروع کرنے کے لیے Shroudly کھولیں۔</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android نے Shroudly کا VPN شروع نہیں کیا۔ فون دوبارہ شروع کریں اور پھر کوشش کریں۔ Xiaomi، Redmi اور POCO پر Shroudly کے لیے «خودکار آغاز» بھی آن کریں (ترتیبات ← ایپس ← Shroudly)۔</string>
     <string name="androidVpnBlocked">Android نے VPN کی اجازت نہیں مانگی: کوئی دوسری VPN ایپ ہمیشہ آن VPN کے طور پر سیٹ ہے، یا یہ فون VPN بدلنے کی اجازت نہیں دیتا۔ Android کی VPN سیٹنگز میں اس ایپ کے لیے ہمیشہ آن بند کریں، یا صرف پراکسی استعمال کریں، جو دوسرا VPN برقرار رکھتی ہے۔</string>
     <string name="androidVpnDenied">آپ کی ایپس کے کنکشن لے جانے کے لیے Shroudly کو VPN کی اجازت درکار ہے۔</string>
-    <string name="androidVpnDeniedHere">آپ کی ایپس کے کنکشن لے جانے کے لیے Shroudly کو VPN کی اجازت درکار ہے۔ دائرے پر ٹیپ کریں اور Android پوچھے تو ٹھیک ہے منتخب کریں۔</string>
+    <string name="androidVpnDeniedHere">آپ کی ایپس کے کنکشن لے جانے کے لیے Shroudly کو VPN کی اجازت درکار ہے۔ “شروع کریں” پر ٹیپ کریں اور Android پوچھے تو ٹھیک ہے منتخب کریں۔</string>
     <string name="androidVpnRevoked">Android نے تحفظ بند کر دیا، عموماً اس لیے کہ کوئی دوسری VPN ایپ آن کی گئی۔</string>
     <string name="androidVpnSettings">VPN سیٹنگز</string>
     <string name="androidWifiProxyDead">اس نیٹ ورک کی پراکسی {addr} پر سیٹ ہے، لیکن وہاں کچھ نہیں چل رہا، اس لیے اسے استعمال کرنے والی ایپس (Chrome سمیت) نہیں جڑ پاتیں۔ Wi-Fi ترتیبات میں یہ نیٹ ورک کھولیں اور پراکسی کو «کوئی نہیں» پر سیٹ کریں۔</string>

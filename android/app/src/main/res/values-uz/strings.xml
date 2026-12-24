@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Shroudly bu tarmoqda internetga chiqa olmagani uchun himoya toʻxtadi, shuning uchun ilovalaringiz hozir toʻgʻridan-toʻgʻri ulanmoqda.</string>
     <string name="androidNoNetwork">Tarmoq yoʻq: Shroudly yoqiq va Wi-Fi yoki mobil internetni kutmoqda.</string>
     <string name="androidNotificationsOff">Bildirishnomalar oʻchiq, shuning uchun himoya toʻxtaganda yoki qaytishi uchun bir bosish kerak boʻlganda Shroudly sizga ayta olmaydi.</string>
-    <string name="androidOffHint">Bloklangan saytlar va ilovalarni ochish uchun doirani bosing.</string>
+    <string name="androidOffHint">Bloklangan saytlar va ilovalarni ochish uchun «Boshlash» tugmasini bosing.</string>
     <string name="androidOtherVpn">Boshqa VPN yoqilgan. Android bir vaqtda faqat bitta VPNʼga ruxsat beradi, shuning uchun Shroudlyʼni yoqish uni uzib qoʻyadi. Uni saqlab qolish uchun «Faqat proksi»dan foydalaning.</string>
     <string name="androidPrivacyPolicy">Maxfiylik siyosati</string>
     <string name="androidProtectionLost">Himoya xato tufayli toʻxtadi, shuning uchun ilovalaringiz hozir toʻgʻridan-toʻgʻri ulanmoqda. Uni qayta yoqish uchun Shroudlyʼni oching.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android Shroudly VPN\'ini ishga tushirmadi. Telefonni qayta ishga tushiring va yana urinib ko\'ring. Xiaomi, Redmi va POCO\'da Shroudly uchun «Avtoishga tushirish»ni ham yoqing (Sozlamalar → Ilovalar → Shroudly).</string>
     <string name="androidVpnBlocked">Android VPN ruxsatini soʻramadi: boshqa VPN ilovasi doimiy VPN qilib sozlangan yoki bu telefon VPN oʻzgartirishga ruxsat bermaydi. Android VPN sozlamalarida oʻsha ilova uchun doimiy rejimni oʻchiring yoki boshqa VPNʼni saqlab qoladigan «Faqat proksi»dan foydalaning.</string>
     <string name="androidVpnDenied">Ilovalaringiz ulanishlarini oʻtkazish uchun Shroudlyʼga VPN ruxsati kerak.</string>
-    <string name="androidVpnDeniedHere">Ilovalaringiz ulanishlarini oʻtkazish uchun Shroudlyʼga VPN ruxsati kerak. Doirani bosing va Android soʻraganda OKʼni tanlang.</string>
+    <string name="androidVpnDeniedHere">Ilovalaringiz ulanishlarini oʻtkazish uchun Shroudlyʼga VPN ruxsati kerak. «Boshlash» tugmasini bosing va Android soʻraganda OKʼni tanlang.</string>
     <string name="androidVpnRevoked">Himoya Android tomonidan oʻchirildi, odatda boshqa VPN ilovasi yoqilgani uchun.</string>
     <string name="androidVpnSettings">VPN sozlamalari</string>
     <string name="androidWifiProxyDead">Bu tarmoqning proksisi {addr} qilib qoʻyilgan, lekin u yerda hech narsa ishlamayapti, shuning uchun undan foydalanadigan ilovalar (jumladan Chrome) ulana olmaydi. Wi-Fi sozlamalarida shu tarmoqni ochib, proksini «Yoʻq» qilib qoʻying.</string>

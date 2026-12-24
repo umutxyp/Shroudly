@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Protection stopped because Shroudly could not reach the internet on this network, so your apps are connecting directly.</string>
     <string name="androidNoNetwork">No network: Shroudly is on and waits for Wi-Fi or mobile data.</string>
     <string name="androidNotificationsOff">Notifications are off, so Shroudly cannot tell you when protection stops or needs a tap to come back.</string>
-    <string name="androidOffHint">Tap the circle to open blocked sites and apps.</string>
+    <string name="androidOffHint">Tap Start to open blocked sites and apps.</string>
     <string name="androidOtherVpn">Another VPN is on. Android allows one VPN at a time, so turning Shroudly on disconnects it. To keep it, use Proxy only.</string>
     <string name="androidPrivacyPolicy">Privacy policy</string>
     <string name="androidProtectionLost">Protection stopped because of an error, so your apps are connecting directly. Open Shroudly to start it again.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android would not start Shroudly\'s VPN. Restart the phone and try again. On Xiaomi, Redmi and POCO, also turn on Autostart for Shroudly (Settings → Apps → Shroudly).</string>
     <string name="androidVpnBlocked">Android did not ask for the VPN permission: another VPN app is set as always-on VPN, or this phone does not allow VPN changes. Turn always-on off for that app in Android\'s VPN settings, or use Proxy only, which keeps the other VPN.</string>
     <string name="androidVpnDenied">Shroudly needs the VPN permission to carry your apps\' connections.</string>
-    <string name="androidVpnDeniedHere">Shroudly needs the VPN permission to carry your apps\' connections. Tap the circle and choose OK when Android asks.</string>
+    <string name="androidVpnDeniedHere">Shroudly needs the VPN permission to carry your apps\' connections. Tap Start and choose OK when Android asks.</string>
     <string name="androidVpnRevoked">Protection was switched off by Android, usually because another VPN app was turned on.</string>
     <string name="androidVpnSettings">VPN settings</string>
     <string name="androidWifiProxyDead">This network\'s proxy is set to {addr}, but nothing is running there, so apps that use it (Chrome among them) cannot connect. In Wi-Fi settings, open this network and set Proxy to None.</string>

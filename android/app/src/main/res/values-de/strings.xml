@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Der Schutz wurde beendet, weil Shroudly in diesem Netz das Internet nicht erreicht hat. Deine Apps verbinden sich jetzt direkt.</string>
     <string name="androidNoNetwork">Kein Netz: Shroudly ist an und wartet auf WLAN oder mobile Daten.</string>
     <string name="androidNotificationsOff">Benachrichtigungen sind aus, daher kann Shroudly dir nicht sagen, wenn der Schutz endet oder ein Tippen braucht, um zurückzukommen.</string>
-    <string name="androidOffHint">Tippe auf den Kreis, um gesperrte Seiten und Apps zu öffnen.</string>
+    <string name="androidOffHint">Tippe auf „Starten“, um gesperrte Seiten und Apps zu öffnen.</string>
     <string name="androidOtherVpn">Ein anderes VPN ist an. Android erlaubt nur ein VPN zur Zeit, Shroudly einzuschalten trennt es also. Um es zu behalten, nutze „Nur Proxy“.</string>
     <string name="androidPrivacyPolicy">Datenschutzerklärung</string>
     <string name="androidProtectionLost">Der Schutz wurde wegen eines Fehlers beendet, deine Apps verbinden sich jetzt direkt. Öffne Shroudly, um ihn wieder zu starten.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android hat das VPN von Shroudly nicht gestartet. Starte das Telefon neu und versuche es noch einmal. Auf Xiaomi, Redmi und POCO schalte außerdem Autostart für Shroudly ein (Einstellungen → Apps → Shroudly).</string>
     <string name="androidVpnBlocked">Android hat nicht nach der VPN-Berechtigung gefragt: Eine andere VPN-App ist als durchgehend aktives VPN eingestellt, oder dieses Telefon erlaubt keine VPN-Änderungen. Schalte „Durchgehend aktiv“ für diese App in den VPN-Einstellungen von Android aus, oder nutze „Nur Proxy“, das dein anderes VPN behält.</string>
     <string name="androidVpnDenied">Shroudly braucht die VPN-Berechtigung, um die Verbindungen deiner Apps zu übernehmen.</string>
-    <string name="androidVpnDeniedHere">Shroudly braucht die VPN-Berechtigung, um die Verbindungen deiner Apps zu übernehmen. Tippe auf den Kreis und wähle OK, wenn Android fragt.</string>
+    <string name="androidVpnDeniedHere">Shroudly braucht die VPN-Berechtigung, um die Verbindungen deiner Apps zu übernehmen. Tippe auf „Starten“ und wähle OK, wenn Android fragt.</string>
     <string name="androidVpnRevoked">Android hat den Schutz beendet, meist weil eine andere VPN-App eingeschaltet wurde.</string>
     <string name="androidVpnSettings">VPN-Einstellungen</string>
     <string name="androidWifiProxyDead">Der Proxy dieses Netzwerks ist auf {addr} gesetzt, aber dort läuft nichts; Apps, die ihn nutzen (darunter Chrome), kommen nicht durch. Öffne in den WLAN-Einstellungen dieses Netzwerk und setze Proxy auf Keiner.</string>

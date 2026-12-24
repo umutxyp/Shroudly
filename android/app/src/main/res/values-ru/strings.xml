@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Защита остановилась, потому что Shroudly не смог выйти в интернет в этой сети, поэтому ваши приложения сейчас подключаются напрямую.</string>
     <string name="androidNoNetwork">Нет сети: Shroudly включён и ждёт Wi-Fi или мобильный интернет.</string>
     <string name="androidNotificationsOff">Уведомления выключены, поэтому Shroudly не сможет сообщить, когда защита остановится или её нужно будет вернуть одним нажатием.</string>
-    <string name="androidOffHint">Нажмите на круг, чтобы открывать заблокированные сайты и приложения.</string>
+    <string name="androidOffHint">Нажмите «Включить», чтобы открывать заблокированные сайты и приложения.</string>
     <string name="androidOtherVpn">Включён другой VPN. Android позволяет только один VPN одновременно, поэтому включение Shroudly отключит его. Чтобы его сохранить, используйте «Только прокси».</string>
     <string name="androidPrivacyPolicy">Политика конфиденциальности</string>
     <string name="androidProtectionLost">Защита остановилась из-за ошибки, поэтому ваши приложения сейчас подключаются напрямую. Откройте Shroudly, чтобы снова её включить.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android не запустил VPN Shroudly. Перезагрузите телефон и попробуйте снова. На Xiaomi, Redmi и POCO также включите «Автозапуск» для Shroudly (Настройки → Приложения → Shroudly).</string>
     <string name="androidVpnBlocked">Android не запросил разрешение VPN: другое VPN-приложение задано как постоянная VPN, или на этом телефоне нельзя менять VPN. Отключите «Постоянную VPN» для того приложения в настройках VPN Android или используйте «Только прокси», который сохраняет другой VPN.</string>
     <string name="androidVpnDenied">Shroudly нужно разрешение VPN, чтобы пропускать соединения ваших приложений.</string>
-    <string name="androidVpnDeniedHere">Shroudly нужно разрешение VPN, чтобы пропускать соединения ваших приложений. Нажмите на круг и выберите «ОК», когда Android спросит.</string>
+    <string name="androidVpnDeniedHere">Shroudly нужно разрешение VPN, чтобы пропускать соединения ваших приложений. Нажмите «Включить» и выберите «ОК», когда Android спросит.</string>
     <string name="androidVpnRevoked">Android отключил защиту — обычно потому, что включено другое VPN-приложение.</string>
     <string name="androidVpnSettings">Настройки VPN</string>
     <string name="androidWifiProxyDead">Прокси этой сети задан как {addr}, но там ничего не запущено, поэтому приложения, которые его используют (в том числе Chrome), не могут подключиться. В настройках Wi-Fi откройте эту сеть и выберите для прокси «Нет».</string>

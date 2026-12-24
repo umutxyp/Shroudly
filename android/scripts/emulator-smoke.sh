@@ -205,7 +205,7 @@ ui_center() {
 # and dark look (the app follows it), with solid cards and with glass.
 # Pictures only: nothing is checked here (android/smoke-out/shots).
 shot() { sleep 2; adb_ exec-out screencap -p > "$SHOTS/$1.png" 2>/dev/null || true; }
-surface() { sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd surface --es kind $1" >/dev/null; sleep 1; }
+surface() { sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd surface --es kind $1" >/dev/null; sleep 2; }
 # Up the middle of the page, whatever the size (w, h: the screen's).
 scroll_down() { sh_ "input swipe $((w / 2)) $((h * 7 / 10)) $((w / 2)) $((h * 2 / 10)) 400" >/dev/null; }
 # One size, look, surface and language: every page.
@@ -220,7 +220,7 @@ pages() {
   sh_ "cmd statusbar collapse" >/dev/null 2>&1
   tag="${size%%:*}-$lang-$([ "$look" = yes ] && echo dark || echo light)-$glass"
   for t in PROTECTION ROUTES STATS SETTINGS LOGS FOLLOW ABOUT; do
-    sh_ "am start -W -n $PKG/.MainActivity --es me.codeshare.shroudly.TAB $t" >/dev/null; sleep 1
+    sh_ "am start -W -f 0x34000000 -n $PKG/.MainActivity --es me.codeshare.shroudly.TAB $t" >/dev/null; sleep 1
     shot "$tag-$(tr '[:upper:]' '[:lower:]' <<<"$t")"
     ! crashed || { adb_ logcat -b crash -d | tail -60; fail "the app crashed on its $t page ($tag)"; }
     [ -n "$(sh_ "pidof $PKG")" ] || fail "the app is not running after opening its $t page ($tag)"
@@ -964,7 +964,7 @@ window() {
   fi
 }
 # The links and Share logs are on the About tab, as on the desktop.
-about_tab() { sh_ "am start -W -n $PKG/.MainActivity --es me.codeshare.shroudly.TAB ABOUT" >/dev/null; sleep 2; }
+about_tab() { sh_ "am start -W -f 0x34000000 -n $PKG/.MainActivity --es me.codeshare.shroudly.TAB ABOUT" >/dev/null; sleep 2; }
 # A phone proxy where nothing runs (a proxy app that has gone): the window
 # says so, with a way to Wi-Fi settings.
 sh_ "settings put global http_proxy 127.0.0.1:1" >/dev/null
@@ -1054,7 +1054,7 @@ if [ -n "$RELEASE" ]; then
   for look in no yes; do
     sh_ "cmd uimode night $look" >/dev/null 2>&1 || true
     for t in PROTECTION ROUTES STATS LOGS ABOUT; do
-      sh_ "am start -W -n $PKG/.MainActivity --es me.codeshare.shroudly.TAB $t" >/dev/null; sleep 2
+      sh_ "am start -W -f 0x34000000 -n $PKG/.MainActivity --es me.codeshare.shroudly.TAB $t" >/dev/null; sleep 2
       ! crashed || { adb_ logcat -b crash -d | tail -40; fail "the release APK crashed on its $t page (night: $look)"; }
       [ -n "$(sh_ "pidof $PKG")" ] || fail "the release APK is not running after opening its $t page (night: $look)"
     done
@@ -1070,7 +1070,7 @@ if [ -n "$RELEASE" ]; then
     sh_ "am force-stop $PKG; sed '/name=\"surface\"/d; s#</map>#<string name=\"surface\">glass</string></map>#' $prefs > /data/local/tmp/s.xml; cat /data/local/tmp/s.xml > $prefs; rm /data/local/tmp/s.xml" >/dev/null
     grep -q '"surface">glass' <<<"$(sh_ "cat $prefs")" || fail "the glass look could not be set: $(sh_ "cat $prefs" | head -5)"
     for t in PROTECTION ROUTES STATS LOGS ABOUT; do
-      sh_ "am start -W -n $PKG/.MainActivity --es me.codeshare.shroudly.TAB $t" >/dev/null; sleep 2
+      sh_ "am start -W -f 0x34000000 -n $PKG/.MainActivity --es me.codeshare.shroudly.TAB $t" >/dev/null; sleep 2
       ! crashed || { adb_ logcat -b crash -d | tail -40; fail "the release APK crashed on its $t page in the glass look"; }
       [ -n "$(sh_ "pidof $PKG")" ] || fail "the release APK is not running after opening its $t page in the glass look"
     done

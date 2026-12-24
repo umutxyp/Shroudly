@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Bảo vệ đã dừng vì Shroudly không thể kết nối Internet trên mạng này, vì vậy các ứng dụng của bạn hiện đang kết nối trực tiếp.</string>
     <string name="androidNoNetwork">Không có mạng: Shroudly đang bật và chờ Wi-Fi hoặc dữ liệu di động.</string>
     <string name="androidNotificationsOff">Thông báo đang tắt, nên Shroudly không thể báo cho bạn khi bảo vệ dừng hoặc cần một lần chạm để bật lại.</string>
-    <string name="androidOffHint">Chạm vào vòng tròn để mở các trang web và ứng dụng bị chặn.</string>
+    <string name="androidOffHint">Chạm vào “Bắt đầu” để mở các trang web và ứng dụng bị chặn.</string>
     <string name="androidOtherVpn">Một VPN khác đang bật. Android chỉ cho phép một VPN mỗi lúc, nên bật Shroudly sẽ ngắt kết nối VPN đó. Để giữ nó, hãy dùng Chỉ proxy.</string>
     <string name="androidPrivacyPolicy">Chính sách quyền riêng tư</string>
     <string name="androidProtectionLost">Bảo vệ đã dừng do lỗi, vì vậy các ứng dụng của bạn hiện đang kết nối trực tiếp. Mở Shroudly để bật lại.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android không khởi động VPN của Shroudly. Hãy khởi động lại điện thoại và thử lại. Trên Xiaomi, Redmi và POCO, hãy bật thêm Tự khởi động cho Shroudly (Cài đặt → Ứng dụng → Shroudly).</string>
     <string name="androidVpnBlocked">Android không hỏi quyền VPN: một ứng dụng VPN khác đang được đặt làm VPN luôn bật, hoặc điện thoại này không cho phép thay đổi VPN. Hãy tắt chế độ luôn bật cho ứng dụng đó trong cài đặt VPN của Android, hoặc dùng Chỉ proxy để giữ VPN khác của bạn.</string>
     <string name="androidVpnDenied">Shroudly cần quyền VPN để chuyển tải kết nối của các ứng dụng.</string>
-    <string name="androidVpnDeniedHere">Shroudly cần quyền VPN để chuyển tải kết nối của các ứng dụng. Chạm vào vòng tròn và chọn OK khi Android hỏi.</string>
+    <string name="androidVpnDeniedHere">Shroudly cần quyền VPN để chuyển tải kết nối của các ứng dụng. Chạm vào “Bắt đầu” và chọn OK khi Android hỏi.</string>
     <string name="androidVpnRevoked">Android đã tắt bảo vệ, thường là vì một ứng dụng VPN khác vừa được bật.</string>
     <string name="androidVpnSettings">Cài đặt VPN</string>
     <string name="androidWifiProxyDead">Proxy của mạng này được đặt là {addr}, nhưng không có gì chạy ở đó, nên các ứng dụng dùng nó (kể cả Chrome) không kết nối được. Trong cài đặt Wi-Fi, mở mạng này và đặt Proxy thành Không có.</string>

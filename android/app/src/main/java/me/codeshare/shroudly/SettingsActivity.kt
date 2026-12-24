@@ -616,6 +616,7 @@ class SettingsActivity : Activity() {
         }
         // Liquid glass (Glass.kt), as on the desktop and the Apple apps.
         rows.addView(Switch(this).apply {
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             text = titled(getString(R.string.glassSurface), getString(R.string.glassSurfaceDesc))
             textSize = 15f
             setTextColor(getColor(R.color.text))
@@ -693,6 +694,7 @@ class SettingsActivity : Activity() {
         }
         // "Colour follows the icon": the app's accent is the logo's.
         box.addView(Switch(this).apply {
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             text = titled(getString(R.string.logoAccent), getString(R.string.logoAccentDesc))
             textSize = 15f
             setTextColor(getColor(R.color.text))
@@ -1636,6 +1638,7 @@ class SettingsActivity : Activity() {
             setHintTextColor(getColor(R.color.text_faint))
         }
         val sw = Switch(this).apply {
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             setText(R.string.routeListed)
             textSize = 15f
             setTextColor(getColor(R.color.text))
