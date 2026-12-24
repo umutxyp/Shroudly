@@ -22,6 +22,7 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -234,15 +235,38 @@ class CardDrawable : Drawable() {
         val order = want.sortedArray()
         val v = theme?.obtainStyledAttributes(attrs, order, 0, 0) ?: res.obtainAttributes(attrs, order)
         try {
-            style(res, theme, v.getDimension(order.indexOf(android.R.attr.radius), 0f), v.getColor(order.indexOf(android.R.attr.color), 0), v.getColor(order.indexOf(android.R.attr.strokeColor), 0))
+            // Android reads a drawable without a theme and gives it one after
+            // (applyTheme): a colour of the theme's is kept by its attribute.
+            fun colour(attr: Int, slot: Int): Int {
+                val i = order.indexOf(attr)
+                if (v.getType(i) != TypedValue.TYPE_ATTRIBUTE) return v.getColor(i, 0)
+                themed[slot] = v.peekValue(i).data
+                return 0
+            }
+            style(res, theme, v.getDimension(order.indexOf(android.R.attr.radius), 0f), colour(android.R.attr.color, 0), colour(android.R.attr.strokeColor, 1))
         } finally { v.recycle() }
+    }
+
+    /* The theme's own: its colours, and whether the cards are glass. */
+    private val themed = IntArray(2)   // the attributes of tint and edge (0: a colour of their own)
+    private var edge = 0
+    override fun canApplyTheme() = true
+    override fun applyTheme(t: Resources.Theme) {
+        super.applyTheme(t)
+        fun colour(slot: Int, now: Int): Int {
+            if (themed[slot] == 0) return now
+            val a = t.obtainStyledAttributes(intArrayOf(themed[slot]))
+            try { return a.getColor(0, 0) } finally { a.recycle() }
+        }
+        style(t.resources, t, radius, colour(0, tint), colour(1, edge))
     }
 
     fun style(res: Resources, theme: Resources.Theme?, radius: Float, tint: Int, edge: Int) {
         d = res.displayMetrics.density
         this.radius = radius
         this.tint = tint
-        val on = android.util.TypedValue()
+        this.edge = edge
+        val on = TypedValue()
         glass = theme?.resolveAttribute(R.attr.cardGlass, on, true) == true && on.data != 0
         fill = res.getColor(R.color.surface, theme)
         line = if (edge != 0) edge else res.getColor(R.color.line, theme)

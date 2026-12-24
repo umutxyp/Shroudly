@@ -171,6 +171,7 @@ http_get_at() {
 ctl() { sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd $1" >/dev/null; }
 # Makes one part fail while protection is on (debug builds: ShroudlyVpnService.ACTION_TEST).
 fault() { sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd test --es what $1" >/dev/null; }
+crashed() { grep -q "$PKG" <<<"$(adb_ logcat -b crash -d 2>/dev/null)"; }
 vpn_up() { grep -q "198.18.0.1" <<<"$(sh_ "ip addr")"; }
 
 # ── what is on the screen ─────────────────────────────────────────────────
@@ -204,13 +205,12 @@ ui_center() {
 # and dark look (the app follows it), with solid cards and with glass.
 # Pictures only: nothing is checked here (android/smoke-out/shots).
 shot() { sleep 2; adb_ exec-out screencap -p > "$SHOTS/$1.png" 2>/dev/null || true; }
-tap_id() { ui_has "resource-id=\"$PKG:id/$1\"" || return 1; sh_ "input tap $(ui_center "resource-id=\"$PKG:id/$1\"")" >/dev/null; sleep 2; }
 surface() { sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd surface --es kind $1" >/dev/null; sleep 1; }
 # Up the middle of the page, whatever the size (w, h: the screen's).
 scroll_down() { sh_ "input swipe $((w / 2)) $((h * 7 / 10)) $((w / 2)) $((h * 2 / 10)) 400" >/dev/null; }
 # One size, look, surface and language: every page.
 pages() {
-  local size="$1" look="$2" glass="$3" lang="$4" tag
+  local size="$1" look="$2" glass="$3" lang="$4" tag t
   sh_ "wm size ${size%%:*}; wm density ${size##*:}" >/dev/null
   w=${size%%x*}; h=${size#*x}; h=${h%%:*}
   sh_ "cmd uimode night $look" >/dev/null 2>&1
@@ -218,28 +218,29 @@ pages() {
   surface "$glass"
   sh_ "am force-stop $PKG" >/dev/null; ctl start; sleep 6
   sh_ "cmd statusbar collapse" >/dev/null 2>&1
-  sh_ "am start -W -n $PKG/.MainActivity" >/dev/null; tag="${size%%:*}-$lang-$([ "$look" = yes ] && echo dark || echo light)-$glass"
-  sleep 3
-  shot "$tag-main"; scroll_down; shot "$tag-main-scrolled"
-  # The other tabs of the bottom bar, then back.
-  tap_id "tabStats" && shot "$tag-stats"
-  tap_id "tabRoutes" && shot "$tag-routes"
-  tap_id "tabLogs" && shot "$tag-logs"
-  tap_id "tabProtection"
-  # The other screens are not exported: opened from the window, as a person would.
-  tap_id "connectionsTile" && { shot "$tag-connections"; sh_ "input keyevent KEYCODE_BACK" >/dev/null; sleep 1; }
-  ui_seek "resource-id=\"$PKG:id/followRow\"" && tap_id "followRow" && { shot "$tag-follow"; sh_ "input keyevent KEYCODE_BACK" >/dev/null; sleep 1; }
-  # Back to the top with swipes from the middle: one from the top edge
-  # pulls the notification shade down on Android 15 and later, where the
-  # window is drawn under the status bar.
-  for _ in 1 2 3; do sh_ "input swipe $((w / 2)) $((h * 4 / 10)) $((w / 2)) $((h * 8 / 10)) 200" >/dev/null; done
-  sh_ "cmd statusbar collapse" >/dev/null 2>&1
-  { tap_id "settingsTop" || tap_id "tabSettings"; } && { shot "$tag-settings"; sh_ "input keyevent KEYCODE_BACK" >/dev/null; sleep 1; }
+  tag="${size%%:*}-$lang-$([ "$look" = yes ] && echo dark || echo light)-$glass"
+  for t in PROTECTION ROUTES STATS SETTINGS LOGS FOLLOW ABOUT; do
+    sh_ "am start -W -n $PKG/.MainActivity --es me.codeshare.shroudly.TAB $t" >/dev/null; sleep 1
+    shot "$tag-$(tr '[:upper:]' '[:lower:]' <<<"$t")"
+    ! crashed || { adb_ logcat -b crash -d | tail -60; fail "the app crashed on its $t page ($tag)"; }
+    [ -n "$(sh_ "pidof $PKG")" ] || fail "the app is not running after opening its $t page ($tag)"
+    if [ $t = PROTECTION ] || [ $t = SETTINGS ]; then scroll_down; shot "$tag-$(tr '[:upper:]' '[:lower:]' <<<"$t")-scrolled"; fi
+  done
+  # The screens of their own, which only the app opens (or root).
+  [ "$rooted" = 1 ] || return 0
+  for t in Connections Report Follow Crash; do
+    sh_ "am start -W -n $PKG/.${t}Activity" >/dev/null; sleep 1
+    shot "$tag-own-$(tr '[:upper:]' '[:lower:]' <<<"$t")"
+    ! crashed || { adb_ logcat -b crash -d | tail -60; fail "the app crashed on its $t screen ($tag)"; }
+  done
   return 0
 }
 take_shots() {
   local size look glass lang
   SHOTS="$(dirname "$0")/../smoke-out/shots"; mkdir -p "$SHOTS"
+  adb_ logcat -b crash -c 2>/dev/null || true
+  adb_ root >/dev/null 2>&1 || true; sleep 3; adb_ wait-for-device
+  rooted=0; [ "$(sh_ "id -u")" != 0 ] || rooted=1
   if [ "$SHROUDLY_SHOTS" = only ]; then
     size="${SHROUDLY_SIZE:-1080x2400:420}"
     for look in yes no; do for glass in glass solid; do pages "$size" $look $glass tr; done; done
@@ -1050,7 +1051,6 @@ if [ -n "$RELEASE" ]; then
   adb_ install -g "$OUT/release-test.apk" >/dev/null || fail "the release APK did not install"
   adb_ logcat -b crash -c >/dev/null 2>&1 || true
   # Read whole first: grep -q on a pipe can end the writer early.
-  crashed() { grep -q "$PKG" <<<"$(adb_ logcat -b crash -d 2>/dev/null)"; }
   for look in no yes; do
     sh_ "cmd uimode night $look" >/dev/null 2>&1 || true
     for t in PROTECTION ROUTES STATS LOGS ABOUT; do

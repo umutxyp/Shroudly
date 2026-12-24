@@ -135,5 +135,27 @@ t.ok(/registerOnBackInvokedCallback/.test(back) && /set\(v\) \{ field = v; backH
   t.ok(!packed.length, `Android: no vector packs an arc's flags together${packed.length ? ` (${[...new Set(packed)].join(', ')})` : ''}`);
 }
 
+// Android reads a drawable of the app's own class (<drawable class="...">)
+// with no theme and gives it one afterwards: a class that does not take it
+// then has no glass, and one whose XML names a theme's colour closed the
+// app as it opened.
+{
+  const main = path.join(ROOT, 'android', 'app', 'src', 'main');
+  const dir = path.join(main, 'res', 'drawable');
+  const src = fs.readdirSync(path.join(main, 'java', 'me', 'codeshare', 'shroudly')).filter((f) => f.endsWith('.kt'))
+    .map((f) => fs.readFileSync(path.join(main, 'java', 'me', 'codeshare', 'shroudly', f), 'utf8')).join('\n');
+  const own = new Set();
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.xml'))) {
+    const m = /<drawable[^>]*\sclass="me\.codeshare\.shroudly\.(\w+)"/.exec(fs.readFileSync(path.join(dir, f), 'utf8'));
+    if (m) own.add(m[1]);
+  }
+  const bad = [...own].filter((c) => {
+    const at = src.indexOf(`class ${c} : Drawable()`);
+    const body = at < 0 ? '' : src.slice(at, src.indexOf('\n}\n', at));
+    return !(/override fun canApplyTheme\(\) = true/.test(body) && /override fun applyTheme\(/.test(body) && /TYPE_ATTRIBUTE/.test(body));
+  });
+  t.ok(own.size > 0 && !bad.length, `Android: the app's own drawables take the theme when Android gives it (${[...own].join(', ')}${bad.length ? `; not ${bad.join(', ')}` : ''})`);
+}
+
 console.log(`map-design: ${t.count} passed`);
 process.exit(0);
