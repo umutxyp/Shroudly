@@ -13,6 +13,7 @@ enum Theme {
     static let card = pair(0xFFFFFF, 0x111727)
     /* The chosen accent (Settings, Accent.swift); sky by default. */
     static var accent: Color { Accent.current }
+    static var accentSolid: Color { Accent.solid }
     static let off = Color(white: 0.35)
     static let secondaryText = pair(0x46536B, 0x9AA3B5)
     // Text, its quieter shades, lines, the raised surface, the states and

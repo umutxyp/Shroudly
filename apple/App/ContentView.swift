@@ -862,7 +862,7 @@ struct ContentView: View {
                 #if os(tvOS)
                 // The system's style, for the remote's focus.
                 .buttonStyle(.borderedProminent)
-                .tint(phase == .off ? Theme.accent : Theme.pair(0xEBF0F8, 0x161E30))
+                .tint(phase == .off ? Theme.accentSolid : Theme.pair(0xEBF0F8, 0x161E30))
                 #else
                 .buttonStyle(PowerButtonStyle(filled: phase == .off))
                 #endif
@@ -1033,7 +1033,7 @@ struct PowerButtonStyle: ButtonStyle {
             .foregroundStyle(filled ? Color.white : Theme.text)
             .background(
                 RoundedRectangle(cornerRadius: 11, style: .continuous)
-                    .fill(filled ? Theme.accent : bare ? .clear : Theme.cardRaised)
+                    .fill(filled ? Theme.accentSolid : bare ? .clear : Theme.cardRaised)
             )
             .modifier(Bare(on: bare && !filled))
             .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(filled ? Color.clear : Theme.lineStrong, lineWidth: 1))

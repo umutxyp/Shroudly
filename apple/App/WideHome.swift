@@ -199,7 +199,7 @@ struct SitesPanel: View {
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 30, height: 30)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Theme.accent))
+                .background(RoundedRectangle(cornerRadius: 8).fill(Theme.accentSolid))
             VStack(alignment: .leading, spacing: 1) {
                 Text(tr("autoRowTitle")).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Theme.text)
                 Text(tr("autoRowDesc")).font(.system(size: 12)).foregroundStyle(Theme.secondaryText)

@@ -102,6 +102,20 @@ for (const dir of ['App', 'Shared']) {
 }
 t.ok(!missing.length, `Apple: every key a tr(a ? "x" : "y") names is in Localizable.strings${missing.length ? ` (${missing.slice(0, 5).join(', ')})` : ''}`);
 
+// One look on every device: the blue everything starts with is the same on
+// the desktop, on Apple's and on Android's (the phones had kept the older one).
+{
+  const css = read('app', 'globals.css');
+  const [dark, light] = [...css.matchAll(/^\s*--accent:\s*#([0-9a-f]{6})/gmi)].map((m) => m[1].toUpperCase());
+  const [solid] = [...css.matchAll(/^\s*--accent-solid:\s*#([0-9a-f]{6})/gmi)].map((m) => m[1].toUpperCase());
+  const swift = read('apple', 'App', 'Accent.swift');
+  const night = read('android', 'app', 'src', 'main', 'res', 'values-night', 'accents.xml').split('Accent.Teal')[0];
+  const day = read('android', 'app', 'src', 'main', 'res', 'values', 'accents.xml').split('Accent.Teal')[0];
+  t.ok(swift.includes(`("sky", Theme.pair(0x${light}, 0x${dark}))`) && swift.includes(`0x${solid})`)
+    && night.includes(`<item name="accent">#FF${dark}<`) && night.includes(`<item name="accentButtonStart">#FF${solid}<`)
+    && day.includes(`<item name="accent">#FF${light}<`), `the same blue on every device (#${dark}, #${light}; buttons #${solid})`);
+}
+
 // Android and Apple lay a text out by its first letter: a sentence of a
 // right-to-left language beginning with "Shroudly" needs the mark before it
 // (gen-strings.js, both), or its words stand in the wrong order.
