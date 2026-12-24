@@ -117,6 +117,8 @@
     <string name="appSection">መተግበሪያ</string>
     <string name="autoRawBlocked">ይህ አውታረ መረብ የ{app} መተግበሪያን ግንኙነቶች ያስቆማል፣ ከShroudly ዘዴዎችም አንዱም አላለፈም። በ{app} መተግበሪያ ውስጥ ያለውን የፕሮክሲ ቅንብር ወይም VPN ይጠቀሙ።</string>
     <string name="autoRawUnreachable">የ{app} መተግበሪያ ወደ አገልጋዮቹ መድረስ አይችልም፤ ይህ አውታረ መረብ አድራሻዎቻቸውን ያግዳል፣ Shroudly ደግሞ ሌላ ቦታ ያለ አገልጋይ ከሌለው ይህን ማለፍ አይችልም። በ{app} መተግበሪያ ውስጥ ያለውን የፕሮክሲ ቅንብር ወይም VPN ይጠቀሙ።</string>
+    <string name="autoRowDesc">ለእያንዳንዱ ጣቢያ የሚሠራው መንገድ</string>
+    <string name="autoRowTitle">ራስ-ሰር</string>
     <string name="bypassed">የታለፉ</string>
     <string name="connections">ግንኙነቶች</string>
     <string name="connsAdAllow">ፍቀድ</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">አቁም</string>
     <string name="protected_">ተጠብቋል</string>
     <string name="protectionStopped">ጥበቃ ቆሟል</string>
+    <string name="recentSites">የቅርብ ጊዜ ጣቢያዎች</string>
     <string name="rememberedDesc">ጥበቃ ከጀመረ በኋላ የተከፈቱ ጣቢያዎች፣ እና የእያንዳንዳቸው መንገድ።</string>
     <string name="rememberedEmpty">እስካሁን Shroudly የሚያስፈልገው ጣቢያ የለም። አንድ ጣቢያ ይክፈቱ፣ እዚህ ይታያል።</string>
     <string name="rememberedTitle">ጣቢያዎች በመንገድ</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">በእያንዳንዱ መስመር አንድ ዶሜይን። ንዑስ ዶሜይኖች በራስ-ሰር ይካተታሉ (discord.com cdn.discord.comንም ያካትታል)።</string>
     <string name="siteListLabel">በShroudly በኩል የሚያልፉ ድረ-ገጾች</string>
     <string name="siteOpenNow">አሁን ክፍት</string>
+    <string name="sitesAll">ሁሉም</string>
+    <string name="sitesBypassed">እገዳ የተነሳላቸው</string>
+    <string name="sitesConnections">ግንኙነቶች</string>
+    <string name="sitesNoneMatch">የሚዛመድ ጣቢያ የለም።</string>
     <string name="sitesOpenFrom">ጣቢያዎች ከዚህ ይከፈታሉ</string>
+    <string name="sitesSearch">ጣቢያዎችን ይፈልጉ</string>
     <string name="sitesSeeIp">ጣቢያዎች የሚያዩት አድራሻ</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">ሳንሱር ባለባቸው አገሮች ያሉ ሰዎችን እርዳ</string>

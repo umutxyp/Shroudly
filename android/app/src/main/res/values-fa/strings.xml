@@ -117,6 +117,8 @@
     <string name="appSection">برنامه</string>
     <string name="autoRawBlocked">این شبکه اتصال‌های برنامهٔ {app} را متوقف می‌کند و هیچ‌یک از روش‌های Shroudly از آن عبور نکرد. از تنظیم پراکسی خودِ برنامهٔ {app} یا یک VPN استفاده کنید.</string>
     <string name="autoRawUnreachable">برنامهٔ {app} نمی‌تواند به سرورهایش برسد: این شبکه نشانی‌های آن‌ها را مسدود کرده و Shroudly بدون سروری در جای دیگر نمی‌تواند از این مانع بگذرد. از تنظیم پراکسی خودِ برنامهٔ {app} یا یک VPN استفاده کنید.</string>
+    <string name="autoRowDesc">راهی که برای هر سایت جواب می‌دهد</string>
+    <string name="autoRowTitle">خودکار</string>
     <string name="bypassed">دورزده‌شده</string>
     <string name="connections">اتصال‌ها</string>
     <string name="connsAdAllow">اجازه دادن</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">توقف</string>
     <string name="protected_">محافظت‌شده</string>
     <string name="protectionStopped">محافظت متوقف شد</string>
+    <string name="recentSites">سایت‌های اخیر</string>
     <string name="rememberedDesc">سایت‌هایی که از شروع محافظت باز شده‌اند و راه هر کدام.</string>
     <string name="rememberedEmpty">هنوز هیچ سایتی به Shroudly نیاز نداشته است. سایتی باز کنید تا اینجا دیده شود.</string>
     <string name="rememberedTitle">سایت‌ها بر اساس راه</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">در هر خط یک دامنه. زیردامنه‌ها خودکار شامل می‌شوند (discord.com شامل cdn.discord.com هم می‌شود).</string>
     <string name="siteListLabel">سایت‌هایی که از Shroudly عبور می‌کنند</string>
     <string name="siteOpenNow">اکنون باز</string>
+    <string name="sitesAll">همه</string>
+    <string name="sitesBypassed">رفع‌مسدودشده</string>
+    <string name="sitesConnections">اتصال‌ها</string>
+    <string name="sitesNoneMatch">سایتی پیدا نشد.</string>
     <string name="sitesOpenFrom">سایت‌ها از اینجا باز می‌شوند</string>
+    <string name="sitesSearch">جست‌وجوی سایت</string>
     <string name="sitesSeeIp">نشانی‌ای که سایت‌ها می‌بینند</string>
     <string name="sitesTor">تور</string>
     <string name="snowflake">کمک به مردم کشورهای سانسورشده</string>

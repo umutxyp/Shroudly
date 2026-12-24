@@ -175,7 +175,12 @@ if [ "$("$ADB" -s "$SERIAL" get-state 2>/dev/null)" = device ]; then
 else
   say "AVD $AVD from $IMAGE"
   echo no | "$AVDMANAGER" create avd -n "$AVD" -k "$IMAGE" --force >/dev/null
-  "$EMULATOR" -avd "$AVD" -port "$PORT" -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \
+  # The screenshots need a screen as big as a tablet's: Android draws no more
+  # than twice the real one, and a picture is only as sharp as it. The checks
+  # run at the usual 320x640 all the same (below).
+  SKIN=""; [ "${SHROUDLY_SHOTS:-0}" = 1 ] && SKIN="-skin 1600x2560"
+  # shellcheck disable=SC2086
+  "$EMULATOR" -avd "$AVD" $SKIN -port "$PORT" -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \
     -no-snapshot -no-metrics > "$OUT/emulator.txt" 2>&1 &
   EMU_PID=$!
   say "booting (pid $EMU_PID)"
@@ -184,6 +189,7 @@ fi
 boot_done() { [ "$(sh_ getprop sys.boot_completed)" = 1 ]; }
 wait_for 600 boot_done || fail "emulator did not finish booting"
 say "booted: $(sh_ getprop ro.build.fingerprint)"
+[ "${SHROUDLY_SHOTS:-0}" = 1 ] && sh_ "wm size 320x640; wm density 160" >/dev/null
 SDK="$(sh_ getprop ro.build.version.sdk | tr -dc 0-9)"
 # Android 8 has netcat in toybox but no "nc" of its own.
 NC="$(sh_ 'command -v nc >/dev/null 2>&1 && echo nc || echo toybox nc')"
@@ -927,7 +933,7 @@ say "a long press on the Quick Settings tile opens Shroudly's window"
 
 # ── Screenshots for a layout review (SHROUDLY_SHOTS=1) ─────────────────────
 # Protection on, then the main screen (top and scrolled), Settings,
-# Connections and Follow on a small phone, a usual phone and a tablet, in
+# Connections and Follow on a small phone, a usual phone and a tablet upright and on its side, in
 # English, Turkish, Persian (right to left) and German, in the phone's light
 # and dark look (the app follows it), and with large text.
 # Pictures only: nothing is checked here (android/smoke-out/shots).
@@ -936,9 +942,11 @@ if [ "${SHROUDLY_SHOTS:-0}" = 1 ]; then
   ctl start; sleep 8
   shot() { sleep 2; adb_ exec-out screencap -p > "$out/$1.png" 2>/dev/null || true; }
   tap_id() { ui_has "resource-id=\"$PKG:id/$1\"" || return 1; sh_ "input tap $(ui_center "resource-id=\"$PKG:id/$1\"")" >/dev/null; sleep 2; }
-  scroll_down() { sh_ "input swipe 540 1500 540 400 400" >/dev/null; }
-  for size in "720x1280:320" "1080x2400:420" "1600x2560:320"; do
+  # Up the middle of the page, whatever the size (w, h: the screen's).
+  scroll_down() { sh_ "input swipe $((w / 2)) $((h * 7 / 10)) $((w / 2)) $((h * 2 / 10)) 400" >/dev/null; }
+  for size in "720x1280:320" "1080x2400:420" "1600x2560:320" "2560x1600:320"; do
     sh_ "wm size ${size%%:*}; wm density ${size##*:}" >/dev/null
+    w=${size%%x*}; h=${size#*x}; h=${h%%:*}
     for look in no yes; do
     sh_ "cmd uimode night $look" >/dev/null 2>&1
     for lang in en tr fa de; do
@@ -958,14 +966,14 @@ if [ "${SHROUDLY_SHOTS:-0}" = 1 ]; then
       # Back to the top with swipes from the middle: one from the top edge
       # pulls the notification shade down on Android 15 and later, where the
       # window is drawn under the status bar.
-      for _ in 1 2 3; do sh_ "input swipe 160 500 160 1100 200" >/dev/null; done
+      for _ in 1 2 3; do sh_ "input swipe $((w / 2)) $((h * 4 / 10)) $((w / 2)) $((h * 8 / 10)) 200" >/dev/null; done
       sh_ "cmd statusbar collapse" >/dev/null 2>&1
       tap_id "settingsTop" && shot "$tag-settings"; sh_ "input keyevent KEYCODE_BACK" >/dev/null; sleep 1
     done
     done
   done
   sh_ "cmd uimode night no" >/dev/null 2>&1
-  sh_ "wm size 1080x2400; wm density 420; settings put system font_scale 1.3" >/dev/null
+  sh_ "wm size 1080x2400; wm density 420; settings put system font_scale 1.3" >/dev/null; w=1080; h=2400
   sh_ "cmd locale set-app-locales $PKG --locales en" >/dev/null 2>&1
   sh_ "am force-stop $PKG" >/dev/null; ctl start; sleep 4
   sh_ "am start -W -n $PKG/.MainActivity" >/dev/null; shot "large-text-main"; scroll_down; shot "large-text-main-scrolled"

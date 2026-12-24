@@ -96,7 +96,7 @@ class FollowActivity : Activity() {
         val frame = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(getColor(R.color.bg)) }
         // The B design: no bar over the page, the page has its title.
         frame.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-        frame.addView(Chrome.bottomBar(this, Chrome.Tab.FOLLOW) { Chrome.go(this, it) })
+        Chrome.addTabs(this, frame, Chrome.Tab.FOLLOW) { Chrome.go(this, it) }
         setContentView(frame)
         Tv.rings(window)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

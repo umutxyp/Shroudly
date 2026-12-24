@@ -117,6 +117,8 @@
     <string name="appSection">اپلیکېشن</string>
     <string name="autoRawBlocked">دا شبکه د {app} اپ اړیکې دروي، او د Shroudly هېڅ تخنیک بریالی نه شو. د {app} اپ خپل پراکسي تنظیم یا VPN وکاروئ.</string>
     <string name="autoRawUnreachable">{app} اپ خپلو سرورونو ته نه شي رسېدلی: دا شبکه د هغوی پتې بندوي، او Shroudly له بل ځای څخه د سرور پرته له دې خنډه نه شي تېرېدلی. د {app} اپ خپل پراکسي تنظیم یا VPN وکاروئ.</string>
+    <string name="autoRowDesc">هغه لار چې د هر سایټ لپاره کار کوي</string>
+    <string name="autoRowTitle">خپلکاري</string>
     <string name="bypassed">خلاص شوي</string>
     <string name="connections">اړیکې</string>
     <string name="connsAdAllow">پرېږده</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">درول</string>
     <string name="protected_">خوندي</string>
     <string name="protectionStopped">ساتنه ودرول شوه</string>
+    <string name="recentSites">وروستي سایټونه</string>
     <string name="rememberedDesc">هغه سایټونه چې د ساتنې له پیل راهیسې پرانیستل شوي، او د هر یوه لار.</string>
     <string name="rememberedEmpty">تر اوسه هیڅ سایټ Shroudly ته اړتیا نه درلوده. یو سایټ پرانیزئ، دلته به ښکاره شي.</string>
     <string name="rememberedTitle">سایټونه د لار له مخې</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">په هره کرښه کې یو ډومېن. فرعي ډومېنونه په اتومات ډول شاملېږي (discord.com، cdn.discord.com هم رانغاړي).</string>
     <string name="siteListLabel">هغه سایټونه چې د Shroudly له لارې ځي</string>
     <string name="siteOpenNow">اوس پرانیستی</string>
+    <string name="sitesAll">ټول</string>
+    <string name="sitesBypassed">خلاص شوي</string>
+    <string name="sitesConnections">اړیکې</string>
+    <string name="sitesNoneMatch">هیڅ سایټ سمون نه خوري.</string>
     <string name="sitesOpenFrom">سایټونه له دې ځایه پرانیستل کېږي</string>
+    <string name="sitesSearch">سایټ ولټوئ</string>
     <string name="sitesSeeIp">هغه پته چې سایټونه یې ویني</string>
     <string name="sitesTor">تور</string>
     <string name="snowflake">په سانسور شویو هېوادونو کې خلکو سره مرسته</string>

@@ -117,6 +117,8 @@
     <string name="appSection">ایپلیکیشن</string>
     <string name="autoRawBlocked">یہ نیٹ ورک {app} ایپ کے کنکشنز روک دیتا ہے، اور Shroudly کی کوئی بھی تکنیک کامیاب نہیں ہوئی۔ {app} ایپ کی اپنی پراکسی ترتیب یا کوئی VPN استعمال کریں۔</string>
     <string name="autoRawUnreachable">{app} ایپ اپنے سرورز تک نہیں پہنچ سکتی: یہ نیٹ ورک ان کے پتے بلاک کرتا ہے، اور Shroudly کسی دوسری جگہ کے سرور کے بغیر اس رکاوٹ کو پار نہیں کر سکتا۔ {app} ایپ کی اپنی پراکسی ترتیب یا کوئی VPN استعمال کریں۔</string>
+    <string name="autoRowDesc">وہ راستہ جو ہر سائٹ کے لیے کام کرے</string>
+    <string name="autoRowTitle">خودکار</string>
     <string name="bypassed">بائی پاس شدہ</string>
     <string name="connections">کنکشنز</string>
     <string name="connsAdAllow">اجازت دیں</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">روکیں</string>
     <string name="protected_">محفوظ</string>
     <string name="protectionStopped">تحفظ بند ہو گیا</string>
+    <string name="recentSites">حالیہ سائٹس</string>
     <string name="rememberedDesc">تحفظ شروع ہونے کے بعد کھلنے والی سائٹس، اور ہر ایک کا راستہ۔</string>
     <string name="rememberedEmpty">ابھی تک کسی سائٹ کو Shroudly کی ضرورت نہیں پڑی۔ کوئی سائٹ کھولیں، وہ یہاں دکھے گی۔</string>
     <string name="rememberedTitle">راستے کے حساب سے سائٹس</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">ہر لائن میں ایک ڈومین۔ سب ڈومینز خودبخود شامل ہیں (discord.com میں cdn.discord.com بھی آتا ہے)۔</string>
     <string name="siteListLabel">Shroudly سے گزرنے والی سائٹس</string>
     <string name="siteOpenNow">ابھی کھلی</string>
+    <string name="sitesAll">سب</string>
+    <string name="sitesBypassed">ان بلاک شدہ</string>
+    <string name="sitesConnections">کنکشنز</string>
+    <string name="sitesNoneMatch">کوئی سائٹ نہیں ملی۔</string>
     <string name="sitesOpenFrom">سائٹس یہاں سے کھلتی ہیں</string>
+    <string name="sitesSearch">سائٹس تلاش کریں</string>
     <string name="sitesSeeIp">وہ پتہ جو سائٹس دیکھتی ہیں</string>
     <string name="sitesTor">ٹور</string>
     <string name="snowflake">سنسر والے ملکوں کے لوگوں کی مدد کریں</string>

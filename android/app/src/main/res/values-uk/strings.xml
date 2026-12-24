@@ -117,6 +117,8 @@
     <string name="appSection">Програма</string>
     <string name="autoRawBlocked">Ця мережа обриває з’єднання застосунку {app}, і жодна з технік Shroudly не пройшла. Скористайтеся налаштуванням проксі в самому застосунку {app} або VPN.</string>
     <string name="autoRawUnreachable">Застосунок {app} не може з’єднатися зі своїми серверами: ця мережа блокує їхні адреси, і без сервера деінде Shroudly не може це обійти. Скористайтеся налаштуванням проксі в самому застосунку {app} або VPN.</string>
+    <string name="autoRowDesc">Спосіб, що працює для кожного сайту</string>
+    <string name="autoRowTitle">Автоматично</string>
     <string name="bypassed">Обійдено</string>
     <string name="connections">З’єднання</string>
     <string name="connsAdAllow">Пропустити</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">Вимкнути</string>
     <string name="protected_">Захищено</string>
     <string name="protectionStopped">Захист вимкнено</string>
+    <string name="recentSites">Нещодавні сайти</string>
     <string name="rememberedDesc">Сайти, відкриті від початку захисту, і спосіб для кожного.</string>
     <string name="rememberedEmpty">Поки жодному сайту не знадобився Shroudly. Відкрийте сайт, і він з\'явиться тут.</string>
     <string name="rememberedTitle">Сайти за способом</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">Один домен на рядок. Піддомени враховуються автоматично (discord.com охоплює й cdn.discord.com).</string>
     <string name="siteListLabel">Сайти, що йдуть через Shroudly</string>
     <string name="siteOpenNow">відкрито зараз</string>
+    <string name="sitesAll">Усі</string>
+    <string name="sitesBypassed">Розблоковані</string>
+    <string name="sitesConnections">З’єднання</string>
+    <string name="sitesNoneMatch">Немає відповідних сайтів.</string>
     <string name="sitesOpenFrom">Сайти відкриваються звідси</string>
+    <string name="sitesSearch">Пошук сайтів</string>
     <string name="sitesSeeIp">Адреса, яку бачать сайти</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Допомагати людям у країнах із цензурою</string>

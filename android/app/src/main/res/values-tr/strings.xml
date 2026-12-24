@@ -117,6 +117,8 @@
     <string name="appSection">Uygulama</string>
     <string name="autoRawBlocked">Bu ağ {app} bağlantılarını durduruyor ve Shroudly\'nin tekniklerinden hiçbiri geçemedi. {app} uygulamasının kendi proxy ayarını ya da bir VPN kullan.</string>
     <string name="autoRawUnreachable">{app} sunucularına ulaşamıyor: bu ağ o adresleri engelliyor ve Shroudly başka bir yerde sunucu olmadan bunu aşamaz. {app} uygulamasının kendi proxy ayarını ya da bir VPN kullan.</string>
+    <string name="autoRowDesc">Her site için işe yarayan yol</string>
+    <string name="autoRowTitle">Otomatik</string>
     <string name="bypassed">Atlatılan</string>
     <string name="connections">Bağlantılar</string>
     <string name="connsAdAllow">İzin ver</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">Durdur</string>
     <string name="protected_">Korunuyor</string>
     <string name="protectionStopped">Koruma durduruldu</string>
+    <string name="recentSites">Son açılan siteler</string>
     <string name="rememberedDesc">Koruma başladığından beri açılan siteler ve her birinin geçtiği yol.</string>
     <string name="rememberedEmpty">Henüz Shroudly\'ye ihtiyaç duyan bir site olmadı. Bir site aç, burada görünür.</string>
     <string name="rememberedTitle">Sitelere göre yollar</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">Her satıra bir alan adı. Alt alan adları otomatik dahildir (discord.com, cdn.discord.com’u da kapsar).</string>
     <string name="siteListLabel">Shroudly üzerinden geçecek siteler</string>
     <string name="siteOpenNow">şu an açık</string>
+    <string name="sitesAll">Tümü</string>
+    <string name="sitesBypassed">Atlatılan</string>
+    <string name="sitesConnections">Bağlantılar</string>
+    <string name="sitesNoneMatch">Uyan site yok.</string>
     <string name="sitesOpenFrom">Siteler buradan açılıyor</string>
+    <string name="sitesSearch">Site ara</string>
     <string name="sitesSeeIp">Sitelerin gördüğü adres</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Sansürlü ülkelerdeki insanlara yardım et</string>

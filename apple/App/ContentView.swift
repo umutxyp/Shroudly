@@ -37,10 +37,6 @@ struct ContentView: View {
     // Apple TV's tab along the top.
     @State private var tvTab = 0
     #endif
-    #if os(macOS)
-    // The window following the system's sidebar of tabs (macOS 15 and later).
-    @State private var fit = MacWindowFit()
-    #endif
     // Read so the switch takes a new accent at once.
     @AppStorage(Accent.key) private var accentId = Accent.defaultId
     @AppStorage(Accent.followKey) private var accentFollows = false
@@ -54,9 +50,8 @@ struct ContentView: View {
     var body: some View {
         layout
         #if os(macOS)
-        // The page as the desktop's window, with room for the sidebar.
-        .frame(minWidth: 360, idealWidth: 460 + (MacWindowFit.hasSidebar ? 220 : 0),
-               maxWidth: 720 + (MacWindowFit.hasSidebar ? 220 : 0))
+        // As the desktop's window: any size, the wide design from 980.
+        .frame(minWidth: 460, maxWidth: .infinity)
         #endif
         .noticeCover(isPresented: $showNotice) {
             NoticeView {
@@ -217,11 +212,52 @@ struct ContentView: View {
                 .tabItem { Image(systemName: "info.circle").accessibilityLabel(tr("navInfo")) }.tag(5)
         }
         #else
-        // iPhone, iPad and the Mac: the system's own tabs, Liquid Glass on
-        // iOS, iPadOS and macOS 26: along the bottom on iPhone (icons only,
-        // press and slide along them as in Apple's apps), a bar that turns
-        // into a sidebar on iPad, the sidebar on the Mac. Each tab keeps
-        // the desktop's header over its page.
+        // The Mac, and an iPad with the room for it: the desktop's window, the
+        // pages on a rail at the side, and on Protection the sites beside the
+        // map. iPhone and an iPad's narrow window: the system's own tabs
+        // along the bottom, Liquid Glass on iOS 26 (icons only on iPhone,
+        // press and slide along them as in Apple's apps).
+        GeometryReader { g in
+            if Self.railed(g.size.width) {
+                HStack(spacing: 0) {
+                    tabScreen(tab, room: g.size.width).id(tab)
+                    Rectangle().fill(Theme.line).frame(width: 1).ignoresSafeArea()
+                    SideRail(tab: $tab, modes: railModes)
+                        .background(Theme.card.ignoresSafeArea())
+                }
+            } else {
+                bottomTabs
+            }
+        }
+        #endif
+    }
+
+    #if !os(tvOS)
+    /* The desktop's rail: always on the Mac, on an iPad from its width. */
+    static func railed(_ width: CGFloat) -> Bool {
+        #if os(macOS)
+        true
+        #else
+        pad && width >= 700
+        #endif
+    }
+    /* The sites beside the map, as the desktop's wide window. */
+    static func wide(_ width: CGFloat) -> Bool { railed(width) && width >= 980 }
+
+    /* The quick switches under the rail's pages (the narrow page's chips). */
+    private var railModes: [SideRail.Mode] {
+        let _ = chipTick
+        var m = [SideRail.Mode(id: "ads", title: tr("modeAds"), symbol: "shield.slash", on: adBlock) {
+            adBlock.toggle()
+            controller.adblockChanged()
+        }]
+        #if os(macOS)
+        m.append(SideRail.Mode(id: "tor", title: tr("sitesTor"), symbol: "globe", on: torLastResort) { setTorLastResort(!torLastResort) })
+        #endif
+        return m
+    }
+
+    @ViewBuilder private var bottomTabs: some View {
         if #available(iOS 18.0, macOS 15.0, *) {
             TabView(selection: $tab) {
                 ForEach(MainTab.shown, id: \.self) { t in
@@ -237,8 +273,8 @@ struct ContentView: View {
                 }
             }
         }
-        #endif
     }
+    #endif
 
     #if os(tvOS)
     /* Apple TV's Protection, as on every other screen (the map design: the
@@ -293,16 +329,9 @@ struct ContentView: View {
     enum MainTab: CaseIterable {
         case protection, routes, stats, logs, settings, follow, about
 
-        /* The tabs at the bottom on iPhone and iPad, as the desktop's
-         * narrow window: About and Follow are rows of Settings there. The
-         * Mac's sidebar has all seven, as the desktop's rail. */
-        static var shown: [MainTab] {
-            #if os(iOS)
-            return [.protection, .routes, .stats, .logs, .settings]
-            #else
-            return allCases
-            #endif
-        }
+        /* The tabs at the bottom, as the desktop's narrow window: About and
+         * Follow are rows of Settings there. The rail has all seven. */
+        static let shown: [MainTab] = [.protection, .routes, .stats, .logs, .settings]
 
         /* SF Symbols for the desktop's lucide icons (components/icons.js). */
         var icon: String {
@@ -332,20 +361,16 @@ struct ContentView: View {
 
     /* One tab: its page, in a stack of its own (what a page opens stays in
      * its tab). */
-    private func tabScreen(_ t: MainTab) -> some View {
+    private func tabScreen(_ t: MainTab, room: CGFloat? = nil) -> some View {
         NavigationStack {
             ZStack {
                 Theme.background.ignoresSafeArea()
                 // The B design: no bar over the pages, each has its title.
-                page(t).frame(maxWidth: .infinity, maxHeight: .infinity)
+                page(t, room: room).frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .navigationTitle("Shroudly")
             #if os(iOS)
             .toolbar(.hidden, for: .navigationBar)
-            #endif
-            #if os(macOS)
-            // The window follows the sidebar (MacWindowFit), once it is there.
-            .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { fit.attach() } }
             #endif
         }
     }
@@ -366,20 +391,18 @@ struct ContentView: View {
         #endif
     }
 
-    @ViewBuilder private func page(_ t: MainTab) -> some View {
+    /* room: the window's width when the rail is at its side. */
+    @ViewBuilder private func page(_ t: MainTab, room: CGFloat?) -> some View {
         switch t {
-        case .protection: home
+        case .protection:
+            if let room, Self.wide(room) { wideHome(room) } else { home(chips: room == nil) }
         case .routes: RoutesView(watch: watch).pageWidth()
         case .stats:
             StatsPage(on: phase == .on, since: watch.preview ? Self.previewSince : controller.connectedSince,
                       stats: watch.preview ? Self.previewStats : stats)
         case .settings:
-            #if os(iOS)
-            // About and Follow: Settings' rows on iPhone and iPad.
-            SettingsView(more: true).pageWidth()
-            #else
-            SettingsView().pageWidth()
-            #endif
+            // About and Follow: Settings' rows where there is no rail.
+            SettingsView(more: room == nil).pageWidth()
         case .logs: LogsView().pageWidth()
         case .follow: titled(tr("navFollow")) { FollowView() }
         case .about: titled(tr("navInfo")) { AboutView().pageWidth() }
@@ -409,7 +432,7 @@ struct ContentView: View {
      * stand on a card at the top with three numbers while it works, the
      * one card with something to say, the quick switches, and at the
      * bottom where sites open from, with Start / Stop. */
-    private var home: some View {
+    private func home(chips: Bool) -> some View {
         GeometryReader { screen in
             ZStack {
                 WorldMap(home: watch.home, to: phase == .on ? watch.exitCc : nil, tone: mapTone, zoom: Self.pad ? 3.6 : 4.2, crowd: crowd)
@@ -426,7 +449,8 @@ struct ContentView: View {
                             }
                             .buttonStyle(.plain)
                         }
-                        quickChips
+                        // On the rail when there is one.
+                        if chips { quickChips }
                         Spacer(minLength: 120)
                         placeCard
                         footer
@@ -438,6 +462,92 @@ struct ContentView: View {
                     .frame(minHeight: screen.size.height)
                 }
                 .macScrollBarHidden()
+            }
+        }
+    }
+
+    /* The Protection tab in a wide window, as the desktop's: the sites, then
+     * the map with the place, the state and the one button over it, and how
+     * it is going along the bottom while it works. */
+    private func wideHome(_ room: CGFloat) -> some View {
+        let working = phase == .on && mapTone == .on
+        let band: Color = mapTone == .on ? Theme.ok : mapTone == .warn || phase == .off ? Theme.warn : Theme.secondaryText
+        let line = controller.notice ?? (phase == .off ? "" : homeLine)
+        let glow: Color = mapTone == .on ? Theme.ok : mapTone == .warn ? Theme.warn : Theme.mapSea
+        return HStack(spacing: 0) {
+            SitesPanel(on: phase == .on, preview: watch.preview)
+                .frame(width: 300)
+                .background(Theme.card.ignoresSafeArea())
+            Rectangle().fill(Theme.line).frame(width: 1).ignoresSafeArea()
+            ZStack {
+                WorldMap(home: watch.home, to: phase == .on ? watch.exitCc : nil, tone: mapTone, zoom: 3.4, crowd: crowd)
+                    .ignoresSafeArea()
+                LinearGradient(colors: [glow.opacity(mapTone == .off ? 0.78 : 0.14), .clear], startPoint: .top, endPoint: .center)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                VStack(spacing: 14) {
+                    VStack(spacing: 8) {
+                        HStack(spacing: 10) {
+                            if let f = WorldMap.flag(watch.home) { Text(f) } else { Image(systemName: "globe").foregroundStyle(Theme.faintText) }
+                            Text(WorldMap.name(watch.home) ?? tr("unknownPlace")).foregroundStyle(Theme.text).lineLimit(1)
+                        }
+                        .font(.system(size: 22, weight: .semibold))
+                        HStack(spacing: 6) {
+                            Image(systemName: working ? "checkmark.shield" : "shield").foregroundStyle(band)
+                            (Text(title).foregroundColor(band) + Text(netName.map { " · \($0)" } ?? "").foregroundColor(Theme.secondaryText))
+                                .accessibilityAddTraits(.isHeader)
+                        }
+                        .font(.system(size: 13.5, weight: .semibold))
+                        if !line.isEmpty {
+                            Text(line)
+                                .font(.system(size: 13))
+                                .foregroundStyle(controller.notice == nil ? Theme.secondaryText : Theme.warn)
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: 460)
+                        }
+                        if controller.vpnNotAllowed {
+                            Link(tr("appleInstallHelp"), destination: VpnErrors.installHelp).font(.callout.weight(.semibold))
+                        }
+                        Button { toggle() } label: {
+                            HStack(spacing: 8) {
+                                if phase == .starting || phase == .stopping { ProgressView().controlSize(.small) }
+                                Text(buttonTitle)
+                            }
+                            .font(.system(size: 14, weight: .semibold))
+                            .padding(.horizontal, 24)
+                            .frame(minHeight: Self.compact ? 36 : 44)
+                        }
+                        .buttonStyle(PowerButtonStyle(filled: phase == .off))
+                        .disabled(phase == .stopping)
+                        .accessibilityLabel(phase == .off ? tr("start") : tr("stop"))
+                        .padding(.top, 4)
+                        #if os(iOS)
+                        .onChange(of: controller.phase) { new in
+                            if new == .on { Feel.on() } else if new == .off { Feel.off() }
+                        }
+                        #endif
+                    }
+                    card.frame(maxWidth: 520)
+                    if Report.offered(faultAt: reportFaultAt) {
+                        NavigationLink { ReportView(watch: watch).pageWidth().background(Theme.background.ignoresSafeArea()) } label: {
+                            Label(tr("reportLink"), systemImage: "ladybug")
+                                .font(.system(size: 13, weight: .medium))
+                                .foregroundStyle(Theme.secondaryText)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    Spacer(minLength: 20)
+                    if working {
+                        StatusStrip(since: watch.preview ? Self.previewSince : controller.connectedSince, opened: openedNow,
+                                    address: watch.exitCc != nil ? watch.exit ?? tr("yourOwnIp") : tr("yourOwnIp"),
+                                    technique: (watch.preview ? "tlsrec" : controller.lastOpened?.strategy).flatMap { $0.isEmpty ? nil : $0 } ?? "—",
+                                    stats: watch.preview ? Self.previewStats : stats, roomy: room >= 1300)
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 22)
+                .padding(.bottom, 18)
             }
         }
     }
@@ -1182,71 +1292,6 @@ private struct TabBarMinimize: ViewModifier {
         #else
         content
         #endif
-    }
-}
-#endif
-
-#if os(macOS)
-/* The Mac's window follows the sidebar: hidden with its button, the window
- * narrows by the sidebar's width instead of the page widening; shown again,
- * it widens back as the sidebar slides in, the page staying as it was. The
- * sidebar is AppKit's (NSSplitViewItem), watched as it collapses. A sidebar
- * that folds away because the user drags the window narrower is left so. */
-final class MacWindowFit {
-    static var hasSidebar: Bool {
-        if #available(macOS 15.0, *) { return true }
-        return false
-    }
-
-    private var watch: NSKeyValueObservation?
-    private var width: CGFloat = 0
-
-    /* Find the window's sidebar and follow it (once, when it is there). */
-    func attach() {
-        guard Self.hasSidebar, watch == nil else { return }
-        guard let win = NSApp.windows.first(where: { $0.identifier?.rawValue.hasPrefix("shroudly-window") == true && $0.isVisible }) ?? NSApp.mainWindow,
-              let root = win.contentView, let item = Self.sidebarItem(in: root) else { return }
-        if !item.isCollapsed { width = item.viewController.view.frame.width }
-        watch = item.observe(\.isCollapsed, options: [.new]) { [weak self, weak win] item, change in
-            guard let self, let win, let collapsed = change.newValue else { return }
-            DispatchQueue.main.async { self.follow(win, item, collapsed) }
-        }
-    }
-
-    private func follow(_ win: NSWindow, _ item: NSSplitViewItem, _ collapsed: Bool) {
-        // Folded by a narrower window: nothing to follow.
-        guard !win.inLiveResize else { return }
-        if collapsed {
-            if width <= 0 { width = 220 }
-        } else {
-            let w = item.viewController.view.frame.width
-            if w > 60 { width = w } else if width <= 0 { width = 220 }
-        }
-        var frame = win.frame
-        frame.size.width += collapsed ? -width : width
-        NSAnimationContext.runAnimationGroup { ctx in
-            ctx.duration = 0.25
-            ctx.allowsImplicitAnimation = true
-            win.animator().setFrame(frame, display: true)
-        }
-        // The width it settles at, for the next time.
-        if !collapsed {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
-                let w = item.viewController.view.frame.width
-                if w > 60 { self?.width = w }
-            }
-        }
-    }
-
-    private static func sidebarItem(in view: NSView) -> NSSplitViewItem? {
-        if let split = view as? NSSplitView, let vc = split.delegate as? NSSplitViewController,
-           let item = vc.splitViewItems.first(where: { $0.behavior == .sidebar }) {
-            return item
-        }
-        for sub in view.subviews {
-            if let item = sidebarItem(in: sub) { return item }
-        }
-        return nil
     }
 }
 #endif

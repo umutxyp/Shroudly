@@ -117,6 +117,8 @@
     <string name="appSection">التطبيق</string>
     <string name="autoRawBlocked">تمنع هذه الشبكة اتصالات تطبيق {app}، ولم ينجح أي أسلوب من أساليب Shroudly في تجاوز ذلك. استخدم إعداد الوكيل الخاص بتطبيق {app} أو VPN.</string>
     <string name="autoRawUnreachable">لا يستطيع تطبيق {app} الوصول إلى خوادمه: هذه الشبكة تحجب عناوينها، ولا يستطيع Shroudly تجاوز ذلك دون خادم في مكان آخر. استخدم إعداد الوكيل الخاص بتطبيق {app} أو VPN.</string>
+    <string name="autoRowDesc">الطريق الذي ينجح مع كل موقع</string>
+    <string name="autoRowTitle">تلقائي</string>
     <string name="bypassed">تم تجاوزها</string>
     <string name="connections">الاتصالات</string>
     <string name="connsAdAllow">اسمح بالمرور</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">إيقاف</string>
     <string name="protected_">محمي</string>
     <string name="protectionStopped">توقفت الحماية</string>
+    <string name="recentSites">المواقع الأخيرة</string>
     <string name="rememberedDesc">المواقع التي فُتحت منذ بدء الحماية، والطريق الذي سلكه كل منها.</string>
     <string name="rememberedEmpty">لم يحتج أي موقع إلى Shroudly بعد. افتح موقعًا وسيظهر هنا.</string>
     <string name="rememberedTitle">المواقع حسب الطريق</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">نطاق واحد في كل سطر. النطاقات الفرعية تُضمَّن تلقائيًا (discord.com يشمل أيضًا cdn.discord.com).</string>
     <string name="siteListLabel">المواقع التي تمر عبر Shroudly</string>
     <string name="siteOpenNow">مفتوح الآن</string>
+    <string name="sitesAll">الكل</string>
+    <string name="sitesBypassed">المفتوحة من الحجب</string>
+    <string name="sitesConnections">الاتصالات</string>
+    <string name="sitesNoneMatch">لا يوجد موقع مطابق.</string>
     <string name="sitesOpenFrom">تُفتح المواقع من هنا</string>
+    <string name="sitesSearch">ابحث عن موقع</string>
     <string name="sitesSeeIp">العنوان الذي تراه المواقع</string>
     <string name="sitesTor">تور</string>
     <string name="snowflake">مساعدة الناس في البلدان الخاضعة للرقابة</string>

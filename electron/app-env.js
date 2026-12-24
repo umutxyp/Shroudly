@@ -304,6 +304,7 @@ class AppEnv {
     this.links = opts.links !== undefined ? opts.links
       : (this.platform === 'win32' && opts.backend === undefined ? new LinkHandlers({ platform: this.platform }) : null);
     this.applied = false;   // our values were set by this run
+    this.url = null;        // the address they point at
     this.broadcast = null;  // what the last change announcement returned (Windows: its process)
   }
 
@@ -384,7 +385,7 @@ class AppEnv {
       let renewed = false;
       for (const k of b.names.noProxy) if (NO_PROXY_OLD.includes(b.get(k))) { b.set(k, NO_PROXY_VALUE); renewed = true; }
       if (migrated || renewed) this._commit(url);
-      this._arm(url); this.applied = true; return renewed ? 'changed' : 'unchanged';
+      this._arm(url); this.applied = true; this.url = url; return renewed ? 'changed' : 'unchanged';
     }
 
     // Another program's values found gone (see _foreign): the session's own
@@ -407,6 +408,7 @@ class AppEnv {
     // From here on something may be written, so quitting must clean up even if
     // a later step fails.
     this.applied = true;
+    this.url = url;
     // The mark first: whatever happens after it, the cleanup can tell which
     // values are ours.
     b.set(MARK, url);
@@ -451,17 +453,21 @@ class AppEnv {
     if (links) changed = true;
     this._disarm();
     this.applied = false;
+    this.url = null;
     return changed ? 'changed' : 'unchanged';
   }
 
   _commit(url) { this.broadcast = this.b.commit(url) || null; }
 
   /* Tell running programs about our values again (Windows: Explorer, which
-   * builds its environment again from them). */
+   * builds its environment again from them). Values of ours another tool
+   * cleared meanwhile are put back; a proxy someone else set is left. */
   announce() {
-    const url = this.applied ? this.current() : null;
-    if (url) this._commit(url);
-    return !!url;
+    if (!this.applied) return false;
+    const url = this.current();
+    if (url) { this._commit(url); return true; }
+    if (!this.url || this.b.names.proxy.some((k) => this.b.get(k))) return false;
+    try { return this.applySync(this.url) !== 'foreign'; } catch { return false; }
   }
 
   // ── crash safety ──────────────────────────────────────────────────────────

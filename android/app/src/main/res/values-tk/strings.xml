@@ -117,6 +117,8 @@
     <string name="appSection">Programma</string>
     <string name="autoRawBlocked">Bu tor {app} programmasynyň birikmelerini togtadýar we Shroudly-niň usullarynyň hiç biri geçip bilmedi. {app} programmasynyň öz proksi sazlamasyny ýa-da VPN ulanyň.</string>
     <string name="autoRawUnreachable">{app} programmasy öz serwerlerine ýetip bilmeýär: bu tor olaryň salgylaryny petikleýär, Shroudly bolsa başga ýerdäki serwersiz muny aýlanyp geçip bilmeýär. {app} programmasynyň öz proksi sazlamasyny ýa-da VPN ulanyň.</string>
+    <string name="autoRowDesc">Her sahypa üçin işleýän ýol</string>
+    <string name="autoRowTitle">Awtomatik</string>
     <string name="bypassed">Aýlanyp geçilen</string>
     <string name="connections">Birikmeler</string>
     <string name="connsAdAllow">Rugsat ber</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">Duruz</string>
     <string name="protected_">Goragly</string>
     <string name="protectionStopped">Gorag togtadyldy</string>
+    <string name="recentSites">Soňky sahypalar</string>
     <string name="rememberedDesc">Gorag başlanaly bäri açylan sahypalar we olaryň her biriniň ýoly.</string>
     <string name="rememberedEmpty">Entek hiç bir sahypa Shroudly gerek bolmady. Bir sahypa açyň, ol şu ýerde görüner.</string>
     <string name="rememberedTitle">Ýola görä sahypalar</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">Her setirde bir domen. Kiçi domenler awtomatik goşulýar (discord.com cdn.discord.com-y hem öz içine alýar).</string>
     <string name="siteListLabel">Shroudly arkaly geçýän saýtlar</string>
     <string name="siteOpenNow">häzir açyk</string>
+    <string name="sitesAll">Ählisi</string>
+    <string name="sitesBypassed">Petikden açylan</string>
+    <string name="sitesConnections">Birikmeler</string>
+    <string name="sitesNoneMatch">Laýyk sahypa ýok.</string>
     <string name="sitesOpenFrom">Sahypalar şu ýerden açylýar</string>
+    <string name="sitesSearch">Sahypa gözle</string>
     <string name="sitesSeeIp">Sahypalaryň görýän salgysy</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Senzuraly ýurtlardaky adamlara kömek et</string>

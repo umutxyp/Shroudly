@@ -117,6 +117,8 @@
     <string name="appSection">Application</string>
     <string name="autoRawBlocked">This network stops {app}\'s connections, and none of Shroudly\'s techniques got through. Use {app}\'s own proxy setting or a VPN.</string>
     <string name="autoRawUnreachable">{app} cannot reach its servers: this network blocks their addresses, and Shroudly cannot get around that without a server elsewhere. Use {app}\'s own proxy setting or a VPN.</string>
+    <string name="autoRowDesc">The way that works, for each site</string>
+    <string name="autoRowTitle">Automatic</string>
     <string name="bypassed">Bypassed</string>
     <string name="connections">Connections</string>
     <string name="connsAdAllow">Let through</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">Stop</string>
     <string name="protected_">Protected</string>
     <string name="protectionStopped">Protection stopped</string>
+    <string name="recentSites">Recent sites</string>
     <string name="rememberedDesc">Sites opened since protection started, and the way each one went.</string>
     <string name="rememberedEmpty">No site has needed Shroudly yet. Open one and it shows here.</string>
     <string name="rememberedTitle">Sites by way</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">One domain per line. Subdomains are included automatically (discord.com also covers cdn.discord.com).</string>
     <string name="siteListLabel">Sites routed through Shroudly</string>
     <string name="siteOpenNow">open now</string>
+    <string name="sitesAll">All</string>
+    <string name="sitesBypassed">Unblocked</string>
+    <string name="sitesConnections">Connections</string>
+    <string name="sitesNoneMatch">No site matches.</string>
     <string name="sitesOpenFrom">Sites open from here</string>
+    <string name="sitesSearch">Search sites</string>
     <string name="sitesSeeIp">Address sites see</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Help people in censored countries</string>

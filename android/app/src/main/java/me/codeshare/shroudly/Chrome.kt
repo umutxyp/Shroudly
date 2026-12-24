@@ -40,9 +40,24 @@ object Chrome {
     const val EXTRA_TAB = "me.codeshare.shroudly.TAB"
 
     /* The tabs at the bottom, as the desktop's: About and Follow are rows of
-     * Settings instead. */
-    @Suppress("UNUSED_PARAMETER")
-    fun tabs(a: Activity): List<Tab> = listOf(Tab.PROTECTION, Tab.ROUTES, Tab.STATS, Tab.LOGS, Tab.SETTINGS)
+     * Settings instead. A tablet's rail (Wide) has all seven. */
+    fun tabs(a: Activity): List<Tab> = listOf(Tab.PROTECTION, Tab.ROUTES, Tab.STATS, Tab.LOGS, Tab.SETTINGS) +
+        (if (Wide.rail(a)) listOf(Tab.FOLLOW, Tab.ABOUT) else emptyList())
+
+    fun idOf(t: Tab): Int = when (t) {
+        Tab.PROTECTION -> R.id.tabProtection
+        Tab.ROUTES -> R.id.tabRoutes
+        Tab.STATS -> R.id.tabStats
+        Tab.SETTINGS -> R.id.tabSettings
+        Tab.LOGS -> R.id.tabLogs
+        Tab.FOLLOW -> R.id.tabFollow
+        Tab.ABOUT -> R.id.tabAbout
+    }
+
+    /* The tabs added to a window's frame: under it, or a tablet's rail. */
+    fun addTabs(a: Activity, frame: LinearLayout, selected: Tab, onTab: (Tab) -> Unit) {
+        if (Wide.rail(a)) Wide.arrange(frame, Rail(a, selected, onTab)) else frame.addView(bottomBar(a, selected, onTab))
+    }
 
     /* The tab lit for a page: About and Follow are Settings' rows. */
     fun litFor(a: Activity, t: Tab): Tab = if (t in tabs(a)) t else Tab.SETTINGS
@@ -198,15 +213,7 @@ object Chrome {
                 isClickable = true
                 isFocusable = true
                 contentDescription = a.getString(t.label)
-                id = when (t) {
-                    Tab.PROTECTION -> R.id.tabProtection
-                    Tab.ROUTES -> R.id.tabRoutes
-                    Tab.STATS -> R.id.tabStats
-                    Tab.SETTINGS -> R.id.tabSettings
-                    Tab.LOGS -> R.id.tabLogs
-                    Tab.FOLLOW -> R.id.tabFollow
-                    Tab.ABOUT -> R.id.tabAbout
-                }
+                id = idOf(t)
                 isSelected = t == lit
                 setOnClickListener { if (t != lit) onTab(t) }
             }
@@ -348,7 +355,11 @@ object Chrome {
             }
         })
 
+        // Not beside a tablet's rail: its pages are not side by side.
+        private val rail = Wide.rail(a)
+
         fun feed(ev: android.view.MotionEvent) {
+            if (rail) return
             detector.onTouchEvent(ev)
         }
     }

@@ -117,6 +117,8 @@
     <string name="appSection">Ứng dụng</string>
     <string name="autoRawBlocked">Mạng này chặn các kết nối của {app}, và không kỹ thuật nào của Shroudly vượt qua được. Hãy dùng cài đặt proxy riêng của {app} hoặc VPN.</string>
     <string name="autoRawUnreachable">{app} không thể kết nối tới máy chủ của nó: mạng này chặn địa chỉ của các máy chủ đó, và Shroudly không thể vượt qua nếu không có một máy chủ ở nơi khác. Hãy dùng cài đặt proxy riêng của {app} hoặc VPN.</string>
+    <string name="autoRowDesc">Cách hoạt động được cho từng trang</string>
+    <string name="autoRowTitle">Tự động</string>
     <string name="bypassed">Đã vượt chặn</string>
     <string name="connections">Kết nối</string>
     <string name="connsAdAllow">Cho qua</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">Dừng</string>
     <string name="protected_">Đang được bảo vệ</string>
     <string name="protectionStopped">Đã tắt bảo vệ</string>
+    <string name="recentSites">Trang gần đây</string>
     <string name="rememberedDesc">Các trang đã mở từ khi bảo vệ bắt đầu, và cách mỗi trang đi qua.</string>
     <string name="rememberedEmpty">Chưa có trang nào cần Shroudly. Hãy mở một trang, nó sẽ hiện ở đây.</string>
     <string name="rememberedTitle">Trang theo cách</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">Mỗi dòng một tên miền. Tên miền con được tự động bao gồm (discord.com bao gồm cả cdn.discord.com).</string>
     <string name="siteListLabel">Các trang đi qua Shroudly</string>
     <string name="siteOpenNow">đang mở</string>
+    <string name="sitesAll">Tất cả</string>
+    <string name="sitesBypassed">Đã bỏ chặn</string>
+    <string name="sitesConnections">Kết nối</string>
+    <string name="sitesNoneMatch">Không có trang phù hợp.</string>
     <string name="sitesOpenFrom">Các trang mở từ đây</string>
+    <string name="sitesSearch">Tìm trang</string>
     <string name="sitesSeeIp">Địa chỉ các trang nhìn thấy</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Giúp người ở các nước bị kiểm duyệt</string>

@@ -31,6 +31,8 @@
 "appleUpdateTitle" = "Shroudly-ni täzeläň";
 "appleVpnNotSigned" = "Shroudly-nyň bu nusgasyna Apple-yň VPN rugsady bolmazdan gol çekilipdir, şonuň üçin iOS oňa VPN başlatmaga rugsat bermeýär we hiç haçan soramaýar. Mugt Apple ID bilen gol çekilen nusgalarda (AltStore, SideStore, Sideloadly we meňzeşleri) bu rugsat hiç haçan bolmaýar. Ony TrollStore bilen guruň ýa-da tölegli Apple işläp düzüji hasaby bilen gol çekiň.";
 "appleVpnRevoked" = "Gorag ulgam tarapyndan öçürildi, adatça başga VPN programmasy açylandygy sebäpli.";
+"autoRowDesc" = "Her sahypa üçin işleýän ýol";
+"autoRowTitle" = "Awtomatik";
 "bypassed" = "Aýlanyp geçilen";
 "connections" = "Birikmeler";
 "connsAllow" = "Rugsat ber";
@@ -176,6 +178,7 @@
 "powerStart" = "Başlat";
 "powerStop" = "Duruz";
 "protected" = "Goragly";
+"recentSites" = "Soňky sahypalar";
 "rememberedDesc" = "Gorag başlanaly bäri açylan sahypalar we olaryň her biriniň ýoly.";
 "rememberedEmpty" = "Entek hiç bir sahypa Shroudly gerek bolmady. Bir sahypa açyň, ol şu ýerde görüner.";
 "rememberedTitle" = "Ýola görä sahypalar";
@@ -232,7 +235,12 @@
 "siteListHint" = "Her setirde bir domen. Kiçi domenler awtomatik goşulýar (discord.com cdn.discord.com-y hem öz içine alýar).";
 "siteListLabel" = "Shroudly arkaly geçýän saýtlar";
 "siteOpenNow" = "häzir açyk";
+"sitesAll" = "Ählisi";
+"sitesBypassed" = "Petikden açylan";
+"sitesConnections" = "Birikmeler";
+"sitesNoneMatch" = "Laýyk sahypa ýok.";
 "sitesOpenFrom" = "Sahypalar şu ýerden açylýar";
+"sitesSearch" = "Sahypa gözle";
 "sitesSeeIp" = "Sahypalaryň görýän salgysy";
 "sitesTor" = "Tor";
 "snowflakeCounts" = "Häzir kömek edilýän: {now} · Açylaly bäri: {total}";

@@ -31,6 +31,8 @@
 "appleUpdateTitle" = "حدّث Shroudly";
 "appleVpnNotSigned" = "هذه النسخة من Shroudly موقّعة دون إذن Apple لشبكات VPN، لذلك لا يسمح لها iOS بتشغيل واحدة ولا يسأل أبدًا. النسخ الموقّعة بمعرّف Apple مجاني (AltStore وSideStore وSideloadly وما شابهها) لا تملك هذا الإذن أبدًا. ثبّتها باستخدام TrollStore، أو وقّعها بحساب مطوّر Apple مدفوع.";
 "appleVpnRevoked" = "أوقف النظام الحماية، غالبًا لأن تطبيق VPN آخر تم تشغيله.";
+"autoRowDesc" = "الطريق الذي ينجح مع كل موقع";
+"autoRowTitle" = "تلقائي";
 "bypassed" = "تم تجاوزها";
 "connections" = "الاتصالات";
 "connsAllow" = "سماح";
@@ -176,6 +178,7 @@
 "powerStart" = "تشغيل";
 "powerStop" = "إيقاف";
 "protected" = "محمي";
+"recentSites" = "المواقع الأخيرة";
 "rememberedDesc" = "المواقع التي فُتحت منذ بدء الحماية، والطريق الذي سلكه كل منها.";
 "rememberedEmpty" = "لم يحتج أي موقع إلى Shroudly بعد. افتح موقعًا وسيظهر هنا.";
 "rememberedTitle" = "المواقع حسب الطريق";
@@ -232,7 +235,12 @@
 "siteListHint" = "نطاق واحد في كل سطر. النطاقات الفرعية تُضمَّن تلقائيًا (discord.com يشمل أيضًا cdn.discord.com).";
 "siteListLabel" = "المواقع التي تمر عبر Shroudly";
 "siteOpenNow" = "مفتوح الآن";
+"sitesAll" = "الكل";
+"sitesBypassed" = "المفتوحة من الحجب";
+"sitesConnections" = "الاتصالات";
+"sitesNoneMatch" = "لا يوجد موقع مطابق.";
 "sitesOpenFrom" = "تُفتح المواقع من هنا";
+"sitesSearch" = "ابحث عن موقع";
 "sitesSeeIp" = "العنوان الذي تراه المواقع";
 "sitesTor" = "تور";
 "snowflakeCounts" = "تتم المساعدة الآن: {now} · منذ التشغيل: {total}";

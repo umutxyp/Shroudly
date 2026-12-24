@@ -117,6 +117,8 @@
     <string name="appSection">アプリケーション</string>
     <string name="autoRawBlocked">このネットワークが {app} の接続を止めており、Shroudly のどの手法でも通れませんでした。{app} 自体のプロキシ設定か VPN を使ってください。</string>
     <string name="autoRawUnreachable">{app} がサーバーに接続できません。このネットワークがサーバーのアドレスをブロックしており、別の場所にあるサーバーなしでは Shroudly でも回避できません。{app} 自体のプロキシ設定か VPN を使ってください。</string>
+    <string name="autoRowDesc">サイトごとに通る方法</string>
+    <string name="autoRowTitle">自動</string>
     <string name="bypassed">バイパス済み</string>
     <string name="connections">接続</string>
     <string name="connsAdAllow">通す</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">停止</string>
     <string name="protected_">保護されています</string>
     <string name="protectionStopped">保護を停止しました</string>
+    <string name="recentSites">最近のサイト</string>
     <string name="rememberedDesc">保護を始めてから開いたサイトと、それぞれが通った方法。</string>
     <string name="rememberedEmpty">まだ Shroudly が必要だったサイトはありません。サイトを開くとここに表示されます。</string>
     <string name="rememberedTitle">方法別のサイト</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">1 行に 1 つのドメイン。サブドメインは自動的に含まれます（discord.com は cdn.discord.com も対象）。</string>
     <string name="siteListLabel">Shroudly を経由するサイト</string>
     <string name="siteOpenNow">現在開いています</string>
+    <string name="sitesAll">すべて</string>
+    <string name="sitesBypassed">ブロック解除済み</string>
+    <string name="sitesConnections">接続</string>
+    <string name="sitesNoneMatch">一致するサイトはありません。</string>
     <string name="sitesOpenFrom">サイトはここから開きます</string>
+    <string name="sitesSearch">サイトを検索</string>
     <string name="sitesSeeIp">サイトから見えるアドレス</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">検閲のある国の人々を助ける</string>

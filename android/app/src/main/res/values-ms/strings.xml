@@ -117,6 +117,8 @@
     <string name="appSection">Aplikasi</string>
     <string name="autoRawBlocked">Rangkaian ini menghentikan sambungan {app}, dan tiada satu pun teknik Shroudly yang berjaya menembusinya. Gunakan tetapan proksi {app} sendiri atau VPN.</string>
     <string name="autoRawUnreachable">{app} tidak dapat mencapai pelayannya: rangkaian ini menyekat alamat pelayan tersebut, dan Shroudly tidak dapat memintasnya tanpa pelayan di tempat lain. Gunakan tetapan proksi {app} sendiri atau VPN.</string>
+    <string name="autoRowDesc">Laluan yang berfungsi untuk setiap tapak</string>
+    <string name="autoRowTitle">Automatik</string>
     <string name="bypassed">Dipintas</string>
     <string name="connections">Sambungan</string>
     <string name="connsAdAllow">Benarkan</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">Henti</string>
     <string name="protected_">Dilindungi</string>
     <string name="protectionStopped">Perlindungan dihentikan</string>
+    <string name="recentSites">Tapak terkini</string>
     <string name="rememberedDesc">Tapak yang dibuka sejak perlindungan bermula, dan laluan setiap satu.</string>
     <string name="rememberedEmpty">Belum ada tapak yang memerlukan Shroudly. Buka satu dan ia muncul di sini.</string>
     <string name="rememberedTitle">Tapak mengikut laluan</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">Satu domain bagi setiap baris. Subdomain disertakan secara automatik (discord.com juga merangkumi cdn.discord.com).</string>
     <string name="siteListLabel">Laman yang dihalakan melalui Shroudly</string>
     <string name="siteOpenNow">terbuka sekarang</string>
+    <string name="sitesAll">Semua</string>
+    <string name="sitesBypassed">Dinyahsekat</string>
+    <string name="sitesConnections">Sambungan</string>
+    <string name="sitesNoneMatch">Tiada tapak yang sepadan.</string>
     <string name="sitesOpenFrom">Tapak dibuka dari sini</string>
+    <string name="sitesSearch">Cari tapak</string>
     <string name="sitesSeeIp">Alamat yang dilihat tapak</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Bantu orang di negara yang ditapis</string>

@@ -31,6 +31,8 @@
 "appleUpdateTitle" = "Shroudlyን ያዘምኑ";
 "appleVpnNotSigned" = "ይህ የShroudly ቅጂ ለVPN የApple ፈቃድ ሳይኖረው ተፈርሟል፣ ስለዚህ iOS VPN እንዲጀምር አይፈቅድለትም፣ ፈጽሞም አይጠይቅም። በነጻ Apple ID የተፈረሙ ቅጂዎች (AltStore፣ SideStore፣ Sideloadly እና መሰሎቻቸው) ይህ ፈቃድ ፈጽሞ የላቸውም። በTrollStore ይጫኑት፣ ወይም በሚከፈልበት የApple ገንቢ መለያ ይፈርሙት።";
 "appleVpnRevoked" = "ሥርዓቱ ጥበቃውን አጥፍቶታል፤ ብዙ ጊዜ ሌላ የVPN መተግበሪያ ስለበራ ነው።";
+"autoRowDesc" = "ለእያንዳንዱ ጣቢያ የሚሠራው መንገድ";
+"autoRowTitle" = "ራስ-ሰር";
 "bypassed" = "የታለፉ";
 "connections" = "ግንኙነቶች";
 "connsAllow" = "ፍቀድ";
@@ -176,6 +178,7 @@
 "powerStart" = "ጀምር";
 "powerStop" = "አቁም";
 "protected" = "ተጠብቋል";
+"recentSites" = "የቅርብ ጊዜ ጣቢያዎች";
 "rememberedDesc" = "ጥበቃ ከጀመረ በኋላ የተከፈቱ ጣቢያዎች፣ እና የእያንዳንዳቸው መንገድ።";
 "rememberedEmpty" = "እስካሁን Shroudly የሚያስፈልገው ጣቢያ የለም። አንድ ጣቢያ ይክፈቱ፣ እዚህ ይታያል።";
 "rememberedTitle" = "ጣቢያዎች በመንገድ";
@@ -232,7 +235,12 @@
 "siteListHint" = "በእያንዳንዱ መስመር አንድ ዶሜይን። ንዑስ ዶሜይኖች በራስ-ሰር ይካተታሉ (discord.com cdn.discord.comንም ያካትታል)።";
 "siteListLabel" = "በShroudly በኩል የሚያልፉ ድረ-ገጾች";
 "siteOpenNow" = "አሁን ክፍት";
+"sitesAll" = "ሁሉም";
+"sitesBypassed" = "እገዳ የተነሳላቸው";
+"sitesConnections" = "ግንኙነቶች";
+"sitesNoneMatch" = "የሚዛመድ ጣቢያ የለም።";
 "sitesOpenFrom" = "ጣቢያዎች ከዚህ ይከፈታሉ";
+"sitesSearch" = "ጣቢያዎችን ይፈልጉ";
 "sitesSeeIp" = "ጣቢያዎች የሚያዩት አድራሻ";
 "sitesTor" = "Tor";
 "snowflakeCounts" = "አሁን እየተረዱ ያሉ፦ {now} · ከተከፈተ ጀምሮ፦ {total}";

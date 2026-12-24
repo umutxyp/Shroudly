@@ -48,7 +48,8 @@
         <LinearLayout
             android:id="@+id/pageHome"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:gravity="center_horizontal"
             android:orientation="vertical">
         <!-- The map design (as on the desktop's narrow window, ControlPanel.js):

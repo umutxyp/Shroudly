@@ -31,6 +31,8 @@
 "appleUpdateTitle" = "Shroudly-ді жаңартыңыз";
 "appleVpnNotSigned" = "Shroudly-дің бұл көшірмесіне Apple-дың VPN рұқсатынсыз қол қойылған, сондықтан iOS оған VPN іске қосуға рұқсат бермейді және ешқашан сұрамайды. Тегін Apple ID-мен қол қойылған көшірмелерде (AltStore, SideStore, Sideloadly және т.б.) бұл рұқсат ешқашан болмайды. Оны TrollStore арқылы орнатыңыз немесе ақылы Apple әзірлеуші тіркелгісімен қол қойыңыз.";
 "appleVpnRevoked" = "Жүйе қорғанысты өшірді, әдетте басқа VPN қолданбасы қосылғандықтан.";
+"autoRowDesc" = "Әр сайт үшін жұмыс істейтін жол";
+"autoRowTitle" = "Автоматты";
 "bypassed" = "Айналып өтілді";
 "connections" = "Қосылымдар";
 "connsAllow" = "Рұқсат беру";
@@ -176,6 +178,7 @@
 "powerStart" = "Бастау";
 "powerStop" = "Тоқтату";
 "protected" = "Қорғалған";
+"recentSites" = "Соңғы сайттар";
 "rememberedDesc" = "Қорғаныс басталғаннан бері ашылған сайттар және әрқайсысының жолы.";
 "rememberedEmpty" = "Әзірге бірде-бір сайтқа Shroudly қажет болмады. Сайтты ашыңыз, ол осында көрінеді.";
 "rememberedTitle" = "Жол бойынша сайттар";
@@ -232,7 +235,12 @@
 "siteListHint" = "Әр жолға бір домен. Ішкі домендер автоматты түрде қамтылады (discord.com cdn.discord.com доменін де қамтиды).";
 "siteListLabel" = "Shroudly арқылы өтетін сайттар";
 "siteOpenNow" = "қазір ашық";
+"sitesAll" = "Барлығы";
+"sitesBypassed" = "Бұғаты ашылған";
+"sitesConnections" = "Қосылымдар";
+"sitesNoneMatch" = "Сәйкес сайт жоқ.";
 "sitesOpenFrom" = "Сайттар осы жерден ашылады";
+"sitesSearch" = "Сайт іздеу";
 "sitesSeeIp" = "Сайттар көретін мекенжай";
 "sitesTor" = "Tor";
 "snowflakeCounts" = "Қазір көмектесуде: {now} · Қосылғаннан бері: {total}";

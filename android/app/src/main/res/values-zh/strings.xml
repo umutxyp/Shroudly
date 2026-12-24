@@ -117,6 +117,8 @@
     <string name="appSection">应用程序</string>
     <string name="autoRawBlocked">此网络阻断了 {app} 的连接，Shroudly 的所有技术都未能突破。请使用 {app} 自带的代理设置或 VPN。</string>
     <string name="autoRawUnreachable">{app} 无法连接到其服务器：此网络封锁了这些服务器的地址，而没有位于别处的服务器，Shroudly 无法绕过这一点。请使用 {app} 自带的代理设置或 VPN。</string>
+    <string name="autoRowDesc">对每个网站都有效的方式</string>
+    <string name="autoRowTitle">自动</string>
     <string name="bypassed">已绕过</string>
     <string name="connections">连接</string>
     <string name="connsAdAllow">放行</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">停止</string>
     <string name="protected_">已受保护</string>
     <string name="protectionStopped">保护已停止</string>
+    <string name="recentSites">最近的网站</string>
     <string name="rememberedDesc">保护开始以来打开的网站,以及每个网站走的方式。</string>
     <string name="rememberedEmpty">还没有网站需要 Shroudly。打开一个网站,它会显示在这里。</string>
     <string name="rememberedTitle">按方式分的网站</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">每行一个域名。子域名自动包含（discord.com 也涵盖 cdn.discord.com）。</string>
     <string name="siteListLabel">通过 Shroudly 的网站</string>
     <string name="siteOpenNow">正在打开</string>
+    <string name="sitesAll">全部</string>
+    <string name="sitesBypassed">已解除封锁</string>
+    <string name="sitesConnections">连接</string>
+    <string name="sitesNoneMatch">没有匹配的网站。</string>
     <string name="sitesOpenFrom">网站从这里打开</string>
+    <string name="sitesSearch">搜索网站</string>
     <string name="sitesSeeIp">网站看到的地址</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">帮助受审查国家的人们</string>

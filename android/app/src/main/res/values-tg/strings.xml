@@ -117,6 +117,8 @@
     <string name="appSection">Барнома</string>
     <string name="autoRawBlocked">Пайвастҳои барномаи {app} дар ин шабака қатъ мешаванд ва ҳеҷ яке аз усулҳои Shroudly гузашта натавонист. Аз танзими проксии худи барномаи {app} ё VPN истифода баред.</string>
     <string name="autoRawUnreachable">Барномаи {app} ба серверҳои худ пайваст шуда наметавонад: ин шабака суроғаҳои онҳоро мебандад ва Shroudly бе сервере дар ҷои дигар инро давр зада наметавонад. Аз танзими проксии худи барномаи {app} ё VPN истифода баред.</string>
+    <string name="autoRowDesc">Роҳе, ки барои ҳар сайт кор мекунад</string>
+    <string name="autoRowTitle">Худкор</string>
     <string name="bypassed">Давр зада шуд</string>
     <string name="connections">Пайвастҳо</string>
     <string name="connsAdAllow">Иҷозат додан</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">Қатъ</string>
     <string name="protected_">Ҳимоя шудааст</string>
     <string name="protectionStopped">Ҳимоя қатъ шуд</string>
+    <string name="recentSites">Сайтҳои охирин</string>
     <string name="rememberedDesc">Сайтҳое, ки аз оғози муҳофизат кушода шуданд ва роҳи ҳар яке.</string>
     <string name="rememberedEmpty">Ҳоло ягон сайт ба Shroudly ниёз надошт. Сайтеро кушоед, он дар ин ҷо пайдо мешавад.</string>
     <string name="rememberedTitle">Сайтҳо аз рӯи роҳ</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">Дар ҳар сатр як домен. Зердоменҳо ба таври худкор дохил мешаванд (discord.com инчунин cdn.discord.com-ро фаро мегирад).</string>
     <string name="siteListLabel">Сомонаҳое, ки аз Shroudly мегузаранд</string>
     <string name="siteOpenNow">ҳоло кушода</string>
+    <string name="sitesAll">Ҳама</string>
+    <string name="sitesBypassed">Аз масдудӣ раҳо</string>
+    <string name="sitesConnections">Пайвастҳо</string>
+    <string name="sitesNoneMatch">Сайти мувофиқ нест.</string>
     <string name="sitesOpenFrom">Сайтҳо аз ин ҷо кушода мешаванд</string>
+    <string name="sitesSearch">Ҷустуҷӯи сайтҳо</string>
     <string name="sitesSeeIp">Суроғае, ки сайтҳо мебинанд</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Ба одамон дар кишварҳои сензурадор кӯмак кардан</string>

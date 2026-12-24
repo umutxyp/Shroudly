@@ -117,6 +117,8 @@
     <string name="appSection">Aplikasi</string>
     <string name="autoRawBlocked">Jaringan ini menghentikan koneksi {app}, dan tidak satu pun teknik Shroudly berhasil lolos. Gunakan pengaturan proxy milik {app} sendiri atau VPN.</string>
     <string name="autoRawUnreachable">{app} tidak dapat menjangkau servernya: jaringan ini memblokir alamat server tersebut, dan Shroudly tidak dapat menembusnya tanpa server di tempat lain. Gunakan pengaturan proxy milik {app} sendiri atau VPN.</string>
+    <string name="autoRowDesc">Jalan yang berhasil untuk setiap situs</string>
+    <string name="autoRowTitle">Otomatis</string>
     <string name="bypassed">Ditembus</string>
     <string name="connections">Koneksi</string>
     <string name="connsAdAllow">Loloskan</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">Hentikan</string>
     <string name="protected_">Terlindungi</string>
     <string name="protectionStopped">Perlindungan dihentikan</string>
+    <string name="recentSites">Situs terbaru</string>
     <string name="rememberedDesc">Situs yang dibuka sejak perlindungan dimulai, dan jalan masing-masing.</string>
     <string name="rememberedEmpty">Belum ada situs yang memerlukan Shroudly. Buka satu, situs itu akan muncul di sini.</string>
     <string name="rememberedTitle">Situs menurut jalan</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">Satu domain per baris. Subdomain otomatis termasuk (discord.com juga mencakup cdn.discord.com).</string>
     <string name="siteListLabel">Situs yang melewati Shroudly</string>
     <string name="siteOpenNow">sedang terbuka</string>
+    <string name="sitesAll">Semua</string>
+    <string name="sitesBypassed">Terbuka blokirnya</string>
+    <string name="sitesConnections">Koneksi</string>
+    <string name="sitesNoneMatch">Tidak ada situs yang cocok.</string>
     <string name="sitesOpenFrom">Situs dibuka dari sini</string>
+    <string name="sitesSearch">Cari situs</string>
     <string name="sitesSeeIp">Alamat yang dilihat situs</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Bantu orang di negara yang disensor</string>

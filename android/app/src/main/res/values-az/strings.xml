@@ -117,6 +117,8 @@
     <string name="appSection">Tətbiq</string>
     <string name="autoRawBlocked">Bu şəbəkə {app} tətbiqinin bağlantılarını dayandırır və Shroudly-nin heç bir üsulu keçə bilmədi. {app} tətbiqinin öz proksi ayarından və ya VPN-dən istifadə edin.</string>
     <string name="autoRawUnreachable">{app} tətbiqi öz serverlərinə çata bilmir: bu şəbəkə onların ünvanlarını bloklayır və Shroudly başqa yerdə yerləşən server olmadan bunu keçə bilməz. {app} tətbiqinin öz proksi ayarından və ya VPN-dən istifadə edin.</string>
+    <string name="autoRowDesc">Hər sayt üçün işləyən yol</string>
+    <string name="autoRowTitle">Avtomatik</string>
     <string name="bypassed">Yan keçilən</string>
     <string name="connections">Bağlantılar</string>
     <string name="connsAdAllow">İcazə ver</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">Dayandır</string>
     <string name="protected_">Qorunur</string>
     <string name="protectionStopped">Qoruma dayandırıldı</string>
+    <string name="recentSites">Son saytlar</string>
     <string name="rememberedDesc">Qoruma başlayandan bəri açılan saytlar və hər birinin yolu.</string>
     <string name="rememberedEmpty">Hələ heç bir sayta Shroudly lazım olmayıb. Bir sayt açın, burada görünəcək.</string>
     <string name="rememberedTitle">Yola görə saytlar</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">Hər sətirdə bir domen. Alt domenlər avtomatik daxil edilir (discord.com həm də cdn.discord.com-u əhatə edir).</string>
     <string name="siteListLabel">Shroudly üzərindən keçən saytlar</string>
     <string name="siteOpenNow">indi açıq</string>
+    <string name="sitesAll">Hamısı</string>
+    <string name="sitesBypassed">Blokdan çıxarılan</string>
+    <string name="sitesConnections">Bağlantılar</string>
+    <string name="sitesNoneMatch">Uyğun sayt yoxdur.</string>
     <string name="sitesOpenFrom">Saytlar buradan açılır</string>
+    <string name="sitesSearch">Sayt axtar</string>
     <string name="sitesSeeIp">Saytların gördüyü ünvan</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Senzuralı ölkələrdəki insanlara kömək et</string>

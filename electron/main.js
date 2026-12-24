@@ -3210,6 +3210,10 @@ async function applyAppModeNow(on) {
     return { success: true };
   }
   try { r = appEnv.applySync(AppProxy.proxyUrl(port)); setAt = Date.now(); } catch (e) {
+    // Part of it may be written already, pointing programs at a proxy that is
+    // stopped here: taken out. Not when Windows did not answer (nothing was
+    // written, and what is there could not be read).
+    if (!e || e.code !== 'EAGAIN') { try { appEnv.clearSync(); } catch {} }
     appProxy.stop();
     appState.failed = true;
     // Windows did not answer: not for good, so it is tried again by itself.
@@ -4205,7 +4209,8 @@ ipcMain.handle('datadir:set', (e, target) => {
   }
   if (r.same) return r;
   addLog('info', `Data folder: everything copied to "${r.dir}"; Shroudly restarts from there (the old folder is left as it was)`);
-  setTimeout(() => { app.relaunch(); app.quit(); }, 300);
+  // Without --autostart and the like: the window comes back, as the user left it.
+  setTimeout(() => { app.relaunch({ args: Launch.relaunchArgs(process.argv) }); shutdownAndQuit(); }, 300);
   return r;
 });
 

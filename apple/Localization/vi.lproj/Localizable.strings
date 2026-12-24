@@ -31,6 +31,8 @@
 "appleUpdateTitle" = "Cập nhật Shroudly";
 "appleVpnNotSigned" = "Bản Shroudly này được ký mà không có quyền VPN của Apple, nên iOS không cho nó khởi động VPN và cũng không bao giờ hỏi. Các bản ký bằng Apple ID miễn phí (AltStore, SideStore, Sideloadly và tương tự) không bao giờ có quyền này. Hãy cài bằng TrollStore, hoặc ký bằng tài khoản nhà phát triển Apple trả phí.";
 "appleVpnRevoked" = "Hệ thống đã tắt bảo vệ, thường là vì một ứng dụng VPN khác vừa được bật.";
+"autoRowDesc" = "Cách hoạt động được cho từng trang";
+"autoRowTitle" = "Tự động";
 "bypassed" = "Đã vượt chặn";
 "connections" = "Kết nối";
 "connsAllow" = "Cho phép";
@@ -176,6 +178,7 @@
 "powerStart" = "Bắt đầu";
 "powerStop" = "Dừng";
 "protected" = "Đang được bảo vệ";
+"recentSites" = "Trang gần đây";
 "rememberedDesc" = "Các trang đã mở từ khi bảo vệ bắt đầu, và cách mỗi trang đi qua.";
 "rememberedEmpty" = "Chưa có trang nào cần Shroudly. Hãy mở một trang, nó sẽ hiện ở đây.";
 "rememberedTitle" = "Trang theo cách";
@@ -232,7 +235,12 @@
 "siteListHint" = "Mỗi dòng một tên miền. Tên miền con được tự động bao gồm (discord.com bao gồm cả cdn.discord.com).";
 "siteListLabel" = "Các trang đi qua Shroudly";
 "siteOpenNow" = "đang mở";
+"sitesAll" = "Tất cả";
+"sitesBypassed" = "Đã bỏ chặn";
+"sitesConnections" = "Kết nối";
+"sitesNoneMatch" = "Không có trang phù hợp.";
 "sitesOpenFrom" = "Các trang mở từ đây";
+"sitesSearch" = "Tìm trang";
 "sitesSeeIp" = "Địa chỉ các trang nhìn thấy";
 "sitesTor" = "Tor";
 "snowflakeCounts" = "Đang giúp: {now} · Từ khi bật: {total}";

@@ -183,7 +183,7 @@ class SettingsActivity : Activity() {
         frame.addView(header, 0)
         // The B design: no bar over the page, the page has its title.
         header.visibility = View.GONE
-        frame.addView(Chrome.bottomBar(this, Chrome.Tab.SETTINGS) { Chrome.go(this, it) })
+        Chrome.addTabs(this, frame, Chrome.Tab.SETTINGS) { Chrome.go(this, it) }
         groupSettings()
         edgeToEdge()
         showThemes()
@@ -1602,6 +1602,8 @@ class SettingsActivity : Activity() {
                 setOnClickListener { Chrome.go(this@SettingsActivity, if (id == R.id.settingsAbout) Chrome.Tab.ABOUT else Chrome.Tab.FOLLOW) }
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { if (id == R.id.settingsFollow) marginStart = dpx(10f) })
         }
+        // On a tablet's rail already.
+        if (Wide.rail(this)) links.visibility = View.GONE
         col.addView(links, 1, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dpx(6f) })
         pick(getSharedPreferences("ui", MODE_PRIVATE).getInt("settingsTab", 0).coerceIn(0, 3))
     }

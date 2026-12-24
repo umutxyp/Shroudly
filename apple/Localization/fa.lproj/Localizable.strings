@@ -31,6 +31,8 @@
 "appleUpdateTitle" = "Shroudly را به‌روز کنید";
 "appleVpnNotSigned" = "این نسخهٔ Shroudly بدون مجوز اپل برای VPN امضا شده، برای همین iOS اجازهٔ راه‌اندازی VPN به آن نمی‌دهد و هرگز هم نمی‌پرسد. نسخه‌هایی که با Apple ID رایگان امضا می‌شوند (AltStore، SideStore، Sideloadly و مانند این‌ها) هرگز این مجوز را ندارند. آن را با TrollStore نصب کنید یا با یک حساب توسعه‌دهندهٔ پولی اپل امضا کنید.";
 "appleVpnRevoked" = "سیستم محافظت را خاموش کرد؛ معمولاً چون یک برنامهٔ VPN دیگر روشن شده است.";
+"autoRowDesc" = "راهی که برای هر سایت جواب می‌دهد";
+"autoRowTitle" = "خودکار";
 "bypassed" = "دورزده‌شده";
 "connections" = "اتصال‌ها";
 "connsAllow" = "اجازه دادن";
@@ -176,6 +178,7 @@
 "powerStart" = "شروع";
 "powerStop" = "توقف";
 "protected" = "محافظت‌شده";
+"recentSites" = "سایت‌های اخیر";
 "rememberedDesc" = "سایت‌هایی که از شروع محافظت باز شده‌اند و راه هر کدام.";
 "rememberedEmpty" = "هنوز هیچ سایتی به Shroudly نیاز نداشته است. سایتی باز کنید تا اینجا دیده شود.";
 "rememberedTitle" = "سایت‌ها بر اساس راه";
@@ -232,7 +235,12 @@
 "siteListHint" = "در هر خط یک دامنه. زیردامنه‌ها خودکار شامل می‌شوند (discord.com شامل cdn.discord.com هم می‌شود).";
 "siteListLabel" = "سایت‌هایی که از Shroudly عبور می‌کنند";
 "siteOpenNow" = "اکنون باز";
+"sitesAll" = "همه";
+"sitesBypassed" = "رفع‌مسدودشده";
+"sitesConnections" = "اتصال‌ها";
+"sitesNoneMatch" = "سایتی پیدا نشد.";
 "sitesOpenFrom" = "سایت‌ها از اینجا باز می‌شوند";
+"sitesSearch" = "جست‌وجوی سایت";
 "sitesSeeIp" = "نشانی‌ای که سایت‌ها می‌بینند";
 "sitesTor" = "تور";
 "snowflakeCounts" = "در حال کمک: {now} · از زمان روشن شدن: {total}";

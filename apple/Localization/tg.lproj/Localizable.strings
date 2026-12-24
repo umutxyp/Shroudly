@@ -31,6 +31,8 @@
 "appleUpdateTitle" = "Shroudly-ро навсозӣ кунед";
 "appleVpnNotSigned" = "Ин нусхаи Shroudly бе иҷозати Apple барои VPN имзо шудааст, бинобар ин iOS ба он оғози VPN-ро иҷозат намедиҳад ва ҳеҷ гоҳ намепурсад. Нусхаҳое, ки бо Apple ID-и ройгон имзо шудаанд (AltStore, SideStore, Sideloadly ва монанди инҳо), ҳеҷ гоҳ ин иҷозатро надоранд. Онро бо TrollStore насб кунед ё бо ҳисоби пулакии таҳиягари Apple имзо кунед.";
 "appleVpnRevoked" = "Система ҳимояро хомӯш кард, одатан чунки барномаи дигари VPN фаъол шуд.";
+"autoRowDesc" = "Роҳе, ки барои ҳар сайт кор мекунад";
+"autoRowTitle" = "Худкор";
 "bypassed" = "Давр зада шуд";
 "connections" = "Пайвастҳо";
 "connsAllow" = "Иҷозат додан";
@@ -176,6 +178,7 @@
 "powerStart" = "Оғоз";
 "powerStop" = "Қатъ";
 "protected" = "Ҳимоя шудааст";
+"recentSites" = "Сайтҳои охирин";
 "rememberedDesc" = "Сайтҳое, ки аз оғози муҳофизат кушода шуданд ва роҳи ҳар яке.";
 "rememberedEmpty" = "Ҳоло ягон сайт ба Shroudly ниёз надошт. Сайтеро кушоед, он дар ин ҷо пайдо мешавад.";
 "rememberedTitle" = "Сайтҳо аз рӯи роҳ";
@@ -232,7 +235,12 @@
 "siteListHint" = "Дар ҳар сатр як домен. Зердоменҳо ба таври худкор дохил мешаванд (discord.com инчунин cdn.discord.com-ро фаро мегирад).";
 "siteListLabel" = "Сомонаҳое, ки аз Shroudly мегузаранд";
 "siteOpenNow" = "ҳоло кушода";
+"sitesAll" = "Ҳама";
+"sitesBypassed" = "Аз масдудӣ раҳо";
+"sitesConnections" = "Пайвастҳо";
+"sitesNoneMatch" = "Сайти мувофиқ нест.";
 "sitesOpenFrom" = "Сайтҳо аз ин ҷо кушода мешаванд";
+"sitesSearch" = "Ҷустуҷӯи сайтҳо";
 "sitesSeeIp" = "Суроғае, ки сайтҳо мебинанд";
 "sitesTor" = "Tor";
 "snowflakeCounts" = "Ҳоло кӯмак мегиранд: {now} · Аз вақти фаъол шудан: {total}";

@@ -31,6 +31,8 @@
 "appleUpdateTitle" = "Shroudly আপডেট করুন";
 "appleVpnNotSigned" = "Shroudly-এর এই কপিটি VPN-এর জন্য Apple-এর অনুমতি ছাড়া সই করা, তাই iOS এটিকে VPN চালু করতে দেয় না এবং কখনো জিজ্ঞেসও করে না। বিনামূল্যের Apple ID দিয়ে সই করা কপিগুলোতে (AltStore, SideStore, Sideloadly ইত্যাদি) এই অনুমতি কখনো থাকে না। এটি TrollStore দিয়ে ইনস্টল করুন, অথবা Apple-এর পেইড ডেভেলপার অ্যাকাউন্ট দিয়ে সই করুন।";
 "appleVpnRevoked" = "সিস্টেম সুরক্ষা বন্ধ করে দিয়েছে, সাধারণত অন্য কোনো VPN অ্যাপ চালু হওয়ার কারণে।";
+"autoRowDesc" = "প্রতিটি সাইটের জন্য যে পথ কাজ করে";
+"autoRowTitle" = "স্বয়ংক্রিয়";
 "bypassed" = "বাইপাসকৃত";
 "connections" = "সংযোগ";
 "connsAllow" = "অনুমতি দিন";
@@ -176,6 +178,7 @@
 "powerStart" = "শুরু করুন";
 "powerStop" = "থামান";
 "protected" = "সুরক্ষিত";
+"recentSites" = "সাম্প্রতিক সাইট";
 "rememberedDesc" = "সুরক্ষা শুরুর পর থেকে খোলা সাইট, এবং প্রতিটির পথ।";
 "rememberedEmpty" = "এখনো কোনো সাইটের Shroudly দরকার হয়নি। একটি সাইট খুলুন, এখানে দেখা যাবে।";
 "rememberedTitle" = "পথ অনুযায়ী সাইট";
@@ -232,7 +235,12 @@
 "siteListHint" = "প্রতি লাইনে একটি ডোমেইন। সাবডোমেইন স্বয়ংক্রিয়ভাবে অন্তর্ভুক্ত (discord.com, cdn.discord.com-ও ধরে)।";
 "siteListLabel" = "Shroudly দিয়ে যাওয়া সাইট";
 "siteOpenNow" = "এখন খোলা";
+"sitesAll" = "সব";
+"sitesBypassed" = "আনব্লক হওয়া";
+"sitesConnections" = "সংযোগ";
+"sitesNoneMatch" = "কোনো সাইট মেলেনি।";
 "sitesOpenFrom" = "সাইটগুলো এখান থেকে খোলে";
+"sitesSearch" = "সাইট খুঁজুন";
 "sitesSeeIp" = "সাইটগুলো যে ঠিকানা দেখে";
 "sitesTor" = "Tor";
 "snowflakeCounts" = "এখন সাহায্য পাচ্ছেন: {now} · চালু করার পর থেকে: {total}";

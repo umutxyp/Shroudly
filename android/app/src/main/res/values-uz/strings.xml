@@ -117,6 +117,8 @@
     <string name="appSection">Ilova</string>
     <string name="autoRawBlocked">Bu tarmoq {app} ilovasining ulanishlarini toʻxtatadi va Shroudly usullaridan hech biri oʻta olmadi. {app} ilovasining oʻz proksi sozlamasidan yoki VPNdan foydalaning.</string>
     <string name="autoRawUnreachable">{app} ilovasi oʻz serverlariga ulana olmayapti: bu tarmoq ularning manzillarini bloklaydi, Shroudly esa boshqa joydagi serversiz buni chetlab oʻta olmaydi. {app} ilovasining oʻz proksi sozlamasidan yoki VPNdan foydalaning.</string>
+    <string name="autoRowDesc">Har bir sayt uchun ishlaydigan yoʻl</string>
+    <string name="autoRowTitle">Avtomatik</string>
     <string name="bypassed">Chetlab oʻtilgan</string>
     <string name="connections">Ulanishlar</string>
     <string name="connsAdAllow">O\'tkazish</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">Toʻxtatish</string>
     <string name="protected_">Himoyalangan</string>
     <string name="protectionStopped">Himoya oʻchirildi</string>
+    <string name="recentSites">Soʻnggi saytlar</string>
     <string name="rememberedDesc">Himoya boshlanganidan beri ochilgan saytlar va har birining yoʻli.</string>
     <string name="rememberedEmpty">Hozircha hech bir saytga Shroudly kerak boʻlmadi. Saytni oching, u shu yerda koʻrinadi.</string>
     <string name="rememberedTitle">Yoʻl boʻyicha saytlar</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">Har bir qatorga bitta domen. Subdomenlar avtomatik qoʻshiladi (discord.com yozilsa, cdn.discord.com ham kiradi).</string>
     <string name="siteListLabel">Shroudly orqali oʻtadigan saytlar</string>
     <string name="siteOpenNow">hozir ochiq</string>
+    <string name="sitesAll">Hammasi</string>
+    <string name="sitesBypassed">Blokdan ochilgan</string>
+    <string name="sitesConnections">Ulanishlar</string>
+    <string name="sitesNoneMatch">Mos sayt yoʻq.</string>
     <string name="sitesOpenFrom">Saytlar shu yerdan ochiladi</string>
+    <string name="sitesSearch">Sayt qidirish</string>
     <string name="sitesSeeIp">Saytlar koʻradigan manzil</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Senzura bor mamlakatlardagi odamlarga yordam berish</string>

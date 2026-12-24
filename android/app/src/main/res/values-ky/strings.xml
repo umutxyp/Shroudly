@@ -117,6 +117,8 @@
     <string name="appSection">Колдонмо</string>
     <string name="autoRawBlocked">Бул тармак {app} колдонмосунун туташууларын үзөт, ал эми Shroudly колдонгон ыкмалардын бири да өткөн жок. {app} колдонмосунун өз прокси жөндөөсүн же VPN колдонуңуз.</string>
     <string name="autoRawUnreachable">{app} колдонмосу өз серверлерине туташа албайт: бул тармак алардын даректерин бөгөттөйт, ал эми башка жердеги серверсиз Shroudly муну айланып өтө албайт. {app} колдонмосунун өз прокси жөндөөсүн же VPN колдонуңуз.</string>
+    <string name="autoRowDesc">Ар бир сайт үчүн иштеген жол</string>
+    <string name="autoRowTitle">Автоматтык</string>
     <string name="bypassed">Айланып өтүлдү</string>
     <string name="connections">Туташуулар</string>
     <string name="connsAdAllow">Өткөрүү</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">Токтотуу</string>
     <string name="protected_">Корголгон</string>
     <string name="protectionStopped">Коргоо токтотулду</string>
+    <string name="recentSites">Акыркы сайттар</string>
     <string name="rememberedDesc">Коргоо башталгандан бери ачылган сайттар жана ар биринин жолу.</string>
     <string name="rememberedEmpty">Азырынча бир да сайтка Shroudly керек болгон жок. Сайтты ачыңыз, ал бул жерде көрүнөт.</string>
     <string name="rememberedTitle">Жол боюнча сайттар</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">Ар бир сапка бир домен. Субдомендер автоматтык түрдө кошулат (discord.com жазылса, cdn.discord.com да камтылат).</string>
     <string name="siteListLabel">Shroudly аркылуу өтүүчү сайттар</string>
     <string name="siteOpenNow">азыр ачык</string>
+    <string name="sitesAll">Баары</string>
+    <string name="sitesBypassed">Бөгөтү ачылган</string>
+    <string name="sitesConnections">Туташуулар</string>
+    <string name="sitesNoneMatch">Дал келген сайт жок.</string>
     <string name="sitesOpenFrom">Сайттар ушул жерден ачылат</string>
+    <string name="sitesSearch">Сайт издөө</string>
     <string name="sitesSeeIp">Сайттар көргөн дарек</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Цензура бар өлкөлөрдөгү адамдарга жардам берүү</string>

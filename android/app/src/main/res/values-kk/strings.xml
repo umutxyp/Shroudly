@@ -117,6 +117,8 @@
     <string name="appSection">Қолданба</string>
     <string name="autoRawBlocked">Бұл желі {app} қолданбасының қосылымдарын үзеді, ал Shroudly қолданған тәсілдердің ешқайсысы өте алмады. {app} қолданбасының өз прокси баптауын немесе VPN пайдаланыңыз.</string>
     <string name="autoRawUnreachable">{app} қолданбасы өз серверлеріне қосыла алмайды: бұл желі олардың мекенжайларын бұғаттайды, ал басқа жердегі серверсіз Shroudly мұны айналып өте алмайды. {app} қолданбасының өз прокси баптауын немесе VPN пайдаланыңыз.</string>
+    <string name="autoRowDesc">Әр сайт үшін жұмыс істейтін жол</string>
+    <string name="autoRowTitle">Автоматты</string>
     <string name="bypassed">Айналып өтілді</string>
     <string name="connections">Қосылымдар</string>
     <string name="connsAdAllow">Өткізу</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">Тоқтату</string>
     <string name="protected_">Қорғалған</string>
     <string name="protectionStopped">Қорғаныс тоқтатылды</string>
+    <string name="recentSites">Соңғы сайттар</string>
     <string name="rememberedDesc">Қорғаныс басталғаннан бері ашылған сайттар және әрқайсысының жолы.</string>
     <string name="rememberedEmpty">Әзірге бірде-бір сайтқа Shroudly қажет болмады. Сайтты ашыңыз, ол осында көрінеді.</string>
     <string name="rememberedTitle">Жол бойынша сайттар</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">Әр жолға бір домен. Ішкі домендер автоматты түрде қамтылады (discord.com cdn.discord.com доменін де қамтиды).</string>
     <string name="siteListLabel">Shroudly арқылы өтетін сайттар</string>
     <string name="siteOpenNow">қазір ашық</string>
+    <string name="sitesAll">Барлығы</string>
+    <string name="sitesBypassed">Бұғаты ашылған</string>
+    <string name="sitesConnections">Қосылымдар</string>
+    <string name="sitesNoneMatch">Сәйкес сайт жоқ.</string>
     <string name="sitesOpenFrom">Сайттар осы жерден ашылады</string>
+    <string name="sitesSearch">Сайт іздеу</string>
     <string name="sitesSeeIp">Сайттар көретін мекенжай</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Цензурасы бар елдердегі адамдарға көмектесу</string>

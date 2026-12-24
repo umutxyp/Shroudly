@@ -117,6 +117,8 @@
     <string name="appSection">אפליקציה</string>
     <string name="autoRawBlocked">הרשת הזו עוצרת את החיבורים של אפליקציית {app}, ואף אחת מהשיטות של Shroudly לא הצליח לעבור. יש להשתמש בהגדרת ה-Proxy המובנית ב-{app} או ב-VPN.</string>
     <string name="autoRawUnreachable">אפליקציית {app} לא מצליחה להגיע לשרתים שלה: הרשת הזו חוסמת את הכתובות שלהם, ו-Shroudly לא יכול לעקוף את זה בלי שרת במקום אחר. יש להשתמש בהגדרת ה-Proxy המובנית ב-{app} או ב-VPN.</string>
+    <string name="autoRowDesc">הדרך שעובדת, לכל אתר</string>
+    <string name="autoRowTitle">אוטומטי</string>
     <string name="bypassed">נעקפו</string>
     <string name="connections">חיבורים</string>
     <string name="connsAdAllow">לאפשר</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">עצור</string>
     <string name="protected_">מוגן</string>
     <string name="protectionStopped">ההגנה הופסקה</string>
+    <string name="recentSites">אתרים אחרונים</string>
     <string name="rememberedDesc">אתרים שנפתחו מאז שההגנה התחילה, והדרך של כל אחד.</string>
     <string name="rememberedEmpty">עדיין אף אתר לא היה צריך את Shroudly. פתח אתר והוא יופיע כאן.</string>
     <string name="rememberedTitle">אתרים לפי דרך</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">דומיין אחד בכל שורה. תת-דומיינים נכללים אוטומטית (discord.com כולל גם את cdn.discord.com).</string>
     <string name="siteListLabel">אתרים שמנותבים דרך Shroudly</string>
     <string name="siteOpenNow">פתוח עכשיו</string>
+    <string name="sitesAll">הכול</string>
+    <string name="sitesBypassed">שנפתחו מחסימה</string>
+    <string name="sitesConnections">חיבורים</string>
+    <string name="sitesNoneMatch">אין אתר תואם.</string>
     <string name="sitesOpenFrom">האתרים נפתחים מכאן</string>
+    <string name="sitesSearch">חפש אתרים</string>
     <string name="sitesSeeIp">הכתובת שהאתרים רואים</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">לעזור לאנשים במדינות עם צנזורה</string>

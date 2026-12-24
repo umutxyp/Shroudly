@@ -117,6 +117,8 @@
     <string name="appSection">အပလီကေးရှင်း</string>
     <string name="autoRawBlocked">ဤကွန်ရက်က {app} ၏ ချိတ်ဆက်မှုများကို တားဆီးထားပြီး Shroudly ၏ နည်းလမ်းများထဲမှ တစ်ခုမျှ မဖြတ်ကျော်နိုင်ခဲ့ပါ။ {app} ၏ ကိုယ်ပိုင် proxy ဆက်တင် သို့မဟုတ် VPN ကို သုံးပါ။</string>
     <string name="autoRawUnreachable">{app} သည် ၎င်း၏ ဆာဗာများထံ မရောက်နိုင်ပါ။ ဤကွန်ရက်က ၎င်းတို့၏ လိပ်စာများကို ပိတ်ဆို့ထားပြီး အခြားနေရာရှိ ဆာဗာတစ်ခု မရှိဘဲ Shroudly က ထိုပိတ်ဆို့မှုကို မကျော်ဖြတ်နိုင်ပါ။ {app} ၏ ကိုယ်ပိုင် proxy ဆက်တင် သို့မဟုတ် VPN ကို သုံးပါ။</string>
+    <string name="autoRowDesc">ဆိုက်တိုင်းအတွက် အလုပ်ဖြစ်သည့်လမ်း</string>
+    <string name="autoRowTitle">အလိုအလျောက်</string>
     <string name="bypassed">ကျော်ဖြတ်ပြီး</string>
     <string name="connections">ချိတ်ဆက်မှုများ</string>
     <string name="connsAdAllow">ခွင့်ပြုရန်</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">ရပ်ရန်</string>
     <string name="protected_">ကာကွယ်ထားသည်</string>
     <string name="protectionStopped">ကာကွယ်မှု ရပ်ပြီးပါပြီ</string>
+    <string name="recentSites">မကြာသေးမီ ဆိုက်များ</string>
     <string name="rememberedDesc">ကာကွယ်မှု စတင်ကတည်းက ဖွင့်ခဲ့သည့် ဆိုက်များနှင့် တစ်ခုချင်းစီ၏ လမ်း။</string>
     <string name="rememberedEmpty">Shroudly လိုအပ်သည့် ဆိုက် မရှိသေးပါ။ ဆိုက်တစ်ခု ဖွင့်လျှင် ဤနေရာတွင် ပေါ်လာမည်။</string>
     <string name="rememberedTitle">လမ်းအလိုက် ဆိုက်များ</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">တစ်ကြောင်းလျှင် ဒိုမိန်း တစ်ခု။ ဒိုမိန်းခွဲများ အလိုအလျောက် ပါဝင်သည် (discord.com တွင် cdn.discord.com လည်း ပါဝင်သည်)။</string>
     <string name="siteListLabel">Shroudly မှတစ်ဆင့် သွားသော ဆိုက်များ</string>
     <string name="siteOpenNow">ယခု ဖွင့်ထားသည်</string>
+    <string name="sitesAll">အားလုံး</string>
+    <string name="sitesBypassed">ပိတ်ဆို့မှု ဖြေပြီး</string>
+    <string name="sitesConnections">ချိတ်ဆက်မှုများ</string>
+    <string name="sitesNoneMatch">ကိုက်ညီသည့် ဆိုက် မရှိပါ။</string>
     <string name="sitesOpenFrom">ဆိုက်များ ဤနေရာမှ ဖွင့်သည်</string>
+    <string name="sitesSearch">ဆိုက် ရှာရန်</string>
     <string name="sitesSeeIp">ဆိုက်များ မြင်ရသည့် လိပ်စာ</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">ဆင်ဆာရှိသော နိုင်ငံများရှိ လူများကို ကူညီရန်</string>

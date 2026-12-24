@@ -117,6 +117,8 @@
     <string name="appSection">Application</string>
     <string name="autoRawBlocked">Ce réseau interrompt les connexions de l’application {app}, et aucune des techniques de Shroudly n’est passée. Utilisez le réglage proxy intégré à {app} ou un VPN.</string>
     <string name="autoRawUnreachable">L’application {app} ne parvient pas à joindre ses serveurs : ce réseau bloque leurs adresses, et Shroudly ne peut pas contourner cela sans un serveur situé ailleurs. Utilisez le réglage proxy intégré à {app} ou un VPN.</string>
+    <string name="autoRowDesc">Le chemin qui marche, pour chaque site</string>
+    <string name="autoRowTitle">Automatique</string>
     <string name="bypassed">Contournées</string>
     <string name="connections">Connexions</string>
     <string name="connsAdAllow">Laisser passer</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">Arrêter</string>
     <string name="protected_">Protégé</string>
     <string name="protectionStopped">Protection désactivée</string>
+    <string name="recentSites">Sites récents</string>
     <string name="rememberedDesc">Sites ouverts depuis le début de la protection, et le chemin de chacun.</string>
     <string name="rememberedEmpty">Aucun site n\'a encore eu besoin de Shroudly. Ouvrez-en un, il s\'affichera ici.</string>
     <string name="rememberedTitle">Sites par chemin</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">Un domaine par ligne. Les sous-domaines sont inclus automatiquement (discord.com couvre aussi cdn.discord.com).</string>
     <string name="siteListLabel">Sites passant par Shroudly</string>
     <string name="siteOpenNow">ouvert</string>
+    <string name="sitesAll">Tout</string>
+    <string name="sitesBypassed">Débloqués</string>
+    <string name="sitesConnections">Connexions</string>
+    <string name="sitesNoneMatch">Aucun site ne correspond.</string>
     <string name="sitesOpenFrom">Les sites s\'ouvrent d\'ici</string>
+    <string name="sitesSearch">Rechercher des sites</string>
     <string name="sitesSeeIp">Adresse vue par les sites</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Aider les personnes des pays censurés</string>

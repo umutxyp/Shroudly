@@ -117,6 +117,8 @@
     <string name="appSection">Sepan</string>
     <string name="autoRawBlocked">Ev tor girêdanên sepana {app} radiwestîne, û ti teknîkeke Shroudly nikarîbû derbas bibe. Mîhenga proksiyê ya sepana {app} bi xwe an VPN-ekê bi kar bîne.</string>
     <string name="autoRawUnreachable">Sepana {app} nikare bigihîje rajekarên xwe: ev tor navnîşanên wan asteng dike, û Shroudly bêyî rajekarekî li cihekî din nikare vê derbas bike. Mîhenga proksiyê ya sepana {app} bi xwe an VPN-ekê bi kar bîne.</string>
+    <string name="autoRowDesc">Riya ku ji bo her malperê dixebite</string>
+    <string name="autoRowTitle">Otomatîk</string>
     <string name="bypassed">Derbaskirî</string>
     <string name="connections">Girêdan</string>
     <string name="connsAdAllow">Destûr bide</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">Rawestîne</string>
     <string name="protected_">Parastî</string>
     <string name="protectionStopped">Parastin rawestiya</string>
+    <string name="recentSites">Malperên dawî</string>
     <string name="rememberedDesc">Malperên ku ji destpêka parastinê ve vebûne, û riya her yekê.</string>
     <string name="rememberedEmpty">Hîn tu malperê hewcedarî Shroudly nebûye. Malperekê veke, dê li vir xuya bibe.</string>
     <string name="rememberedTitle">Malper li gorî rê</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">Di her rêzê de domainek. Binedomain bi xweber tê de ne (discord.com cdn.discord.com jî dihewîne).</string>
     <string name="siteListLabel">Malperên ku di ser Shroudly re diçin</string>
     <string name="siteOpenNow">niha vekirî</string>
+    <string name="sitesAll">Hemû</string>
+    <string name="sitesBypassed">Astengî rakirî</string>
+    <string name="sitesConnections">Girêdan</string>
+    <string name="sitesNoneMatch">Tu malper li hev nayê.</string>
     <string name="sitesOpenFrom">Malper ji vir vedibin</string>
+    <string name="sitesSearch">Li malperan bigere</string>
     <string name="sitesSeeIp">Navnîşana ku malper dibînin</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Alîkariya mirovên li welatên bi sansûr bike</string>

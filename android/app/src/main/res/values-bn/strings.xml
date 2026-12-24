@@ -117,6 +117,8 @@
     <string name="appSection">অ্যাপ্লিকেশন</string>
     <string name="autoRawBlocked">এই নেটওয়ার্ক {app}-এর সংযোগ আটকে দিচ্ছে, আর Shroudly-এর কোনো কৌশলই পার হতে পারেনি। {app}-এর নিজস্ব প্রক্সি সেটিং বা একটি VPN ব্যবহার করুন।</string>
     <string name="autoRawUnreachable">{app} তার সার্ভারে পৌঁছাতে পারছে না: এই নেটওয়ার্ক সেগুলোর ঠিকানা ব্লক করে, আর অন্য কোথাও থাকা কোনো সার্ভার ছাড়া Shroudly এটি পার হতে পারে না। {app}-এর নিজস্ব প্রক্সি সেটিং বা একটি VPN ব্যবহার করুন।</string>
+    <string name="autoRowDesc">প্রতিটি সাইটের জন্য যে পথ কাজ করে</string>
+    <string name="autoRowTitle">স্বয়ংক্রিয়</string>
     <string name="bypassed">বাইপাসকৃত</string>
     <string name="connections">সংযোগ</string>
     <string name="connsAdAllow">যেতে দিন</string>
@@ -273,6 +275,7 @@
     <string name="powerStop">থামান</string>
     <string name="protected_">সুরক্ষিত</string>
     <string name="protectionStopped">সুরক্ষা বন্ধ হয়েছে</string>
+    <string name="recentSites">সাম্প্রতিক সাইট</string>
     <string name="rememberedDesc">সুরক্ষা শুরুর পর থেকে খোলা সাইট, এবং প্রতিটির পথ।</string>
     <string name="rememberedEmpty">এখনো কোনো সাইটের Shroudly দরকার হয়নি। একটি সাইট খুলুন, এখানে দেখা যাবে।</string>
     <string name="rememberedTitle">পথ অনুযায়ী সাইট</string>
@@ -337,7 +340,12 @@
     <string name="siteListHint">প্রতি লাইনে একটি ডোমেইন। সাবডোমেইন স্বয়ংক্রিয়ভাবে অন্তর্ভুক্ত (discord.com, cdn.discord.com-ও ধরে)।</string>
     <string name="siteListLabel">Shroudly দিয়ে যাওয়া সাইট</string>
     <string name="siteOpenNow">এখন খোলা</string>
+    <string name="sitesAll">সব</string>
+    <string name="sitesBypassed">আনব্লক হওয়া</string>
+    <string name="sitesConnections">সংযোগ</string>
+    <string name="sitesNoneMatch">কোনো সাইট মেলেনি।</string>
     <string name="sitesOpenFrom">সাইটগুলো এখান থেকে খোলে</string>
+    <string name="sitesSearch">সাইট খুঁজুন</string>
     <string name="sitesSeeIp">সাইটগুলো যে ঠিকানা দেখে</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">সেন্সরশিপ থাকা দেশের মানুষদের সাহায্য করুন</string>
