@@ -409,27 +409,20 @@ export default function WorldMap({ home, place = null, to, tone = 'off', zoom = 
   );
 }
 
-/* The heat's colours, one warm family as a city's lights at night: on the
- * dark map from ember to a pale gold (the most), on the light one from gold
- * to a deep red. As a 256-step table for each. */
-export const HEAT_STOPS = {
-  dark: [[0, '#e8590c'], [0.35, '#fb7a14'], [0.65, '#ffa826'], [0.85, '#ffcf4a'], [1, '#fff0a8']],
-  light: [[0, '#ffb01f'], [0.35, '#ff9216'], [0.65, '#f76707'], [0.85, '#e8590c'], [1, '#c92a2a']],
-};
-const palettes = {};
+/* The heat's colours, as a 256-step table: a cool blue (a few) through green
+ * and yellow to red (the most). */
+export const HEAT_STOPS = [[0, '#2f6bff'], [0.35, '#1fc7d4'], [0.55, '#3ddc84'], [0.72, '#ffd43b'], [0.86, '#ff922b'], [1, '#f03e3e']];
+let palette = null;
 function heatPalette() {
-  const light = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-  if (palettes[light]) return palettes[light];
+  if (palette) return palette;
   const c = document.createElement('canvas'); c.width = 256; c.height = 1;
   const g = c.getContext('2d');
   const grad = g.createLinearGradient(0, 0, 256, 0);
-  for (const [at, colour] of HEAT_STOPS[light]) grad.addColorStop(at, colour);
+  for (const [at, colour] of HEAT_STOPS) grad.addColorStop(at, colour);
   g.fillStyle = grad; g.fillRect(0, 0, 256, 1);
-  palettes[light] = g.getImageData(0, 0, 256, 1).data;
-  return palettes[light];
+  palette = g.getImageData(0, 0, 256, 1).data;
+  return palette;
 }
-// A spot's fall from its middle to its edge: a bright heart in a wide, faint
-// bell (a plain cone showed its tip and its rim, as a ring).
 /* A country's borders as one path, kept with the map. */
 function landOf(map, cc) {
   if (!map || typeof Path2D === 'undefined') return null;
@@ -440,6 +433,8 @@ function landOf(map, cc) {
   }
   return map.lands[cc];
 }
+// A spot's fall from its middle to its edge: a bright heart in a wide, faint
+// bell (a plain cone showed its tip and its rim, as a ring).
 const BELL = [0, 0.06, 0.12, 0.2, 0.3, 0.45, 0.6, 0.75, 0.88, 1].map((r) => [r, Math.max(0, 0.5 * ((Math.exp(-4.5 * r * r) - Math.exp(-4.5)) / (1 - Math.exp(-4.5))) + 0.5 * Math.exp(-26 * r * r))]);
 
 /* Draws the heat of these places for this view onto the canvas: the same
