@@ -157,7 +157,9 @@ const t = suite('launch');
   // once; a launch start that brought it already counts.
   {
     const a = mainSrc.indexOf('function advancedAtLaunch(r)');
-    const b = mainSrc.indexOf('\n}\n', mainSrc.indexOf('function advancedWithFirstStart()')) + 3;
+    // Windows checks the files out with CRLF line ends.
+    const tail = /\r?\n\}\r?\n/.exec(mainSrc.slice(mainSrc.indexOf('function advancedWithFirstStart()')));
+    const b = mainSrc.indexOf('function advancedWithFirstStart()') + tail.index + tail[0].length;
     const make = (setting, adv) => {
       const env = { resume: false, logs: [], started: 0 };
       const fn = new Function('store', 'advanced', 'advancedProtection', 'addLog',
