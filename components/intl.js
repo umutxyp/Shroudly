@@ -8,14 +8,21 @@ import data from './lang-data.json';
 
 const base = (language) => String(language || 'en').split('-')[0];
 
+/* A language Intl has no data for is answered in the language of Windows,
+ * whichever that is, and the list of supported ones names some of them all the
+ * same. So: does it name one of these countries as the language does? No other
+ * language writes them so (tests/net/lang-data.test.js). */
+const TELLING = ['US', 'ZA', 'KR'];
 const missing = new Map();
 export function lacks(language) {
   const l = base(language);
   if (!data[l]) return null;
   if (!missing.has(l)) {
-    // English for a country no language here calls "Germany": no data.
     let there = false;
-    try { there = !['Germany', 'DE'].includes(new Intl.DisplayNames([l], { type: 'region' }).of('DE')); } catch {}
+    try {
+      const names = new Intl.DisplayNames([l], { type: 'region' });
+      there = TELLING.some((cc) => names.of(cc) === data[l].regions[cc]);
+    } catch {}
     missing.set(l, there ? null : data[l]);
   }
   return missing.get(l);

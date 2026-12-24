@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { exitWithPlace } from './exitPlace';
 import { fmtInt } from './fmt';
-import { agoText, plainLocale } from './intl';
+import { agoText, dateText } from './intl';
 import { ACCENTS, THEMES, LOGO_ACCENT, LOGO_GROUPS, LOGO_IDS, applyAppearance, chooseLogo, logoSrc, readAppearance, readLogoAccent, setLogoAccent, useLogo } from './Appearance';
 import {
   AlertTriangleIcon, CheckCircleIcon, CheckIcon, InfoIcon, ShieldAlertIcon,
@@ -1431,7 +1431,7 @@ export default function SettingsPanel({ active = false, version = '', initialTab
               <p className="mb-1.5 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>
                 {t('siteListAuto', {
                   count: fmtInt(listInfo?.count || defaultList.length, locale),
-                  date: listInfo?.generated ? new Date(listInfo.generated).toLocaleDateString(plainLocale(locale)) : '—',
+                  date: listInfo?.generated ? dateText(listInfo.generated, locale) : '—',
                 })}
                 {' '}{t('siteListCustom')}
               </p>
