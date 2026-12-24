@@ -1429,10 +1429,24 @@ function rememberAdvanced(on) {
  * (advanced-protection.js comeBack). */
 function advancedAtLaunch(r) {
   if (!r || r.success === false || store.get('advancedAtLaunch', false) !== true) return;
+  advancedAtLaunchDue = false;
   if (!advanced || advanced.active || !advanced.available()) return;
   addLog('info', 'Advanced mode starts with Shroudly (Settings)');
   advancedProtection.resume = true;
   advancedProtection.started().catch(() => {});
+}
+// Protection left off at launch (or its start there failed): Advanced mode
+// comes on with the user's first Start of this session instead. People with
+// "Start Advanced mode with Shroudly" on found it off after Start and turned
+// it on by hand every time (#171).
+let advancedAtLaunchDue = true;
+function advancedWithFirstStart() {
+  const due = advancedAtLaunchDue;
+  advancedAtLaunchDue = false;
+  if (!due || store.get('advancedAtLaunch', false) !== true) return;
+  if (!advanced || advanced.active || !advanced.available()) return;
+  addLog('info', 'Advanced mode starts with protection (Settings: Start Advanced mode with Shroudly)');
+  advancedProtection.resume = true;
 }
 
 /* The last start, by the user or by itself, failed (not an antivirus's
@@ -1454,7 +1468,7 @@ async function safeStart({ user = false } = {}) {
     const routed = !notRouting();
     if (!routed) { notify('Shroudly', tr().notifyStartedNotRouted); reportFault(); }
     syncPresence();
-    if (user) advancedProtection.started().catch(() => {});
+    if (user) { advancedWithFirstStart(); advancedProtection.started().catch(() => {}); }
     // Whether this network blocks what the installed apps need, before they
     // are opened (autopilot.js); soon: a Roblox installer a script started at
     // login waits for this verdict. And whether Microsoft Store apps can
