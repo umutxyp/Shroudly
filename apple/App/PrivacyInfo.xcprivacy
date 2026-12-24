@@ -6,12 +6,27 @@
 	<false/>
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
-	<!-- Only a report the user sends from "Something not working?"
+	<!-- A report the user sends from "Something not working?"
 	     (ReportView): what they write (customer support), the app's log
 	     (other diagnostic data) and, if they give one, an email for an
-	     answer. Not linked to an identity, never used for tracking. -->
+	     answer. And the live count while protection is on: the server sees
+	     the country and the city of the connection (coarse location), kept
+	     in memory only while the app is counted, off with "Count me in the
+	     live total". Not linked to an identity, never used for tracking. -->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeCoarseLocation</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeOtherDiagnosticData</string>
