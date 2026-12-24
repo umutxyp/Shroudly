@@ -270,5 +270,12 @@ class OnlineCountTest {
         assertEquals("İstanbul", c.cities[0].city)
         assertEquals(null, Pinger.crowdIn("{\"online\":5}"))
         assertEquals(null, Pinger.crowdIn("not json"))
+        // The phone's own city, only in the country it named.
+        val mine = "{\"online\":5,\"interval\":60,\"place\":{\"cc\":\"VN\",\"city\":\"Da Nang\",\"lat\":16.1,\"lon\":108.2}}"
+        assertEquals(WorldMap.Place("VN", "Da Nang", 16.1, 108.2), Pinger.placeIn(mine, "VN"))
+        assertEquals(null, Pinger.placeIn(mine, "US"))
+        assertEquals(null, Pinger.placeIn(mine, null))
+        assertEquals(null, Pinger.placeIn("{\"online\":5}", "VN"))
+        assertEquals(null, Pinger.placeIn(mine.replace("16.1", "99"), "VN"))
     }
 }

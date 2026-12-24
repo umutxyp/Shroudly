@@ -270,7 +270,7 @@ class ShroudlyProxyService : Service() {
                 // Working through the user's own server: the address sites
                 // see, and DNS through it too, never straight out (#67).
                 doh?.throughEngine = upstream != null
-                if (upstream != null) ownServer.watchExit(at, null) else ownServer.stopExit()
+                if (upstream != null) { ownServer.watchExit(at, null); Country.lookEnd() } else { ownServer.stopExit(); Country.look(this, at, null) }
                 ProxyPort.Tried(ok = true)
             } else {
                 engine = null

@@ -183,9 +183,10 @@ class SettingsActivity : Activity() {
         frame.addView(header, 0)
         // The B design: no bar over the page, the page has its title.
         header.visibility = View.GONE
-        Chrome.addTabs(this, frame, Chrome.Tab.SETTINGS) { Chrome.go(this, it) }
+        val bar = Chrome.addTabs(this, frame, Chrome.Tab.SETTINGS) { Chrome.go(this, it) }
         groupSettings()
-        edgeToEdge()
+        val rail = Wide.rail(this)
+        if (!Glass.float(this, frame, findViewById(R.id.root), if (rail) null else bar, if (rail) listOf(bar) else emptyList())) edgeToEdge()
         showThemes()
         showAccents()
         showLogos()
@@ -1594,7 +1595,8 @@ class SettingsActivity : Activity() {
                 gravity = android.view.Gravity.CENTER
                 minHeight = dpx(48f)
                 setPadding(dpx(14f), 0, dpx(14f), 0)
-                setBackgroundResource(R.drawable.button_ghost)
+                // Straight on the page: a pane in the glass look.
+                if (Glass.on(this@SettingsActivity)) background = Glass.pane(this@SettingsActivity, 14f) else setBackgroundResource(R.drawable.button_ghost)
                 val d = getDrawable(icon)?.mutate()?.apply { setBounds(0, 0, dpx(17f), dpx(17f)); setTint(Accent.color(this@SettingsActivity, R.attr.accentLight)) }
                 setCompoundDrawablesRelative(d, null, null, null)
                 compoundDrawablePadding = dpx(8f)

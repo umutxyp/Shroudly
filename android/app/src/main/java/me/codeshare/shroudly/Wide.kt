@@ -101,8 +101,10 @@ class Rail(private val a: Activity, selected: Chrome.Tab, onTab: (Chrome.Tab) ->
 
     init {
         orientation = HORIZONTAL
-        setBackgroundColor(a.getColor(R.color.surface))
-        addView(View(a).apply { setBackgroundColor(a.getColor(R.color.line)) }, LayoutParams(dp(1f), ViewGroup.LayoutParams.MATCH_PARENT))
+        if (Glass.on(a)) background = Glass.pane(a, 20f) else {
+            setBackgroundColor(a.getColor(R.color.surface))
+            addView(View(a).apply { setBackgroundColor(a.getColor(R.color.line)) }, LayoutParams(dp(1f), ViewGroup.LayoutParams.MATCH_PARENT))
+        }
         val col = LinearLayout(a).apply { orientation = VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(0, dp(10f), 0, dp(10f)) }
         val accent = Accent.color(a, R.attr.accentLight)
         val lit = Chrome.litFor(a, selected)
@@ -144,7 +146,6 @@ class Rail(private val a: Activity, selected: Chrome.Tab, onTab: (Chrome.Tab) ->
             isClickable = true
             isFocusable = true
             contentDescription = name
-            if (lit) background = GradientDrawable().apply { cornerRadius = 10 * d; setColor(a.getColor(R.color.surface_2)) }
         }
         val box = FrameLayout(a)
         box.addView(ImageView(a).apply {
@@ -189,7 +190,7 @@ class SitesPanel(private val a: Activity) : LinearLayout(a) {
 
     init {
         orientation = VERTICAL
-        setBackgroundColor(a.getColor(R.color.surface))
+        if (Glass.on(a)) { background = Glass.pane(a, 20f); clipToOutline = true } else setBackgroundColor(a.getColor(R.color.surface))
         setPadding(dp(10f), dp(14f), dp(10f), 0)
         // The search box does not take the focus (nor a keyboard) by itself.
         isFocusableInTouchMode = true
@@ -229,7 +230,7 @@ class SitesPanel(private val a: Activity) : LinearLayout(a) {
     private fun across(top: Float, side: Float) = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
         topMargin = dp(top); marginStart = dp(side); marginEnd = dp(side)
     }
-    private fun box(r: Float) = GradientDrawable().apply { cornerRadius = r * d; setColor(a.getColor(R.color.bg)); setStroke(dp(1f), a.getColor(R.color.line)) }
+    private fun box(r: Float) = GradientDrawable().apply { cornerRadius = r * d; setColor(if (Glass.on(a)) Accent.color(a, R.attr.raisedFill) else a.getColor(R.color.bg)); setStroke(dp(1f), a.getColor(R.color.line)) }
     private fun small(res: Int) = TextView(a).apply { setText(res); textSize = 12f; setTextColor(a.getColor(R.color.text_faint)) }
 
     private fun showTabs() {
@@ -247,7 +248,7 @@ class SitesPanel(private val a: Activity) : LinearLayout(a) {
             isSelected = filter == id
             isFocusable = true
             setTextColor(a.getColor(if (filter == id) R.color.text else R.color.text_dim))
-            if (filter == id) background = GradientDrawable().apply { cornerRadius = 6 * d; setColor(a.getColor(R.color.surface_2)) }
+            if (filter == id) background = GradientDrawable().apply { cornerRadius = 6 * d; setColor(Accent.color(a, R.attr.raisedFill)) }
             setOnClickListener { filter = id; showTabs(); render() }
         }, LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
     }
@@ -257,7 +258,7 @@ class SitesPanel(private val a: Activity) : LinearLayout(a) {
             orientation = HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
-            background = GradientDrawable().apply { cornerRadius = 8 * d; setColor(a.getColor(R.color.surface_2)) }
+            background = GradientDrawable().apply { cornerRadius = 8 * d; setColor(Accent.color(a, R.attr.raisedFill)) }
         }
         row.addView(ImageView(a).apply {
             setImageResource(R.drawable.ic_zap)
@@ -327,7 +328,7 @@ class SitesPanel(private val a: Activity) : LinearLayout(a) {
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setTextColor(a.getColor(R.color.text_dim))
             gravity = Gravity.CENTER
-            background = GradientDrawable().apply { cornerRadius = 8 * d; setColor(a.getColor(R.color.surface_2)); setStroke(dp(1f), a.getColor(R.color.line)) }
+            background = GradientDrawable().apply { cornerRadius = 8 * d; setColor(Accent.color(a, R.attr.raisedFill)); setStroke(dp(1f), a.getColor(R.color.line)) }
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         }, LayoutParams(dp(30f), dp(30f)))
         val (way, tone) = when (r.route) {

@@ -6,3 +6,6 @@
 -keepclasseswithmembernames,includedescriptorclasses class * {
     native <methods>;
 }
+
+# Named only in the card, tile and banner drawables (<drawable class="...">).
+-keep class me.codeshare.shroudly.CardDrawable { <init>(); }

@@ -174,16 +174,49 @@ object Country {
         return pick(sim, network, locale)
     }
 
-    /* Where the phone is now, for the map (the Protection page): the mobile
-     * network it is on first (a SIM from home abroad says the wrong
-     * country), then the SIM's, then the phone's region. No request is made. */
+    /* Where the phone is now, for the map (the Protection page): the country
+     * seen of the network it was last on (look, as on the desktop and the
+     * Apple apps; a tablet has no other), unless a mobile network says
+     * another since; else the mobile network's (a SIM from home abroad says
+     * the wrong country), then the SIM's, then the phone's region. */
     fun here(ctx: Context): String? {
         val tm = try { ctx.getSystemService(android.telephony.TelephonyManager::class.java) } catch (_: Exception) { null }
         val sim = try { tm?.simCountryIso } catch (_: Exception) { null }
         val network = try { tm?.networkCountryIso } catch (_: Exception) { null }
+        val kept = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE)
+        val seen = seen(kept.getString(SEEN, null), kept.getString(SEEN_ON, null), code(network))
+        if (seen != null) return seen
         val locale = try { android.content.res.Resources.getSystem().configuration.locales[0].country } catch (_: Exception) { null }
         return pick(network, sim, locale)
     }
+
+    private const val SEEN = "mapHome"
+    private const val SEEN_ON = "mapHomeNetwork"
+    /* The country seen, unless the mobile network has changed country since. */
+    fun seen(cc: String?, on: String?, network: String?): String? = code(cc)?.takeIf { network == null || network == it || network == on }
+
+    /* While protection works, and not through the user's own server: the
+     * country Cloudflare sees the phone's network in (its trace page, asked
+     * through the engine like any site), a moment after each engine start
+     * (a new network starts it again). Tried three times, then left. */
+    @Volatile private var look = 0
+    fun look(ctx: Context, port: Int, auth: SocksAuth?) {
+        val app = ctx.applicationContext
+        val mine = synchronized(this) { ++look }
+        Thread({
+            for (wait in longArrayOf(4_000, 30_000, 180_000)) {
+                try { Thread.sleep(wait) } catch (_: InterruptedException) { return@Thread }
+                if (mine != look || Protection.state != Protection.State.ON) return@Thread
+                val cc = OwnServer.exitAddress(port, auth)?.cc ?: continue
+                if (mine != look) return@Thread
+                val tm = try { app.getSystemService(android.telephony.TelephonyManager::class.java) } catch (_: Exception) { null }
+                val network = code(try { tm?.networkCountryIso } catch (_: Exception) { null })
+                app.getSharedPreferences("settings", Context.MODE_PRIVATE).edit().putString(SEEN, cc).putString(SEEN_ON, network).apply()
+                return@Thread
+            }
+        }, "shroudly-country").apply { isDaemon = true; start() }
+    }
+    fun lookEnd() { synchronized(this) { look++ } }
 
     /* A country's name in the user's language, or null. */
     fun name(cc: String?, locale: java.util.Locale): String? {

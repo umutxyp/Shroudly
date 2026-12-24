@@ -108,8 +108,9 @@ class ConnectionsActivity : Activity() {
         root.addView(empty)
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(list)
-        val scroll = ScrollView(this).apply { id = View.generateViewId(); addView(root, WideColumn.params(this@ConnectionsActivity)); setBackgroundColor(getColor(R.color.bg)); defaultFocusHighlightEnabled = false }
+        val scroll = ScrollView(this).apply { id = View.generateViewId(); addView(root, WideColumn.params(this@ConnectionsActivity)); setBackgroundColor(Glass.page(this@ConnectionsActivity)); defaultFocusHighlightEnabled = false }
         setContentView(scroll)
+        Glass.page(this, scroll)
         Tv.rings(window)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {

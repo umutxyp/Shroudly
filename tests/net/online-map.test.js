@@ -122,6 +122,9 @@ const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
     t.ok(!hit, 'no name touches another');
     const vn = map.places.VN;
     t.ok(!labels(map, (c) => tr.of(c), 0.3, all, 'VN', [[vn[0] * 0.3 - 20, vn[1] * 0.3 - 20, vn[0] * 0.3 + 20, vn[1] * 0.3 + 20]], {}).find((l) => l.cc === 'VN'), 'no name goes under what lies over the map');
+    const dotted = (d) => labels(map, (c) => tr.of(c), 2, all, 'VN', [], {}, String, d).find((l) => l.cc === 'VN').y * 2;
+    t.ok(dotted(null) === vn[1] * 2 && Math.abs(dotted([vn[0], vn[1] - 1]) - (vn[1] * 2 - 2 + 17)) < 0.01 && Math.abs(dotted([vn[0], vn[1] + 1]) - (vn[1] * 2 + 2 - 17)) < 0.01,
+      'the user\'s country is written over or under their dot, not on it');
     const fa = labels(map, () => '\u0627\u06cc\u0631\u0627\u0646', 2, all, 'IR', [], { IR: 3 })[0];
     t.ok(fa.rtl && fa.cut < fa.x, 'a name read from the right has its count on its left');
   }
@@ -130,7 +133,7 @@ const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
   const kt = read('android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly', 'OnlineCount.kt');
   const sw = read('apple', 'Shared', 'OnlineCount.swift');
   t.ok(/\{\\"id\\":\\"\$id\\",\\"cc\\":\\"\$cc\\"\}/.test(kt) && /where = \{ app\?\.let \{ Country\.here\(it\) \} \}/.test(kt), 'Android: {"id","cc"} with the country the map shows');
-  t.ok(sw.includes('{\\"id\\":\\"\\(id)\\",\\"cc\\":\\"\\(cc)\\"}') && read('apple', 'Tunnel', 'Pinger.swift').includes('OnlineCount.body(current, cc: OnlineCount.country())'),
+  t.ok(sw.includes('{\\"id\\":\\"\\(id)\\",\\"cc\\":\\"\\(cc)\\"}') && /let cc = OnlineCount\.country\(\)\n[^\n]*OnlineCount\.body\(current, cc: cc\)/.test(read('apple', 'Tunnel', 'Pinger.swift')),
     'Apple: the same body from the tunnel, with the country the app saw');
 
   // ── the setting says so, in every language ────────────────────────────

@@ -184,7 +184,7 @@ class RoutesPage(private val a: Activity) {
             setPadding(dp(7f), dp(7f), dp(7f), dp(7f))
             background = GradientDrawable().apply {
                 cornerRadius = 9 * d
-                setColor(a.getColor(R.color.surface_2))
+                setColor(Accent.color(a, R.attr.raisedFill))
                 setStroke(dp(1f), a.getColor(R.color.line_strong))
             }
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -262,7 +262,7 @@ class RoutesPage(private val a: Activity) {
             gravity = Gravity.CENTER
             background = GradientDrawable().apply {
                 cornerRadius = 8 * d
-                setColor(a.getColor(R.color.surface_2))
+                setColor(Accent.color(a, R.attr.raisedFill))
                 setStroke(dp(1f), a.getColor(R.color.line_strong))
             }
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO

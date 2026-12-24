@@ -14,15 +14,21 @@
     <color name="ok">#FF3CCF91</color>
     <color name="warn">#FFF2B44B</color>
     <color name="danger">#FFF87171</color>
-    <!-- Liquid glass (Surface.Glass): the card's fill and its lit edge. -->
-    <color name="glass_fill_start">#24FFFFFF</color>
-    <color name="glass_fill_end">#0DFFFFFF</color>
-    <color name="glass_edge">#2EFFFFFF</color>
+    <!-- Liquid glass (Glass.kt), as the desktop's (app/globals.css). -->
+    <color name="glass_base">#75101728</color>
+    <color name="glass_fill_start">#21FFFFFF</color>
+    <color name="glass_fill_mid">#0EFFFFFF</color>
+    <color name="glass_fill_end">#13FFFFFF</color>
+    <color name="glass_dense">#E6101728</color>
+    <color name="glass_film">#13FFFFFF</color>
+    <color name="glass_edge">#29FFFFFF</color>
+    <color name="glass_edge_top">#5CFFFFFF</color>
     <!-- The map (WorldMap.kt), as the desktop's map colours (app/globals.css). -->
     <color name="map_sea">#FF0B101B</color>
     <color name="map_land">#FF1A2234</color>
+    <color name="map_lit">#FF35456A</color>
     <color name="map_border">#FF0B101B</color>
-    <color name="map_home_on">#FF1F4A44</color>
+    <color name="map_home_on">#FF1B3A3C</color>
     <color name="map_home_warn">#FF4A3D22</color>
     <color name="map_home_off">#FF27324A</color>
     <color name="ok_soft">#1F3CCF91</color>

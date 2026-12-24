@@ -40,7 +40,7 @@ const kt = read('android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shr
 const sw = read('apple', 'App', 'WorldMap.swift');
 t.ok(/c == 'M' \|\| c == 'l'/.test(kt) && /c == 'z' \|\| c == 'Z'/.test(kt) && /assets\.open\("world-map\.txt"\)/.test(kt),
   'Android reads M, l and z from its assets');
-t.ok(/case "M", "l"/.test(sw) && /case "z", "Z"/.test(sw) && /forResource: "world-map", withExtension: "txt"/.test(sw),
+t.ok(/case 77: starts = true; i \+= 1\s+\/\/ M/.test(sw) && /case 122, 90: p\.closeSubpath\(\)/.test(sw) && /forResource: "world-map", withExtension: "txt"/.test(sw),
   'the Apple apps read M, l and z from the app\'s bundle');
 
 // ── the tabs ─────────────────────────────────────────────────────────────
@@ -73,8 +73,8 @@ t.ok(/Conns\.setTorSite\(a, chosen \?: r\.host, chosen == null\)/.test(kr) && /C
 const main = read('android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly', 'MainActivity.kt');
 t.ok(/Protection\.State\.ON -> R\.string\.powerStop/.test(main) && /tr\("powerStop"\)/.test(cv) && /t\('powerStop'\)/.test(read('components', 'ControlPanel.js')),
   'Start / Stop says the same on every device');
-t.ok(/homeMap\.show\(here, exitCc, tone,/.test(main) && /WorldMap\(home: watch\.home, to: phase == \.on \? watch\.exitCc : nil, tone: mapTone/.test(cv),
-  'the map lights where the device is, with a line to the own server\'s country while it carries the traffic');
+t.ok(/homeMap\.show\(here, OnlineCount\.place\(this\), exitCc, tone,/.test(main) && /WorldMap\(home: watch\.home, place: watch\.place, to: phase == \.on \? watch\.exitCc : nil, tone: mapTone/.test(cv),
+  'the map lights where the device is, a dot on its city, with a line to the own server\'s country while it carries the traffic');
 
 // ── the words ────────────────────────────────────────────────────────────
 const keys = ['navRoutes', 'powerStart', 'powerStop', 'sitesOpenFrom', 'youAreIn', 'unknownPlace', 'mapAria', 'mapAriaWorld', 'routesDesc', 'routesDescOwn',

@@ -55,9 +55,9 @@ object Chrome {
     }
 
     /* The tabs added to a window's frame: under it, or a tablet's rail. */
-    fun addTabs(a: Activity, frame: LinearLayout, selected: Tab, onTab: (Tab) -> Unit) {
-        if (Wide.rail(a)) Wide.arrange(frame, Rail(a, selected, onTab)) else frame.addView(bottomBar(a, selected, onTab))
-    }
+    fun addTabs(a: Activity, frame: LinearLayout, selected: Tab, onTab: (Tab) -> Unit): View =
+        if (Wide.rail(a)) Rail(a, selected, onTab).also { Wide.arrange(frame, it) } else bottomBar(a, selected, onTab).also { frame.addView(it) }
+
 
     /* The tab lit for a page: About and Follow are Settings' rows. */
     fun litFor(a: Activity, t: Tab): Tab = if (t in tabs(a)) t else Tab.SETTINGS
@@ -83,7 +83,7 @@ object Chrome {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(a, 20f), dp(a, 12f), dp(a, 20f), dp(a, 12f))
-            setBackgroundColor(a.getColor(R.color.bg))
+            setBackgroundColor(Glass.page(a))
         }
         row.addView(ImageView(a).apply {
             // The logo chosen in Settings, as on the home screen.
@@ -153,8 +153,8 @@ object Chrome {
     }
 
     /*
-     * The tabs at the bottom, as on the iPhone: a floating rounded bar with a
-     * lens over the chosen tab. A press lifts the lens over the tab under the
+     * The tabs at the bottom, as on the iPhone: a floating rounded bar, the
+     * chosen tab's icon in the accent. A press lifts a lens over the tab under the
      * finger, the finger can slide along the bar with the lens following (a
      * light tick at each tab), and letting go opens that tab. "A Codeshare
      * product" under it. `onTab` gets the tab let go on, if another.
@@ -167,7 +167,7 @@ object Chrome {
         val lit = litFor(a, selected)
         val box = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(a.getColor(R.color.bg))
+            setBackgroundColor(Glass.page(a))
             setPadding(dp(a, 12f), dp(a, 6f), dp(a, 12f), 0)
             clipToPadding = false
             clipChildren = false
@@ -175,25 +175,18 @@ object Chrome {
         // Android TV: a short bar in the middle, each icon a clear target
         // for the remote (its name is read out).
         val tv = Tv.isTv(a)
-        // Glass (Glass.kt): the card's glass, and no shadow, which would
-        // show through it as a grey blot.
+        // Glass (Glass.kt): a pane, and no shadow, which would show through
+        // it as a grey blot.
         val glass = Glass.on(a)
         val capsule = android.widget.FrameLayout(a).apply {
-            background = GradientDrawable().apply {
-                cornerRadius = dp(a, 30f).toFloat()
-                if (glass) {
-                    orientation = GradientDrawable.Orientation.TL_BR
-                    colors = intArrayOf(a.getColor(R.color.glass_fill_start), a.getColor(R.color.glass_fill_end))
-                    setStroke(dp(a, 1f), a.getColor(R.color.glass_edge))
-                } else {
-                    setColor(a.getColor(R.color.surface))
-                    setStroke(dp(a, 1f), a.getColor(R.color.line_strong))
-                }
-            }
+            background = Glass.pane(a, 30f, edge = if (glass) 0 else a.getColor(R.color.line_strong))
             elevation = if (glass) 0f else dp(a, 10f).toFloat()
             setPadding(dp(a, 4f), dp(a, 4f), dp(a, 4f), dp(a, 4f))
         }
+        // Under the finger only, while it presses or slides: the page shown
+        // has its icon in the accent, and nothing behind it.
         val lens = View(a).apply {
+            alpha = 0f
             background = GradientDrawable().apply {
                 cornerRadius = dp(a, 26f).toFloat()
                 setColor((accent and 0x00FFFFFF) or 0x26000000)
@@ -255,11 +248,11 @@ object Chrome {
         row.onMove = { at ->
             a.window.decorView.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
             paint(at)
-            place(at, true)
-            lens.animate().scaleX(1.06f).scaleY(1.06f).setDuration(120).start()
+            place(at, lens.alpha > 0f)
+            lens.animate().alpha(1f).scaleX(1.06f).scaleY(1.06f).setDuration(120).start()
         }
         row.onUp = { at ->
-            lens.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
+            lens.animate().alpha(0f).scaleX(1f).scaleY(1f).setDuration(160).start()
             if (at >= 0 && shown[at] != lit) onTab(shown[at]) else { paint(start); place(start, true) }
         }
         capsule.addView(row, android.widget.FrameLayout.LayoutParams(if (tv) ViewGroup.LayoutParams.WRAP_CONTENT else ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))

@@ -66,8 +66,9 @@ function widths(shapes) {
  * avoid: what lies over the map (the state, the panels), in map pixels: no
  * name goes half under it. counts:
  * how many are open in each country now, written after its name (fmt), and
- * those countries come before the empty ones. */
-export function labels(map, nameOf, px, box, home, avoid = [], counts = {}, fmt = String) {
+ * those countries come before the empty ones. dot: the user's own place; the
+ * name of their country stands over or under it, not on it. */
+export function labels(map, nameOf, px, box, home, avoid = [], counts = {}, fmt = String, dot = null) {
   const out = []; const taken = [...avoid];
   const order = Object.keys(map.wide).sort((a, b) => (b === home) - (a === home) || (counts[b] || 0) - (counts[a] || 0) || map.wide[b][0] * map.wide[b][1] - map.wide[a][0] * map.wide[a][1]);
   for (const cc of order) {
@@ -82,14 +83,15 @@ export function labels(map, nameOf, px, box, home, avoid = [], counts = {}, fmt 
     for (const c of name) len += c.codePointAt(0) >= 0x2e80 ? 12 : 6.4;
     const nl = n ? 14 + 6.4 * n.length : 0; const whole = len; len += nl;
     if (cc !== home && len > (n ? w * px * 2 + 60 : w * px * 1.15 + 10)) continue;
-    const x = at[0] * px; const y = at[1] * px;
+    const x = at[0] * px; let y = at[1] * px;
+    if (cc === home && dot && Math.abs(dot[0] * px - x) < len / 2 + 12 && Math.abs(dot[1] * px - y) < 17) y = dot[1] * px + (y < dot[1] * px ? -17 : 17);
     const r = [x - len / 2 - 5, y - 9, x + len / 2 + 5, y + 9];
     if (taken.some((t) => r[0] < t[2] && r[2] > t[0] && r[1] < t[3] && r[3] > t[1])) continue;
     taken.push(r);
     // Where the name ends and the count begins; the other way round for a
     // name read from the right.
     const rtl = /[\u0590-\u08ff]/.test(name);
-    out.push({ cc, name, n, rtl, x: at[0], y: at[1], cut: at[0] + ((rtl ? nl - whole : whole - nl) / 2) / px });
+    out.push({ cc, name, n, rtl, x: at[0], y: y / px, cut: at[0] + ((rtl ? nl - whole : whole - nl) / 2) / px });
     if (out.length >= 90) break;
   }
   return out;
@@ -338,7 +340,7 @@ export default function WorldMap({ home, place = null, to, tone = 'off', zoom = 
     if (!map || !view || !placeName) return [];
     const hw = size[0] / scale / 2; const hh = size[1] / scale / 2;
     return labels(map, placeName, scale, [view.cx - hw, view.cy - hh, view.cx + hw, view.cy + hh], home,
-      over.map(([x0, y0, x1, y1]) => { const ox = (view.cx - hw) * scale; const oy = (view.cy - hh) * scale; return [x0 + ox, y0 + oy, x1 + ox, y1 + oy]; }), crowd?.countries || {}, fmt);
+      over.map(([x0, y0, x1, y1]) => { const ox = (view.cx - hw) * scale; const oy = (view.cy - hh) * scale; return [x0 + ox, y0 + oy, x1 + ox, y1 + oy]; }), crowd?.countries || {}, fmt, view.dot);
   }, [map, view, size, scale, placeName, fmt, home, over, crowd]);
 
   // The dot: 3.2 to 5.5 pixels, by how large its country is on screen.
