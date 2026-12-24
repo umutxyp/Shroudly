@@ -8,6 +8,7 @@ import WorldMap, { flagOf } from './WorldMap';
 import SitesPanel from './SitesPanel';
 import useConnections from './useConnections';
 import { duration, fmtInt, rate } from './fmt';
+import { countryName } from './intl';
 import ReportDialog from './ReportDialog';
 import QuickModes from './QuickModes';
 import useReportOffered from './useReportOffered';
@@ -491,7 +492,7 @@ function cachedName(cc, language) {
 
 function placeName(cc, language) {
   if (!/^[A-Z]{2}$/.test(cc || '')) return '';
-  try { return new Intl.DisplayNames([language || 'en', 'en'], { type: 'region' }).of(cc) || cc; } catch { return cc; }
+  return countryName(cc, language);
 }
 
 /* The network, as the system names it: Wi-Fi, mobile data, a VPN, or

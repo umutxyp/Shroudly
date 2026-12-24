@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 import { CheckIcon, CloseIcon, CopyIcon, SpinnerIcon } from './icons';
+import { dateText } from './intl';
 
 import { WHAT_MIN, WHAT_MAX, contactOk, whatOk, siteOk } from '../electron/report-check';
 const chars = (s) => [...String(s || '').trim()].length;
@@ -101,7 +102,7 @@ export default function ReportDialog({ onClose }) {
   };
 
   const dateOf = (at) => {
-    try { return new Date(at).toLocaleDateString(language, { day: 'numeric', month: 'short', year: 'numeric' }); } catch { return ''; }
+    try { return dateText(at, language); } catch { return ''; }
   };
   const rateText = (limit) => t(limit === 'day' ? 'reportRateDay' : 'reportRateHour');
 

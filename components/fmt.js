@@ -1,13 +1,15 @@
+import { agoText, number, unitText } from './intl';
+
 /* Numbers, durations and "how long ago" in the window's language, shared
  * by the Protection, Routes and Statistics screens. */
 
 export function fmtInt(n, language) {
-  try { return new Intl.NumberFormat(language).format(n); } catch { return String(n); }
+  try { return number(n, language); } catch { return String(n); }
 }
 
 export function unit(n, u, language) {
   let s;
-  try { s = new Intl.NumberFormat(language, { style: 'unit', unit: u, unitDisplay: 'short', maximumFractionDigits: 1 }).format(n); } catch { return `${n} ${u[0]}`; }
+  try { s = unitText(n, u, language, { maximumFractionDigits: 1 }); } catch { return `${n} ${u[0]}`; }
   // Turkish and Azerbaijani write "2 sa 14 dk", not "2 sa. 14 dk.".
   return /^(tr|az)\b/.test(language) ? s.replace(/\.$/, '') : s;
 }
@@ -27,11 +29,10 @@ export function seconds(ms, language) {
 export function agoMs(ms, language) {
   const sec = Math.max(0, Math.round((ms || 0) / 1000));
   try {
-    const rtf = new Intl.RelativeTimeFormat(language, { numeric: 'auto', style: 'short' });
-    if (sec < 45) return rtf.format(0, 'second');
-    if (sec < 3600) return rtf.format(-Math.round(sec / 60), 'minute');
-    if (sec < 86400) return rtf.format(-Math.round(sec / 3600), 'hour');
-    return rtf.format(-Math.round(sec / 86400), 'day');
+    if (sec < 45) return agoText(0, 'second', language);
+    if (sec < 3600) return agoText(Math.round(sec / 60), 'minute', language);
+    if (sec < 86400) return agoText(Math.round(sec / 3600), 'hour', language);
+    return agoText(Math.round(sec / 86400), 'day', language);
   } catch { return ''; }
 }
 
@@ -44,6 +45,6 @@ export function rate(bps, language) {
   const v = Math.max(0, bps || 0);
   const [n, u] = v >= 1e6 ? [v / 1e6, 'megabyte'] : v >= 1e3 ? [v / 1e3, 'kilobyte'] : [v, 'byte'];
   let s;
-  try { s = new Intl.NumberFormat(language, { style: 'unit', unit: `${u}-per-second`, unitDisplay: 'short', maximumFractionDigits: n < 10 ? 1 : 0 }).format(n); } catch { s = `${n.toFixed(1)} ${u[0].toUpperCase()}B/s`; }
+  try { s = unitText(n, `${u}-per-second`, language, { maximumFractionDigits: n < 10 ? 1 : 0 }); } catch { s = `${n.toFixed(1)} ${u[0].toUpperCase()}B/s`; }
   return s;
 }

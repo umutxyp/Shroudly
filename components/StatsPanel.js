@@ -5,6 +5,7 @@ import { useLanguage } from '../contexts/LanguageContext';
 import {
   ArrowDownIcon, ArrowUpIcon, ClockIcon, DatabaseIcon, InfoIcon, LinkIcon, SearchIcon, ShieldCheckIcon, UsersIcon,
 } from './icons';
+import { number } from './intl';
 
 const HISTORY = 40;
 
@@ -280,7 +281,7 @@ export function bytesIn(n, locale) {
   const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0, v = n;
   while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
   let num;
-  try { num = new Intl.NumberFormat(locale, { minimumFractionDigits: i > 0 && v < 100 ? 1 : 0, maximumFractionDigits: i > 0 && v < 100 ? 1 : 0 }).format(v); } catch { num = v.toFixed(1); }
+  try { num = number(v, locale, { minimumFractionDigits: i > 0 && v < 100 ? 1 : 0, maximumFractionDigits: i > 0 && v < 100 ? 1 : 0 }); } catch { num = v.toFixed(1); }
   return `${num} ${u[i]}`;
 }
 
@@ -365,7 +366,7 @@ export default function StatsPanel({ active }) {
           <p className="text-[11.5px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('onlineNowDesc')}</p>
         </div>
         <span className="num shrink-0 text-[24px] font-semibold leading-none" dir="ltr" style={{ color: 'var(--text)' }}>
-          {online == null ? '—' : online.toLocaleString(locale)}
+          {online == null ? '—' : number(online, locale)}
         </span>
       </div>
 
