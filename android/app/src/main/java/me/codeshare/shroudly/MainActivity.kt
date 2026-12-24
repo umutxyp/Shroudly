@@ -261,6 +261,8 @@ open class MainActivity : Activity() {
         storeCard = findViewById(R.id.storeCard)
         // The rows' ripples stay inside the card's rounded corners.
         findViewById<View>(R.id.about).clipToOutline = true
+        // And the coloured band on top of the status card inside its corners.
+        findViewById<View>(R.id.statusCard).clipToOutline = true
         Fit.apply(findViewById(R.id.root))
 
         // Start / Stop on the card at the bottom, the one control for on and off.
@@ -829,7 +831,7 @@ open class MainActivity : Activity() {
             status.tag = look
             val c = when (look) { 1 -> getColor(R.color.ok); 2 -> getColor(R.color.warn); else -> getColor(R.color.text_dim) }
             status.setTextColor(c)
-            status.setBackgroundColor(if (strip != null) 0 else when (look) { 1 -> getColor(R.color.ok_soft); 2 -> getColor(R.color.warn_soft); else -> 0 })
+            findViewById<View>(R.id.statusBand).setBackgroundColor(if (strip != null) 0 else when (look) { 1 -> getColor(R.color.ok_soft); 2 -> getColor(R.color.warn_soft); else -> 0 })
             val icon = getDrawable(R.drawable.ic_shield)?.mutate()?.apply {
                 val px = (18 * resources.displayMetrics.density).toInt()
                 setBounds(0, 0, px, px)
