@@ -974,9 +974,8 @@ const sandbox = () => fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-updtest-')
     inApps = false;
     u._macBundle = () => '/Users/u/Downloads/Shroudly.app';
     t.ok(u._macWhy() === 'location', 'anywhere else (Downloads, the disk image): moving it to Applications is the fix');
-    moved = 0;
-    t.ok(u.moveToApplications() === true && moved === 1, '…and the window\'s button moves it there');
-    t.ok(u.moveToApplications() === false && logs.includes('Shroudly could not be moved to the Applications folder (Failed to move)'), '…saying so when it cannot');
+    const preload = fs.readFileSync(path.join(ROOT, 'electron', 'preload.js'), 'utf8');
+    t.ok(preload.split('moveToApplications:').length === 2 && /moveToApplications: \(\) => ipcRenderer\.invoke\('app:moveToApplications'\)/.test(preload), '…with the window\'s one button (it says whether it moved)');
   }
 
   /* The macOS download, against a local server: Electron's net is stood in

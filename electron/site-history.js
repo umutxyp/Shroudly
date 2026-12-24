@@ -94,7 +94,12 @@ class SiteHistory {
       if (s) s.b += grew;
       this.dirty = true;
     }
-    if (this.seen.size > 2000) this.seen.clear();
+    // Only the names no longer in the engine's list are dropped: one still
+    // there would have all its bytes of this run counted a second time.
+    if (this.seen.size > 2000) {
+      const now = new Set(rows.map((r) => r && r.host));
+      for (const h of this.seen.keys()) if (!now.has(h)) this.seen.delete(h);
+    }
   }
 
   save() {

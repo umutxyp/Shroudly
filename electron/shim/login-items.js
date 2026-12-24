@@ -52,6 +52,12 @@ function winSet({ openAtLogin, path: exe, args = [], name }) {
   if (openAtLogin) {
     const cmd = [winQuote(exe), ...args.map((a) => (/\s/.test(a) ? winQuote(a) : a))].join(' ');
     reg(['add', RUN, '/v', name, '/t', 'REG_SZ', '/d', cmd, '/f']);
+    // Turned off once in Task Manager or Windows' Settings: that record
+    // goes, or Windows would still not start it (and the next start of
+    // Shroudly would find it off again). Electron does the same.
+    const ap = reg(['query', APPROVED, '/v', name]);
+    const am = ap && ap.match(/REG_BINARY\s+([0-9A-Fa-f]{2})/);
+    if (am && (parseInt(am[1], 16) & 1)) reg(['delete', APPROVED, '/v', name, '/f']);
   } else {
     reg(['delete', RUN, '/v', name, '/f']);
     // Electron leaves the approval record; so do we.

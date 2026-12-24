@@ -261,6 +261,22 @@ function sameProgram(pid, exe, platform = process.platform) {
   return Boot.listsProgram(out, exe);
 }
 
+/* Is the Shroudly that wrote this state file ({ pid, exe, boot, bootKey,
+ * uptime }) still running? A file from another boot never is, whatever
+ * process holds its old pid now. */
+function stillOwned(stateFile) {
+  try {
+    const st = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+    // By the boot's own name where both have one (a clock change does
+    // not move it), else by the time it started.
+    const byKey = Boot.sameBootKey(st);
+    const sameBoot = byKey !== null ? byKey : (st.boot == null || Math.abs(st.boot - bootId()) <= 2);
+    return !!(sameBoot && st.pid && st.pid !== process.pid && alive(st.pid) && sameProgram(st.pid, st.exe));
+  } catch { return false; }
+}
+/* What a state file says of the Shroudly writing it. */
+function ownerRecord() { return { pid: process.pid, boot: bootId(), bootKey: Boot.bootKey(), uptime: Boot.uptime(), exe: Boot.processName() }; }
+
 /* Take the values marked as ours out of one store ({ get, del }): the proxy
  * names that still hold our address, NO_PROXY if it is ours and no proxy is
  * left, and the mark. True if there was a mark. */
@@ -476,7 +492,7 @@ class AppEnv {
     if (stateFile) {
       try {
         fs.mkdirSync(path.dirname(stateFile), { recursive: true });
-        fs.writeFileSync(stateFile, JSON.stringify({ v: 1, platform: this.platform, pid: process.pid, boot: bootId(), bootKey: Boot.bootKey(), uptime: Boot.uptime(), exe: Boot.processName(), url, replaced: this.replaced || undefined }));
+        fs.writeFileSync(stateFile, JSON.stringify({ v: 1, platform: this.platform, ...ownerRecord(), url, replaced: this.replaced || undefined }));
       } catch {}
     }
     if (watchdog && stateFile) Watchdog.watch(watchdog, 'env', stateFile);
@@ -498,18 +514,7 @@ class AppEnv {
    * the login hook can run after Shroudly has already started again.
    */
   static recoverSync(opts = {}, { onlyIfDead = false } = {}) {
-    // Is the Shroudly that wrote the state file still running? A file from
-    // another boot never is, whatever process holds its old pid now.
-    const owned = () => {
-      try {
-        const st = JSON.parse(fs.readFileSync(opts.stateFile, 'utf8'));
-        // By the boot's own name where both have one (a clock change does
-        // not move it), else by the time it started.
-        const byKey = Boot.sameBootKey(st);
-        const sameBoot = byKey !== null ? byKey : (st.boot == null || Math.abs(st.boot - bootId()) <= 2);
-        return sameBoot && st.pid && st.pid !== process.pid && alive(st.pid) && sameProgram(st.pid, st.exe);
-      } catch { return false; }
-    };
+    const owned = () => stillOwned(opts.stateFile);
     if (onlyIfDead && opts.stateFile && owned()) return false;
     const env = new AppEnv(opts);
     // Asked again right before acting: a Shroudly starting at login at this
@@ -521,6 +526,8 @@ class AppEnv {
 
 module.exports = AppEnv;
 module.exports.MARK = MARK;
+module.exports.stillOwned = stillOwned;
+module.exports.ownerRecord = ownerRecord;
 module.exports.NODE_KEY = NODE_KEY;
 module.exports.NODE_MARK = NODE_MARK;
 module.exports.NO_PROXY_VALUE = NO_PROXY_VALUE;

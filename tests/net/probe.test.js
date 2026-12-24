@@ -37,6 +37,12 @@ async function probe(eng, host, timeoutMs = 40000) {
   line = await probe(eng, 'evil"},"x":"\\\\.invalid');
   let parsed = null; try { parsed = JSON.parse(line); } catch {}
   t.ok(parsed && parsed.type === 'probe' && !('x' in parsed) && typeof parsed.host === 'string', `hostile name stays inside the host field as valid JSON (${parsed && parsed.host})`);
+
+  // Longer than any name can be: refused, and the engine goes on.
+  eng.proc.stdin.write(`PROBE ${Array(30).fill('a'.repeat(60)).join('.')}.example\n`);
+  await sleep(500);
+  line = await probe(eng, 'no-such-host.invalid');
+  t.ok(eng.proc.exitCode === null && line, 'a name longer than names can be does not hurt the engine');
   eng.stop();
 
   // Through the app, as the Settings screen receives it.

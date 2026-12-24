@@ -130,7 +130,7 @@ int nfq_build_verdict(uint8_t *out, size_t cap, uint16_t queue, uint32_t id, uin
 
 int nfq_build_verdict_mangle(uint8_t *out, size_t cap, uint16_t queue, uint32_t id,
                              uint32_t verdict, const uint8_t *payload, int plen) {
-  if (!payload || plen < 1) return -1;
+  if (!payload || plen < 1 || plen > 65535 - 4) return -1;   /* an attribute's length is 16 bits */
   size_t need = NLHDR + NFGEN + ALIGN4(4 + 8) + ALIGN4(4 + (size_t)plen);
   if (cap < need) return -1;
   size_t n = head(out, MSG_VERDICT, NLM_F_REQ, 0, 0, queue);
@@ -145,6 +145,7 @@ int nfq_build_verdict_mangle(uint8_t *out, size_t cap, uint16_t queue, uint32_t 
 
 #if defined(__linux__)
 #include <errno.h>
+#include <stdlib.h>
 #include <unistd.h>
 #include <sys/socket.h>
 #include <sys/time.h>
@@ -228,13 +229,24 @@ int nfq_verdict(int fd, uint16_t queue, uint32_t id, uint32_t verdict) {
 
 int nfq_verdict_mangle(int fd, uint16_t queue, uint32_t id, uint32_t verdict,
                        const uint8_t *payload, int plen) {
-  uint8_t msg[2600];                       /* a verdict plus one <= MTU packet */
-  int n = nfq_build_verdict_mangle(msg, sizeof(msg), queue, id, verdict, payload, plen);
-  if (n < 0) return -1;
-  struct sockaddr_nl to;
-  memset(&to, 0, sizeof(to));
-  to.nl_family = AF_NETLINK;
-  return sendto(fd, msg, (size_t)n, 0, (struct sockaddr *)&to, sizeof(to)) == n ? 0 : -1;
+  /* A verdict plus one packet of an ordinary network; a network with larger
+   * ones (jumbo frames, 9000 bytes) gets its room from the heap. */
+  uint8_t small[2600], *msg = small;
+  size_t cap = sizeof(small);
+  if (plen > 2500) {
+    cap = (size_t)plen + 100;
+    msg = malloc(cap);
+    if (!msg) return -1;
+  }
+  int n = nfq_build_verdict_mangle(msg, cap, queue, id, verdict, payload, plen), r = -1;
+  if (n > 0) {
+    struct sockaddr_nl to;
+    memset(&to, 0, sizeof(to));
+    to.nl_family = AF_NETLINK;
+    r = sendto(fd, msg, (size_t)n, 0, (struct sockaddr *)&to, sizeof(to)) == n ? 0 : -1;
+  }
+  if (msg != small) free(msg);
+  return r;
 }
 
 void nfq_close_queue(int fd, uint16_t queue) {

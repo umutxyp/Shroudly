@@ -49,6 +49,8 @@ export default function ReportDialog({ onClose }) {
   const [fields, setFields] = useState({ what: '', site: '', isp: '', country: '', contact: '' });
   const [agree, setAgree] = useState(false);
   const [state, setState] = useState('idle');   // idle | sending | sent | error
+  const sending = useRef(false);
+  sending.current = state === 'sending';
   const [result, setResult] = useState(null);
   const [info, setInfo] = useState({ past: [], wait: { ms: 0 } });
   const [copied, setCopied] = useState(null);
@@ -60,7 +62,7 @@ export default function ReportDialog({ onClose }) {
   };
   useEffect(() => {
     load();
-    const onKey = (e) => { if (e.key === 'Escape' && state !== 'sending') onClose(); };
+    const onKey = (e) => { if (e.key === 'Escape' && !sending.current) onClose(); };
     window.addEventListener('keydown', onKey);
     boxRef.current?.querySelector('textarea')?.focus();
     return () => window.removeEventListener('keydown', onKey);
@@ -89,8 +91,10 @@ export default function ReportDialog({ onClose }) {
   };
 
   const copy = async (ref) => {
-    try { await window.electron?.writeClipboard?.(ref); } catch {}
-    try { await navigator.clipboard?.writeText(ref); } catch {}
+    let ok = false;
+    try { ok = !!(await window.electron?.copyText?.(ref)); } catch {}
+    if (!ok) { try { await navigator.clipboard.writeText(ref); ok = true; } catch {} }
+    if (!ok) return;
     setCopied(ref);
     setTimeout(() => setCopied(null), 1500);
   };

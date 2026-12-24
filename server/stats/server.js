@@ -422,7 +422,9 @@ function readPing(req) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const { pathname, searchParams } = new URL(req.url, 'http://x');
+  let u;
+  try { u = new URL(req.url, 'http://x'); } catch { res.writeHead(400, { 'content-type': 'text/plain' }); res.end('bad address'); return; }
+  const { pathname, searchParams } = u;
   const route = `${req.method} ${pathname}`;
   try {
     if ((req.method === 'GET' || req.method === 'HEAD') && (pathname === '/dl' || pathname.startsWith('/dl/'))) {

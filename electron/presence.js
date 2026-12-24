@@ -32,6 +32,9 @@ function call(method, path, body, timeoutMs = 10000) {
     const timer = setTimeout(() => { req.abort(); reject(new Error('timeout')); }, timeoutMs);
     let text = '';
     req.on('response', (res) => {
+      const cut = () => { clearTimeout(timer); reject(new Error('the answer was cut')); };
+      res.on('error', cut);
+      res.on('aborted', cut);
       res.on('data', (d) => { text += d; });
       res.on('end', () => {
         clearTimeout(timer);
@@ -67,15 +70,17 @@ class Presence {
 
   async _ping() {
     if (this.stopped) return;
+    const id = this.id;   // this counting's own; after a leave and a restart it is another
     let next = RETRY_S;
     try {
       const cc = this.where();
-      const r = await post('/v1/ping', /^[A-Z]{2}$/.test(cc || '') ? { id: this.id, cc } : { id: this.id });
+      const r = await post('/v1/ping', /^[A-Z]{2}$/.test(cc || '') ? { id, cc } : { id });
+      if (this.id !== id) return;
       if (Number.isFinite(r.online)) { this.online = r.online; this.onCount(this.online); }
       if (cc && !this.stopped) { const at = placeIn(r.place, cc); if (at) this.onPlace(at); }
       next = Math.min(MAX_INTERVAL_S, Math.max(MIN_INTERVAL_S, Number(r.interval) || 60));
     } catch { /* offline or blocked: keep the last count, try again soon */ }
-    if (!this.stopped) this.timer = setTimeout(() => this._ping(), next * 1000);
+    if (!this.stopped && this.id === id) this.timer = setTimeout(() => this._ping(), next * 1000);
   }
 
   /* Read the current count without pinging (the Stats tab polls this while

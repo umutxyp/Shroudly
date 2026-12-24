@@ -34,12 +34,16 @@ const RESET_KEYS = [
   // Settings
   'autoMode', 'strategy', 'strategyId', 'dnsProtection', 'customDns', 'routeMode', 'siteList',
   'adBlock', 'adBlockAllow', 'autoStart', 'minimizeToTray', 'showTrayIcon', 'showNotifications', 'askByItself',
-  'shareOnlineCount', 'autoUpdate', 'fakeTtl', 'advancedQuicBlock', 'advancedUdpFake', 'advancedAtLaunch', 'advancedAtLaunchByHand', 'preferIpv6',
+  'shareOnlineCount', 'autoUpdate', 'fakeTtl', 'advancedQuicBlock', 'advancedUdpFake', 'advancedTlsRec', 'advancedAtLaunch', 'advancedAtLaunchByHand', 'preferIpv6',
+  'userBlocked',
+  // Server and sharing, and Tor
+  'ownServer', 'ownServers', 'shareOn', 'share', 'snowflakeOn', 'snowflakeNat',
+  'torLastResort', 'torApproved', 'torAskRest', 'torApps', 'torSites', 'torOwnBridges',
   // what the autopilot respects: a switch turned off by hand, a prompt declined
   'discordModeOffAt', 'appModeOffAt', 'advancedModeOffAt', 'advancedDeclinedAt', 'storeAppsModeOffAt',
   'storeAppsDeclinedAt', 'discordOfferDeclinedAt', 'appOfferDeclinedAt',
   // what it learned
-  'learnedTechniques',
+  'learnedTechniques', 'learnedRawTechniques', 'avoidTechniques', 'avoidTechniques2', 'dohRoute',
   // the modes, once turned off by their own switches (turnOffModes)
   'discordMode', 'appMode', 'storeAppsMode',
 ];

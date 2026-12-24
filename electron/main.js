@@ -110,6 +110,7 @@ if (dataPlace.dir !== defaultUserData) {
 }
 const proxyStateFile = () => path.join(defaultUserData, 'proxy-state.json');
 const appEnvStateFile = () => path.join(defaultUserData, 'app-env.json');
+const flatpakStateFile = () => path.join(defaultUserData, 'flatpak-env.json');
 const discordLineFile = () => path.join(defaultUserData, 'discord-line.json');
 if (process.argv.includes(RESTORE_PROXY_ARG)) {
   restoreProxy({
@@ -123,7 +124,10 @@ if (process.argv.includes(RESTORE_PROXY_ARG)) {
     ready: () => app.whenReady().then(() => { try { if (app.dock) app.dock.hide(); } catch {} }),
     // Shroudly may already be running again (it starts at login too): its own
     // value is then left alone.
-    recoverOther: () => AppEnv.recoverSync({ stateFile: appEnvStateFile() }, { onlyIfDead: true }),
+    recoverOther: () => {
+      try { AppEnv.recoverSync({ stateFile: appEnvStateFile() }, { onlyIfDead: true }); } catch {}
+      FlatpakEnv.recoverSync({ stateFile: flatpakStateFile() }, { onlyIfDead: true });
+    },
     // Discord's line: left for a Shroudly that starts by itself at this login
     // with Discord app mode on (it was kept at the logoff for it); taken out
     // after a kill or a crash, and at a login Shroudly does not start at.
@@ -223,7 +227,7 @@ let appEnv = null;
 // Flatpak programs are sandboxed and never see the session's environment, so
 // on Linux the program proxy reaches them only through a per-program override
 // (flatpak-env.js). Where there is no flatpak, this stays null.
-const flatpakEnv = FlatpakEnv.availableSync() ? new FlatpakEnv({ log: (l, m) => addLog(l, m) }) : null;
+const flatpakEnv = FlatpakEnv.availableSync() ? new FlatpakEnv({ stateFile: flatpakStateFile(), log: (l, m) => addLog(l, m) }) : null;
 /* Games and apps mode can be offered where either way of reaching programs
  * works: the session's environment (macOS, Windows) or Flatpak (Linux). */
 const appModeSupported = () => AppEnv.supported() || !!flatpakEnv;
@@ -356,14 +360,14 @@ function isAutoStartLaunch() {
 let lastBlockedNotice = 0;
 
 /* Count only while protected, and only if the user left it on. */
+function presenceWanted() { return store.get('shareOnlineCount', true) !== false && !!(engine && engine.active); }
 function syncPresence() {
   if (!presence) return;
-  const wanted = store.get('shareOnlineCount', true) !== false &&
-                 !!(engine && engine.active);
+  const wanted = presenceWanted();
   // The first ping waits for our own SOCKS rule: sent a moment earlier it
   // would be routed by the system's PAC file, and Chromium would start (and
   // keep) a proxy-resolver process just for that.
-  if (wanted && presence.stopped) ownProxyReady.then(() => { if (presence.stopped && engine && engine.active) presence.restart(); });
+  if (wanted && presence.stopped) ownProxyReady.then(() => { if (presence.stopped && presenceWanted()) presence.restart(); });
   else if (!wanted && !presence.stopped) presence.leave();
 }
 
@@ -2070,6 +2074,7 @@ app.whenReady().then(async () => {
     // so they go even when the state file did not survive (a profile reset,
     // a disk image taken while Shroudly ran).
     try { if (AppEnv.recoverSync({ stateFile: appEnvStateFile() })) addLog('info', 'Games and apps: a setting left by an earlier run was removed'); } catch {}
+    try { if (flatpakEnv && FlatpakEnv.recoverSync({ stateFile: flatpakStateFile() }).length) addLog('info', 'Games and apps: a setting left by an earlier run was removed'); } catch {}
   }
 
   /* The live counter is the one thing Shroudly sends on its own, and whoever
@@ -2303,10 +2308,8 @@ ipcMain.on('uiPrefs:set', (_e, m) => {
   if (!(key in now) && Object.keys(now).length >= UI_PREFS_MAX) return;
   store.set('uiPrefs', { ...now, [key]: value });
 });
-ipcMain.on('window:close', () => {
-  if (!windowAlive()) return;
-  if (canLeave()) { sentAway.add(mainWindow); mainWindow.hide(); } else mainWindow.minimize();
-});
+// The X the window draws itself: the same as the system's (win.on('close')).
+ipcMain.on('window:close', () => { if (windowAlive()) mainWindow.close(); });
 // Quit from the window itself, for desktops that show no tray icon.
 ipcMain.on('app:quit', () => { app.isQuitting = true; shutdownAndQuit(); });
 /* The interface reports use (throttled) and when it is listening. */
@@ -4186,6 +4189,8 @@ ipcMain.handle('settings:set', (e, key, value) => {
   if (key === 'showTrayIcon') setTrayIcon(value !== false);
   if (key === 'logo') applyLogo();
   if (key === 'autoUpdate' && updater) updater.autoChanged();
+  // "Count me in the live total" holds from this moment, not from the next start.
+  if (key === 'shareOnlineCount') syncPresence();
   if (key === 'autoStart') {
     const ok = setAutoStart(value);
     if (!ok) { store.set('autoStart', false); return { success: false, error: 'Could not set auto-start' }; }
@@ -4361,7 +4366,6 @@ ipcMain.handle('update:check', () => (updater ? updater.check(true) : null));
 ipcMain.handle('update:download', () => updater && updater.download());
 ipcMain.handle('update:install', () => updater && updater.install());
 ipcMain.handle('update:postpone', () => updater && updater.postpone());
-ipcMain.handle('update:moveToApplications', () => updater && updater.moveToApplications());
 
 /* Repair, and Reset all settings (Settings → Application, issue #46;
  * repair.js). */

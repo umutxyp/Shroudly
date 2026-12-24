@@ -106,7 +106,7 @@ const m3 = (async () => {
   t.ok(copied.ok && calls[0][0] === 'copy' && calls[0][1] === PAC && adv.ok === false && calls[1][0] === 'adv',
     'M3: the buttons copy the address shown, and start Advanced mode (a refusal is not taken for done)');
   const src = fs.readFileSync(path.join(ROOT, 'components', 'BlockedNotice.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'components', 'ControlPanel.js'), 'utf8');
-  t.ok(/a\.run\(pn\)/.test(src) && /fix\.run\(pn\)/.test(src) && /proxyNotice\(proxy, \{ active, recovery, advanced: adv \}\)/.test(src)
+  t.ok(/a\.run\(pn\)/.test(src) && /fix\.run\(pn\)/.test(src) && /proxyNotice\(proxy, \{ active, recovery, advanced: \{ available: adv\.available, on: adv\.active \} \}\)/.test(src)
     && /proxyNotice\(dpiStatus\.proxy, \{ active, advanced: dpiStatus\.advanced \}\)/.test(src),
   'M3: the banner and the panel give the buttons their notice, and know whether Advanced mode is on');
 })();

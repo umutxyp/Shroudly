@@ -63,6 +63,9 @@ function memStore(init = {}) {
       autoMode: false, strategy: 'split(sni)', adBlock: true, routeMode: 'listed', siteList: ['a.com'], autoStart: true,
       learnedTechniques: [['a.com', { s: 'tlsrec-sni' }]], advancedModeOffAt: 1, discordModeOffAt: 2,
       discordMode: true, appMode: true, storeAppsMode: true,
+      ownServer: 'socks5://a:1', ownServers: ['x'], shareOn: true, share: { port: 1 }, snowflakeOn: true, torLastResort: true, torApproved: true,
+      torAskRest: 1, torApps: ['discord'], torSites: ['b.com'], torOwnBridges: ['1.2.3.4:5'], userBlocked: ['c.com'], advancedTlsRec: false,
+      learnedRawTechniques: [1], avoidTechniques: [1], avoidTechniques2: [1], dohRoute: 'cloudflare-1',
     });
     const order = [];
     logs.length = 0;
