@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Абарона спынілася, бо Shroudly не змог выйсці ў інтэрнэт у гэтай сетцы, таму вашы праграмы цяпер падключаюцца напрамую.</string>
     <string name="androidNoNetwork">Няма сеткі: Shroudly уключаны і чакае Wi-Fi або мабільны інтэрнэт.</string>
     <string name="androidNotificationsOff">Апавяшчэнні выключаныя, таму Shroudly не можа паведаміць, калі абарона спыніцца або трэба націснуць, каб яе вярнуць.</string>
-    <string name="androidOffHint">Націсніце на круг, каб адкрываць заблакаваныя сайты і праграмы.</string>
+    <string name="androidOffHint">Націсніце «Уключыць», каб адкрываць заблакаваныя сайты і праграмы.</string>
     <string name="androidOtherVpn">Уключаны іншы VPN. Android дазваляе толькі адзін VPN адначасова, таму ўключэнне Shroudly адключыць яго. Каб пакінуць яго, выкарыстоўвайце «Толькі проксі».</string>
     <string name="androidPrivacyPolicy">Палітыка прыватнасці</string>
     <string name="androidProtectionLost">Абарона спынілася з-за памылкі, таму вашы праграмы цяпер падключаюцца напрамую. Адкрыйце Shroudly, каб запусціць яе зноў.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android не запусціў VPN Shroudly. Перазапусціце тэлефон і паспрабуйце зноў. На Xiaomi, Redmi і POCO таксама ўключыце «Аўтазапуск» для Shroudly (Налады → Праграмы → Shroudly).</string>
     <string name="androidVpnBlocked">Android не папрасіў дазволу VPN: іншая праграма VPN настроена як заўсёды ўключаны VPN, або гэты тэлефон не дазваляе мяняць VPN. Выключыце «Заўсёды ўключаны» для той праграмы ў наладах VPN Android або выкарыстоўвайце «Толькі проксі», які пакідае іншы VPN.</string>
     <string name="androidVpnDenied">Shroudly патрэбны дазвол VPN, каб прапускаць злучэнні вашых праграм.</string>
-    <string name="androidVpnDeniedHere">Shroudly патрэбны дазвол VPN, каб прапускаць злучэнні вашых праграм. Націсніце на круг і выберыце «ОК», калі Android спытае.</string>
+    <string name="androidVpnDeniedHere">Shroudly патрэбны дазвол VPN, каб прапускаць злучэнні вашых праграм. Націсніце «Уключыць» і выберыце «ОК», калі Android спытае.</string>
     <string name="androidVpnRevoked">Android выключыў абарону — звычайна таму, што ўключана іншая VPN-праграма.</string>
     <string name="androidVpnSettings">Налады VPN</string>
     <string name="androidWifiProxyDead">Проксі гэтай сеткі зададзены як {addr}, але там нічога не працуе, таму праграмы, якія яго выкарыстоўваюць (у тым ліку Chrome), не могуць падключыцца. У наладах Wi-Fi адкрыйце гэтую сетку і выберыце для проксі «Няма».</string>
@@ -117,6 +117,8 @@
     <string name="appSection">Праграма</string>
     <string name="autoRawBlocked">Гэтая сетка абрывае злучэнні праграмы {app}, і ніводны з метадаў Shroudly не прайшоў. Скарыстайцеся наладай проксі ў самой праграме {app} або VPN.</string>
     <string name="autoRawUnreachable">Праграма {app} не можа звязацца са сваімі серверамі: гэтая сетка блакуе іх адрасы, і без сервера ў іншым месцы Shroudly не можа гэта абысці. Скарыстайцеся наладай проксі ў самой праграме {app} або VPN.</string>
+    <string name="autoRowDesc">Спосаб, які працуе для кожнага сайта</string>
+    <string name="autoRowTitle">Аўтаматычна</string>
     <string name="bypassed">Абыдзена</string>
     <string name="connections">Злучэнні</string>
     <string name="connsAdAllow">Прапусціць</string>
@@ -146,6 +148,7 @@
     <string name="connsTorName">Адпраўляць {host} праз Tor</string>
     <string name="copyLogs">Скапіяваць журнал</string>
     <string name="dataTransferred">Перададзена даных</string>
+    <string name="discordTryAgain">Паўтарыць</string>
     <string name="dnsAroundAndroid">На гэтай прыладзе запыты імёнаў у праграм апрацоўвае нешта іншае (прыватны DNS або DNS-праграма), таму заблакаваныя праграмы могуць не адкрывацца. У Наладах → Сетка → Прыватны DNS выберыце «Выключана» або «Аўтаматычна», закрыйце DNS-праграмы і зноў запусціце Shroudly.</string>
     <string name="dnsErrorEmpty">Увядзіце адрас сервера, напрыклад {example}.</string>
     <string name="dnsErrorHost">Гэта не IP-адрас і не імя сервера; увядзіце яго як {example}.</string>
@@ -207,6 +210,7 @@
     <string name="liteOfferTitle">{host} тут застаецца заблакаваным</string>
     <string name="logAll">Усе</string>
     <string name="logEntries">Запісаў: {count}</string>
+    <string name="logError">Памылка</string>
     <string name="logoAccent">Колер паводле значка</string>
     <string name="logoAccentDesc">Колер праграмы адпавядае абранаму значку. Выбар колеру вышэй выключае гэта.</string>
     <string name="logoChoice">Лагатып</string>
@@ -273,6 +277,7 @@
     <string name="powerStop">Выключыць</string>
     <string name="protected_">Абаронена</string>
     <string name="protectionStopped">Абарона выключана</string>
+    <string name="recentSites">Нядаўнія сайты</string>
     <string name="rememberedDesc">Сайты, адкрытыя з пачатку абароны, і спосаб для кожнага.</string>
     <string name="rememberedEmpty">Пакуль ніводнаму сайту не спатрэбіўся Shroudly. Адкрыйце сайт, і ён з\'явіцца тут.</string>
     <string name="rememberedTitle">Сайты паводле спосабу</string>
@@ -337,7 +342,12 @@
     <string name="siteListHint">Адзін дамен на радок. Паддамены ўключаюцца аўтаматычна (discord.com ахоплівае і cdn.discord.com).</string>
     <string name="siteListLabel">Сайты, якія ідуць праз Shroudly</string>
     <string name="siteOpenNow">адкрыты зараз</string>
+    <string name="sitesAll">Усе</string>
+    <string name="sitesBypassed">Разблакаваныя</string>
+    <string name="sitesConnections">Злучэнні</string>
+    <string name="sitesNoneMatch">Няма адпаведных сайтаў.</string>
     <string name="sitesOpenFrom">Сайты адкрываюцца адсюль</string>
+    <string name="sitesSearch">Пошук сайтаў</string>
     <string name="sitesSeeIp">Адрас, які бачаць сайты</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Дапамагаць людзям у краінах з цэнзурай</string>
@@ -408,7 +418,7 @@
     <string name="upload">Запампоўка</string>
     <string name="uptime">Час працы</string>
     <string name="versionLabel">Версія {version}</string>
-    <string name="whatsNewAndroid">Мапа паказвае, дзе Shroudly адкрыты проста цяпер, цеплавой мапай па краінах і гарадах: толькі лічбы, нічога пра людзей.</string>
+    <string name="whatsNewAndroid">На новых тэлефонах (Android 16 і 17) праграма закрывалася адразу пасля запуску. Цяпер яна адкрываецца.\nМапа падпісвае краіны на вашай мове і зялёным паказвае, у колькіх у кожнай зараз адкрыты Shroudly: толькі лічбы, нічога пра людзей.\nВаша кропка цяпер у вашым горадзе, а не пасярэдзіне краіны.\nМапу можна рухаць і набліжаць пальцамі; двайны дотык вяртае яе на месца.\nВадкае шкло зроблена нанова: мапа ляжыць пад кожнай старонкай, а меню, карткі і панэлі — шкляныя пласціны над ёй.\nПланшэты: спіс сайтаў, мапа і меню побач.</string>
     <string name="whatsNewOk">Зразумела</string>
     <string name="whatsNewTitle">Што новага ў {version}</string>
     <string name="youAreIn">Вы тут</string>

@@ -1,3 +1,5 @@
+import { unitText } from './intl';
+
 /*
  * The background process writes log entries in English. Known messages are
  * mapped to translation keys here (with their variable parts as params);
@@ -370,7 +372,7 @@ export function logEntry(message, t, language) {
     const parts = [m[2], t('logsTries', { count: Number(m[3]) })];
     if (m[4]) {
       let sec = `${m[4]} s`;
-      try { sec = new Intl.NumberFormat(language, { style: 'unit', unit: 'second', unitDisplay: 'short', maximumFractionDigits: 1 }).format(Number(m[4])).replace(/\.$/, ''); } catch {}
+      try { sec = unitText(Number(m[4]), 'second', language, { maximumFractionDigits: 1 }).replace(/\.$/, ''); } catch {}
       parts.push(sec);
     }
     return { title: t('lastOpenedTitle', { host: m[1] }), sub: parts.join(' · '), opened: true };

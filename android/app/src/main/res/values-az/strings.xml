@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Shroudly bu şəbəkədə internetə çıxa bilmədiyi üçün qoruma dayandı, ona görə tətbiqləriniz indi birbaşa qoşulur.</string>
     <string name="androidNoNetwork">Şəbəkə yoxdur: Shroudly açıqdır və Wi-Fi və ya mobil data gözləyir.</string>
     <string name="androidNotificationsOff">Bildirişlər söndürülüb, ona görə qoruma dayananda və ya geri qayıtmaq üçün toxunuş lazım olanda Shroudly sizə deyə bilmir.</string>
-    <string name="androidOffHint">Bloklanmış saytları və tətbiqləri açmaq üçün dairəyə toxunun.</string>
+    <string name="androidOffHint">Bloklanmış saytları və tətbiqləri açmaq üçün «Başlat» düyməsinə toxunun.</string>
     <string name="androidOtherVpn">Başqa bir VPN açıqdır. Android eyni anda bir VPN-ə icazə verir, ona görə Shroudly-ni açmaq onu ayıracaq. Onu saxlamaq üçün Yalnız proksi istifadə edin.</string>
     <string name="androidPrivacyPolicy">Məxfilik siyasəti</string>
     <string name="androidProtectionLost">Qoruma xəta səbəbindən dayandı, ona görə tətbiqləriniz indi birbaşa qoşulur. Yenidən başlatmaq üçün Shroudly-ni açın.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android Shroudly-nin VPN-ini başlatmadı. Telefonu yenidən başladın və yenidən cəhd edin. Xiaomi, Redmi və POCO-da Shroudly üçün «Avtomatik başlatma»nı da açın (Ayarlar → Tətbiqlər → Shroudly).</string>
     <string name="androidVpnBlocked">Android VPN icazəsi istəmədi: başqa bir VPN tətbiqi həmişə aktiv VPN kimi ayarlanıb, ya da bu telefon VPN dəyişikliklərinə icazə vermir. Android-in VPN ayarlarında o tətbiq üçün həmişə aktiv rejimini söndürün, ya da digər VPN-i saxlayan Yalnız proksi rejimindən istifadə edin.</string>
     <string name="androidVpnDenied">Tətbiqlərinizin bağlantılarını daşımaq üçün Shroudly-yə VPN icazəsi lazımdır.</string>
-    <string name="androidVpnDeniedHere">Tətbiqlərinizin bağlantılarını daşımaq üçün Shroudly-yə VPN icazəsi lazımdır. Dairəyə toxunun və Android soruşanda OK seçin.</string>
+    <string name="androidVpnDeniedHere">Tətbiqlərinizin bağlantılarını daşımaq üçün Shroudly-yə VPN icazəsi lazımdır. «Başlat» düyməsinə toxunun və Android soruşanda OK seçin.</string>
     <string name="androidVpnRevoked">Qoruma Android tərəfindən söndürüldü; adətən başqa VPN tətbiqi açıldığı üçün.</string>
     <string name="androidVpnSettings">VPN ayarları</string>
     <string name="androidWifiProxyDead">Bu şəbəkənin proksisi {addr} olaraq təyin edilib, amma orada heç nə işləmir, buna görə ondan istifadə edən tətbiqlər (Chrome da daxil) qoşula bilmir. Wi-Fi ayarlarında bu şəbəkəni açın və proksini «Yoxdur» edin.</string>
@@ -117,6 +117,8 @@
     <string name="appSection">Tətbiq</string>
     <string name="autoRawBlocked">Bu şəbəkə {app} tətbiqinin bağlantılarını dayandırır və Shroudly-nin heç bir üsulu keçə bilmədi. {app} tətbiqinin öz proksi ayarından və ya VPN-dən istifadə edin.</string>
     <string name="autoRawUnreachable">{app} tətbiqi öz serverlərinə çata bilmir: bu şəbəkə onların ünvanlarını bloklayır və Shroudly başqa yerdə yerləşən server olmadan bunu keçə bilməz. {app} tətbiqinin öz proksi ayarından və ya VPN-dən istifadə edin.</string>
+    <string name="autoRowDesc">Hər sayt üçün işləyən yol</string>
+    <string name="autoRowTitle">Avtomatik</string>
     <string name="bypassed">Yan keçilən</string>
     <string name="connections">Bağlantılar</string>
     <string name="connsAdAllow">İcazə ver</string>
@@ -146,6 +148,7 @@
     <string name="connsTorName">{host} saytını Tor ilə göndər</string>
     <string name="copyLogs">Qeydləri köçür</string>
     <string name="dataTransferred">Ötürülən məlumat</string>
+    <string name="discordTryAgain">Yenidən cəhd et</string>
     <string name="dnsAroundAndroid">Bu cihazda tətbiqlərin ad sorğularına başqa bir şey cavab verir (Şəxsi DNS və ya DNS tətbiqi), ona görə bloklanmış tətbiqlər açılmaya bilər. Ayarlar → Şəbəkə → Şəxsi DNS bölməsində «Söndürülü» və ya «Avtomatik» seçin, DNS tətbiqlərini bağlayın, sonra Shroudly-ni yenidən başladın.</string>
     <string name="dnsErrorEmpty">Serverin ünvanını yazın, məsələn {example}.</string>
     <string name="dnsErrorHost">Bu nə IP ünvanı, nə də server adıdır; onu {example} kimi yazın.</string>
@@ -207,6 +210,7 @@
     <string name="liteOfferTitle">{host} burada bloklanmış qalır</string>
     <string name="logAll">Hamısı</string>
     <string name="logEntries">Qeydlər: {count}</string>
+    <string name="logError">Xəta</string>
     <string name="logoAccent">Rəng ikonu izləsin</string>
     <string name="logoAccentDesc">Tətbiqin rəngi seçilmiş ikona uyğunlaşır. Yuxarıdan rəng seçsəniz, bu söndürülür.</string>
     <string name="logoChoice">Loqo</string>
@@ -273,6 +277,7 @@
     <string name="powerStop">Dayandır</string>
     <string name="protected_">Qorunur</string>
     <string name="protectionStopped">Qoruma dayandırıldı</string>
+    <string name="recentSites">Son saytlar</string>
     <string name="rememberedDesc">Qoruma başlayandan bəri açılan saytlar və hər birinin yolu.</string>
     <string name="rememberedEmpty">Hələ heç bir sayta Shroudly lazım olmayıb. Bir sayt açın, burada görünəcək.</string>
     <string name="rememberedTitle">Yola görə saytlar</string>
@@ -337,7 +342,12 @@
     <string name="siteListHint">Hər sətirdə bir domen. Alt domenlər avtomatik daxil edilir (discord.com həm də cdn.discord.com-u əhatə edir).</string>
     <string name="siteListLabel">Shroudly üzərindən keçən saytlar</string>
     <string name="siteOpenNow">indi açıq</string>
+    <string name="sitesAll">Hamısı</string>
+    <string name="sitesBypassed">Blokdan çıxarılan</string>
+    <string name="sitesConnections">Bağlantılar</string>
+    <string name="sitesNoneMatch">Uyğun sayt yoxdur.</string>
     <string name="sitesOpenFrom">Saytlar buradan açılır</string>
+    <string name="sitesSearch">Sayt axtar</string>
     <string name="sitesSeeIp">Saytların gördüyü ünvan</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Senzuralı ölkələrdəki insanlara kömək et</string>
@@ -408,7 +418,7 @@
     <string name="upload">Göndərmə</string>
     <string name="uptime">İş müddəti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Xəritə Shroudly-nin hazırda harada açıq olduğunu ölkə və şəhər üzrə istilik xəritəsi kimi göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.</string>
+    <string name="whatsNewAndroid">Yeni telefonlarda (Android 16 və 17) tətbiq açılan kimi bağlanırdı. İndi açılır.\nXəritə ölkələrin adını sənin dilində yazır və hər ölkədə hazırda neçə nəfərdə Shroudly-nin açıq olduğunu yaşılla göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.\nNöqtən artıq ölkənin ortasında deyil, öz şəhərindədir.\nXəritəni barmaqla sürüşdürüb yaxınlaşdırmaq olar; iki dəfə toxunanda yerinə qayıdır.\nMaye şüşə yenidən hazırlandı: xəritə hər səhifənin altındadır, menyu, kartlar və panellər onun üstündəki şüşə lövhələrdir.\nPlanşetlər: sayt siyahısı, xəritə və menyu yan-yana.</string>
     <string name="whatsNewOk">Aydındır</string>
     <string name="whatsNewTitle">{version} versiyasında yeniliklər</string>
     <string name="youAreIn">Buradasınız</string>

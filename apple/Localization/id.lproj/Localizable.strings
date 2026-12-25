@@ -31,6 +31,8 @@
 "appleUpdateTitle" = "Perbarui Shroudly";
 "appleVpnNotSigned" = "Salinan Shroudly ini ditandatangani tanpa izin Apple untuk VPN, jadi iOS tidak mengizinkannya memulai VPN dan tidak pernah bertanya. Salinan yang ditandatangani dengan Apple ID gratis (AltStore, SideStore, Sideloadly, dan sejenisnya) tidak pernah memilikinya. Pasang dengan TrollStore, atau tandatangani dengan akun pengembang Apple berbayar.";
 "appleVpnRevoked" = "Perlindungan dimatikan oleh sistem, biasanya karena aplikasi VPN lain dinyalakan.";
+"autoRowDesc" = "Jalan yang berhasil untuk setiap situs";
+"autoRowTitle" = "Otomatis";
 "bypassed" = "Ditembus";
 "connections" = "Koneksi";
 "connsAllow" = "Izinkan";
@@ -176,6 +178,7 @@
 "powerStart" = "Mulai";
 "powerStop" = "Hentikan";
 "protected" = "Terlindungi";
+"recentSites" = "Situs terbaru";
 "rememberedDesc" = "Situs yang dibuka sejak perlindungan dimulai, dan jalan masing-masing.";
 "rememberedEmpty" = "Belum ada situs yang memerlukan Shroudly. Buka satu, situs itu akan muncul di sini.";
 "rememberedTitle" = "Situs menurut jalan";
@@ -232,7 +235,12 @@
 "siteListHint" = "Satu domain per baris. Subdomain otomatis termasuk (discord.com juga mencakup cdn.discord.com).";
 "siteListLabel" = "Situs yang melewati Shroudly";
 "siteOpenNow" = "sedang terbuka";
+"sitesAll" = "Semua";
+"sitesBypassed" = "Terbuka blokirnya";
+"sitesConnections" = "Koneksi";
+"sitesNoneMatch" = "Tidak ada situs yang cocok.";
 "sitesOpenFrom" = "Situs dibuka dari sini";
+"sitesSearch" = "Cari situs";
 "sitesSeeIp" = "Alamat yang dilihat situs";
 "sitesTor" = "Tor";
 "snowflakeCounts" = "Sedang dibantu: {now} · Sejak diaktifkan: {total}";
@@ -290,8 +298,8 @@
 "upload" = "Unggah";
 "uptime" = "Waktu aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Peta menunjukkan di mana Shroudly sedang terbuka saat ini, sebagai peta panas per negara dan kota: hanya angka, tidak ada apa pun tentang siapa pun.";
-"whatsNewMac" = "Peta menunjukkan di mana Shroudly sedang terbuka saat ini, sebagai peta panas per negara dan kota: hanya angka, tidak ada apa pun tentang siapa pun.";
+"whatsNewApple" = "Peta menuliskan nama negara dalam bahasamu dan menunjukkan dengan warna hijau berapa yang sedang membuka Shroudly di tiap negara: hanya angka, tidak ada apa pun tentang siapa pun.\nTitikmu sekarang ada di kotamu sendiri, bukan di tengah negara.\nPeta bisa digeser dan diperbesar dengan jari; ketuk dua kali mengembalikannya.\nKaca cair dibuat ulang: peta ada di bawah setiap halaman, dan menu, kartu, serta panel adalah lembaran kaca di atasnya.\niPad: daftar situs, peta, dan menu berdampingan.";
+"whatsNewMac" = "Peta menuliskan nama negara dalam bahasamu dan menunjukkan dengan warna hijau berapa yang sedang membuka Shroudly di tiap negara: hanya angka, tidak ada apa pun tentang siapa pun.\nTitikmu sekarang ada di kotamu sendiri, bukan di tengah negara.\nPeta bisa digeser dan diperbesar dengan mouse, roda, atau jari; klik dua kali mengembalikannya.\nKaca cair dibuat ulang: peta ada di bawah setiap halaman, dan menu, kartu, serta panel adalah lembaran kaca di atasnya.\nJendela kini terbuka lebar: daftar situs, peta, dan menu berdampingan. Jendela terbuka dengan ukuran terakhir yang Anda berikan.";
 "whatsNewOk" = "Mengerti";
 "whatsNewTitle" = "Yang baru di {version}";
 "youAreIn" = "Anda di sini";

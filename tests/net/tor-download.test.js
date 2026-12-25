@@ -87,6 +87,16 @@ const spec = T.DESKTOP[target];
   try { await TD.ensure(dir2, opts(['https://tor.example/bad/'])); } catch (e) { err = e; }
   t.ok(err && /SHA-256/.test(err.message) && !fs.existsSync(dir2), 'no good source: refused, and no folder made');
 
+  // The file cannot be written (a full disk, an antivirus holding the
+  // folder): that try failed, and nothing else with it.
+  const wasWS = fs.createWriteStream;
+  let opens = 0;
+  fs.createWriteStream = (f, ...a) => { opens++; return opens === 1 ? wasWS(path.join(root, 'no-such-folder', 'x'), ...a) : wasWS(f, ...a); };
+  const dirW = path.join(root, 'torW');
+  const saidW = [];
+  try { await TD.ensure(dirW, { ...opts(['https://tor.example/b/', 'https://tor.example/b/']), log: (l, m) => saidW.push(m) }); } finally { fs.createWriteStream = wasWS; }
+  t.ok(opens === 2 && saidW.some((m) => /ENOENT/.test(m)) && want.every((f) => fs.existsSync(path.join(dirW, f))), `a file that cannot be written fails that try only (${saidW.join(' | ')})`);
+
   // Cut before any answer (Russia, torproject.org): said so, not "ENOENT
   // bundle.tar.gz", and the next source tried.
   const dir3 = path.join(root, 'tor3');

@@ -223,6 +223,32 @@ function ssUdpEcho(method, password) {
     await server.close();
   }
 
+  // Someone who leaves while the way out is still being opened: nothing of
+  // theirs stays open, on the client's side and the server's.
+  {
+    const method = 'aes-256-gcm';
+    let opened = null;
+    const slowDial = (host, port) => new Promise((res) => setTimeout(() => { opened = net.connect(port, '127.0.0.1'); opened.on('error', () => {}); res(opened); }, 400));
+    const server = await SS.startServer({ host: '127.0.0.1', method, password: 'leaves', dial: slowDial });
+    const s = await SS.connect({ server: '127.0.0.1', port: server.port, method, password: 'leaves', host: 'x.example', targetPort: webPort });
+    await H.sleep(100);
+    s.socket.destroy();
+    await H.sleep(800);
+    t.ok(opened && opened.destroyed && server.stats().open === 0, 'the server closes the way out of a client that left meanwhile');
+    await server.close();
+    let there = 0; let gone = 0;
+    const quiet = net.createServer((c) => { there++; c.on('error', () => {}); c.on('close', () => { gone++; }); c.resume(); }).listen(0, '127.0.0.1');
+    await listening(quiet);
+    const client = await SS.startClient({ server: '127.0.0.1', port: quiet.address().port, method, password: 'leaves' });
+    for (let i = 0; i < 5; i++) {
+      const a = net.connect(client.port, '127.0.0.1', () => { a.write(Buffer.from([5, 1, 0])); a.write(Buffer.from([5, 1, 0, 1, 192, 0, 2, 1, 0, 80])); setTimeout(() => a.destroy(), i); });
+      a.on('error', () => {});
+    }
+    await H.sleep(800);
+    t.ok(gone === there, `the client closes its line to the server with whoever asked (${gone} of ${there})`);
+    client.close(); quiet.close();
+  }
+
   // Shroudly's client and server with the ChaCha20-Poly1305 Electron uses.
   {
     SS._nativeChaCha(false);

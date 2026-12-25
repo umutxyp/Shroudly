@@ -221,7 +221,8 @@ pub fn window_op(app: &AppHandle, out: &Arc<dyn Out>, op: &str, m: &Value) -> Re
             let w = app.get_webview_window(label).ok_or("no such window")?;
             let r = win_call(&w, s(m, "m").unwrap_or(""), m);
             if matches!(s(m, "m"), Some("show") | Some("focus")) { activate(app); }
-            lights(app, &w);
+            // Not on one just destroyed: there are no buttons left to move.
+            if s(m, "m") != Some("destroy") { lights(app, &w); }
             r
         }
         "win.state" => {
@@ -376,10 +377,12 @@ fn lights(app: &AppHandle, w: &WebviewWindow) {
     #[cfg(target_os = "macos")]
     {
         let Some(&(x, y)) = app.state::<Shell>().lights.lock().unwrap().get(w.label()) else { return };
-        let Ok(ptr) = w.ns_window() else { return };
-        let ptr = ptr as usize;
+        // Asked for there, when it runs: the window may be gone by then.
+        let (app, label) = (app.clone(), w.label().to_string());
         let _ = w.run_on_main_thread(move || unsafe {
             use objc2_app_kit::{NSWindow, NSWindowButton};
+            let Some(w) = app.get_webview_window(&label) else { return };
+            let Ok(ptr) = w.ns_window() else { return };
             let win: &NSWindow = &*(ptr as *const NSWindow);
             let Some(close) = win.standardWindowButton(NSWindowButton::CloseButton) else { return };
             let Some(mini) = win.standardWindowButton(NSWindowButton::MiniaturizeButton) else { return };

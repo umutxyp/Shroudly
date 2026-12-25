@@ -18,7 +18,7 @@ object Accent {
     data class Option(val id: String, val swatch: Int, val style: Int)
 
     val OPTIONS = listOf(
-        Option("sky", 0xFF38BDF8.toInt(), R.style.Accent_Sky),
+        Option("sky", 0xFF5B93FF.toInt(), R.style.Accent_Sky),
         Option("teal", 0xFF2DD4BF.toInt(), R.style.Accent_Teal),
         Option("emerald", 0xFF34D399.toInt(), R.style.Accent_Emerald),
         Option("lime", 0xFFA3E635.toInt(), R.style.Accent_Lime),

@@ -31,6 +31,8 @@
 "appleUpdateTitle" = "Shroudly-ni yenilə";
 "appleVpnNotSigned" = "Shroudly-nin bu nüsxəsi Apple-ın VPN icazəsi olmadan imzalanıb, buna görə iOS ona VPN başlatmağa icazə vermir və heç soruşmur. Pulsuz Apple ID ilə imzalanan nüsxələrdə (AltStore, SideStore, Sideloadly və bənzərləri) bu icazə heç vaxt olmur. Onu TrollStore ilə quraşdırın və ya ödənişli Apple developer hesabı ilə imzalayın.";
 "appleVpnRevoked" = "Qoruma sistem tərəfindən söndürüldü; adətən başqa VPN tətbiqi açıldığı üçün.";
+"autoRowDesc" = "Hər sayt üçün işləyən yol";
+"autoRowTitle" = "Avtomatik";
 "bypassed" = "Yan keçilən";
 "connections" = "Bağlantılar";
 "connsAllow" = "İcazə ver";
@@ -176,6 +178,7 @@
 "powerStart" = "Başlat";
 "powerStop" = "Dayandır";
 "protected" = "Qorunur";
+"recentSites" = "Son saytlar";
 "rememberedDesc" = "Qoruma başlayandan bəri açılan saytlar və hər birinin yolu.";
 "rememberedEmpty" = "Hələ heç bir sayta Shroudly lazım olmayıb. Bir sayt açın, burada görünəcək.";
 "rememberedTitle" = "Yola görə saytlar";
@@ -232,7 +235,12 @@
 "siteListHint" = "Hər sətirdə bir domen. Alt domenlər avtomatik daxil edilir (discord.com həm də cdn.discord.com-u əhatə edir).";
 "siteListLabel" = "Shroudly üzərindən keçən saytlar";
 "siteOpenNow" = "indi açıq";
+"sitesAll" = "Hamısı";
+"sitesBypassed" = "Blokdan çıxarılan";
+"sitesConnections" = "Bağlantılar";
+"sitesNoneMatch" = "Uyğun sayt yoxdur.";
 "sitesOpenFrom" = "Saytlar buradan açılır";
+"sitesSearch" = "Sayt axtar";
 "sitesSeeIp" = "Saytların gördüyü ünvan";
 "sitesTor" = "Tor";
 "snowflakeCounts" = "İndi kömək edilən: {now} · Açılandan bəri: {total}";
@@ -290,8 +298,8 @@
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Xəritə Shroudly-nin hazırda harada açıq olduğunu ölkə və şəhər üzrə istilik xəritəsi kimi göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.";
-"whatsNewMac" = "Xəritə Shroudly-nin hazırda harada açıq olduğunu ölkə və şəhər üzrə istilik xəritəsi kimi göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.";
+"whatsNewApple" = "Xəritə ölkələrin adını sənin dilində yazır və hər ölkədə hazırda neçə nəfərdə Shroudly-nin açıq olduğunu yaşılla göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.\nNöqtən artıq ölkənin ortasında deyil, öz şəhərindədir.\nXəritəni barmaqla sürüşdürüb yaxınlaşdırmaq olar; iki dəfə toxunanda yerinə qayıdır.\nMaye şüşə yenidən hazırlandı: xəritə hər səhifənin altındadır, menyu, kartlar və panellər onun üstündəki şüşə lövhələrdir.\niPad: sayt siyahısı, xəritə və menyu yan-yana.";
+"whatsNewMac" = "Xəritə ölkələrin adını sənin dilində yazır və hər ölkədə hazırda neçə nəfərdə Shroudly-nin açıq olduğunu yaşılla göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.\nNöqtən artıq ölkənin ortasında deyil, öz şəhərindədir.\nXəritəni siçan, təkər və ya barmaqla sürüşdürüb yaxınlaşdırmaq olar; iki dəfə klikləyəndə yerinə qayıdır.\nMaye şüşə yenidən hazırlandı: xəritə hər səhifənin altındadır, menyu, kartlar və panellər onun üstündəki şüşə lövhələrdir.\nPəncərə indi geniş açılır: sayt siyahısı, xəritə və menyu yan-yana. O, son verdiyiniz ölçüdə açılır.";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";
 "youAreIn" = "Buradasınız";

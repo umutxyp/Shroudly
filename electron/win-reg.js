@@ -133,7 +133,37 @@ async function run(args, { timeout = 8000, cmd = 'reg.exe' } = {}) {
   }
   const core = engine();
   if (!core) throw refused || Object.assign(new Error('reg.exe did not answer in time'), { code: 'ETIMEDOUT' });
+  if (args[0] === 'import') return importFile(core, args[1], timeout);
   return execAsync(core, ['--reg', ...args], timeout);
+}
+
+/* `reg import` of a file Shroudly wrote (string values, keys and values
+ * deleted), for the engine, which takes one change at a time: each line as
+ * its own add or delete. */
+function importSteps(text) {
+  const un = (s) => s.replace(/\\(["\\])/g, '$1');
+  const steps = [];
+  let key = null;
+  for (const raw of String(text).replace(/^\uFEFF/, '').split(/\r?\n/)) {
+    const line = raw.trim();
+    const k = /^\[(-?)(HKEY_[^\]]+)\]$/.exec(line);
+    if (k) {
+      key = k[1] ? null : k[2];
+      if (k[1]) steps.push(['delete', k[2], '/f']);
+      continue;
+    }
+    const v = /^"((?:[^"\\]|\\.)*)"=(-|"((?:[^"\\]|\\.)*)")$/.exec(line);
+    if (!key || !v) continue;
+    steps.push(v[2] === '-' ? ['delete', key, '/v', un(v[1]), '/f'] : ['add', key, '/v', un(v[1]), '/t', 'REG_SZ', '/d', un(v[3]), '/f']);
+  }
+  return steps;
+}
+async function importFile(core, file, timeout) {
+  for (const step of importSteps(fs.readFileSync(file, 'utf16le'))) {
+    try { await execAsync(core, ['--reg', ...step], timeout); }
+    catch (e) { if (step[0] !== 'delete') throw e; }   // nothing there to delete
+  }
+  return '';
 }
 
 module.exports = {

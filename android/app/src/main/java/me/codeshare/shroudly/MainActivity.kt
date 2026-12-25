@@ -39,6 +39,8 @@ open class MainActivity : Activity() {
         private const val KEY_NOTIFICATIONS_LATER = "notificationsLater"
         // How long the window has been up before a store card may show.
         private const val STORE_CARD_AFTER_MS = 3000L
+        // Under this many dp a screen is too low for a message and the numbers above Stop (a TV has 540).
+        private const val LOW_DP = 560
         /* Start protection as soon as the window is up (from the tile). */
         const val EXTRA_START = "start"
         /* Install the update Google Play has downloaded (PlayUpdates' notice). */
@@ -186,15 +188,26 @@ open class MainActivity : Activity() {
     private var accentShown = ""
     private var langShown: String? = null
     private var lookShown = ""
+    private var glassShown = false
 
     // In the language chosen in Settings (Lang; before Android 13).
     override fun attachBaseContext(base: Context) = super.attachBaseContext(Look.wrap(Lang.wrap(base)))
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // It closed by itself as it opened, twice: what happened, instead.
+        if (StartCrash.due(this)) {
+            super.onCreate(savedInstanceState)
+            startActivity(Intent(this, CrashActivity::class.java))
+            finish()
+            return
+        }
+        StartCrash.opening(this)
+        if (BuildConfig.DEBUG && intent?.hasExtra("crash") == true) throw IllegalStateException("start crash test")
         Accent.apply(this)
         accentShown = Accent.id(this)
         langShown = Lang.chosen(this)
         lookShown = Look.chosen(this)
+        glassShown = Glass.on(this)
         super.onCreate(savedInstanceState)
         ShroudlyVpnService.attachLog(this)
         setContentView(R.layout.activity_main)
@@ -205,18 +218,27 @@ open class MainActivity : Activity() {
             // The B design: no bar over the pages, each page has its title.
             visibility = View.GONE
         }
-        tab = intent?.getStringExtra(Chrome.EXTRA_TAB)?.let { n -> Chrome.Tab.values().firstOrNull { it.name == n } } ?: Chrome.Tab.PROTECTION
+        // Made anew (turned, unfolded, another look chosen): on the page it was on.
+        tab = (savedInstanceState?.getString(Chrome.EXTRA_TAB) ?: intent?.getStringExtra(Chrome.EXTRA_TAB))?.let { n -> Chrome.Tab.values().firstOrNull { it.name == n } } ?: Chrome.Tab.PROTECTION
         homeMap = findViewById(R.id.homeMap)
-        showTab(tab)
-        edgeToEdge()
-        Tv.rings(window)
-
-        toggle = findViewById(R.id.toggle)
+        homeMap.gap = findViewById(R.id.homeSpace)
         homePlace = findViewById(R.id.homePlace)
-        homeCardLabel = findViewById(R.id.homeCardLabel)
+        // Read the way the screen is: a flag or "Wi-Fi" in front made the whole line left to right.
+        val rtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        for (id in intArrayOf(R.id.homePlace, R.id.homeNet)) findViewById<View>(id).textDirection = if (rtl) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_LTR
         status = findViewById(R.id.status)
         detail = findViewById(R.id.detail)
         detailMore = findViewById(R.id.detailMore)
+        toggle = findViewById(R.id.toggle)
+        if (Wide.rail(this)) Wide.arrange(findViewById(R.id.frame), findViewById(R.id.bottomHost))
+        if (Wide.sites(this)) wideHome()
+        mapTouch()
+        overMap()
+        showTab(tab)
+        if (!glassFrame()) edgeToEdge()
+        Tv.rings(window)
+
+        homeCardLabel = findViewById(R.id.homeCardLabel)
         hintLabel = findViewById(R.id.hintLabel)
         connections = findViewById(R.id.connections)
         // Connections by site, with blocking (issue #74).
@@ -249,6 +271,8 @@ open class MainActivity : Activity() {
         storeCard = findViewById(R.id.storeCard)
         // The rows' ripples stay inside the card's rounded corners.
         findViewById<View>(R.id.about).clipToOutline = true
+        // And the coloured band on top of the status card inside its corners.
+        findViewById<View>(R.id.statusCard).clipToOutline = true
         Fit.apply(findViewById(R.id.root))
 
         // Start / Stop on the card at the bottom, the one control for on and off.
@@ -411,9 +435,14 @@ open class MainActivity : Activity() {
         installUpdate = true
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(Chrome.EXTRA_TAB, tab.name)
+    }
+
     override fun onStart() {
         super.onStart()
-        if (Accent.id(this) != accentShown || Lang.chosen(this) != langShown || Look.chosen(this) != lookShown) { recreate(); return }
+        if (Accent.id(this) != accentShown || Lang.chosen(this) != langShown || Look.chosen(this) != lookShown || Glass.on(this) != glassShown) { recreate(); return }
         Protection.windowVisible = true
         ShroudlyVpnService.clearAlert(this)
         ShroudlyProxyService.clearAlert(this)
@@ -486,6 +515,7 @@ open class MainActivity : Activity() {
     }
 
     override fun onStop() {
+        StartCrash.opened(this)
         // Shown once in this run of the app; it does not come back with the window.
         if (storeShown != null) hideStoreCard()
         Protection.windowVisible = false
@@ -807,7 +837,7 @@ open class MainActivity : Activity() {
 
         // Set only when it changes: status and detail are live regions, and
         // TalkBack reads every change out.
-        status.show(statusText)
+        status.show(if (strip != null && netKind != null) "$statusText · $netKind" else statusText)
         // The card's band (the map design): green while protected, amber
         // with a problem or while off, the shield before the words.
         val problem = on && (proxyIdle || Protection.troubleRes != 0 || Protection.ownServerDown != null || Protection.national != null)
@@ -816,7 +846,7 @@ open class MainActivity : Activity() {
             status.tag = look
             val c = when (look) { 1 -> getColor(R.color.ok); 2 -> getColor(R.color.warn); else -> getColor(R.color.text_dim) }
             status.setTextColor(c)
-            status.setBackgroundColor(when (look) { 1 -> getColor(R.color.ok_soft); 2 -> getColor(R.color.warn_soft); else -> 0 })
+            findViewById<View>(R.id.statusBand).setBackgroundColor(if (strip != null) 0 else when (look) { 1 -> getColor(R.color.ok_soft); 2 -> getColor(R.color.warn_soft); else -> 0 })
             val icon = getDrawable(R.drawable.ic_shield)?.mutate()?.apply {
                 val px = (18 * resources.displayMetrics.density).toInt()
                 setBounds(0, 0, px, px)
@@ -942,7 +972,9 @@ open class MainActivity : Activity() {
         }
 
         val tv = Tv.isTv(this)
-        renderTiles(on && !proxyIdle && !busy)
+        // On a low screen (a TV) a message takes the numbers' place, or Stop went under the bar; Stats has them.
+        val room = detail.visibility != View.VISIBLE || resources.configuration.screenHeightDp >= LOW_DP
+        renderTiles(on && !proxyIdle && !busy && room)
         renderNet()
         renderHome(on, busy, on && !problem)
         renderChips()
@@ -963,7 +995,9 @@ open class MainActivity : Activity() {
         }))
         if (toggle.tag != on) {
             toggle.tag = on
-            toggle.setBackgroundResource(if (on) R.drawable.button_ghost else R.drawable.button_accent)
+            // Straight over the map (a tablet) the quiet one is a pane too.
+            if (on && strip != null && Glass.on(this)) toggle.background = Glass.pane(this, 11f)
+            else toggle.setBackgroundResource(if (on) R.drawable.button_ghost else R.drawable.button_accent)
             val onButton = getColor(if (on) R.color.text else R.color.on_accent)
             hintLabel.setTextColor(onButton)
             findViewById<android.widget.ImageView>(R.id.hintIcon).imageTintList = android.content.res.ColorStateList.valueOf(onButton)
@@ -1026,6 +1060,118 @@ open class MainActivity : Activity() {
             // while it starts or stops.
             statsHint.visibility = if (off) View.VISIBLE else View.GONE
         }
+        renderWide(on && !problem)
+    }
+
+    /* ── a tablet's Protection page (Wide) ─────────────────────────────── */
+
+    private var strip: StatusStrip? = null
+    private var sites: SitesPanel? = null
+
+    /* As the desktop's wide window: the sites at the side, over the map the
+     * place, the state and the one button, how it is going along the bottom.
+     * The views are the phone's own, put elsewhere: what fills them stays. */
+    private fun wideHome() {
+        val d = resources.displayMetrics.density
+        fun dp(v: Float) = (v * d).toInt()
+        val match = android.view.ViewGroup.LayoutParams.MATCH_PARENT
+        val wrap = android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        val page = findViewById<View>(R.id.pageHost)
+        val around = page.parent as android.widget.LinearLayout
+        val at = around.indexOfChild(page)
+        val size = page.layoutParams
+        around.removeView(page)
+        val row = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
+        val panel = SitesPanel(this)
+        sites = panel
+        row.addView(panel, android.widget.LinearLayout.LayoutParams(dp(300f), match))
+        row.addView(page, android.widget.LinearLayout.LayoutParams(0, match, 1f))
+        around.addView(row, at, size)
+
+        val home = findViewById<android.widget.LinearLayout>(R.id.pageHome)
+        // The cards that have something to say: not as wide as the map.
+        for (i in 0 until home.childCount) home.getChildAt(i).let { if (it.id != R.id.homeSpace) it.layoutParams = it.layoutParams.apply { width = dp(520f) } }
+        for (id in intArrayOf(R.id.statusCard, R.id.homeCard)) findViewById<View>(id).visibility = View.GONE
+        val head = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER_HORIZONTAL
+        }
+        for (v in listOf(homePlace, status, detail, detailMore, toggle)) (v.parent as android.view.ViewGroup).removeView(v)
+        homePlace.textSize = 22f
+        homePlace.gravity = android.view.Gravity.CENTER
+        status.setPadding(0, dp(6f), 0, dp(6f))
+        status.textSize = 14f
+        toggle.minimumHeight = dp(48f)
+        toggle.setPadding(dp(26f), 0, dp(26f), 0)
+        for (v in listOf(homePlace, status, detail, detailMore, toggle)) head.addView(v, android.widget.LinearLayout.LayoutParams(wrap, wrap).apply { if (v === toggle) topMargin = dp(6f) })
+        home.addView(head, 0, android.widget.LinearLayout.LayoutParams(dp(520f), wrap))
+        strip = StatusStrip(this).also { it.visibility = View.GONE; home.addView(it, android.widget.LinearLayout.LayoutParams(match, wrap)) }
+        homeMap.zoom = 3.4f
+    }
+
+    /* The glass look (Glass.kt): the map under the whole window, the page
+     * and what is around it floating over it. */
+    private fun glassFrame(): Boolean {
+        val rail = Wide.rail(this)
+        val bottom = findViewById<View>(R.id.bottomHost)
+        val done = Glass.float(this, findViewById(R.id.frame), findViewById(R.id.root), if (rail) null else bottom, listOfNotNull(if (rail) bottom else null, sites))
+        if (!done) return false
+        if (!rail && tab == Chrome.Tab.PROTECTION) bottom.background = null
+        (homeMap.parent as android.view.ViewGroup).removeView(homeMap)
+        val all = findViewById<View>(R.id.frame).parent as android.view.ViewGroup
+        all.addView(homeMap, 0, android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
+        // The middle of what is free is the map's middle.
+        homeMap.free = findViewById(R.id.pageHost)
+        return true
+    }
+
+    /* What lies over the map: the countries' names keep clear of it. */
+    private fun overMap() {
+        homeMap.over = listOfNotNull<View>(
+            findViewById(R.id.statusCard), findViewById(R.id.homeCard), findViewById(R.id.homeChips), findViewById(R.id.notice), findViewById(R.id.update),
+            findViewById(R.id.support), findViewById(R.id.helpCard), findViewById(R.id.storeCard), findViewById(R.id.bottomHost),
+            homePlace, status, detail, toggle, strip, sites,
+        )
+    }
+
+    private fun renderWide(working: Boolean) {
+        val strip = strip ?: return
+        if (tab == Chrome.Tab.PROTECTION) sites?.render()
+        strip.visibility = if (working) View.VISIBLE else View.GONE
+        if (!working) return
+        val loc = resources.configuration.locales[0]
+        val s = Protection.stats
+        strip.show(
+            if (Protection.startedAt > 0) Format.spoken(SystemClock.elapsedRealtime() - Protection.startedAt, loc) else "–",
+            NumberFormat.getIntegerInstance(loc).format(Protection.openedCount),
+            Protection.ownServerExit ?: getString(R.string.yourOwnIp),
+            Protection.lastOpened?.technique?.takeIf { it.isNotEmpty() } ?: "—",
+            Format.bytes((s?.bytesUp ?: 0L) + (s?.bytesDown ?: 0L), loc),
+            rateDown.text, rateUp.text,
+        )
+    }
+
+    /* The page lies over the map and took every touch: one that starts
+     * beside the cards and buttons moves the map instead, where the whole
+     * page fits the screen (else it scrolls the page, as before). */
+    private var mapHeld = false
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private fun mapTouch() {
+        val page = findViewById<ScrollView>(R.id.root)
+        page.setOnTouchListener { _, ev ->
+            if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN)
+                // (canScrollVertically leaves the page's padding out: under the glass look's
+                // bar there was a button to scroll to, and the map moved instead.)
+                mapHeld = tab == Chrome.Tab.PROTECTION && page.scrollY == 0 &&
+                    page.getChildAt(0).height <= page.height - page.paddingTop - page.paddingBottom
+            if (!mapHeld) return@setOnTouchListener false
+            // In the map's own coordinates (under the whole window in the glass look).
+            val a = IntArray(2); val b = IntArray(2)
+            page.getLocationInWindow(a); homeMap.getLocationInWindow(b)
+            val own = android.view.MotionEvent.obtain(ev)
+            own.offsetLocation((a[0] - b[0]).toFloat(), (a[1] - b[1]).toFloat())
+            homeMap.onTouchEvent(own).also { own.recycle() }
+        }
     }
 
     /* While it works, three numbers that move, as on the desktop: blocked
@@ -1044,7 +1190,7 @@ open class MainActivity : Activity() {
                 val v = TextView(this).apply {
                     textSize = 17f; maxLines = 1; gravity = android.view.Gravity.CENTER
                     typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-                    setTextColor(getColor(R.color.text)); textDirection = View.TEXT_DIRECTION_LTR
+                    setTextColor(getColor(R.color.text)); textDirection = View.TEXT_DIRECTION_FIRST_STRONG
                 }
                 val l = TextView(this).apply {
                     textSize = 12f; gravity = android.view.Gravity.CENTER
@@ -1090,13 +1236,26 @@ open class MainActivity : Activity() {
         val from = exitCc ?: here
         homeCardLabel.show(getString(if (on) R.string.sitesOpenFrom else R.string.youAreIn))
         val name = Country.name(from, loc) ?: getString(R.string.unknownPlace)
-        homePlace.show(Country.flag(from)?.let { "$it  $name" } ?: name)
+        val people = homeMap.countIn(from)
+        val where = Country.flag(from)?.let { "$it  $name" } ?: name
+        val key = "$where $people"
+        // How many are open there now, in green beside the country.
+        if (homePlace.tag != key) {
+            homePlace.tag = key
+            homePlace.text = if (people == null) where else android.text.SpannableStringBuilder(where).append("  ").also {
+                val at = it.length
+                it.append(NumberFormat.getIntegerInstance(loc).format(people))
+                it.setSpan(CountBadge(getColor(R.color.ok), getColor(R.color.ok_soft), resources.displayMetrics.density), at, it.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+        }
         val technique = if (working && exitIp == null) Protection.lastOpened?.technique?.takeIf { it.isNotEmpty() } else null
         val time = if (working && Protection.startedAt > 0) Format.spoken(SystemClock.elapsedRealtime() - Protection.startedAt, loc) else null
-        homeNet.show(listOfNotNull(exitIp, netKind, technique, time).joinToString(" · "))
+        // (Marked right to left between the parts there: "tlsrec · 42" was read as one.)
+        val dot = if (resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL) "\u200F · \u200F" else " · "
+        homeNet.show(listOfNotNull(exitIp, netKind, technique, time).joinToString(dot))
         homeNet.visibility = if (homeNet.text.isNullOrEmpty()) View.GONE else View.VISIBLE
         val tone = if (working) WorldMap.Tone.ON else if (on && !busy) WorldMap.Tone.WARN else WorldMap.Tone.OFF
-        homeMap.show(here, exitCc, tone, here?.let { text(R.string.mapAria, "country" to (Country.name(it, loc) ?: it)) } ?: getString(R.string.mapAriaWorld))
+        homeMap.show(here, OnlineCount.place(this), exitCc, tone, here?.let { text(R.string.mapAria, "country" to (Country.name(it, loc) ?: it)) } ?: getString(R.string.mapAriaWorld))
     }
 
     /* The quick switches under the cards, as the desktop's chips: ads and
@@ -1104,58 +1263,37 @@ open class MainActivity : Activity() {
      * (not in the lite APK, which has no Tor: TorRoute.bundled). */
     private fun renderChips() {
         val box = findViewById<android.widget.LinearLayout>(R.id.homeChips)
-        val want = listOfNotNull(
-            if (AdBlock.offered(this)) Triple("ads", R.string.modeAds, AdBlock.enabled(this)) else null,
-            if (TorRoute.bundled(this)) Triple("tor", R.string.sitesTor, TorRoute.enabled(this)) else null,
-        )
+        // On a tablet's rail (Rail) instead.
+        val want = if (Wide.rail(this)) emptyList() else QuickModes.list(this)
         box.visibility = if (want.isEmpty()) View.GONE else View.VISIBLE
-        val key = want.joinToString { "${it.first}${it.third}" }
+        val key = want.joinToString { "${it.id}${it.on}" }
         if (box.tag == key) return
         box.tag = key
         box.removeAllViews()
         val dp = resources.displayMetrics.density
-        for ((id, label, chipOn) in want) {
+        for (m in want) {
+            val chipOn = m.on
             val c = if (chipOn) Accent.color(this, R.attr.accentLight) else getColor(R.color.text_dim)
             box.addView(TextView(this).apply {
-                setText(label)
+                setText(m.label)
                 textSize = 13f
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 setTextColor(c)
                 gravity = android.view.Gravity.CENTER
                 minHeight = (40 * dp).toInt()
                 setPadding((14 * dp).toInt(), 0, (14 * dp).toInt(), 0)
-                background = android.graphics.drawable.GradientDrawable().apply {
-                    cornerRadius = 100 * dp
-                    setColor(if (chipOn) (c and 0x00FFFFFF) or 0x24000000 else getColor(R.color.surface))
-                    setStroke((1 * dp).toInt(), if (chipOn) (c and 0x00FFFFFF) or 0x55000000 else getColor(R.color.line_strong))
-                }
-                val icon = getDrawable(if (id == "ads") R.drawable.ic_ads_off else R.drawable.ic_globe)?.mutate()?.apply {
+                // Over the map: a whole card (or a pane) under the wash.
+                background = Glass.pane(this@MainActivity, 100f, if (chipOn) (c and 0x00FFFFFF) or 0x24000000 else 0,
+                    if (chipOn) (c and 0x00FFFFFF) or 0x55000000 else if (Glass.on(this@MainActivity)) 0 else getColor(R.color.line_strong))
+                val icon = getDrawable(m.icon)?.mutate()?.apply {
                     val px = (15 * dp).toInt(); setBounds(0, 0, px, px); setTint(c)
                 }
                 setCompoundDrawablesRelative(icon, null, null, null)
                 compoundDrawablePadding = (6 * dp).toInt()
                 isClickable = true
                 isFocusable = true
-                // A switch to TalkBack: its name, on or off.
-                accessibilityDelegate = object : View.AccessibilityDelegate() {
-                    override fun onInitializeAccessibilityNodeInfo(host: View, info: android.view.accessibility.AccessibilityNodeInfo) {
-                        super.onInitializeAccessibilityNodeInfo(host, info)
-                        info.className = android.widget.Switch::class.java.name
-                        info.isCheckable = true
-                        info.isChecked = chipOn
-                    }
-                }
-                setOnClickListener {
-                    if (id == "ads") {
-                        AdBlock.setEnabled(this@MainActivity, !chipOn)
-                        Protector.tell(this@MainActivity, ShroudlyVpnService.ACTION_ADBLOCK)
-                    } else {
-                        TorRoute.setEnabled(this@MainActivity, !chipOn)
-                        if (chipOn) TorAsk.rest(this@MainActivity)
-                        Protector.tell(this@MainActivity, ShroudlyVpnService.ACTION_SETTINGS, "torLastResort")
-                    }
-                    render()
-                }
+                QuickModes.asSwitch(this, chipOn)
+                setOnClickListener { QuickModes.flip(this@MainActivity, m); render() }
             }, android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 marginStart = (4 * dp).toInt(); marginEnd = (4 * dp).toInt()
             })
@@ -1459,7 +1597,7 @@ open class MainActivity : Activity() {
     /* A tab of the bottom bar: Protection, Stats, Logs and About are pages
      * here; Settings and Follow are screens of their own (Chrome.go). */
     // A sideways swipe goes to the tab beside it (Chrome.Swipe).
-    private val swipe by lazy { Chrome.Swipe(this, { tab }) { showTab(it) } }
+    private val swipe by lazy { Chrome.Swipe(this, { tab }) { if (!mapHeld) showTab(it) } }
 
     /* Back from About goes to Settings, where its row is; from another
      * tab's page to Protection; from Protection, out as usual. */
@@ -1473,13 +1611,14 @@ open class MainActivity : Activity() {
 
     private fun onBackPressedHere() {
         when (tab) {
-            Chrome.Tab.ABOUT -> Chrome.go(this, Chrome.Tab.SETTINGS)
+            Chrome.Tab.ABOUT -> if (Wide.rail(this)) showTab(Chrome.Tab.PROTECTION) else Chrome.go(this, Chrome.Tab.SETTINGS)
             Chrome.Tab.PROTECTION -> Unit
             else -> showTab(Chrome.Tab.PROTECTION)
         }
     }
 
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) mapHeld = false
         swipe.feed(ev)
         return super.dispatchTouchEvent(ev)
     }
@@ -1507,7 +1646,14 @@ open class MainActivity : Activity() {
         findViewById<View>(R.id.pageAbout).visibility = if (t == Chrome.Tab.ABOUT) View.VISIBLE else View.GONE
         val host = findViewById<android.widget.FrameLayout>(R.id.bottomHost)
         host.removeAllViews()
-        host.addView(Chrome.bottomBar(this, t) { showTab(it) })
+        if (Wide.rail(this)) host.addView(Rail(this, t) { showTab(it) }, android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
+        else host.addView(Chrome.bottomBar(this, t) { showTab(it) })
+        // In the glass look the page fades out behind the bar; not the map.
+        if (!Wide.rail(this) && Glass.on(this)) host.background = if (t == Chrome.Tab.PROTECTION) null else Glass.fade(this, top = false)
+        // A tablet's Protection page: the whole width, the sites beside it.
+        sites?.visibility = if (t == Chrome.Tab.PROTECTION) View.VISIBLE else View.GONE
+        (findViewById<View>(R.id.pageHome).parent as Column).maxWidth = if (strip != null && t == Chrome.Tab.PROTECTION) Int.MAX_VALUE
+            else resources.getDimensionPixelSize(R.dimen.content_max_width)
         findViewById<ScrollView>(R.id.root).scrollTo(0, 0)
         if (t == Chrome.Tab.ROUTES) routesPage.render()
         if (t == Chrome.Tab.LOGS) {
@@ -1610,5 +1756,31 @@ open class MainActivity : Activity() {
 fun openWifiSettings(ctx: android.content.Context) {
     for (action in listOf(Settings.ACTION_WIFI_SETTINGS, Settings.ACTION_WIRELESS_SETTINGS, Settings.ACTION_SETTINGS)) {
         try { ctx.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return } catch (_: ActivityNotFoundException) {}
+    }
+}
+
+/* "● 1.840" in a green pill, in a line of text. */
+class CountBadge(private val color: Int, private val soft: Int, private val d: Float) : android.text.style.ReplacementSpan() {
+    private fun small(p: android.graphics.Paint) = android.graphics.Paint(p).apply {
+        textSize = p.textSize * 0.72f
+        color = this@CountBadge.color
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        isAntiAlias = true
+    }
+    override fun getSize(paint: android.graphics.Paint, text: CharSequence, start: Int, end: Int, fm: android.graphics.Paint.FontMetricsInt?): Int {
+        // The line's own height is the paint's.
+        if (fm != null) paint.getFontMetricsInt(fm)
+        return (small(paint).measureText(text, start, end) + 28 * d).toInt()
+    }
+    override fun draw(c: android.graphics.Canvas, text: CharSequence, start: Int, end: Int, x: Float, top: Int, y: Int, bottom: Int, paint: android.graphics.Paint) {
+        val p = small(paint)
+        val w = p.measureText(text, start, end)
+        val mid = y + (paint.ascent() + paint.descent()) / 2
+        val h = (p.descent() - p.ascent()) / 2 + 3 * d
+        val fill = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = soft }
+        c.drawRoundRect(x, mid - h, x + w + 26 * d, mid + h, h, h, fill)
+        fill.color = color
+        c.drawCircle(x + 11 * d, mid, 3 * d, fill)
+        c.drawText(text, start, end, x + 18 * d, mid - (p.ascent() + p.descent()) / 2, p)
     }
 }

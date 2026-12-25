@@ -48,6 +48,7 @@ class HomeLoc {
     this.delays = delays;
     this.onChange = onChange;
     this.loc = null;
+    this.at = null;
     this.round = 0;
     this.timer = null;
   }
@@ -58,6 +59,25 @@ class HomeLoc {
     let kept = null;
     try { kept = this.store && this.store.get('homeLoc'); } catch {}
     return /^[A-Z]{2}$/.test(kept || '') ? kept : null;
+  }
+
+  /* The city in that country (Cloudflare's, told by the live count's answer:
+   * presence.js), or null when it is not known: { cc, city, lat, lon }. */
+  place() {
+    const cc = this.known();
+    if (this.at && this.at.cc === cc) return this.at;
+    let kept = null;
+    try { kept = this.store && this.store.get('homePlace'); } catch {}
+    return kept && cc && kept.cc === cc && typeof kept.city === 'string' && Number.isFinite(kept.lat) && Number.isFinite(kept.lon) ? kept : null;
+  }
+
+  foundPlace(p) {
+    if (!p || p.cc !== this.known()) return;
+    const was = this.place();
+    this.at = p;
+    if (was && was.city === p.city && was.lat === p.lat && was.lon === p.lon) return;
+    try { if (this.store) this.store.set('homePlace', p); } catch {}
+    try { this.onChange(p.cc); } catch {}
   }
 
   /* Look now, and again later while no answer came. A new network starts

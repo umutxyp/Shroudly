@@ -20,18 +20,15 @@
         <item name="accentLine">@color/accent_line</item>
         <item name="accentButtonStart">@color/brand_royal</item>
         <item name="accentButtonEnd">@color/accent</item>
-        <item name="cardFillStart">@color/surface</item>
-        <item name="cardFillEnd">@color/surface</item>
-        <item name="cardEdge">@color/line</item>
+        <item name="cardGlass">false</item>
+        <item name="raisedFill">@color/surface_2</item>
     </style>
 
-    <!-- Liquid glass (Settings → Appearance, Glass.kt): cards of clear,
-         lightly frosted glass with a fine lit edge over the plain page, as
-         the desktop's and the Apple apps' glass. Laid over the theme. -->
+    <!-- Liquid glass (Settings → Appearance, Glass.kt): the cards as panes
+         of glass over the map. Laid over the theme. -->
     <style name="Surface.Glass" parent="">
-        <item name="cardFillStart">@color/glass_fill_start</item>
-        <item name="cardFillEnd">@color/glass_fill_end</item>
-        <item name="cardEdge">@color/glass_edge</item>
+        <item name="cardGlass">true</item>
+        <item name="raisedFill">@color/glass_film</item>
     </style>
 
     <style name="Theme.Shroudly.Dialog" parent="@style/ShroudlyDialogBase">

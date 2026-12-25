@@ -13,6 +13,7 @@ enum Theme {
     static let card = pair(0xFFFFFF, 0x111727)
     /* The chosen accent (Settings, Accent.swift); sky by default. */
     static var accent: Color { Accent.current }
+    static var accentSolid: Color { Accent.solid }
     static let off = Color(white: 0.35)
     static let secondaryText = pair(0x46536B, 0x9AA3B5)
     // Text, its quieter shades, lines, the raised surface, the states and
@@ -21,13 +22,21 @@ enum Theme {
     static let faintText = pair(0x626E87, 0x8892A6)
     static let line = pair(0x0F1E3C, 0x8CA0C8, lightAlpha: 0.09, darkAlpha: 0.14)
     static let lineStrong = pair(0x0F1E3C, 0x8CA0C8, lightAlpha: 0.17, darkAlpha: 0.25)
-    static let cardRaised = pair(0xEBF0F8, 0x161E30)
+    /* Raised on a card, and sunk into it (a search field): on glass a thin
+     * film, so that the pane stays one piece of glass. */
+    static var cardRaised: Color { Glass.on ? film : pair(0xEBF0F8, 0x161E30) }
+    static var well: Color { Glass.on ? film : background }
+    private static let film = pair(0x0F1E3C, 0xC8D7FF, lightAlpha: 0.07, darkAlpha: 0.09)
+    /* Over the system's grey material: the cards' own blue. */
+    static let glassTint = pair(0xFFFFFF, 0x24304F, lightAlpha: 0.45, darkAlpha: 0.45)
+    static let glassEdge = pair(0xFFFFFF, 0xFFFFFF, lightAlpha: 0.55, darkAlpha: 0.14)
     static let ok = pair(0x047857, 0x3CCF91)
     static let warn = pair(0xB45309, 0xF2B44B)
     // The map (WorldMap.swift), as the desktop's map colours (app/globals.css).
     static let mapSea = pair(0xEEF2F8, 0x0B101B)
     static let mapLand = pair(0xD9E0EC, 0x1A2234)
-    static let mapHomeOn = pair(0xB6E3CF, 0x1F4A44)
+    static let mapLit = pair(0xB3C2DC, 0x35456A)
+    static let mapHomeOn = pair(0xB6E3CF, 0x1B3A3C)
     static let mapHomeWarn = pair(0xF0D9B0, 0x4A3D22)
     static let mapHomeOff = pair(0xC5CFE0, 0x27324A)
     static let danger = pair(0xC8211F, 0xF87171)

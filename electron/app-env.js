@@ -261,6 +261,22 @@ function sameProgram(pid, exe, platform = process.platform) {
   return Boot.listsProgram(out, exe);
 }
 
+/* Is the Shroudly that wrote this state file ({ pid, exe, boot, bootKey,
+ * uptime }) still running? A file from another boot never is, whatever
+ * process holds its old pid now. */
+function stillOwned(stateFile) {
+  try {
+    const st = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+    // By the boot's own name where both have one (a clock change does
+    // not move it), else by the time it started.
+    const byKey = Boot.sameBootKey(st);
+    const sameBoot = byKey !== null ? byKey : (st.boot == null || Math.abs(st.boot - bootId()) <= 2);
+    return !!(sameBoot && st.pid && st.pid !== process.pid && alive(st.pid) && sameProgram(st.pid, st.exe));
+  } catch { return false; }
+}
+/* What a state file says of the Shroudly writing it. */
+function ownerRecord() { return { pid: process.pid, boot: bootId(), bootKey: Boot.bootKey(), uptime: Boot.uptime(), exe: Boot.processName() }; }
+
 /* Take the values marked as ours out of one store ({ get, del }): the proxy
  * names that still hold our address, NO_PROXY if it is ours and no proxy is
  * left, and the mark. True if there was a mark. */
@@ -304,6 +320,7 @@ class AppEnv {
     this.links = opts.links !== undefined ? opts.links
       : (this.platform === 'win32' && opts.backend === undefined ? new LinkHandlers({ platform: this.platform }) : null);
     this.applied = false;   // our values were set by this run
+    this.url = null;        // the address they point at
     this.broadcast = null;  // what the last change announcement returned (Windows: its process)
   }
 
@@ -384,7 +401,7 @@ class AppEnv {
       let renewed = false;
       for (const k of b.names.noProxy) if (NO_PROXY_OLD.includes(b.get(k))) { b.set(k, NO_PROXY_VALUE); renewed = true; }
       if (migrated || renewed) this._commit(url);
-      this._arm(url); this.applied = true; return renewed ? 'changed' : 'unchanged';
+      this._arm(url); this.applied = true; this.url = url; return renewed ? 'changed' : 'unchanged';
     }
 
     // Another program's values found gone (see _foreign): the session's own
@@ -407,6 +424,7 @@ class AppEnv {
     // From here on something may be written, so quitting must clean up even if
     // a later step fails.
     this.applied = true;
+    this.url = url;
     // The mark first: whatever happens after it, the cleanup can tell which
     // values are ours.
     b.set(MARK, url);
@@ -451,17 +469,21 @@ class AppEnv {
     if (links) changed = true;
     this._disarm();
     this.applied = false;
+    this.url = null;
     return changed ? 'changed' : 'unchanged';
   }
 
   _commit(url) { this.broadcast = this.b.commit(url) || null; }
 
   /* Tell running programs about our values again (Windows: Explorer, which
-   * builds its environment again from them). */
+   * builds its environment again from them). Values of ours another tool
+   * cleared meanwhile are put back; a proxy someone else set is left. */
   announce() {
-    const url = this.applied ? this.current() : null;
-    if (url) this._commit(url);
-    return !!url;
+    if (!this.applied) return false;
+    const url = this.current();
+    if (url) { this._commit(url); return true; }
+    if (!this.url || this.b.names.proxy.some((k) => this.b.get(k))) return false;
+    try { return this.applySync(this.url) !== 'foreign'; } catch { return false; }
   }
 
   // ── crash safety ──────────────────────────────────────────────────────────
@@ -470,7 +492,7 @@ class AppEnv {
     if (stateFile) {
       try {
         fs.mkdirSync(path.dirname(stateFile), { recursive: true });
-        fs.writeFileSync(stateFile, JSON.stringify({ v: 1, platform: this.platform, pid: process.pid, boot: bootId(), bootKey: Boot.bootKey(), uptime: Boot.uptime(), exe: Boot.processName(), url, replaced: this.replaced || undefined }));
+        fs.writeFileSync(stateFile, JSON.stringify({ v: 1, platform: this.platform, ...ownerRecord(), url, replaced: this.replaced || undefined }));
       } catch {}
     }
     if (watchdog && stateFile) Watchdog.watch(watchdog, 'env', stateFile);
@@ -492,18 +514,7 @@ class AppEnv {
    * the login hook can run after Shroudly has already started again.
    */
   static recoverSync(opts = {}, { onlyIfDead = false } = {}) {
-    // Is the Shroudly that wrote the state file still running? A file from
-    // another boot never is, whatever process holds its old pid now.
-    const owned = () => {
-      try {
-        const st = JSON.parse(fs.readFileSync(opts.stateFile, 'utf8'));
-        // By the boot's own name where both have one (a clock change does
-        // not move it), else by the time it started.
-        const byKey = Boot.sameBootKey(st);
-        const sameBoot = byKey !== null ? byKey : (st.boot == null || Math.abs(st.boot - bootId()) <= 2);
-        return sameBoot && st.pid && st.pid !== process.pid && alive(st.pid) && sameProgram(st.pid, st.exe);
-      } catch { return false; }
-    };
+    const owned = () => stillOwned(opts.stateFile);
     if (onlyIfDead && opts.stateFile && owned()) return false;
     const env = new AppEnv(opts);
     // Asked again right before acting: a Shroudly starting at login at this
@@ -515,6 +526,8 @@ class AppEnv {
 
 module.exports = AppEnv;
 module.exports.MARK = MARK;
+module.exports.stillOwned = stillOwned;
+module.exports.ownerRecord = ownerRecord;
 module.exports.NODE_KEY = NODE_KEY;
 module.exports.NODE_MARK = NODE_MARK;
 module.exports.NO_PROXY_VALUE = NO_PROXY_VALUE;

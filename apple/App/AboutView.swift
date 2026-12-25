@@ -18,6 +18,7 @@ struct AboutView: View {
 
     var body: some View {
         Form {
+        Group {
             #if !os(tvOS)
             // Apple TV shows it beside the list (TVPage).
             Section {
@@ -57,7 +58,7 @@ struct AboutView: View {
                             .padding()
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .background(Theme.background)
+                    .onPage()
                     .navigationTitle(tr("openSourceTitle"))
                 } label: {
                     Label(tr("openSourceTitle"), systemImage: "doc.plaintext")
@@ -113,7 +114,7 @@ struct AboutView: View {
             Section {
                 #if os(iOS)
                 // iPhone and iPad: the Logs page (not a tab of its own there).
-                NavigationLink { LogsView().background(Theme.background).navigationTitle(tr("navLogs")) } label: {
+                NavigationLink { LogsView().onPage().navigationTitle(tr("navLogs")) } label: {
                     Label(tr("navLogs"), systemImage: "list.bullet.rectangle")
                 }
                 #endif
@@ -123,9 +124,10 @@ struct AboutView: View {
             }
             #endif
         }
+        .glassRows()
+        }
         .formStyle(.grouped)
         .listBackgroundHidden()
-        .background(Theme.background)
         .task { logs = await Diagnostics.text(sites: controller.siteLog()) }
         #if !os(tvOS)
         .onAppear { snowflake.sync(active: snowflakeOn) }
@@ -169,9 +171,12 @@ struct FollowView: View {
         #if os(tvOS)
         // What it is and how to open them are beside the list (TVPage).
         Form {
+        Group {
             // The developer's first: news, new versions and urgent notices go there.
             Section(tr("followDeveloper")) { rows(Self.developer) }
             Section(tr("followCodeshare")) { rows(Self.codeshare) }
+        }
+        .glassRows()
         }
         #else
         // As the desktop's (components/InfoPanel.js): one card, its title and
@@ -198,7 +203,6 @@ struct FollowView: View {
             }
             .padding(16)
             .panel(Theme.radius)
-            .overlay(RoundedRectangle(cornerRadius: Theme.radius).stroke(Theme.line, lineWidth: 1))
             .frame(maxWidth: 560)
             .padding(16)
             .frame(maxWidth: .infinity)
@@ -227,7 +231,7 @@ struct FollowView: View {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 10)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Theme.background.opacity(0.6), in: RoundedRectangle(cornerRadius: Theme.radiusSmall))
+                        .background(Theme.well, in: RoundedRectangle(cornerRadius: Theme.radiusSmall))
                         .overlay(RoundedRectangle(cornerRadius: Theme.radiusSmall).stroke(Theme.line, lineWidth: 1))
                         .contentShape(RoundedRectangle(cornerRadius: Theme.radiusSmall))
                     }

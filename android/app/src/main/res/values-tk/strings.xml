@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Shroudly bu torda internete çykyp bilmänligi sebäpli gorag togtady, şonuň üçin programmalaryňyz häzir göni birikýär.</string>
     <string name="androidNoNetwork">Tor ýok: Shroudly açyk we Wi-Fi ýa-da mobil interneti garaşýar.</string>
     <string name="androidNotificationsOff">Bildirişler öçük, şonuň üçin gorag togtanda ýa-da yzyna gaýtarmak üçin basmak gerek bolanda Shroudly size aýdyp bilmeýär.</string>
-    <string name="androidOffHint">Petiklenen saýtlary we programmalary açmak üçin tegelege basyň.</string>
+    <string name="androidOffHint">Petiklenen saýtlary we programmalary açmak üçin «Başlat» düwmesine basyň.</string>
     <string name="androidOtherVpn">Başga bir VPN açyk. Android bir wagtda diňe bir VPN-e rugsat berýär, şonuň üçin Shroudly-ny açmak ony kesýär. Ony saklamak üçin «Diňe proksi» ulanyň.</string>
     <string name="androidPrivacyPolicy">Gizlinlik syýasaty</string>
     <string name="androidProtectionLost">Gorag ýalňyşlyk sebäpli togtady, şonuň üçin programmalaryňyz häzir göni birikýär. Ony täzeden işletmek üçin Shroudly-ny açyň.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android Shroudly-niň VPN-ini işletmedi. Telefony täzeden açyň we gaýtadan synanyşyň. Xiaomi, Redmi we POCO-da Shroudly üçin «Awtomatik başlatma»ny hem açyň (Sazlamalar → Programmalar → Shroudly).</string>
     <string name="androidVpnBlocked">Android VPN rugsadyny soramady: başga bir VPN programmasy hemişe açyk VPN hökmünde sazlanypdyr ýa-da bu telefon VPN üýtgetmäge rugsat bermeýär. Android-iň VPN sazlamalarynda şol programma üçin hemişe açyk ýagdaýyny öçüriň ýa-da beýleki VPN-i saklaýan «Diňe proksi» düzgünini ulanyň.</string>
     <string name="androidVpnDenied">Programmalaryňyzyň baglanyşyklaryny geçirmek üçin Shroudly-a VPN rugsady gerek.</string>
-    <string name="androidVpnDeniedHere">Programmalaryňyzyň baglanyşyklaryny geçirmek üçin Shroudly-a VPN rugsady gerek. Tegelege basyň we Android soranda OK saýlaň.</string>
+    <string name="androidVpnDeniedHere">Programmalaryňyzyň baglanyşyklaryny geçirmek üçin Shroudly-a VPN rugsady gerek. «Başlat» düwmesine basyň we Android soranda OK saýlaň.</string>
     <string name="androidVpnRevoked">Gorag Android tarapyndan öçürildi, adatça başga VPN programmasy açylandygy sebäpli.</string>
     <string name="androidVpnSettings">VPN sazlamalary</string>
     <string name="androidWifiProxyDead">Bu ulgamyň proksisi {addr} edilip goýlan, ýöne ol ýerde hiç zat işlemeýär, şonuň üçin ony ulanýan programmalar (Chrome hem) birigip bilmeýär. Wi-Fi sazlamalarynda bu ulgamy açyň we proksini «Ýok» ediň.</string>
@@ -117,6 +117,8 @@
     <string name="appSection">Programma</string>
     <string name="autoRawBlocked">Bu tor {app} programmasynyň birikmelerini togtadýar we Shroudly-niň usullarynyň hiç biri geçip bilmedi. {app} programmasynyň öz proksi sazlamasyny ýa-da VPN ulanyň.</string>
     <string name="autoRawUnreachable">{app} programmasy öz serwerlerine ýetip bilmeýär: bu tor olaryň salgylaryny petikleýär, Shroudly bolsa başga ýerdäki serwersiz muny aýlanyp geçip bilmeýär. {app} programmasynyň öz proksi sazlamasyny ýa-da VPN ulanyň.</string>
+    <string name="autoRowDesc">Her sahypa üçin işleýän ýol</string>
+    <string name="autoRowTitle">Awtomatik</string>
     <string name="bypassed">Aýlanyp geçilen</string>
     <string name="connections">Birikmeler</string>
     <string name="connsAdAllow">Rugsat ber</string>
@@ -146,6 +148,7 @@
     <string name="connsTorName">{host} saýtyny Tor arkaly ibermek</string>
     <string name="copyLogs">Ýazgylary göçüriň</string>
     <string name="dataTransferred">Geçirilen maglumat</string>
+    <string name="discordTryAgain">Täzeden synanyş</string>
     <string name="dnsAroundAndroid">Bu enjamda programmalaryň at soraglaryna başga bir zat jogap berýär (Hususy DNS ýa-da DNS programmasy), şonuň üçin petiklenen programmalar açylman biler. Sazlamalar → Tor → Hususy DNS bölüminde «Öçük» ýa-da «Awtomatik» saýlaň, DNS programmalaryny ýapyň, soňra Shroudly-ni täzeden başladyň.</string>
     <string name="dnsErrorEmpty">Serweriň salgysyny ýazyň, meselem {example}.</string>
     <string name="dnsErrorHost">Bu ne IP salgy, ne-de serweriň ady; ony {example} ýaly ýazyň.</string>
@@ -207,6 +210,7 @@
     <string name="liteOfferTitle">{host} bu ýerde petikli galýar</string>
     <string name="logAll">Ählisi</string>
     <string name="logEntries">Ýazgylar: {count}</string>
+    <string name="logError">Ýalňyşlyk</string>
     <string name="logoAccent">Reňk nyşana eýersin</string>
     <string name="logoAccentDesc">Programmanyň reňki saýlanan nyşana laýyk gelýär. Ýokardan reňk saýlasaň, bu öçýär.</string>
     <string name="logoChoice">Logotip</string>
@@ -273,6 +277,7 @@
     <string name="powerStop">Duruz</string>
     <string name="protected_">Goragly</string>
     <string name="protectionStopped">Gorag togtadyldy</string>
+    <string name="recentSites">Soňky sahypalar</string>
     <string name="rememberedDesc">Gorag başlanaly bäri açylan sahypalar we olaryň her biriniň ýoly.</string>
     <string name="rememberedEmpty">Entek hiç bir sahypa Shroudly gerek bolmady. Bir sahypa açyň, ol şu ýerde görüner.</string>
     <string name="rememberedTitle">Ýola görä sahypalar</string>
@@ -337,7 +342,12 @@
     <string name="siteListHint">Her setirde bir domen. Kiçi domenler awtomatik goşulýar (discord.com cdn.discord.com-y hem öz içine alýar).</string>
     <string name="siteListLabel">Shroudly arkaly geçýän saýtlar</string>
     <string name="siteOpenNow">häzir açyk</string>
+    <string name="sitesAll">Ählisi</string>
+    <string name="sitesBypassed">Petikden açylan</string>
+    <string name="sitesConnections">Birikmeler</string>
+    <string name="sitesNoneMatch">Laýyk sahypa ýok.</string>
     <string name="sitesOpenFrom">Sahypalar şu ýerden açylýar</string>
+    <string name="sitesSearch">Sahypa gözle</string>
     <string name="sitesSeeIp">Sahypalaryň görýän salgysy</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Senzuraly ýurtlardaky adamlara kömek et</string>
@@ -408,7 +418,7 @@
     <string name="upload">Iberiş</string>
     <string name="uptime">Işlän wagty</string>
     <string name="versionLabel">Wersiýa {version}</string>
-    <string name="whatsNewAndroid">Karta Shroudly-niň häzir nirede açykdygyny ýurt we şäher boýunça ýylylyk kartasy bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.</string>
+    <string name="whatsNewAndroid">Täze telefonlarda (Android 16 we 17) programma açylan badyna ýapylýardy. Indi açylýar.\nKarta ýurtlaryň adyny siziň diliňizde ýazýar we her ýurtda häzir näçe adamda Shroudly-niň açykdygyny ýaşyl bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.\nNokadyňyz indi ýurduň ortasynda däl-de, öz şäheriňizde.\nKartany barmak bilen süýşürip we ýakynlaşdyryp bolýar; iki gezek degilse, ýerine gaýdýar.\nSuwuk aýna täzeden ýasaldy: karta her sahypanyň aşagynda, menýu, kartlar we paneller bolsa onuň üstündäki aýna böleklerdir.\nPlanşetler: saýtlaryň sanawy, karta we menýu ýanaşyk.</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
     <string name="youAreIn">Siz şu ýerde</string>

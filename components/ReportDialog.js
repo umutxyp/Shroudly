@@ -14,8 +14,10 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useLanguage } from '../contexts/LanguageContext';
 import { CheckIcon, CloseIcon, CopyIcon, SpinnerIcon } from './icons';
+import { dateText } from './intl';
 
 import { WHAT_MIN, WHAT_MAX, contactOk, whatOk, siteOk } from '../electron/report-check';
 const chars = (s) => [...String(s || '').trim()].length;
@@ -49,6 +51,8 @@ export default function ReportDialog({ onClose }) {
   const [fields, setFields] = useState({ what: '', site: '', isp: '', country: '', contact: '' });
   const [agree, setAgree] = useState(false);
   const [state, setState] = useState('idle');   // idle | sending | sent | error
+  const sending = useRef(false);
+  sending.current = state === 'sending';
   const [result, setResult] = useState(null);
   const [info, setInfo] = useState({ past: [], wait: { ms: 0 } });
   const [copied, setCopied] = useState(null);
@@ -60,7 +64,7 @@ export default function ReportDialog({ onClose }) {
   };
   useEffect(() => {
     load();
-    const onKey = (e) => { if (e.key === 'Escape' && state !== 'sending') onClose(); };
+    const onKey = (e) => { if (e.key === 'Escape' && !sending.current) onClose(); };
     window.addEventListener('keydown', onKey);
     boxRef.current?.querySelector('textarea')?.focus();
     return () => window.removeEventListener('keydown', onKey);
@@ -89,18 +93,22 @@ export default function ReportDialog({ onClose }) {
   };
 
   const copy = async (ref) => {
-    try { await window.electron?.writeClipboard?.(ref); } catch {}
-    try { await navigator.clipboard?.writeText(ref); } catch {}
+    let ok = false;
+    try { ok = !!(await window.electron?.copyText?.(ref)); } catch {}
+    if (!ok) { try { await navigator.clipboard.writeText(ref); ok = true; } catch {} }
+    if (!ok) return;
     setCopied(ref);
     setTimeout(() => setCopied(null), 1500);
   };
 
   const dateOf = (at) => {
-    try { return new Date(at).toLocaleDateString(language, { day: 'numeric', month: 'short', year: 'numeric' }); } catch { return ''; }
+    try { return dateText(at, language); } catch { return ''; }
   };
   const rateText = (limit) => t(limit === 'day' ? 'reportRateDay' : 'reportRateHour');
 
-  return (
+  // On the page itself, not inside the panel it is opened from: in the glass
+  // look the menu and the title bar lie over the panels, and lay over this.
+  return createPortal(
     <div className="no-drag fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="report-title">
       <div className="tour-dim absolute inset-0" onClick={() => state !== 'sending' && onClose()} />
       <div
@@ -187,6 +195,7 @@ export default function ReportDialog({ onClose }) {
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

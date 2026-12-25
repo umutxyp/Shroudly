@@ -251,7 +251,7 @@ export default function BlockedNotice({ onNavigate, active = false, proxyInPanel
    * status, and nothing further down here is shown until it is fixed. An
    * address to set by hand (Linux desktops without a proxy setting) is one
    * press from the clipboard. */
-  const pn = proxyNotice(proxy, { active, recovery, advanced: adv });
+  const pn = proxyNotice(proxy, { active, recovery, advanced: { available: adv.available, on: adv.active } });
   if (pn && pn.notRouting && proxyInPanel) return null;
   if (pn && (pn.notRouting || !hidden[pn.id])) {
     const a = pn.action ? PROXY_ACTIONS[pn.action] : null;

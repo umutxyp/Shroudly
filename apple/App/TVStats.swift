@@ -129,7 +129,6 @@ struct TVStats: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(28)
             .panel(24)
-            .overlay(RoundedRectangle(cornerRadius: 24).stroke(Theme.line, lineWidth: 1))
             .accessibilityElement(children: .combine)
         }
 
@@ -153,7 +152,7 @@ struct TVPage<Content: View>: View {
 
     var body: some View {
         ZStack {
-            Theme.background.ignoresSafeArea()
+            PageBack()
             HStack(alignment: .center, spacing: 90) {
                 VStack(spacing: 30) {
                     Group {
@@ -163,7 +162,6 @@ struct TVPage<Content: View>: View {
                                 .foregroundStyle(Theme.accent)
                                 .frame(width: 260, height: 260)
                                 .panel(56)
-                                .overlay(RoundedRectangle(cornerRadius: 56).stroke(Theme.line, lineWidth: 1))
                         } else {
                             Image("Mark")
                                 .resizable()

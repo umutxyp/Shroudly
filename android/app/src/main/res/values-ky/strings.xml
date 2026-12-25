@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Shroudly бул тармакта интернетке чыга албагандыктан коргоо токтоду, ошондуктан колдонмолоруңуз азыр түз туташып жатат.</string>
     <string name="androidNoNetwork">Тармак жок: Shroudly күйүк жана Wi-Fi же мобилдик интернетти күтүүдө.</string>
     <string name="androidNotificationsOff">Билдирмелер өчүк, ошондуктан коргоо токтогондо же аны кайтаруу үчүн басуу керек болгондо Shroudly сизге айта албайт.</string>
-    <string name="androidOffHint">Бөгөттөлгөн сайттарды жана колдонмолорду ачуу үчүн тегеректи басыңыз.</string>
+    <string name="androidOffHint">Бөгөттөлгөн сайттарды жана колдонмолорду ачуу үчүн «Баштоо» баскычын басыңыз.</string>
     <string name="androidOtherVpn">Башка VPN күйүк. Android бир эле учурда бир VPN\'ге уруксат берет, ошондуктан Shroudly\'ни күйгүзүү аны ажыратат. Аны калтыруу үчүн «Прокси гана» режимин колдонуңуз.</string>
     <string name="androidPrivacyPolicy">Купуялык саясаты</string>
     <string name="androidProtectionLost">Коргоо катадан улам токтоду, ошондуктан колдонмолоруңуз азыр түз туташып жатат. Кайра иштетүү үчүн Shroudly\'ди ачыңыз.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android Shroudly\'нин VPN\'ин иштеткен жок. Телефонду өчүрүп-күйгүзүп, кайра аракет кылыңыз. Xiaomi, Redmi жана POCO\'до Shroudly үчүн «Автоматтык иштетүүнү» да күйгүзүңүз (Жөндөөлөр → Колдонмолор → Shroudly).</string>
     <string name="androidVpnBlocked">Android VPN уруксатын сураган жок: башка VPN колдонмосу дайыма күйүк VPN катары коюлган, же бул телефон VPN өзгөртүүгө уруксат бербейт. Android\'дин VPN жөндөөлөрүндө ал колдонмо үчүн «Дайыма күйүк» дегенди өчүрүңүз, же башка VPN\'ди калтырган «Прокси гана» режимин колдонуңуз.</string>
     <string name="androidVpnDenied">Колдонмолоруңуздун туташууларын өткөрүү үчүн Shroudly\'ге VPN уруксаты керек.</string>
-    <string name="androidVpnDeniedHere">Колдонмолоруңуздун туташууларын өткөрүү үчүн Shroudly\'ге VPN уруксаты керек. Тегеректи басып, Android сураганда «OK» тандаңыз.</string>
+    <string name="androidVpnDeniedHere">Колдонмолоруңуздун туташууларын өткөрүү үчүн Shroudly\'ге VPN уруксаты керек. «Баштоо» баскычын басып, Android сураганда «OK» тандаңыз.</string>
     <string name="androidVpnRevoked">Android коргоону өчүрдү, адатта башка VPN колдонмосу күйгүзүлгөндүктөн.</string>
     <string name="androidVpnSettings">VPN жөндөөлөрү</string>
     <string name="androidWifiProxyDead">Бул тармактын проксиси {addr} деп коюлган, бирок ал жерде эч нерсе иштебейт, ошондуктан аны колдонгон колдонмолор (анын ичинде Chrome) туташа албайт. Wi-Fi жөндөөлөрүндө ушул тармакты ачып, проксини «Жок» кылып коюңуз.</string>
@@ -117,6 +117,8 @@
     <string name="appSection">Колдонмо</string>
     <string name="autoRawBlocked">Бул тармак {app} колдонмосунун туташууларын үзөт, ал эми Shroudly колдонгон ыкмалардын бири да өткөн жок. {app} колдонмосунун өз прокси жөндөөсүн же VPN колдонуңуз.</string>
     <string name="autoRawUnreachable">{app} колдонмосу өз серверлерине туташа албайт: бул тармак алардын даректерин бөгөттөйт, ал эми башка жердеги серверсиз Shroudly муну айланып өтө албайт. {app} колдонмосунун өз прокси жөндөөсүн же VPN колдонуңуз.</string>
+    <string name="autoRowDesc">Ар бир сайт үчүн иштеген жол</string>
+    <string name="autoRowTitle">Автоматтык</string>
     <string name="bypassed">Айланып өтүлдү</string>
     <string name="connections">Туташуулар</string>
     <string name="connsAdAllow">Өткөрүү</string>
@@ -146,6 +148,7 @@
     <string name="connsTorName">{host} сайтын Tor аркылуу жөнөтүү</string>
     <string name="copyLogs">Журналды көчүрүү</string>
     <string name="dataTransferred">Берилген маалымат</string>
+    <string name="discordTryAgain">Кайталоо</string>
     <string name="dnsAroundAndroid">Бул түзмөктө колдонмолордун аталыш сурамдарына башка бир нерсе жооп берет (Жеке DNS же DNS колдонмосу), ошондуктан бөгөттөлгөн колдонмолор ачылбашы мүмкүн. Жөндөөлөр → Тармак → Жеке DNS бөлүмүндө «Өчүк» же «Автоматтык» тандаңыз, DNS колдонмолорун жабыңыз, анан Shroudly\'ни кайра иштетиңиз.</string>
     <string name="dnsErrorEmpty">Сервердин дарегин жазыңыз, мисалы {example}.</string>
     <string name="dnsErrorHost">Бул IP дарек да, сервердин аты да эмес; аны {example} сыяктуу жазыңыз.</string>
@@ -207,6 +210,7 @@
     <string name="liteOfferTitle">{host} бул жерде бөгөттөлгөн бойдон калууда</string>
     <string name="logAll">Баары</string>
     <string name="logEntries">Жазуулар: {count}</string>
+    <string name="logError">Ката</string>
     <string name="logoAccent">Түс сөлөкөткө ылайыкташсын</string>
     <string name="logoAccentDesc">Колдонмонун түсү тандалган сөлөкөткө туура келет. Жогорудан түс тандасаңыз, бул өчөт.</string>
     <string name="logoChoice">Логотип</string>
@@ -273,6 +277,7 @@
     <string name="powerStop">Токтотуу</string>
     <string name="protected_">Корголгон</string>
     <string name="protectionStopped">Коргоо токтотулду</string>
+    <string name="recentSites">Акыркы сайттар</string>
     <string name="rememberedDesc">Коргоо башталгандан бери ачылган сайттар жана ар биринин жолу.</string>
     <string name="rememberedEmpty">Азырынча бир да сайтка Shroudly керек болгон жок. Сайтты ачыңыз, ал бул жерде көрүнөт.</string>
     <string name="rememberedTitle">Жол боюнча сайттар</string>
@@ -337,7 +342,12 @@
     <string name="siteListHint">Ар бир сапка бир домен. Субдомендер автоматтык түрдө кошулат (discord.com жазылса, cdn.discord.com да камтылат).</string>
     <string name="siteListLabel">Shroudly аркылуу өтүүчү сайттар</string>
     <string name="siteOpenNow">азыр ачык</string>
+    <string name="sitesAll">Баары</string>
+    <string name="sitesBypassed">Бөгөтү ачылган</string>
+    <string name="sitesConnections">Туташуулар</string>
+    <string name="sitesNoneMatch">Дал келген сайт жок.</string>
     <string name="sitesOpenFrom">Сайттар ушул жерден ачылат</string>
+    <string name="sitesSearch">Сайт издөө</string>
     <string name="sitesSeeIp">Сайттар көргөн дарек</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Цензура бар өлкөлөрдөгү адамдарга жардам берүү</string>
@@ -408,7 +418,7 @@
     <string name="upload">Жөнөтүү</string>
     <string name="uptime">Иштөө убактысы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="whatsNewAndroid">Карта Shroudly азыр кайда ачык экенин өлкө жана шаар боюнча жылуулук картасы менен көрсөтөт: сандар гана, эч ким жөнүндө маалымат жок.</string>
+    <string name="whatsNewAndroid">Жаңы телефондордо (Android 16 жана 17) колдонмо ачылары менен жабылып калчу. Эми ачылат.\nКарта өлкөлөрдүн атын сиздин тилде жазат жана ар бир өлкөдө азыр канча адамда Shroudly ачык экенин жашыл менен көрсөтөт: сандар гана, эч ким жөнүндө маалымат жок.\nЧекитиңиз эми өлкөнүн ортосунда эмес, өз шаарыңызда.\nКартаны манжа менен жылдырып, жакындатса болот; эки жолу тийсе, ордуна кайтат.\nСуюк айнек кайра жасалды: карта ар бир барактын астында, ал эми меню, карталар жана панелдер анын үстүндөгү айнек тактайлар.\nПланшеттер: сайттардын тизмеси, карта жана меню жанаша турат.</string>
     <string name="whatsNewOk">Түшүнүктүү</string>
     <string name="whatsNewTitle">{version} версиясындагы жаңылыктар</string>
     <string name="youAreIn">Сиз ушул жердесиз</string>

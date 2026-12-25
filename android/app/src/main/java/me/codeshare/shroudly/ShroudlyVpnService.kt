@@ -690,7 +690,7 @@ class ShroudlyVpnService : VpnService() {
                 // Working through the user's own server: the address sites
                 // see, and DNS through it too, never straight out (#67).
                 doh?.throughEngine = upstream != null
-                if (upstream != null) ownServer.watchExit(p, auth) else ownServer.stopExit()
+                if (upstream != null) { ownServer.watchExit(p, auth); Country.lookEnd() } else { ownServer.stopExit(); Country.look(this, p, auth) }
                 return p
             }
             engine = null

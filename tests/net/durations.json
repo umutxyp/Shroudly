@@ -54,6 +54,7 @@
 "fronting.test.js": 1,
 "help-nudge.test.js": 2,
 "installer.test.js": 0,
+"lang-data.test.js": 0,
 "languages.test.js": 0,
 "launch.test.js": 0,
 "legacy-electron.test.js": 0,

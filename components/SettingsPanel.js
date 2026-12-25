@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { exitWithPlace } from './exitPlace';
+import { fmtInt } from './fmt';
+import { agoText, dateText } from './intl';
 import { ACCENTS, THEMES, LOGO_ACCENT, LOGO_GROUPS, LOGO_IDS, applyAppearance, chooseLogo, logoSrc, readAppearance, readLogoAccent, setLogoAccent, useLogo } from './Appearance';
 import {
   AlertTriangleIcon, CheckCircleIcon, CheckIcon, InfoIcon, ShieldAlertIcon,
@@ -676,11 +678,10 @@ function storeAgo(at, language) {
   if (!at) return '';
   const sec = Math.max(0, Math.round((Date.now() - at) / 1000));
   try {
-    const rtf = new Intl.RelativeTimeFormat(language, { numeric: 'auto' });
-    if (sec < 45) return rtf.format(0, 'second');
-    if (sec < 3600) return rtf.format(-Math.round(sec / 60), 'minute');
-    if (sec < 86400 * 2) return rtf.format(-Math.round(sec / 3600), 'hour');
-    return rtf.format(-Math.round(sec / 86400), 'day');
+    if (sec < 45) return agoText(0, 'second', language, 'long');
+    if (sec < 3600) return agoText(Math.round(sec / 60), 'minute', language, 'long');
+    if (sec < 86400 * 2) return agoText(Math.round(sec / 3600), 'hour', language, 'long');
+    return agoText(Math.round(sec / 86400), 'day', language, 'long');
   } catch { return ''; }
 }
 function TorBridgeStore({ t, language }) {
@@ -715,7 +716,7 @@ function TorBridgeStore({ t, language }) {
           {STORE_KINDS.filter((k) => info.counts[k] > 0).map((k) => (
             <span key={k} className="num inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11.5px]"
                   style={{ background: 'var(--surface-2)', border: '1px solid var(--line)', color: 'var(--text-dim)' }}>
-              <span style={{ color: 'var(--text)' }}>{info.counts[k].toLocaleString(language)}</span> {k}
+              <span style={{ color: 'var(--text)' }}>{fmtInt(info.counts[k], language)}</span> {k}
             </span>
           ))}
         </div>
@@ -1429,8 +1430,8 @@ export default function SettingsPanel({ active = false, version = '', initialTab
               </div>
               <p className="mb-1.5 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>
                 {t('siteListAuto', {
-                  count: (listInfo?.count || defaultList.length).toLocaleString(locale || undefined),
-                  date: listInfo?.generated ? new Date(listInfo.generated).toLocaleDateString(locale || undefined) : '—',
+                  count: fmtInt(listInfo?.count || defaultList.length, locale),
+                  date: listInfo?.generated ? dateText(listInfo.generated, locale) : '—',
                 })}
                 {' '}{t('siteListCustom')}
               </p>

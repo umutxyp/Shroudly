@@ -5,12 +5,12 @@
          :root[data-theme="light"]) deep enough for its own text on white and
          for white text on it, 4.5:1 or more. -->
     <style name="Accent.Sky" parent="">
-        <item name="accent">#FF0270AD</item>
-        <item name="accentLight">#FF0270AD</item>
-        <item name="accentSoft">#1A0270AD</item>
-        <item name="accentLine">#570270AD</item>
-        <item name="accentButtonStart">#FF0270AD</item>
-        <item name="accentButtonEnd">#FF0270AD</item>
+        <item name="accent">#FF2A62CC</item>
+        <item name="accentLight">#FF2A62CC</item>
+        <item name="accentSoft">#1A2A62CC</item>
+        <item name="accentLine">#572A62CC</item>
+        <item name="accentButtonStart">#FF2A62CC</item>
+        <item name="accentButtonEnd">#FF2A62CC</item>
     </style>
     <style name="Accent.Teal" parent="">
         <item name="accent">#FF0F766E</item>

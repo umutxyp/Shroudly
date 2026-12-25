@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Perlindungan berhenti kerana Shroudly tidak dapat mencapai internet pada rangkaian ini, jadi aplikasi anda kini bersambung secara terus.</string>
     <string name="androidNoNetwork">Tiada rangkaian: Shroudly hidup dan menunggu Wi-Fi atau data mudah alih.</string>
     <string name="androidNotificationsOff">Pemberitahuan dimatikan, jadi Shroudly tidak dapat memberitahu anda apabila perlindungan berhenti atau perlu diketik untuk kembali.</string>
-    <string name="androidOffHint">Ketik bulatan untuk membuka laman dan aplikasi yang disekat.</string>
+    <string name="androidOffHint">Ketik Mula untuk membuka laman dan aplikasi yang disekat.</string>
     <string name="androidOtherVpn">VPN lain sedang hidup. Android hanya membenarkan satu VPN pada satu masa, jadi menghidupkan Shroudly akan memutuskannya. Untuk mengekalkannya, gunakan Proksi sahaja.</string>
     <string name="androidPrivacyPolicy">Dasar privasi</string>
     <string name="androidProtectionLost">Perlindungan berhenti kerana ralat, jadi aplikasi anda kini bersambung secara terus. Buka Shroudly untuk memulakannya semula.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android tidak memulakan VPN Shroudly. Mulakan semula telefon dan cuba lagi. Pada Xiaomi, Redmi dan POCO, hidupkan juga Mula automatik untuk Shroudly (Tetapan → Apl → Shroudly).</string>
     <string name="androidVpnBlocked">Android tidak meminta kebenaran VPN: aplikasi VPN lain ditetapkan sebagai VPN sentiasa hidup, atau telefon ini tidak membenarkan perubahan VPN. Matikan sentiasa hidup untuk aplikasi itu dalam tetapan VPN Android, atau gunakan Proksi sahaja, yang mengekalkan VPN anda yang lain.</string>
     <string name="androidVpnDenied">Shroudly memerlukan kebenaran VPN untuk membawa sambungan aplikasi anda.</string>
-    <string name="androidVpnDeniedHere">Shroudly memerlukan kebenaran VPN untuk membawa sambungan aplikasi anda. Ketik bulatan dan pilih OK apabila Android bertanya.</string>
+    <string name="androidVpnDeniedHere">Shroudly memerlukan kebenaran VPN untuk membawa sambungan aplikasi anda. Ketik Mula dan pilih OK apabila Android bertanya.</string>
     <string name="androidVpnRevoked">Perlindungan dimatikan oleh Android, biasanya kerana aplikasi VPN lain dihidupkan.</string>
     <string name="androidVpnSettings">Tetapan VPN</string>
     <string name="androidWifiProxyDead">Proksi rangkaian ini ditetapkan kepada {addr}, tetapi tiada apa-apa berjalan di situ, jadi aplikasi yang menggunakannya (termasuk Chrome) tidak dapat bersambung. Dalam tetapan Wi-Fi, buka rangkaian ini dan tetapkan Proksi kepada Tiada.</string>
@@ -117,6 +117,8 @@
     <string name="appSection">Aplikasi</string>
     <string name="autoRawBlocked">Rangkaian ini menghentikan sambungan {app}, dan tiada satu pun teknik Shroudly yang berjaya menembusinya. Gunakan tetapan proksi {app} sendiri atau VPN.</string>
     <string name="autoRawUnreachable">{app} tidak dapat mencapai pelayannya: rangkaian ini menyekat alamat pelayan tersebut, dan Shroudly tidak dapat memintasnya tanpa pelayan di tempat lain. Gunakan tetapan proksi {app} sendiri atau VPN.</string>
+    <string name="autoRowDesc">Laluan yang berfungsi untuk setiap tapak</string>
+    <string name="autoRowTitle">Automatik</string>
     <string name="bypassed">Dipintas</string>
     <string name="connections">Sambungan</string>
     <string name="connsAdAllow">Benarkan</string>
@@ -146,6 +148,7 @@
     <string name="connsTorName">Hantar {host} melalui Tor</string>
     <string name="copyLogs">Salin log</string>
     <string name="dataTransferred">Data dipindahkan</string>
+    <string name="discordTryAgain">Cuba lagi</string>
     <string name="dnsAroundAndroid">Ada perkara lain pada peranti ini yang menjawab carian nama aplikasi (DNS Peribadi atau aplikasi DNS), jadi aplikasi yang disekat mungkin tidak dibuka. Dalam Tetapan → Rangkaian → DNS Peribadi pilih Mati atau Automatik, tutup aplikasi DNS, kemudian mulakan semula Shroudly.</string>
     <string name="dnsErrorEmpty">Taip alamat pelayan, contohnya {example}.</string>
     <string name="dnsErrorHost">Itu bukan alamat IP atau nama pelayan; taip seperti {example}.</string>
@@ -207,6 +210,7 @@
     <string name="liteOfferTitle">{host} masih disekat di sini</string>
     <string name="logAll">Semua</string>
     <string name="logEntries">Catatan: {count}</string>
+    <string name="logError">Ralat</string>
     <string name="logoAccent">Warna ikut ikon</string>
     <string name="logoAccentDesc">Warna aplikasi sepadan dengan ikon yang dipilih. Memilih warna di atas mematikan ini.</string>
     <string name="logoChoice">Logo</string>
@@ -273,6 +277,7 @@
     <string name="powerStop">Henti</string>
     <string name="protected_">Dilindungi</string>
     <string name="protectionStopped">Perlindungan dihentikan</string>
+    <string name="recentSites">Tapak terkini</string>
     <string name="rememberedDesc">Tapak yang dibuka sejak perlindungan bermula, dan laluan setiap satu.</string>
     <string name="rememberedEmpty">Belum ada tapak yang memerlukan Shroudly. Buka satu dan ia muncul di sini.</string>
     <string name="rememberedTitle">Tapak mengikut laluan</string>
@@ -337,7 +342,12 @@
     <string name="siteListHint">Satu domain bagi setiap baris. Subdomain disertakan secara automatik (discord.com juga merangkumi cdn.discord.com).</string>
     <string name="siteListLabel">Laman yang dihalakan melalui Shroudly</string>
     <string name="siteOpenNow">terbuka sekarang</string>
+    <string name="sitesAll">Semua</string>
+    <string name="sitesBypassed">Dinyahsekat</string>
+    <string name="sitesConnections">Sambungan</string>
+    <string name="sitesNoneMatch">Tiada tapak yang sepadan.</string>
     <string name="sitesOpenFrom">Tapak dibuka dari sini</string>
+    <string name="sitesSearch">Cari tapak</string>
     <string name="sitesSeeIp">Alamat yang dilihat tapak</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Bantu orang di negara yang ditapis</string>
@@ -408,7 +418,7 @@
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Peta menunjukkan di mana Shroudly sedang dibuka sekarang, sebagai peta haba mengikut negara dan bandar: hanya nombor, tiada apa-apa tentang sesiapa.</string>
+    <string name="whatsNewAndroid">Pada telefon yang lebih baharu (Android 16 dan 17) aplikasi tertutup sebaik sahaja dibuka. Kini ia boleh dibuka.\nPeta menulis nama negara dalam bahasa anda dan menunjukkan dengan warna hijau berapa ramai yang membuka Shroudly di setiap negara sekarang: hanya nombor, tiada apa-apa tentang sesiapa.\nTitik anda kini berada di bandar anda sendiri, bukan di tengah negara.\nPeta boleh diseret dan dizum dengan jari; ketik dua kali mengembalikannya.\nKaca cecair dibuat semula: peta berada di bawah setiap halaman, dan menu, kad serta panel ialah kepingan kaca di atasnya.\nTablet: senarai laman, peta dan menu sebelah-menyebelah.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
     <string name="youAreIn">Anda di sini</string>

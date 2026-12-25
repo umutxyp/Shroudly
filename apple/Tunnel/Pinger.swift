@@ -33,7 +33,7 @@ final class Pinger {
     func crowd() async -> String? {
         guard queue.sync(execute: { id != nil }), let p = path() else { return nil }
         return try? await Pinger.post(OnlineCount.map, "{}", via: p, version: version,
-                                      acceptLanguage: acceptLanguage, timeout: OnlineCount.pingTimeout)
+                                      acceptLanguage: acceptLanguage, timeout: OnlineCount.pingTimeout, max: OnlineCount.maxMap)
     }
 
     /* On the queue: counted exactly while both hold. Returns the id that has
@@ -76,9 +76,11 @@ final class Pinger {
         Task { [self] in
             var delay = OnlineCount.retry
             var total: Int?
+            var place: OnlineCount.Place?
             if let p {
                 do {
-                    let answer = try await Pinger.post(OnlineCount.ping, OnlineCount.body(current, cc: OnlineCount.country()), via: p, version: version,
+                    let cc = OnlineCount.country()
+                    let answer = try await Pinger.post(OnlineCount.ping, OnlineCount.body(current, cc: cc), via: p, version: version,
                                                        acceptLanguage: acceptLanguage, timeout: OnlineCount.pingTimeout)
                     // An answer that cannot be read keeps the pace; one that
                     // is not the server's is a failure.
@@ -86,6 +88,7 @@ final class Pinger {
                     let d: TimeInterval? = answer.map(OnlineCount.nextDelay) ?? pace
                     if let d { delay = d }
                     total = answer.flatMap(OnlineCount.online(in:))
+                    place = answer.flatMap { OnlineCount.place(in: $0, cc: cc) }
                 } catch {
                     // Offline or blocked: again soon.
                 }
@@ -94,6 +97,8 @@ final class Pinger {
                 guard g == generation else { return }
                 if delay != OnlineCount.retry { lastDelay = delay }
                 if let total { online = total }
+                // Through the user's own server the address is the server's.
+                if let place, SettingsStore().load().ownServer.isEmpty { OnlineCount.keep(place) }
                 schedule(delay, g)
             }
         }
@@ -109,7 +114,7 @@ final class Pinger {
     /* One request through the engine; the answer's text, nil when it is in an
      * encoding that cannot be read here (Brotli, Zstandard). */
     static func post(_ path: String, _ body: String, via p: EngineHTTPS.Path, version: String,
-                     acceptLanguage: String, timeout t: TimeInterval) async throws -> String? {
+                     acceptLanguage: String, timeout t: TimeInterval, max: Int = OnlineCount.maxBody) async throws -> String? {
         // Through the engine only, never straight out (OnlineCount.swift).
         let stream = try await EngineHTTPS.open(OnlineCount.host, via: p, timeout: t)
         defer { stream.close() }
@@ -118,8 +123,8 @@ final class Pinger {
         while true {
             let (d, eof) = try await stream.read(max: 16_384, timeout: t)
             if let d { got += d }
-            if let r = response(got, ended: eof) { return r.text }
-            guard got.count < OnlineCount.maxBody * 4, !eof else { throw URLError(.badServerResponse) }
+            if let r = response(got, ended: eof, max: max) { return r.text }
+            guard got.count < Swift.max(max, OnlineCount.maxBody * 4), !eof else { throw URLError(.badServerResponse) }
         }
     }
 
@@ -127,28 +132,28 @@ final class Pinger {
      * stream's end), or nil while it is not all there. */
     struct Answer { let text: String? }
 
-    static func response(_ got: [UInt8], ended: Bool) -> Answer? {
-        guard let end = (0..<max(0, got.count - 3)).first(where: { got[$0] == 13 && got[$0 + 1] == 10 && got[$0 + 2] == 13 && got[$0 + 3] == 10 }),
+    static func response(_ got: [UInt8], ended: Bool, max: Int = OnlineCount.maxBody) -> Answer? {
+        guard let end = (0..<Swift.max(0, got.count - 3)).first(where: { got[$0] == 13 && got[$0 + 1] == 10 && got[$0 + 2] == 13 && got[$0 + 3] == 10 }),
               let body = DohForwarder.http1Body(got, ended: ended) else { return nil }
         let head = String(decoding: got[..<end], as: UTF8.self).lowercased()
         let enc = head.components(separatedBy: "\r\n").first { $0.hasPrefix("content-encoding:") }?
             .dropFirst("content-encoding:".count).trimmingCharacters(in: .whitespaces) ?? ""
-        return Answer(text: decode(Data(body), enc).map { String(decoding: $0, as: UTF8.self) })
+        return Answer(text: decode(Data(body), enc, max: max).map { String(decoding: $0, as: UTF8.self) })
     }
 
-    static func decode(_ d: Data, _ encoding: String) -> Data? {
+    static func decode(_ d: Data, _ encoding: String, max: Int = OnlineCount.maxBody) -> Data? {
         switch encoding {
         case "", "identity": return d
-        case "gzip", "x-gzip": return gunzip(d)
+        case "gzip", "x-gzip": return gunzip(d, max)
         case "deflate":
             // zlib's two-byte header and four-byte check around raw deflate.
             guard d.count > 6 else { return nil }
-            return inflate(d.subdata(in: 2..<(d.count - 4)))
+            return inflate(d.subdata(in: 2..<(d.count - 4)), max)
         default: return nil
         }
     }
 
-    private static func gunzip(_ d: Data) -> Data? {
+    private static func gunzip(_ d: Data, _ max: Int) -> Data? {
         let b = [UInt8](d)
         guard b.count > 18, b[0] == 0x1f, b[1] == 0x8b, b[2] == 8 else { return nil }
         let flags = b[3]
@@ -158,11 +163,11 @@ final class Pinger {
         if flags & 16 != 0 { while i < b.count && b[i] != 0 { i += 1 }; i += 1 }
         if flags & 2 != 0 { i += 2 }
         guard i < b.count - 8 else { return nil }
-        return inflate(Data(b[i..<(b.count - 8)]))
+        return inflate(Data(b[i..<(b.count - 8)]), max)
     }
 
-    private static func inflate(_ raw: Data) -> Data? {
-        guard let out = try? (raw as NSData).decompressed(using: .zlib) as Data, out.count <= OnlineCount.maxBody else { return nil }
+    private static func inflate(_ raw: Data, _ max: Int) -> Data? {
+        guard let out = try? (raw as NSData).decompressed(using: .zlib) as Data, out.count <= max else { return nil }
         return out
     }
 }

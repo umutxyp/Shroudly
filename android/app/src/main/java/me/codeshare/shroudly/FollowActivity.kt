@@ -88,17 +88,19 @@ class FollowActivity : Activity() {
         val scroll = ScrollView(this).apply {
             id = View.generateViewId()
             addView(root, android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, android.view.Gravity.CENTER_HORIZONTAL))
-            setBackgroundColor(getColor(R.color.bg))
+            setBackgroundColor(Glass.page(this@FollowActivity))
             defaultFocusHighlightEnabled = false
         }
         // The desktop's frame (Chrome): its top, the page, the six tabs with
         // Follow chosen.
-        val frame = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(getColor(R.color.bg)) }
+        val frame = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Glass.page(this@FollowActivity)) }
         // The B design: no bar over the page, the page has its title.
         frame.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-        frame.addView(Chrome.bottomBar(this, Chrome.Tab.FOLLOW) { Chrome.go(this, it) })
+        val bar = Chrome.addTabs(this, frame, Chrome.Tab.FOLLOW) { Chrome.go(this, it) }
         setContentView(frame)
         Tv.rings(window)
+        val rail = Wide.rail(this)
+        if (Glass.float(this, frame, scroll, if (rail) null else bar, if (rail) listOf(bar) else emptyList())) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                 @Suppress("DEPRECATION")
@@ -143,7 +145,8 @@ class FollowActivity : Activity() {
             })
         }
         // An odd last one keeps half the width.
-        if (perRow == 2 && links.size % 2 == 1) line?.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { marginStart = dp(8f) })
+        // As tall as the line: with a height of its own the line would take that, and the last card with it.
+        if (perRow == 2 && links.size % 2 == 1) line?.addView(android.widget.Space(this), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { marginStart = dp(8f) })
     }
 
     private fun open(l: Link) {

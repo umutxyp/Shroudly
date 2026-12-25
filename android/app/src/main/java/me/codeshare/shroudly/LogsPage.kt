@@ -45,7 +45,7 @@ class LogsPage(private val a: Activity, private val box: LinearLayout) {
             setTextColor(a.getColor(R.color.text))
             setHintTextColor(a.getColor(R.color.text_faint))
             isSingleLine = true
-            background = GradientDrawable().apply { cornerRadius = dp(12f).toFloat(); if (Glass.on(a)) { orientation = GradientDrawable.Orientation.TL_BR; colors = intArrayOf(a.getColor(R.color.glass_fill_start), a.getColor(R.color.glass_fill_end)); setStroke(dp(1f), a.getColor(R.color.glass_edge)) } else { setColor(a.getColor(R.color.surface)); setStroke(dp(1f), a.getColor(R.color.line)) } }
+            background = Glass.pane(a, 12f)
             setPadding(dp(14f), dp(10f), dp(14f), dp(10f))
             textDirection = View.TEXT_DIRECTION_LTR
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
@@ -107,7 +107,7 @@ class LogsPage(private val a: Activity, private val box: LinearLayout) {
                 maxLines = 1
                 setPadding(dp(14f), dp(7f), dp(14f), dp(7f))
                 setTextColor(a.getColor(if (on) R.color.bg else R.color.text_dim))
-                background = GradientDrawable().apply {
+                background = if (!on && Glass.on(a)) Glass.pane(a, 16f) else GradientDrawable().apply {
                     cornerRadius = dp(16f).toFloat()
                     if (on) setColor(a.getColor(R.color.text)) else { setColor(0); setStroke(dp(1f), a.getColor(R.color.line_strong)) }
                 }
@@ -138,7 +138,7 @@ class LogsPage(private val a: Activity, private val box: LinearLayout) {
             }
             val tint = when { e.opened -> accent; e.warn -> a.getColor(R.color.warn); else -> a.getColor(R.color.text_dim) }
             val icon = FrameLayout(a).apply {
-                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(a.getColor(R.color.surface_2)) }
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Accent.color(a, R.attr.raisedFill)) }
             }
             icon.addView(ImageView(a).apply {
                 setImageResource(if (e.opened) R.drawable.ic_check else R.drawable.ic_info)

@@ -8,6 +8,7 @@ import WorldMap, { flagOf } from './WorldMap';
 import SitesPanel from './SitesPanel';
 import useConnections from './useConnections';
 import { duration, fmtInt, rate } from './fmt';
+import { countryName } from './intl';
 import ReportDialog from './ReportDialog';
 import QuickModes from './QuickModes';
 import useReportOffered from './useReportOffered';
@@ -150,6 +151,8 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
     } catch {}
   }, [loc]);
   const home = loc || lastLoc;
+  // The city there, once known (kept with the country it is in).
+  const at = dpiStatus.homePlace && dpiStatus.homePlace.cc === home ? dpiStatus.homePlace : null;
   const homeName = placeName(home, language);
   // Where Shroudly is open now (2.7.16): how many in each country and city,
   // read while the window is seen and protection is on (presence.js counts
@@ -168,7 +171,8 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
     document.addEventListener('visibilitychange', read);
     return () => { alive = false; clearInterval(timer); document.removeEventListener('visibilitychange', read); };
   }, [active]);
-  const nameOf = (cc) => placeName(cc, language);
+  const intOf = useCallback((n) => fmtInt(n, language), [language]);
+  const nameOf = useCallback((cc) => cachedName(cc, language), [language]);
 
   // The user's own server, while it carries the traffic: a line to its country.
   const exitLoc = ownServerExit && /^[A-Z]{2}$/.test(ownServerExit.loc || '') ? ownServerExit.loc : null;
@@ -298,7 +302,7 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
 
   // The one switch: Stop (quiet) while on, Start (the accent) while off.
   const power = (extra = '') => (
-    <button type="button" data-power data-tour="power"
+    <button type="button" data-power data-map-over data-tour="power"
             onClick={onClick} disabled={busy || repair === 'busy'} aria-busy={busy}
             aria-label={powerLabel} title={powerLabel}
             className={`power-btn ${active ? 'btn btn-ghost' : 'btn btn-primary'} ${extra}`} data-look={look}>
@@ -311,6 +315,8 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
     <span className="flex min-w-0 items-center gap-2.5">
       {cc ? <Flag cc={cc} size={size} /> : <GlobeIcon className="h-5 w-5" style={{ color: 'var(--text-faint)' }} />}
       <span className="truncate">{(cc === home ? homeName : placeName(cc, language)) || t('unknownPlace')}</span>
+      {/* How many are open in that country now, as beside its name on the map. */}
+      {crowd && crowd.countries && crowd.countries[cc] ? <span className="on-count num" title={t('onlineNow')}><span className="sr-only">{t('onlineNow')}: </span>{fmtInt(crowd.countries[cc], language)}</span> : null}
     </span>
   );
   // Where sites see the user: the own server's country while it carries the
@@ -346,10 +352,10 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
         <div className="pp" data-look={look}>
           <SitesPanel active={active} data={data} />
           <section className="pp-main">
-            <WorldMap className="pp-map" home={home} to={exitLoc} tone={look === 'on' ? 'on' : look === 'off' ? 'off' : 'warn'} zoom={3.4} label={mapLabel} crowd={crowd} placeName={nameOf} />
-            <div className="pp-head" ref={statusRef} aria-live="polite">
-              <h2 className="pp-place">{place(26)}</h2>
-              <p className="pp-state" style={{ color: stateColor }}>
+            <WorldMap className="pp-map" home={home} place={at} to={exitLoc} tone={look === 'on' ? 'on' : look === 'off' ? 'off' : 'warn'} zoom={3.4} label={mapLabel} crowd={crowd} placeName={nameOf} fmt={intOf} />
+            <div className="pp-head" data-map-free ref={statusRef} aria-live="polite">
+              <h2 className="pp-place" data-map-over>{place(26)}</h2>
+              <p className="pp-state" data-map-over style={{ color: stateColor }}>
                 <StateIcon className="h-4 w-4" />
                 <span className="min-w-0 wrap-anywhere"><span>{stateTitle}</span>{net ? <span style={{ color: 'var(--text-dim)' }}> · {net.text}</span> : null}</span>
               </p>
@@ -395,7 +401,7 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
         </div>
       ) : (
         <div className="pm" data-look={look}>
-          <WorldMap className="pm-map" home={home} to={exitLoc} tone={look === 'on' ? 'on' : look === 'off' ? 'off' : 'warn'} zoom={4.2} label={mapLabel} crowd={crowd} placeName={nameOf} />
+          <WorldMap className="pm-map" home={home} place={at} to={exitLoc} tone={look === 'on' ? 'on' : look === 'off' ? 'off' : 'warn'} zoom={4.2} label={mapLabel} crowd={crowd} placeName={nameOf} fmt={intOf} />
           <div className="pm-top b-card" ref={statusRef} aria-live="polite">
             <p className="pm-state" data-look={look} style={{ color: stateColor }}>
               <StateIcon className="h-[18px] w-[18px]" />
@@ -476,9 +482,17 @@ export function Flag({ cc, size = 22 }) {
   return <span className="flag-emoji" style={{ fontSize: Math.round(size * 0.92) }} aria-hidden>{flagOf(cc)}</span>;
 }
 
+/* The same, kept: the map asks for every country's name as it moves. */
+const nameCache = new Map();
+function cachedName(cc, language) {
+  const k = `${language}|${cc}`;
+  if (!nameCache.has(k)) nameCache.set(k, placeName(cc, language));
+  return nameCache.get(k);
+}
+
 function placeName(cc, language) {
   if (!/^[A-Z]{2}$/.test(cc || '')) return '';
-  try { return new Intl.DisplayNames([language || 'en', 'en'], { type: 'region' }).of(cc) || cc; } catch { return cc; }
+  return countryName(cc, language);
 }
 
 /* The network, as the system names it: Wi-Fi, mobile data, a VPN, or

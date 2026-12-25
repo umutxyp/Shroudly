@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How wide the window is (Wide.kt): the rail at the side, the sites beside
+     the map. By width here, so that Android makes the window anew when it
+     crosses one of these. -->
+<resources>
+    <bool name="wide_rail">true</bool>
+    <bool name="wide_sites">true</bool>
+</resources>

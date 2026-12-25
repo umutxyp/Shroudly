@@ -183,9 +183,10 @@ class SettingsActivity : Activity() {
         frame.addView(header, 0)
         // The B design: no bar over the page, the page has its title.
         header.visibility = View.GONE
-        frame.addView(Chrome.bottomBar(this, Chrome.Tab.SETTINGS) { Chrome.go(this, it) })
+        val bar = Chrome.addTabs(this, frame, Chrome.Tab.SETTINGS) { Chrome.go(this, it) }
         groupSettings()
-        edgeToEdge()
+        val rail = Wide.rail(this)
+        if (!Glass.float(this, frame, findViewById(R.id.root), if (rail) null else bar, if (rail) listOf(bar) else emptyList())) edgeToEdge()
         showThemes()
         showAccents()
         showLogos()
@@ -615,6 +616,7 @@ class SettingsActivity : Activity() {
         }
         // Liquid glass (Glass.kt), as on the desktop and the Apple apps.
         rows.addView(Switch(this).apply {
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             text = titled(getString(R.string.glassSurface), getString(R.string.glassSurfaceDesc))
             textSize = 15f
             setTextColor(getColor(R.color.text))
@@ -692,6 +694,7 @@ class SettingsActivity : Activity() {
         }
         // "Colour follows the icon": the app's accent is the logo's.
         box.addView(Switch(this).apply {
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             text = titled(getString(R.string.logoAccent), getString(R.string.logoAccentDesc))
             textSize = 15f
             setTextColor(getColor(R.color.text))
@@ -1503,10 +1506,10 @@ class SettingsActivity : Activity() {
             // Its line stays where it was (the rest of this screen sets it),
             // with no height: nothing above it there any more.
             findViewById<View>(R.id.snowflakeDivider)?.let { d -> d.layoutParams = d.layoutParams.apply { height = 0 } }
-            val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = card.background?.constantState?.newDrawable(); setPadding(card.paddingLeft, card.paddingTop, card.paddingRight, card.paddingBottom) }
+            val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = getDrawable(R.drawable.card); setPadding(card.paddingLeft, card.paddingTop, card.paddingRight, card.paddingBottom) }
             c.addView(snow)
             sharing.addView(TextView(this, null, 0, R.style.SectionTitle).apply { setText(R.string.snowflake) },
-                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpx(24f) })
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpx(24f); bottomMargin = dpx(8f) })
             sharing.addView(c, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
         // The last way out and ad blocking: the desktop's Connection tab,
@@ -1514,7 +1517,7 @@ class SettingsActivity : Activity() {
         // first one with no height).
         val tor = findViewById<View>(R.id.torLastResort)
         (tor?.parent as? LinearLayout)?.let { card ->
-            val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = card.background?.constantState?.newDrawable(); setPadding(card.paddingLeft, card.paddingTop, card.paddingRight, card.paddingBottom) }
+            val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = getDrawable(R.drawable.card); setPadding(card.paddingLeft, card.paddingTop, card.paddingRight, card.paddingBottom) }
             for (id in intArrayOf(R.id.torDivider, R.id.torLastResort, R.id.adBlockDivider, R.id.adBlock, R.id.adBlockAllow)) {
                 val v = findViewById<View>(id) ?: continue
                 (v.parent as? LinearLayout)?.removeView(v)
@@ -1534,7 +1537,7 @@ class SettingsActivity : Activity() {
             setText(R.string.siteListLabel)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) isAccessibilityHeading = true
         }
-        connection.addView(sitesTitle, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        connection.addView(sitesTitle, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpx(22f); bottomMargin = dpx(8f) })
         connection.addView(sitesCard(sitesTitle.id), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         val names = listOf(R.string.tabGeneral, R.string.tabConnection, R.string.tabSharing, R.string.tabApp)
         // The B design's tabs: the names in a row, the chosen one in the
@@ -1594,7 +1597,8 @@ class SettingsActivity : Activity() {
                 gravity = android.view.Gravity.CENTER
                 minHeight = dpx(48f)
                 setPadding(dpx(14f), 0, dpx(14f), 0)
-                setBackgroundResource(R.drawable.button_ghost)
+                // Straight on the page: a pane in the glass look.
+                if (Glass.on(this@SettingsActivity)) background = Glass.pane(this@SettingsActivity, 14f) else setBackgroundResource(R.drawable.button_ghost)
                 val d = getDrawable(icon)?.mutate()?.apply { setBounds(0, 0, dpx(17f), dpx(17f)); setTint(Accent.color(this@SettingsActivity, R.attr.accentLight)) }
                 setCompoundDrawablesRelative(d, null, null, null)
                 compoundDrawablePadding = dpx(8f)
@@ -1602,6 +1606,8 @@ class SettingsActivity : Activity() {
                 setOnClickListener { Chrome.go(this@SettingsActivity, if (id == R.id.settingsAbout) Chrome.Tab.ABOUT else Chrome.Tab.FOLLOW) }
             }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { if (id == R.id.settingsFollow) marginStart = dpx(10f) })
         }
+        // On a tablet's rail already.
+        if (Wide.rail(this)) links.visibility = View.GONE
         col.addView(links, 1, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dpx(6f) })
         pick(getSharedPreferences("ui", MODE_PRIVATE).getInt("settingsTab", 0).coerceIn(0, 3))
     }
@@ -1632,6 +1638,7 @@ class SettingsActivity : Activity() {
             setHintTextColor(getColor(R.color.text_faint))
         }
         val sw = Switch(this).apply {
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             setText(R.string.routeListed)
             textSize = 15f
             setTextColor(getColor(R.color.text))

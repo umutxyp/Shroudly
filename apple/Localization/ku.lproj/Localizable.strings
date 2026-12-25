@@ -31,6 +31,8 @@
 "appleUpdateTitle" = "Shroudly nû bike";
 "appleVpnNotSigned" = "Ev kopiya Shroudly bê destûra Apple ya ji bo VPN hatiye îmzekirin, ji ber vê iOS nahêle ku ew VPN-ekê dest pê bike û qet jî napirse. Kopiyên ku bi Apple ID-ya belaş hatine îmzekirin (AltStore, SideStore, Sideloadly û yên wek wan) qet vê destûrê nînin. Wê bi TrollStore saz bike, an bi hesabekî pêşdebiran ê Apple yê bi pere îmze bike.";
 "appleVpnRevoked" = "Parastin ji aliyê pergalê ve hate girtin, bi gelemperî ji ber ku sepaneke VPN ya din hate vekirin.";
+"autoRowDesc" = "Riya ku ji bo her malperê dixebite";
+"autoRowTitle" = "Otomatîk";
 "bypassed" = "Derbaskirî";
 "connections" = "Girêdan";
 "connsAllow" = "Destûr bide";
@@ -176,6 +178,7 @@
 "powerStart" = "Dest pê bike";
 "powerStop" = "Rawestîne";
 "protected" = "Parastî";
+"recentSites" = "Malperên dawî";
 "rememberedDesc" = "Malperên ku ji destpêka parastinê ve vebûne, û riya her yekê.";
 "rememberedEmpty" = "Hîn tu malperê hewcedarî Shroudly nebûye. Malperekê veke, dê li vir xuya bibe.";
 "rememberedTitle" = "Malper li gorî rê";
@@ -232,7 +235,12 @@
 "siteListHint" = "Di her rêzê de domainek. Binedomain bi xweber tê de ne (discord.com cdn.discord.com jî dihewîne).";
 "siteListLabel" = "Malperên ku di ser Shroudly re diçin";
 "siteOpenNow" = "niha vekirî";
+"sitesAll" = "Hemû";
+"sitesBypassed" = "Astengî rakirî";
+"sitesConnections" = "Girêdan";
+"sitesNoneMatch" = "Tu malper li hev nayê.";
 "sitesOpenFrom" = "Malper ji vir vedibin";
+"sitesSearch" = "Li malperan bigere";
 "sitesSeeIp" = "Navnîşana ku malper dibînin";
 "sitesTor" = "Tor";
 "snowflakeCounts" = "Niha alîkarî tê kirin: {now} · Ji dema vekirinê ve: {total}";
@@ -290,8 +298,8 @@
 "upload" = "Barkirin";
 "uptime" = "Dema xebatê";
 "versionLabel" = "Guherto {version}";
-"whatsNewApple" = "Nexşe nîşan dide ku Shroudly niha li ku derê vekirî ye, wek nexşeya germê li gorî welat û bajar: tenê hejmar, tiştek li ser kesî tune.";
-"whatsNewMac" = "Nexşe nîşan dide ku Shroudly niha li ku derê vekirî ye, wek nexşeya germê li gorî welat û bajar: tenê hejmar, tiştek li ser kesî tune.";
+"whatsNewApple" = "Nexşe navên welatan bi zimanê te dinivîse û bi kesk nîşan dide ku niha li her welatî Shroudly li cem çend kesan vekirî ye: tenê hejmar, tiştek li ser kesî tune.\nXala te niha li ser bajarê te ye, ne di nîvê welêt de.\nNexşe bi tiliyan tê kişandin û nêzîkkirin; du caran lê bixe, ew vedigere cihê xwe.\nCama herikbar ji nû ve hat çêkirin: nexşe di bin her rûpelê de ye, menû, kart û panel jî li ser wê camên zelal in.\niPad: lîsteya malperan, nexşe û menu li kêleka hev.";
+"whatsNewMac" = "Nexşe navên welatan bi zimanê te dinivîse û bi kesk nîşan dide ku niha li her welatî Shroudly li cem çend kesan vekirî ye: tenê hejmar, tiştek li ser kesî tune.\nXala te niha li ser bajarê te ye, ne di nîvê welêt de.\nNexşe bi mişk, teker an tiliyan tê kişandin û nêzîkkirin; du caran bitikîne, ew vedigere cihê xwe.\nCama herikbar ji nû ve hat çêkirin: nexşe di bin her rûpelê de ye, menû, kart û panel jî li ser wê camên zelal in.\nPencere niha fireh vedibe: lîsteya malperan, nexşe û menu li kêleka hev. Ew bi mezinahiya dawî ya ku te dayê vedibe.";
 "whatsNewOk" = "Baş e";
 "whatsNewTitle" = "Tiştên nû di {version} de";
 "youAreIn" = "Tu li vir î";

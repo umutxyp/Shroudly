@@ -49,6 +49,7 @@
          are unpacked at install; bundletool keeps this in every APK Google
          Play makes from the bundle. -->
     <application
+        android:name=".ShroudlyApp"
         android:allowBackup="false"
         android:banner="@drawable/tv_banner"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -399,6 +400,13 @@
             android:name=".SettingsActivity"
             android:exported="false"
             android:label="@string/navSettings" />
+
+        <!-- The window closed by itself as it opened (StartCrash): in
+             Android's own look, nothing of the app's. -->
+        <activity
+            android:name=".CrashActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar" />
 
         <!-- "Something not working?" (ReportActivity). -->
         <activity

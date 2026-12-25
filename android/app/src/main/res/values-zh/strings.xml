@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">由于 Shroudly 在此网络上无法连接互联网，保护已停止，你的应用现在直接联网。</string>
     <string name="androidNoNetwork">没有网络：Shroudly 已开启，正在等待 Wi-Fi 或移动数据。</string>
     <string name="androidNotificationsOff">通知已关闭，保护停止或需要轻触才能恢复时，Shroudly 无法告诉你。</string>
-    <string name="androidOffHint">轻触圆圈，即可打开被封锁的网站和应用。</string>
+    <string name="androidOffHint">轻触“开始”，即可打开被封锁的网站和应用。</string>
     <string name="androidOtherVpn">另一个 VPN 正在运行。Android 同一时间只允许一个 VPN，开启 Shroudly 会断开它。如需保留它，请使用“仅代理”。</string>
     <string name="androidPrivacyPolicy">隐私政策</string>
     <string name="androidProtectionLost">保护因出错而停止，你的应用现在直接联网。打开 Shroudly 即可重新开启。</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android 没有启动 Shroudly 的 VPN。请重启手机后再试。在小米、红米和 POCO 上，还请为 Shroudly 打开“自启动”（设置 → 应用 → Shroudly）。</string>
     <string name="androidVpnBlocked">Android 没有请求 VPN 权限：另一个 VPN 应用被设为始终开启的 VPN，或者这部手机不允许更改 VPN。请在 Android 的 VPN 设置中为该应用关闭“始终开启”，或使用会保留其他 VPN 的“仅代理”。</string>
     <string name="androidVpnDenied">Shroudly 需要 VPN 权限才能承载你的应用的连接。</string>
-    <string name="androidVpnDeniedHere">Shroudly 需要 VPN 权限才能承载你的应用的连接。轻触圆圈，在 Android 询问时选择“确定”。</string>
+    <string name="androidVpnDeniedHere">Shroudly 需要 VPN 权限才能承载你的应用的连接。轻触“开始”，在 Android 询问时选择“确定”。</string>
     <string name="androidVpnRevoked">保护已被 Android 关闭，通常是因为开启了另一个 VPN 应用。</string>
     <string name="androidVpnSettings">VPN 设置</string>
     <string name="androidWifiProxyDead">此网络的代理设置为 {addr}，但那里没有任何程序在运行，因此使用它的应用（包括 Chrome）无法连接。请在 Wi-Fi 设置中打开此网络，把代理设为“无”。</string>
@@ -117,6 +117,8 @@
     <string name="appSection">应用程序</string>
     <string name="autoRawBlocked">此网络阻断了 {app} 的连接，Shroudly 的所有技术都未能突破。请使用 {app} 自带的代理设置或 VPN。</string>
     <string name="autoRawUnreachable">{app} 无法连接到其服务器：此网络封锁了这些服务器的地址，而没有位于别处的服务器，Shroudly 无法绕过这一点。请使用 {app} 自带的代理设置或 VPN。</string>
+    <string name="autoRowDesc">对每个网站都有效的方式</string>
+    <string name="autoRowTitle">自动</string>
     <string name="bypassed">已绕过</string>
     <string name="connections">连接</string>
     <string name="connsAdAllow">放行</string>
@@ -146,6 +148,7 @@
     <string name="connsTorName">让 {host} 经由 Tor</string>
     <string name="copyLogs">复制日志</string>
     <string name="dataTransferred">已传输数据</string>
+    <string name="discordTryAgain">重试</string>
     <string name="dnsAroundAndroid">此设备上有其他东西在回答应用的域名查询（私人 DNS 或 DNS 应用），因此被封锁的应用可能打不开。请在 设置 → 网络 → 私人 DNS 中选择“关闭”或“自动”，关闭 DNS 应用，然后重新启动 Shroudly。</string>
     <string name="dnsErrorEmpty">请输入服务器地址，例如 {example}。</string>
     <string name="dnsErrorHost">这既不是 IP 地址也不是服务器名称；请按 {example} 的格式输入。</string>
@@ -207,6 +210,7 @@
     <string name="liteOfferTitle">{host} 在这里仍被封锁</string>
     <string name="logAll">全部</string>
     <string name="logEntries">条目：{count}</string>
+    <string name="logError">错误</string>
     <string name="logoAccent">颜色跟随图标</string>
     <string name="logoAccentDesc">应用颜色与所选图标相配。在上方选择颜色会关闭此项。</string>
     <string name="logoChoice">标志</string>
@@ -273,6 +277,7 @@
     <string name="powerStop">停止</string>
     <string name="protected_">已受保护</string>
     <string name="protectionStopped">保护已停止</string>
+    <string name="recentSites">最近的网站</string>
     <string name="rememberedDesc">保护开始以来打开的网站,以及每个网站走的方式。</string>
     <string name="rememberedEmpty">还没有网站需要 Shroudly。打开一个网站,它会显示在这里。</string>
     <string name="rememberedTitle">按方式分的网站</string>
@@ -337,7 +342,12 @@
     <string name="siteListHint">每行一个域名。子域名自动包含（discord.com 也涵盖 cdn.discord.com）。</string>
     <string name="siteListLabel">通过 Shroudly 的网站</string>
     <string name="siteOpenNow">正在打开</string>
+    <string name="sitesAll">全部</string>
+    <string name="sitesBypassed">已解除封锁</string>
+    <string name="sitesConnections">连接</string>
+    <string name="sitesNoneMatch">没有匹配的网站。</string>
     <string name="sitesOpenFrom">网站从这里打开</string>
+    <string name="sitesSearch">搜索网站</string>
     <string name="sitesSeeIp">网站看到的地址</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">帮助受审查国家的人们</string>
@@ -408,7 +418,7 @@
     <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">地图以热力图按国家和城市显示 Shroudly 此刻在哪些地方打开：只有数字，不含任何人的信息。</string>
+    <string name="whatsNewAndroid">在较新的手机（Android 16 和 17）上，应用一打开就会关闭。现在可以正常打开了。\n地图用你的语言标出国名，并以绿色显示此刻每个国家有多少人打开着 Shroudly：只有数字，不含任何人的信息。\n你的圆点现在位于你所在的城市，而不是国家的中央。\n可以用手指拖动和缩放地图；双击即可复位。\n液态玻璃重新打造：每个页面下方都是地图，菜单、卡片和面板是浮在其上的玻璃板。\n平板电脑：网站列表、地图和菜单并排显示。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
     <string name="youAreIn">你在这里</string>

@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Protection stopped because Shroudly could not reach the internet on this network, so your apps are connecting directly.</string>
     <string name="androidNoNetwork">No network: Shroudly is on and waits for Wi-Fi or mobile data.</string>
     <string name="androidNotificationsOff">Notifications are off, so Shroudly cannot tell you when protection stops or needs a tap to come back.</string>
-    <string name="androidOffHint">Tap the circle to open blocked sites and apps.</string>
+    <string name="androidOffHint">Tap Start to open blocked sites and apps.</string>
     <string name="androidOtherVpn">Another VPN is on. Android allows one VPN at a time, so turning Shroudly on disconnects it. To keep it, use Proxy only.</string>
     <string name="androidPrivacyPolicy">Privacy policy</string>
     <string name="androidProtectionLost">Protection stopped because of an error, so your apps are connecting directly. Open Shroudly to start it again.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android would not start Shroudly\'s VPN. Restart the phone and try again. On Xiaomi, Redmi and POCO, also turn on Autostart for Shroudly (Settings → Apps → Shroudly).</string>
     <string name="androidVpnBlocked">Android did not ask for the VPN permission: another VPN app is set as always-on VPN, or this phone does not allow VPN changes. Turn always-on off for that app in Android\'s VPN settings, or use Proxy only, which keeps the other VPN.</string>
     <string name="androidVpnDenied">Shroudly needs the VPN permission to carry your apps\' connections.</string>
-    <string name="androidVpnDeniedHere">Shroudly needs the VPN permission to carry your apps\' connections. Tap the circle and choose OK when Android asks.</string>
+    <string name="androidVpnDeniedHere">Shroudly needs the VPN permission to carry your apps\' connections. Tap Start and choose OK when Android asks.</string>
     <string name="androidVpnRevoked">Protection was switched off by Android, usually because another VPN app was turned on.</string>
     <string name="androidVpnSettings">VPN settings</string>
     <string name="androidWifiProxyDead">This network\'s proxy is set to {addr}, but nothing is running there, so apps that use it (Chrome among them) cannot connect. In Wi-Fi settings, open this network and set Proxy to None.</string>
@@ -117,6 +117,8 @@
     <string name="appSection">Application</string>
     <string name="autoRawBlocked">This network stops {app}\'s connections, and none of Shroudly\'s techniques got through. Use {app}\'s own proxy setting or a VPN.</string>
     <string name="autoRawUnreachable">{app} cannot reach its servers: this network blocks their addresses, and Shroudly cannot get around that without a server elsewhere. Use {app}\'s own proxy setting or a VPN.</string>
+    <string name="autoRowDesc">The way that works, for each site</string>
+    <string name="autoRowTitle">Automatic</string>
     <string name="bypassed">Bypassed</string>
     <string name="connections">Connections</string>
     <string name="connsAdAllow">Let through</string>
@@ -146,6 +148,7 @@
     <string name="connsTorName">Send {host} through Tor</string>
     <string name="copyLogs">Copy logs</string>
     <string name="dataTransferred">Data transferred</string>
+    <string name="discordTryAgain">Try again</string>
     <string name="dnsAroundAndroid">Something else on this device answers apps\' name lookups (Private DNS or a DNS app), so blocked apps may not open. In Settings → Network → Private DNS choose Off or Automatic, close any DNS app, then start Shroudly again.</string>
     <string name="dnsErrorEmpty">Type the server\'s address, like {example}.</string>
     <string name="dnsErrorHost">That is not an IP address or a server name; type it like {example}.</string>
@@ -207,6 +210,7 @@
     <string name="liteOfferTitle">{host} stays blocked here</string>
     <string name="logAll">All</string>
     <string name="logEntries">Entries: {count}</string>
+    <string name="logError">Error</string>
     <string name="logoAccent">Colour follows the icon</string>
     <string name="logoAccentDesc">The app\'s colour matches the chosen icon. Picking a colour above turns this off.</string>
     <string name="logoChoice">Logo</string>
@@ -273,6 +277,7 @@
     <string name="powerStop">Stop</string>
     <string name="protected_">Protected</string>
     <string name="protectionStopped">Protection stopped</string>
+    <string name="recentSites">Recent sites</string>
     <string name="rememberedDesc">Sites opened since protection started, and the way each one went.</string>
     <string name="rememberedEmpty">No site has needed Shroudly yet. Open one and it shows here.</string>
     <string name="rememberedTitle">Sites by way</string>
@@ -337,7 +342,12 @@
     <string name="siteListHint">One domain per line. Subdomains are included automatically (discord.com also covers cdn.discord.com).</string>
     <string name="siteListLabel">Sites routed through Shroudly</string>
     <string name="siteOpenNow">open now</string>
+    <string name="sitesAll">All</string>
+    <string name="sitesBypassed">Unblocked</string>
+    <string name="sitesConnections">Connections</string>
+    <string name="sitesNoneMatch">No site matches.</string>
     <string name="sitesOpenFrom">Sites open from here</string>
+    <string name="sitesSearch">Search sites</string>
     <string name="sitesSeeIp">Address sites see</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Help people in censored countries</string>
@@ -408,7 +418,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">The map shows where Shroudly is open right now, as a heat map by country and city: only numbers, nothing about anyone.</string>
+    <string name="whatsNewAndroid">On newer phones (Android 16 and 17) the app closed as soon as it was opened. It opens now.\nThe map names the countries in your language and shows, in green, how many have Shroudly open in each right now: only numbers, nothing about anyone.\nYour dot is on your own city now, not in the middle of the country.\nThe map can be dragged and zoomed with your fingers; a double tap puts it back.\nLiquid glass is made anew: the map lies under every page, and the menu, cards and panels are panes of glass over it.\nTablets: the site list, the map and the menu side by side.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
     <string name="youAreIn">You are here</string>

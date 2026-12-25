@@ -93,6 +93,21 @@ const listening = (srv) => new Promise((r) => (srv.listening ? r() : srv.once('l
     eng.stop(); up.close();
   }
 
+  // The longest of everything: a user name and a password of 255 bytes, a
+  // name of 253. Its request is longer than 1100 bytes and arrives whole.
+  {
+    const user = 'u'.repeat(255); const pass = 'p'.repeat(255);
+    const long = `${'a'.repeat(63)}.${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(53)}.example`;
+    const up = httpProxy(sitePort, `${user}:${pass}`);
+    await listening(up);
+    const P = await H.freePort();
+    const eng = await H.startEngine(P, ['--upstream-file', file('l.txt', `http://${user}:${pass}@127.0.0.1:${up.address().port}`)]);
+    const first = await fetchVia(P, long, 443);
+    t.ok(long.length === 253 && first === 'HTTP/1.1 200 OK' && up.asked[0] && up.asked[0].line === `CONNECT ${long}:443 HTTP/1.1` && up.asked[0].auth === `${user}:${pass}`,
+      'HTTP CONNECT with the longest user name, password and site name: whole');
+    eng.stop(); up.close();
+  }
+
   // A server that does not answer; one that speaks something else.
   {
     const dead = await H.freePort();

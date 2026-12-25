@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Shroudly bu ağda internete ulaşamadığı için koruma durdu, bu yüzden uygulamaların şu anda doğrudan bağlanıyor.</string>
     <string name="androidNoNetwork">Ağ yok: Shroudly açık ve Wi-Fi ya da mobil veriyi bekliyor.</string>
     <string name="androidNotificationsOff">Bildirimler kapalı, bu yüzden koruma durduğunda ya da geri gelmesi için bir dokunuş gerektiğinde Shroudly size haber veremez.</string>
-    <string name="androidOffHint">Engellenen siteleri ve uygulamaları açmak için daireye dokun.</string>
+    <string name="androidOffHint">Engellenen siteleri ve uygulamaları açmak için Başlat\'a dokun.</string>
     <string name="androidOtherVpn">Başka bir VPN açık. Android aynı anda yalnızca bir VPN\'e izin verdiği için Shroudly\'yi açmak onun bağlantısını keser. Onu korumak için Yalnızca proxy\'yi kullan.</string>
     <string name="androidPrivacyPolicy">Gizlilik politikası</string>
     <string name="androidProtectionLost">Koruma bir hata nedeniyle durdu, bu yüzden uygulamaların şu anda doğrudan bağlanıyor. Yeniden başlatmak için Shroudly\'yi aç.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android, Shroudly\'nin VPN\'ini başlatmadı. Telefonu yeniden başlatıp tekrar dene. Xiaomi, Redmi ve POCO\'da Shroudly için Otomatik başlatma\'yı da aç (Ayarlar → Uygulamalar → Shroudly).</string>
     <string name="androidVpnBlocked">Android VPN izni istemedi: başka bir VPN uygulaması her zaman açık VPN olarak ayarlı ya da bu telefon VPN değişikliklerine izin vermiyor. Android\'in VPN ayarlarında o uygulama için her zaman açık seçeneğini kapat ya da diğer VPN\'i açık tutan Yalnızca proxy\'yi kullan.</string>
     <string name="androidVpnDenied">Shroudly, telefonundaki uygulamaların bağlantılarını taşımak için VPN iznine ihtiyaç duyar.</string>
-    <string name="androidVpnDeniedHere">Shroudly, telefonundaki uygulamaların bağlantılarını taşımak için VPN iznine ihtiyaç duyar. Daireye dokun ve Android sorduğunda Tamam\'ı seç.</string>
+    <string name="androidVpnDeniedHere">Shroudly, telefonundaki uygulamaların bağlantılarını taşımak için VPN iznine ihtiyaç duyar. Başlat\'a dokun ve Android sorduğunda Tamam\'ı seç.</string>
     <string name="androidVpnRevoked">Koruma Android tarafından kapatıldı; genellikle başka bir VPN uygulaması açıldığı için.</string>
     <string name="androidVpnSettings">VPN ayarları</string>
     <string name="androidWifiProxyDead">Bu ağın proxy\'si {addr} olarak ayarlı ama orada çalışan bir şey yok; bu yüzden onu kullanan uygulamalar (Chrome dahil) bağlanamıyor. Wi-Fi ayarlarında bu ağı açıp Proxy\'yi Yok yap.</string>
@@ -117,6 +117,8 @@
     <string name="appSection">Uygulama</string>
     <string name="autoRawBlocked">Bu ağ {app} bağlantılarını durduruyor ve Shroudly\'nin tekniklerinden hiçbiri geçemedi. {app} uygulamasının kendi proxy ayarını ya da bir VPN kullan.</string>
     <string name="autoRawUnreachable">{app} sunucularına ulaşamıyor: bu ağ o adresleri engelliyor ve Shroudly başka bir yerde sunucu olmadan bunu aşamaz. {app} uygulamasının kendi proxy ayarını ya da bir VPN kullan.</string>
+    <string name="autoRowDesc">Her site için işe yarayan yol</string>
+    <string name="autoRowTitle">Otomatik</string>
     <string name="bypassed">Atlatılan</string>
     <string name="connections">Bağlantılar</string>
     <string name="connsAdAllow">İzin ver</string>
@@ -146,6 +148,7 @@
     <string name="connsTorName">{host} sitesini Tor\'dan gönder</string>
     <string name="copyLogs">Kayıtları kopyala</string>
     <string name="dataTransferred">Aktarılan veri</string>
+    <string name="discordTryAgain">Yeniden dene</string>
     <string name="dnsAroundAndroid">Bu cihazda uygulamaların ad sorgularını başka bir şey cevaplıyor (Özel DNS ya da bir DNS uygulaması), bu yüzden engelli uygulamalar açılmayabilir. Ayarlar → Ağ → Özel DNS\'te Kapalı ya da Otomatik\'i seç, varsa DNS uygulamasını kapat, sonra Shroudly\'yi yeniden başlat.</string>
     <string name="dnsErrorEmpty">Sunucunun adresini yaz, örneğin {example}.</string>
     <string name="dnsErrorHost">Bu bir IP adresi ya da sunucu adı değil; {example} gibi yaz.</string>
@@ -207,6 +210,7 @@
     <string name="liteOfferTitle">{host} burada engelli kalıyor</string>
     <string name="logAll">Tümü</string>
     <string name="logEntries">Kayıt sayısı: {count}</string>
+    <string name="logError">Hata</string>
     <string name="logoAccent">Renk, simgeyle aynı olsun</string>
     <string name="logoAccentDesc">Uygulamanın rengi seçilen simgeye uyar. Yukarıdan bir renk seçersen bu kapanır.</string>
     <string name="logoChoice">Logo</string>
@@ -273,6 +277,7 @@
     <string name="powerStop">Durdur</string>
     <string name="protected_">Korunuyor</string>
     <string name="protectionStopped">Koruma durduruldu</string>
+    <string name="recentSites">Son açılan siteler</string>
     <string name="rememberedDesc">Koruma başladığından beri açılan siteler ve her birinin geçtiği yol.</string>
     <string name="rememberedEmpty">Henüz Shroudly\'ye ihtiyaç duyan bir site olmadı. Bir site aç, burada görünür.</string>
     <string name="rememberedTitle">Sitelere göre yollar</string>
@@ -337,7 +342,12 @@
     <string name="siteListHint">Her satıra bir alan adı. Alt alan adları otomatik dahildir (discord.com, cdn.discord.com’u da kapsar).</string>
     <string name="siteListLabel">Shroudly üzerinden geçecek siteler</string>
     <string name="siteOpenNow">şu an açık</string>
+    <string name="sitesAll">Tümü</string>
+    <string name="sitesBypassed">Atlatılan</string>
+    <string name="sitesConnections">Bağlantılar</string>
+    <string name="sitesNoneMatch">Uyan site yok.</string>
     <string name="sitesOpenFrom">Siteler buradan açılıyor</string>
+    <string name="sitesSearch">Site ara</string>
     <string name="sitesSeeIp">Sitelerin gördüğü adres</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Sansürlü ülkelerdeki insanlara yardım et</string>
@@ -408,7 +418,7 @@
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Harita, Shroudly\'nin şu anda nerelerde açık olduğunu ülke ve şehre göre ısı haritası olarak gösteriyor: yalnızca sayılar, kimse hakkında bilgi yok.</string>
+    <string name="whatsNewAndroid">Yeni telefonlarda (Android 16 ve 17) uygulama açılır açılmaz kapanıyordu. Artık açılıyor.\nHarita ülke adlarını senin dilinde yazıyor ve her ülkede şu anda kaç kişide Shroudly\'nin açık olduğunu yeşille gösteriyor: yalnızca sayılar, kimse hakkında bilgi yok.\nKonum noktan artık ülkenin ortasında değil, kendi şehrinde.\nHarita parmakla kaydırılıp yakınlaştırılabiliyor; çift dokununca eski yerine döner.\nSıvı cam baştan yapıldı: harita her sayfanın altında duruyor; menü, kartlar ve paneller onun üstünde cam levhalar.\nTabletler: site listesi, harita ve menü yan yana.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
     <string name="youAreIn">Buradasın</string>

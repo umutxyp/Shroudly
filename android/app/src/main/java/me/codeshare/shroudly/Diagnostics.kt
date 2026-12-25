@@ -156,6 +156,7 @@ object Diagnostics {
         sb.append('\n').append("Log, last ").append(lines.size)
             .append(if (sites) " lines (with the names of sites Shroudly handled):\n" else " lines (the lines about sites left out):\n")
         for (l in lines) sb.append(l).append('\n')
+        StartCrash.text(ctx)?.let { sb.append("\nThe app's last crash:\n").append(it).append('\n') }
         return sb.toString()
     }
 }

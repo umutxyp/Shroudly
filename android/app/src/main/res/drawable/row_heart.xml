@@ -10,5 +10,5 @@
         android:width="16dp"
         android:height="16dp"
         android:gravity="center"
-        android:drawable="@drawable/ic_heart" />
+        android:drawable="@drawable/ic_heart_accent" />
 </layer-list>

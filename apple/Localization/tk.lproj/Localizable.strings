@@ -31,6 +31,8 @@
 "appleUpdateTitle" = "Shroudly-ni täzeläň";
 "appleVpnNotSigned" = "Shroudly-nyň bu nusgasyna Apple-yň VPN rugsady bolmazdan gol çekilipdir, şonuň üçin iOS oňa VPN başlatmaga rugsat bermeýär we hiç haçan soramaýar. Mugt Apple ID bilen gol çekilen nusgalarda (AltStore, SideStore, Sideloadly we meňzeşleri) bu rugsat hiç haçan bolmaýar. Ony TrollStore bilen guruň ýa-da tölegli Apple işläp düzüji hasaby bilen gol çekiň.";
 "appleVpnRevoked" = "Gorag ulgam tarapyndan öçürildi, adatça başga VPN programmasy açylandygy sebäpli.";
+"autoRowDesc" = "Her sahypa üçin işleýän ýol";
+"autoRowTitle" = "Awtomatik";
 "bypassed" = "Aýlanyp geçilen";
 "connections" = "Birikmeler";
 "connsAllow" = "Rugsat ber";
@@ -176,6 +178,7 @@
 "powerStart" = "Başlat";
 "powerStop" = "Duruz";
 "protected" = "Goragly";
+"recentSites" = "Soňky sahypalar";
 "rememberedDesc" = "Gorag başlanaly bäri açylan sahypalar we olaryň her biriniň ýoly.";
 "rememberedEmpty" = "Entek hiç bir sahypa Shroudly gerek bolmady. Bir sahypa açyň, ol şu ýerde görüner.";
 "rememberedTitle" = "Ýola görä sahypalar";
@@ -232,7 +235,12 @@
 "siteListHint" = "Her setirde bir domen. Kiçi domenler awtomatik goşulýar (discord.com cdn.discord.com-y hem öz içine alýar).";
 "siteListLabel" = "Shroudly arkaly geçýän saýtlar";
 "siteOpenNow" = "häzir açyk";
+"sitesAll" = "Ählisi";
+"sitesBypassed" = "Petikden açylan";
+"sitesConnections" = "Birikmeler";
+"sitesNoneMatch" = "Laýyk sahypa ýok.";
 "sitesOpenFrom" = "Sahypalar şu ýerden açylýar";
+"sitesSearch" = "Sahypa gözle";
 "sitesSeeIp" = "Sahypalaryň görýän salgysy";
 "sitesTor" = "Tor";
 "snowflakeCounts" = "Häzir kömek edilýän: {now} · Açylaly bäri: {total}";
@@ -290,8 +298,8 @@
 "upload" = "Iberiş";
 "uptime" = "Işlän wagty";
 "versionLabel" = "Wersiýa {version}";
-"whatsNewApple" = "Karta Shroudly-niň häzir nirede açykdygyny ýurt we şäher boýunça ýylylyk kartasy bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.";
-"whatsNewMac" = "Karta Shroudly-niň häzir nirede açykdygyny ýurt we şäher boýunça ýylylyk kartasy bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.";
+"whatsNewApple" = "Karta ýurtlaryň adyny siziň diliňizde ýazýar we her ýurtda häzir näçe adamda Shroudly-niň açykdygyny ýaşyl bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.\nNokadyňyz indi ýurduň ortasynda däl-de, öz şäheriňizde.\nKartany barmak bilen süýşürip we ýakynlaşdyryp bolýar; iki gezek degilse, ýerine gaýdýar.\nSuwuk aýna täzeden ýasaldy: karta her sahypanyň aşagynda, menýu, kartlar we paneller bolsa onuň üstündäki aýna böleklerdir.\niPad: saýtlaryň sanawy, karta we menýu ýanaşyk.";
+"whatsNewMac" = "Karta ýurtlaryň adyny siziň diliňizde ýazýar we her ýurtda häzir näçe adamda Shroudly-niň açykdygyny ýaşyl bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.\nNokadyňyz indi ýurduň ortasynda däl-de, öz şäheriňizde.\nKartany syçan, tigir ýa-da barmak bilen süýşürip we ýakynlaşdyryp bolýar; iki gezek basylsa, ýerine gaýdýar.\nSuwuk aýna täzeden ýasaldy: karta her sahypanyň aşagynda, menýu, kartlar we paneller bolsa onuň üstündäki aýna böleklerdir.\nPenjire indi giň açylýar: saýtlaryň sanawy, karta we menýu ýanaşyk. Ol iň soňky berlen ölçegde açylýar.";
 "whatsNewOk" = "Düşnükli";
 "whatsNewTitle" = "{version} wersiýasynda täzelikler";
 "youAreIn" = "Siz şu ýerde";

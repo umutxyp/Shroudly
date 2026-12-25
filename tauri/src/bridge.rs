@@ -224,6 +224,14 @@ impl Bridge {
                 .and_then(|v| v.get("key").and_then(|k| k.as_str()).map(|k| constant_eq(k, &key)))
                 .unwrap_or(false);
             if !ok { *me.sync_out.lock().unwrap() = None; return; }
+            // Node opens both pipes, one after the other, before it asks
+            // anything; the answers' one is opened here in a thread of its
+            // own. A request read before that one is ready would have its
+            // answer lost, and Node wait for it: ready first, then read.
+            for _ in 0..5000 {
+                if opened.load(Ordering::SeqCst) >= 2 { break; }
+                std::thread::sleep(Duration::from_millis(1));
+            }
             loop {
                 line.clear();
                 match r.read_line(&mut line) {

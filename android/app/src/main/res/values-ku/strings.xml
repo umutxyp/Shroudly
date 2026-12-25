@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Parastin rawestiya ji ber ku Shroudly li ser vê torê negihişt înternetê, ji ber vê yekê sepanên te niha rasterast girêdidin.</string>
     <string name="androidNoNetwork">Tor tune: Shroudly vekirî ye û li benda Wi-Fi an daneyên mobîl e.</string>
     <string name="androidNotificationsOff">Agahdarî girtî ne, ji ber vê yekê Shroudly nikare ji te re bibêje dema parastin radiweste an ji bo vegerê tikandinek hewce dike.</string>
-    <string name="androidOffHint">Ji bo vekirina malper û sepanên astengkirî, li ser xelekê bitikîne.</string>
+    <string name="androidOffHint">Ji bo vekirina malper û sepanên astengkirî, li ser «Dest pê bike» bitikîne.</string>
     <string name="androidOtherVpn">VPN-eke din vekirî ye. Android di carekê de tenê destûrê dide yek VPN, ji ber vê yekê vekirina Shroudly wê qut dike. Ji bo parastina wê, Tenê proksî bi kar bîne.</string>
     <string name="androidPrivacyPolicy">Polîtîkaya nepeniyê</string>
     <string name="androidProtectionLost">Parastin ji ber çewtiyekê rawestiya, ji ber vê yekê sepanên te niha rasterast girêdidin. Ji bo ku tu wê dîsa bidî destpêkirin, Shroudly veke.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android VPNa Shroudly dest pê nekir. Telefonê ji nû ve dest pê bike û dîsa biceribîne. Li ser Xiaomi, Redmi û POCO, ji bo Shroudly «Destpêka xweber» jî veke (Mîheng → Sepan → Shroudly).</string>
     <string name="androidVpnBlocked">Android destûra VPN nexwest: sepaneke VPN ya din wekî VPN-a her dem vekirî hatiye mîhengkirin, an jî ev telefon rê nade guhertinên VPN. Di mîhengên VPN yên Android de \'her dem vekirî\' ji bo wê sepanê bigire, an jî Tenê proksî bi kar bîne, ku VPN-a te ya din diparêze.</string>
     <string name="androidVpnDenied">Shroudly ji bo hilgirtina girêdanên sepanên te destûra VPN hewce dike.</string>
-    <string name="androidVpnDeniedHere">Shroudly ji bo hilgirtina girêdanên sepanên te destûra VPN hewce dike. Li ser xelekê bitikîne û gava Android pirsî OK hilbijêre.</string>
+    <string name="androidVpnDeniedHere">Shroudly ji bo hilgirtina girêdanên sepanên te destûra VPN hewce dike. Li ser «Dest pê bike» bitikîne û gava Android pirsî OK hilbijêre.</string>
     <string name="androidVpnRevoked">Parastin ji aliyê Android ve hate girtin, bi gelemperî ji ber ku sepaneke VPN ya din hate vekirin.</string>
     <string name="androidVpnSettings">Mîhengên VPN</string>
     <string name="androidWifiProxyDead">Proksiya vê torê wekî {addr} hatiye danîn, lê tiştek li wir naxebite, ji ber vê yekê sepanên ku wê bi kar tînin (Chrome jî) nikarin girê bidin. Di mîhengên Wi-Fi de vê torê veke û proksiyê bike «Tune».</string>
@@ -117,6 +117,8 @@
     <string name="appSection">Sepan</string>
     <string name="autoRawBlocked">Ev tor girêdanên sepana {app} radiwestîne, û ti teknîkeke Shroudly nikarîbû derbas bibe. Mîhenga proksiyê ya sepana {app} bi xwe an VPN-ekê bi kar bîne.</string>
     <string name="autoRawUnreachable">Sepana {app} nikare bigihîje rajekarên xwe: ev tor navnîşanên wan asteng dike, û Shroudly bêyî rajekarekî li cihekî din nikare vê derbas bike. Mîhenga proksiyê ya sepana {app} bi xwe an VPN-ekê bi kar bîne.</string>
+    <string name="autoRowDesc">Riya ku ji bo her malperê dixebite</string>
+    <string name="autoRowTitle">Otomatîk</string>
     <string name="bypassed">Derbaskirî</string>
     <string name="connections">Girêdan</string>
     <string name="connsAdAllow">Destûr bide</string>
@@ -146,6 +148,7 @@
     <string name="connsTorName">{host} bi Tor bişîne</string>
     <string name="copyLogs">Tomaran kopî bike</string>
     <string name="dataTransferred">Daneyên veguhestî</string>
+    <string name="discordTryAgain">Dîsa biceribîne</string>
     <string name="dnsAroundAndroid">Li ser vê amûrê tiştekî din bersiva lêgerînên navan ên sepanan dide (DNS-a taybet an sepaneke DNS), ji ber vê yekê dibe ku sepanên astengkirî venebin. Di Mîheng → Tor → DNS-a taybet de Girtî an Xweber hilbijêre, sepanên DNS bigire, paşê Shroudly dîsa bide destpêkirin.</string>
     <string name="dnsErrorEmpty">Navnîşana pêşkêşkarê binivîse, wekî {example}.</string>
     <string name="dnsErrorHost">Ev ne navnîşana IP ye û ne navê pêşkêşkarê ye; wê wekî {example} binivîse.</string>
@@ -207,6 +210,7 @@
     <string name="liteOfferTitle">{host} li vir hê jî astengkirî ye</string>
     <string name="logAll">Hemû</string>
     <string name="logEntries">Tomar: {count}</string>
+    <string name="logError">Çewtî</string>
     <string name="logoAccent">Reng li dû îkonê here</string>
     <string name="logoAccentDesc">Rengê sepanê li gorî îkona hilbijartî ye. Hilbijartina rengekî li jor vê digire.</string>
     <string name="logoChoice">Logo</string>
@@ -273,6 +277,7 @@
     <string name="powerStop">Rawestîne</string>
     <string name="protected_">Parastî</string>
     <string name="protectionStopped">Parastin rawestiya</string>
+    <string name="recentSites">Malperên dawî</string>
     <string name="rememberedDesc">Malperên ku ji destpêka parastinê ve vebûne, û riya her yekê.</string>
     <string name="rememberedEmpty">Hîn tu malperê hewcedarî Shroudly nebûye. Malperekê veke, dê li vir xuya bibe.</string>
     <string name="rememberedTitle">Malper li gorî rê</string>
@@ -337,7 +342,12 @@
     <string name="siteListHint">Di her rêzê de domainek. Binedomain bi xweber tê de ne (discord.com cdn.discord.com jî dihewîne).</string>
     <string name="siteListLabel">Malperên ku di ser Shroudly re diçin</string>
     <string name="siteOpenNow">niha vekirî</string>
+    <string name="sitesAll">Hemû</string>
+    <string name="sitesBypassed">Astengî rakirî</string>
+    <string name="sitesConnections">Girêdan</string>
+    <string name="sitesNoneMatch">Tu malper li hev nayê.</string>
     <string name="sitesOpenFrom">Malper ji vir vedibin</string>
+    <string name="sitesSearch">Li malperan bigere</string>
     <string name="sitesSeeIp">Navnîşana ku malper dibînin</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Alîkariya mirovên li welatên bi sansûr bike</string>
@@ -408,7 +418,7 @@
     <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
-    <string name="whatsNewAndroid">Nexşe nîşan dide ku Shroudly niha li ku derê vekirî ye, wek nexşeya germê li gorî welat û bajar: tenê hejmar, tiştek li ser kesî tune.</string>
+    <string name="whatsNewAndroid">Di telefonên nû de (Android 16 û 17) sepan gava vedibû di cih de digirt. Niha vedibe.\nNexşe navên welatan bi zimanê te dinivîse û bi kesk nîşan dide ku niha li her welatî Shroudly li cem çend kesan vekirî ye: tenê hejmar, tiştek li ser kesî tune.\nXala te niha li ser bajarê te ye, ne di nîvê welêt de.\nNexşe bi tiliyan tê kişandin û nêzîkkirin; du caran lê bixe, ew vedigere cihê xwe.\nCama herikbar ji nû ve hat çêkirin: nexşe di bin her rûpelê de ye, menû, kart û panel jî li ser wê camên zelal in.\nTablet: lîsteya malperan, nexşe û menu li kêleka hev.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
     <string name="youAreIn">Tu li vir î</string>

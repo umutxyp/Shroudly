@@ -25,6 +25,7 @@ const { execFile } = require('child_process');
 const { EventEmitter } = require('events');
 const { Readable } = require('stream');
 const { URL } = require('url');
+const WinReg = require('../win-reg');
 
 // ── proxies ─────────────────────────────────────────────────────────────────
 
@@ -96,7 +97,7 @@ async function systemSettings() {
   let v = { direct: true };
   try {
     if (process.platform === 'darwin') v = parseScutil(await run('scutil', ['--proxy']));
-    else if (process.platform === 'win32') v = parseWinReg(await run('reg', ['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings']));
+    else if (process.platform === 'win32') v = parseWinReg(await WinReg.run(['query', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings'], { timeout: 4000 }));
     else v = await linuxSettings();
   } catch {}
   sysCache = { at: Date.now(), v };
@@ -259,8 +260,12 @@ function socksConnect(proxy, host, port, timeoutMs) {
   return new Promise((resolve, reject) => {
     const s = netmod.connect({ host: proxy.host, port: proxy.port });
     const fail = (e) => { s.destroy(); reject(e instanceof Error ? e : new Error(String(e))); };
+    // Closed without an error or an answer: no timeout comes after that, and
+    // the request would wait for ever.
+    const closed = () => fail(new Error('the proxy closed the connection'));
     s.setTimeout(timeoutMs, () => fail(new Error('the proxy did not answer')));
     s.once('error', fail);
+    s.once('close', closed);
     let st = 0;
     let buf = Buffer.alloc(0);
     s.once('connect', () => s.write(Buffer.from([5, 1, 0])));
@@ -286,6 +291,7 @@ function socksConnect(proxy, host, port, timeoutMs) {
         if (buf.length < need) return;
         s.removeListener('data', onData);
         s.removeListener('error', fail);
+        s.removeListener('close', closed);
         s.setTimeout(0);
         const rest = buf.subarray(need);
         if (rest.length) s.unshift(rest);
@@ -308,8 +314,10 @@ function connectProxy(proxy, host, port, timeoutMs) {
     const opts = { host: proxy.host, port: proxy.port };
     const s = proxy.type === 'https' ? tls.connect({ ...opts, servername: netmod.isIP(proxy.host) ? undefined : proxy.host }) : netmod.connect(opts);
     const fail = (e) => { s.destroy(); reject(e); };
+    const closed = () => fail(new Error('the proxy closed the connection'));
     s.setTimeout(timeoutMs, () => fail(new Error('the proxy did not answer')));
     s.once('error', fail);
+    s.once('close', closed);
     s.once(proxy.type === 'https' ? 'secureConnect' : 'connect', () => {
       s.write(`CONNECT ${host}:${port} HTTP/1.1\r\nHost: ${host}:${port}\r\n\r\n`);
     });
@@ -320,6 +328,7 @@ function connectProxy(proxy, host, port, timeoutMs) {
       if (end < 0) { if (buf.length > 16384) fail(new Error('the proxy said too much')); return; }
       s.removeListener('data', onData);
       s.removeListener('error', fail);
+      s.removeListener('close', closed);
       s.setTimeout(0);
       if (!/^HTTP\/1\.[01] 2\d\d/.test(buf)) { fail(new Error(`the proxy refused: ${buf.split('\r\n')[0]}`)); return; }
       const rest = Buffer.from(buf.slice(end + 4), 'latin1');
@@ -464,7 +473,11 @@ class ClientRequest extends EventEmitter {
     if (this.done) return;
     const proxies = await this.session.route(url);
     const headers = { 'user-agent': this.headers['user-agent'] || `Shroudly/${process.env.SHROUDLY_VERSION || ''}`, accept: '*/*', ...this.headers };
+    // Sent on by a redirect: the new place's own name, and nothing said about
+    // a body that is no longer sent.
+    if (this.redirects) delete headers.host;
     if (body.length) headers['content-length'] = String(body.length);
+    else if (this.redirects) { delete headers['content-length']; delete headers['content-type']; }
     const r = await doRequest({ url, method, headers, body, proxies, signal: this.ac.signal });
     if (this.done) { r.req.destroy(); return; }
     this._live = r;

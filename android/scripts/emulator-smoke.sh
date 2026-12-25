@@ -31,6 +31,7 @@
 #
 #   android/scripts/emulator-smoke.sh [--abi arm64-v8a|x86_64] [--api 35] [--tag google_apis]
 #                                     [--apk path] [--port 5580] [--keep]
+#                                     [--release path of an unsigned release APK, opened last]
 #
 # Needs ANDROID_HOME with platform-tools, emulator, cmdline-tools and the system
 # image "system-images;android-<api>;<tag>;<abi>" installed. The ABI defaults
@@ -48,6 +49,7 @@ API=35
 TAG=google_apis
 APK="$here/app/build/outputs/apk/debug/app-debug.apk"
 KEEP=0
+RELEASE=""
 PORT=5580
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -57,6 +59,7 @@ while [ $# -gt 0 ]; do
     --apk) APK="$2"; shift 2 ;;
     --port) PORT="$2"; shift 2 ;;
     --keep) KEEP=1; shift ;;
+    --release) RELEASE="$2"; shift 2 ;;
     *) echo "unknown option $1" >&2; exit 2 ;;
   esac
 done
@@ -162,10 +165,104 @@ http_get_at() {
   sh_ "(printf 'GET / HTTP/1.1\r\nHost: example.com\r\nUser-Agent: shroudly-smoke\r\nConnection: close\r\n\r\n'; sleep 6) | timeout 20 $NC $QUIT -w 15 $1 80 | head -1"
 }
 
-ctl() { sh_ "am start -n $PKG/.DebugControlActivity --es cmd $1" >/dev/null; }
+# Each command in a task of its own (NEW_TASK and MULTIPLE_TASK): one sent
+# before the last one's activity was gone only brought that to the front, and
+# was lost (API 28, 2026-12-24: "the engine was not started again").
+ctl() { sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd $1" >/dev/null; }
 # Makes one part fail while protection is on (debug builds: ShroudlyVpnService.ACTION_TEST).
-fault() { sh_ "am start -n $PKG/.DebugControlActivity --es cmd test --es what $1" >/dev/null; }
+fault() { sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd test --es what $1" >/dev/null; }
+crashed() { grep -q "$PKG" <<<"$(adb_ logcat -b crash -d 2>/dev/null)"; }
 vpn_up() { grep -q "198.18.0.1" <<<"$(sh_ "ip addr")"; }
+
+# ── what is on the screen ─────────────────────────────────────────────────
+ui_has() { sh_ "uiautomator dump /sdcard/ui.xml" >/dev/null; grep -q -- "$1" <<<"$(sh_ "cat /sdcard/ui.xml")"; }
+# The rows are at the bottom, more than a small screen shows at once: from
+# the top, a little further down each time until the text is on screen. The
+# About tab grew (Logs, Follow, donations): on API 28's small screen ten
+# steps no longer reached "Release notes", so up to thirty.
+ui_seek() {
+  local i
+  for _ in 1 2 3; do sh_ "input swipe 160 150 160 600 200" >/dev/null; done
+  for i in $(seq 1 30); do
+    ui_has "$1" && return 0
+    sh_ "input swipe 160 450 160 250 400" >/dev/null
+    sleep 1
+  done
+  return 1
+}
+# The middle of the first node in the last dump whose attributes match $1.
+ui_center() {
+  local bounds
+  bounds="$(grep -o "$1"'[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' <<<"$(sh_ "cat /sdcard/ui.xml")" | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | head -1)"
+  sed 's/\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]/\1 \2 \3 \4/' <<<"$bounds" | awk '{ print int(($1+$3)/2), int(($2+$4)/2) }'
+}
+
+# ── Screenshots for a layout review ────────────────────────────────────────
+# SHROUDLY_SHOTS=1: after the checks, on a small phone, a usual phone and a
+# tablet upright and on its side, in English, Turkish, Persian (right to
+# left) and German, and with large text. SHROUDLY_SHOTS=only: no checks, one
+# size (SHROUDLY_SIZE), Turkish, and Persian once. Both in the phone's light
+# and dark look (the app follows it), with solid cards and with glass.
+# Pictures only: nothing is checked here (android/smoke-out/shots).
+shot() { sleep 2; adb_ exec-out screencap -p > "$SHOTS/$1.png" 2>/dev/null || true; }
+surface() { sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd surface --es kind $1" >/dev/null; sleep 2; }
+# Up the middle of the page, whatever the size (w, h: the screen's).
+scroll_down() { sh_ "input swipe $((w / 2)) $((h * 7 / 10)) $((w / 2)) $((h * 2 / 10)) 400" >/dev/null; }
+# One size, look, surface and language: every page.
+pages() {
+  local size="$1" look="$2" glass="$3" lang="$4" tag t
+  sh_ "wm size ${size%%:*}; wm density ${size##*:}" >/dev/null
+  w=${size%%x*}; h=${size#*x}; h=${h%%:*}
+  sh_ "cmd uimode night $look" >/dev/null 2>&1
+  sh_ "cmd locale set-app-locales $PKG --locales $lang" >/dev/null 2>&1
+  surface "$glass"
+  sh_ "am force-stop $PKG" >/dev/null; ctl start; sleep 6
+  sh_ "cmd statusbar collapse" >/dev/null 2>&1
+  tag="${size%%:*}-$lang-$([ "$look" = yes ] && echo dark || echo light)-$glass"
+  for t in PROTECTION ROUTES STATS SETTINGS LOGS FOLLOW ABOUT; do
+    sh_ "am start -W -f 0x34000000 -n $PKG/.MainActivity --es me.codeshare.shroudly.TAB $t" >/dev/null; sleep 1
+    shot "$tag-$(tr '[:upper:]' '[:lower:]' <<<"$t")"
+    ! crashed || { adb_ logcat -b crash -d | tail -60; fail "the app crashed on its $t page ($tag)"; }
+    [ -n "$(sh_ "pidof $PKG")" ] || fail "the app is not running after opening its $t page ($tag)"
+    if [ $t = PROTECTION ] || [ $t = SETTINGS ]; then scroll_down; shot "$tag-$(tr '[:upper:]' '[:lower:]' <<<"$t")-scrolled"; fi
+  done
+  # The screens of their own, which only the app opens (or root).
+  [ "$rooted" = 1 ] || return 0
+  for t in Connections Report Follow Crash; do
+    sh_ "am start -W -n $PKG/.${t}Activity" >/dev/null; sleep 1
+    shot "$tag-own-$(tr '[:upper:]' '[:lower:]' <<<"$t")"
+    ! crashed || { adb_ logcat -b crash -d | tail -60; fail "the app crashed on its $t screen ($tag)"; }
+  done
+  return 0
+}
+take_shots() {
+  local size look glass lang
+  SHOTS="$(dirname "$0")/../smoke-out/shots"; mkdir -p "$SHOTS"
+  adb_ logcat -b crash -c 2>/dev/null || true
+  adb_ root >/dev/null 2>&1 || true; sleep 3; adb_ wait-for-device
+  rooted=0; [ "$(sh_ "id -u")" != 0 ] || rooted=1
+  if [ "$SHROUDLY_SHOTS" = only ]; then
+    size="${SHROUDLY_SIZE:-1080x2400:420}"
+    for look in yes no; do for glass in glass solid; do pages "$size" $look $glass tr; done; done
+    pages "$size" yes glass fa
+  else
+    for size in "720x1280:320" "1080x2400:420" "1600x2560:320" "2560x1600:320"; do
+      for look in no yes; do
+        for lang in en tr fa de; do pages "$size" $look "$([ $lang = tr ] || [ $lang = fa ] && echo glass || echo solid)" $lang; done
+      done
+    done
+    surface solid
+    sh_ "cmd uimode night no" >/dev/null 2>&1
+    sh_ "wm size 1080x2400; wm density 420; settings put system font_scale 1.3" >/dev/null; w=1080; h=2400
+    sh_ "cmd locale set-app-locales $PKG --locales en" >/dev/null 2>&1
+    sh_ "am force-stop $PKG" >/dev/null; ctl start; sleep 4
+    sh_ "am start -W -n $PKG/.MainActivity" >/dev/null; shot "large-text-main"; scroll_down; shot "large-text-main-scrolled"
+    sh_ "settings put system font_scale 1.0" >/dev/null
+  fi
+  surface solid
+  sh_ "cmd uimode night no; wm size reset; wm density reset" >/dev/null 2>&1
+  say "screenshots in $SHOTS: $(ls "$SHOTS" | wc -l | tr -d ' ')"
+}
 
 # ── emulator ─────────────────────────────────────────────────────────────
 IMAGE="system-images;android-$API;$TAG;$ABI"
@@ -175,7 +272,12 @@ if [ "$("$ADB" -s "$SERIAL" get-state 2>/dev/null)" = device ]; then
 else
   say "AVD $AVD from $IMAGE"
   echo no | "$AVDMANAGER" create avd -n "$AVD" -k "$IMAGE" --force >/dev/null
-  "$EMULATOR" -avd "$AVD" -port "$PORT" -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \
+  # The screenshots need a screen as big as a tablet's: Android draws no more
+  # than twice the real one, and a picture is only as sharp as it. The checks
+  # run at the usual 320x640 all the same (below).
+  SKIN=""; [ "${SHROUDLY_SHOTS:-0}" != 0 ] && SKIN="-skin 1600x2560"
+  # shellcheck disable=SC2086
+  "$EMULATOR" -avd "$AVD" $SKIN -port "$PORT" -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \
     -no-snapshot -no-metrics > "$OUT/emulator.txt" 2>&1 &
   EMU_PID=$!
   say "booting (pid $EMU_PID)"
@@ -184,6 +286,7 @@ fi
 boot_done() { [ "$(sh_ getprop sys.boot_completed)" = 1 ]; }
 wait_for 600 boot_done || fail "emulator did not finish booting"
 say "booted: $(sh_ getprop ro.build.fingerprint)"
+[ "${SHROUDLY_SHOTS:-0}" != 0 ] && sh_ "wm size 320x640; wm density 160" >/dev/null
 SDK="$(sh_ getprop ro.build.version.sdk | tr -dc 0-9)"
 # Android 8 has netcat in toybox but no "nc" of its own.
 NC="$(sh_ 'command -v nc >/dev/null 2>&1 && echo nc || echo toybox nc')"
@@ -235,6 +338,13 @@ wait_for 60 has_log "Protection on" || fail "protection did not come on"
 say "$(applog | grep -m1 'Protection on' | sed 's/.*: Protection/Protection/')"
 grep -q "198.18.0.1" <<<"$(sh_ "ip addr show tun0")" || fail "no VPN interface"
 say "VPN interface tun0 is up"
+
+# ── only the pictures (SHROUDLY_SHOTS=only) ───────────────────────────────
+if [ "${SHROUDLY_SHOTS:-0}" = only ]; then
+  sleep 10   # the map's numbers and the phone's own city come with the first ping
+  take_shots
+  exit 0
+fi
 
 # ── through the VPN ──────────────────────────────────────────────────────
 ip="$(resolved)"
@@ -310,7 +420,7 @@ say "ad blocking off again: doubleclick.net: ${ad_off%%$'\r'}, no restart"
 # answering, every name still loading, and the log says so; then automatic
 # again. Nothing restarts. (The log is not cleared here: the path check
 # below looks for a line from the start.)
-dns_set() { sh_ "am start -n $PKG/.DebugControlActivity --es cmd dns --es kind $1 --es server $2" >/dev/null; }
+dns_set() { sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd dns --es kind $1 --es server $2" >/dev/null; }
 dns_set dot 1.1.1.1
 wait_for 15 has_log "DNS server: tls://1.1.1.1:853" || fail "DNS server: the setting was not taken"
 d1="$(http_host example.org)"
@@ -326,7 +436,7 @@ grep -q '^HTTP/1' <<<"$d2" || fail "a DNS server that does not answer: example.n
 grep -q '^HTTP/1' <<<"$d3" || fail "a DNS server that does not answer: www.example.org did not load ($d3)"
 wait_for 15 has_log "Your DNS server tcp://127.0.0.1:9 does not answer" || fail "a DNS server that does not answer: not said in the log ($(applog | grep -i 'dns' | tail -3 | tr '\n' ' '))"
 say "$(applog | grep 'does not answer' | tail -1 | sed 's/.*Your DNS/Your DNS/'); example.net: $d2"
-sh_ "am start -n $PKG/.DebugControlActivity --es cmd dns" >/dev/null
+sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd dns" >/dev/null
 wait_for 15 has_log "DNS server: automatic" || fail "DNS server: automatic again was not taken"
 say "DNS server: automatic again"
 
@@ -353,7 +463,7 @@ for a, b in re.findall(r"(\d+)(?:-(\d+))?", uids.group(1)):
 sys.exit(1)' "$1" <<<"$(sh_ "dumpsys connectivity")"
 }
 vpn_has_uid 2000 || fail "before: the shell's uid 2000 is not in the VPN"
-sh_ "am start -n $PKG/.DebugControlActivity --es cmd exclude --es pkg com.android.shell" >/dev/null
+sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd exclude --es pkg com.android.shell" >/dev/null
 wait_for 20 has_log "The apps that go through Shroudly changed" || fail "the app list change did not renew the VPN interface"
 wait_for 20 eval '! vpn_has_uid 2000' || fail "an app set to skip Shroudly is still in the VPN"
 # Android moves the app's routes and DNS a moment after the VPN's change.
@@ -361,7 +471,7 @@ wait_for 20 eval '! vpn_has_uid 2000' || fail "an app set to skip Shroudly is st
 # own (it has answered 503), not the network's.
 wait_for 30 net_up || fail "an app that skips Shroudly lost its internet ($(http_get))"
 skip="$(http_get)"
-sh_ "am start -n $PKG/.DebugControlActivity --es cmd exclude --es pkg ''" >/dev/null
+sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd exclude --es pkg ''" >/dev/null
 wait_for 20 vpn_has_uid 2000 || fail "back in: the shell's uid 2000 is not in the VPN again"
 wait_for 30 net_up || fail "back through Shroudly, the shell's request failed ($(http_get))"
 back="$(http_get)"
@@ -593,7 +703,7 @@ say "direct HTTP after: $(http_get)"
 # http:// request as the Wi-Fi's proxy sends it is answered; the ad blocker
 # stops a listed name there too; the engine is back on the same port after
 # it stops under the service; Stop closes the port.
-mode() { sh_ "am start -n $PKG/.DebugControlActivity --es cmd mode --es mode $1" >/dev/null; }
+mode() { sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd mode --es mode $1" >/dev/null; }
 # A client that speaks at once, as browsers do (the engine reads a first
 # payload for a moment only).
 via_connect() {
@@ -691,7 +801,7 @@ auto START
 wait_for 15 has_log 'Automation: "start" from another app ignored' || fail "automation: a START was not ignored while automation apps are not allowed"
 sleep 3
 vpn_up && fail "automation: protection came on while automation apps are not allowed"
-sh_ "am start -n $PKG/.DebugControlActivity --es cmd remote --es on true" >/dev/null
+sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd remote --es on true" >/dev/null
 sh_ "input keyevent KEYCODE_HOME" >/dev/null
 clear_log
 auto START
@@ -702,7 +812,7 @@ auto TOGGLE
 wait_for 60 vpn_up || fail "automation: TOGGLE did not turn protection on"
 auto TOGGLE
 wait_for 30 tun_gone || fail "automation: TOGGLE did not turn protection off"
-sh_ "am start -n $PKG/.DebugControlActivity --es cmd remote --es on false" >/dev/null
+sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd remote --es on false" >/dev/null
 say "automation apps: ignored until allowed; then START, STOP and TOGGLE from another app turn protection on and off"
 
 # ── the app's own network cut ────────────────────────────────────────────
@@ -854,22 +964,7 @@ window() {
   fi
 }
 # The links and Share logs are on the About tab, as on the desktop.
-about_tab() { sh_ "am start -W -n $PKG/.MainActivity --es me.codeshare.shroudly.TAB ABOUT" >/dev/null; sleep 2; }
-ui_has() { sh_ "uiautomator dump /sdcard/ui.xml" >/dev/null; grep -q -- "$1" <<<"$(sh_ "cat /sdcard/ui.xml")"; }
-# The rows are at the bottom, more than a small screen shows at once: from
-# the top, a little further down each time until the text is on screen. The
-# About tab grew (Logs, Follow, donations): on API 28's small screen ten
-# steps no longer reached "Release notes", so up to thirty.
-ui_seek() {
-  local i
-  for _ in 1 2 3; do sh_ "input swipe 160 150 160 600 200" >/dev/null; done
-  for i in $(seq 1 30); do
-    ui_has "$1" && return 0
-    sh_ "input swipe 160 450 160 250 400" >/dev/null
-    sleep 1
-  done
-  return 1
-}
+about_tab() { sh_ "am start -W -f 0x34000000 -n $PKG/.MainActivity --es me.codeshare.shroudly.TAB ABOUT" >/dev/null; sleep 2; }
 # A phone proxy where nothing runs (a proxy app that has gone): the window
 # says so, with a way to Wi-Fi settings.
 sh_ "settings put global http_proxy 127.0.0.1:1" >/dev/null
@@ -895,12 +990,6 @@ say "installed by Google Play: no GitHub update check, links the source code ins
 # "Share logs": the row is there; it says first who to send the log to and
 # that it names the sites (with the choice to leave them out), then opens
 # Android's share sheet.
-# The middle of the first node in the last dump whose attributes match $1.
-ui_center() {
-  local bounds
-  bounds="$(grep -o "$1"'[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' <<<"$(sh_ "cat /sdcard/ui.xml")" | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' | head -1)"
-  sed 's/\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]/\1 \2 \3 \4/' <<<"$bounds" | awk '{ print int(($1+$3)/2), int(($2+$4)/2) }'
-}
 wait_for 40 ui_seek 'text="Share logs"' || fail "no Share logs row"
 sh_ "input tap $(ui_center 'text="Share logs"')" >/dev/null
 # The dialog: its message, and the button that leaves the sites out (by id:
@@ -925,52 +1014,72 @@ wait_for 20 has_log "Updates: " || fail "the tile's long press did not open Shro
 sh_ "am force-stop $PKG" >/dev/null
 say "a long press on the Quick Settings tile opens Shroudly's window"
 
-# ── Screenshots for a layout review (SHROUDLY_SHOTS=1) ─────────────────────
-# Protection on, then the main screen (top and scrolled), Settings,
-# Connections and Follow on a small phone, a usual phone and a tablet, in
-# English, Turkish, Persian (right to left) and German, in the phone's light
-# and dark look (the app follows it), and with large text.
-# Pictures only: nothing is checked here (android/smoke-out/shots).
-if [ "${SHROUDLY_SHOTS:-0}" = 1 ]; then
-  out="$(dirname "$0")/../smoke-out/shots"; mkdir -p "$out"
-  ctl start; sleep 8
-  shot() { sleep 2; adb_ exec-out screencap -p > "$out/$1.png" 2>/dev/null || true; }
-  tap_id() { ui_has "resource-id=\"$PKG:id/$1\"" || return 1; sh_ "input tap $(ui_center "resource-id=\"$PKG:id/$1\"")" >/dev/null; sleep 2; }
-  scroll_down() { sh_ "input swipe 540 1500 540 400 400" >/dev/null; }
-  for size in "720x1280:320" "1080x2400:420" "1600x2560:320"; do
-    sh_ "wm size ${size%%:*}; wm density ${size##*:}" >/dev/null
-    for look in no yes; do
-    sh_ "cmd uimode night $look" >/dev/null 2>&1
-    for lang in en tr fa de; do
-      sh_ "cmd locale set-app-locales $PKG --locales $lang" >/dev/null 2>&1
-      sh_ "am force-stop $PKG" >/dev/null; ctl start; sleep 4
-      sh_ "cmd statusbar collapse" >/dev/null 2>&1
-      sh_ "am start -W -n $PKG/.MainActivity" >/dev/null; tag="${size%%:*}-$lang-$([ $look = yes ] && echo dark || echo light)"
-      shot "$tag-main"; scroll_down; shot "$tag-main-scrolled"
-      # The other tabs of the bottom bar (Statistics, Logs), then back.
-      tap_id "tabStats" && shot "$tag-stats"
-      tap_id "tabRoutes" && shot "$tag-routes"
-      tap_id "tabLogs" && shot "$tag-logs"
-      tap_id "tabProtection"
-      # The other screens are not exported: opened from the window, as a person would.
-      tap_id "connectionsTile" && shot "$tag-connections"; sh_ "input keyevent KEYCODE_BACK" >/dev/null; sleep 1
-      ui_seek "resource-id=\"$PKG:id/followRow\"" && tap_id "followRow" && shot "$tag-follow"; sh_ "input keyevent KEYCODE_BACK" >/dev/null; sleep 1
-      # Back to the top with swipes from the middle: one from the top edge
-      # pulls the notification shade down on Android 15 and later, where the
-      # window is drawn under the status bar.
-      for _ in 1 2 3; do sh_ "input swipe 160 500 160 1100 200" >/dev/null; done
-      sh_ "cmd statusbar collapse" >/dev/null 2>&1
-      tap_id "settingsTop" && shot "$tag-settings"; sh_ "input keyevent KEYCODE_BACK" >/dev/null; sleep 1
+# ── a window that crashes as it opens (StartCrash, issue #165) ───────────
+# Twice in a row: the next start shows the bare screen with what happened,
+# and "Try again" there opens the window. Android's own "keeps stopping"
+# dialogs are kept away meanwhile.
+sh_ "settings put global hide_error_dialogs 1; am force-stop $PKG" >/dev/null
+for _ in 1 2; do sh_ "am start -n $PKG/.MainActivity --es crash 1" >/dev/null; sleep 4; done
+sh_ "am start -W -n $PKG/.MainActivity" >/dev/null
+wait_for 20 ui_has 'start crash test' || fail "after two crashes at the start, the window does not say what happened"
+ui_has 'text="Share logs"' || ui_has 'text="SHARE LOGS"' || fail "the start-crash screen has no Share logs"
+sh_ "am force-stop $PKG; am start -W -n $PKG/.MainActivity" >/dev/null
+wait_for 20 ui_has 'start crash test' || fail "the start-crash screen did not come again before Try again"
+b="$(sh_ "cat /sdcard/ui.xml" | tr '>' '\n' | grep -i 'text="Try again"' | sed -n 's/.*bounds="\[\([0-9]*\),\([0-9]*\)\]\[\([0-9]*\),\([0-9]*\)\]".*/\1 \2 \3 \4/p' | head -1)"
+[ -n "$b" ] || fail "the start-crash screen has no Try again"
+read -r x1 y1 x2 y2 <<<"$b"
+sh_ "input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))" >/dev/null
+wait_for 20 eval '! ui_has "start crash test"' || fail "Try again did not open the window"
+sh_ "settings delete global hide_error_dialogs" >/dev/null
+say "two crashes at the start: what happened is shown and can be shared, and Try again opens the window"
+
+# ── Screenshots for a layout review (take_shots) ──────────────────────────
+if [ "${SHROUDLY_SHOTS:-0}" = 1 ]; then ctl start; sleep 8; take_shots; fi
+
+# ── the APK people download (--release) ─────────────────────────────────
+# Everything above is the debug build; what is released has been through R8
+# (minified, resources shrunk), and nothing else opens it before a release
+# (issue #165: a phone where the app closes as it opens). Signed here with a
+# throwaway key: every page opened, in both looks, and it must stay up.
+if [ -n "$RELEASE" ]; then
+  tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+  ks="$OUT/release-test.jks"; rm -f "$ks"
+  keytool -genkeypair -keystore "$ks" -storepass android -keypass android -alias t -keyalg RSA -keysize 2048 -validity 30 -dname CN=test >/dev/null 2>&1 || fail "no throwaway key for the release APK"
+  "$tools/apksigner" sign --ks "$ks" --ks-pass pass:android --out "$OUT/release-test.apk" "$RELEASE" || fail "the release APK could not be signed"
+  rm -f "$ks"
+  adb_ uninstall "$PKG" >/dev/null 2>&1 || true
+  adb_ install -g "$OUT/release-test.apk" >/dev/null || fail "the release APK did not install"
+  adb_ logcat -b crash -c >/dev/null 2>&1 || true
+  # Read whole first: grep -q on a pipe can end the writer early.
+  for look in no yes; do
+    sh_ "cmd uimode night $look" >/dev/null 2>&1 || true
+    for t in PROTECTION ROUTES STATS LOGS ABOUT; do
+      sh_ "am start -W -f 0x34000000 -n $PKG/.MainActivity --es me.codeshare.shroudly.TAB $t" >/dev/null; sleep 2
+      ! crashed || { adb_ logcat -b crash -d | tail -40; fail "the release APK crashed on its $t page (night: $look)"; }
+      [ -n "$(sh_ "pidof $PKG")" ] || fail "the release APK is not running after opening its $t page (night: $look)"
     done
-    done
+    sh_ "am force-stop $PKG" >/dev/null
   done
-  sh_ "cmd uimode night no" >/dev/null 2>&1
-  sh_ "wm size 1080x2400; wm density 420; settings put system font_scale 1.3" >/dev/null
-  sh_ "cmd locale set-app-locales $PKG --locales en" >/dev/null 2>&1
-  sh_ "am force-stop $PKG" >/dev/null; ctl start; sleep 4
-  sh_ "am start -W -n $PKG/.MainActivity" >/dev/null; shot "large-text-main"; scroll_down; shot "large-text-main-scrolled"
-  sh_ "settings put system font_scale 1.0; wm size reset; wm density reset" >/dev/null
-  say "screenshots in $out: $(ls "$out" | wc -l | tr -d ' ')"
+  sh_ "cmd uimode night no" >/dev/null 2>&1 || true
+  # The glass look too (Settings has it; set here in the app's own file, as
+  # root: these images allow it).
+  prefs="/data/data/$PKG/shared_prefs/settings.xml"
+  adb_ root >/dev/null 2>&1 || true; sleep 3; adb_ wait-for-device
+  if [ "$(sh_ "id -u")" = 0 ] && grep -q '</map>' <<<"$(sh_ "cat $prefs")"; then
+    # Written back into the same file: it stays the app's own.
+    sh_ "am force-stop $PKG; sed '/name=\"surface\"/d; s#</map>#<string name=\"surface\">glass</string></map>#' $prefs > /data/local/tmp/s.xml; cat /data/local/tmp/s.xml > $prefs; rm /data/local/tmp/s.xml" >/dev/null
+    grep -q '"surface">glass' <<<"$(sh_ "cat $prefs")" || fail "the glass look could not be set: $(sh_ "cat $prefs" | head -5)"
+    for t in PROTECTION ROUTES STATS LOGS ABOUT; do
+      sh_ "am start -W -f 0x34000000 -n $PKG/.MainActivity --es me.codeshare.shroudly.TAB $t" >/dev/null; sleep 2
+      ! crashed || { adb_ logcat -b crash -d | tail -40; fail "the release APK crashed on its $t page in the glass look"; }
+      [ -n "$(sh_ "pidof $PKG")" ] || fail "the release APK is not running after opening its $t page in the glass look"
+    done
+    say "the release APK in the glass look: every page opens"
+  else
+    say "the release APK in the glass look: not tried (this image gives no root, or no settings file yet)"
+  fi
+  rm -f "$OUT/release-test.apk"
+  say "the release APK opens and stays up on every page, light and dark"
 fi
 
 say "PASSED ($ABI, API $API)"

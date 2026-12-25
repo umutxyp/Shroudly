@@ -31,6 +31,8 @@
 "appleUpdateTitle" = "更新 Shroudly";
 "appleVpnNotSigned" = "此 Shroudly 副本的签名没有 Apple 的 VPN 权限，因此 iOS 不允许它启动 VPN，也从不询问。用免费 Apple ID 签名的副本（AltStore、SideStore、Sideloadly 等）永远没有这项权限。请用 TrollStore 安装，或用付费的 Apple 开发者账号签名。";
 "appleVpnRevoked" = "保护已被系统关闭，通常是因为开启了另一个 VPN 应用。";
+"autoRowDesc" = "对每个网站都有效的方式";
+"autoRowTitle" = "自动";
 "bypassed" = "已绕过";
 "connections" = "连接";
 "connsAllow" = "允许";
@@ -176,6 +178,7 @@
 "powerStart" = "开始";
 "powerStop" = "停止";
 "protected" = "已受保护";
+"recentSites" = "最近的网站";
 "rememberedDesc" = "保护开始以来打开的网站,以及每个网站走的方式。";
 "rememberedEmpty" = "还没有网站需要 Shroudly。打开一个网站,它会显示在这里。";
 "rememberedTitle" = "按方式分的网站";
@@ -232,7 +235,12 @@
 "siteListHint" = "每行一个域名。子域名自动包含（discord.com 也涵盖 cdn.discord.com）。";
 "siteListLabel" = "通过 Shroudly 的网站";
 "siteOpenNow" = "正在打开";
+"sitesAll" = "全部";
+"sitesBypassed" = "已解除封锁";
+"sitesConnections" = "连接";
+"sitesNoneMatch" = "没有匹配的网站。";
 "sitesOpenFrom" = "网站从这里打开";
+"sitesSearch" = "搜索网站";
 "sitesSeeIp" = "网站看到的地址";
 "sitesTor" = "Tor";
 "snowflakeCounts" = "正在帮助：{now} · 开启以来：{total}";
@@ -290,8 +298,8 @@
 "upload" = "上传";
 "uptime" = "运行时长";
 "versionLabel" = "版本 {version}";
-"whatsNewApple" = "地图以热力图按国家和城市显示 Shroudly 此刻在哪些地方打开：只有数字，不含任何人的信息。";
-"whatsNewMac" = "地图以热力图按国家和城市显示 Shroudly 此刻在哪些地方打开：只有数字，不含任何人的信息。";
+"whatsNewApple" = "地图用你的语言标出国名，并以绿色显示此刻每个国家有多少人打开着 Shroudly：只有数字，不含任何人的信息。\n你的圆点现在位于你所在的城市，而不是国家的中央。\n可以用手指拖动和缩放地图；双击即可复位。\n液态玻璃重新打造：每个页面下方都是地图，菜单、卡片和面板是浮在其上的玻璃板。\niPad：网站列表、地图和菜单并排显示。";
+"whatsNewMac" = "地图用你的语言标出国名，并以绿色显示此刻每个国家有多少人打开着 Shroudly：只有数字，不含任何人的信息。\n你的圆点现在位于你所在的城市，而不是国家的中央。\n可以用鼠标、滚轮或手指拖动和缩放地图；双击即可复位。\n液态玻璃重新打造：每个页面下方都是地图，菜单、卡片和面板是浮在其上的玻璃板。\n窗口现在以宽布局打开：网站列表、地图和菜单并排显示，并按你上次设定的大小打开。";
 "whatsNewOk" = "知道了";
 "whatsNewTitle" = "{version} 的新内容";
 "youAreIn" = "你在这里";

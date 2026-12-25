@@ -119,7 +119,6 @@ struct RoutesView: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .panel(14)
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.line, lineWidth: 1))
     }
 
     private func row(_ r: ConnRow) -> some View {
@@ -221,7 +220,6 @@ private struct RouteCard: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .panel(14)
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.line, lineWidth: 1))
         .opacity(dim ? 0.72 : 1)
     }
 }

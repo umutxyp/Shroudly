@@ -31,6 +31,8 @@
 "appleUpdateTitle" = "Shroudly'ni yangilang";
 "appleVpnNotSigned" = "Shroudly’ning bu nusxasi Apple’ning VPN uchun ruxsatisiz imzolangan, shuning uchun iOS unga VPN ishga tushirishga ruxsat bermaydi va umuman soʻramaydi. Bepul Apple ID bilan imzolangan nusxalarda (AltStore, SideStore, Sideloadly va shunga oʻxshashlar) bu ruxsat hech qachon boʻlmaydi. Uni TrollStore bilan oʻrnating yoki pullik Apple dasturchi hisobi bilan imzolang.";
 "appleVpnRevoked" = "Himoya tizim tomonidan oʻchirildi, odatda boshqa VPN ilovasi yoqilgani uchun.";
+"autoRowDesc" = "Har bir sayt uchun ishlaydigan yoʻl";
+"autoRowTitle" = "Avtomatik";
 "bypassed" = "Chetlab oʻtilgan";
 "connections" = "Ulanishlar";
 "connsAllow" = "Ruxsat berish";
@@ -176,6 +178,7 @@
 "powerStart" = "Boshlash";
 "powerStop" = "Toʻxtatish";
 "protected" = "Himoyalangan";
+"recentSites" = "Soʻnggi saytlar";
 "rememberedDesc" = "Himoya boshlanganidan beri ochilgan saytlar va har birining yoʻli.";
 "rememberedEmpty" = "Hozircha hech bir saytga Shroudly kerak boʻlmadi. Saytni oching, u shu yerda koʻrinadi.";
 "rememberedTitle" = "Yoʻl boʻyicha saytlar";
@@ -232,7 +235,12 @@
 "siteListHint" = "Har bir qatorga bitta domen. Subdomenlar avtomatik qoʻshiladi (discord.com yozilsa, cdn.discord.com ham kiradi).";
 "siteListLabel" = "Shroudly orqali oʻtadigan saytlar";
 "siteOpenNow" = "hozir ochiq";
+"sitesAll" = "Hammasi";
+"sitesBypassed" = "Blokdan ochilgan";
+"sitesConnections" = "Ulanishlar";
+"sitesNoneMatch" = "Mos sayt yoʻq.";
 "sitesOpenFrom" = "Saytlar shu yerdan ochiladi";
+"sitesSearch" = "Sayt qidirish";
 "sitesSeeIp" = "Saytlar koʻradigan manzil";
 "sitesTor" = "Tor";
 "snowflakeCounts" = "Hozir yordam berilmoqda: {now} · Yoqilgandan beri: {total}";
@@ -290,8 +298,8 @@
 "upload" = "Yuklash";
 "uptime" = "Ish vaqti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Xarita Shroudly hozir qayerlarda ochiqligini mamlakat va shahar bo‘yicha issiqlik xaritasi qilib ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.";
-"whatsNewMac" = "Xarita Shroudly hozir qayerlarda ochiqligini mamlakat va shahar bo‘yicha issiqlik xaritasi qilib ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.";
+"whatsNewApple" = "Xarita mamlakatlar nomini sizning tilingizda yozadi va har birida hozir nechta odamda Shroudly ochiqligini yashil rangda ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.\nNuqtangiz endi mamlakat o‘rtasida emas, o‘z shahringizda.\nXaritani barmoq bilan surish va yaqinlashtirish mumkin; ikki marta tegilsa, joyiga qaytadi.\nSuyuq shisha qaytadan yasaldi: xarita har bir sahifa ostida turadi, menyu, kartalar va panellar esa uning ustidagi shisha plitalardir.\niPad: saytlar ro‘yxati, xarita va menyu yonma-yon.";
+"whatsNewMac" = "Xarita mamlakatlar nomini sizning tilingizda yozadi va har birida hozir nechta odamda Shroudly ochiqligini yashil rangda ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.\nNuqtangiz endi mamlakat o‘rtasida emas, o‘z shahringizda.\nXaritani sichqoncha, g‘ildirak yoki barmoq bilan surish va yaqinlashtirish mumkin; ikki marta bosilsa, joyiga qaytadi.\nSuyuq shisha qaytadan yasaldi: xarita har bir sahifa ostida turadi, menyu, kartalar va panellar esa uning ustidagi shisha plitalardir.\nOyna endi keng ochiladi: saytlar ro‘yxati, xarita va menyu yonma-yon. U oxirgi berilgan o‘lchamda ochiladi.";
 "whatsNewOk" = "Tushunarli";
 "whatsNewTitle" = "{version} versiyasida yangiliklar";
 "youAreIn" = "Siz shu yerdasiz";

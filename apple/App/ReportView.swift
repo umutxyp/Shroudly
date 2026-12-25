@@ -20,8 +20,10 @@ struct ReportView: View {
     // What the main screen shows about the network (own server down, only
     // the country's network, the exit country): in the report too.
     @ObservedObject var watch: NetworkWatch
-    @State private var fields = Report.Fields()
-    @State private var agree = false
+    // What is typed stays while another page is looked at (Drafts.swift).
+    @ObservedObject private var drafts = Drafts.shared
+    private var fields: Report.Fields { drafts.report }
+    private var agree: Bool { drafts.reportAgree }
     @State private var sending = false
     @State private var sentRef: String?
     @State private var failure: String?
@@ -40,6 +42,7 @@ struct ReportView: View {
 
     var body: some View {
         Form {
+        Group {
             Section {
                 Text(tr("reportIntro"))
                 Text(tr("reportSendDesc")).font(.footnote).foregroundStyle(Theme.secondaryText)
@@ -60,7 +63,7 @@ struct ReportView: View {
                     TextField(tr("reportWhat"), text: Binding(get: { fields.what }, set: { v in
                         var u = String.UnicodeScalarView()
                         u.append(contentsOf: v.unicodeScalars.prefix(Report.whatMax))
-                        fields.what = String(u)
+                        drafts.report.what = String(u)
                     }), axis: .vertical)
                     .lineLimit(5...12)
                     Text(tr("reportWhatHint")).font(.footnote).foregroundStyle(Theme.secondaryText)
@@ -75,8 +78,8 @@ struct ReportView: View {
                     Text(tr("reportWhat"))
                 }
                 Section {
-                    TextField(tr("reportSite"), text: $fields.site)
-                    TextField(tr("reportContact"), text: $fields.contact)
+                    TextField(tr("reportSite"), text: $drafts.report.site)
+                    TextField(tr("reportContact"), text: $drafts.report.contact)
                         #if os(iOS) || os(tvOS)
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
@@ -90,7 +93,7 @@ struct ReportView: View {
                 // link away. The provider and the country are never asked:
                 // the report server takes them from the connection.
                 Section {
-                    Toggle(tr("reportAgree"), isOn: $agree)
+                    Toggle(tr("reportAgree"), isOn: $drafts.reportAgree)
                     WebLink(url: Self.privacy) { Text(tr("androidPrivacyPolicy")) }
                 }
                 Section {
@@ -133,9 +136,10 @@ struct ReportView: View {
                 }
             }
         }
+        .glassRows()
+        }
         .formStyle(.grouped)
         .listBackgroundHidden()
-        .background(Theme.background)
         #if os(tvOS)
         // Apple TV: the page's name is on its left (TVPage), not over it.
         .navigationTitle("")
@@ -143,9 +147,9 @@ struct ReportView: View {
         .navigationTitle(tr("reportTitle"))
         #endif
         #if os(iOS)
-        // iPad: the form sits in the middle (pageWidth); a large title on the
-        // left edge stood apart from it.
-        .navigationBarTitleDisplayMode(UIDevice.current.userInterfaceIdiom == .pad ? .inline : .automatic)
+        // Small, on the bar: large it was cut off in most languages, and on
+        // an iPad stood apart from the form in the middle (pageWidth).
+        .navigationBarTitleDisplayMode(.inline)
         #endif
     }
 
@@ -219,6 +223,8 @@ struct ReportView: View {
         case .sent(let ref):
             Report.record(ref)
             sentRef = ref
+            drafts.report = Report.Fields()
+            drafts.reportAgree = false
         case .failed(let e, let limit):
             switch e {
             case "rate": failure = rateText(limit)

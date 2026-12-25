@@ -16,7 +16,7 @@ const page = read('app', 'page.js');
 const panel = read('components', 'ControlPanel.js');
 
 // The map design (2.7.15): Start / Stop under the place, as in the mock-up.
-t.ok(/<button type="button" data-power data-tour="power"[\s\S]{0,200}onClick=\{onClick\}[\s\S]{0,200}aria-label=\{powerLabel\}/.test(panel)
+t.ok(/<button type="button" data-power data-map-over data-tour="power"[\s\S]{0,200}onClick=\{onClick\}[\s\S]{0,200}aria-label=\{powerLabel\}/.test(panel)
   && /t\('powerStop'\) : t\('powerStart'\)/.test(panel),
   'the button starts and stops, with a name for screen readers, and the tour points at it');
 t.ok(!/supportTitle|onSupport/.test(panel), 'no support link on the Protection screen (the B design)');

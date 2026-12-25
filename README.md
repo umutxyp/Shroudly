@@ -1232,6 +1232,10 @@ Shroudly does not collect personal data; the only personal data that ever reache
     on; our server reads the city's name and its rough position (rounded to
     a tenth of a degree, about 10 km), and does not read the address. A connection
     that comes out in another country (your own server) is put on no city.
+  - From 2.7.18 the answer to your app's own count carries that same city back
+    to it, so that your dot on your own map is on your city and not in the
+    middle of the country. Only your app gets it, keeps it on your device for
+    that dot, and does not take it while your own server is in between.
   - Country and city are held only in the server's memory, beside the random
     id, while the app is counted, and are gone with it: at once when
     protection is stopped or the app quits, and otherwise within minutes. They

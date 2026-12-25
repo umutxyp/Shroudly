@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">การป้องกันหยุดทำงานเพราะ Shroudly เชื่อมต่ออินเทอร์เน็ตบนเครือข่ายนี้ไม่ได้ แอปของคุณจึงเชื่อมต่อโดยตรงอยู่ในขณะนี้</string>
     <string name="androidNoNetwork">ไม่มีเครือข่าย: Shroudly เปิดอยู่และกำลังรอ Wi-Fi หรืออินเทอร์เน็ตมือถือ</string>
     <string name="androidNotificationsOff">การแจ้งเตือนปิดอยู่ Shroudly จึงบอกคุณไม่ได้เมื่อการป้องกันหยุดทำงานหรือต้องแตะเพื่อเปิดกลับมา</string>
-    <string name="androidOffHint">แตะวงกลมเพื่อเปิดเว็บไซต์และแอปที่ถูกบล็อก</string>
+    <string name="androidOffHint">แตะ “เริ่ม”เพื่อเปิดเว็บไซต์และแอปที่ถูกบล็อก</string>
     <string name="androidOtherVpn">มี VPN อื่นเปิดอยู่ Android อนุญาตให้ใช้ VPN ได้ทีละตัว การเปิด Shroudly จึงจะตัดการเชื่อมต่อ VPN นั้น หากต้องการเก็บไว้ ให้ใช้พร็อกซีเท่านั้น</string>
     <string name="androidPrivacyPolicy">นโยบายความเป็นส่วนตัว</string>
     <string name="androidProtectionLost">การป้องกันหยุดทำงานเนื่องจากเกิดข้อผิดพลาด แอปของคุณจึงเชื่อมต่อโดยตรงอยู่ในขณะนี้ เปิด Shroudly เพื่อเริ่มการป้องกันอีกครั้ง</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android ไม่ได้เริ่ม VPN ของ Shroudly รีสตาร์ทโทรศัพท์แล้วลองอีกครั้ง บน Xiaomi, Redmi และ POCO ให้เปิด «เริ่มอัตโนมัติ» สำหรับ Shroudly ด้วย (การตั้งค่า → แอป → Shroudly)</string>
     <string name="androidVpnBlocked">Android ไม่ได้ขอสิทธิ์ VPN: มีแอป VPN อื่นตั้งเป็น VPN แบบเปิดตลอดเวลา หรือโทรศัพท์นี้ไม่อนุญาตให้เปลี่ยน VPN ปิดเปิดตลอดเวลาของแอปนั้นในการตั้งค่า VPN ของ Android หรือใช้พร็อกซีเท่านั้น ซึ่งจะคง VPN อื่นไว้</string>
     <string name="androidVpnDenied">Shroudly ต้องได้รับสิทธิ์ VPN เพื่อส่งผ่านการเชื่อมต่อของแอปต่างๆ ของคุณ</string>
-    <string name="androidVpnDeniedHere">Shroudly ต้องได้รับสิทธิ์ VPN เพื่อส่งผ่านการเชื่อมต่อของแอปต่างๆ ของคุณ แตะวงกลม แล้วเลือกตกลงเมื่อ Android ถาม</string>
+    <string name="androidVpnDeniedHere">Shroudly ต้องได้รับสิทธิ์ VPN เพื่อส่งผ่านการเชื่อมต่อของแอปต่างๆ ของคุณ แตะ “เริ่ม” แล้วเลือกตกลงเมื่อ Android ถาม</string>
     <string name="androidVpnRevoked">Android ปิดการป้องกันแล้ว ซึ่งมักเป็นเพราะมีการเปิดแอป VPN อื่น</string>
     <string name="androidVpnSettings">การตั้งค่า VPN</string>
     <string name="androidWifiProxyDead">พร็อกซีของเครือข่ายนี้ตั้งเป็น {addr} แต่ไม่มีอะไรทำงานอยู่ที่นั่น แอปที่ใช้พร็อกซีนี้ (รวมถึง Chrome) จึงเชื่อมต่อไม่ได้ ในการตั้งค่า Wi-Fi ให้เปิดเครือข่ายนี้แล้วตั้งพร็อกซีเป็น ไม่มี</string>
@@ -117,6 +117,8 @@
     <string name="appSection">แอปพลิเคชัน</string>
     <string name="autoRawBlocked">เครือข่ายนี้หยุดการเชื่อมต่อของ {app} และไม่มีเทคนิคใดของ Shroudly ผ่านได้ ให้ใช้การตั้งค่าพร็อกซีของ {app} เองหรือ VPN</string>
     <string name="autoRawUnreachable">{app} เข้าถึงเซิร์ฟเวอร์ของตัวเองไม่ได้: เครือข่ายนี้บล็อกที่อยู่ของเซิร์ฟเวอร์เหล่านั้น และ Shroudly เลี่ยงสิ่งนี้ไม่ได้หากไม่มีเซิร์ฟเวอร์ที่อยู่ที่อื่น ให้ใช้การตั้งค่าพร็อกซีของ {app} เองหรือ VPN</string>
+    <string name="autoRowDesc">ทางที่ใช้ได้ สำหรับแต่ละเว็บไซต์</string>
+    <string name="autoRowTitle">อัตโนมัติ</string>
     <string name="bypassed">เลี่ยงการบล็อกแล้ว</string>
     <string name="connections">การเชื่อมต่อ</string>
     <string name="connsAdAllow">ให้ผ่าน</string>
@@ -146,6 +148,7 @@
     <string name="connsTorName">ส่ง {host} ผ่าน Tor</string>
     <string name="copyLogs">คัดลอกบันทึก</string>
     <string name="dataTransferred">ข้อมูลที่รับส่ง</string>
+    <string name="discordTryAgain">ลองอีกครั้ง</string>
     <string name="dnsAroundAndroid">มีสิ่งอื่นในอุปกรณ์นี้ตอบการค้นหาชื่อของแอป (DNS ส่วนตัวหรือแอป DNS) แอปที่ถูกบล็อกจึงอาจเปิดไม่ได้ ไปที่ การตั้งค่า → เครือข่าย → DNS ส่วนตัว แล้วเลือกปิดหรืออัตโนมัติ ปิดแอป DNS แล้วเริ่ม Shroudly ใหม่</string>
     <string name="dnsErrorEmpty">พิมพ์ที่อยู่ของเซิร์ฟเวอร์ เช่น {example}</string>
     <string name="dnsErrorHost">นี่ไม่ใช่ที่อยู่ IP หรือชื่อเซิร์ฟเวอร์ พิมพ์แบบ {example}</string>
@@ -207,6 +210,7 @@
     <string name="liteOfferTitle">{host} ยังถูกบล็อกอยู่ที่นี่</string>
     <string name="logAll">ทั้งหมด</string>
     <string name="logEntries">รายการ: {count}</string>
+    <string name="logError">ข้อผิดพลาด</string>
     <string name="logoAccent">สีตามไอคอน</string>
     <string name="logoAccentDesc">สีของแอปจะเข้ากับไอคอนที่เลือก การเลือกสีด้านบนจะปิดตัวเลือกนี้</string>
     <string name="logoChoice">โลโก้</string>
@@ -273,6 +277,7 @@
     <string name="powerStop">หยุด</string>
     <string name="protected_">ได้รับการป้องกัน</string>
     <string name="protectionStopped">หยุดการป้องกันแล้ว</string>
+    <string name="recentSites">เว็บไซต์ล่าสุด</string>
     <string name="rememberedDesc">เว็บไซต์ที่เปิดตั้งแต่เริ่มการป้องกัน และทางที่แต่ละเว็บไซต์ใช้</string>
     <string name="rememberedEmpty">ยังไม่มีเว็บไซต์ใดต้องใช้ Shroudly เปิดสักเว็บไซต์ แล้วจะแสดงที่นี่</string>
     <string name="rememberedTitle">เว็บไซต์ตามทาง</string>
@@ -337,7 +342,12 @@
     <string name="siteListHint">หนึ่งโดเมนต่อหนึ่งบรรทัด รวมโดเมนย่อยให้โดยอัตโนมัติ (discord.com ครอบคลุม cdn.discord.com ด้วย)</string>
     <string name="siteListLabel">เว็บไซต์ที่ส่งผ่าน Shroudly</string>
     <string name="siteOpenNow">เปิดอยู่ตอนนี้</string>
+    <string name="sitesAll">ทั้งหมด</string>
+    <string name="sitesBypassed">ปลดบล็อกแล้ว</string>
+    <string name="sitesConnections">การเชื่อมต่อ</string>
+    <string name="sitesNoneMatch">ไม่มีเว็บไซต์ที่ตรงกัน</string>
     <string name="sitesOpenFrom">เว็บไซต์เปิดจากที่นี่</string>
+    <string name="sitesSearch">ค้นหาเว็บไซต์</string>
     <string name="sitesSeeIp">ที่อยู่ที่เว็บไซต์เห็น</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">ช่วยผู้คนในประเทศที่มีการเซ็นเซอร์</string>
@@ -408,7 +418,7 @@
     <string name="upload">อัปโหลด</string>
     <string name="uptime">เวลาทำงาน</string>
     <string name="versionLabel">เวอร์ชัน {version}</string>
-    <string name="whatsNewAndroid">แผนที่แสดงว่าตอนนี้ Shroudly เปิดอยู่ที่ไหนบ้าง เป็นแผนที่ความร้อนตามประเทศและเมือง: มีแค่ตัวเลข ไม่มีข้อมูลของใคร</string>
+    <string name="whatsNewAndroid">บนโทรศัพท์รุ่นใหม่ (Android 16 และ 17) แอปปิดเองทันทีที่เปิด ตอนนี้เปิดได้แล้ว\nแผนที่เขียนชื่อประเทศเป็นภาษาของคุณ และแสดงเป็นสีเขียวว่าตอนนี้แต่ละประเทศมีกี่คนที่เปิด Shroudly อยู่: มีแค่ตัวเลข ไม่มีข้อมูลของใคร\nจุดของคุณอยู่ที่เมืองของคุณเองแล้ว ไม่ใช่กลางประเทศ\nลากและซูมแผนที่ได้ด้วยนิ้ว แตะสองครั้งเพื่อกลับตำแหน่งเดิม\nเอฟเฟกต์กระจกทำขึ้นใหม่: แผนที่อยู่ใต้ทุกหน้า ส่วนเมนู การ์ด และแผงเป็นแผ่นกระจกที่อยู่เหนือแผนที่\nแท็บเล็ต: รายการเว็บไซต์ แผนที่ และเมนูอยู่เคียงกัน</string>
     <string name="whatsNewOk">เข้าใจแล้ว</string>
     <string name="whatsNewTitle">มีอะไรใหม่ใน {version}</string>
     <string name="youAreIn">คุณอยู่ที่นี่</string>

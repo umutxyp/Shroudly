@@ -196,6 +196,12 @@ function viaProxy(p, host, port) {
 
 /* The 16 bytes of an IPv6 address. */
 function ip6Bytes(a) {
+  // An IPv4 address written at the end (::ffff:1.1.1.1): as its two groups.
+  const v4 = /(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(a);
+  if (v4) {
+    const [w, x, y, z] = v4.slice(1).map(Number);
+    a = `${a.slice(0, v4.index)}${((w << 8) | x).toString(16)}:${((y << 8) | z).toString(16)}`;
+  }
   const halves = a.split('::');
   const l = halves[0] ? halves[0].split(':') : [];
   const r = halves.length > 1 && halves[1] ? halves[1].split(':') : [];
@@ -455,7 +461,7 @@ class CustomDns {
     if (kind === 'dot') return new Framed(await this.tls(await connect(true), undefined));
     const sock = await this.tls(await connect(true), ['h2', 'http/1.1']);
     if (sock.alpnProtocol !== 'h2') { this.h1Only = true; return { h1: sock }; }
-    const sess = http2.connect(`https://${this.spec.host}`, { createConnection: () => sock });
+    const sess = http2.connect(`https://${isIp(this.spec.host) && this.spec.host.includes(':') ? `[${this.spec.host}]` : this.spec.host}`, { createConnection: () => sock });
     sess.on('error', () => {});
     sess.setTimeout(IDLE_MS, () => sess.close());
     return sess;

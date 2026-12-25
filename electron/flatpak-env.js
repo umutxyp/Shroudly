@@ -20,14 +20,18 @@
  * environment it outlives a logout and a restart. A value left pointing at a
  * proxy that is gone would leave those programs with no internet, so:
  *   - every value is marked as ours (MARK), and only marked values are removed;
- *   - it is taken out when the mode goes off and when Shroudly quits, and
- *     app-env's recovery takes out what a Shroudly that died left behind;
+ *   - it is taken out when the mode goes off and when Shroudly quits; which
+ *     programs have it is kept in a file (stateFile), so what a Shroudly that
+ *     died left behind is taken out by its watchdog, or by the next start
+ *     (recoverSync);
  *   - removal is checked. Where `--unset-env` is not understood (flatpak
  *     before 1.12), the value is emptied instead, which programs read as no
  *     proxy — so the worst case still leaves them working.
  */
 
 const { execFile, execFileSync } = require('child_process');
+const fs = require('fs');
+const { stillOwned, ownerRecord } = require('./app-env');
 
 /* What we set, and the mark that says a value is ours. Both cases: some
  * programs read the lower-case names, some the upper-case ones. */
@@ -76,17 +80,17 @@ function setArgs(app, url) {
   for (const v of PROXY_VARS) a.push(`--env=${v}=${url}`);
   return a;
 }
-function unsetArgs(app) {
+function unsetArgs(app, vars = PROXY_VARS) {
   const a = ['override', '--user', app];
-  for (const v of PROXY_VARS) a.push(`--unset-env=${v}`);
+  for (const v of vars) a.push(`--unset-env=${v}`);
   a.push(`--unset-env=${MARK}`);
   return a;
 }
 /* The fallback where --unset-env is not understood: empty, which programs
  * read as no proxy. */
-function emptyArgs(app) {
+function emptyArgs(app, vars = PROXY_VARS) {
   const a = ['override', '--user', app];
-  for (const v of PROXY_VARS) a.push(`--env=${v}=`);
+  for (const v of vars) a.push(`--env=${v}=`);
   a.push(`--env=${MARK}=`);
   return a;
 }
@@ -97,10 +101,17 @@ function oursIn(env) {
   const mark = env.get(MARK);
   return !!(mark && PROXY_VARS.some((v) => env.get(v) === mark));
 }
-/* Nothing of ours is left (removed, or emptied by the fallback). */
-function cleanedIn(env) {
+/* The names that carry our value: one the user has pointed elsewhere since
+ * is theirs, and stays. */
+function oursOf(env) {
+  const mark = env.get(MARK);
+  return mark ? PROXY_VARS.filter((v) => env.get(v) === mark) : [];
+}
+/* Nothing of ours is left in those names (removed, or emptied by the
+ * fallback). */
+function cleanedIn(env, vars = PROXY_VARS) {
   if (env.get(MARK)) return false;
-  return PROXY_VARS.every((v) => !env.get(v));
+  return vars.every((v) => !env.get(v));
 }
 
 class FlatpakEnv {
@@ -108,8 +119,22 @@ class FlatpakEnv {
     this.exec = opts.run || run;
     this.apps = opts.apps || KNOWN_APPS;
     this.log = opts.log || (() => {});
+    this.stateFile = opts.stateFile || null;
+    this.watch = opts.watch || (() => {});   // told of the state file: the watchdog's
     this.applied = false;
     this.touched = [];
+  }
+
+  /* Which programs have ours, and whose: for the recovery after a crash. */
+  _note(apps) {
+    if (!this.stateFile) return;
+    try {
+      if (!apps.length) fs.rmSync(this.stateFile, { force: true });
+      else {
+        fs.writeFileSync(this.stateFile, JSON.stringify({ v: 1, ...ownerRecord(), apps }));
+        this.watch(this.stateFile);
+      }
+    } catch {}
   }
 
   /* Is flatpak here at all? */
@@ -136,6 +161,8 @@ class FlatpakEnv {
   async apply(url) {
     const apps = await this.installed();
     const done = [];
+    // Before the first one is changed: a crash half-way is cleaned up too.
+    if (apps.length) this._note(apps);
     for (const app of apps) {
       const env = await this.showEnv(app);
       const mark = env.get(MARK);
@@ -147,6 +174,7 @@ class FlatpakEnv {
     }
     this.touched = done;
     this.applied = done.length > 0;
+    this._note(done);
     return done;
   }
 
@@ -157,21 +185,22 @@ class FlatpakEnv {
     const done = [];
     for (const app of apps) {
       let env = await this.showEnv(app);
-      if (!oursIn(env) && cleanedIn(env)) continue;      // nothing of ours there
-      if (!oursIn(env)) continue;                        // somebody else's: never touched
-      await this.exec('flatpak', unsetArgs(app));
+      const vars = oursOf(env);
+      if (!vars.length) continue;                        // nothing of ours there: somebody else's is never touched
+      await this.exec('flatpak', unsetArgs(app, vars));
       env = await this.showEnv(app);
-      if (!cleanedIn(env)) {
+      if (!cleanedIn(env, vars)) {
         // An older flatpak without --unset-env: empty them instead, so the
         // program reads no proxy rather than a dead one.
-        await this.exec('flatpak', emptyArgs(app));
+        await this.exec('flatpak', emptyArgs(app, vars));
         env = await this.showEnv(app);
       }
-      if (cleanedIn(env)) done.push(app);
+      if (cleanedIn(env, vars)) done.push(app);
       else this.log('warning', `Games and apps: ${app} still has Shroudly's proxy set; run: flatpak override --user --unset-env=https_proxy ${app}`);
     }
     this.touched = [];
     this.applied = false;
+    this._note([]);
     return done;
   }
 }
@@ -189,21 +218,44 @@ FlatpakEnv.availableSync = function availableSync(platform = process.platform, e
 };
 FlatpakEnv.resetAvailable = function resetAvailable() { haveFlatpak = undefined; };
 
+/* Ours taken out of `apps`, and only ours: a proxy the user has set since
+ * for a program stays. Returns the ones that had it. Never throws. */
+function takeOutSync(apps, exec) {
+  const show = (app) => parseShowEnv(String(exec('flatpak', ['override', '--user', '--show', app], { timeout: 5000 })));
+  const done = [];
+  for (const app of apps) {
+    let env;
+    try { env = show(app); } catch { continue; }
+    const vars = oursOf(env);
+    if (!vars.length) continue;
+    done.push(app);
+    try { exec('flatpak', unsetArgs(app, vars), { timeout: 5000, stdio: 'ignore' }); } catch {}
+    try { if (!cleanedIn(show(app), vars)) exec('flatpak', emptyArgs(app, vars), { timeout: 5000, stdio: 'ignore' }); } catch {}
+  }
+  return done;
+}
+
 /* Quitting: take ours out of the programs this run set, and no more, so that
- * a quit stays quick. Anything else of ours is swept up by the next start
- * (clear()). Never throws. */
+ * a quit stays quick. */
 FlatpakEnv.prototype.clearSync = function clearSync(exec = execFileSync) {
   const apps = this.touched.slice();
   this.touched = [];
   this.applied = false;
-  for (const app of apps) {
-    try { exec('flatpak', unsetArgs(app), { timeout: 5000, stdio: 'ignore' }); } catch {}
-    try {
-      const out = String(exec('flatpak', ['override', '--user', '--show', app], { timeout: 5000 }));
-      if (!cleanedIn(parseShowEnv(out))) exec('flatpak', emptyArgs(app), { timeout: 5000, stdio: 'ignore' });
-    } catch {}
-  }
+  takeOutSync(apps, exec);
+  this._note([]);
   return apps;
+};
+
+/* What a Shroudly that ended without quitting left (stateFile). onlyIfDead:
+ * not while the one that wrote it still runs. Returns the programs cleared. */
+FlatpakEnv.recoverSync = function recoverSync({ stateFile, exec = execFileSync } = {}, { onlyIfDead = false } = {}) {
+  let st;
+  try { st = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch { return []; }
+  const apps = Array.isArray(st && st.apps) ? st.apps.filter((a) => KNOWN_APPS.includes(a)) : [];
+  if (onlyIfDead && stillOwned(stateFile)) return [];
+  const done = takeOutSync(apps, exec);
+  try { fs.rmSync(stateFile, { force: true }); } catch {}
+  return done;
 };
 
 module.exports = FlatpakEnv;

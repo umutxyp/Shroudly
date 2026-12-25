@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Shroudly এই নেটওয়ার্কে ইন্টারনেটে পৌঁছাতে পারেনি বলে সুরক্ষা বন্ধ হয়ে গেছে, তাই আপনার অ্যাপগুলো এখন সরাসরি সংযোগ করছে।</string>
     <string name="androidNoNetwork">কোনো নেটওয়ার্ক নেই: Shroudly চালু আছে এবং Wi-Fi বা মোবাইল ডেটার অপেক্ষা করছে।</string>
     <string name="androidNotificationsOff">বিজ্ঞপ্তি বন্ধ আছে, তাই সুরক্ষা বন্ধ হলে বা ফিরিয়ে আনতে একটি ট্যাপ দরকার হলে Shroudly আপনাকে জানাতে পারে না।</string>
-    <string name="androidOffHint">ব্লক করা সাইট ও অ্যাপ খুলতে বৃত্তে ট্যাপ করুন।</string>
+    <string name="androidOffHint">ব্লক করা সাইট ও অ্যাপ খুলতে “শুরু করুন”-এ ট্যাপ করুন।</string>
     <string name="androidOtherVpn">অন্য একটি VPN চালু আছে। Android একবারে একটিই VPN চালাতে দেয়, তাই Shroudly চালু করলে সেটি বিচ্ছিন্ন হয়ে যাবে। সেটি রাখতে শুধু প্রক্সি ব্যবহার করুন।</string>
     <string name="androidPrivacyPolicy">গোপনীয়তা নীতি</string>
     <string name="androidProtectionLost">একটি ত্রুটির কারণে সুরক্ষা বন্ধ হয়ে গেছে, তাই আপনার অ্যাপগুলো এখন সরাসরি সংযোগ করছে। আবার চালু করতে Shroudly খুলুন।</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android Shroudly-র VPN চালু করেনি। ফোন রিস্টার্ট করে আবার চেষ্টা করুন। Xiaomi, Redmi ও POCO-তে Shroudly-র জন্য «অটোস্টার্ট»-ও চালু করুন (সেটিংস → অ্যাপস → Shroudly)।</string>
     <string name="androidVpnBlocked">Android VPN-এর অনুমতি চায়নি: অন্য একটি VPN অ্যাপ সর্বদা-চালু VPN হিসেবে সেট আছে, অথবা এই ফোন VPN পরিবর্তনের অনুমতি দেয় না। Android-এর VPN সেটিংসে ওই অ্যাপের সর্বদা-চালু বন্ধ করুন, অথবা শুধু প্রক্সি ব্যবহার করুন, যা অন্য VPN চালু রাখে।</string>
     <string name="androidVpnDenied">আপনার অ্যাপগুলোর সংযোগ বহন করতে Shroudly-এর VPN অনুমতি দরকার।</string>
-    <string name="androidVpnDeniedHere">আপনার অ্যাপগুলোর সংযোগ বহন করতে Shroudly-এর VPN অনুমতি দরকার। বৃত্তে ট্যাপ করুন এবং Android জিজ্ঞেস করলে ঠিক আছে বেছে নিন।</string>
+    <string name="androidVpnDeniedHere">আপনার অ্যাপগুলোর সংযোগ বহন করতে Shroudly-এর VPN অনুমতি দরকার। “শুরু করুন”-এ ট্যাপ করুন এবং Android জিজ্ঞেস করলে ঠিক আছে বেছে নিন।</string>
     <string name="androidVpnRevoked">Android সুরক্ষা বন্ধ করে দিয়েছে, সাধারণত অন্য কোনো VPN অ্যাপ চালু হওয়ার কারণে।</string>
     <string name="androidVpnSettings">VPN সেটিংস</string>
     <string name="androidWifiProxyDead">এই নেটওয়ার্কের প্রক্সি {addr}-এ সেট করা আছে, কিন্তু সেখানে কিছুই চলছে না, তাই যেসব অ্যাপ এটি ব্যবহার করে (Chrome সহ) সেগুলো সংযুক্ত হতে পারছে না। Wi-Fi সেটিংসে এই নেটওয়ার্কটি খুলে প্রক্সি «কোনোটিই নয়» করুন।</string>
@@ -117,6 +117,8 @@
     <string name="appSection">অ্যাপ্লিকেশন</string>
     <string name="autoRawBlocked">এই নেটওয়ার্ক {app}-এর সংযোগ আটকে দিচ্ছে, আর Shroudly-এর কোনো কৌশলই পার হতে পারেনি। {app}-এর নিজস্ব প্রক্সি সেটিং বা একটি VPN ব্যবহার করুন।</string>
     <string name="autoRawUnreachable">{app} তার সার্ভারে পৌঁছাতে পারছে না: এই নেটওয়ার্ক সেগুলোর ঠিকানা ব্লক করে, আর অন্য কোথাও থাকা কোনো সার্ভার ছাড়া Shroudly এটি পার হতে পারে না। {app}-এর নিজস্ব প্রক্সি সেটিং বা একটি VPN ব্যবহার করুন।</string>
+    <string name="autoRowDesc">প্রতিটি সাইটের জন্য যে পথ কাজ করে</string>
+    <string name="autoRowTitle">স্বয়ংক্রিয়</string>
     <string name="bypassed">বাইপাসকৃত</string>
     <string name="connections">সংযোগ</string>
     <string name="connsAdAllow">যেতে দিন</string>
@@ -146,6 +148,7 @@
     <string name="connsTorName">{host} Tor দিয়ে পাঠান</string>
     <string name="copyLogs">লগ কপি করুন</string>
     <string name="dataTransferred">স্থানান্তরিত ডেটা</string>
+    <string name="discordTryAgain">আবার চেষ্টা করুন</string>
     <string name="dnsAroundAndroid">এই ডিভাইসে অ্যাপের নাম খোঁজার উত্তর অন্য কিছু দিচ্ছে (প্রাইভেট DNS বা কোনো DNS অ্যাপ), তাই ব্লক করা অ্যাপ নাও খুলতে পারে। সেটিংস → নেটওয়ার্ক → প্রাইভেট DNS-এ বন্ধ বা স্বয়ংক্রিয় বেছে নিন, DNS অ্যাপ বন্ধ করুন, তারপর Shroudly আবার চালু করুন।</string>
     <string name="dnsErrorEmpty">সার্ভারের ঠিকানা লিখুন, যেমন {example}।</string>
     <string name="dnsErrorHost">এটি IP ঠিকানা বা সার্ভারের নাম নয়; {example}-এর মতো লিখুন।</string>
@@ -207,6 +210,7 @@
     <string name="liteOfferTitle">{host} এখানে ব্লকই থেকে যাচ্ছে</string>
     <string name="logAll">সব</string>
     <string name="logEntries">এন্ট্রি: {count}</string>
+    <string name="logError">ত্রুটি</string>
     <string name="logoAccent">রং আইকন অনুসরণ করুক</string>
     <string name="logoAccentDesc">অ্যাপের রং বেছে নেওয়া আইকনের সঙ্গে মেলে। ওপরে একটি রং বাছলে এটি বন্ধ হয়।</string>
     <string name="logoChoice">লোগো</string>
@@ -273,6 +277,7 @@
     <string name="powerStop">থামান</string>
     <string name="protected_">সুরক্ষিত</string>
     <string name="protectionStopped">সুরক্ষা বন্ধ হয়েছে</string>
+    <string name="recentSites">সাম্প্রতিক সাইট</string>
     <string name="rememberedDesc">সুরক্ষা শুরুর পর থেকে খোলা সাইট, এবং প্রতিটির পথ।</string>
     <string name="rememberedEmpty">এখনো কোনো সাইটের Shroudly দরকার হয়নি। একটি সাইট খুলুন, এখানে দেখা যাবে।</string>
     <string name="rememberedTitle">পথ অনুযায়ী সাইট</string>
@@ -337,7 +342,12 @@
     <string name="siteListHint">প্রতি লাইনে একটি ডোমেইন। সাবডোমেইন স্বয়ংক্রিয়ভাবে অন্তর্ভুক্ত (discord.com, cdn.discord.com-ও ধরে)।</string>
     <string name="siteListLabel">Shroudly দিয়ে যাওয়া সাইট</string>
     <string name="siteOpenNow">এখন খোলা</string>
+    <string name="sitesAll">সব</string>
+    <string name="sitesBypassed">আনব্লক হওয়া</string>
+    <string name="sitesConnections">সংযোগ</string>
+    <string name="sitesNoneMatch">কোনো সাইট মেলেনি।</string>
     <string name="sitesOpenFrom">সাইটগুলো এখান থেকে খোলে</string>
+    <string name="sitesSearch">সাইট খুঁজুন</string>
     <string name="sitesSeeIp">সাইটগুলো যে ঠিকানা দেখে</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">সেন্সরশিপ থাকা দেশের মানুষদের সাহায্য করুন</string>
@@ -408,7 +418,7 @@
     <string name="upload">আপলোড</string>
     <string name="uptime">চালু থাকার সময়</string>
     <string name="versionLabel">সংস্করণ {version}</string>
-    <string name="whatsNewAndroid">মানচিত্র দেখায় Shroudly এখন কোথায় কোথায় খোলা আছে, দেশ ও শহর অনুযায়ী হিট ম্যাপে: শুধু সংখ্যা, কারও সম্পর্কে কিছু নয়।</string>
+    <string name="whatsNewAndroid">নতুন ফোনে (Android 16 ও 17) অ্যাপটি খোলার সঙ্গে সঙ্গে বন্ধ হয়ে যেত। এখন খোলে।\nমানচিত্রে দেশগুলোর নাম আপনার ভাষায় লেখা থাকে এবং এখন প্রতিটি দেশে কতজনের Shroudly খোলা আছে তা সবুজে দেখায়: শুধু সংখ্যা, কারও সম্পর্কে কিছু নয়।\nআপনার বিন্দুটি এখন দেশের মাঝখানে নয়, আপনার নিজের শহরেই।\nআঙুল দিয়ে মানচিত্র সরানো ও বড় করা যায়; দুবার ট্যাপ করলে আগের জায়গায় ফেরে।\nলিকুইড গ্লাস নতুন করে তৈরি: প্রতিটি পাতার নিচে মানচিত্র, আর মেনু, কার্ড ও প্যানেল তার ওপরে কাচের পাত।\nট্যাবলেট: সাইটের তালিকা, মানচিত্র ও মেনু পাশাপাশি।</string>
     <string name="whatsNewOk">বুঝেছি</string>
     <string name="whatsNewTitle">{version}-এ নতুন যা আছে</string>
     <string name="youAreIn">আপনি এখানে</string>

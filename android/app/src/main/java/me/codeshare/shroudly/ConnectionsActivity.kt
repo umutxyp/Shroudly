@@ -52,6 +52,13 @@ class ConnectionsActivity : Activity() {
         textAlignment = View.TEXT_ALIGNMENT_VIEW_START
     }
 
+    private fun card(parent: LinearLayout) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setBackgroundResource(R.drawable.card)
+        setPadding(dp(16f), dp(14f), dp(16f), dp(14f))
+        parent.addView(this, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12f) })
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         Accent.apply(this)
         super.onCreate(savedInstanceState)
@@ -60,17 +67,21 @@ class ConnectionsActivity : Activity() {
             setPadding(dp(16f), dp(16f), dp(16f), dp(16f))
         }
         root.addView(label(20f, R.color.text, true).apply { setText(R.string.connsTitle) })
-        root.addView(label(13f, R.color.text_dim).apply { setText(R.string.connsDesc); setPadding(0, dp(4f), 0, dp(6f)) })
-        torDesc = label(13f, R.color.text_dim).apply { setText(R.string.connsTorDesc); setPadding(0, 0, 0, dp(12f)) }
-        root.addView(torDesc)
+        // Everything in a card of its own: rows and switches on the bare page
+        // ran into the map under it (the glass look).
+        val about = card(root)
+        about.addView(label(13f, R.color.text_dim).apply { setText(R.string.connsDesc) })
+        torDesc = label(13f, R.color.text_dim).apply { setText(R.string.connsTorDesc); setPadding(0, dp(8f), 0, 0) }
+        about.addView(torDesc)
         // "Apps always through Tor": a whole app picked at once (its names,
         // and its addresses for one that connects by address). A switch
         // each: one tap on a phone, one press of the remote on a TV.
-        appsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, dp(12f)) }
+        appsBox = card(root)
         appsBox.addView(label(15f, R.color.text, true).apply { setText(R.string.connsTorApps) })
         appsBox.addView(label(12f, R.color.text_dim).apply { setText(R.string.connsTorAppsDesc); setPadding(0, dp(2f), 0, dp(4f)) })
         for (a in TorAppsList.apps) {
             val sw = Switch(this).apply {
+                textAlignment = View.TEXT_ALIGNMENT_VIEW_START
                 text = a.name
                 textDirection = View.TEXT_DIRECTION_LTR
                 setTextColor(getColor(R.color.text))
@@ -80,36 +91,43 @@ class ConnectionsActivity : Activity() {
             appSwitches[a.id] = sw
             appsBox.addView(sw, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
-        root.addView(appsBox)
+        val sites = card(root)
         search = EditText(this).apply {
             setHint(R.string.connsSearch)
             isSingleLine = true
-            textDirection = View.TEXT_DIRECTION_LTR
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            // The hint from its own side (cut at its first letters in Persian); what is typed is a name, left to right.
+            textDirection = View.TEXT_DIRECTION_LOCALE
             setTextColor(getColor(R.color.text))
             setHintTextColor(getColor(R.color.text_faint))
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
                 override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun afterTextChanged(s: Editable?) = render()
+                override fun afterTextChanged(s: Editable?) {
+                    val way = if (s.isNullOrEmpty()) View.TEXT_DIRECTION_LOCALE else View.TEXT_DIRECTION_LTR
+                    if (textDirection != way) textDirection = way
+                    render()
+                }
             })
         }
-        root.addView(search)
+        sites.addView(search, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         blockTyped = Buttons.ghost(Button(this)).apply {
             visibility = View.GONE
             setOnClickListener { Conns.clean(search.text.toString())?.let { block(it, true); search.setText("") } }
         }
-        root.addView(blockTyped, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        sites.addView(blockTyped, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         torTyped = Buttons.ghost(Button(this)).apply {
             visibility = View.GONE
             setOnClickListener { Conns.clean(search.text.toString())?.let { tor(it, true); search.setText("") } }
         }
-        root.addView(torTyped, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        sites.addView(torTyped, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         empty = label(13f, R.color.text_faint).apply { setPadding(0, dp(12f), 0, 0) }
-        root.addView(empty)
+        sites.addView(empty)
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(list)
-        val scroll = ScrollView(this).apply { id = View.generateViewId(); addView(root, WideColumn.params(this@ConnectionsActivity)); setBackgroundColor(getColor(R.color.bg)); defaultFocusHighlightEnabled = false }
+        sites.addView(list)
+        val scroll = ScrollView(this).apply { id = View.generateViewId(); addView(root, WideColumn.params(this@ConnectionsActivity)); setBackgroundColor(Glass.page(this@ConnectionsActivity)); defaultFocusHighlightEnabled = false }
         setContentView(scroll)
+        Glass.page(this, scroll)
         Tv.rings(window)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {

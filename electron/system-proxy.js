@@ -2363,10 +2363,13 @@ $t = Add-Type -MemberDefinition $sig -Name WinINet -Namespace Net -PassThru
     if (this.snapshot.mode === 'system' || this.snapshot.mode === 'admin') return this.status;
     const session = this.snapshot;
     const services = await this._macServices();
+    const before = this._macSnapshotServices(services);
+    // What each had by hand, as at any other start (priorProxy).
+    for (const s of before) s.prevManual = await this._macManual(s.name);
     if (this.snapshot !== session || !this.applied) return { ok: false, code: 'not_active' };
     const holdFile = this._holdFile();
     const snap = {
-      services: this._macSnapshotServices(services),
+      services: before,
       mode: 'admin',
       form: 'pac',
       appliedMode: this.mode,

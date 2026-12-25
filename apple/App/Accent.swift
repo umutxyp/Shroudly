@@ -9,7 +9,7 @@ enum Accent {
     static let options: [(id: String, color: Color)] = [
         // Dark: the bright one; light: the same family, deep enough for its
         // own text on white and white text on it (globals.css, accents.xml).
-        ("sky", Theme.pair(0x0270AD, 0x38BDF8)),
+        ("sky", Theme.pair(0x2A62CC, 0x5B93FF)),
         ("teal", Theme.pair(0x0F766E, 0x2DD4BF)),
         ("emerald", Theme.pair(0x047857, 0x34D399)),
         ("lime", Theme.pair(0x4D7C0F, 0xA3E635)),
@@ -44,9 +44,17 @@ enum Accent {
         options.first { $0.id == id }?.color ?? options[0].color
     }
 
-    static var current: Color {
+    private static var chosen: String {
         let d = UserDefaults.standard
-        return color(effective(d.string(forKey: key), follows: d.bool(forKey: followKey), logo: Logos.current))
+        return effective(d.string(forKey: key), follows: d.bool(forKey: followKey), logo: Logos.current)
+    }
+    static var current: Color { color(chosen) }
+
+    /* What a filled button is painted with (the desktop's --accent-solid):
+     * the dark look's sky deeper, for the white text on it. */
+    static var solid: Color {
+        let id = chosen
+        return options.contains { $0.id == id } && id != defaultId ? color(id) : Theme.pair(0x2A62CC, 0x2F6AD9)
     }
 
 }

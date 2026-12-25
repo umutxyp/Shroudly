@@ -72,6 +72,22 @@ const until = async (fn, ms = 2000) => { const end = Date.now() + ms; while (Dat
     t.ok(h.known() === 'IT' && store.m.homeLoc === 'IT', 'a country seen through the engine is kept the same; a bad one is not');
   }
   {
+    // The city (from the live count's answer): only in the country known,
+    // kept for the next start, gone with a move to another country.
+    const store = mem();
+    const h = new HomeLoc({ store, ask: async () => null, delays: [] });
+    const dn = { cc: 'VN', city: 'Da Nang', lat: 16.1, lon: 108.2 };
+    h.foundPlace(dn);
+    t.ok(h.place() === null, 'no country known: a city is not taken');
+    h.found('VN'); h.foundPlace(dn);
+    t.ok(h.place() === dn && store.m.homePlace === dn, 'the city in the country is taken and kept');
+    t.ok(new HomeLoc({ store, ask: async () => null, delays: [] }).place()?.city === 'Da Nang', '...and there at the next start');
+    h.foundPlace({ cc: 'US', city: 'Dallas', lat: 32.8, lon: -96.8 });
+    t.ok(h.place().city === 'Da Nang', 'a city elsewhere (a server\'s) is not taken');
+    h.found('TR');
+    t.ok(h.place() === null, 'in another country the old city is not shown');
+  }
+  {
     // One look: straight to Cloudflare's trace page, no agent (no proxy).
     let opts = null;
     const get = (o, cb) => {

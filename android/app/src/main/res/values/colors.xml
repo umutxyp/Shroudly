@@ -34,13 +34,22 @@
     <color name="warn">#FFB45309</color>
     <color name="danger">#FFC8211F</color>
     <color name="launcher_bg">#FF0B0F17</color>
-    <!-- Liquid glass (Surface.Glass): the card's fill and its lit edge. -->
-    <color name="glass_fill_start">#D9FFFFFF</color>
-    <color name="glass_fill_end">#A6FFFFFF</color>
-    <color name="glass_edge">#260F1E3C</color>
+    <!-- Liquid glass (Glass.kt), as the desktop's (app/globals.css): over
+         the blurred map a base and a light film (three stops); where nothing
+         can be blurred (Android 11 and earlier) nearly solid; inside a pane
+         a film alone; the rim, brighter on top. -->
+    <color name="glass_base">#00FFFFFF</color>
+    <color name="glass_fill_start">#C7FFFFFF</color>
+    <color name="glass_fill_mid">#99FFFFFF</color>
+    <color name="glass_fill_end">#ADFFFFFF</color>
+    <color name="glass_dense">#D9F7F9FD</color>
+    <color name="glass_film">#8CFFFFFF</color>
+    <color name="glass_edge">#EBFFFFFF</color>
+    <color name="glass_edge_top">#FFFFFFFF</color>
     <!-- The map (WorldMap.kt), as the desktop's map colours (app/globals.css). -->
     <color name="map_sea">#FFEEF2F8</color>
     <color name="map_land">#FFD9E0EC</color>
+    <color name="map_lit">#FFB3C2DC</color>
     <color name="map_border">#FFEEF2F8</color>
     <color name="map_home_on">#FFB6E3CF</color>
     <color name="map_home_warn">#FFF0D9B0</color>

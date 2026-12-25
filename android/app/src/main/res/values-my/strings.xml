@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">ဤကွန်ရက်တွင် Shroudly သည် အင်တာနက်သို့ မရောက်နိုင်သဖြင့် ကာကွယ်မှု ရပ်သွားပြီး သင့်အက်ပ်များသည် ယခု တိုက်ရိုက် ချိတ်ဆက်နေပါသည်။</string>
     <string name="androidNoNetwork">ကွန်ရက်မရှိပါ- Shroudly ပွင့်နေပြီး Wi-Fi သို့မဟုတ် မိုဘိုင်းဒေတာကို စောင့်နေပါသည်။</string>
     <string name="androidNotificationsOff">အသိပေးချက်များ ပိတ်ထားသဖြင့် ကာကွယ်မှု ရပ်သွားသည့်အခါ သို့မဟုတ် ပြန်ဖွင့်ရန် တို့ရန်လိုသည့်အခါ Shroudly က သင့်ကို မပြောနိုင်ပါ။</string>
-    <string name="androidOffHint">ပိတ်ဆို့ထားသော ဆိုက်များနှင့် အက်ပ်များကို ဖွင့်ရန် စက်ဝိုင်းကို တို့ပါ။</string>
+    <string name="androidOffHint">ပိတ်ဆို့ထားသော ဆိုက်များနှင့် အက်ပ်များကို ဖွင့်ရန် “စတင်ရန်” ကို တို့ပါ။</string>
     <string name="androidOtherVpn">အခြား VPN တစ်ခု ပွင့်နေပါသည်။ Android သည် တစ်ကြိမ်လျှင် VPN တစ်ခုသာ ခွင့်ပြုသဖြင့် Shroudly ကို ဖွင့်ပါက ၎င်းကို ဖြတ်တောက်ပါမည်။ ၎င်းကို ဆက်ထားရန် ပရောက်စီသာကို သုံးပါ။</string>
     <string name="androidPrivacyPolicy">ကိုယ်ရေးအချက်အလက် မူဝါဒ</string>
     <string name="androidProtectionLost">အမှားတစ်ခုကြောင့် ကာကွယ်မှု ရပ်သွားသဖြင့် သင့်အက်ပ်များသည် ယခု တိုက်ရိုက် ချိတ်ဆက်နေပါသည်။ ပြန်စတင်ရန် Shroudly ကို ဖွင့်ပါ။</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android က Shroudly ၏ VPN ကို မစတင်ပါ။ ဖုန်းကို ပြန်စတင်ပြီး ထပ်ကြိုးစားပါ။ Xiaomi၊ Redmi နှင့် POCO တွင် Shroudly အတွက် «အလိုအလျောက်စတင်ခြင်း» ကိုလည်း ဖွင့်ပါ (ဆက်တင်များ → အက်ပ်များ → Shroudly)။</string>
     <string name="androidVpnBlocked">Android သည် VPN ခွင့်ပြုချက်ကို မမေးခဲ့ပါ- အခြား VPN အက်ပ်တစ်ခုကို အမြဲဖွင့် VPN အဖြစ် သတ်မှတ်ထားသည်၊ သို့မဟုတ် ဤဖုန်းက VPN ပြောင်းလဲခြင်းကို ခွင့်မပြုပါ။ Android ၏ VPN ဆက်တင်များတွင် ထိုအက်ပ်အတွက် အမြဲဖွင့်ကို ပိတ်ပါ၊ သို့မဟုတ် အခြား VPN ကို ဆက်ထားပေးသော ပရောက်စီသာကို သုံးပါ။</string>
     <string name="androidVpnDenied">သင့်အက်ပ်များ၏ ချိတ်ဆက်မှုများကို သယ်ဆောင်ရန် Shroudly သည် VPN ခွင့်ပြုချက် လိုအပ်သည်။</string>
-    <string name="androidVpnDeniedHere">သင့်အက်ပ်များ၏ ချိတ်ဆက်မှုများကို သယ်ဆောင်ရန် Shroudly သည် VPN ခွင့်ပြုချက် လိုအပ်သည်။ စက်ဝိုင်းကို တို့ပြီး Android က မေးသောအခါ OK ကို ရွေးပါ။</string>
+    <string name="androidVpnDeniedHere">သင့်အက်ပ်များ၏ ချိတ်ဆက်မှုများကို သယ်ဆောင်ရန် Shroudly သည် VPN ခွင့်ပြုချက် လိုအပ်သည်။ “စတင်ရန်” ကို တို့ပြီး Android က မေးသောအခါ OK ကို ရွေးပါ။</string>
     <string name="androidVpnRevoked">Android က ကာကွယ်မှုကို ပိတ်လိုက်သည်။ များသောအားဖြင့် အခြား VPN အက်ပ်တစ်ခု ဖွင့်လိုက်သောကြောင့် ဖြစ်သည်။</string>
     <string name="androidVpnSettings">VPN ဆက်တင်များ</string>
     <string name="androidWifiProxyDead">ဤကွန်ရက်၏ ပရောက်စီကို {addr} သို့ သတ်မှတ်ထားသော်လည်း ထိုနေရာတွင် ဘာမှ အလုပ်မလုပ်ပါ၊ ထို့ကြောင့် ၎င်းကို သုံးသော အက်ပ်များ (Chrome အပါအဝင်) ချိတ်ဆက်၍ မရပါ။ Wi-Fi ဆက်တင်များတွင် ဤကွန်ရက်ကို ဖွင့်ပြီး ပရောက်စီကို «မရှိ» သို့ သတ်မှတ်ပါ။</string>
@@ -117,6 +117,8 @@
     <string name="appSection">အပလီကေးရှင်း</string>
     <string name="autoRawBlocked">ဤကွန်ရက်က {app} ၏ ချိတ်ဆက်မှုများကို တားဆီးထားပြီး Shroudly ၏ နည်းလမ်းများထဲမှ တစ်ခုမျှ မဖြတ်ကျော်နိုင်ခဲ့ပါ။ {app} ၏ ကိုယ်ပိုင် proxy ဆက်တင် သို့မဟုတ် VPN ကို သုံးပါ။</string>
     <string name="autoRawUnreachable">{app} သည် ၎င်း၏ ဆာဗာများထံ မရောက်နိုင်ပါ။ ဤကွန်ရက်က ၎င်းတို့၏ လိပ်စာများကို ပိတ်ဆို့ထားပြီး အခြားနေရာရှိ ဆာဗာတစ်ခု မရှိဘဲ Shroudly က ထိုပိတ်ဆို့မှုကို မကျော်ဖြတ်နိုင်ပါ။ {app} ၏ ကိုယ်ပိုင် proxy ဆက်တင် သို့မဟုတ် VPN ကို သုံးပါ။</string>
+    <string name="autoRowDesc">ဆိုက်တိုင်းအတွက် အလုပ်ဖြစ်သည့်လမ်း</string>
+    <string name="autoRowTitle">အလိုအလျောက်</string>
     <string name="bypassed">ကျော်ဖြတ်ပြီး</string>
     <string name="connections">ချိတ်ဆက်မှုများ</string>
     <string name="connsAdAllow">ခွင့်ပြုရန်</string>
@@ -146,6 +148,7 @@
     <string name="connsTorName">{host} ကို Tor မှတစ်ဆင့် ပို့ရန်</string>
     <string name="copyLogs">မှတ်တမ်းများ ကူးယူရန်</string>
     <string name="dataTransferred">လွှဲပြောင်းခဲ့သော ဒေတာ</string>
+    <string name="discordTryAgain">ထပ်ကြိုးစားရန်</string>
     <string name="dnsAroundAndroid">ဤစက်တွင် အက်ပ်များ၏ အမည်ရှာဖွေမှုကို အခြားတစ်ခုက ဖြေနေသည် (Private DNS သို့မဟုတ် DNS အက်ပ်)၊ ထို့ကြောင့် ပိတ်ဆို့ထားသော အက်ပ်များ မပွင့်နိုင်ပါ။ ဆက်တင်များ → ကွန်ရက် → Private DNS တွင် ပိတ် သို့မဟုတ် အလိုအလျောက် ကိုရွေးပြီး DNS အက်ပ်များကို ပိတ်ကာ Shroudly ကို ပြန်စပါ။</string>
     <string name="dnsErrorEmpty">ဆာဗာ၏ လိပ်စာကို ရိုက်ထည့်ပါ၊ ဥပမာ {example}။</string>
     <string name="dnsErrorHost">၎င်းသည် IP လိပ်စာ သို့မဟုတ် ဆာဗာအမည် မဟုတ်ပါ။ {example} ကဲ့သို့ ရိုက်ထည့်ပါ။</string>
@@ -207,6 +210,7 @@
     <string name="liteOfferTitle">{host} ကို ဤနေရာတွင် ပိတ်ထားဆဲဖြစ်သည်</string>
     <string name="logAll">အားလုံး</string>
     <string name="logEntries">မှတ်တမ်း: {count}</string>
+    <string name="logError">အမှား</string>
     <string name="logoAccent">အရောင်က အိုင်ကွန်ကို လိုက်သည်</string>
     <string name="logoAccentDesc">အက်ပ်၏ အရောင်သည် ရွေးထားသော အိုင်ကွန်နှင့် ကိုက်ညီသည်။ အပေါ်က အရောင်ရွေးလျှင် ဤအရာ ပိတ်သည်။</string>
     <string name="logoChoice">လိုဂို</string>
@@ -273,6 +277,7 @@
     <string name="powerStop">ရပ်ရန်</string>
     <string name="protected_">ကာကွယ်ထားသည်</string>
     <string name="protectionStopped">ကာကွယ်မှု ရပ်ပြီးပါပြီ</string>
+    <string name="recentSites">မကြာသေးမီ ဆိုက်များ</string>
     <string name="rememberedDesc">ကာကွယ်မှု စတင်ကတည်းက ဖွင့်ခဲ့သည့် ဆိုက်များနှင့် တစ်ခုချင်းစီ၏ လမ်း။</string>
     <string name="rememberedEmpty">Shroudly လိုအပ်သည့် ဆိုက် မရှိသေးပါ။ ဆိုက်တစ်ခု ဖွင့်လျှင် ဤနေရာတွင် ပေါ်လာမည်။</string>
     <string name="rememberedTitle">လမ်းအလိုက် ဆိုက်များ</string>
@@ -337,7 +342,12 @@
     <string name="siteListHint">တစ်ကြောင်းလျှင် ဒိုမိန်း တစ်ခု။ ဒိုမိန်းခွဲများ အလိုအလျောက် ပါဝင်သည် (discord.com တွင် cdn.discord.com လည်း ပါဝင်သည်)။</string>
     <string name="siteListLabel">Shroudly မှတစ်ဆင့် သွားသော ဆိုက်များ</string>
     <string name="siteOpenNow">ယခု ဖွင့်ထားသည်</string>
+    <string name="sitesAll">အားလုံး</string>
+    <string name="sitesBypassed">ပိတ်ဆို့မှု ဖြေပြီး</string>
+    <string name="sitesConnections">ချိတ်ဆက်မှုများ</string>
+    <string name="sitesNoneMatch">ကိုက်ညီသည့် ဆိုက် မရှိပါ။</string>
     <string name="sitesOpenFrom">ဆိုက်များ ဤနေရာမှ ဖွင့်သည်</string>
+    <string name="sitesSearch">ဆိုက် ရှာရန်</string>
     <string name="sitesSeeIp">ဆိုက်များ မြင်ရသည့် လိပ်စာ</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">ဆင်ဆာရှိသော နိုင်ငံများရှိ လူများကို ကူညီရန်</string>
@@ -408,7 +418,7 @@
     <string name="upload">အပ်လုဒ်</string>
     <string name="uptime">လုပ်ဆောင်ချိန်</string>
     <string name="versionLabel">ဗားရှင်း {version}</string>
-    <string name="whatsNewAndroid">မြေပုံသည် Shroudly ယခု မည်သည့်နေရာများတွင် ဖွင့်ထားသည်ကို နိုင်ငံနှင့် မြို့အလိုက် အပူမြေပုံဖြင့် ပြသည်- ဂဏန်းများသာ၊ မည်သူ့အကြောင်းမှ မပါ။</string>
+    <string name="whatsNewAndroid">ဖုန်းအသစ်များ (Android 16 နှင့် 17) တွင် အက်ပ်သည် ဖွင့်လိုက်သည်နှင့် ချက်ချင်း ပိတ်သွားခဲ့သည်။ ယခု ဖွင့်၍ရပါပြီ။\nမြေပုံသည် နိုင်ငံအမည်များကို သင့်ဘာသာစကားဖြင့် ရေးပြီး နိုင်ငံတစ်ခုစီတွင် ယခု Shroudly ဖွင့်ထားသူ အရေအတွက်ကို အစိမ်းရောင်ဖြင့် ပြသည်- ဂဏန်းများသာ၊ မည်သူ့အကြောင်းမှ မပါ။\nသင့်အမှတ်သည် ယခု နိုင်ငံအလယ်တွင် မဟုတ်ဘဲ သင့်ကိုယ်ပိုင်မြို့ပေါ်တွင် ရှိသည်။\nမြေပုံကို လက်ချောင်းဖြင့် ရွှေ့နိုင်၊ ချဲ့နိုင်သည်။ နှစ်ချက်တို့လျှင် မူလနေရာသို့ ပြန်သွားသည်။\nဖန်သားအသွင်ကို အသစ်ပြန်လုပ်ထားသည်- မြေပုံသည် စာမျက်နှာတိုင်း၏ အောက်တွင် ရှိပြီး မီနူး၊ ကတ်နှင့် ဘောင်များသည် ၎င်းအပေါ်ရှိ ဖန်ပြားများ ဖြစ်သည်။\nတက်ဘလက်များ: ဆိုက်စာရင်း၊ မြေပုံနှင့် မီနူး ဘေးချင်းယှဉ်။</string>
     <string name="whatsNewOk">နားလည်ပါပြီ</string>
     <string name="whatsNewTitle">{version} တွင် အသစ်များ</string>
     <string name="youAreIn">သင် ဤနေရာတွင် ရှိသည်</string>

@@ -55,6 +55,8 @@ class Pinger(
     private val dozing: () -> Boolean = { false },
     /* The country the phone is in (two letters) for the map, or null. */
     private val where: () -> String? = { null },
+    /* The city the answer says this phone is in (for its own map alone). */
+    private val placed: (WorldMap.Place) -> Unit = {},
 ) {
     companion object {
         const val PING = "/v1/ping"
@@ -74,6 +76,18 @@ class Pinger(
          * country for the map (2.7.16) JSON.stringify({ id, cc }). */
         fun body(id: String, cc: String? = null) =
             if (cc != null && CC.matches(cc)) "{\"id\":\"$id\",\"cc\":\"$cc\"}" else "{\"id\":\"$id\"}"
+
+        /* The city the server saw the ping come from ("place": Cloudflare's,
+         * given only when it is in the country the ping named), so that the
+         * dot on this phone's map is on it; null without one. */
+        fun placeIn(answer: String, cc: String?): WorldMap.Place? = try {
+            val p = org.json.JSONObject(answer).optJSONObject("place")
+            val city = p?.optString("city") ?: ""
+            val lat = p?.optDouble("lat", Double.NaN) ?: Double.NaN
+            val lon = p?.optDouble("lon", Double.NaN) ?: Double.NaN
+            if (p == null || cc == null || p.optString("cc") != cc || city.isEmpty() || city.length > 60 || lat.isNaN() || lon.isNaN() ||
+                kotlin.math.abs(lat) > 90 || kotlin.math.abs(lon) > 180) null else WorldMap.Place(cc, city, lat, lon)
+        } catch (_: Exception) { null }
 
         /* The map's answer (server/stats: countries and cities, counts only),
          * or null when it is not one. */
@@ -168,13 +182,15 @@ class Pinger(
             next = lastDelayS
         } else {
             try {
-                val answer = post(PING, body(current, try { where() } catch (_: Exception) { null }), PING_TIMEOUT_MS)
+                val cc = try { where() } catch (_: Exception) { null }
+                val answer = post(PING, body(current, cc), PING_TIMEOUT_MS)
                 // Counted. An answer in an encoding that cannot be read keeps
                 // the pace; one that is not the server's (like the desktop's
                 // failed JSON.parse) is a failure.
                 val d = if (answer == null) lastDelayS else nextDelayS(answer)
                 if (d != null) { next = d; lastDelayS = d }
                 answer?.let { onlineIn(it) }?.let { n -> if (synchronized(this) { g == generation }) online = n }
+                answer?.let { placeIn(it, cc) }?.let { p -> if (synchronized(this) { g == generation }) placed(p) }
             } catch (_: Exception) {
                 // Offline or blocked: again soon.
             }
@@ -206,6 +222,8 @@ object OnlineHttp {
     const val ELECTRON = "43.8.1"
     const val CHROME = "150.0.7871.250"
     const val MAX_BODY = 4096
+    // The map's answer: every city with someone in it (2000 at most).
+    const val MAX_MAP = 262_144
 
     fun userAgent(version: String) =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) " +
@@ -230,7 +248,7 @@ object OnlineHttp {
 
     /* The answer's text: null when it is in an encoding Android cannot read
      * (Brotli, Zstandard), which Cloudflare has not been seen to use here. */
-    fun text(resp: Http1.Response): String? {
+    fun text(resp: Http1.Response, max: Int = MAX_BODY): String? {
         val enc = resp.headers["content-encoding"]?.trim()?.lowercase() ?: ""
         val input: InputStream = when (enc) {
             "", "identity" -> return resp.body.toString(Charsets.UTF_8)
@@ -246,7 +264,7 @@ object OnlineHttp {
                     val r = s.read(buf)
                     if (r < 0) break
                     out.write(buf, 0, r)
-                    if (out.size() > MAX_BODY) return null
+                    if (out.size() > max) return null
                 }
                 out.toString("UTF-8")
             }
@@ -289,7 +307,7 @@ object OnlineHttp {
 
     /* One request through the engine's SOCKS5 port, by name, so the engine
      * resolves and splits it like any other site (as UpdateCheck does). */
-    fun post(port: Int, auth: SocksAuth?, request: ByteArray, timeoutMs: Int): String? {
+    fun post(port: Int, auth: SocksAuth?, request: ByteArray, timeoutMs: Int, max: Int = MAX_BODY): String? {
         if (port <= 0) throw IOException("protection is not on")
         val raw = Socket(Proxy.NO_PROXY)
         try {
@@ -303,10 +321,10 @@ object OnlineHttp {
                 throw IOException("certificate does not belong to $HOST")
             }
             ssl.outputStream.apply { write(request); flush() }
-            val resp = Http1.read(ssl.inputStream.buffered(), MAX_BODY)
+            val resp = Http1.read(ssl.inputStream.buffered(), max)
             ssl.close()
             if (resp.status != 200) throw IOException("HTTP ${resp.status}")
-            return text(resp)
+            return text(resp, max)
         } finally {
             try { raw.close() } catch (_: IOException) {}
         }
@@ -339,6 +357,7 @@ object OnlineCount {
                 try { power?.isDeviceIdleMode == true } catch (_: Exception) { false }
             },
             where = { app?.let { Country.here(it) } },
+            placed = { p -> app?.let { keep(it, p) } },
         )
     }
 
@@ -351,9 +370,10 @@ object OnlineCount {
         }
         val req = OnlineHttp.request(path, body, BuildConfig.VERSION_NAME, OnlineHttp.chromiumLocale(tags))
         // In the system log of debug builds only (the emulator tests).
-        if (!BuildConfig.DEBUG) return OnlineHttp.post(port, auth, req, timeoutMs)
+        val max = if (path == Pinger.MAP) OnlineHttp.MAX_MAP else OnlineHttp.MAX_BODY
+        if (!BuildConfig.DEBUG) return OnlineHttp.post(port, auth, req, timeoutMs, max)
         return try {
-            OnlineHttp.post(port, auth, req, timeoutMs).also { Log.i(ShroudlyVpnService.TAG, "Live count: $path answered $it") }
+            OnlineHttp.post(port, auth, req, timeoutMs, max).also { Log.i(ShroudlyVpnService.TAG, "Live count: $path answered $it") }
         } catch (e: Exception) {
             Log.i(ShroudlyVpnService.TAG, "Live count: $path failed: $e")
             throw e
@@ -368,6 +388,25 @@ object OnlineCount {
         val port = Protection.socksPort
         if (port <= 0) return null
         return try { send(Pinger.MAP, "{}", Pinger.PING_TIMEOUT_MS, port, Protection.socksAuth)?.let { Pinger.crowdIn(it) } } catch (_: Exception) { null }
+    }
+
+    /* The phone's own city, for its dot on the map: kept on the phone (the
+     * map has it from the start, protection on or off), or null. */
+    private const val CITY = "mapPlace"
+    @Volatile private var city: WorldMap.Place? = null
+    fun place(ctx: Context): WorldMap.Place? {
+        val cc = Country.here(ctx) ?: return null
+        val p = city ?: ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(CITY, null)?.split('\n')?.takeIf { it.size == 4 }?.let {
+            val lat = it[2].toDoubleOrNull(); val lon = it[3].toDoubleOrNull()
+            if (lat == null || lon == null) null else WorldMap.Place(it[0], it[1], lat, lon)
+        }?.also { city = it }
+        return p?.takeIf { it.cc == cc }
+    }
+    private fun keep(ctx: Context, p: WorldMap.Place) {
+        // Through the user's own server the address is the server's.
+        if (p == city || AppSettings.ownServer(ctx) != null) return
+        city = p
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(CITY, "${p.cc}\n${p.city.replace('\n', ' ')}\n${p.lat}\n${p.lon}").apply()
     }
 
     /* The live total while this phone is counted in it, else null. */

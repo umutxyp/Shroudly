@@ -39,13 +39,17 @@ async function fetchTo(url, file, { socksPort, connect, onProgress = () => {}, t
     const res = await new Promise((resolve, reject) => {
       const s = tls.connect({ ...tlsOptions, socket: raw, servername: via, ALPNProtocols: ['http/1.1'] });
       let head = Buffer.alloc(0); let out = null; let total = 0; let got = 0; let done = false;
-      const timer = setTimeout(() => { s.destroy(); reject(new Error('timed out')); }, timeoutMs);
-      // Settled once the file is closed: everything written is on disk.
+      let bad = null;
+      const timer = setTimeout(() => { finish(null, new Error('timed out')); s.destroy(); }, timeoutMs);
+      // Settled once the file is closed: everything written is on disk, and
+      // on Windows the next try may write (or the clean-up delete) it.
       const finish = (v, e) => {
         if (done) return;
         done = true; clearTimeout(timer);
-        const settle = () => (e ? reject(e) : resolve(v));
-        if (out) out.end(settle); else settle();
+        const settle = () => (e || bad ? reject(e || bad) : resolve(v));
+        if (!out || out.closed) { settle(); return; }
+        out.once('close', settle);
+        if (e) out.destroy(); else out.end();
       };
       s.on('secureConnect', () => s.write(`GET ${u.pathname}${u.search} HTTP/1.1\r\nHost: ${u.hostname}\r\nUser-Agent: Shroudly\r\nConnection: close\r\n\r\n`));
       s.on('data', (d) => {
@@ -61,6 +65,8 @@ async function fetchTo(url, file, { socksPort, connect, onProgress = () => {}, t
         if (/chunked/i.test(hdr('transfer-encoding') || '')) { finish(null, new Error('chunked answer')); s.destroy(); return; }
         total = Number(hdr('content-length')) || 0;
         out = fs.createWriteStream(file);
+        // A full disk, a folder an antivirus holds: this try failed, no more.
+        out.on('error', (e) => { bad = bad || e; finish(null, e); s.destroy(); });
         const rest = head.subarray(end + 4);
         got = rest.length; out.write(rest); onProgress(got, total);
       });

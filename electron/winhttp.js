@@ -17,6 +17,7 @@
 
 const path = require('path');
 const { execFile } = require('child_process');
+const { envFor } = require('./win-powershell');
 const WinReg = require('./win-reg');
 
 const KEY = 'HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\Connections';
@@ -68,7 +69,7 @@ function read() {
  * Resolves true once the setting reads as none again. */
 async function reset() {
   const ps = "Start-Process -FilePath netsh.exe -ArgumentList 'winhttp','reset','proxy' -Verb RunAs -WindowStyle Hidden -Wait";
-  await new Promise((resolve) => execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { windowsHide: true, timeout: 120000 }, () => resolve()));
+  await new Promise((resolve) => execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { windowsHide: true, timeout: 120000, env: envFor('powershell.exe') }, () => resolve()));
   return (await read()) === '';
 }
 

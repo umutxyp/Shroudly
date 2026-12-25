@@ -195,6 +195,17 @@ function httpProxy(asked, auth = null) {
   const ask = (kind, text, opts = {}) => new C.CustomDns(C.parse(kind, text), { bootstrap: boot, ca, ...opts }).query(q);
   try {
     t.ok(C.firstA(await ask('udp', `127.0.0.1:${udp.address().port}`)) === '93.184.215.14', 'plain UDP answered');
+    // A DoH server given by its IPv6 address: its session opens (the address
+    // in brackets, as an address is written in a URL).
+    {
+      const c = new C.CustomDns(C.parse('doh', 'https://[2001:db8::53]/dns-query'), {});
+      c.raw = async () => null; c.address = async () => '2001:db8::53';
+      c.tls = async () => Object.assign(new (require('stream').PassThrough)(), { alpnProtocol: 'h2' });
+      let sess = null; let bad = null;
+      try { sess = await c.open(); } catch (e) { bad = e; }
+      t.ok(sess && !bad, `a DoH server's IPv6 address over HTTP/2 (${bad ? bad.message : 'opens'})`);
+      if (sess) sess.destroy();
+    }
     // A lossy network: the first question is lost, the one sent again is answered.
     const lossy = dgram.createSocket('udp4');
     await new Promise((r) => lossy.bind(0, '127.0.0.1', r));

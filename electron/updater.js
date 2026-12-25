@@ -216,7 +216,7 @@ function installDirFor(execPath, { platform = process.platform, canWrite = canWr
  * names, as server/stats/server.js knows them, so the mirror serves it where
  * GitHub is blocked. A copy of the legacy build is sent that build's file:
  * the usual one would not start where it runs. */
-function downloadName(version, { platform = process.platform, arch = process.arch, packageType = null, channel = CHANNEL } = {}) {
+function downloadName(version, { platform = process.platform, arch = process.arch, packageType = null, channel = CHANNEL, env = process.env } = {}) {
   if (!version) return null;
   const arm = arch === 'arm64';
   // Linux: the Tauri build has the usual names (channel 'tauri'); the
@@ -238,7 +238,11 @@ function downloadName(version, { platform = process.platform, arch = process.arc
     if (packageType === 'rpm') return `Shroudly-${version}-OldLinux-x86_64.rpm`;
     return `Shroudly-${version}-OldLinux-x86_64.AppImage`;
   }
-  if (platform === 'win32') return `Shroudly-${version}-Windows-${arm ? 'arm64' : 'x64'}-Setup.exe`;
+  if (platform === 'win32') {
+    // 32-bit Windows; the 32-bit Shroudly on a 64-bit one moves to x64.
+    const ia32 = arch === 'ia32' && !wrongWindowsBuild({ platform, arch, env });
+    return `Shroudly-${version}-Windows-${arm ? 'arm64' : ia32 ? 'ia32' : 'x64'}-Setup.exe`;
+  }
   if (platform === 'darwin') return `Shroudly-${version}-macOS-${arm ? 'arm64' : 'x64'}.dmg`;
   if (platform !== 'linux') return null;
   if (packageType === 'deb') return `Shroudly-${version}-Linux-amd64.deb`;
@@ -1058,17 +1062,6 @@ class Updater {
     let inApps = false;
     try { inApps = app.isInApplicationsFolder(); } catch {}
     return inApps && !this._macBundle().startsWith('/Volumes/') ? 'folder' : 'location';
-  }
-
-  /* macOS: the window's "Move to Applications". Electron moves the app there
-   * (asking for an administrator's password when it must) and starts it from
-   * there; it can then update itself. */
-  moveToApplications() {
-    if (!this.mac) return false;
-    try { return app.moveToApplicationsFolder(); } catch (e) {
-      this.log('warning', `Shroudly could not be moved to the Applications folder (${(e && e.message ? e.message : String(e)).split('\n')[0]})`);
-      return false;
-    }
   }
 
   _downloaded(version) {

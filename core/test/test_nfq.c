@@ -56,6 +56,12 @@ static void test_messages(void) {
   CHECK(memcmp(m + 36, repl, 5) == 0 && m[41] == 0 && m[42] == 0 && m[43] == 0); /* padded */
   CHECK(nfq_build_verdict_mangle(m, 20, 200, 1, 1, repl, 5) == -1);     /* no room */
   CHECK(nfq_build_verdict_mangle(m, sizeof m, 200, 1, 1, repl, 0) == -1); /* nothing to put back */
+  /* A packet of a network with large ones (9000 bytes), and one past what an
+   * attribute can say. */
+  static uint8_t big[70000], room[70100];
+  CHECK(nfq_build_verdict_mangle(room, sizeof room, 200, 1, 1, big, 9000) == 20 + 12 + 9004);
+  CHECK(h16(room + 32) == 9004);
+  CHECK(nfq_build_verdict_mangle(room, sizeof room, 200, 1, 1, big, 65532) == -1);
 }
 
 /* A packet message as the kernel writes it: id, mark, payload. */

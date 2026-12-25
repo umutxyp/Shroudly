@@ -7,6 +7,9 @@
  * (set, show, unset on a machine that has it) is tests/lab/flatpak-env.sh.
  */
 const path = require('path');
+const fs = require('fs');
+const os = require('os');
+const { spawn } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
 const F = require(path.join(ROOT, 'electron', 'flatpak-env.js'));
 
@@ -105,6 +108,74 @@ function fake({ installed = ['org.vinegarhq.Sober'], start = {}, noUnset = false
   const f4 = fake({ start: { 'org.vinegarhq.Sober': { https_proxy: URL, SHROUDLY_APP_PROXY: URL } } });
   const e4 = new F({ run: f4.run });
   t.ok((await e4.clear()).join() === 'org.vinegarhq.Sober', 'a leftover from an earlier run is taken out');
+
+  // The user pointed one of the names elsewhere while the mode was on: ours
+  // go, theirs stays; at a quit too.
+  const f7 = fake();
+  const e7 = new F({ run: f7.run });
+  await e7.apply(URL);
+  f7.state.get('org.vinegarhq.Sober').set('https_proxy', 'http://10.0.0.1:3128');
+  await e7.clear();
+  const s7 = f7.state.get('org.vinegarhq.Sober');
+  t.ok(s7.get('https_proxy') === 'http://10.0.0.1:3128' && !s7.has('http_proxy') && !s7.has(F.MARK), "clear leaves a proxy the user set since, and takes out the rest");
+
+  // Synchronously (a quit, the recovery): the same fake, asked at once.
+  const syncOf = (f) => (cmd, args) => {
+    let out = '';
+    const app = args.includes('--show') ? args[args.length - 1] : args[2];
+    if (!f.state.has(app)) f.state.set(app, new Map());
+    const e = f.state.get(app);
+    if (args.includes('--show')) { out = '[Environment]\n'; for (const [k, v] of e) out += `${k}=${v}\n`; return out; }
+    for (const a of args.slice(3)) {
+      let m = /^--env=([^=]+)=(.*)$/.exec(a);
+      if (m) { e.set(m[1], m[2]); continue; }
+      m = /^--unset-env=(.+)$/.exec(a);
+      if (m) e.delete(m[1]);
+    }
+    return out;
+  };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-flatpak-'));
+  const stateFile = path.join(dir, 'flatpak-env.json');
+  const f8 = fake();
+  const e8 = new F({ run: f8.run, stateFile });
+  await e8.apply(URL);
+  t.ok(JSON.parse(fs.readFileSync(stateFile, 'utf8')).apps.join() === 'org.vinegarhq.Sober', 'which programs have ours is kept in a file');
+  f8.state.get('org.vinegarhq.Sober').set('HTTPS_PROXY', 'http://10.0.0.1:3128');
+  e8.clearSync(syncOf(f8));
+  const s8 = f8.state.get('org.vinegarhq.Sober');
+  t.ok(s8.get('HTTPS_PROXY') === 'http://10.0.0.1:3128' && !s8.has('https_proxy') && !s8.has(F.MARK) && !fs.existsSync(stateFile), 'a quit takes out ours only, and the file with it');
+
+  // A Shroudly that ended without quitting (kill, a power cut).
+  const f9 = fake();
+  const e9 = new F({ run: f9.run, stateFile });
+  await e9.apply(URL);
+  const st = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
+  const sleeper = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'], { stdio: 'ignore' });
+  fs.writeFileSync(stateFile, JSON.stringify({ ...st, pid: sleeper.pid, exe: path.basename(process.execPath) }));
+  t.ok(F.recoverSync({ stateFile, exec: syncOf(f9) }, { onlyIfDead: true }).length === 0 && f9.state.get('org.vinegarhq.Sober').get('https_proxy') === URL && fs.existsSync(stateFile),
+    'left alone while the Shroudly that set them runs');
+  const gone = new Promise((r) => sleeper.once('exit', r));
+  sleeper.kill('SIGKILL'); await gone;
+  t.ok(F.recoverSync({ stateFile, exec: syncOf(f9) }, { onlyIfDead: true }).join() === 'org.vinegarhq.Sober' && F.cleanedIn(f9.state.get('org.vinegarhq.Sober')) && !fs.existsSync(stateFile),
+    'taken out once it is gone (the watchdog, or the next login)');
+  t.ok(F.recoverSync({ stateFile, exec: () => { throw new Error('asked'); } }).length === 0, 'no file, nothing asked');
+  const main = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8');
+  t.ok(/FlatpakEnv\.recoverSync\(\{ stateFile: flatpakStateFile\(\) \}, \{ onlyIfDead: true \}\)/.test(main) && /FlatpakEnv\.recoverSync\(\{ stateFile: flatpakStateFile\(\) \}\)\.length/.test(main),
+    'both the watchdog and the next start do it');
+  fs.rmSync(dir, { recursive: true, force: true });
+
+  // The watchdog is told of the file: with protection stopped nothing else
+  // of ours is left that would make it look after a killed Shroudly.
+  const dir2 = fs.mkdtempSync(path.join(require('os').tmpdir(), 'fp-'));
+  const told = [];
+  const fw = fake({ installed: ['org.vinegarhq.Sober'] });
+  const ew = new F({ run: fw.run, stateFile: path.join(dir2, 's.json'), watch: (f) => told.push(f) });
+  await ew.apply(URL);
+  t.ok(told.length > 0 && told.every((f) => f === path.join(dir2, 's.json')) && /watch: \(file\) => \{ if \(watchdogOpts\) Watchdog\.watch\(watchdogOpts, 'env', file\); \}/.test(main),
+    'the watchdog looks after what is set');
+  told.length = 0; await ew.clear();
+  t.ok(!told.length && !fs.existsSync(path.join(dir2, 's.json')), 'and has nothing to look after once it is taken out');
+  fs.rmSync(dir2, { recursive: true, force: true });
 
   // nothing installed: nothing done, no error
   const f5 = fake({ installed: [] });

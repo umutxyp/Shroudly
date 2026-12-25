@@ -94,11 +94,19 @@ class ReportActivity : Activity() {
             setPadding(dp(16f), dp(16f), dp(16f), dp(24f))
         }
         root.addView(label(20f, R.color.text, true).apply { setText(R.string.reportTitle) })
-        root.addView(label(14f, R.color.text_dim).apply { setText(R.string.reportIntro); setPadding(0, dp(6f), 0, 0) })
-        root.addView(label(13f, R.color.text_dim).apply { setText(R.string.reportSendDesc); setPadding(0, dp(6f), 0, 0) })
+        // In cards, as every other page: the fields on the bare page ran into
+        // the map under it (the glass look).
+        fun card() = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.card)
+            setPadding(dp(16f), dp(14f), dp(16f), dp(16f))
+            root.addView(this, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12f) })
+        }
+        val intro = card()
+        intro.addView(label(14f, R.color.text_dim).apply { setText(R.string.reportIntro) })
+        intro.addView(label(13f, R.color.text_dim).apply { setText(R.string.reportSendDesc); setPadding(0, dp(6f), 0, 0) })
 
-        form = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(form)
+        form = card()
         what = field(form, R.string.reportWhat, lines = 5, max = Report.WHAT_MAX)
         form.addView(label(12f, R.color.text_faint).apply { setText(R.string.reportWhatHint); setPadding(0, dp(2f), 0, 0) }, 1)
         count = label(12f, R.color.text_faint).apply { gravity = Gravity.END; textDirection = View.TEXT_DIRECTION_LTR }
@@ -156,8 +164,9 @@ class ReportActivity : Activity() {
             override fun afterTextChanged(s: Editable?) { refresh() }
         })
 
-        val scroll = ScrollView(this).apply { id = View.generateViewId(); addView(root, WideColumn.params(this@ReportActivity)); setBackgroundColor(getColor(R.color.bg)); defaultFocusHighlightEnabled = false }
+        val scroll = ScrollView(this).apply { id = View.generateViewId(); addView(root, WideColumn.params(this@ReportActivity)); setBackgroundColor(Glass.page(this@ReportActivity)); defaultFocusHighlightEnabled = false }
         setContentView(scroll)
+        Glass.page(this, scroll)
         Tv.rings(window)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {

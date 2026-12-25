@@ -368,10 +368,9 @@ static int ipt_dns(const char *op) {
  * gate leaves the rest it does not want (the user's server, the local
  * network) unchanged. Without the addrtype match, every address. */
 #define UGATE_SKIP_PORTS "53,67,68,137,138,1900,5353,5355"
-static int ipt_ugate(const char *op, int addrtype) {
-  char q[16], mark[16];
+static int ipt_ugate_as(const char *op, int addrtype, char *mark) {
+  char q[16];
   snprintf(q, sizeof(q), "%d", g_queue_num);
-  snprintf(mark, sizeof(mark), "0x%x/0x%x", SHROUDLY_FWMARK, SHROUDLY_FWMARK);
   char *with[] = { "iptables", "-w", "-t", "mangle", (char *)op, "OUTPUT", "-p", "udp",
     "-m", "multiport", "!", "--dports", UGATE_SKIP_PORTS, "-m", "addrtype", "--dst-type", "UNICAST",
     "-m", "mark", "!", "--mark", mark, "-j", "NFQUEUE", "--queue-num", q, "--queue-bypass", NULL };
@@ -381,9 +380,19 @@ static int ipt_ugate(const char *op, int addrtype) {
   return run_quiet(addrtype ? with : without);
 }
 
+static int ipt_ugate(const char *op, int addrtype) {
+  char mark[32];
+  snprintf(mark, sizeof(mark), "0x%x/0x%x", SHROUDLY_FWMARK, SHROUDLY_FWMARK);
+  return ipt_ugate_as(op, addrtype, mark);
+}
+
 static void ipt_ugate_drain(void) {
-  for (int i = 0; i < 8 && ipt_ugate("-D", 1) == 0; i++) {}
-  for (int i = 0; i < 8 && ipt_ugate("-D", 0) == 0; i++) {}
+  /* 2.7.17 and before wrote the mask short; one left by a crash goes too. */
+  char cut[] = "0x10000000/0x10";
+  for (int t = 1; t >= 0; t--) {
+    for (int i = 0; i < 8 && ipt_ugate("-D", t) == 0; i++) {}
+    for (int i = 0; i < 8 && ipt_ugate_as("-D", t, cut) == 0; i++) {}
+  }
 }
 
 /* The last nft command refused and what nft said, for the error line when
@@ -1094,6 +1103,13 @@ int raw_linux_udpgate(const char *text, int len) {
 /* judge already sent a mangled-packet verdict itself; on_packet sends none. */
 #define NFQ_HANDLED 0xffffffffu
 
+/* A packet rewritten here, handed back in place of the one queued. When it
+ * cannot be (no memory, the kernel's buffer full), the queued one is dropped
+ * rather than left waiting for a verdict: TCP sends it again. */
+static uint32_t verdict_changed(uint32_t id, const uint8_t *pkt, int len) {
+  return nfq_verdict_mangle(g_nfq, (uint16_t)g_queue_num, id, NF_ACCEPT, pkt, len) == 0 ? NFQ_HANDLED : NF_DROP;
+}
+
 static uint32_t judge(const nfq_packet *q) {
   if (q->mark & SHROUDLY_FWMARK) return NF_ACCEPT;
 
@@ -1146,8 +1162,7 @@ static uint32_t judge(const nfq_packet *q) {
         if (changed) {
           tcp->ack_seq = htonl(ack);
           tcpdpi_refresh_csum4(pkt, len, iphl);
-          nfq_verdict_mangle(g_nfq, (uint16_t)g_queue_num, q->id, NF_ACCEPT, pkt, len);
-          return NFQ_HANDLED;
+          return verdict_changed(q->id, pkt, len);
         }
       }
       return NF_ACCEPT;            /* everything else kept */
@@ -1164,8 +1179,7 @@ static uint32_t judge(const nfq_packet *q) {
       if (changed) {
         tcp->seq = htonl(s);
         tcpdpi_refresh_csum4(pkt, len, iphl);
-        nfq_verdict_mangle(g_nfq, (uint16_t)g_queue_num, q->id, NF_ACCEPT, pkt, len);
-        return NFQ_HANDLED;
+        return verdict_changed(q->id, pkt, len);
       }
     }
 

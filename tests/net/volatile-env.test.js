@@ -506,6 +506,25 @@ async function realWindows() {
     t.ok(!mv.has(MARK) && mv.get('HTTPS_PROXY') === 'http://user.choice:3128' && mv.get('NO_PROXY') === NO_PROXY_VALUE, 'installer: a proxy the user put in after us stays');
   }
 
+  // Values another tool cleared are put back when they are announced again;
+  // a proxy someone set meanwhile is left, and nothing comes back once off.
+  {
+    const w = fakeWindows();
+    const A = loadWith(w);
+    const e = new A({ platform: 'win32' });
+    engineAt(ENGINE, () => {
+      e.applySync(url);
+      w.keys.get(VOL).clear();
+      t.ok(e.announce() === true && w.val(VOL, 'HTTPS_PROXY') === url && w.val(VOL, MARK) === url, 'announce: values cleared meanwhile are put back');
+      w.keys.get(VOL).clear();
+      w.keys.get(VOL).set('HTTPS_PROXY', 'http://proxy.corp:8080');
+      t.ok(e.announce() === false && w.val(VOL, 'HTTPS_PROXY') === 'http://proxy.corp:8080', "announce: someone else's proxy is left");
+      w.keys.get(VOL).clear();
+      e.clearSync();
+      t.ok(e.announce() === false && !w.val(VOL, 'HTTPS_PROXY'), 'announce: nothing comes back once the mode is off');
+    });
+  }
+
   await realWindows();
   console.log(`volatile-env: ${t.count} passed`);
   process.exit(0);

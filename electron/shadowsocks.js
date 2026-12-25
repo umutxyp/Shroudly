@@ -218,10 +218,13 @@ function associate(c, { server, port, method, key, udpTo }) {
     if (done) return;
     if (err) { c.destroy(); return; }
     to = address;
+    // As its bytes: the system writes an IPv6 address in its own short form.
+    const toBytes = encodeTarget(address, 0);
+    const fromServer = (a) => a === address || (net.isIP(a) !== 0 && encodeTarget(a, 0).equals(toBytes));
     out = dgram.createSocket(family === 6 ? 'udp6' : 'udp4');
     out.on('error', () => {});
     out.on('message', (m, from) => {
-      if (done || !app || from.address !== to || from.port !== port) return;
+      if (done || !app || from.port !== port || !fromServer(from.address)) return;
       const plain = openPacket(method, key, m);
       if (!plain || !decodeTarget(plain)) return;
       relay.send(Buffer.concat([Buffer.from([0, 0, 0]), plain]), app.port, app.address);
@@ -359,6 +362,9 @@ function startClient({ server, port, method, password, user = '', pass = '', onE
         const dec = new Decoder(method, key);
         const up = net.connect({ host: server, port });
         up.setNoDelay(true);
+        // From the start: the asker gone while the server is still being
+        // reached ends this one too.
+        c.on('close', () => up.destroy());
         let answered = false;
         up.once('error', (e) => { if (!answered) { onError(e); c.end(Buffer.from([5, 5, 0, 1, 0, 0, 0, 0, 0, 0])); } c.destroy(); });
         up.once('connect', () => {
@@ -373,7 +379,6 @@ function startClient({ server, port, method, password, user = '', pass = '', onE
           });
           c.on('end', () => up.end());
           up.on('end', () => c.end());
-          c.on('close', () => up.destroy());
           up.on('close', () => c.destroy());
           c.resume();
         });
@@ -440,6 +445,7 @@ function startServer({ host = '0.0.0.0', port = 0, method, password, dial, maxCo
       c.once('close', () => { const n = stats.peers.get(who) - 1; if (n > 0) stats.peers.set(who, n); else stats.peers.delete(who); });
       const rest = plain.subarray(tgt.used);
       Promise.resolve(dial(tgt.host, tgt.port)).then((up) => {
+        if (c.destroyed) { up.destroy(); return; }   // gone meanwhile
         const enc = new Encoder(method, key);
         if (rest.length) up.write(rest);
         c.on('data', (x) => {

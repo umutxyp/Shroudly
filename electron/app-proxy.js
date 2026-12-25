@@ -120,18 +120,21 @@ function lookupAll(host) {
 /* The certificates a forwarded request trusts: the ones Node.js ships with
  * and, where it can read them, the system's own (what the browsers on this
  * computer trust: a company's, an antivirus that looks into HTTPS). Read
- * once. null: Node's own only. */
-let trustedCa;
+ * once, into one context for every connection: handed over as a list, each
+ * connection parsed all of them again (some 7 ms and 0.7 MB each, not given
+ * back: 40 connections took a process from 17 to 47 MB). null: Node's own
+ * only. */
+let trustedContext;
 function trusted() {
-  if (trustedCa !== undefined) return trustedCa;
-  trustedCa = null;
+  if (trustedContext !== undefined) return trustedContext;
+  trustedContext = null;
   try {
     if (typeof tls.getCACertificates === 'function') {
       const sys = tls.getCACertificates('system');
-      if (sys && sys.length) trustedCa = [...new Set([...tls.rootCertificates, ...sys])];
+      if (sys && sys.length) trustedContext = tls.createSecureContext({ ca: [...new Set([...tls.rootCertificates, ...sys])] });
     }
   } catch {}
-  return trustedCa;
+  return trustedContext;
 }
 
 /* TLS on a connection already made, the server's certificate checked for
@@ -141,7 +144,7 @@ function secure(sock, host, extra) {
   return new Promise((resolve, reject) => {
     const opts = { socket: sock, host, ALPNProtocols: ['http/1.1'], ...(extra || {}) };
     if (!net.isIP(host) && !opts.servername) opts.servername = host;
-    if (!opts.ca) { const ca = trusted(); if (ca) opts.ca = ca; }
+    if (!opts.ca) { const c = trusted(); if (c) opts.secureContext = c; }
     opts.rejectUnauthorized = true;
     const s = tls.connect(opts);
     const fail = (e) => { s.destroy(); sock.destroy(); reject(e); };

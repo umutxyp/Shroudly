@@ -126,6 +126,42 @@ function get(url, onResponse) {
     // The updater itself pipes, never a bare EventEmitter's events alone.
     const up = fs.readFileSync(path.join(ROOT, 'electron', 'updater.js'), 'utf8');
     t.ok(/res\.pipe\(out\)/.test(up), 'updater.js writes its download with res.pipe');
+
+    // A proxy that closes without a word: an error at once, never a request
+    // that waits for ever (no timeout comes after a close).
+    const tcp = require('net');
+    const listen = (s) => new Promise((r) => s.listen(0, '127.0.0.1', () => r(s)));
+    const outcome = async (name, proxyRules, o) => {
+      const s = session.fromPartition(name);
+      await s.setProxy({ proxyRules });
+      return new Promise((resolve) => {
+        const late = setTimeout(() => resolve('nothing in 5 s'), 5000);
+        const req = net.request({ ...o, session: s });
+        req.on('response', (res) => { res.resume(); clearTimeout(late); resolve('response'); });
+        req.on('error', (e) => { clearTimeout(late); resolve(e.message); });
+        req.end(o.body);
+      });
+    };
+    const mute = await listen(tcp.createServer((c) => { c.on('error', () => {}); c.once('data', () => c.end()); }));
+    try {
+      const at = `127.0.0.1:${mute.address().port}`;
+      t.ok(/closed the connection/.test(await outcome('mute-socks', `socks5://${at}`, { url: 'http://example.com/' })), 'a SOCKS proxy closing in the middle of its handshake is an error at once');
+      t.ok(/closed the connection/.test(await outcome('mute-connect', `http://${at}`, { url: 'https://example.com/' })), '…and so is an HTTP proxy closing before it answers CONNECT');
+    } finally { mute.close(); }
+
+    // A redirect: the new place's own Host, nothing about a body not sent.
+    let landed = null;
+    const hop = await listen(http.createServer((q, r) => {
+      if (q.url === '/go') { r.writeHead(302, { location: '/land' }); r.end(); return; }
+      landed = { method: q.method, ...q.headers };
+      r.end('ok');
+    }));
+    try {
+      const at = `127.0.0.1:${hop.address().port}`;
+      const got = await outcome('hop', 'direct://', { url: `http://${at}/go`, method: 'POST', headers: { host: 'old.example', 'content-type': 'application/json' }, body: '{}' });
+      t.ok(got === 'response' && landed.method === 'GET' && landed.host === at && !landed['content-type'] && !landed['content-length'],
+        "a redirect goes on with the new place's Host and without the body's headers");
+    } finally { hop.close(); }
   } finally {
     srv.close();
     fs.rmSync(dir, { recursive: true, force: true });

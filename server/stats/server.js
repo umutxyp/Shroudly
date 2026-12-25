@@ -25,6 +25,8 @@
  *
  *   POST /v1/ping   {"id": "<random>", "cc": "TR"} -> {"online": n, "interval": s}
  *                   ("cc" may be left out: counted, on no country)
+ *                   and "place": {"cc", "city", "lat", "lon"}, the asker's own city, when
+ *                   Cloudflare names one in that country (for the dot on the asker's own map)
  *   POST /v1/leave  {"id": "<random>"}  -> {"online": n, "interval": s}
  *   GET  /v1/online                     -> {"online": n, "interval": s}
  *   GET  /v1/map    (POST too)          -> {"online": n, "countries": {"TR": n, ...},
@@ -420,7 +422,9 @@ function readPing(req) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const { pathname, searchParams } = new URL(req.url, 'http://x');
+  let u;
+  try { u = new URL(req.url, 'http://x'); } catch { res.writeHead(400, { 'content-type': 'text/plain' }); res.end('bad address'); return; }
+  const { pathname, searchParams } = u;
   const route = `${req.method} ${pathname}`;
   try {
     if ((req.method === 'GET' || req.method === 'HEAD') && (pathname === '/dl' || pathname.startsWith('/dl/'))) {
@@ -440,7 +444,10 @@ const server = http.createServer(async (req, res) => {
         seen.set(id, Date.now());
         if (cc) where.set(id, { cc, ...(cityOf(req, cc) || {}) }); else where.delete(id);
       }
-      send(res, 200, { online: seen.size, interval: interval() });
+      // The app's own place on its own map (its city, not the country's middle):
+      // told to the one that asked, from its own request; nothing more is kept.
+      const at = cc && route === 'POST /v1/ping' ? cityOf(req, cc) : null;
+      send(res, 200, { online: seen.size, interval: interval(), ...(at ? { place: { cc, ...at } } : {}) });
       return;
     }
     if (route === 'GET /v1/online') { send(res, 200, { online: seen.size, interval: interval() }); return; }

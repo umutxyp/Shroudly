@@ -31,7 +31,7 @@ export default function TitleBar() {
     <div
       dir="ltr"
       data-tauri-drag-region=""
-      className={`drag flex h-[37px] shrink-0 items-center ${mac ? 'justify-center' : 'ps-3'}`}
+      className={`title-bar drag flex h-[37px] shrink-0 items-center ${mac ? 'justify-center' : 'ps-3'}`}
       style={{
         // Opaque, and the very colour the OS paints behind its caption buttons
         // (Appearance sends it), so the strip reads as one piece in every

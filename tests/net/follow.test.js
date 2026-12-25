@@ -63,10 +63,10 @@ const F = JSON.parse(read('components', 'follow.json'));
   // elsewhere.
   const sv = read('apple', 'App', 'SettingsView.swift');
   t.ok(/case protection, routes, stats, logs, settings, follow, about/.test(cv) && /case \.follow: (titled\(tr\("navFollow"\)\) \{ )?FollowView\(\)/.test(cv)
-    && /return \[\.protection, \.routes, \.stats, \.logs, \.settings\]/.test(cv) && /SettingsView\(more: true\)/.test(cv)
+    && /static let shown: \[MainTab\] = \[\.protection, \.routes, \.stats, \.logs, \.settings\]/.test(cv) && /SettingsView\(more: room == nil\)/.test(cv)
     && /NavigationLink \{\s*FollowView\(\)\.pageWidth\(\)/.test(sv)
     && /NavigationStack \{ TVPage\(title: tr\("followTitle"\), symbol: "person\.2", text: [^\n]{0,80}tr\("followTv"\)[^\n]{0,10}\) \{ FollowView\(\) \} \}\s*\.tabItem \{ Image\(systemName: "person\.2"\)\.accessibilityLabel\(tr\("navFollow"\)\) \}/.test(cv),
-    'Apple: a tab of its own beside About on the Mac, a row of Settings on iPhone and iPad; Apple TV says to open them elsewhere');
+    'Apple: a tab of its own beside About on the rail (iPad, the Mac), a row of Settings on iPhone; Apple TV says to open them elsewhere');
 
   const keys = ['navFollow', 'followTitle', 'followDesc', 'followCodeshare', 'followDeveloper', 'followTv'];
   const langs = fs.readdirSync(path.join(ROOT, 'locales')).filter((f) => f.endsWith('.json'));

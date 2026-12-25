@@ -35,16 +35,14 @@ struct ShroudlyApp: App {
 
     var body: some Scene {
         #if os(macOS)
-        // The desktop app's window (electron/main.js, launch.js): its page 460
-        // by 760, with the system's sidebar of tabs beside it on macOS 15 and
-        // later. The id is new with the sidebar, so a size an earlier version
-        // saved is not reused.
-        Window("Shroudly", id: "shroudly-window-2") {
-            // The width: ContentView's, with the sidebar or without it.
-            root.frame(minHeight: 532, idealHeight: 732, maxHeight: 1072)
+        // The desktop app's window (electron/main.js, launch.js windowSize):
+        // the wide design at first, any size after, the size kept. The id is
+        // new with it, so a size kept from the narrow window does not hide it.
+        Window("Shroudly", id: "shroudly-window-3") {
+            root.frame(minHeight: 532, maxHeight: .infinity)
         }
-        .defaultSize(width: 460 + (MacWindowFit.hasSidebar ? 220 : 0), height: 760)
-        .windowResizability(.contentSize)
+        .defaultSize(width: 1180, height: 760)
+        .windowResizability(.contentMinSize)
         #else
         WindowGroup {
             root
@@ -82,13 +80,14 @@ struct ShroudlyApp: App {
             }
     }
 
-    /* The main screen; in a debug build, -ShroudlyScreen settings|about opens
+    /* The main screen; in a debug build, -ShroudlyScreen settings|about|report opens
      * that one instead, for screenshots. */
     @ViewBuilder private var screen: some View {
         #if DEBUG
         switch UserDefaults.standard.string(forKey: "ShroudlyScreen") {
         case "settings": NavigationStack { SettingsView() }
         case "about": NavigationStack { AboutView() }
+        case "report": NavigationStack { ReportView(watch: NetworkWatch()).pageWidth().onPage() }
         default: ContentView()
         }
         #else

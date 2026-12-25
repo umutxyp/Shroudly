@@ -29,6 +29,9 @@ final class NetworkWatch: ObservableObject {
      * it is off; until then the region set on the device. */
     @Published private(set) var home: String? = UserDefaults.standard.string(forKey: NetworkWatch.homeKey) ?? Locale.current.region?.identifier
     static let homeKey = "mapHome"
+    /* This device's own city there, for the map's dot (OnlineCount.place:
+     * the live count's answer, kept by the tunnel), or nil. */
+    @Published private(set) var place: OnlineCount.Place? = OnlineCount.place()
     private var homeAt = Date.distantPast
     /* The network underneath, for the top of Protection (the B design):
      * "wifi", "cellular" or "wired"; nil when none or another kind. */
@@ -51,17 +54,23 @@ final class NetworkWatch: ObservableObject {
         switch UserDefaults.standard.string(forKey: "ShroudlyScreen") {
         case "warn-server": ownServerDown = Down(server: "SOCKS5 203.0.113.5:1080", why: "noAnswer"); preview = true
         case "warn-national": national = "IR"; preview = true
-        case "exit": exit = "203.0.113.7 · 🇩🇪 Germany"; exitCc = "DE"; home = "TR"; preview = true
-        case "help", "whatsnew", "on": preview = true; home = "TR"; SiteHistory.shared.seedPreview()
+        case "exit": exit = "203.0.113.7 · 🇩🇪 Germany"; exitCc = "DE"; home = "TR"; place = Self.sample; preview = true
+        case "help", "whatsnew", "on": preview = true; home = "TR"; place = Self.sample; SiteHistory.shared.seedPreview()
         default: break
         }
         #endif
     }
 
+    #if DEBUG
+    private static let sample = OnlineCount.Place(cc: "TR", city: "İzmir", lat: 38.42, lon: 27.14)
+    #endif
+
     deinit { path.cancel() }
 
     func refresh(protected: Bool) async {
         if preview { return }
+        let p = OnlineCount.place()
+        if p != place { place = p }
         guard protected else {
             ownServerDown = nil
             national = nil

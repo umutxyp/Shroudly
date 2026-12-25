@@ -496,6 +496,7 @@ static int dns_build(uint8_t *q, const char *name, uint16_t id, int type) {
     const char *dot = strchr(s, '.');
     int l = dot ? (int)(dot - s) : (int)strlen(s);
     if (l <= 0 || l > 63) return -1;
+    if (p - 12 + 1 + l + 1 > 255) return -1;   /* no name is longer (RFC 1035), and q is 512 bytes */
     q[p++] = (uint8_t)l;
     memcpy(q + p, s, l); p += l;
     if (!dot) break;

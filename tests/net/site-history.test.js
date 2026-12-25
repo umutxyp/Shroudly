@@ -44,5 +44,15 @@ now += 40 * 86400000;
 again.opened('y.com', 'x', 1);
 t.ok(Object.keys(again.days).length <= 31 && !again.days[dayKey(now - 41 * 86400000)], 'days older than a month are dropped');
 
+// A run with more than 2000 names: the ones still in the engine's list keep
+// their count, so nothing of theirs is added a second time.
+{
+  const m = new Map();
+  const big = new SiteHistory({ get: (k, d) => (m.has(k) ? m.get(k) : d), set: (k, v) => m.set(k, v) }, () => now);
+  const stays = { host: 'stays.example', route: 'technique', up: 0, down: 1000000 };
+  for (let i = 0; i < 12; i++) big.sample([stays, ...Array.from({ length: 200 }, (_, j) => ({ host: `n${i}-${j}.example`, route: 'direct', up: 0, down: 1 }))]);
+  t.ok(big.summary(1).bytes === 1000000 && big.seen.size <= 2001, `a long run with many names: a site's bytes counted once (${big.summary(1).bytes})`);
+}
+
 console.log(`site-history: ${t.count} passed`);
 process.exit(0);

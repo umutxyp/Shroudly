@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Shroudly በዚህ አውታረ መረብ ላይ ኢንተርኔት ማግኘት ስላልቻለ ጥበቃው ቆሟል፤ ስለዚህ መተግበሪያዎችዎ አሁን በቀጥታ ይገናኛሉ።</string>
     <string name="androidNoNetwork">አውታረ መረብ የለም፦ Shroudly በርቷል፣ Wi-Fi ወይም የሞባይል ዳታ እየጠበቀ ነው።</string>
     <string name="androidNotificationsOff">ማሳወቂያዎች ጠፍተዋል፤ ስለዚህ Shroudly ጥበቃው ሲቆም ወይም ለመመለስ መንካት ሲያስፈልገው ሊነግርዎ አይችልም።</string>
-    <string name="androidOffHint">የታገዱ ጣቢያዎችንና መተግበሪያዎችን ለመክፈት ክቡን ይንኩ።</string>
+    <string name="androidOffHint">የታገዱ ጣቢያዎችንና መተግበሪያዎችን ለመክፈት «ጀምር»ን ይንኩ።</string>
     <string name="androidOtherVpn">ሌላ VPN በርቷል። Android በአንድ ጊዜ አንድ VPN ብቻ ስለሚፈቅድ Shroudlyን ማብራት ያንን ያቋርጣል። ለማቆየት ፕሮክሲ ብቻ ይጠቀሙ።</string>
     <string name="androidPrivacyPolicy">የግላዊነት መመሪያ</string>
     <string name="androidProtectionLost">በስህተት ምክንያት ጥበቃው ቆሟል፤ ስለዚህ መተግበሪያዎችዎ አሁን በቀጥታ ይገናኛሉ። እንደገና ለማስጀመር Shroudlyን ይክፈቱ።</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android የShroudlyን VPN አላስጀመረም። ስልኩን እንደገና ያስጀምሩና እንደገና ይሞክሩ። በXiaomi፣ Redmi እና POCO ላይ ለShroudly «ራስ-ሰር ጅምር»ንም ያብሩ (ቅንብሮች → መተግበሪያዎች → Shroudly)።</string>
     <string name="androidVpnBlocked">Android የVPN ፈቃድ አልጠየቀም፦ ሌላ የVPN መተግበሪያ ሁልጊዜ የበራ VPN ሆኖ ተቀናብሯል፣ ወይም ይህ ስልክ የVPN ለውጦችን አይፈቅድም። በAndroid የVPN ቅንብሮች ውስጥ ለዚያ መተግበሪያ ሁልጊዜ-በርቷልን ያጥፉ፣ ወይም ሌላውን VPN የሚያቆየውን ፕሮክሲ ብቻ ይጠቀሙ።</string>
     <string name="androidVpnDenied">Shroudly የመተግበሪያዎችዎን ግንኙነቶች ለማሳለፍ የVPN ፈቃድ ያስፈልገዋል።</string>
-    <string name="androidVpnDeniedHere">Shroudly የመተግበሪያዎችዎን ግንኙነቶች ለማሳለፍ የVPN ፈቃድ ያስፈልገዋል። ክቡን ይንኩና Android ሲጠይቅ «እሺ»ን ይምረጡ።</string>
+    <string name="androidVpnDeniedHere">Shroudly የመተግበሪያዎችዎን ግንኙነቶች ለማሳለፍ የVPN ፈቃድ ያስፈልገዋል። «ጀምር»ን ይንኩና Android ሲጠይቅ «እሺ»ን ይምረጡ።</string>
     <string name="androidVpnRevoked">Android ጥበቃውን አጥፍቶታል፤ ብዙ ጊዜ ሌላ የVPN መተግበሪያ ስለበራ ነው።</string>
     <string name="androidVpnSettings">የVPN ቅንብሮች</string>
     <string name="androidWifiProxyDead">የዚህ አውታረ መረብ ፕሮክሲ ወደ {addr} ተቀናብሯል፣ ግን እዚያ ምንም አይሰራም፤ ስለዚህ የሚጠቀሙበት መተግበሪያዎች (Chromeን ጨምሮ) መገናኘት አይችሉም። በWi-Fi ቅንብሮች ውስጥ ይህን አውታረ መረብ ከፍተው Proxyን «ምንም» ያድርጉት።</string>
@@ -117,6 +117,8 @@
     <string name="appSection">መተግበሪያ</string>
     <string name="autoRawBlocked">ይህ አውታረ መረብ የ{app} መተግበሪያን ግንኙነቶች ያስቆማል፣ ከShroudly ዘዴዎችም አንዱም አላለፈም። በ{app} መተግበሪያ ውስጥ ያለውን የፕሮክሲ ቅንብር ወይም VPN ይጠቀሙ።</string>
     <string name="autoRawUnreachable">የ{app} መተግበሪያ ወደ አገልጋዮቹ መድረስ አይችልም፤ ይህ አውታረ መረብ አድራሻዎቻቸውን ያግዳል፣ Shroudly ደግሞ ሌላ ቦታ ያለ አገልጋይ ከሌለው ይህን ማለፍ አይችልም። በ{app} መተግበሪያ ውስጥ ያለውን የፕሮክሲ ቅንብር ወይም VPN ይጠቀሙ።</string>
+    <string name="autoRowDesc">ለእያንዳንዱ ጣቢያ የሚሠራው መንገድ</string>
+    <string name="autoRowTitle">ራስ-ሰር</string>
     <string name="bypassed">የታለፉ</string>
     <string name="connections">ግንኙነቶች</string>
     <string name="connsAdAllow">ፍቀድ</string>
@@ -146,6 +148,7 @@
     <string name="connsTorName">{host}ን በTor በኩል ላክ</string>
     <string name="copyLogs">መዝገቡን ይቅዱ</string>
     <string name="dataTransferred">የተላለፈ ውሂብ</string>
+    <string name="discordTryAgain">እንደገና ሞክር</string>
     <string name="dnsAroundAndroid">በዚህ መሣሪያ ላይ ሌላ ነገር የመተግበሪያዎችን የስም ፍለጋ እየመለሰ ነው (Private DNS ወይም የDNS መተግበሪያ)፣ ስለዚህ የታገዱ መተግበሪያዎች ላይከፈቱ ይችላሉ። በቅንብሮች → አውታረ መረብ → Private DNS ውስጥ ጠፍቷል ወይም ራስ-ሰር ይምረጡ፣ የDNS መተግበሪያዎችን ይዝጉ፣ ከዚያ Shroudlyን እንደገና ያስጀምሩ።</string>
     <string name="dnsErrorEmpty">የአገልጋዩን አድራሻ ይጻፉ፣ ለምሳሌ {example}።</string>
     <string name="dnsErrorHost">ይህ የIP አድራሻም የአገልጋይ ስምም አይደለም፤ እንደ {example} ይጻፉት።</string>
@@ -207,6 +210,7 @@
     <string name="liteOfferTitle">{host} እዚህ እንደታገደ ነው</string>
     <string name="logAll">ሁሉም</string>
     <string name="logEntries">ግቤቶች: {count}</string>
+    <string name="logError">ስህተት</string>
     <string name="logoAccent">ቀለሙ አዶውን ይከተል</string>
     <string name="logoAccentDesc">የመተግበሪያው ቀለም ከተመረጠው አዶ ጋር ይስማማል። ከላይ ቀለም መምረጥ ይህን ያጠፋል።</string>
     <string name="logoChoice">አርማ</string>
@@ -273,6 +277,7 @@
     <string name="powerStop">አቁም</string>
     <string name="protected_">ተጠብቋል</string>
     <string name="protectionStopped">ጥበቃ ቆሟል</string>
+    <string name="recentSites">የቅርብ ጊዜ ጣቢያዎች</string>
     <string name="rememberedDesc">ጥበቃ ከጀመረ በኋላ የተከፈቱ ጣቢያዎች፣ እና የእያንዳንዳቸው መንገድ።</string>
     <string name="rememberedEmpty">እስካሁን Shroudly የሚያስፈልገው ጣቢያ የለም። አንድ ጣቢያ ይክፈቱ፣ እዚህ ይታያል።</string>
     <string name="rememberedTitle">ጣቢያዎች በመንገድ</string>
@@ -337,7 +342,12 @@
     <string name="siteListHint">በእያንዳንዱ መስመር አንድ ዶሜይን። ንዑስ ዶሜይኖች በራስ-ሰር ይካተታሉ (discord.com cdn.discord.comንም ያካትታል)።</string>
     <string name="siteListLabel">በShroudly በኩል የሚያልፉ ድረ-ገጾች</string>
     <string name="siteOpenNow">አሁን ክፍት</string>
+    <string name="sitesAll">ሁሉም</string>
+    <string name="sitesBypassed">እገዳ የተነሳላቸው</string>
+    <string name="sitesConnections">ግንኙነቶች</string>
+    <string name="sitesNoneMatch">የሚዛመድ ጣቢያ የለም።</string>
     <string name="sitesOpenFrom">ጣቢያዎች ከዚህ ይከፈታሉ</string>
+    <string name="sitesSearch">ጣቢያዎችን ይፈልጉ</string>
     <string name="sitesSeeIp">ጣቢያዎች የሚያዩት አድራሻ</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">ሳንሱር ባለባቸው አገሮች ያሉ ሰዎችን እርዳ</string>
@@ -408,7 +418,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">ካርታው Shroudly አሁን የት እንደተከፈተ በአገርና በከተማ የሙቀት ካርታ ያሳያል፦ ቁጥሮች ብቻ፣ ስለ ማንም ምንም የለም።</string>
+    <string name="whatsNewAndroid">በአዳዲስ ስልኮች (Android 16 እና 17) ላይ መተግበሪያው እንደተከፈተ ወዲያውኑ ይዘጋ ነበር። አሁን ይከፈታል።\nካርታው የአገሮችን ስም በቋንቋህ ይጽፋል፣ በእያንዳንዱ አገር አሁን Shroudly የከፈቱትን ቁጥርም በአረንጓዴ ያሳያል፦ ቁጥሮች ብቻ፣ ስለ ማንም ምንም የለም።\nነጥብህ አሁን በራስህ ከተማ ላይ ነው፣ በአገሩ መሃል አይደለም።\nካርታውን በጣቶች መጎተትና ማጉላት ይቻላል፤ ሁለቴ ሲነካ ወደ ቦታው ይመለሳል።\nፈሳሽ መስታወት እንደ አዲስ ተሠርቷል፦ ካርታው በእያንዳንዱ ገጽ ሥር ነው፣ ምናሌው፣ ካርዶቹና ፓነሎቹ በላዩ ያሉ የመስታወት ንጣፎች ናቸው።\nታብሌቶች፦ የጣቢያዎች ዝርዝር፣ ካርታው እና ምናሌው ጎን ለጎን።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
     <string name="youAreIn">እዚህ ነዎት</string>

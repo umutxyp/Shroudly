@@ -1592,8 +1592,7 @@ static void watch_note(const char *host) {
   if (!watch_due(host, now_ms())) return;
   char h[256];
   json_host(h, sizeof(h), host);
-  printf("{\"type\":\"seen\",\"host\":\"%s\"}\n", h);
-  fflush(stdout);
+  engine_printf("{\"type\":\"seen\",\"host\":\"%s\"}\n", h);
 }
 
 /* The first bits of a and b (byte strings) are the same. */
@@ -5467,7 +5466,9 @@ static sock_t proxy_open(const proxy_ref *x, const char *host, uint16_t port) {
     if (rest < 0 && b[3] == 3) { if (recv_exact(s, b, 1) != 0) goto bad; rest = b[0]; }
     if (rest < 0 || recv_exact(s, b, rest + 2) != 0) goto bad;
   } else {
-    char req[1100];
+    /* The name twice (255 each) and a user name and password of 255 bytes
+     * each in base64 come to about 1300 bytes. */
+    char req[2048];
     int is6 = strchr(host, ':') != NULL;
     int n = snprintf(req, sizeof(req), "CONNECT %s%s%s:%u HTTP/1.1\r\nHost: %s%s%s:%u\r\n",
                      is6 ? "[" : "", host, is6 ? "]" : "", port, is6 ? "[" : "", host, is6 ? "]" : "", port);
@@ -7303,6 +7304,7 @@ static void engine_forget(void) {
   memset(g_hs, 0, sizeof(g_hs));
   memset(g_rs, 0, sizeof(g_rs));
   memset(g_net, 0, sizeof(g_net));
+  memset(g_av, 0, sizeof(g_av));
   mutex_unlock(&g_hs_mx);
   mutex_lock(&g_ok_mx);
   memset(g_ok, 0, sizeof(g_ok));
@@ -7351,6 +7353,24 @@ static void engine_forget(void) {
   mutex_lock(&g_near_mx);
   memset(g_near, 0, sizeof(g_near));
   mutex_unlock(&g_near_mx);
+  /* What was learned of the user's own server's UDP: another server, or the
+   * same one after its firewall was opened, is asked anew. */
+  atomic_store(&g_up_udp_no, 0);
+  atomic_store(&g_up_udp_told, 0);
+  atomic_store(&g_up_udp_heard, 0);
+  atomic_store(&g_up_udp_sent, 0);
+  atomic_store(&g_up_udp_first, 0);
+  mutex_lock(&g_up_relay_mx);
+  memset(g_up_relays, 0, sizeof(g_up_relays));
+  g_up_nrelays = 0;
+  mutex_unlock(&g_up_relay_mx);
+  mutex_lock(&g_front_mx);
+  memset(g_front, 0, sizeof(g_front));
+  mutex_unlock(&g_front_mx);
+  mutex_lock(&g_kin_mx);
+  memset(g_kin, 0, sizeof(g_kin));
+  memset(g_kinr, 0, sizeof(g_kinr));
+  mutex_unlock(&g_kin_mx);
   doh_clear_cache();   /* the answers, and which resolvers were found dead */
 }
 

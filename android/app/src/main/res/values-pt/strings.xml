@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">A proteção parou porque o Shroudly não conseguiu acessar a internet nesta rede, então seus apps estão se conectando diretamente.</string>
     <string name="androidNoNetwork">Sem rede: o Shroudly está ligado e aguarda o Wi-Fi ou os dados móveis.</string>
     <string name="androidNotificationsOff">As notificações estão desligadas, então o Shroudly não consegue avisar quando a proteção parar ou precisar de um toque para voltar.</string>
-    <string name="androidOffHint">Toque no círculo para abrir sites e apps bloqueados.</string>
+    <string name="androidOffHint">Toque em Iniciar para abrir sites e apps bloqueados.</string>
     <string name="androidOtherVpn">Outra VPN está ligada. O Android permite uma VPN por vez, então ligar o Shroudly vai desconectá-la. Para mantê-la, use o Só proxy.</string>
     <string name="androidPrivacyPolicy">Política de privacidade</string>
     <string name="androidProtectionLost">A proteção parou por causa de um erro, então seus apps estão se conectando diretamente. Abra o Shroudly para ativá-la de novo.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">O Android não iniciou a VPN do Shroudly. Reinicie o telefone e tente de novo. Em Xiaomi, Redmi e POCO, ative também a Inicialização automática do Shroudly (Configurações → Apps → Shroudly).</string>
     <string name="androidVpnBlocked">O Android não pediu a permissão de VPN: outro app de VPN está definido como VPN sempre ativa, ou este telefone não permite mudar a VPN. Desligue o sempre ativo desse app nas configurações de VPN do Android, ou use o Só proxy, que mantém sua outra VPN.</string>
     <string name="androidVpnDenied">O Shroudly precisa da permissão de VPN para levar as conexões dos seus apps.</string>
-    <string name="androidVpnDeniedHere">O Shroudly precisa da permissão de VPN para levar as conexões dos seus apps. Toque no círculo e escolha OK quando o Android perguntar.</string>
+    <string name="androidVpnDeniedHere">O Shroudly precisa da permissão de VPN para levar as conexões dos seus apps. Toque em Iniciar e escolha OK quando o Android perguntar.</string>
     <string name="androidVpnRevoked">O Android desligou a proteção, geralmente porque outro app de VPN foi ativado.</string>
     <string name="androidVpnSettings">Configurações de VPN</string>
     <string name="androidWifiProxyDead">O proxy desta rede está em {addr}, mas nada está rodando ali, então os apps que o usam (o Chrome entre eles) não conseguem se conectar. Nas configurações de Wi-Fi, abra esta rede e defina o proxy como Nenhum.</string>
@@ -117,6 +117,8 @@
     <string name="appSection">Aplicativo</string>
     <string name="autoRawBlocked">Esta rede interrompe as conexões do app {app}, e nenhuma das técnicas do Shroudly conseguiu passar. Use a configuração de proxy do próprio app {app} ou uma VPN.</string>
     <string name="autoRawUnreachable">O app {app} não consegue alcançar seus servidores: esta rede bloqueia os endereços deles, e o Shroudly não consegue contornar isso sem um servidor em outro lugar. Use a configuração de proxy do próprio app {app} ou uma VPN.</string>
+    <string name="autoRowDesc">O caminho que funciona para cada site</string>
+    <string name="autoRowTitle">Automático</string>
     <string name="bypassed">Desbloqueadas</string>
     <string name="connections">Conexões</string>
     <string name="connsAdAllow">Deixar passar</string>
@@ -146,6 +148,7 @@
     <string name="connsTorName">Enviar {host} pelo Tor</string>
     <string name="copyLogs">Copiar registros</string>
     <string name="dataTransferred">Dados transferidos</string>
+    <string name="discordTryAgain">Tentar de novo</string>
     <string name="dnsAroundAndroid">Outra coisa neste aparelho responde às buscas de nomes dos apps (DNS privado ou um app de DNS), então apps bloqueados podem não abrir. Em Configurações → Rede → DNS privado, escolha Desativado ou Automático, feche qualquer app de DNS e inicie o Shroudly de novo.</string>
     <string name="dnsErrorEmpty">Digite o endereço do servidor, como {example}.</string>
     <string name="dnsErrorHost">Isso não é um endereço IP nem um nome de servidor; digite como {example}.</string>
@@ -207,6 +210,7 @@
     <string name="liteOfferTitle">{host} continua bloqueado aqui</string>
     <string name="logAll">Todos</string>
     <string name="logEntries">Entradas: {count}</string>
+    <string name="logError">Erro</string>
     <string name="logoAccent">A cor acompanha o ícone</string>
     <string name="logoAccentDesc">A cor do app combina com o ícone escolhido. Escolher uma cor acima desliga isso.</string>
     <string name="logoChoice">Logotipo</string>
@@ -273,6 +277,7 @@
     <string name="powerStop">Parar</string>
     <string name="protected_">Protegido</string>
     <string name="protectionStopped">Proteção interrompida</string>
+    <string name="recentSites">Sites recentes</string>
     <string name="rememberedDesc">Sites abertos desde que a proteção começou e o caminho de cada um.</string>
     <string name="rememberedEmpty">Nenhum site precisou do Shroudly ainda. Abra um e ele aparece aqui.</string>
     <string name="rememberedTitle">Sites por caminho</string>
@@ -337,7 +342,12 @@
     <string name="siteListHint">Um domínio por linha. Os subdomínios entram automaticamente (discord.com também cobre cdn.discord.com).</string>
     <string name="siteListLabel">Sites que passam pelo Shroudly</string>
     <string name="siteOpenNow">aberto agora</string>
+    <string name="sitesAll">Todos</string>
+    <string name="sitesBypassed">Desbloqueados</string>
+    <string name="sitesConnections">Conexões</string>
+    <string name="sitesNoneMatch">Nenhum site corresponde.</string>
     <string name="sitesOpenFrom">Os sites abrem daqui</string>
+    <string name="sitesSearch">Buscar sites</string>
     <string name="sitesSeeIp">Endereço que os sites veem</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Ajudar pessoas em países com censura</string>
@@ -408,7 +418,7 @@
     <string name="upload">Enviado</string>
     <string name="uptime">Tempo ativo</string>
     <string name="versionLabel">Versão {version}</string>
-    <string name="whatsNewAndroid">O mapa mostra onde o Shroudly está aberto agora, como mapa de calor por país e cidade: só números, nada sobre ninguém.</string>
+    <string name="whatsNewAndroid">Em celulares mais novos (Android 16 e 17), o app fechava assim que era aberto. Agora ele abre.\nO mapa escreve os países no seu idioma e mostra em verde quantos têm o Shroudly aberto em cada um agora: só números, nada sobre ninguém.\nSeu ponto agora fica na sua própria cidade, não no meio do país.\nO mapa pode ser arrastado e ampliado com os dedos; um toque duplo o coloca de volta.\nO vidro líquido foi refeito: o mapa fica sob cada página, e o menu, os cartões e os painéis são placas de vidro sobre ele.\nTablets: a lista de sites, o mapa e o menu lado a lado.</string>
     <string name="whatsNewOk">Entendi</string>
     <string name="whatsNewTitle">Novidades da {version}</string>
     <string name="youAreIn">Você está aqui</string>

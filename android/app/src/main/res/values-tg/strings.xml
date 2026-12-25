@@ -62,7 +62,7 @@
     <string name="androidNoInternetHere">Ҳимоя қатъ шуд, зеро Shroudly дар ин шабака ба интернет пайваст шуда натавонист, бинобар ин барномаҳоятон ҳоло мустақиман пайваст мешаванд.</string>
     <string name="androidNoNetwork">Шабака нест: Shroudly фаъол аст ва Wi-Fi ё интернети мобилиро интизор аст.</string>
     <string name="androidNotificationsOff">Огоҳиномаҳо хомӯшанд, бинобар ин Shroudly наметавонад ба шумо гӯяд, ки кай ҳимоя қатъ шуд ё барои баргаштан пахш карданро талаб мекунад.</string>
-    <string name="androidOffHint">Барои кушодани сомонаҳо ва барномаҳои басташуда доираро пахш кунед.</string>
+    <string name="androidOffHint">Барои кушодани сомонаҳо ва барномаҳои басташуда «Оғоз»-ро пахш кунед.</string>
     <string name="androidOtherVpn">VPN-и дигар фаъол аст. Android дар як вақт танҳо як VPN-ро иҷозат медиҳад, бинобар ин фаъол кардани Shroudly онро қатъ мекунад. Барои нигоҳ доштани он «Танҳо прокси»-ро истифода баред.</string>
     <string name="androidPrivacyPolicy">Сиёсати махфият</string>
     <string name="androidProtectionLost">Ҳимоя аз сабаби хатогӣ қатъ шуд, бинобар ин барномаҳоятон ҳоло мустақиман пайваст мешаванд. Барои дубора оғоз кардан Shroudly-ро кушоед.</string>
@@ -105,7 +105,7 @@
     <string name="androidVpnBindRefused">Android VPN-и Shroudly-ро оғоз накард. Телефонро аз нав оғоз кунед ва боз кӯшиш кунед. Дар Xiaomi, Redmi ва POCO барои Shroudly «Оғози худкор»-ро низ фаъол кунед (Танзимот → Барномаҳо → Shroudly).</string>
     <string name="androidVpnBlocked">Android иҷозати VPN-ро напурсид: барномаи дигари VPN ҳамчун VPN-и ҳамешагӣ танзим шудааст, ё ин телефон тағйири VPN-ро иҷозат намедиҳад. Дар танзимоти VPN-и Android барои он барнома «ҳамеша фаъол»-ро хомӯш кунед, ё «Танҳо прокси»-ро истифода баред, ки VPN-и дигаратонро нигоҳ медорад.</string>
     <string name="androidVpnDenied">Shroudly барои гузаронидани пайвастҳои барномаҳоятон иҷозати VPN лозим дорад.</string>
-    <string name="androidVpnDeniedHere">Shroudly барои гузаронидани пайвастҳои барномаҳоятон иҷозати VPN лозим дорад. Доираро пахш кунед ва вақте Android пурсид, «OK»-ро интихоб кунед.</string>
+    <string name="androidVpnDeniedHere">Shroudly барои гузаронидани пайвастҳои барномаҳоятон иҷозати VPN лозим дорад. «Оғоз»-ро пахш кунед ва вақте Android пурсид, «OK»-ро интихоб кунед.</string>
     <string name="androidVpnRevoked">Android ҳимояро хомӯш кард, одатан чунки барномаи дигари VPN фаъол шуд.</string>
     <string name="androidVpnSettings">Танзимоти VPN</string>
     <string name="androidWifiProxyDead">Проксии ин шабака {addr} танзим шудааст, вале дар он ҷо ҳеҷ чиз кор намекунад, бинобар ин барномаҳое, ки онро истифода мебаранд (аз ҷумла Chrome), пайваст шуда наметавонанд. Дар танзимоти Wi-Fi ин шабакаро кушоед ва проксиро «Не» гузоред.</string>
@@ -117,6 +117,8 @@
     <string name="appSection">Барнома</string>
     <string name="autoRawBlocked">Пайвастҳои барномаи {app} дар ин шабака қатъ мешаванд ва ҳеҷ яке аз усулҳои Shroudly гузашта натавонист. Аз танзими проксии худи барномаи {app} ё VPN истифода баред.</string>
     <string name="autoRawUnreachable">Барномаи {app} ба серверҳои худ пайваст шуда наметавонад: ин шабака суроғаҳои онҳоро мебандад ва Shroudly бе сервере дар ҷои дигар инро давр зада наметавонад. Аз танзими проксии худи барномаи {app} ё VPN истифода баред.</string>
+    <string name="autoRowDesc">Роҳе, ки барои ҳар сайт кор мекунад</string>
+    <string name="autoRowTitle">Худкор</string>
     <string name="bypassed">Давр зада шуд</string>
     <string name="connections">Пайвастҳо</string>
     <string name="connsAdAllow">Иҷозат додан</string>
@@ -146,6 +148,7 @@
     <string name="connsTorName">{host}-ро тавассути Tor фиристодан</string>
     <string name="copyLogs">Нусха бардоштани сабтҳо</string>
     <string name="dataTransferred">Ҳаҷми интиқол</string>
+    <string name="discordTryAgain">Аз нав кӯшиш кардан</string>
     <string name="dnsAroundAndroid">Дар ин дастгоҳ ба дархостҳои номи барномаҳо чизи дигар ҷавоб медиҳад (DNS-и хусусӣ ё барномаи DNS), бинобар ин барномаҳои басташуда шояд кушода нашаванд. Дар Танзимот → Шабака → DNS-и хусусӣ «Хомӯш» ё «Худкор»-ро интихоб кунед, барномаҳои DNS-ро пӯшед ва Shroudly-ро аз нав оғоз кунед.</string>
     <string name="dnsErrorEmpty">Суроғаи серверро нависед, масалан {example}.</string>
     <string name="dnsErrorHost">Ин на суроғаи IP ва на номи сервер аст; онро мисли {example} нависед.</string>
@@ -207,6 +210,7 @@
     <string name="liteOfferTitle">{host} дар ин ҷо баста мемонад</string>
     <string name="logAll">Ҳама</string>
     <string name="logEntries">Сабтҳо: {count}</string>
+    <string name="logError">Хато</string>
     <string name="logoAccent">Ранг аз нишона пайравӣ кунад</string>
     <string name="logoAccentDesc">Ранги барнома ба нишонаи интихобшуда мувофиқ мешавад. Интихоби ранг дар боло инро хомӯш мекунад.</string>
     <string name="logoChoice">Логотип</string>
@@ -273,6 +277,7 @@
     <string name="powerStop">Қатъ</string>
     <string name="protected_">Ҳимоя шудааст</string>
     <string name="protectionStopped">Ҳимоя қатъ шуд</string>
+    <string name="recentSites">Сайтҳои охирин</string>
     <string name="rememberedDesc">Сайтҳое, ки аз оғози муҳофизат кушода шуданд ва роҳи ҳар яке.</string>
     <string name="rememberedEmpty">Ҳоло ягон сайт ба Shroudly ниёз надошт. Сайтеро кушоед, он дар ин ҷо пайдо мешавад.</string>
     <string name="rememberedTitle">Сайтҳо аз рӯи роҳ</string>
@@ -337,7 +342,12 @@
     <string name="siteListHint">Дар ҳар сатр як домен. Зердоменҳо ба таври худкор дохил мешаванд (discord.com инчунин cdn.discord.com-ро фаро мегирад).</string>
     <string name="siteListLabel">Сомонаҳое, ки аз Shroudly мегузаранд</string>
     <string name="siteOpenNow">ҳоло кушода</string>
+    <string name="sitesAll">Ҳама</string>
+    <string name="sitesBypassed">Аз масдудӣ раҳо</string>
+    <string name="sitesConnections">Пайвастҳо</string>
+    <string name="sitesNoneMatch">Сайти мувофиқ нест.</string>
     <string name="sitesOpenFrom">Сайтҳо аз ин ҷо кушода мешаванд</string>
+    <string name="sitesSearch">Ҷустуҷӯи сайтҳо</string>
     <string name="sitesSeeIp">Суроғае, ки сайтҳо мебинанд</string>
     <string name="sitesTor">Tor</string>
     <string name="snowflake">Ба одамон дар кишварҳои сензурадор кӯмак кардан</string>
@@ -408,7 +418,7 @@
     <string name="upload">Ирсол</string>
     <string name="uptime">Вақти кор</string>
     <string name="versionLabel">Версияи {version}</string>
-    <string name="whatsNewAndroid">Харита нишон медиҳад, ки Shroudly ҳоло дар куҷо кушода аст, ҳамчун харитаи гармӣ аз рӯи кишвар ва шаҳр: танҳо рақамҳо, ҳеҷ чиз дар бораи касе.</string>
+    <string name="whatsNewAndroid">Дар телефонҳои навтар (Android 16 ва 17) барнома баробари кушодан баста мешуд. Акнун кушода мешавад.\nХарита номи кишварҳоро бо забони шумо менависад ва бо ранги сабз нишон медиҳад, ки ҳоло дар ҳар кишвар Shroudly дар чанд нафар кушода аст: танҳо рақамҳо, ҳеҷ чиз дар бораи касе.\nНуқтаи шумо акнун дар шаҳри худатон аст, на дар миёнаи кишвар.\nХаритаро бо ангуштон кашидан ва наздик кардан мумкин аст; ду ламс онро ба ҷояш бармегардонад.\nШишаи моеъ аз нав сохта шуд: харита зери ҳар саҳифа аст, меню, кортҳо ва панелҳо лавҳаҳои шиша болои он мебошанд.\nПланшетҳо: рӯйхати сайтҳо, харита ва меню дар паҳлуи ҳам.</string>
     <string name="whatsNewOk">Фаҳмо</string>
     <string name="whatsNewTitle">Навигариҳои {version}</string>
     <string name="youAreIn">Шумо дар ин ҷоед</string>

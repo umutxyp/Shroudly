@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { AlertTriangleIcon as AlertIcon, CheckIcon, ClockIcon, CopyIcon, DownloadIcon, LogsIcon, SearchIcon, XCircleIcon } from './icons';
 import { logEntry } from './logText';
+import { plainLocale } from './intl';
 import ReportDialog from './ReportDialog';
 import useReportOffered from './useReportOffered';
 
@@ -67,7 +68,7 @@ export default function LogsPanel() {
   useEffect(() => () => { clearTimeout(copiedTimer.current); clearTimeout(savedTimer.current); }, []);
 
   const timeFmt = useMemo(() => {
-    try { return new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); }
+    try { return new Intl.DateTimeFormat(plainLocale(locale), { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); }
     catch { return new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); }
   }, [locale]);
 

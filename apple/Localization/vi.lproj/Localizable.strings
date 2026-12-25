@@ -31,6 +31,8 @@
 "appleUpdateTitle" = "Cập nhật Shroudly";
 "appleVpnNotSigned" = "Bản Shroudly này được ký mà không có quyền VPN của Apple, nên iOS không cho nó khởi động VPN và cũng không bao giờ hỏi. Các bản ký bằng Apple ID miễn phí (AltStore, SideStore, Sideloadly và tương tự) không bao giờ có quyền này. Hãy cài bằng TrollStore, hoặc ký bằng tài khoản nhà phát triển Apple trả phí.";
 "appleVpnRevoked" = "Hệ thống đã tắt bảo vệ, thường là vì một ứng dụng VPN khác vừa được bật.";
+"autoRowDesc" = "Cách hoạt động được cho từng trang";
+"autoRowTitle" = "Tự động";
 "bypassed" = "Đã vượt chặn";
 "connections" = "Kết nối";
 "connsAllow" = "Cho phép";
@@ -176,6 +178,7 @@
 "powerStart" = "Bắt đầu";
 "powerStop" = "Dừng";
 "protected" = "Đang được bảo vệ";
+"recentSites" = "Trang gần đây";
 "rememberedDesc" = "Các trang đã mở từ khi bảo vệ bắt đầu, và cách mỗi trang đi qua.";
 "rememberedEmpty" = "Chưa có trang nào cần Shroudly. Hãy mở một trang, nó sẽ hiện ở đây.";
 "rememberedTitle" = "Trang theo cách";
@@ -232,7 +235,12 @@
 "siteListHint" = "Mỗi dòng một tên miền. Tên miền con được tự động bao gồm (discord.com bao gồm cả cdn.discord.com).";
 "siteListLabel" = "Các trang đi qua Shroudly";
 "siteOpenNow" = "đang mở";
+"sitesAll" = "Tất cả";
+"sitesBypassed" = "Đã bỏ chặn";
+"sitesConnections" = "Kết nối";
+"sitesNoneMatch" = "Không có trang phù hợp.";
 "sitesOpenFrom" = "Các trang mở từ đây";
+"sitesSearch" = "Tìm trang";
 "sitesSeeIp" = "Địa chỉ các trang nhìn thấy";
 "sitesTor" = "Tor";
 "snowflakeCounts" = "Đang giúp: {now} · Từ khi bật: {total}";
@@ -290,8 +298,8 @@
 "upload" = "Tải lên";
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
-"whatsNewApple" = "Bản đồ cho thấy Shroudly đang mở ở đâu ngay lúc này, dạng bản đồ nhiệt theo quốc gia và thành phố: chỉ có con số, không có gì về bất kỳ ai.";
-"whatsNewMac" = "Bản đồ cho thấy Shroudly đang mở ở đâu ngay lúc này, dạng bản đồ nhiệt theo quốc gia và thành phố: chỉ có con số, không có gì về bất kỳ ai.";
+"whatsNewApple" = "Bản đồ ghi tên các nước bằng ngôn ngữ của bạn và cho thấy bằng màu xanh lá có bao nhiêu người đang mở Shroudly ở mỗi nước: chỉ có con số, không có gì về bất kỳ ai.\nChấm của bạn giờ nằm ở chính thành phố của bạn, không phải giữa đất nước.\nCó thể kéo và phóng to bản đồ bằng ngón tay; chạm đúp để đưa về chỗ cũ.\nHiệu ứng kính được làm lại: bản đồ nằm dưới mọi trang, còn menu, thẻ và bảng là những tấm kính phía trên.\niPad: danh sách trang, bản đồ và menu cạnh nhau.";
+"whatsNewMac" = "Bản đồ ghi tên các nước bằng ngôn ngữ của bạn và cho thấy bằng màu xanh lá có bao nhiêu người đang mở Shroudly ở mỗi nước: chỉ có con số, không có gì về bất kỳ ai.\nChấm của bạn giờ nằm ở chính thành phố của bạn, không phải giữa đất nước.\nCó thể kéo và phóng to bản đồ bằng chuột, con lăn hoặc ngón tay; nhấp đúp để đưa về chỗ cũ.\nHiệu ứng kính được làm lại: bản đồ nằm dưới mọi trang, còn menu, thẻ và bảng là những tấm kính phía trên.\nCửa sổ giờ mở rộng: danh sách trang, bản đồ và menu cạnh nhau. Cửa sổ mở theo kích thước bạn đặt lần cuối.";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";
 "youAreIn" = "Bạn ở đây";

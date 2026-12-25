@@ -23,7 +23,7 @@ struct NoticeView: View {
     @FocusState private var onButton: Bool
     private var tv: some View {
         ZStack {
-            Theme.background.ignoresSafeArea()
+            PageBack()
             HStack(alignment: .center, spacing: 90) {
                 VStack(alignment: .leading, spacing: 28) {
                     Image(systemName: "lock.shield")
@@ -64,7 +64,7 @@ struct NoticeView: View {
 
     private var card: some View {
         ZStack {
-            Theme.background.ignoresSafeArea()
+            PageBack()
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Image(systemName: "lock.shield")

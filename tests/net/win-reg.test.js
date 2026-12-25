@@ -115,6 +115,30 @@ const exitErr = (status) => Object.assign(new Error('Command failed'), { status 
     t.ok(err && err.code === 'ETIMEDOUT' && !WinReg.slow(), 'no engine to ask: the error as before');
     WinReg._setHooks({ ...hooks });
   }
+  // `reg import` (the Store apps' record): the engine takes one change at a
+  // time, so each line of the file goes as its own.
+  {
+    const StoreApps = require(path.join(ROOT, 'electron', 'store-apps.js'));
+    const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'shroudly-reg-'));
+    const file = path.join(dir, 'r.reg');
+    const sid = 'S-1-15-2-1-2-3-4-5-6-7';
+    fs.writeFileSync(file, Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(StoreApps.recordReg([sid]), 'utf16le')]));
+    calls.length = 0;
+    WinReg._setHooks({ ...hooks, execFile(f, args, o, cb) {
+      calls.push([path.basename(f), ...args]);
+      if (WinReg.isReg(f)) { setImmediate(() => cb(spawnErr('EPERM'), '', '')); return; }
+      setImmediate(() => cb(args[1] === 'delete' ? exitErr(1) : null, '', ''));   // nothing there to delete
+    } });
+    await WinReg.run(['import', file]);
+    const root = 'HKEY_CURRENT_USER\\Software\\Shroudly';
+    t.ok(JSON.stringify(calls.slice(1).map((c) => c.slice(1))) === JSON.stringify([
+      ['--reg', 'delete', StoreApps.RECORD_KEY.replace(/^HKCU/, 'HKEY_CURRENT_USER'), '/v', StoreApps.RECORD_VALUE, '/f'],
+      ['--reg', 'delete', StoreApps.RECORD_LIST.replace(/^HKCU/, 'HKEY_CURRENT_USER'), '/f'],
+      ['--reg', 'add', StoreApps.RECORD_LIST.replace(/^HKCU/, 'HKEY_CURRENT_USER'), '/v', sid, '/t', 'REG_SZ', '/d', '', '/f'],
+    ]) && StoreApps.RECORD_KEY.replace(/^HKCU/, 'HKEY_CURRENT_USER').startsWith(root), `an import without reg.exe: each change on its own (${JSON.stringify(calls.slice(1))})`);
+    fs.rmSync(dir, { recursive: true, force: true });
+    WinReg._setHooks({ ...hooks });
+  }
   WinReg._setHooks({ ...hooks, core: path.join(path.dirname(core), 'not-there.exe') });
   let err = null;
   try { WinReg.runSync(['query', 'HKCU\\Software\\X']); } catch (e) { err = e; }
