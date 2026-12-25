@@ -26,6 +26,8 @@
 
   <br/>
 
+  <img src="https://raw.githubusercontent.com/wiki/umutxyp/Shroudly/images/app-en.webp" alt="Shroudly on a computer: the map with where Shroudly is open right now, the sites it opened, and the menu" width="820"/>
+
   <a href="https://youtu.be/MP0l_vBUirE">
     <img src="https://img.youtube.com/vi/MP0l_vBUirE/maxresdefault.jpg" alt="Shroudly: unblock Discord, YouTube and Telegram without a VPN (video)" width="720"/>
   </a>
@@ -165,7 +167,7 @@ strategy**:
 | **Your own DNS server** | Optional (desktop Settings → Connection → DNS server, Android Settings → Advanced → DNS server; [#34](https://github.com/umutxyp/Shroudly/issues/34)): DNS over HTTPS, DNS over TLS, DNS over TCP (for networks that block or forge UDP port 53 but leave TCP alone) or plain DNS, by address or by name. It is asked once before it is used and the answer shown. DoH and DoT go through the engine like any site; a server's name is looked up over the built-in encrypted DNS, never the network's. If it stops answering, the built-in encrypted DNS answers until it is back, and the log says so; with **Only this server** ticked nothing else is ever asked, and lookups fail until it answers. A "server failure" (SERVFAIL) answer, which a validating resolver gives for a name whose DNSSEC signatures are wrong, is taken as the answer and never asked of anyone else. On Android DoH speaks HTTP/1.1 (as the built-in routes there), so a server that accepts only HTTP/2 answers on the desktop only. |
 | **Block ads and trackers** | Optional, off by default (desktop Settings, Android Settings; not in the Google Play copy, whose policy does not allow blocking other apps' ads). Names on Shroudly's ad and tracker list get 0.0.0.0 / `::` or have their connection ended inside the engine, in every app; nothing is fetched for them. The list is combined every week from [AdGuard DNS filter](https://github.com/AdguardTeam/AdGuardSDNSFilter), [HaGeZi's Multi PRO](https://github.com/hagezi/dns-blocklists), [EasyList and EasyPrivacy](https://easylist.to) and [StevenBlack/hosts](https://github.com/StevenBlack/hosts) ([`scripts/adblock-list/build.js`](scripts/adblock-list/build.js), published as `adblock.txt` on the `site-list` branch, GPL-3.0): about 345 000 names, which cover over 99% of the domains uBlock Origin Lite's lists block, plus the trackers of phones and TVs. A week whose sources fail, or whose result would block a site everyone needs, publishes nothing. It blocks by name, as AdGuard DNS or NextDNS do: what a browser extension does inside a page (hiding empty ad boxes, ads served from the site's own name, such as YouTube's) is out of its reach. The list is downloaded through the engine, checked before use, refreshed weekly; sites can be exempted. Nothing about blocked names is logged or sent. |
 | **Desktop settings** | Four tabs (2.6.48): **General** (the language, testing a site, Advanced mode, the modes for Discord, games and Microsoft Store apps), **Connection** (the technique, encrypted DNS and your own DNS server, IPv6, which sites go through Shroudly, ads and trackers), **Server and sharing** (your own server, sharing your connection, helping people in censored countries) and **Application** (starting with the computer, the tray, notifications, updates, Repair, Reset all settings, Quit, the colours). Settings opens on General. |
-| **Android settings** | The gear at the top of the main window (the mode, the technique, the DNS server, QUIC, IPv6 and automation apps are under **Advanced**): the app's language (the phone's, or any of the 31; on Android 13+ the system's per-app language), the accent colour (the desktop's nine, or the logo's blue), the bypass technique (the desktop's list; automatic by default), apps that skip Shroudly (their traffic goes straight out, e.g. a game), or the other way round, only the apps chosen go through Shroudly ([#60](https://github.com/umutxyp/Shroudly/issues/60)); **QUIC off** (apps use TCP, which the techniques get through) and **IPv6 off** (IPv4 only, apps told at once there is no IPv6) for networks that block or slow those down ([#59](https://github.com/umutxyp/Shroudly/issues/59)); starting when the phone starts, and **automation apps** (Tasker, MacroDroid; off by default): a broadcast to `me.codeshare.shroudly` with the action `me.codeshare.shroudly.action.START`, `STOP` or `TOGGLE` turns protection on and off. The screen has a bar with its title and a way back; a setting shows its title (and its value), and what it does is explained once its section's ⓘ is tapped ([#47](https://github.com/umutxyp/Shroudly/issues/47)). |
+| **Android settings** | The last icon in the menu (the mode, the technique, the DNS server, QUIC, IPv6 and automation apps are under **Advanced**): the app's language (the phone's, or any of the 31; on Android 13+ the system's per-app language), the accent colour (the desktop's nine, or the logo's blue), the bypass technique (the desktop's list; automatic by default), apps that skip Shroudly (their traffic goes straight out, e.g. a game), or the other way round, only the apps chosen go through Shroudly ([#60](https://github.com/umutxyp/Shroudly/issues/60)); **QUIC off** (apps use TCP, which the techniques get through) and **IPv6 off** (IPv4 only, apps told at once there is no IPv6) for networks that block or slow those down ([#59](https://github.com/umutxyp/Shroudly/issues/59)); starting when the phone starts, and **automation apps** (Tasker, MacroDroid; off by default): a broadcast to `me.codeshare.shroudly` with the action `me.codeshare.shroudly.action.START`, `STOP` or `TOGGLE` turns protection on and off. The screen has a bar with its title and a way back; a setting shows its title (and its value), and what it does is explained once its section's ⓘ is tapped ([#47](https://github.com/umutxyp/Shroudly/issues/47)). |
 | **Android proxy only** | Settings → Advanced → Mode: instead of the VPN, Shroudly runs as a proxy on `127.0.0.1:10808` (SOCKS5 and HTTP) and leaves Android's one VPN slot to another VPN app. Apps set to use it go through Shroudly (the Wi-Fi network's proxy: host `127.0.0.1`, port `10808`, or an app's own proxy setting); the rest connect as they would without it. No VPN permission is asked for. |
 | **Repair, and Reset all settings** | Desktop Settings → Application tab ([#46](https://github.com/umutxyp/Shroudly/issues/46)). **Repair** checks Shroudly's own files (the engine, and Advanced mode's where the system has it; one missing or damaged is named, with the way to get it back: installing Shroudly again over itself keeps every setting), forgets the techniques it learned, starts the engine anew and sets the system proxy again, empties the system's DNS cache where that needs no password, fetches the ad and tracker list again and looks at Windows' WinHTTP proxy; your settings stay. **Reset all settings** turns the modes off the way their own switches do (Discord's settings, `HTTPS_PROXY`, the links, the Store apps' exemptions, Advanced mode), puts every setting back to a new install's (the language stays) and restarts the app. ([`electron/repair.js`](electron/repair.js)) |
 | **Programs that ignore the system proxy** | On a network that forges DNS answers, the autopilot turns on Games and apps mode by itself (Windows, macOS): new programs get `HTTPS_PROXY` (and `NODE_USE_ENV_PROXY=1` for Node.js) pointing at Shroudly, so command-line tools, bots and games that never read the system proxy go through it too; restart the ones already open. Only Shroudly's own values are ever removed. |
@@ -237,7 +239,7 @@ The same APK runs on Android TV and Google TV (Android 8 or newer, from
    TV with a file manager app or "Send files to TV", open it there and allow
    the install.
 2. Open Shroudly from the TV's row of apps. The remote's arrows move a ring
-   in the accent colour between the controls; OK on the round switch turns
+   in the accent colour between the controls; OK on **Start** turns
    protection on.
 3. The TV asks once to allow the VPN: press down, then move to **OK**.
 
@@ -267,9 +269,9 @@ Roskomnadzor's demand). Apple TV is on TestFlight only. Each release also carrie
   Configurations* question, and the app cannot start. Since 2.6.48 such a copy
   says so on its main screen, with a link here
   ([#65](https://github.com/umutxyp/Shroudly/issues/65)).
-- **Main screen:** live stats (connections, how long it has been on, down,
-  up, online now), and on a wide screen (an unfolded iPhone Duo, Apple TV)
-  the switch and its notice side by side.
+- **Main screen:** the map with your place on it, live stats (sites opened,
+  how long it has been on, data moved) and Start; on iPad and Mac the site
+  list and the menu stand beside the map.
 - **Settings:** the technique, the accent colour, QUIC and IPv6 off, keeping
   protection on, *Count me in the live total*, **Block ads and trackers**
   with exceptions (a compact list, the AdGuard DNS filter and StevenBlack's
@@ -808,6 +810,7 @@ directly. That list maintains itself:
 ## Features
 
 - **One button** — start and stop protection; it can start with your computer, from the tray.
+- **A map, the same on every device** — your own place, the countries named in your language and, in numbers only, where Shroudly is open right now; drag it, zoom it. On computers, iPads and tablets the sites and the way each one opened stand beside it. Dark, light or liquid glass, in nine accent colours.
 - **Light in the background** — the window is closed for real, not hidden, when it goes to the tray or sits unused for three minutes; protection keeps running without it, with nothing in the taskbar or the Dock, only the tray / menu bar icon (or not even that: Settings can hide it, and starting Shroudly again opens the window). Protecting in the background, Shroudly 2.5.3 uses about 30–75 MB depending on the OS, about half of what 2.5.2 did ([measured](tests/e2e/app.test.js) by every [Tests](.github/workflows/test.yml) run).
 - **Cross-platform** — native builds for Windows (10 and 11: 64-bit, ARM64 and 32-bit; 7, 8 and 8.1: one installer for 32- and 64-bit), macOS and Linux (x64, ARM64 and 32-bit ARM), an Android app for phones, tablets and TVs, and an iPhone, iPad, Mac and Apple TV app.
 - **Android** — one small APK for every phone: a local VPN that sends every app through the same engine, UDP (games, voice) and apps' own DNS included, with a Quick Settings tile and Always-on VPN ([details](#android)).
@@ -908,7 +911,7 @@ These links always download the newest version (see [Releases](https://github.co
   `Shroudly-…-iOS.ipa` with TrollStore (iOS 16.0–16.6.1, 16.7 RC, 17.0), or
   sign it with a paid Apple developer account. A free Apple ID's signing
   (AltStore, SideStore, Sideloadly) removes the VPN permission, and the app
-  then says so. Then tap the big button and allow the VPN.
+  then says so. Then tap **Start** and allow the VPN.
 
 Every package is installed on its own system and its engine started before a
 release is published (Arch, Fedora, openSUSE, Debian, Ubuntu 22.04 and 24.04,
