@@ -150,6 +150,7 @@
 "noticeOpen" = "Abrir";
 "onlineNow" = "En línea ahora";
 "onlineNowDesc" = "Personas que usan Shroudly ahora mismo en todo el mundo";
+"onlineOnMap" = "En el mapa: {count}. El resto tiene una versión anterior o no se conoce su país.";
 "openSourceDesc" = "Shroudly es gratuito y de código abierto bajo la licencia MIT: cualquiera puede leer, auditar y compilar su código.";
 "openSourceTitle" = "Código abierto";
 "ownServer" = "Tu propio servidor";
@@ -298,8 +299,8 @@
 "upload" = "Subida";
 "uptime" = "Tiempo activo";
 "versionLabel" = "Versión {version}";
-"whatsNewApple" = "El mapa escribe los países en tu idioma y muestra en verde cuántos tienen Shroudly abierto en cada uno ahora mismo: solo números, nada sobre nadie.\nTu punto está ahora en tu propia ciudad, no en el centro del país.\nEl mapa se puede arrastrar y ampliar con los dedos; un doble toque lo devuelve a su sitio.\nEl cristal líquido está hecho de nuevo: el mapa queda bajo cada página, y el menú, las tarjetas y los paneles son láminas de cristal sobre él.\niPad: la lista de sitios, el mapa y el menú, uno al lado del otro.";
-"whatsNewMac" = "El mapa escribe los países en tu idioma y muestra en verde cuántos tienen Shroudly abierto en cada uno ahora mismo: solo números, nada sobre nadie.\nTu punto está ahora en tu propia ciudad, no en el centro del país.\nEl mapa se puede arrastrar y ampliar con el ratón, la rueda o los dedos; un doble clic lo devuelve a su sitio.\nEl cristal líquido está hecho de nuevo: el mapa queda bajo cada página, y el menú, las tarjetas y los paneles son láminas de cristal sobre él.\nLa ventana se abre ahora ancha: la lista de sitios, el mapa y el menú, uno al lado del otro. Se abre con el último tamaño que le diste.";
+"whatsNewApple" = "Estadísticas dice cuántos de los conectados muestra el mapa; el resto tiene una versión anterior o no se conoce su país.\nEl mapa escribe los países en tu idioma y muestra en verde cuántos tienen Shroudly abierto en cada uno ahora mismo: solo números, nada sobre nadie.\nTu punto está ahora en tu propia ciudad, no en el centro del país.\nEl mapa se puede arrastrar y ampliar con los dedos; un doble toque lo devuelve a su sitio.\nEl cristal líquido está hecho de nuevo: el mapa queda bajo cada página, y el menú, las tarjetas y los paneles son láminas de cristal sobre él.\niPad: la lista de sitios, el mapa y el menú, uno al lado del otro.";
+"whatsNewMac" = "Estadísticas dice cuántos de los conectados muestra el mapa; el resto tiene una versión anterior o no se conoce su país.\nEl mapa escribe los países en tu idioma y muestra en verde cuántos tienen Shroudly abierto en cada uno ahora mismo: solo números, nada sobre nadie.\nTu punto está ahora en tu propia ciudad, no en el centro del país.\nEl mapa se puede arrastrar y ampliar con el ratón, la rueda o los dedos; un doble clic lo devuelve a su sitio.\nEl cristal líquido está hecho de nuevo: el mapa queda bajo cada página, y el menú, las tarjetas y los paneles son láminas de cristal sobre él.\nLa ventana se abre ahora ancha: la lista de sitios, el mapa y el menú, uno al lado del otro. Se abre con el último tamaño que le diste.";
 "whatsNewOk" = "Entendido";
 "whatsNewTitle" = "Novedades de la {version}";
 "youAreIn" = "Estás aquí";

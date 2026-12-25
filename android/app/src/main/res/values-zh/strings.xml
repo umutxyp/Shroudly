@@ -246,6 +246,7 @@
     <string name="noticeOpen">打开</string>
     <string name="onlineNow">当前在线</string>
     <string name="onlineNowDesc">全球此刻正在使用 Shroudly 的人数</string>
+    <string name="onlineOnMap">地图上显示：{count}。其余的人使用较旧版本，或所在国家未知。</string>
     <string name="openSourceDesc">Shroudly 免费且基于 MIT 许可证开源：任何人都可以阅读、审查和编译其代码。</string>
     <string name="openSourceTitle">开源</string>
     <string name="ownServer">自己的服务器</string>
@@ -418,7 +419,7 @@
     <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">在较新的手机（Android 16 和 17）上，应用一打开就会关闭。现在可以正常打开了。\n地图用你的语言标出国名，并以绿色显示此刻每个国家有多少人打开着 Shroudly：只有数字，不含任何人的信息。\n你的圆点现在位于你所在的城市，而不是国家的中央。\n可以用手指拖动和缩放地图；双击即可复位。\n液态玻璃重新打造：每个页面下方都是地图，菜单、卡片和面板是浮在其上的玻璃板。\n平板电脑：网站列表、地图和菜单并排显示。</string>
+    <string name="whatsNewAndroid">在较新的手机（Android 16 和 17）上，应用一打开就会关闭。现在可以正常打开了。\n统计会说明在线的人中有多少显示在地图上；其余的人使用较旧版本，或所在国家未知。\n地图用你的语言标出国名，并以绿色显示此刻每个国家有多少人打开着 Shroudly：只有数字，不含任何人的信息。\n你的圆点现在位于你所在的城市，而不是国家的中央。\n可以用手指拖动和缩放地图；双击即可复位。\n液态玻璃重新打造：每个页面下方都是地图，菜单、卡片和面板是浮在其上的玻璃板。\n平板电脑：网站列表、地图和菜单并排显示。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
     <string name="youAreIn">你在这里</string>

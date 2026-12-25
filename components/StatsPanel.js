@@ -338,6 +338,24 @@ export default function StatsPanel({ active }) {
     const timer = setInterval(refresh, 15000);
     return () => { clearInterval(timer); e.removeOnlineCountListener?.(); };
   }, []);
+  // How many of them the map shows: only those whose copy says its country
+  // (2.7.16 and later) do, so the countries there add up to less than this
+  // total; said under it. Asked while protection is on, as the map asks.
+  const [onMap, setOnMap] = useState(null);
+  useEffect(() => {
+    const e = typeof window !== 'undefined' ? window.electron : null;
+    if (!e?.getOnlineMap || !active) { setOnMap(null); return undefined; }
+    let alive = true;
+    const read = () => {
+      if (document.visibilityState !== 'visible') return;
+      e.getOnlineMap().then((m) => {
+        if (alive) setOnMap(m && m.countries ? Object.values(m.countries).reduce((a, n) => a + (Number(n) || 0), 0) : null);
+      }).catch(() => {});
+    };
+    read();
+    const timer = setInterval(read, 15000);
+    return () => { alive = false; clearInterval(timer); };
+  }, [active]);
 
   const s = stats || {};
 
@@ -364,6 +382,9 @@ export default function StatsPanel({ active }) {
         <div className="min-w-0 flex-1">
           <p className="text-[12px] font-medium leading-snug" style={{ color: 'var(--text-dim)' }}>{t('onlineNow')}</p>
           <p className="text-[11.5px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('onlineNowDesc')}</p>
+          {online != null && onMap != null && onMap < online && (
+            <p className="mt-1 text-[11.5px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('onlineOnMap', { count: number(onMap, locale) })}</p>
+          )}
         </div>
         <span className="num shrink-0 text-[24px] font-semibold leading-none" dir="ltr" style={{ color: 'var(--text)' }}>
           {online == null ? '—' : number(online, locale)}

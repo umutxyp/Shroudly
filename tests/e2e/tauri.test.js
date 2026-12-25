@@ -56,6 +56,15 @@ function tree(root) {
   }
   return out;
 }
+/* What macOS takes a process for: Foreground (in the Dock), UIElement (menu
+ * bar only), or '' before it is known to it. */
+function dockType(pid) {
+  try {
+    const asn = execFileSync('lsappinfo', ['find', `pid=${pid}`], { encoding: 'utf8', timeout: 10000 }).trim().split('\n')[0];
+    if (!asn) return '';
+    return (execFileSync('lsappinfo', ['info', asn], { encoding: 'utf8', timeout: 10000 }).match(/type="(\w+)"/) || [])[1] || '';
+  } catch { return ''; }
+}
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 /* The memory of the shell, its Node part and the web view's own processes,
  * by the measure the Electron build's test uses (memory.js: macOS's
@@ -104,8 +113,16 @@ async function memory(label, root, keep = () => true) {
   let node = 0;
   try {
     // ── 1. at login ──
-    ok(await until(() => outs('tray.create') > 0 || ended, 60000) && !ended, 'started at login: the Node part is up and has set the tray icon');
+    // macOS: never in the Dock, from the first moment on. Until 2.7.18 it was
+    // for half a second, and a busy login left it there: Shroudly in the
+    // Dock from sign-in on, and its window a second icon beside it.
+    const types = new Set();
+    const look = () => { if (MAC) { const t = dockType(app.pid); if (t) types.add(t); } };
+    ok(await until(() => { look(); return outs('tray.create') > 0 || ended; }, 60000, MAC ? 50 : 250) && !ended, 'started at login: the Node part is up and has set the tray icon');
     await sleep(4000);
+    look();
+    if (MAC) ok(types.size === 1 && types.has('UIElement'), `macOS: never in the Dock as it starts (seen as ${[...types].join(', ') || 'nothing'})`);
+    if (WIN) ok(/taskbar id: 0 /.test(log), 'Windows: the taskbar knows it by the name its shortcuts carry');
     ok(!ended, 'still running');
     ok(outs('win.create') === 0, 'no window at login, only the tray');
     if (MAC) ok(/login start: event [^,]*, item true, launchd true: true/.test(log), 'macOS: a login item started without the Apple event is known as a login start');
@@ -137,6 +154,18 @@ async function memory(label, root, keep = () => true) {
     await sleep(3000);
     ok(!ended && !/\[link down\]/.test(log), 'everything still up with the window open');
     await memory('window open', app.pid);
+    if (MAC) {
+      const seen = tree(app.pid).filter((p) => path.basename(p.name) === path.basename(BIN)).map((p) => dockType(p.pid));
+      ok(seen.filter((t) => t === 'Foreground').length === 1 && dockType(app.pid) === 'UIElement', `macOS: the window is the one icon in the Dock (${seen.join(', ')})`);
+    }
+    if (process.platform === 'linux') {
+      // The menu entry's StartupWMClass (electron-builder: the product's
+      // name): the dock puts the window under the pinned Shroudly by it.
+      let x = null;
+      try { x = execFileSync('xwininfo', ['-root', '-tree'], { encoding: 'utf8', timeout: 10000 }); } catch {}
+      if (x === null) console.log('  ·   no xwininfo here; the window class is not checked');
+      else ok(/\("[^"]*" "Shroudly"\)/.test(x), `Linux: the window's class is the menu entry's (${(x.match(/\("[^"]*" "[^"]*"\)/g) || []).join(' ')})`);
+    }
     // The web view's processes: those that came with the window.
     const ours = new Map(webviewNow().map((p) => [p.pid, path.basename(p.name)]));
 

@@ -300,6 +300,8 @@ struct WorldMap: View, Equatable {
         struct City: Equatable { let cc: String; let city: String; let lat: Double; let lon: Double; let n: Int }
         let countries: [String: Int]
         let cities: [City]
+        /* Everyone the map shows (Stats says it under the live total). */
+        var total: Int { countries.values.reduce(0, +) }
 
         init?(json: Data) {
             guard let o = try? JSONSerialization.jsonObject(with: json) as? [String: Any],

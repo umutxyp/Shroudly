@@ -246,6 +246,7 @@
     <string name="noticeOpen">Buka</string>
     <string name="onlineNow">Dalam talian sekarang</string>
     <string name="onlineNowDesc">Orang yang sedang menggunakan Shroudly sekarang, di seluruh dunia</string>
+    <string name="onlineOnMap">Pada peta: {count}. Selebihnya menggunakan versi lama, atau negara mereka tidak diketahui.</string>
     <string name="openSourceDesc">Shroudly percuma dan bersumber terbuka di bawah lesen MIT: sesiapa sahaja boleh membaca, mengaudit dan membina kodnya.</string>
     <string name="openSourceTitle">Sumber terbuka</string>
     <string name="ownServer">Pelayan sendiri</string>
@@ -418,7 +419,7 @@
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Pada telefon yang lebih baharu (Android 16 dan 17) aplikasi tertutup sebaik sahaja dibuka. Kini ia boleh dibuka.\nPeta menulis nama negara dalam bahasa anda dan menunjukkan dengan warna hijau berapa ramai yang membuka Shroudly di setiap negara sekarang: hanya nombor, tiada apa-apa tentang sesiapa.\nTitik anda kini berada di bandar anda sendiri, bukan di tengah negara.\nPeta boleh diseret dan dizum dengan jari; ketik dua kali mengembalikannya.\nKaca cecair dibuat semula: peta berada di bawah setiap halaman, dan menu, kad serta panel ialah kepingan kaca di atasnya.\nTablet: senarai laman, peta dan menu sebelah-menyebelah.</string>
+    <string name="whatsNewAndroid">Pada telefon yang lebih baharu (Android 16 dan 17) aplikasi tertutup sebaik sahaja dibuka. Kini ia boleh dibuka.\nStatistik memberitahu berapa ramai yang dalam talian ditunjukkan pada peta; selebihnya menggunakan versi lama, atau negara mereka tidak diketahui.\nPeta menulis nama negara dalam bahasa anda dan menunjukkan dengan warna hijau berapa ramai yang membuka Shroudly di setiap negara sekarang: hanya nombor, tiada apa-apa tentang sesiapa.\nTitik anda kini berada di bandar anda sendiri, bukan di tengah negara.\nPeta boleh diseret dan dizum dengan jari; ketik dua kali mengembalikannya.\nKaca cecair dibuat semula: peta berada di bawah setiap halaman, dan menu, kad serta panel ialah kepingan kaca di atasnya.\nTablet: senarai laman, peta dan menu sebelah-menyebelah.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
     <string name="youAreIn">Anda di sini</string>

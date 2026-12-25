@@ -246,6 +246,7 @@
     <string name="noticeOpen">Abrir</string>
     <string name="onlineNow">En línea ahora</string>
     <string name="onlineNowDesc">Personas que usan Shroudly ahora mismo en todo el mundo</string>
+    <string name="onlineOnMap">En el mapa: {count}. El resto tiene una versión anterior o no se conoce su país.</string>
     <string name="openSourceDesc">Shroudly es gratuito y de código abierto bajo la licencia MIT: cualquiera puede leer, auditar y compilar su código.</string>
     <string name="openSourceTitle">Código abierto</string>
     <string name="ownServer">Tu propio servidor</string>
@@ -418,7 +419,7 @@
     <string name="upload">Subida</string>
     <string name="uptime">Tiempo activo</string>
     <string name="versionLabel">Versión {version}</string>
-    <string name="whatsNewAndroid">En los teléfonos más nuevos (Android 16 y 17) la app se cerraba nada más abrirla. Ahora se abre.\nEl mapa escribe los países en tu idioma y muestra en verde cuántos tienen Shroudly abierto en cada uno ahora mismo: solo números, nada sobre nadie.\nTu punto está ahora en tu propia ciudad, no en el centro del país.\nEl mapa se puede arrastrar y ampliar con los dedos; un doble toque lo devuelve a su sitio.\nEl cristal líquido está hecho de nuevo: el mapa queda bajo cada página, y el menú, las tarjetas y los paneles son láminas de cristal sobre él.\nTabletas: la lista de sitios, el mapa y el menú, uno al lado del otro.</string>
+    <string name="whatsNewAndroid">En los teléfonos más nuevos (Android 16 y 17) la app se cerraba nada más abrirla. Ahora se abre.\nEstadísticas dice cuántos de los conectados muestra el mapa; el resto tiene una versión anterior o no se conoce su país.\nEl mapa escribe los países en tu idioma y muestra en verde cuántos tienen Shroudly abierto en cada uno ahora mismo: solo números, nada sobre nadie.\nTu punto está ahora en tu propia ciudad, no en el centro del país.\nEl mapa se puede arrastrar y ampliar con los dedos; un doble toque lo devuelve a su sitio.\nEl cristal líquido está hecho de nuevo: el mapa queda bajo cada página, y el menú, las tarjetas y los paneles son láminas de cristal sobre él.\nTabletas: la lista de sitios, el mapa y el menú, uno al lado del otro.</string>
     <string name="whatsNewOk">Entendido</string>
     <string name="whatsNewTitle">Novedades de la {version}</string>
     <string name="youAreIn">Estás aquí</string>

@@ -61,7 +61,10 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
         }
     }
     class City(val cc: String, val city: String, val lat: Double, val lon: Double, val n: Int)
-    class Crowd(val countries: Map<String, Int>, val cities: List<City>)
+    class Crowd(val countries: Map<String, Int>, val cities: List<City>) {
+        /* Everyone the map shows (Stats says it under the live total). */
+        val total: Int get() = countries.values.sum()
+    }
     /* The user's own city (the live count's answer: OnlineCount). */
     data class Place(val cc: String, val city: String, val lat: Double, val lon: Double)
     private class Spot(val cc: String, val x: Float, val y: Float, val n: Int)

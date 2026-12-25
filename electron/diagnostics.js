@@ -453,7 +453,7 @@ async function systemDnsServers() {
  * for. */
 async function collect({ ownTor = 0 } = {}) {
   const ifName = await defaultRoute();
-  const iface = ifName ? describeInterface(ifName) : { name: '?', kind: 'unknown' };
+  const iface = ifName ? describeInterface(ifName) : { name: '', kind: 'unknown' };
   const [tools, servers, probe, restart] = await Promise.all([
     runningTools({ details: true, ownTor }), systemDnsServers(), dnsProbe(), appsNeedingRestart(),
   ]);

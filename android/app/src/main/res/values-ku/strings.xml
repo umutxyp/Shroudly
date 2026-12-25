@@ -246,6 +246,7 @@
     <string name="noticeOpen">Veke</string>
     <string name="onlineNow">Niha serhêl</string>
     <string name="onlineNowDesc">Kesên ku niha li seranserê cîhanê Shroudly bi kar tînin</string>
+    <string name="onlineOnMap">Li ser nexşeyê: {count}. Yên din guhertoyeke kevntir bi kar tînin an welatê wan nayê zanîn.</string>
     <string name="openSourceDesc">Shroudly belaş e û bi lîsansa MIT çavkaniya vekirî ye: her kes dikare koda wê bixwîne, kontrol bike û ava bike.</string>
     <string name="openSourceTitle">Çavkaniya vekirî</string>
     <string name="ownServer">Pêşkêşkara te ya xwe</string>
@@ -418,7 +419,7 @@
     <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
-    <string name="whatsNewAndroid">Di telefonên nû de (Android 16 û 17) sepan gava vedibû di cih de digirt. Niha vedibe.\nNexşe navên welatan bi zimanê te dinivîse û bi kesk nîşan dide ku niha li her welatî Shroudly li cem çend kesan vekirî ye: tenê hejmar, tiştek li ser kesî tune.\nXala te niha li ser bajarê te ye, ne di nîvê welêt de.\nNexşe bi tiliyan tê kişandin û nêzîkkirin; du caran lê bixe, ew vedigere cihê xwe.\nCama herikbar ji nû ve hat çêkirin: nexşe di bin her rûpelê de ye, menû, kart û panel jî li ser wê camên zelal in.\nTablet: lîsteya malperan, nexşe û menu li kêleka hev.</string>
+    <string name="whatsNewAndroid">Di telefonên nû de (Android 16 û 17) sepan gava vedibû di cih de digirt. Niha vedibe.\nAmar dibêje çend ji yên serhêl li ser nexşeyê xuya dibin; yên din guhertoyeke kevntir bi kar tînin an welatê wan nayê zanîn.\nNexşe navên welatan bi zimanê te dinivîse û bi kesk nîşan dide ku niha li her welatî Shroudly li cem çend kesan vekirî ye: tenê hejmar, tiştek li ser kesî tune.\nXala te niha li ser bajarê te ye, ne di nîvê welêt de.\nNexşe bi tiliyan tê kişandin û nêzîkkirin; du caran lê bixe, ew vedigere cihê xwe.\nCama herikbar ji nû ve hat çêkirin: nexşe di bin her rûpelê de ye, menû, kart û panel jî li ser wê camên zelal in.\nTablet: lîsteya malperan, nexşe û menu li kêleka hev.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
     <string name="youAreIn">Tu li vir î</string>

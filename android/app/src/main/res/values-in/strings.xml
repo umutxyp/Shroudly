@@ -246,6 +246,7 @@
     <string name="noticeOpen">Buka</string>
     <string name="onlineNow">Online sekarang</string>
     <string name="onlineNowDesc">Orang yang sedang memakai Shroudly saat ini di seluruh dunia</string>
+    <string name="onlineOnMap">Di peta: {count}. Sisanya memakai versi lama, atau negaranya tidak diketahui.</string>
     <string name="openSourceDesc">Shroudly gratis dan bersumber terbuka di bawah lisensi MIT: siapa pun dapat membaca, memeriksa, dan membangun kodenya.</string>
     <string name="openSourceTitle">Sumber terbuka</string>
     <string name="ownServer">Server sendiri</string>
@@ -418,7 +419,7 @@
     <string name="upload">Unggah</string>
     <string name="uptime">Waktu aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Di ponsel yang lebih baru (Android 16 dan 17) aplikasi langsung tertutup saat dibuka. Sekarang bisa dibuka.\nPeta menuliskan nama negara dalam bahasamu dan menunjukkan dengan warna hijau berapa yang sedang membuka Shroudly di tiap negara: hanya angka, tidak ada apa pun tentang siapa pun.\nTitikmu sekarang ada di kotamu sendiri, bukan di tengah negara.\nPeta bisa digeser dan diperbesar dengan jari; ketuk dua kali mengembalikannya.\nKaca cair dibuat ulang: peta ada di bawah setiap halaman, dan menu, kartu, serta panel adalah lembaran kaca di atasnya.\nTablet: daftar situs, peta, dan menu berdampingan.</string>
+    <string name="whatsNewAndroid">Di ponsel yang lebih baru (Android 16 dan 17) aplikasi langsung tertutup saat dibuka. Sekarang bisa dibuka.\nStatistik menyebutkan berapa dari yang online tampil di peta; sisanya memakai versi lama, atau negaranya tidak diketahui.\nPeta menuliskan nama negara dalam bahasamu dan menunjukkan dengan warna hijau berapa yang sedang membuka Shroudly di tiap negara: hanya angka, tidak ada apa pun tentang siapa pun.\nTitikmu sekarang ada di kotamu sendiri, bukan di tengah negara.\nPeta bisa digeser dan diperbesar dengan jari; ketuk dua kali mengembalikannya.\nKaca cair dibuat ulang: peta ada di bawah setiap halaman, dan menu, kartu, serta panel adalah lembaran kaca di atasnya.\nTablet: daftar situs, peta, dan menu berdampingan.</string>
     <string name="whatsNewOk">Mengerti</string>
     <string name="whatsNewTitle">Yang baru di {version}</string>
     <string name="youAreIn">Anda di sini</string>

@@ -246,6 +246,7 @@
     <string name="noticeOpen">Open</string>
     <string name="onlineNow">Online now</string>
     <string name="onlineNowDesc">People using Shroudly right now, worldwide</string>
+    <string name="onlineOnMap">On the map: {count}. The rest have an older version, or their country isn\'t known.</string>
     <string name="openSourceDesc">Shroudly is free and open source under the MIT license: anyone can read, audit and build its code.</string>
     <string name="openSourceTitle">Open source</string>
     <string name="ownServer">Your own server</string>
@@ -418,7 +419,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">On newer phones (Android 16 and 17) the app closed as soon as it was opened. It opens now.\nThe map names the countries in your language and shows, in green, how many have Shroudly open in each right now: only numbers, nothing about anyone.\nYour dot is on your own city now, not in the middle of the country.\nThe map can be dragged and zoomed with your fingers; a double tap puts it back.\nLiquid glass is made anew: the map lies under every page, and the menu, cards and panels are panes of glass over it.\nTablets: the site list, the map and the menu side by side.</string>
+    <string name="whatsNewAndroid">On newer phones (Android 16 and 17) the app closed as soon as it was opened. It opens now.\nStats says how many of those online the map shows; the rest have an older version, or their country isn\'t known.\nThe map names the countries in your language and shows, in green, how many have Shroudly open in each right now: only numbers, nothing about anyone.\nYour dot is on your own city now, not in the middle of the country.\nThe map can be dragged and zoomed with your fingers; a double tap puts it back.\nLiquid glass is made anew: the map lies under every page, and the menu, cards and panels are panes of glass over it.\nTablets: the site list, the map and the menu side by side.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
     <string name="youAreIn">You are here</string>

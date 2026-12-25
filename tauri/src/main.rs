@@ -51,8 +51,21 @@ pub(crate) fn trace(m: &str) {
 /// shell and a window process use them).
 fn context() -> tauri::Context<tauri::Wry> { tauri::generate_context!() }
 
+/// Windows: the name the taskbar knows this program's windows by, the one the
+/// installer's shortcuts carry (notify.rs APP_ID). Without it a window
+/// opened by a copy that started at sign-in got a taskbar button of its own
+/// beside the pinned Shroudly.
+#[cfg(windows)]
+fn taskbar_id() {
+    let id: Vec<u16> = notify::APP_ID.encode_utf16().chain(std::iter::once(0)).collect();
+    let r = unsafe { windows_sys::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID(id.as_ptr()) };
+    trace(&format!("taskbar id: {r}"));
+}
+
 fn main() {
     trace("start");
+    #[cfg(windows)]
+    taskbar_id();
     let args: Vec<String> = std::env::args().collect();
     // A window of the shell's, in a process of its own (winhost.rs).
     if args.get(1).map(String::as_str) == Some(winhost::ARG) { winhost::run_child(context()); }
@@ -66,7 +79,8 @@ fn main() {
     let b_instance = bridge.clone();
     let b_setup = bridge.clone();
 
-    let app = tauri::Builder::default()
+    #[cfg_attr(not(target_os = "macos"), allow(unused_mut))]
+    let mut app = tauri::Builder::default()
         // The app sets its own menu (macOS), with a Quit that puts the
         // system proxy back first.
         .enable_macos_default_menu(false)
@@ -81,8 +95,6 @@ fn main() {
             trace("setup");
             let handle = app.handle().clone();
             app.manage(b_setup.clone());
-            #[cfg(target_os = "macos")]
-            app.set_activation_policy(tauri::ActivationPolicy::Accessory);
             *app.state::<ops::Shell>().opened_at_login.lock().unwrap() = login::opened_at_login();
             sysevents::watch(b_setup.clone());
             ops::watch_theme(&handle, b_setup.clone());
@@ -99,6 +111,11 @@ fn main() {
         .build(context())
         .expect("Shroudly could not start its window");
 
+    // Never in the Dock, not even for a moment: said before the app starts
+    // (tao makes it a Dock app as it finishes launching unless told by then;
+    // Info.plist's LSUIElement covers the time before).
+    #[cfg(target_os = "macos")]
+    app.set_activation_policy(tauri::ActivationPolicy::Accessory);
     trace("built");
     let b_run = bridge.clone();
     app.run(move |handle, event| ops::run_event(handle, &b_run, event));
