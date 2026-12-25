@@ -150,6 +150,7 @@
 "noticeOpen" = "Aç";
 "onlineNow" = "Häzir onlaýn";
 "onlineNowDesc" = "Häzir Shroudly-ni ulanýan adamlar, bütin dünýä boýunça";
+"onlineOnMap" = "Kartada: {count}. Galanlarynda has köne wersiýa bar ýa-da ýurdy belli däl.";
 "openSourceDesc" = "Shroudly mugt we MIT ygtyýarnamasy boýunça açyk çeşmeli: islendik adam onuň koduny okap, barlap we ýygnap bilýär.";
 "openSourceTitle" = "Açyk çeşme";
 "ownServer" = "Öz serweriňiz";
@@ -298,8 +299,8 @@
 "upload" = "Iberiş";
 "uptime" = "Işlän wagty";
 "versionLabel" = "Wersiýa {version}";
-"whatsNewApple" = "Karta ýurtlaryň adyny siziň diliňizde ýazýar we her ýurtda häzir näçe adamda Shroudly-niň açykdygyny ýaşyl bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.\nNokadyňyz indi ýurduň ortasynda däl-de, öz şäheriňizde.\nKartany barmak bilen süýşürip we ýakynlaşdyryp bolýar; iki gezek degilse, ýerine gaýdýar.\nSuwuk aýna täzeden ýasaldy: karta her sahypanyň aşagynda, menýu, kartlar we paneller bolsa onuň üstündäki aýna böleklerdir.\niPad: saýtlaryň sanawy, karta we menýu ýanaşyk.";
-"whatsNewMac" = "Karta ýurtlaryň adyny siziň diliňizde ýazýar we her ýurtda häzir näçe adamda Shroudly-niň açykdygyny ýaşyl bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.\nNokadyňyz indi ýurduň ortasynda däl-de, öz şäheriňizde.\nKartany syçan, tigir ýa-da barmak bilen süýşürip we ýakynlaşdyryp bolýar; iki gezek basylsa, ýerine gaýdýar.\nSuwuk aýna täzeden ýasaldy: karta her sahypanyň aşagynda, menýu, kartlar we paneller bolsa onuň üstündäki aýna böleklerdir.\nPenjire indi giň açylýar: saýtlaryň sanawy, karta we menýu ýanaşyk. Ol iň soňky berlen ölçegde açylýar.";
+"whatsNewApple" = "Statistika onlaýn bolanlaryň näçesiniň kartada görünýändigini aýdýar; galanlarynda has köne wersiýa bar ýa-da ýurdy belli däl.\nKarta ýurtlaryň adyny siziň diliňizde ýazýar we her ýurtda häzir näçe adamda Shroudly-niň açykdygyny ýaşyl bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.\nNokadyňyz indi ýurduň ortasynda däl-de, öz şäheriňizde.\nKartany barmak bilen süýşürip we ýakynlaşdyryp bolýar; iki gezek degilse, ýerine gaýdýar.\nSuwuk aýna täzeden ýasaldy: karta her sahypanyň aşagynda, menýu, kartlar we paneller bolsa onuň üstündäki aýna böleklerdir.\niPad: saýtlaryň sanawy, karta we menýu ýanaşyk.";
+"whatsNewMac" = "Statistika onlaýn bolanlaryň näçesiniň kartada görünýändigini aýdýar; galanlarynda has köne wersiýa bar ýa-da ýurdy belli däl.\nKarta ýurtlaryň adyny siziň diliňizde ýazýar we her ýurtda häzir näçe adamda Shroudly-niň açykdygyny ýaşyl bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.\nNokadyňyz indi ýurduň ortasynda däl-de, öz şäheriňizde.\nKartany syçan, tigir ýa-da barmak bilen süýşürip we ýakynlaşdyryp bolýar; iki gezek basylsa, ýerine gaýdýar.\nSuwuk aýna täzeden ýasaldy: karta her sahypanyň aşagynda, menýu, kartlar we paneller bolsa onuň üstündäki aýna böleklerdir.\nPenjire indi giň açylýar: saýtlaryň sanawy, karta we menýu ýanaşyk. Ol iň soňky berlen ölçegde açylýar.";
 "whatsNewOk" = "Düşnükli";
 "whatsNewTitle" = "{version} wersiýasynda täzelikler";
 "youAreIn" = "Siz şu ýerde";

@@ -246,6 +246,7 @@
     <string name="noticeOpen">ክፈት</string>
     <string name="onlineNow">አሁን በመስመር ላይ</string>
     <string name="onlineNowDesc">በአሁኑ ጊዜ በዓለም ዙሪያ Shroudlyን የሚጠቀሙ ሰዎች</string>
+    <string name="onlineOnMap">በካርታው ላይ፦ {count}። ሌሎቹ የቆየ ስሪት አላቸው ወይም አገራቸው አይታወቅም።</string>
     <string name="openSourceDesc">Shroudly በMIT ፈቃድ ስር ነፃ እና ክፍት ምንጭ ነው፤ ማንኛውም ሰው ኮዱን ማንበብ፣ መመርመር እና መገንባት ይችላል።</string>
     <string name="openSourceTitle">ክፍት ምንጭ</string>
     <string name="ownServer">የራስዎ አገልጋይ</string>
@@ -418,7 +419,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">በአዳዲስ ስልኮች (Android 16 እና 17) ላይ መተግበሪያው እንደተከፈተ ወዲያውኑ ይዘጋ ነበር። አሁን ይከፈታል።\nካርታው የአገሮችን ስም በቋንቋህ ይጽፋል፣ በእያንዳንዱ አገር አሁን Shroudly የከፈቱትን ቁጥርም በአረንጓዴ ያሳያል፦ ቁጥሮች ብቻ፣ ስለ ማንም ምንም የለም።\nነጥብህ አሁን በራስህ ከተማ ላይ ነው፣ በአገሩ መሃል አይደለም።\nካርታውን በጣቶች መጎተትና ማጉላት ይቻላል፤ ሁለቴ ሲነካ ወደ ቦታው ይመለሳል።\nፈሳሽ መስታወት እንደ አዲስ ተሠርቷል፦ ካርታው በእያንዳንዱ ገጽ ሥር ነው፣ ምናሌው፣ ካርዶቹና ፓነሎቹ በላዩ ያሉ የመስታወት ንጣፎች ናቸው።\nታብሌቶች፦ የጣቢያዎች ዝርዝር፣ ካርታው እና ምናሌው ጎን ለጎን።</string>
+    <string name="whatsNewAndroid">በአዳዲስ ስልኮች (Android 16 እና 17) ላይ መተግበሪያው እንደተከፈተ ወዲያውኑ ይዘጋ ነበር። አሁን ይከፈታል።\nስታቲስቲክስ በመስመር ላይ ካሉት ስንቱ በካርታው ላይ እንደሚታዩ ይናገራል፤ ሌሎቹ የቆየ ስሪት አላቸው ወይም አገራቸው አይታወቅም።\nካርታው የአገሮችን ስም በቋንቋህ ይጽፋል፣ በእያንዳንዱ አገር አሁን Shroudly የከፈቱትን ቁጥርም በአረንጓዴ ያሳያል፦ ቁጥሮች ብቻ፣ ስለ ማንም ምንም የለም።\nነጥብህ አሁን በራስህ ከተማ ላይ ነው፣ በአገሩ መሃል አይደለም።\nካርታውን በጣቶች መጎተትና ማጉላት ይቻላል፤ ሁለቴ ሲነካ ወደ ቦታው ይመለሳል።\nፈሳሽ መስታወት እንደ አዲስ ተሠርቷል፦ ካርታው በእያንዳንዱ ገጽ ሥር ነው፣ ምናሌው፣ ካርዶቹና ፓነሎቹ በላዩ ያሉ የመስታወት ንጣፎች ናቸው።\nታብሌቶች፦ የጣቢያዎች ዝርዝር፣ ካርታው እና ምናሌው ጎን ለጎን።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
     <string name="youAreIn">እዚህ ነዎት</string>

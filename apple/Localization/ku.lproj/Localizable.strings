@@ -150,6 +150,7 @@
 "noticeOpen" = "Veke";
 "onlineNow" = "Niha serhêl";
 "onlineNowDesc" = "Kesên ku niha li seranserê cîhanê Shroudly bi kar tînin";
+"onlineOnMap" = "Li ser nexşeyê: {count}. Yên din guhertoyeke kevntir bi kar tînin an welatê wan nayê zanîn.";
 "openSourceDesc" = "Shroudly belaş e û bi lîsansa MIT çavkaniya vekirî ye: her kes dikare koda wê bixwîne, kontrol bike û ava bike.";
 "openSourceTitle" = "Çavkaniya vekirî";
 "ownServer" = "Pêşkêşkara te ya xwe";
@@ -298,8 +299,8 @@
 "upload" = "Barkirin";
 "uptime" = "Dema xebatê";
 "versionLabel" = "Guherto {version}";
-"whatsNewApple" = "Nexşe navên welatan bi zimanê te dinivîse û bi kesk nîşan dide ku niha li her welatî Shroudly li cem çend kesan vekirî ye: tenê hejmar, tiştek li ser kesî tune.\nXala te niha li ser bajarê te ye, ne di nîvê welêt de.\nNexşe bi tiliyan tê kişandin û nêzîkkirin; du caran lê bixe, ew vedigere cihê xwe.\nCama herikbar ji nû ve hat çêkirin: nexşe di bin her rûpelê de ye, menû, kart û panel jî li ser wê camên zelal in.\niPad: lîsteya malperan, nexşe û menu li kêleka hev.";
-"whatsNewMac" = "Nexşe navên welatan bi zimanê te dinivîse û bi kesk nîşan dide ku niha li her welatî Shroudly li cem çend kesan vekirî ye: tenê hejmar, tiştek li ser kesî tune.\nXala te niha li ser bajarê te ye, ne di nîvê welêt de.\nNexşe bi mişk, teker an tiliyan tê kişandin û nêzîkkirin; du caran bitikîne, ew vedigere cihê xwe.\nCama herikbar ji nû ve hat çêkirin: nexşe di bin her rûpelê de ye, menû, kart û panel jî li ser wê camên zelal in.\nPencere niha fireh vedibe: lîsteya malperan, nexşe û menu li kêleka hev. Ew bi mezinahiya dawî ya ku te dayê vedibe.";
+"whatsNewApple" = "Amar dibêje çend ji yên serhêl li ser nexşeyê xuya dibin; yên din guhertoyeke kevntir bi kar tînin an welatê wan nayê zanîn.\nNexşe navên welatan bi zimanê te dinivîse û bi kesk nîşan dide ku niha li her welatî Shroudly li cem çend kesan vekirî ye: tenê hejmar, tiştek li ser kesî tune.\nXala te niha li ser bajarê te ye, ne di nîvê welêt de.\nNexşe bi tiliyan tê kişandin û nêzîkkirin; du caran lê bixe, ew vedigere cihê xwe.\nCama herikbar ji nû ve hat çêkirin: nexşe di bin her rûpelê de ye, menû, kart û panel jî li ser wê camên zelal in.\niPad: lîsteya malperan, nexşe û menu li kêleka hev.";
+"whatsNewMac" = "Amar dibêje çend ji yên serhêl li ser nexşeyê xuya dibin; yên din guhertoyeke kevntir bi kar tînin an welatê wan nayê zanîn.\nNexşe navên welatan bi zimanê te dinivîse û bi kesk nîşan dide ku niha li her welatî Shroudly li cem çend kesan vekirî ye: tenê hejmar, tiştek li ser kesî tune.\nXala te niha li ser bajarê te ye, ne di nîvê welêt de.\nNexşe bi mişk, teker an tiliyan tê kişandin û nêzîkkirin; du caran bitikîne, ew vedigere cihê xwe.\nCama herikbar ji nû ve hat çêkirin: nexşe di bin her rûpelê de ye, menû, kart û panel jî li ser wê camên zelal in.\nPencere niha fireh vedibe: lîsteya malperan, nexşe û menu li kêleka hev. Ew bi mezinahiya dawî ya ku te dayê vedibe.";
 "whatsNewOk" = "Baş e";
 "whatsNewTitle" = "Tiştên nû di {version} de";
 "youAreIn" = "Tu li vir î";

@@ -821,6 +821,16 @@
                     android:textAlignment="viewStart"
                     android:textColor="@color/text_faint"
                     android:textSize="11.5sp" />
+
+                <TextView
+                    android:id="@+id/onlineOnMap"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/text_faint"
+                    android:textSize="11.5sp"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <TextView

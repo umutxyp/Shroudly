@@ -5,5 +5,13 @@
 	<!-- The menus and dialogs macOS draws in the app's own language, as in the Electron build (package.json build.mac.extendInfo). -->
 	<key>CFBundleAllowMixedLocalizations</key>
 	<true/>
+	<!-- Starts out of the Dock: what runs all the time is the shell with its
+	     menu bar icon (main.rs). Without this macOS put it in the Dock as it
+	     started and the shell left it half a second later, which a busy login
+	     missed: Shroudly stayed in the Dock from sign-in on, and its window,
+	     a process of its own (winhost.rs), came as a second icon beside it
+	     (2.6.97-2.7.18). The window's process enters the Dock by itself. -->
+	<key>LSUIElement</key>
+	<true/>
 </dict>
 </plist>

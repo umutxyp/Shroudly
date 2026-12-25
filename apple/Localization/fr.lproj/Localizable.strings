@@ -150,6 +150,7 @@
 "noticeOpen" = "Ouvrir";
 "onlineNow" = "En ligne maintenant";
 "onlineNowDesc" = "Personnes utilisant Shroudly en ce moment dans le monde";
+"onlineOnMap" = "Sur la carte : {count}. Les autres ont une version plus ancienne, ou leur pays n'est pas connu.";
 "openSourceDesc" = "Shroudly est gratuit et open source sous licence MIT : chacun peut lire, vérifier et compiler son code.";
 "openSourceTitle" = "Open source";
 "ownServer" = "Votre propre serveur";
@@ -298,8 +299,8 @@
 "upload" = "Envoi";
 "uptime" = "Durée d’activité";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "La carte nomme les pays dans votre langue et montre en vert combien ont Shroudly ouvert dans chacun en ce moment : seulement des nombres, rien sur personne.\nVotre point est maintenant sur votre propre ville, plus au milieu du pays.\nLa carte se déplace et se zoome au doigt ; un double appui la remet en place.\nLe verre liquide est refait : la carte est sous chaque page, et le menu, les cartes et les panneaux sont des plaques de verre posées dessus.\niPad : la liste des sites, la carte et le menu côte à côte.";
-"whatsNewMac" = "La carte nomme les pays dans votre langue et montre en vert combien ont Shroudly ouvert dans chacun en ce moment : seulement des nombres, rien sur personne.\nVotre point est maintenant sur votre propre ville, plus au milieu du pays.\nLa carte se déplace et se zoome à la souris, à la molette ou au doigt ; un double clic la remet en place.\nLe verre liquide est refait : la carte est sous chaque page, et le menu, les cartes et les panneaux sont des plaques de verre posées dessus.\nLa fenêtre s'ouvre maintenant en large : la liste des sites, la carte et le menu côte à côte. Elle s'ouvre à la dernière taille choisie.";
+"whatsNewApple" = "Statistiques indique combien de personnes en ligne la carte montre ; les autres ont une version plus ancienne, ou leur pays n'est pas connu.\nLa carte nomme les pays dans votre langue et montre en vert combien ont Shroudly ouvert dans chacun en ce moment : seulement des nombres, rien sur personne.\nVotre point est maintenant sur votre propre ville, plus au milieu du pays.\nLa carte se déplace et se zoome au doigt ; un double appui la remet en place.\nLe verre liquide est refait : la carte est sous chaque page, et le menu, les cartes et les panneaux sont des plaques de verre posées dessus.\niPad : la liste des sites, la carte et le menu côte à côte.";
+"whatsNewMac" = "Statistiques indique combien de personnes en ligne la carte montre ; les autres ont une version plus ancienne, ou leur pays n'est pas connu.\nLa carte nomme les pays dans votre langue et montre en vert combien ont Shroudly ouvert dans chacun en ce moment : seulement des nombres, rien sur personne.\nVotre point est maintenant sur votre propre ville, plus au milieu du pays.\nLa carte se déplace et se zoome à la souris, à la molette ou au doigt ; un double clic la remet en place.\nLe verre liquide est refait : la carte est sous chaque page, et le menu, les cartes et les panneaux sont des plaques de verre posées dessus.\nLa fenêtre s'ouvre maintenant en large : la liste des sites, la carte et le menu côte à côte. Elle s'ouvre à la dernière taille choisie.";
 "whatsNewOk" = "Compris";
 "whatsNewTitle" = "Nouveautés de la {version}";
 "youAreIn" = "Vous êtes ici";

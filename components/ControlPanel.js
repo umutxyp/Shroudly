@@ -505,7 +505,7 @@ function netLabel(n, language, t) {
   if (n.kind === 'Wi-Fi') kind = { Icon: WifiIcon, text: 'Wi-Fi' };
   else if (n.kind === 'mobile') kind = { Icon: PhoneIcon, text: t('netMobile') };
   else if (n.kind === 'wired') kind = { Icon: CableIcon, text: t('netWired') };
-  else if (name && !/^(en|eth|eno|enp|ens|wl|wlan|wlp|utun|tun|tap|pdp_ip|rmnet|ww|bridge|br)\d/i.test(name)) {
+  else if (/\p{L}/u.test(name) && !/^(en|eth|eno|enp|ens|wl|wlan|wlp|utun|tun|tap|pdp_ip|rmnet|ww|bridge|br)\d/i.test(name)) {
     kind = { Icon: /wi-?fi|wlan|wireless|kablosuz/i.test(name) ? WifiIcon : CableIcon, text: name };
   }
   return kind ? { Icon: kind.Icon, text: kind.text } : null;

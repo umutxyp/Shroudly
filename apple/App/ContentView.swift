@@ -365,7 +365,7 @@ struct ContentView: View {
 
     private func tvCounters(full: Bool) -> some View {
         TVStats(on: phase == .on, since: watch.preview ? Self.previewSince : controller.connectedSince,
-                stats: watch.preview ? Self.previewStats : stats, full: full)
+                stats: watch.preview ? Self.previewStats : stats, onMap: crowd?.total, full: full)
     }
     #endif
 
@@ -450,7 +450,7 @@ struct ContentView: View {
         case .routes: RoutesView(watch: watch).pageWidth()
         case .stats:
             StatsPage(on: phase == .on, since: watch.preview ? Self.previewSince : controller.connectedSince,
-                      stats: watch.preview ? Self.previewStats : stats, meter: meter)
+                      stats: watch.preview ? Self.previewStats : stats, onMap: crowd?.total, meter: meter)
         case .settings:
             // About and Follow: Settings' rows where there is no rail.
             SettingsView(more: room == nil).pageWidth()

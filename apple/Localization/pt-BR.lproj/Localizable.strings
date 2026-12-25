@@ -150,6 +150,7 @@
 "noticeOpen" = "Abrir";
 "onlineNow" = "Online agora";
 "onlineNowDesc" = "Pessoas usando o Shroudly agora, no mundo todo";
+"onlineOnMap" = "No mapa: {count}. Os demais têm uma versão mais antiga ou o país deles não é conhecido.";
 "openSourceDesc" = "O Shroudly é gratuito e de código aberto sob a licença MIT: qualquer pessoa pode ler, auditar e compilar o código.";
 "openSourceTitle" = "Código aberto";
 "ownServer" = "Seu próprio servidor";
@@ -298,8 +299,8 @@
 "upload" = "Enviado";
 "uptime" = "Tempo ativo";
 "versionLabel" = "Versão {version}";
-"whatsNewApple" = "O mapa escreve os países no seu idioma e mostra em verde quantos têm o Shroudly aberto em cada um agora: só números, nada sobre ninguém.\nSeu ponto agora fica na sua própria cidade, não no meio do país.\nO mapa pode ser arrastado e ampliado com os dedos; um toque duplo o coloca de volta.\nO vidro líquido foi refeito: o mapa fica sob cada página, e o menu, os cartões e os painéis são placas de vidro sobre ele.\niPad: a lista de sites, o mapa e o menu lado a lado.";
-"whatsNewMac" = "O mapa escreve os países no seu idioma e mostra em verde quantos têm o Shroudly aberto em cada um agora: só números, nada sobre ninguém.\nSeu ponto agora fica na sua própria cidade, não no meio do país.\nO mapa pode ser arrastado e ampliado com o mouse, a roda ou os dedos; um clique duplo o coloca de volta.\nO vidro líquido foi refeito: o mapa fica sob cada página, e o menu, os cartões e os painéis são placas de vidro sobre ele.\nA janela agora abre larga: a lista de sites, o mapa e o menu lado a lado. Ela abre no último tamanho que você deu.";
+"whatsNewApple" = "Estatísticas diz quantos dos que estão online o mapa mostra; os demais têm uma versão mais antiga ou o país deles não é conhecido.\nO mapa escreve os países no seu idioma e mostra em verde quantos têm o Shroudly aberto em cada um agora: só números, nada sobre ninguém.\nSeu ponto agora fica na sua própria cidade, não no meio do país.\nO mapa pode ser arrastado e ampliado com os dedos; um toque duplo o coloca de volta.\nO vidro líquido foi refeito: o mapa fica sob cada página, e o menu, os cartões e os painéis são placas de vidro sobre ele.\niPad: a lista de sites, o mapa e o menu lado a lado.";
+"whatsNewMac" = "Estatísticas diz quantos dos que estão online o mapa mostra; os demais têm uma versão mais antiga ou o país deles não é conhecido.\nO mapa escreve os países no seu idioma e mostra em verde quantos têm o Shroudly aberto em cada um agora: só números, nada sobre ninguém.\nSeu ponto agora fica na sua própria cidade, não no meio do país.\nO mapa pode ser arrastado e ampliado com o mouse, a roda ou os dedos; um clique duplo o coloca de volta.\nO vidro líquido foi refeito: o mapa fica sob cada página, e o menu, os cartões e os painéis são placas de vidro sobre ele.\nA janela agora abre larga: a lista de sites, o mapa e o menu lado a lado. Ela abre no último tamanho que você deu.";
 "whatsNewOk" = "Entendi";
 "whatsNewTitle" = "Novidades da {version}";
 "youAreIn" = "Você está aqui";

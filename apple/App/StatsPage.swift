@@ -13,6 +13,9 @@ struct StatsPage: View {
     let on: Bool
     let since: Date?
     let stats: EngineStats?
+    /* How many the map shows: only those whose copy says its country (2.7.16
+     * and later), fewer than the total. */
+    let onMap: Int?
     @ObservedObject var meter: Meter
 
     var body: some View {
@@ -74,6 +77,11 @@ struct StatsPage: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(tr("onlineNow")).font(.system(size: 12.5, weight: .medium)).foregroundStyle(Theme.secondaryText)
                 Text(tr("onlineNowDesc")).font(.system(size: 11.5)).foregroundStyle(Theme.faintText)
+                if on, let onMap, let all = stats?.online, onMap < all {
+                    Text(tr("onlineOnMap", ["count": onMap.formatted(.number)]))
+                        .font(.system(size: 11.5)).foregroundStyle(Theme.faintText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             Spacer(minLength: 8)
             Text(on ? (stats?.online.map { $0.formatted(.number) } ?? "—") : "—")

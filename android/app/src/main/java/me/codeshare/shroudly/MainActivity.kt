@@ -79,6 +79,7 @@ open class MainActivity : Activity() {
     private lateinit var onlineCard: View
     private lateinit var statsHint: View
     private lateinit var onlineNow: TextView
+    private lateinit var onlineOnMap: TextView
     private val logsPage by lazy { LogsPage(this, findViewById(R.id.logsB)) }
     // The Routes page (RoutesPage), put in the column after Protection.
     private val routesPage by lazy {
@@ -150,15 +151,17 @@ open class MainActivity : Activity() {
         }
     }
     @Volatile private var crowdAsking = false
+    // How many the map shows now; null when it was not read.
+    private var onMap: Int? = null
     /* The map's glow (OnlineCount.crowd): asked off the main thread, only
      * while this phone is counted; nothing shown otherwise. */
     private fun readCrowd() {
-        if (Protection.state != Protection.State.ON) { homeMap.show(null as WorldMap.Crowd?); return }
+        if (Protection.state != Protection.State.ON) { homeMap.show(null as WorldMap.Crowd?); onMap = null; return }
         if (crowdAsking) return
         crowdAsking = true
         Thread({
             val c = try { OnlineCount.crowd() } finally { crowdAsking = false }
-            runOnUiThread { if (!isFinishing && !isDestroyed) homeMap.show(c) }
+            runOnUiThread { if (!isFinishing && !isDestroyed) { homeMap.show(c); onMap = c?.total } }
         }, "shroudly-crowd").apply { isDaemon = true; start() }
     }
     private var updateUrl: String? = null
@@ -248,6 +251,7 @@ open class MainActivity : Activity() {
         onlineCard = findViewById(R.id.onlineCard)
         statsHint = findViewById(R.id.statsHint)
         onlineNow = findViewById(R.id.onlineNow)
+        onlineOnMap = findViewById(R.id.onlineOnMap)
         rateUp = findViewById(R.id.rateUp)
         rateDown = findViewById(R.id.rateDown)
         sparkUp = findViewById(R.id.sparkUp)
@@ -1042,6 +1046,12 @@ open class MainActivity : Activity() {
             // The live total this phone is counted in ("Count me in", Settings).
             val online = OnlineCount.online()
             if (online != null) onlineNow.show(n.format(online))
+            // The map has only those whose copy says its country (2.7.16 and
+            // later): fewer than the total, and said so under it.
+            val shown = onMap
+            val fewer = online != null && shown != null && shown < online
+            if (fewer) onlineOnMap.show(text(R.string.onlineOnMap, "count" to n.format(shown)))
+            onlineOnMap.visibility = if (fewer) View.VISIBLE else View.GONE
             onlineCard.visibility = if (online != null) View.VISIBLE else View.GONE
         } else {
             // Set only when it changes: the window redraws every second, and a

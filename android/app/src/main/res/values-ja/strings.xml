@@ -246,6 +246,7 @@
     <string name="noticeOpen">開く</string>
     <string name="onlineNow">現在オンライン</string>
     <string name="onlineNowDesc">いま世界中で Shroudly を使っている人の数</string>
+    <string name="onlineOnMap">地図に表示: {count} 人。残りの人は古いバージョンを使っているか、国がわかりません。</string>
     <string name="openSourceDesc">Shroudly は MIT ライセンスの無料オープンソースソフトウェアです。誰でもコードを読み、検証し、ビルドできます。</string>
     <string name="openSourceTitle">オープンソース</string>
     <string name="ownServer">自分のサーバー</string>
@@ -418,7 +419,7 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">新しい端末（Android 16 と 17）で、開いた直後にアプリが閉じていました。今は開きます。\n地図に国名をあなたの言語で表示し、今それぞれの国で Shroudly を開いている数を緑で示します。数だけで、個人に関する情報はありません。\nあなたの点は、国の中央ではなく自分の都市に表示されます。\n地図は指で動かしたり拡大したりできます。ダブルタップで元に戻ります。\nリキッドグラスを作り直しました。どのページの下にも地図があり、メニュー、カード、パネルはその上のガラス板です。\nタブレット：サイト一覧、地図、メニューが横に並びます。</string>
+    <string name="whatsNewAndroid">新しい端末（Android 16 と 17）で、開いた直後にアプリが閉じていました。今は開きます。\n統計に、オンラインの人のうち何人が地図に表示されているかが出ます。残りの人は古いバージョンを使っているか、国がわかりません。\n地図に国名をあなたの言語で表示し、今それぞれの国で Shroudly を開いている数を緑で示します。数だけで、個人に関する情報はありません。\nあなたの点は、国の中央ではなく自分の都市に表示されます。\n地図は指で動かしたり拡大したりできます。ダブルタップで元に戻ります。\nリキッドグラスを作り直しました。どのページの下にも地図があり、メニュー、カード、パネルはその上のガラス板です。\nタブレット：サイト一覧、地図、メニューが横に並びます。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
     <string name="youAreIn">現在地</string>

@@ -150,6 +150,7 @@
 "noticeOpen" = "Öffnen";
 "onlineNow" = "Jetzt online";
 "onlineNowDesc" = "Menschen, die Shroudly gerade weltweit nutzen";
+"onlineOnMap" = "Auf der Karte: {count}. Die übrigen nutzen eine ältere Version oder ihr Land ist nicht bekannt.";
 "openSourceDesc" = "Shroudly ist kostenlos und Open Source unter der MIT-Lizenz: Jeder kann den Code lesen, prüfen und selbst bauen.";
 "openSourceTitle" = "Open Source";
 "ownServer" = "Eigener Server";
@@ -298,8 +299,8 @@
 "upload" = "Gesendet";
 "uptime" = "Laufzeit";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Die Karte nennt die Länder in deiner Sprache und zeigt in Grün, bei wie vielen Shroudly dort gerade offen ist: nur Zahlen, nichts über Personen.\nDein Punkt sitzt jetzt auf deiner eigenen Stadt, nicht in der Mitte des Landes.\nDie Karte lässt sich mit den Fingern verschieben und zoomen; ein Doppeltippen setzt sie zurück.\nFlüssiges Glas ist neu gemacht: Die Karte liegt unter jeder Seite, und Menü, Karten und Leisten sind Glasscheiben darüber.\niPad: Websiteliste, Karte und Menü nebeneinander.";
-"whatsNewMac" = "Die Karte nennt die Länder in deiner Sprache und zeigt in Grün, bei wie vielen Shroudly dort gerade offen ist: nur Zahlen, nichts über Personen.\nDein Punkt sitzt jetzt auf deiner eigenen Stadt, nicht in der Mitte des Landes.\nDie Karte lässt sich mit Maus, Mausrad oder Fingern verschieben und zoomen; ein Doppelklick setzt sie zurück.\nFlüssiges Glas ist neu gemacht: Die Karte liegt unter jeder Seite, und Menü, Karten und Leisten sind Glasscheiben darüber.\nDas Fenster öffnet sich jetzt breit: Websiteliste, Karte und Menü nebeneinander. Es öffnet sich in der zuletzt gewählten Größe.";
+"whatsNewApple" = "Statistik sagt, wie viele der Nutzer online auf der Karte sind; die übrigen haben eine ältere Version oder ihr Land ist nicht bekannt.\nDie Karte nennt die Länder in deiner Sprache und zeigt in Grün, bei wie vielen Shroudly dort gerade offen ist: nur Zahlen, nichts über Personen.\nDein Punkt sitzt jetzt auf deiner eigenen Stadt, nicht in der Mitte des Landes.\nDie Karte lässt sich mit den Fingern verschieben und zoomen; ein Doppeltippen setzt sie zurück.\nFlüssiges Glas ist neu gemacht: Die Karte liegt unter jeder Seite, und Menü, Karten und Leisten sind Glasscheiben darüber.\niPad: Websiteliste, Karte und Menü nebeneinander.";
+"whatsNewMac" = "Statistik sagt, wie viele der Nutzer online auf der Karte sind; die übrigen haben eine ältere Version oder ihr Land ist nicht bekannt.\nDie Karte nennt die Länder in deiner Sprache und zeigt in Grün, bei wie vielen Shroudly dort gerade offen ist: nur Zahlen, nichts über Personen.\nDein Punkt sitzt jetzt auf deiner eigenen Stadt, nicht in der Mitte des Landes.\nDie Karte lässt sich mit Maus, Mausrad oder Fingern verschieben und zoomen; ein Doppelklick setzt sie zurück.\nFlüssiges Glas ist neu gemacht: Die Karte liegt unter jeder Seite, und Menü, Karten und Leisten sind Glasscheiben darüber.\nDas Fenster öffnet sich jetzt breit: Websiteliste, Karte und Menü nebeneinander. Es öffnet sich in der zuletzt gewählten Größe.";
 "whatsNewOk" = "Verstanden";
 "whatsNewTitle" = "Neu in {version}";
 "youAreIn" = "Du bist hier";

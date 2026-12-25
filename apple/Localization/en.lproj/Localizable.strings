@@ -150,6 +150,7 @@
 "noticeOpen" = "Open";
 "onlineNow" = "Online now";
 "onlineNowDesc" = "People using Shroudly right now, worldwide";
+"onlineOnMap" = "On the map: {count}. The rest have an older version, or their country isn't known.";
 "openSourceDesc" = "Shroudly is free and open source under the MIT license: anyone can read, audit and build its code.";
 "openSourceTitle" = "Open source";
 "ownServer" = "Your own server";
@@ -298,8 +299,8 @@
 "upload" = "Upload";
 "uptime" = "Uptime";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "The map names the countries in your language and shows, in green, how many have Shroudly open in each right now: only numbers, nothing about anyone.\nYour dot is on your own city now, not in the middle of the country.\nThe map can be dragged and zoomed with your fingers; a double tap puts it back.\nLiquid glass is made anew: the map lies under every page, and the menu, cards and panels are panes of glass over it.\niPad: the site list, the map and the menu side by side.";
-"whatsNewMac" = "The map names the countries in your language and shows, in green, how many have Shroudly open in each right now: only numbers, nothing about anyone.\nYour dot is on your own city now, not in the middle of the country.\nThe map can be dragged and zoomed with the mouse, the wheel or your fingers; a double click puts it back.\nLiquid glass is made anew: the map lies under every page, and the menu, cards and panels are panes of glass over it.\nThe window opens wide now: the site list, the map and the menu side by side. It opens at the size you last gave it.";
+"whatsNewApple" = "Stats says how many of those online the map shows; the rest have an older version, or their country isn't known.\nThe map names the countries in your language and shows, in green, how many have Shroudly open in each right now: only numbers, nothing about anyone.\nYour dot is on your own city now, not in the middle of the country.\nThe map can be dragged and zoomed with your fingers; a double tap puts it back.\nLiquid glass is made anew: the map lies under every page, and the menu, cards and panels are panes of glass over it.\niPad: the site list, the map and the menu side by side.";
+"whatsNewMac" = "Stats says how many of those online the map shows; the rest have an older version, or their country isn't known.\nThe map names the countries in your language and shows, in green, how many have Shroudly open in each right now: only numbers, nothing about anyone.\nYour dot is on your own city now, not in the middle of the country.\nThe map can be dragged and zoomed with the mouse, the wheel or your fingers; a double click puts it back.\nLiquid glass is made anew: the map lies under every page, and the menu, cards and panels are panes of glass over it.\nThe window opens wide now: the site list, the map and the menu side by side. It opens at the size you last gave it.";
 "whatsNewOk" = "Got it";
 "whatsNewTitle" = "What's new in {version}";
 "youAreIn" = "You are here";

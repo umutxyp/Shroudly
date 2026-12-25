@@ -114,6 +114,8 @@ const EXIT_FIRST_MS = 3000;
 const EXIT_EVERY_MS = 10 * 60 * 1000;
 const EXIT_RETRY_MS = 60 * 1000;
 const NET_SETTLE_MS = 60000;
+// No network yet (a sign-in before the Wi-Fi is up): looked for again after these.
+const NET_LOOKS_MS = [2000, 3000, 5000, 10000, 30000, 60000];
 const HISTORY_EVERY_MS = 10000;
 const CUT_SETTLE_MS = 10000;
 
@@ -284,6 +286,14 @@ class EngineManager {
     this.dataDir = hooks.dataDir || require('os').tmpdir();
     this._ssClient = null;      // { key, port, close }: the local client for a Shadowsocks, VLESS or Trojan server
     this._upstreamFile = null;
+    // The network's name (_nameNetwork): which look is the current one, and
+    // what is asked (a test stands in for it).
+    this._netRound = 0;
+    this._netTimer = null;
+    this._net = {
+      defaultRoute: diagnostics.defaultRoute, networkKind: diagnostics.networkKind,
+      trace: (port) => OwnServer.test({ kind: 'socks5', host: '127.0.0.1', port, user: '' }, { trace: true, timeout: 15000 }),
+    };
     // Advanced mode's UDP gate: its user and password on the engine's port
     // (--gate-auth-file), made fresh for each run of the app; the server's
     // addresses it must leave alone; whether the server carries datagrams.
@@ -1182,6 +1192,8 @@ class EngineManager {
     this._setProxyStatus(status);
 
     this.active = true;
+    clearTimeout(this._netTimer);
+    this._nameNetwork();
     this.startedAt = Date.now();
     this.stats.startTime = this.startedAt;
     this.store.set('runtimeActive', true);
@@ -1295,27 +1307,45 @@ class EngineManager {
     return diagnostics.restartHelps(names, st.system);
   }
 
+  /* The network this computer is on and the country its address is in, for
+   * the Protection screen ("Protected · Wi-Fi"). Looked for until there is
+   * one, and again when the network changes: at sign-in protection is up
+   * before the Wi-Fi is, and the one look taken then left a "?" beside
+   * "Protected" for as long as Shroudly ran (2.7.16-2.7.18); the name of a
+   * network left behind stayed there the same way. */
+  async _nameNetwork(at = 0, round = ++this._netRound) {
+    const current = () => this.active && this._netRound === round;
+    let name = '';
+    try { name = await this._net.defaultRoute(); } catch {}
+    if (!current()) return;
+    if (!name) {
+      this.netInfo = null;
+      const wait = NET_LOOKS_MS[Math.min(at, NET_LOOKS_MS.length - 1)];
+      this._netTimer = setTimeout(() => { if (current()) this._nameNetwork(at + 1, round); }, wait);
+      if (this._netTimer.unref) this._netTimer.unref();
+      return;
+    }
+    let kind = null;
+    try { kind = await this._net.networkKind(name); } catch {}
+    if (!current()) return;
+    const info = { name, kind: kind || 'unknown', loc: null };
+    this.netInfo = info;
+    // The country (Cloudflare's trace page, asked once through the engine
+    // itself); not while the user's own server carries everything (its
+    // country is said with its address).
+    if (this._upstreamFile) return;
+    try {
+      const r = await this._net.trace(this.port);
+      if (r && r.ok && r.loc && this.netInfo === info) info.loc = r.loc;
+    } catch {}
+  }
+
   async _describeEnvironment() {
     let d;
     // Shroudly's own Tor (the last way out) is not another tool.
     try { d = await diagnostics.collect({ ownTor: this.tor && this.tor.proc ? 1 : 0 }); } catch { return; }
 
-    const net = `${d.iface.name} (${d.iface.kind})`;
-    this.netInfo = { name: d.iface.name || '', kind: d.iface.kind || 'unknown', loc: null };
-    {
-      const info = this.netInfo;
-      diagnostics.networkKind(info.name).then((k) => { if (k && this.netInfo === info) info.kind = k; }).catch(() => {});
-    }
-    // The country this network's address is in (Cloudflare's trace page,
-    // asked once through the engine itself), for the Protection screen; not
-    // while the user's own server carries everything (its country is said
-    // with its address).
-    if (!this._upstreamFile) {
-      const info = this.netInfo;
-      OwnServer.test({ kind: 'socks5', host: '127.0.0.1', port: this.port, user: '' }, { trace: true, timeout: 15000 })
-        .then((r) => { if (r && r.ok && r.loc && this.netInfo === info) info.loc = r.loc; })
-        .catch(() => {});
-    }
+    const net = d.iface.name ? `${d.iface.name} (${d.iface.kind})` : 'not up yet';
     const dnsList = d.dnsServers.length ? d.dnsServers.join(', ') : 'unknown';
     this.log('info', `System: ${d.os} — network ${net}, DNS ${dnsList}`);
     // A DNS program on this computer (often left behind by another bypass
@@ -1840,6 +1870,8 @@ class EngineManager {
 
   networkChanged() {
     if (!this.active) return false;
+    clearTimeout(this._netTimer);
+    this._nameNetwork();
     const ok = this._command('DNS-CLEAR');
     this._command('NET-CHANGED');
     return ok;
@@ -2284,6 +2316,7 @@ class EngineManager {
     }
 
     this.active = false;
+    clearTimeout(this._netTimer); this._netRound++; this.netInfo = null;
     this.restarts = 0;
     this.startedAt = 0;
     this.doh.stop(); this.dohPort = 0;
@@ -2450,6 +2483,7 @@ class EngineManager {
     try { await this.proxy.restore(); } catch {}
     this._setProxyStatus(null);
     this.active = false;
+    clearTimeout(this._netTimer); this._netRound++; this.netInfo = null;
   }
 
   // Synchronous last-resort cleanup on hard exit.

@@ -150,6 +150,7 @@
 "noticeOpen" = "Ochish";
 "onlineNow" = "Hozir onlayn";
 "onlineNowDesc" = "Hozir butun dunyo boʻylab Shroudly ishlatayotgan odamlar";
+"onlineOnMap" = "Xaritada: {count}. Qolganlarida eskiroq versiya yoki mamlakati nomaʼlum.";
 "openSourceDesc" = "Shroudly bepul va MIT litsenziyasi ostidagi ochiq manbali dastur: istalgan kishi uning kodini oʻqishi, tekshirishi va yigʻishi mumkin.";
 "openSourceTitle" = "Ochiq manba";
 "ownServer" = "Oʻz serveringiz";
@@ -298,8 +299,8 @@
 "upload" = "Yuklash";
 "uptime" = "Ish vaqti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Xarita mamlakatlar nomini sizning tilingizda yozadi va har birida hozir nechta odamda Shroudly ochiqligini yashil rangda ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.\nNuqtangiz endi mamlakat o‘rtasida emas, o‘z shahringizda.\nXaritani barmoq bilan surish va yaqinlashtirish mumkin; ikki marta tegilsa, joyiga qaytadi.\nSuyuq shisha qaytadan yasaldi: xarita har bir sahifa ostida turadi, menyu, kartalar va panellar esa uning ustidagi shisha plitalardir.\niPad: saytlar ro‘yxati, xarita va menyu yonma-yon.";
-"whatsNewMac" = "Xarita mamlakatlar nomini sizning tilingizda yozadi va har birida hozir nechta odamda Shroudly ochiqligini yashil rangda ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.\nNuqtangiz endi mamlakat o‘rtasida emas, o‘z shahringizda.\nXaritani sichqoncha, g‘ildirak yoki barmoq bilan surish va yaqinlashtirish mumkin; ikki marta bosilsa, joyiga qaytadi.\nSuyuq shisha qaytadan yasaldi: xarita har bir sahifa ostida turadi, menyu, kartalar va panellar esa uning ustidagi shisha plitalardir.\nOyna endi keng ochiladi: saytlar ro‘yxati, xarita va menyu yonma-yon. U oxirgi berilgan o‘lchamda ochiladi.";
+"whatsNewApple" = "Statistika onlayn bo‘lganlarning nechtasi xaritada ko‘rinishini aytadi; qolganlarida eskiroq versiya yoki mamlakati noma’lum.\nXarita mamlakatlar nomini sizning tilingizda yozadi va har birida hozir nechta odamda Shroudly ochiqligini yashil rangda ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.\nNuqtangiz endi mamlakat o‘rtasida emas, o‘z shahringizda.\nXaritani barmoq bilan surish va yaqinlashtirish mumkin; ikki marta tegilsa, joyiga qaytadi.\nSuyuq shisha qaytadan yasaldi: xarita har bir sahifa ostida turadi, menyu, kartalar va panellar esa uning ustidagi shisha plitalardir.\niPad: saytlar ro‘yxati, xarita va menyu yonma-yon.";
+"whatsNewMac" = "Statistika onlayn bo‘lganlarning nechtasi xaritada ko‘rinishini aytadi; qolganlarida eskiroq versiya yoki mamlakati noma’lum.\nXarita mamlakatlar nomini sizning tilingizda yozadi va har birida hozir nechta odamda Shroudly ochiqligini yashil rangda ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.\nNuqtangiz endi mamlakat o‘rtasida emas, o‘z shahringizda.\nXaritani sichqoncha, g‘ildirak yoki barmoq bilan surish va yaqinlashtirish mumkin; ikki marta bosilsa, joyiga qaytadi.\nSuyuq shisha qaytadan yasaldi: xarita har bir sahifa ostida turadi, menyu, kartalar va panellar esa uning ustidagi shisha plitalardir.\nOyna endi keng ochiladi: saytlar ro‘yxati, xarita va menyu yonma-yon. U oxirgi berilgan o‘lchamda ochiladi.";
 "whatsNewOk" = "Tushunarli";
 "whatsNewTitle" = "{version} versiyasida yangiliklar";
 "youAreIn" = "Siz shu yerdasiz";

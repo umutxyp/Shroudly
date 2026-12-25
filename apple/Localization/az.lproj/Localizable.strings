@@ -150,6 +150,7 @@
 "noticeOpen" = "Aç";
 "onlineNow" = "İndi onlayn";
 "onlineNowDesc" = "Hazırda bütün dünyada Shroudly istifadə edən insanlar";
+"onlineOnMap" = "Xəritədə görünən: {count}. Qalanları köhnə versiyadan istifadə edir və ya ölkəsi məlum deyil.";
 "openSourceDesc" = "Shroudly pulsuzdur və MIT lisenziyası ilə açıq mənbəlidir: hər kəs onun kodunu oxuya, yoxlaya və yığa bilər.";
 "openSourceTitle" = "Açıq mənbə";
 "ownServer" = "Öz serveriniz";
@@ -298,8 +299,8 @@
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Xəritə ölkələrin adını sənin dilində yazır və hər ölkədə hazırda neçə nəfərdə Shroudly-nin açıq olduğunu yaşılla göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.\nNöqtən artıq ölkənin ortasında deyil, öz şəhərindədir.\nXəritəni barmaqla sürüşdürüb yaxınlaşdırmaq olar; iki dəfə toxunanda yerinə qayıdır.\nMaye şüşə yenidən hazırlandı: xəritə hər səhifənin altındadır, menyu, kartlar və panellər onun üstündəki şüşə lövhələrdir.\niPad: sayt siyahısı, xəritə və menyu yan-yana.";
-"whatsNewMac" = "Xəritə ölkələrin adını sənin dilində yazır və hər ölkədə hazırda neçə nəfərdə Shroudly-nin açıq olduğunu yaşılla göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.\nNöqtən artıq ölkənin ortasında deyil, öz şəhərindədir.\nXəritəni siçan, təkər və ya barmaqla sürüşdürüb yaxınlaşdırmaq olar; iki dəfə klikləyəndə yerinə qayıdır.\nMaye şüşə yenidən hazırlandı: xəritə hər səhifənin altındadır, menyu, kartlar və panellər onun üstündəki şüşə lövhələrdir.\nPəncərə indi geniş açılır: sayt siyahısı, xəritə və menyu yan-yana. O, son verdiyiniz ölçüdə açılır.";
+"whatsNewApple" = "Statistika onlayn olanlardan neçəsinin xəritədə göründüyünü deyir; qalanları köhnə versiyadan istifadə edir və ya ölkəsi məlum deyil.\nXəritə ölkələrin adını sənin dilində yazır və hər ölkədə hazırda neçə nəfərdə Shroudly-nin açıq olduğunu yaşılla göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.\nNöqtən artıq ölkənin ortasında deyil, öz şəhərindədir.\nXəritəni barmaqla sürüşdürüb yaxınlaşdırmaq olar; iki dəfə toxunanda yerinə qayıdır.\nMaye şüşə yenidən hazırlandı: xəritə hər səhifənin altındadır, menyu, kartlar və panellər onun üstündəki şüşə lövhələrdir.\niPad: sayt siyahısı, xəritə və menyu yan-yana.";
+"whatsNewMac" = "Statistika onlayn olanlardan neçəsinin xəritədə göründüyünü deyir; qalanları köhnə versiyadan istifadə edir və ya ölkəsi məlum deyil.\nXəritə ölkələrin adını sənin dilində yazır və hər ölkədə hazırda neçə nəfərdə Shroudly-nin açıq olduğunu yaşılla göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.\nNöqtən artıq ölkənin ortasında deyil, öz şəhərindədir.\nXəritəni siçan, təkər və ya barmaqla sürüşdürüb yaxınlaşdırmaq olar; iki dəfə klikləyəndə yerinə qayıdır.\nMaye şüşə yenidən hazırlandı: xəritə hər səhifənin altındadır, menyu, kartlar və panellər onun üstündəki şüşə lövhələrdir.\nPəncərə indi geniş açılır: sayt siyahısı, xəritə və menyu yan-yana. O, son verdiyiniz ölçüdə açılır.";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";
 "youAreIn" = "Buradasınız";

@@ -10,6 +10,7 @@ struct TVStats: View {
     let on: Bool
     let since: Date?
     let stats: EngineStats?
+    var onMap: Int? = nil
     var full = false
 
     @State private var down = 0.0
@@ -30,7 +31,8 @@ struct TVStats: View {
     private var page: some View {
         VStack(spacing: 28) {
             if on, let online = stats?.online {
-                Tile(icon: "person.2", label: tr("onlineNow"), value: online.formatted(.number), tint: Theme.ok)
+                Tile(icon: "person.2", label: tr("onlineNow"), value: online.formatted(.number),
+                     sub: onMap.flatMap { $0 < online ? tr("onlineOnMap", ["count": $0.formatted(.number)]) : nil }, tint: Theme.ok)
             }
             HStack(spacing: 28) {
                 Tile(icon: "arrow.down", label: tr("download"), value: on ? "\(Self.bytes(down))/s" : "0 B/s", tint: Theme.accent)

@@ -246,6 +246,7 @@
     <string name="noticeOpen">Mở</string>
     <string name="onlineNow">Đang trực tuyến</string>
     <string name="onlineNowDesc">Số người đang dùng Shroudly ngay lúc này trên toàn thế giới</string>
+    <string name="onlineOnMap">Trên bản đồ: {count}. Số còn lại dùng phiên bản cũ hơn hoặc chưa rõ quốc gia.</string>
     <string name="openSourceDesc">Shroudly miễn phí và là mã nguồn mở theo giấy phép MIT: bất kỳ ai cũng có thể đọc, kiểm tra và tự biên dịch mã của nó.</string>
     <string name="openSourceTitle">Mã nguồn mở</string>
     <string name="ownServer">Máy chủ riêng</string>
@@ -418,7 +419,7 @@
     <string name="upload">Tải lên</string>
     <string name="uptime">Thời gian chạy</string>
     <string name="versionLabel">Phiên bản {version}</string>
-    <string name="whatsNewAndroid">Trên điện thoại mới hơn (Android 16 và 17), ứng dụng đóng ngay khi vừa mở. Nay đã mở được.\nBản đồ ghi tên các nước bằng ngôn ngữ của bạn và cho thấy bằng màu xanh lá có bao nhiêu người đang mở Shroudly ở mỗi nước: chỉ có con số, không có gì về bất kỳ ai.\nChấm của bạn giờ nằm ở chính thành phố của bạn, không phải giữa đất nước.\nCó thể kéo và phóng to bản đồ bằng ngón tay; chạm đúp để đưa về chỗ cũ.\nHiệu ứng kính được làm lại: bản đồ nằm dưới mọi trang, còn menu, thẻ và bảng là những tấm kính phía trên.\nMáy tính bảng: danh sách trang, bản đồ và menu cạnh nhau.</string>
+    <string name="whatsNewAndroid">Trên điện thoại mới hơn (Android 16 và 17), ứng dụng đóng ngay khi vừa mở. Nay đã mở được.\nThống kê cho biết bao nhiêu người đang trực tuyến hiện trên bản đồ; số còn lại dùng phiên bản cũ hơn hoặc chưa rõ quốc gia.\nBản đồ ghi tên các nước bằng ngôn ngữ của bạn và cho thấy bằng màu xanh lá có bao nhiêu người đang mở Shroudly ở mỗi nước: chỉ có con số, không có gì về bất kỳ ai.\nChấm của bạn giờ nằm ở chính thành phố của bạn, không phải giữa đất nước.\nCó thể kéo và phóng to bản đồ bằng ngón tay; chạm đúp để đưa về chỗ cũ.\nHiệu ứng kính được làm lại: bản đồ nằm dưới mọi trang, còn menu, thẻ và bảng là những tấm kính phía trên.\nMáy tính bảng: danh sách trang, bản đồ và menu cạnh nhau.</string>
     <string name="whatsNewOk">Đã hiểu</string>
     <string name="whatsNewTitle">Có gì mới trong {version}</string>
     <string name="youAreIn">Bạn ở đây</string>

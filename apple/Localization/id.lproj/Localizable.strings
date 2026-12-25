@@ -150,6 +150,7 @@
 "noticeOpen" = "Buka";
 "onlineNow" = "Online sekarang";
 "onlineNowDesc" = "Orang yang sedang memakai Shroudly saat ini di seluruh dunia";
+"onlineOnMap" = "Di peta: {count}. Sisanya memakai versi lama, atau negaranya tidak diketahui.";
 "openSourceDesc" = "Shroudly gratis dan bersumber terbuka di bawah lisensi MIT: siapa pun dapat membaca, memeriksa, dan membangun kodenya.";
 "openSourceTitle" = "Sumber terbuka";
 "ownServer" = "Server sendiri";
@@ -298,8 +299,8 @@
 "upload" = "Unggah";
 "uptime" = "Waktu aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Peta menuliskan nama negara dalam bahasamu dan menunjukkan dengan warna hijau berapa yang sedang membuka Shroudly di tiap negara: hanya angka, tidak ada apa pun tentang siapa pun.\nTitikmu sekarang ada di kotamu sendiri, bukan di tengah negara.\nPeta bisa digeser dan diperbesar dengan jari; ketuk dua kali mengembalikannya.\nKaca cair dibuat ulang: peta ada di bawah setiap halaman, dan menu, kartu, serta panel adalah lembaran kaca di atasnya.\niPad: daftar situs, peta, dan menu berdampingan.";
-"whatsNewMac" = "Peta menuliskan nama negara dalam bahasamu dan menunjukkan dengan warna hijau berapa yang sedang membuka Shroudly di tiap negara: hanya angka, tidak ada apa pun tentang siapa pun.\nTitikmu sekarang ada di kotamu sendiri, bukan di tengah negara.\nPeta bisa digeser dan diperbesar dengan mouse, roda, atau jari; klik dua kali mengembalikannya.\nKaca cair dibuat ulang: peta ada di bawah setiap halaman, dan menu, kartu, serta panel adalah lembaran kaca di atasnya.\nJendela kini terbuka lebar: daftar situs, peta, dan menu berdampingan. Jendela terbuka dengan ukuran terakhir yang Anda berikan.";
+"whatsNewApple" = "Statistik menyebutkan berapa dari yang online tampil di peta; sisanya memakai versi lama, atau negaranya tidak diketahui.\nPeta menuliskan nama negara dalam bahasamu dan menunjukkan dengan warna hijau berapa yang sedang membuka Shroudly di tiap negara: hanya angka, tidak ada apa pun tentang siapa pun.\nTitikmu sekarang ada di kotamu sendiri, bukan di tengah negara.\nPeta bisa digeser dan diperbesar dengan jari; ketuk dua kali mengembalikannya.\nKaca cair dibuat ulang: peta ada di bawah setiap halaman, dan menu, kartu, serta panel adalah lembaran kaca di atasnya.\niPad: daftar situs, peta, dan menu berdampingan.";
+"whatsNewMac" = "Statistik menyebutkan berapa dari yang online tampil di peta; sisanya memakai versi lama, atau negaranya tidak diketahui.\nPeta menuliskan nama negara dalam bahasamu dan menunjukkan dengan warna hijau berapa yang sedang membuka Shroudly di tiap negara: hanya angka, tidak ada apa pun tentang siapa pun.\nTitikmu sekarang ada di kotamu sendiri, bukan di tengah negara.\nPeta bisa digeser dan diperbesar dengan mouse, roda, atau jari; klik dua kali mengembalikannya.\nKaca cair dibuat ulang: peta ada di bawah setiap halaman, dan menu, kartu, serta panel adalah lembaran kaca di atasnya.\nJendela kini terbuka lebar: daftar situs, peta, dan menu berdampingan. Jendela terbuka dengan ukuran terakhir yang Anda berikan.";
 "whatsNewOk" = "Mengerti";
 "whatsNewTitle" = "Yang baru di {version}";
 "youAreIn" = "Anda di sini";
