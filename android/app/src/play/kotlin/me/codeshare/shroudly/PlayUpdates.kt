@@ -92,7 +92,7 @@ object PlayUpdates {
             else -> last?.takeIf { it.version == version }
         })
         val now = System.currentTimeMillis()
-        if (!onItsWay && !PlayUpdatePolicy.due(p.getLong("playCheckedAt", 0), now, PlayUpdatePolicy.CHECK_EVERY_MS)) return
+        if (!onItsWay && UpdateLock.locked(activity) == null && !PlayUpdatePolicy.due(p.getLong("playCheckedAt", 0), now, PlayUpdatePolicy.CHECK_EVERY_MS)) return
         manager(activity).appUpdateInfo
             .addOnSuccessListener(activity) { info -> found(activity, info, mayAsk) }
             .addOnFailureListener(activity) { e ->
@@ -142,6 +142,7 @@ object PlayUpdates {
                 tell(Card(version, Stage.DOWNLOADING, percent = PlayUpdatePolicy.percent(info.bytesDownloaded(), info.totalBytesToDownload())))
             }
             info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE && code > BuildConfig.VERSION_CODE -> {
+                UpdateLock.found(activity, true)
                 // When this copy first heard of an update (its own count of
                 // days waited, PlayUpdatePolicy.staleDays).
                 if (p.getInt("playSeenFor", 0) != BuildConfig.VERSION_CODE) {
@@ -171,6 +172,7 @@ object PlayUpdates {
             }
             else -> {
                 p.edit().remove("playCode").remove("playType").remove("playPushed").apply()
+                UpdateLock.found(activity, false)
                 tell(null)
             }
         }
@@ -178,7 +180,7 @@ object PlayUpdates {
 
     /* The card's button: Play's flow now. Each AppUpdateInfo starts one flow
      * only, so a fresh one is asked for. */
-    fun offer(activity: Activity) {
+    fun offer(activity: Activity, otherwise: () -> Unit = {}) {
         if (!InstallSource.playUpdates(activity)) return
         manager(activity).appUpdateInfo
             .addOnSuccessListener(activity) { info ->
@@ -191,9 +193,12 @@ object PlayUpdates {
                 }
                 val pushed = prefs(activity).getBoolean("playPushed", false)
                 val type = PlayUpdatePolicy.type(pushed, allowed(info, AppUpdateType.FLEXIBLE), allowed(info, AppUpdateType.IMMEDIATE))
-                if (type != PlayUpdatePolicy.Type.NONE) start(activity, info, type.flow())
+                if (type != PlayUpdatePolicy.Type.NONE) start(activity, info, type.flow()) else otherwise()
             }
-            .addOnFailureListener(activity) { e -> ShroudlyVpnService.log("Google Play gave no update information: ${e.message}") }
+            .addOnFailureListener(activity) { e ->
+                ShroudlyVpnService.log("Google Play gave no update information: ${e.message}")
+                otherwise()
+            }
     }
 
     private fun start(activity: Activity, info: AppUpdateInfo, type: Int) {

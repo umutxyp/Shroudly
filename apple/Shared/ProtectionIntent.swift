@@ -22,6 +22,8 @@ struct SetProtection: SetValueIntent {
     func perform() async throws -> some IntentResult {
         let m = try await ProtectionSwitch.manager()
         if value {
+            // A version that must be updated first is not started (UpdateLock).
+            if !UpdateLock.mayRun(), let v = UpdateLock.locked() { throw UpdateLock.Needed(version: v) }
             if SettingsStore().load().keepOn && !m.isOnDemandEnabled {
                 m.isOnDemandEnabled = true
                 try await m.saveToPreferences()
@@ -34,6 +36,7 @@ struct SetProtection: SetValueIntent {
                 m.isOnDemandEnabled = false
                 try await m.saveToPreferences()
             }
+            UpdateLock.wanted = false
             m.connection.stopVPNTunnel()
         }
         WidgetState.set(on: value)

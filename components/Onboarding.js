@@ -16,6 +16,9 @@ import { CheckIcon, PowerIcon, SearchIcon, ShieldCheckIcon, LogsIcon, CloseIcon 
 import { setUiPref } from './uiPrefs';
 
 const SEEN_KEY = 'shroudly_onboarded';
+/* The tour is over (Popups.js waits for it with what it has to say). */
+export const ONBOARDED = 'shroudly:onboarded';
+export function onboarded() { try { return !!localStorage.getItem(SEEN_KEY); } catch { return true; } }
 const PAD = 10;         // breathing room around the highlighted control
 const GAP = 22;         // between the highlight and the card, arrow included
 const ARROW = 9;        // half-width of the pointer
@@ -58,6 +61,7 @@ export default function Onboarding({ onNavigate }) {
   const close = useCallback(() => {
     setOpen(false);
     try { setUiPref(SEEN_KEY, '1'); } catch {}
+    try { window.dispatchEvent(new Event(ONBOARDED)); } catch {}
     if (typeof onNavigate === 'function') onNavigate('control');
   }, [onNavigate]);
 

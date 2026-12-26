@@ -131,6 +131,21 @@ object Diagnostics {
         return "on; ${if (approved) "allowed by the user" else "not allowed yet (asked when a site needs it)"}; now $now; $carried connections carried"
     }
 
+    /* What the clipboard and another app are handed at once: Android gives
+     * all of an app's calls 1 MB together, at two bytes a letter, and a
+     * longer text closed the app ("Failure from system", Play's reports). */
+    const val SEND_MAX = 150_000
+
+    /* Too long: its beginning (which phone, how things stand) and its newest
+     * lines, cut at whole lines, with what is left out said between them. */
+    fun toSend(text: String, max: Int = SEND_MAX): String {
+        if (text.length <= max) return text
+        val head = text.take(max / 10).substringBeforeLast('\n')
+        val tail = text.takeLast(max - max / 10).substringAfter('\n')
+        val left = text.substring(head.length, text.length - tail.length).count { it == '\n' } - 1
+        return "$head\n... $left older lines left out ...\n$tail"
+    }
+
     /* sites: false leaves the lines about sites out (Share logs' "Without
      * site names"). */
     fun report(ctx: Context, sites: Boolean = true): String {

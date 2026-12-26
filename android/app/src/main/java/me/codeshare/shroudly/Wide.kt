@@ -307,7 +307,7 @@ class SitesPanel(private val a: Activity) : LinearLayout(a) {
         if (key == shown) return
         shown = key
         rows.removeAllViews()
-        val learned = Learned(a.getSharedPreferences("engine", Activity.MODE_PRIVATE).getString("learned", null))
+        val learned = Learned(Saver.shared.get(a.getSharedPreferences("engine", Activity.MODE_PRIVATE), "learned"))
         val n = NumberFormat.getIntegerInstance(resources.configuration.locales[0])
         for (r in list) rows.addView(row(r, learned.techniqueFor(r.host, System.currentTimeMillis()), n))
         if (list.isEmpty()) rows.addView(TextView(a).apply {

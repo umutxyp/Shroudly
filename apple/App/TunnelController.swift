@@ -65,10 +65,26 @@ final class TunnelController: ObservableObject {
         observe()
         lastStatus = manager?.connection.status ?? .invalid
         update(manager?.connection.status ?? .invalid)
+        // On when the version before had to be updated (UpdateLock): on again.
+        if UpdateLock.wanted, UpdateLock.locked() == nil {
+            UpdateLock.wanted = false
+            if phase == .off { log.write("Updated: protection starts again"); await start() }
+        }
+    }
+
+    /* The required update's button (UpdateLock): protection for as long as
+     * fetching it may take, if it was on. */
+    func updatePressed() async {
+        UpdateLock.pressed()
+        if UpdateLock.idle || UpdateLock.wanted { await start() }
     }
 
     func start() async {
         notice = nil
+        // A version that must be updated first (UpdateLock): the box says so.
+        guard UpdateLock.mayRun() else { return }
+        // The tunnel idle for such a one (PacketTunnelProvider.goIdle): begun anew.
+        if UpdateLock.idle { await halt() }
         userStopped = false
         let m: NETunnelProviderManager
         do {
@@ -108,6 +124,7 @@ final class TunnelController: ObservableObject {
     func stop() async {
         guard let m = manager else { return }
         userStopped = true
+        UpdateLock.wanted = false
         notice = nil
         if m.isOnDemandEnabled {
             m.isOnDemandEnabled = false
@@ -138,13 +155,18 @@ final class TunnelController: ObservableObject {
     }
 
     private func restart() async {
+        guard manager != nil else { return }
+        await halt()
+        await start()
+    }
+
+    private func halt() async {
         guard let m = manager else { return }
         userStopped = true
         m.connection.stopVPNTunnel()
         for _ in 0..<50 where m.connection.status != .disconnected && m.connection.status != .invalid {
             try? await Task.sleep(nanoseconds: 100_000_000)
         }
-        await start()
     }
 
     /* The engine and the tunnel run and the engine answers, as the tunnel says. */
@@ -347,6 +369,11 @@ final class TunnelController: ObservableObject {
         switch status {
         case .connecting:
             phase = .starting
+        case .connected where UpdateLock.idle:
+            // Up for the system's sake only: nothing goes through it.
+            phase = .off
+            connectedSince = nil
+            WidgetState.set(on: false)
         case .connected, .reasserting:
             phase = .on
             connectedSince = manager?.connection.connectedDate ?? connectedSince ?? Date()
@@ -371,6 +398,8 @@ final class TunnelController: ObservableObject {
         connection.fetchLastDisconnectError { [weak self] error in
             Task { @MainActor in
                 guard let self, self.phase == .off else { return }
+                // Ended because it must be updated first: the box says so.
+                if UpdateLock.locked() != nil { self.log.write("Protection ended: this version must be updated first"); return }
                 let detail = error.map { ": \($0.localizedDescription)" } ?? ""
                 self.log.write("Protection ended\(detail)")
                 // Ended with an error (not the user switching the VPN off in

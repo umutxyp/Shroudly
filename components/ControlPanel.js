@@ -375,9 +375,9 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
                   <span className="pp-cell-k">{t('homeSitesOpened')}</span>
                   <span className="pp-cell-v num">{fmtInt(dpiStatus.opened || 0, language)}</span>
                 </div>
-                <div className="pp-cell pp-cell-wide" data-tile="ip">
+                <div className="pp-cell" data-tile="ip">
                   <span className="pp-cell-k">{t('sitesSeeIp')}</span>
-                  <span className="pp-cell-v truncate" dir="auto">{seenIp}</span>
+                  <span className="pp-cell-v leading-snug" dir="auto">{seenIp}</span>
                 </div>
                 <div className="pp-cell" data-tile="technique">
                   <span className="pp-cell-k">{t('techniqueLabel')}</span>

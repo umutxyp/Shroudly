@@ -218,6 +218,10 @@ object RemoteConfig {
         prefs(ctx).edit().putString("noticeClosed", l.takeLast(50).joinToString("\n")).apply()
     }
 
+    /* The version a copy must have at least (UpdateLock), or null. */
+    fun updateBelow(eff: JSONObject): String? =
+        (eff.opt("updateBelow") as? String)?.takeIf { Regex("^\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}$").matches(it) }
+
     fun reportOffer(eff: JSONObject): String = eff.optString("reportOffer").takeIf { it in setOf("fault", "always", "never") } ?: "fault"
 
     // ── this phone's settings ─────────────────────────────────────────────

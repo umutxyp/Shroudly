@@ -99,6 +99,9 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     private var paths: NWPathMonitor?
     private var pathChange: DispatchWorkItem?
     private var stopping = false
+    // A version that must be updated first (UpdateLock), with "keep protection
+    // on": the tunnel up with nothing in it, looked at again each minute.
+    private var idleWatch: DispatchSourceTimer?
     // "Your own server": the line the engine gets, and the Shadowsocks client.
     private var upstreamLine: String?
     private var ssClient: ShadowsocksClient?
@@ -118,6 +121,17 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     override func startTunnel(options: [String: NSObject]?, completionHandler: @escaping (Error?) -> Void) {
         queue.async { [self] in
             do {
+                if !UpdateLock.mayRun() {
+                    settings = SettingsStore().load()
+                    lockSaid()
+                    guard settings.keepOn else {
+                        UpdateLock.wanted = true
+                        throw UpdateLock.Needed(version: UpdateLock.locked() ?? "")
+                    }
+                    try goIdle()
+                    completionHandler(nil)
+                    return
+                }
                 try bringUp()
                 log("Protection on")
                 // Started by the system, not by the app, a widget or a
@@ -155,6 +169,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
 
     private func bringUp() throws {
         stopping = false
+        UpdateLock.idle = false
+        UpdateLock.wanted = false
         settings = SettingsStore().load()
         log("Starting: technique \(settings.strategy.id)\(settings.quicOff ? ", QUIC off" : "")\(settings.ipv6Off ? ", IPv6 off" : "")")
         clearOwnServerDown()
@@ -203,6 +219,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         WidgetState.set(on: false)
         _ = pinger.stop()
         watch?.cancel(); watch = nil
+        idleWatch?.cancel(); idleWatch = nil
+        UpdateLock.idle = false
         paths?.cancel(); paths = nil
         pathChange?.cancel(); pathChange = nil
         if let h = hev, !h.stop() { log("hev did not stop") }
@@ -224,6 +242,68 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         upstreamLine = nil
         clearOwnServerDown()
         return clean
+    }
+
+    // MARK: a version that must be updated first
+
+    private func lockSaid() {
+        log("This version of Shroudly can no longer be used: protection is off until it is updated")
+        TorNotice.post(key: UpdateLock.Key.text, id: "update")
+    }
+
+    /* While protection runs, at each check: ended when it may no longer run.
+     * With "keep protection on" the system would start it again at once, over
+     * and over, so the tunnel stays, idle. */
+    private func lockDown() {
+        lockSaid()
+        guard settings.keepOn else {
+            UpdateLock.wanted = true
+            return fail("this version must be updated first")
+        }
+        reasserting = true
+        let clean = tearDown()
+        do { try goIdle() } catch {
+            reasserting = false
+            cancelTunnelWithError(error)
+            return
+        }
+        reasserting = false
+        // A new process, idle from its start (startTunnel).
+        if !clean { DispatchQueue.global().asyncAfter(deadline: .now() + 1) { exit(0) } }
+    }
+
+    /* Connected for the system, with no route, DNS server nor proxy: apps
+     * connect directly. The new version is started by the system. */
+    private func goIdle() throws {
+        let s = NEPacketTunnelNetworkSettings(tunnelRemoteAddress: "127.0.0.1")
+        let v4 = NEIPv4Settings(addresses: [TunnelConfig.addressV4], subnetMasks: ["255.255.255.255"])
+        v4.includedRoutes = []
+        s.ipv4Settings = v4
+        try apply(s)
+        UpdateLock.idle = true
+        WidgetState.set(on: false)
+        let t = DispatchSource.makeTimerSource(queue: queue)
+        t.schedule(deadline: .now() + 60, repeating: 60, leeway: .seconds(20))
+        t.setEventHandler { [weak self] in self?.idleOver() }
+        t.resume()
+        idleWatch = t
+    }
+
+    /* The update's button was pressed, or the version may be used after all. */
+    private func idleOver() {
+        guard idleWatch != nil, UpdateLock.mayRun() else { return }
+        idleWatch?.cancel(); idleWatch = nil
+        reasserting = true
+        do {
+            try bringUp()
+            log("Protection on again")
+            WidgetState.set(on: true)
+        } catch {
+            log("Start failed: \(error.localizedDescription)")
+            tearDown()
+            cancelTunnelWithError(error)
+        }
+        reasserting = false
     }
 
     // MARK: the engine
@@ -677,6 +757,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
 
     private func check() {
         guard !stopping, let e = engine else { return }
+        if !UpdateLock.mayRun() { return lockDown() }
         if e.running {
             // Hung: a STATS asked hungAfter of awake time ago and nothing
             // written since. Not the time since its last output: the phone

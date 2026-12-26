@@ -129,7 +129,7 @@ enum RemoteConfig {
 
     static let noticeHosts = ["shroudly.codeshare.me", "codeshare.me", "github.com", "apps.apple.com", "play.google.com"]
     static let noticeMax = 600
-    struct Notice: Equatable, Identifiable { let id: String; let text: String; let link: URL? }
+    struct Notice: Hashable, Identifiable { let id: String; let text: String; let link: URL? }
 
     static func noticeLink(_ v: Any?) -> URL? {
         guard let s = v as? String, s.count <= 300, let c = URLComponents(string: s),
@@ -172,6 +172,14 @@ enum RemoteConfig {
     private static func closedNotices() -> [String] { UserDefaults.standard.stringArray(forKey: "noticeClosed") ?? [] }
     static func closeNotice(_ id: String) {
         UserDefaults.standard.set(Array((closedNotices().filter { $0 != id } + [id]).suffix(50)), forKey: "noticeClosed")
+    }
+
+    /* "x.y.z": a copy older than this must be updated before it can be used
+     * again (UpdateLock); nil for none. */
+    static func updateBelow(_ eff: [String: Any]) -> String? {
+        guard let v = eff["updateBelow"] as? String,
+              v.range(of: "^[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,3}\\z", options: .regularExpression) != nil else { return nil }
+        return v
     }
 
     static func reportOffer(_ eff: [String: Any]) -> String {

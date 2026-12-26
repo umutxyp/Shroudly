@@ -8,13 +8,13 @@ import LogsPanel from '../components/LogsPanel';
 import StatsPanel from '../components/StatsPanel';
 import InfoPanel, { FollowSection } from '../components/InfoPanel';
 import UpdateBanner from '../components/UpdateBanner';
-import NoticeBanner from '../components/NoticeBanner';
+import Popups from '../components/Popups';
 import Onboarding from '../components/Onboarding';
 import BlockedNotice from '../components/BlockedNotice';
 import Appearance from '../components/Appearance';
 import { SupportBanner, useSupport } from '../components/Support';
 import { HelpBanner, useHelpNudge } from '../components/HelpBanner';
-import { WhatsNewBanner, useWhatsNew } from '../components/WhatsNew';
+import { useWhatsNew } from '../components/WhatsNew';
 import { useUpdate } from '../components/useUpdate';
 import RoutesPanel from '../components/RoutesPanel';
 import QuickModes from '../components/QuickModes';
@@ -151,6 +151,9 @@ export default function Home() {
 
       <Onboarding onNavigate={setActiveTab} />
 
+      {/* An update, a note, what a new version changed: in a box over the window. */}
+      <Popups news={news} />
+
       {toast && <Toast message={toast.text || toast.message} type={toast.tone === 'danger' ? 'error' : toast.tone || 'warning'} onClose={() => setToast(null)} />}
 
       {/* The pages on the right on a wide window (names under their icons,
@@ -165,11 +168,9 @@ export default function Home() {
               update and the support card took a small window's whole height,
               and the status and the Start/Stop button went off the screen. */}
           <div className="notices pt-3 empty:hidden">
-            <NoticeBanner />
             {updateFirst && <UpdateBanner />}
             <BlockedNotice onNavigate={setActiveTab} active={active} proxyInPanel={activeTab === 'control'} />
             {!updateFirst && !(notRouting && activeTab === 'control') && <UpdateBanner />}
-            <WhatsNewBanner show={activeTab === 'control'} news={news} />
             <SupportBanner show={supportCard} support={support} onOpen={openSupport} />
             <HelpBanner show={helpCard} help={help} />
           </div>

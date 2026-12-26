@@ -29,7 +29,7 @@ class CrashActivity : Activity() {
             setOnClickListener {
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain")
                     .putExtra(Intent.EXTRA_SUBJECT, "Shroudly ${BuildConfig.VERSION_NAME} crash")
-                    .putExtra(Intent.EXTRA_TEXT, report)
+                    .putExtra(Intent.EXTRA_TEXT, Diagnostics.toSend(report))
                 try { startActivity(Intent.createChooser(send, getString(R.string.androidShareLogs))) } catch (_: Exception) {}
             }
         })

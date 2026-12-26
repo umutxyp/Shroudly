@@ -60,6 +60,7 @@ const Logos = require('./logos');
 const BrowserCheck = require('./browser-check');
 const SiteList = require('./site-list');
 const Updater = require('./updater');
+const { UpdateLock } = require('./update-lock');
 const UserBusy = require('./user-busy');
 const Presence = require('./presence');
 const Report = require('./report');
@@ -180,6 +181,7 @@ let advanced = null;
 // one every half hour per host and kind (log-gate.js).
 const logGate = new LogGate();
 let updater = null;
+let updateLock = null;     // a version that must be updated first (update-lock.js)
 let keeper = null;
 let watchdogOpts = null;   // the watchdog's options (watchdog.js), once ready
 let presence = null;
@@ -830,7 +832,7 @@ function startRemoteConfig() {
     if (changed) {
       // A new note for the window, and a copy told it must update looks now.
       try { toWindow('notice', currentNotice()); } catch {}
-      if (updater && updater._required()) updater.check().catch(() => {});
+      if (updater) updater.requiredChanged();
     }
   }).catch(() => {});
   };
@@ -891,6 +893,7 @@ function advancedState(active) {
 }
 
 let trayActive = false;
+let trayLocked = false;
 let trayLook = null;
 // Windows' taskbar turned light or dark: the tray's line follows.
 app.whenReady().then(() => { nativeTheme.on('updated', () => {
@@ -915,7 +918,15 @@ function rebuildTrayMenu(active = trayActive) {
   if (!tray) return;
   const s = tr();
   const state = active ? (notRouting() ? s.notWorkingYet : s.trayActive) : engineBlocked() ? s.traySecurityBlocked : s.trayInactive;
-  const menu = Menu.buildFromTemplate([
+  trayLocked = !!(updateLock && updateLock.locked());
+  const menu = Menu.buildFromTemplate(trayLocked ? [
+    // A version that must be updated: nothing else to do here.
+    { label: s.appleUpdateTitle, click: () => showWindow() },
+    { type: 'separator' },
+    { label: s.trayCopyLogs, click: () => trayCopyLogs(s) },
+    { label: s.traySaveLogs, click: () => traySaveLogs(s) },
+    { label: s.trayQuit, click: () => { app.isQuitting = true; shutdownAndQuit(); } },
+  ] : [
     { label: s.trayOpen, click: () => showWindow() },
     { type: 'separator' },
     { label: `${s.trayStatus}: ${state}`, enabled: false },
@@ -1482,6 +1493,12 @@ function advancedWithFirstStart() {
 let lastStartFailed = false;
 
 async function safeStart({ user = false } = {}) {
+  // A version that must be updated first: only what fetches the update may
+  // start protection (update-lock.js). The window says so.
+  if (updateLock && !updateLock.mayRun()) {
+    if (user) showWindow();
+    return { success: false, error: 'update required', code: 'update_required' };
+  }
   // Said in the log: a report of a stop and a start half a second apart
   // could not tell the user's own Stop and Start from Shroudly's doing.
   if (user) { store.set(PROTECTION_KEY, true); addLog('info', 'Start pressed by the user'); }
@@ -1968,8 +1985,9 @@ app.whenReady().then(async () => {
     log: addLog,
     store,
     // The remote settings' updateBelow: this copy updates even with
-    // automatic updates off (remote-config.js).
-    required: () => { const v = require('./remote-config').updateBelow(remoteSettings()); return !!v && require('./remote-config').cmpVersion(app.getVersion(), v) < 0; },
+    // automatic updates off, and does nothing else until it has
+    // (remote-config.js, update-lock.js).
+    required: () => { const v = require('./remote-config').updateBelow(remoteSettings()); return v && require('./remote-config').cmpVersion(app.getVersion(), v) < 0 ? v : null; },
     // "will restart to install it", or "open Shroudly to install it": an
     // install that asks for a password (a Linux package) or an
     // administrator's permission (Windows, installed for everyone), which
@@ -2034,8 +2052,19 @@ app.whenReady().then(async () => {
     // re-registers it anyway).
     onAppImageMoved: (file) => { if (store.get('autoStart', false)) setAutoStart(true, file); },
   });
+  updateLock = new UpdateLock({
+    state: () => ({ ...updater.state, required: updater._required(), needs: updater._needs() }),
+    keep: { get: () => store.get('updateLock'), set: (v) => store.set('updateLock', v) },
+    byItself: () => updater._mayInstall(),
+    active: () => !!(engine && (engine.isActive() || engineComing())),
+    stop: () => safeStop(),
+    told: () => notify('Shroudly', tr().updateRequired.replace('{version}', updater.state.version || updater.state.needs || '')),
+    log: addLog,
+  });
   updater.onState((s) => {
     toWindow('update:state', s);
+    updateLock.look().catch(() => {});
+    if (updateLock.locked() !== trayLocked) rebuildTrayMenu();
   });
 
   const trayChecked = createTray();
@@ -2132,7 +2161,7 @@ app.whenReady().then(async () => {
   // out, a crash restart that failed): started again by itself
   // (protection-keeper.js), unless an antivirus blocked the engine.
   keeper = new ProtectionKeeper({
-    due: () => !exitInProgress && !app.isQuitting && !!engine && protectionWanted() && !engine.isActive() && !engineComing()
+    due: () => !exitInProgress && (!updateLock || updateLock.mayRun()) && !app.isQuitting && !!engine && protectionWanted() && !engine.isActive() && !engineComing()
       && !(engine.advice.security && engine.advice.security.part === 'engine'),
     start: () => safeStart(),
     log: addLog,
@@ -4368,7 +4397,21 @@ ipcMain.handle('conns:torApp', (e, id, on) => {
 
 ipcMain.handle('update:getState', () => (updater ? updater.state : { status: 'unsupported' }));
 ipcMain.handle('update:check', () => (updater ? updater.check(true) : null));
-ipcMain.handle('update:download', () => updater && updater.download());
+/* The update's own way out (update-lock.js): the user asked for it, so
+ * protection runs for as long as fetching it takes, even in a version that
+ * can no longer be used. */
+async function forUpdate() {
+  if (!updateLock || !updateLock.locked()) return;
+  updateLock.pressed();
+  if (engine && !engine.isActive() && !engineComing()) { try { await safeStart(); } catch {} }
+}
+ipcMain.handle('update:download', async () => {
+  if (!updater) return;
+  await forUpdate();
+  // Nothing found yet (the check failed): looked for first.
+  if (updater.state.version) await updater.download(); else await updater.check(true);
+});
+ipcMain.handle('update:page', forUpdate);
 ipcMain.handle('update:install', () => updater && updater.install());
 ipcMain.handle('update:postpone', () => updater && updater.postpone());
 

@@ -109,4 +109,19 @@ class MapMathTest {
         assertNull(Country.seen(null, null, "TR"))
         assertNull(Country.seen("nope", null, null))
     }
+
+    @Test
+    fun aMovedPictureLiesWhereTheMapIs() {
+        // A point drawn in the old view lands where the new view has it.
+        val old = floatArrayOf(1000f, 500f, 900f); val new = floatArrayOf(1040f, 480f, 800f); val view = 1080f
+        val (k, x, y) = MapMath.carry(old[0], old[1], old[2], new[0], new[1], new[2], view)!!
+        for (p in listOf(floatArrayOf(1100f, 700f), floatArrayOf(1700f, 900f))) {
+            val before = floatArrayOf((p[0] - old[0]) * view / old[2], (p[1] - old[1]) * view / old[2])
+            assertEquals((p[0] - new[0]) * view / new[2], before[0] * k + x, 0.01f)
+            assertEquals((p[1] - new[1]) * view / new[2], before[1] * k + y, 0.01f)
+        }
+        assertNull("much closer: drawn anew", MapMath.carry(0f, 0f, 900f, 0f, 0f, 400f, view))
+        assertNull(MapMath.carry(0f, 0f, 0f, 0f, 0f, 400f, view))
+        assertTrue(MapMath.slow(6, 24)); assertFalse(MapMath.slow(5, 24)); assertFalse(MapMath.slow(0, 0))
+    }
 }

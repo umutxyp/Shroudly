@@ -218,7 +218,7 @@ t.ok(/registerOnBackInvokedCallback/.test(back) && /set\(v\) \{ field = v; backH
 }
 {
   const css = read('app', 'globals.css'); const still = read('apple', 'App', 'WorldMap.swift');
-  t.ok(/\.wm-decor \.wm-land \{ opacity: 0\.\d+; \}/.test(css) && /\.wm-decor \.wm-land path \{ stroke: var\(--map-land\); \}/.test(css), 'desktop: the map behind the other pages is faint and has no borders');
+  t.ok(/\.wm-decor > \.wm-cv \{ opacity: 0?\.\d+; \}/.test(css) && /border: decor \? land :/.test(read('components', 'WorldMap.js')), 'desktop: the map behind the other pages is faint and has no borders');
   t.ok(/struct Still[\s\S]{0,1800}opacity = 0\.\d+/.test(still), 'Apple: the same');
   t.ok(/return createPortal\(/.test(read('components', 'ReportDialog.js')) && /document\.body,\r?\n  \);/.test(read('components', 'ReportDialog.js')),
     'desktop: the report lies over the menu and the title bar, not under them');

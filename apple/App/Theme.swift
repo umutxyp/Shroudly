@@ -57,6 +57,18 @@ enum Theme {
         #endif
     }
 
+    /* One of those colours as it is in the light or the dark look, for what
+     * is drawn into a picture. */
+    static func cg(_ c: Color, dark: Bool) -> CGColor {
+        #if os(macOS)
+        var out = NSColor(c).cgColor
+        NSAppearance(named: dark ? .darkAqua : .aqua)?.performAsCurrentDrawingAppearance { out = NSColor(c).cgColor }
+        return out
+        #else
+        return UIColor(c).resolvedColor(with: UITraitCollection(userInterfaceStyle: dark ? .dark : .light)).cgColor
+        #endif
+    }
+
     #if os(macOS)
     private static func native(_ v: Int, _ a: CGFloat) -> NSColor {
         NSColor(srgbRed: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255, blue: CGFloat(v & 0xFF) / 255, alpha: a)

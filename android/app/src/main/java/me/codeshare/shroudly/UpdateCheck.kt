@@ -77,6 +77,7 @@ object UpdateCheck {
             .putString("tag", found?.first)
             .putString("url", found?.second)
             .apply()
+        UpdateLock.found(ctx, found != null)
         return found?.let { Offer(Versions.display(it.first), it.second) }
     }
 

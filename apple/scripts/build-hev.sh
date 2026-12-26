@@ -47,7 +47,7 @@ build() {
   (cd "$src" && tar --exclude .git --exclude .shroudly-pin -cf - .) | (cd "$dir" && tar -xf -)
   local cc="xcrun --sdk $sdk clang"
   # REV_ID: the pinned commit, not whatever git finds around the copy.
-  make -s -C "$dir" PP="$cc" CC="$cc" REV_ID=d9dca26 \
+  make -s -C "$dir" PP="$cc" CC="$cc" REV_ID=9543bda \
     CFLAGS="-arch $arch $min -fvisibility=hidden" LFLAGS="-arch $arch $min" static >/dev/null
   libtool -static -no_warning_for_no_symbols -o "$dir/libhev-socks5-tunnel.a" \
     "$dir/bin/libhev-socks5-tunnel.a" \

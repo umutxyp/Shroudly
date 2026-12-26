@@ -189,9 +189,7 @@ class ShroudlyVpnService : VpnService() {
     }
 
     // Starts, stops and restarts run one at a time, in order.
-    private val work: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor { r ->
-        Thread(r, "shroudly-service").apply { isDaemon = true }
-    }
+    private val work: ScheduledExecutorService = ServiceWork.make("shroudly-service")
     // The health checks that wait on sockets, one at a time, off `work`.
     private val checks: ExecutorService = Executors.newSingleThreadExecutor { r ->
         Thread(r, "shroudly-check").apply { isDaemon = true }
@@ -442,8 +440,7 @@ class ShroudlyVpnService : VpnService() {
         if (active || tun != null || engine != null) {
             try { work.execute { teardown() } } catch (_: RejectedExecutionException) {}
         }
-        work.shutdown()
-        try { work.awaitTermination(8, TimeUnit.SECONDS) } catch (_: InterruptedException) {}
+        if (!ServiceWork.end(work)) log("The service ended before everything had stopped; the rest stops by itself")
         checks.shutdownNow()
         // Ended by Android while on (not through a stop): back once a network is there.
         if (Protection.state == Protection.State.ON || Protection.state == Protection.State.STARTING) {
@@ -472,6 +469,15 @@ class ShroudlyVpnService : VpnService() {
         // Starting or on already; or still stopping, and the window and tile
         // offer Start again once that is done.
         if (Protection.state != Protection.State.OFF) return
+        // Started by Android itself (always-on, after it ended the app) in a
+        // version that must be updated first.
+        if (!UpdateLock.mayRun(this, lockedDown())) {
+            UpdateLock.notice(this)
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            refreshTile()
+            stopSelf()
+            return
+        }
         Protection.set(Protection.State.STARTING)
         refreshTile()
         startedBySystem = bySystem
@@ -480,14 +486,17 @@ class ShroudlyVpnService : VpnService() {
 
     /* errorRes 0: the user asked. Anything else: protection ended on its own,
      * and a notification says so, since the window may not be open. */
-    private fun requestStop(errorRes: Int, detail: String?) {
+    private fun requestStop(errorRes: Int, detail: String?, wantedAgain: Boolean = false) {
         if (Protection.state == Protection.State.OFF || Protection.state == Protection.State.STOPPING) return
         Protection.set(Protection.State.STOPPING)
         // Whatever holds the work thread up, a stop always ends (StopDeadline).
         StopDeadline.arm { log(it) }
         // Off by the user's choice (or another VPN's): it stays off. Ended by
         // itself: it comes back once a network is there (KeepOn).
-        if (errorRes == 0 || errorRes == R.string.androidVpnRevoked) KeepOn.stoppedByUser(this)
+        // wantedAgain: a version that must be updated (UpdateLock): the new
+        // one starts with it.
+        if (wantedAgain) Unit
+        else if (errorRes == 0 || errorRes == R.string.androidVpnRevoked) KeepOn.stoppedByUser(this)
         else if (KeepOn.endedByItself(this)) log("Protection comes back by itself once a network is there, in ${KeepOn.RETRY_MS / 60000} minutes at the earliest")
         later {
             // The VPN interface goes first: the phone's traffic leaves
@@ -536,7 +545,8 @@ class ShroudlyVpnService : VpnService() {
     private fun endProcess() {
         log("An engine run did not stop; ending the app's process so the next start is clean")
         AppLog.flush()
-        work.schedule({ android.os.Process.killProcess(android.os.Process.myPid()) }, 500, TimeUnit.MILLISECONDS)
+        // Not on `work`: it ends with the service, and this with it.
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ android.os.Process.killProcess(android.os.Process.myPid()) }, 500)
     }
 
     /* ── start ─────────────────────────────────────────────────────────── */
@@ -547,8 +557,8 @@ class ShroudlyVpnService : VpnService() {
         try {
             val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
             if (prefs.contains(OLD_PID_KEY)) prefs.edit().remove(OLD_PID_KEY).apply()
-            learned = Learned(prefs.getString("learned", null))
-            learnedRaw = Learned(prefs.getString("learnedRaw", null), LEARNED_RAW_MAX)
+            learned = Learned(Saver.shared.get(prefs, "learned"))
+            learnedRaw = Learned(Saver.shared.get(prefs, "learnedRaw"), LEARNED_RAW_MAX)
             told.clear()
             workedToday = false
             restarts = 0
@@ -825,12 +835,20 @@ class ShroudlyVpnService : VpnService() {
     private fun screenOn(): Boolean =
         try { getSystemService(android.os.PowerManager::class.java)?.isInteractive != false } catch (_: Exception) { true }
 
+    private var lockLookAt = 0L
+    /* The user's own setting lets nothing through without this VPN. */
+    private fun lockedDown(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && try { isLockdownEnabled } catch (_: Exception) { false }
+
     private fun tick() {
         if (!active) return
         // Now and then: Google Play's flag and the suggestion's notice
         // (StoreCards), and the APK's update looked for (ApkUpdates).
         val up = SystemClock.uptimeMillis()
         if (storeLookAt == 0L || up - storeLookAt >= StoreCards.LOOK_EVERY_MS) { storeLookAt = up; StoreCards.look(this, port, auth); ApkUpdates.look(this, port, auth) }
+        if (up - lockLookAt >= UpdateLock.LOOK_MS) {
+            lockLookAt = up
+            if (!UpdateLock.mayRun(this, lockedDown())) { requestStop(0, null, wantedAgain = true); UpdateLock.notice(this); return }
+        }
         if (tunnelRunning && !Tun2Socks.TProxyIsRunning()) {
             onTunnelStopped()
             return
@@ -1344,7 +1362,7 @@ class ShroudlyVpnService : VpnService() {
                 // The names the user blocked in the Connections list.
                 Conns.commands(this).takeIf { it.isNotEmpty() }?.let { engine?.send(it.joinToString("\n")); log(Conns.summary(this)) }
                 // What a server cannot take first: a technique of that kind is then not restored for it.
-                val cmds = Avoids.commands(getSharedPreferences(PREFS, MODE_PRIVATE).getString(Avoids.KEY, null), System.currentTimeMillis()) +
+                val cmds = Avoids.commands(Saver.shared.get(getSharedPreferences(PREFS, MODE_PRIVATE), Avoids.KEY), System.currentTimeMillis()) +
                     learnedRaw.commands(System.currentTimeMillis()) + learned.commands(System.currentTimeMillis())
                 if (cmds.isNotEmpty()) {
                     engine?.send(cmds.joinToString("\n"))
@@ -1378,7 +1396,7 @@ class ShroudlyVpnService : VpnService() {
             // Its age starts over (Learned.remember checks the names); nothing for the log.
             is EngineEvent.Kept -> if (ev.host.isNotEmpty() && !ev.strategy.startsWith("raw-")) synchronized(learned) {
                 learned.remember(ev.host, ev.strategy, System.currentTimeMillis())
-                getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("learned", learned.encode()).apply()
+                Saver.shared.put(getSharedPreferences(PREFS, MODE_PRIVATE), "learned", learned.encode())
             }
             is EngineEvent.UdpFull -> log(ev.line)
             is EngineEvent.FallbackSkip -> if (ev.host.isNotEmpty()) logSite(ev.line)
@@ -1422,7 +1440,7 @@ class ShroudlyVpnService : VpnService() {
                 val store = if (raw) learnedRaw else learned
                 synchronized(store) {
                     store.remember(ev.host, ev.strategy, System.currentTimeMillis())
-                    getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(if (raw) "learnedRaw" else "learned", store.encode()).apply()
+                    Saver.shared.put(getSharedPreferences(PREFS, MODE_PRIVATE), if (raw) "learnedRaw" else "learned", store.encode())
                 }
                 if (first) logSite { "${ev.host}: blocked here, opened with ${ev.strategy} (${ev.attempts} tries, ${ev.family}${ev.took})" }
             }
@@ -1447,9 +1465,9 @@ class ShroudlyVpnService : VpnService() {
         val prefs = getSharedPreferences(PREFS, MODE_PRIVATE)
         if (ev.next.isNotEmpty()) synchronized(learned) {
             learned.remember(ev.host, ev.next, now)
-            prefs.edit().putString("learned", learned.encode()).apply()
+            Saver.shared.put(prefs, "learned", learned.encode())
         }
-        if (ev.avoid > 0) prefs.edit().putString(Avoids.KEY, Avoids.remember(prefs.getString(Avoids.KEY, null), ev.host, ev.avoid, now)).apply()
+        if (ev.avoid > 0) Saver.shared.put(prefs, Avoids.KEY, Avoids.remember(Saver.shared.get(prefs, Avoids.KEY), ev.host, ev.avoid, now))
         logSite { "${ev.host}: the app refused the certificate the server sent after ${ev.strategy}; the next connection uses ${ev.next.ifEmpty { "no technique" }} instead" }
     }
 
@@ -1748,6 +1766,7 @@ class ShroudlyVpnService : VpnService() {
         // What went through, for a report sent after this stop (Conns.lastSession).
         engine?.let { e -> Conns.keepLastSession({ e.send("CONNS") }) }
         SiteHistory.save(this)
+        Saver.shared.write()
         val wasActive = active
         active = false
         snowflake.stop()

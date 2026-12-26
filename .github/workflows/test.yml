@@ -510,6 +510,10 @@ jobs:
         run: |
           set -o pipefail
           bash apple/scripts/test.sh 2>&1 | tee "$RUNNER_TEMP/apple-test.log"
+      # The tunnel both phone apps carry, with the address sanitizer: a
+      # connection closed both ways while its data still waits.
+      - name: The tunnel, closed both ways
+        run: bash tests/tunnel/run.sh
       # What failed, readable without the job's log: the output's errors and
       # the test results.
       - name: Keep what failed
