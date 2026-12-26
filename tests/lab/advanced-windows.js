@@ -447,9 +447,13 @@ async function loadAll(label) {
         if (Number(x.grow_own) >= 1) ok(`tlsrec: the app's engine's connections were left as it sent them (grow_own ${x.grow_own})`);
         else bad(`tlsrec: the app's engine's connections were not told apart (grow_own ${x.grow_own})`);
         // 4 HTTPS sites and the download, directly: grown; none of the
-        // engine's 12 (none, cut, its own split) may be.
-        if (Number(x.grown) <= 6) ok(`tlsrec: none of the engine's connections grown (grown ${x.grown}, grow_split ${x.grow_split})`);
-        else bad(`tlsrec: the engine's connections were grown too (grown ${x.grown})`);
+        // engine's 13 may be: the 5 it sent whole (none) are counted in
+        // grow_own, the 8 it cut itself would be grown beyond the 5. Windows'
+        // own programs connect meanwhile too (2 on 2026-12-26): those are
+        // desynced as well, beyond the 19 there are without them.
+        const others = Math.max(1, Number(x.desynced) - 19);
+        if (Number(x.grow_own) >= 5 && Number(x.grown) <= 5 + Math.min(others, 7)) ok(`tlsrec: none of the engine's connections grown (grown ${x.grown}, grow_own ${x.grow_own}, desynced ${x.desynced})`);
+        else bad(`tlsrec: the engine's connections were grown too (grown ${x.grown}, grow_own ${x.grow_own}, desynced ${x.desynced})`);
         // Two 30 MB downloads went by (one directly, grown; one through the
         // engine): the main hook was handed requests and handshakes only, and
         // the grown one's segments came up on the grown connections' hook.
