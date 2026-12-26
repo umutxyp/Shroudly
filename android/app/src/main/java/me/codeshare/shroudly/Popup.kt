@@ -87,14 +87,18 @@ class Popup(private val activity: Activity, val key: String) {
         val card = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(20), dp(20), dp(14))
+            clipToPadding = false
             background = GradientDrawable().apply { cornerRadius = 22 * d; setColor(activity.getColor(R.color.surface_pop)); setStroke(max(1, dp(1)), activity.getColor(R.color.line_strong)) }
             elevation = 12 * d
             isClickable = true      // a touch on it is not one beside it
             addView(head, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             // As tall as its text while there is room, less (and scrolling)
             // when there is not: the buttons keep theirs.
-            addView(ScrollView(activity).apply { isVerticalFadingEdgeEnabled = true; setFadingEdgeLength(dp(18)); addView(body) },
-                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, 1f).apply { topMargin = dp(12) })
+            // Its bar runs beside the text, in the card's own edge.
+            addView(ScrollView(activity).apply {
+                isVerticalFadingEdgeEnabled = true; setFadingEdgeLength(dp(18)); addView(body)
+                setPadding(dp(14), 0, dp(14), 0); scrollBarStyle = View.SCROLLBARS_OUTSIDE_OVERLAY
+            }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, 1f).apply { topMargin = dp(12); marginStart = -dp(14); marginEnd = -dp(14) })
             addView(buttons, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(10) })
         }
         val room = Room(card).apply { setOnClickListener { this@Popup.close?.let { f -> dismiss(); f() } } }
