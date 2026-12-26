@@ -91,6 +91,21 @@ export default function LogsPanel() {
         )}
       </div>
 
+      {/* First on the page: what a user is asked for when something does not
+          work. Under the list it was below hundreds of lines. */}
+      <div className="flex max-w-[30rem] flex-wrap gap-2">
+        <button type="button" onClick={copy} disabled={logs.length === 0} data-testid="copy-logs"
+                className="btn btn-primary popup-btn font-semibold">
+          {copied ? <CheckIcon className="h-4 w-4 shrink-0" /> : <CopyIcon className="h-4 w-4 shrink-0" />}
+          <span aria-live="polite" className="min-w-0 wrap-anywhere">{copied ? t('logsCopied') : t('copyLogs')}</span>
+        </button>
+        <button type="button" onClick={save} disabled={logs.length === 0} data-testid="save-logs"
+                className="btn btn-ghost popup-btn font-medium">
+          {saved === 'saved' ? <CheckIcon className="h-4 w-4 shrink-0" /> : <DownloadIcon className="h-4 w-4 shrink-0" />}
+          <span aria-live="polite" className="min-w-0 wrap-anywhere">{saved === 'saved' ? t('logsSaved') : saved === 'failed' ? t('logsSaveFailed') : t('saveLogs')}</span>
+        </button>
+      </div>
+
       <label className="b-search flex items-center gap-2.5 px-3.5">
         <SearchIcon className="h-4 w-4 shrink-0" style={{ color: 'var(--text-dim)' }} />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('logsSearch')} spellCheck={false}
@@ -130,23 +145,9 @@ export default function LogsPanel() {
         })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[12px] tabular-nums" style={{ color: 'var(--text-faint)' }}>
-          {t('logEntries', { count: shown.length })}
-        </span>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <button type="button" onClick={copy} disabled={logs.length === 0} data-testid="copy-logs"
-                  className="btn btn-ghost rounded-full px-3 py-1.5 text-[12px] font-medium">
-            {copied ? <CheckIcon className="h-3.5 w-3.5" /> : <CopyIcon className="h-3.5 w-3.5" />}
-            <span aria-live="polite">{copied ? t('logsCopied') : t('copyLogs')}</span>
-          </button>
-          <button type="button" onClick={save} disabled={logs.length === 0} data-testid="save-logs"
-                  className="btn btn-ghost rounded-full px-3 py-1.5 text-[12px] font-medium">
-            {saved === 'saved' ? <CheckIcon className="h-3.5 w-3.5" /> : <DownloadIcon className="h-3.5 w-3.5" />}
-            <span aria-live="polite">{saved === 'saved' ? t('logsSaved') : saved === 'failed' ? t('logsSaveFailed') : t('saveLogs')}</span>
-          </button>
-        </div>
-      </div>
+      <span className="text-[12px] tabular-nums" style={{ color: 'var(--text-faint)' }}>
+        {t('logEntries', { count: shown.length })}
+      </span>
       {reportOpen && <ReportDialog onClose={() => setReportOpen(false)} />}
     </div>
   );

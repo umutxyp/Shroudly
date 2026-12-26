@@ -10,6 +10,8 @@ final class TunnelConfigTests: XCTestCase {
         XCTAssertTrue(y.contains("task-stack-size: 24576\n"))
         XCTAssertTrue(y.contains("tcp-buffer-size: 4096\n"))
         XCTAssertTrue(y.contains("tcp-read-write-timeout: 3600000\n"))
+        XCTAssertTrue(y.contains("udp-read-write-timeout: 120000\n"))
+        XCTAssertTrue(y.contains("udp-new-timeout: 120000\n"))
         XCTAssertFalse(y.contains("\t"))
     }
 

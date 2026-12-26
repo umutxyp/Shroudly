@@ -426,7 +426,7 @@
     <string name="upload">Iberiş</string>
     <string name="uptime">Işlän wagty</string>
     <string name="versionLabel">Wersiýa {version}</string>
-    <string name="whatsNewAndroid">Düzedildi: uzak wagt açyk durandan soň gorag öz-özünden gutaryp bilýärdi.\nTäzelenmeler, täzelikler we bildirişler indi ekranyň ortasynda gutuda çykýar; düwmeler her dilde hemişe görünýär.\nKarta süýşende diňe görünýän ýurtlar çyzylýar: gowşak telefonlar we telewizorlar üçin ýeňil.\nIndi ulanyp bolmaýan wersiýa muny aýdýar we täzelenýänçä öçük durýar; sazlamalaryňyz saklanýar.</string>
+    <string name="whatsNewAndroid">Düzedildi: oýna goşulanda oýun ýüklenýän ekranda galyp bilýärdi.\nDüzedildi: uzak wagt açyk durandan soň gorag öz-özünden gutaryp bilýärdi.\nTäzelenmeler, täzelikler we bildirişler indi ekranyň ortasynda gutuda çykýar; düwmeler her dilde hemişe görünýär.\n“Ýazgylary göçüriň” indi Ýazgylar sahypasynyň iň ýokarsynda we size kömek etmek üçin gerek zatlaryň hemmesini göçürýär.\nKarta süýşende diňe görünýän ýurtlar çyzylýar: gowşak telefonlar we telewizorlar üçin ýeňil.\nIndi ulanyp bolmaýan wersiýa muny aýdýar we täzelenýänçä öçük durýar; sazlamalaryňyz saklanýar.</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
     <string name="youAreIn">Siz şu ýerde</string>

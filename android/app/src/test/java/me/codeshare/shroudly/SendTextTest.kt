@@ -21,6 +21,22 @@ class SendTextTest {
         assertEquals(6000, kept.size + left)
     }
 
+    /* A mail app cut a pasted log at 65,536 letters: all above the log stays,
+     * and the oldest lines go first, not the newest. */
+    @Test
+    fun aReportThatIsTooLongKeepsWhatStandsAboveItsLog() {
+        val above = "Shroudly 2.7.20 (20720) for Android, APK\nAndroid 14\n${"Tor: off ".repeat(1500)}\nNow: x\n\nLog, last 6000 lines (with the names of sites Shroudly handled):"
+        val lines = (1..6000).map { "line $it ${"x".repeat(90)}" }
+        val cut = Diagnostics.toSend("$above\n${lines.joinToString("\n")}")
+        assertTrue(cut.length <= Diagnostics.SEND_MAX + 100)
+        assertTrue(Diagnostics.SEND_MAX + 100 < 65_536)
+        assertTrue(cut.startsWith("$above\n... "))
+        assertTrue(cut.endsWith(lines.last()))
+        assertTrue("no old line above the newest", "\nline 1 " !in cut)
+        val left = Regex("\\.\\.\\. (\\d+) older lines left out \\.\\.\\.").find(cut)!!.groupValues[1].toInt()
+        assertEquals(6000, cut.lineSequence().count { it.startsWith("line ") } + left)
+    }
+
     /* A view with a number made up as it goes keeps no state (Ids.kt). */
     @Test
     fun onlyIdsGivesViewsNumbersOfTheirOwn() {

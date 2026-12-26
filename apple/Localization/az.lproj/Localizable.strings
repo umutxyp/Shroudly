@@ -301,7 +301,7 @@
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Yaşıl və ya sarı zolaq indi vəziyyət kartının üstünü kənarlarına qədər doldurur.\nYeniləmələr, yeniliklər və elanlar indi ekranın ortasında qutuda gəlir; düymələr hər dildə həmişə görünür.\nXəritə axıcı hərəkət edir və prosessoru xeyli az yükləyir; heç nə hərəkət etməyəndə demək olar ki, heç.\nDüzəldildi: uzun müddət açıq qalanda qoruma öz-özünə bitə bilirdi.\nArtıq istifadə oluna bilməyən versiya bunu deyir və yenilənənə qədər bağlı qalır; ayarların saxlanılır.";
+"whatsNewApple" = "Düzəldildi: oyuna qoşularkən oyun yükləmə ekranında qala bilirdi.\nYaşıl və ya sarı zolaq indi vəziyyət kartının üstünü kənarlarına qədər doldurur.\nYeniləmələr, yeniliklər və elanlar indi ekranın ortasında qutuda gəlir; düymələr hər dildə həmişə görünür.\nXəritə axıcı hərəkət edir və prosessoru xeyli az yükləyir; heç nə hərəkət etməyəndə demək olar ki, heç.\n“Qeydləri köçür” indi Qeydlər səhifəsinin ən üstündədir və sənə kömək üçün lazım olan hər şeyi köçürür.\nDüzəldildi: uzun müddət açıq qalanda qoruma öz-özünə bitə bilirdi.\nArtıq istifadə oluna bilməyən versiya bunu deyir və yenilənənə qədər bağlı qalır; ayarların saxlanılır.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";

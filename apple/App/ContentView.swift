@@ -1208,10 +1208,13 @@ private struct TorAskCard: View {
 #if !os(tvOS)
 
 /* The desktop's Logs tab (components/LogsPanel.js): the app's and the
- * tunnel's last lines, newest last, with the desktop's filters (the level
- * read from the words, as these lines carry none), the count, Copy, and
- * Save to a file. */
+ * tunnel's last lines, newest first, with the desktop's filters (the level
+ * read from the words, as these lines carry none) and the count. At the top,
+ * where a user who is asked for it finds it: Copy, and Share (on the Mac
+ * Save to a file). All give the same text (Diagnostics): which device, which
+ * version, how things stand, then the log, whatever is filtered. */
 struct LogsView: View {
+    @EnvironmentObject private var controller: TunnelController
     enum Level: String, CaseIterable { case all, info, success, warning, error
         var title: String {
             switch self {
@@ -1296,8 +1299,12 @@ struct LogsView: View {
     @State private var filter: Filter = .all
     @State private var query = ""
     @State private var copied = false
+    #if os(macOS)
     @State private var saving = false
     @State private var saved: Bool?
+    #else
+    @State private var full = ""
+    #endif
 
     private var entries: [Entry] { lines.reversed().enumerated().map { Entry($0.offset, $0.element) } }
 
@@ -1314,6 +1321,10 @@ struct LogsView: View {
                 .font(.system(size: 30, weight: .bold))
                 .foregroundStyle(Theme.text)
                 .accessibilityAddTraits(.isHeader)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { send(oneLine: true) }
+                VStack(spacing: 10) { send(oneLine: false) }
+            }
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Theme.faintText)
                 TextField(tr("logsSearch"), text: $query)
@@ -1362,24 +1373,29 @@ struct LogsView: View {
                 }
                 .scrollIndicators(.never)
             }
-            HStack(spacing: 8) {
-                Text(tr("logEntries", ["count": String(shown.count)]))
-                    .font(.system(size: 12.5))
-                    .foregroundStyle(Theme.faintText)
-                Spacer(minLength: 6)
-                small(copied ? tr("logsCopied") : tr("copyLogs"), icon: copied ? "checkmark" : "doc.on.doc") {
-                    copy(shown.reversed().map(\.raw).joined(separator: "\n"))
-                    copied = true
-                }
-                small(saved == true ? tr("logsSaved") : saved == false ? tr("logsSaveFailed") : tr("saveLogs"), icon: "square.and.arrow.down") {
-                    saving = true
-                }
-            }
+            Text(tr("logEntries", ["count": String(shown.count)]))
+                .font(.system(size: 12.5))
+                .foregroundStyle(Theme.faintText)
         }
         .padding(16)
+        #if os(macOS)
         .fileExporter(isPresented: $saving, document: LogFile(text: Diagnostics.text(sites: [])), contentType: .plainText,
                       defaultFilename: "shroudly-log.txt") { result in
             if case .success = result { saved = true } else { saved = false }
+        }
+        #else
+        // What Share hands on, made anew now and then while the page is open.
+        .task {
+            while !Task.isCancelled {
+                full = await Diagnostics.text(sites: controller.siteLog(), room: Diagnostics.sendRoom)
+                try? await Task.sleep(nanoseconds: 20_000_000_000)
+            }
+        }
+        #endif
+        .task(id: copied) {
+            guard copied else { return }
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            if !Task.isCancelled { copied = false }
         }
         .task {
             while !Task.isCancelled {
@@ -1419,18 +1435,48 @@ struct LogsView: View {
         .textSelection(.enabled)
     }
 
-    private func small(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label(title, systemImage: icon)
-                .font(.system(size: 12.5, weight: .medium))
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .foregroundStyle(Theme.secondaryText)
-                .padding(.horizontal, 11)
-                .padding(.vertical, 7)
-                .panel(Theme.radiusSmall)
+    @ViewBuilder private func send(oneLine: Bool) -> some View {
+        Button {
+            Task {
+                copy(await Diagnostics.text(sites: controller.siteLog(), room: Diagnostics.sendRoom))
+                copied = true
+            }
+        } label: {
+            // As wide as the longer of its two words: nothing moves as it changes.
+            ZStack {
+                words(tr("copyLogs"), "doc.on.doc", oneLine).opacity(copied ? 0 : 1).accessibilityHidden(copied)
+                words(tr("logsCopied"), "checkmark", oneLine).opacity(copied ? 1 : 0).accessibilityHidden(!copied)
+            }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PowerButtonStyle(filled: true))
+        #if os(macOS)
+        Button { saving = true } label: {
+            words(saved == true ? tr("logsSaved") : saved == false ? tr("logsSaveFailed") : tr("saveLogs"), "square.and.arrow.down", oneLine)
+        }
+        .buttonStyle(PowerButtonStyle(filled: false))
+        #else
+        ShareLink(item: full.isEmpty ? Diagnostics.header() : full) {
+            words(tr("androidShareLogs"), "square.and.arrow.up", oneLine)
+        }
+        .buttonStyle(PowerButtonStyle(filled: false))
+        #endif
+    }
+
+    private func words(_ title: String, _ icon: String, _ oneLine: Bool) -> some View {
+        Label(title, systemImage: icon)
+            .font(.system(size: 14, weight: .semibold))
+            .multilineTextAlignment(.center)
+            .lineLimit(oneLine ? 1 : nil)
+            .fixedSize(horizontal: oneLine, vertical: true)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            #if os(iOS)
+            .frame(minHeight: 44)
+            #else
+            .frame(minHeight: 34)
+            #endif
+            .contentShape(Rectangle())
     }
 
     private func copy(_ s: String) {

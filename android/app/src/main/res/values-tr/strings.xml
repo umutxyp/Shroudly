@@ -426,7 +426,7 @@
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Düzeltildi: uzun süre açık kalınca koruma kendiliğinden sonlanabiliyordu.\nGüncellemeler, yenilikler ve duyurular artık ekranın ortasında bir kutuda geliyor; düğmeler her dilde hep görünüyor.\nHarita kayarken yalnızca görünen ülkeler çiziliyor: zayıf telefon ve TV\'lerde daha hafif.\nArtık kullanılamayan bir sürüm bunu söylüyor ve güncellenene kadar kapalı kalıyor; ayarların korunuyor.</string>
+    <string name="whatsNewAndroid">Düzeltildi: bir oyun, oyuna girerken yükleme ekranında kalabiliyordu.\nDüzeltildi: uzun süre açık kalınca koruma kendiliğinden sonlanabiliyordu.\nGüncellemeler, yenilikler ve duyurular artık ekranın ortasında bir kutuda geliyor; düğmeler her dilde hep görünüyor.\n“Kayıtları kopyala” artık Kayıtlar sayfasının en üstünde ve sana yardım etmemiz için gereken her şeyi kopyalıyor.\nHarita kayarken yalnızca görünen ülkeler çiziliyor: zayıf telefon ve TV\'lerde daha hafif.\nArtık kullanılamayan bir sürüm bunu söylüyor ve güncellenene kadar kapalı kalıyor; ayarların korunuyor.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
     <string name="youAreIn">Buradasın</string>

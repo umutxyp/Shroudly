@@ -301,7 +301,7 @@
 "upload" = "Muat naik";
 "uptime" = "Masa aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Jalur hijau atau kuning kini memenuhi bahagian atas kad status hingga ke tepi.\nKemas kini, perkara baharu dan pengumuman kini muncul dalam kotak di tengah skrin, dengan butang sentiasa kelihatan dalam setiap bahasa.\nPeta bergerak lancar dan jauh kurang membebankan pemproses; apabila tiada apa-apa bergerak, hampir tiada langsung.\nDibaiki: selepas lama dihidupkan, perlindungan boleh tamat sendiri.\nVersi yang tidak boleh digunakan lagi memberitahu dan kekal mati sehingga dikemas kini; tetapan anda disimpan.";
+"whatsNewApple" = "Dibaiki: permainan boleh tersekat pada skrin pemuatan semasa menyertai.\nJalur hijau atau kuning kini memenuhi bahagian atas kad status hingga ke tepi.\nKemas kini, perkara baharu dan pengumuman kini muncul dalam kotak di tengah skrin, dengan butang sentiasa kelihatan dalam setiap bahasa.\nPeta bergerak lancar dan jauh kurang membebankan pemproses; apabila tiada apa-apa bergerak, hampir tiada langsung.\n“Salin log” kini berada di bahagian atas halaman Log dan menyalin semua yang kami perlukan untuk membantu anda.\nDibaiki: selepas lama dihidupkan, perlindungan boleh tamat sendiri.\nVersi yang tidak boleh digunakan lagi memberitahu dan kekal mati sehingga dikemas kini; tetapan anda disimpan.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Faham";
 "whatsNewTitle" = "Apa yang baharu dalam {version}";

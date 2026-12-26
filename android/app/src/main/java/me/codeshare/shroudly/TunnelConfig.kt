@@ -65,7 +65,11 @@ object TunnelConfig {
     // longer than any of their keepalives; a connection whose server is gone
     // is still ended by the engine's TCP keepalive. UDP: the engine's own
     // two minutes (UDP_IDLE_MS in core/src/engine.c), not hev's one, so a
-    // quiet call or QUIC connection keeps its port.
+    // quiet call or QUIC connection keeps its port. The same from its first
+    // datagram on: hev (since 2.21) gives a new one only ten seconds, and a
+    // game that shook hands and then loads in silence came back from another
+    // port, which its server does not know (Roblox: joining a game hung on
+    // the loading screen). tests/tunnel/quiet-udp.py.
     const val TCP_IDLE_MS = 3_600_000
     const val UDP_IDLE_MS = 120_000
 
@@ -108,6 +112,7 @@ object TunnelConfig {
             |  connect-timeout: 10000
             |  tcp-read-write-timeout: $TCP_IDLE_MS
             |  udp-read-write-timeout: $UDP_IDLE_MS
+            |  udp-new-timeout: $UDP_IDLE_MS
             |  max-session-count: $maxSessions
             |  log-level: warn
             |""".trimMargin()

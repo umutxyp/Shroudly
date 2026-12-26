@@ -123,7 +123,8 @@ class TunnelConfigTest {
         assertTrue(y.contains("  max-session-count: 1800\n"))
         // Quiet connections (a chat app waiting for a message, push) are not
         // ended after hev's own 5 minutes.
-        assertTrue(y.contains("  tcp-read-write-timeout: 3600000\n  udp-read-write-timeout: 120000\n"))
+        // Nor is a game that says nothing while it loads, after ten seconds.
+        assertTrue(y.contains("  tcp-read-write-timeout: 3600000\n  udp-read-write-timeout: 120000\n  udp-new-timeout: 120000\n"))
         assertFalse(y.contains("username"))
         assertTrue(TunnelConfig.yaml(1, udp = false).contains("udp: 'tcp'"))
         // Every line is "key: value" or a section, two spaces deep at most.

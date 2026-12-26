@@ -301,7 +301,7 @@
 "upload" = "Enviado";
 "uptime" = "Tempo ativo";
 "versionLabel" = "Versão {version}";
-"whatsNewApple" = "A faixa verde ou amarela preenche agora o topo do cartão de estado até às margens.\nAtualizações, novidades e avisos aparecem agora numa caixa no meio do ecrã, com os botões sempre à vista em todos os idiomas.\nO mapa move-se com fluidez e exige muito menos do processador; quando nada se move, quase nada.\nCorrigido: depois de muito tempo ligada, a proteção podia terminar sozinha.\nUma versão que já não pode ser usada avisa e fica desligada até ser atualizada; as suas definições mantêm-se.";
+"whatsNewApple" = "Corrigido: um jogo podia ficar na tela de carregamento ao entrar numa partida.\nA faixa verde ou amarela preenche agora o topo do cartão de estado até às margens.\nAtualizações, novidades e avisos aparecem agora numa caixa no meio do ecrã, com os botões sempre à vista em todos os idiomas.\nO mapa move-se com fluidez e exige muito menos do processador; quando nada se move, quase nada.\n“Copiar registros” está agora no topo da página Registros e copia tudo o que precisamos para ajudar.\nCorrigido: depois de muito tempo ligada, a proteção podia terminar sozinha.\nUma versão que já não pode ser usada avisa e fica desligada até ser atualizada; as suas definições mantêm-se.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Entendi";
 "whatsNewTitle" = "Novidades da {version}";

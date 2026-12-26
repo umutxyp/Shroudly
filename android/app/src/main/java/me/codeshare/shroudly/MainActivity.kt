@@ -301,12 +301,7 @@ open class MainActivity : Activity() {
         findViewById<View>(R.id.shareApp).apply { visibility = if (apk) View.VISIBLE else View.GONE; setOnClickListener { ApkShare.share(this@MainActivity) } }
         findViewById<View>(R.id.shareAppDivider).visibility = if (apk) View.VISIBLE else View.GONE
         // Settings: its tab at the bottom, and the row under About.
-        findViewById<View>(R.id.logsCopy).setOnClickListener {
-            val cm = getSystemService(android.content.ClipboardManager::class.java)
-            cm?.setPrimaryClip(android.content.ClipData.newPlainText("Shroudly", Diagnostics.toSend(AppLog.snapshot(sites = true).joinToString("\n"))))
-            (it as TextView).setText(R.string.logsCopied)
-        }
-        findViewById<View>(R.id.logsShare).setOnClickListener { shareLogs() }
+        logsButtons()
         noticeOpen.setOnClickListener {
             if (noticeShown == R.string.androidBatterySettings) openBatterySettings() else openNotificationSettings()
         }
@@ -1740,7 +1735,6 @@ open class MainActivity : Activity() {
         findViewById<ScrollView>(R.id.root).scrollTo(0, 0)
         if (t == Chrome.Tab.ROUTES) routesPage.render()
         if (t == Chrome.Tab.LOGS) {
-            findViewById<TextView>(R.id.logsCopy).setText(R.string.copyLogs)
             renderLogs()
         }
     }
@@ -1750,6 +1744,32 @@ open class MainActivity : Activity() {
         val lines = AppLog.snapshot(sites = true).takeLast(400)
         logsPage.set(lines)
         findViewById<TextView>(R.id.logsCount).show(text(R.string.logEntries, "count" to lines.size))
+    }
+
+    /* Copy and Share, at the top of the Logs page. Both give the same text:
+     * which phone, which version, how things stand, then the log. */
+    private fun logsButtons() {
+        val row = ButtonRow(this)
+        val copy = row.label(R.drawable.ic_copy, R.string.copyLogs)
+        val done = row.label(R.drawable.ic_check, R.string.logsCopied)
+        lateinit var b: Button
+        val back = Runnable { b.text = copy }
+        b = row.add(copy, true) {
+            val text = try { Diagnostics.report(this) } catch (e: Exception) { "Shroudly ${BuildConfig.VERSION_NAME}: no report ($e)" }
+            try {
+                getSystemService(android.content.ClipboardManager::class.java)
+                    ?.setPrimaryClip(android.content.ClipData.newPlainText("Shroudly", Diagnostics.toSend(text)))
+                b.text = done
+                main.removeCallbacks(back)
+                main.postDelayed(back, 2500)
+            } catch (e: Exception) { ShroudlyVpnService.log("The log could not be copied: ${e.message}") }
+        }
+        // As wide as the longer of its two words: nothing moves as it changes.
+        val any = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        b.minWidth = listOf(done, copy).maxOf { b.text = it; b.measure(any, any); b.measuredWidth }
+        b.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        row.add(row.label(R.drawable.ic_share_accent, R.string.androidShareLogs), false) { shareLogs() }
+        findViewById<android.view.ViewGroup>(R.id.logsTop).addView(row)
     }
 
     private fun shareLogs() {

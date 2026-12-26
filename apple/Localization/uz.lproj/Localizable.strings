@@ -301,7 +301,7 @@
 "upload" = "Yuklash";
 "uptime" = "Ish vaqti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Yashil yoki sariq chiziq endi holat kartasining yuqorisini chetlarigacha to‘ldiradi.\nYangilanishlar, yangiliklar va e’lonlar endi ekran o‘rtasidagi oynada chiqadi; tugmalar har bir tilda doim ko‘rinib turadi.\nXarita ravon suriladi va protsessorni ancha kam yuklaydi; hech narsa harakatlanmasa, deyarli yuklamaydi.\nTuzatildi: uzoq vaqt yoqilgan holda himoya o‘z-o‘zidan tugab qolishi mumkin edi.\nEndi foydalanib bo‘lmaydigan versiya buni aytadi va yangilanmaguncha o‘chiq turadi; sozlamalaringiz saqlanadi.";
+"whatsNewApple" = "Tuzatildi: o‘yinga kirishda o‘yin yuklash ekranida qolib ketishi mumkin edi.\nYashil yoki sariq chiziq endi holat kartasining yuqorisini chetlarigacha to‘ldiradi.\nYangilanishlar, yangiliklar va e’lonlar endi ekran o‘rtasidagi oynada chiqadi; tugmalar har bir tilda doim ko‘rinib turadi.\nXarita ravon suriladi va protsessorni ancha kam yuklaydi; hech narsa harakatlanmasa, deyarli yuklamaydi.\n“Jurnalni nusxalash” endi Jurnal sahifasining eng yuqorisida va sizga yordam berish uchun kerak hamma narsani nusxalaydi.\nTuzatildi: uzoq vaqt yoqilgan holda himoya o‘z-o‘zidan tugab qolishi mumkin edi.\nEndi foydalanib bo‘lmaydigan versiya buni aytadi va yangilanmaguncha o‘chiq turadi; sozlamalaringiz saqlanadi.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Tushunarli";
 "whatsNewTitle" = "{version} versiyasida yangiliklar";

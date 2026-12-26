@@ -5,13 +5,11 @@ import android.app.Dialog
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
-import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -150,8 +148,7 @@ class Popup(private val activity: Activity, val key: String) {
         }
     }
 
-    /* Beside each other where all fit on one line, else under each other. */
-    private inner class Buttons : LinearLayout(activity) {
+    private inner class Buttons : ButtonRow(activity) {
         private var acts: List<Action> = emptyList()
 
         fun runs(a: List<Action>) { acts = a }
@@ -159,40 +156,7 @@ class Popup(private val activity: Activity, val key: String) {
             acts = a
             removeAllViews()
             visibility = if (a.isEmpty()) View.GONE else View.VISIBLE
-            a.forEachIndexed { i, act ->
-                addView(Button(activity, null, android.R.attr.borderlessButtonStyle).apply {
-                    text = act.label
-                    isAllCaps = false
-                    textSize = 14.5f
-                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-                    stateListAnimator = null
-                    minHeight = dp(48); minimumHeight = dp(48); minWidth = 0; minimumWidth = 0
-                    setPadding(dp(16), dp(10), dp(16), dp(10))
-                    setBackgroundResource(if (act.primary) R.drawable.button_accent else R.drawable.button_ghost)
-                    setTextColor(if (act.primary) 0xFFFFFFFF.toInt() else activity.getColor(R.color.text))
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) defaultFocusHighlightEnabled = true
-                    setOnClickListener { acts.getOrNull(i)?.run?.invoke() }
-                })
-            }
-        }
-
-        override fun onMeasure(w: Int, h: Int) {
-            val room = MeasureSpec.getSize(w)
-            val any = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
-            var sum = 0
-            for (i in 0 until childCount) { getChildAt(i).measure(any, any); sum += getChildAt(i).measuredWidth + if (i > 0) dp(8) else 0 }
-            val row = childCount > 1 && sum <= room
-            orientation = if (row) HORIZONTAL else VERTICAL
-            for (i in 0 until childCount) {
-                val p = getChildAt(i).layoutParams as LayoutParams
-                // In a row each gets its own width and a like share of the rest.
-                p.width = if (row) WRAP_CONTENT else MATCH_PARENT
-                p.weight = if (row) 1f else 0f
-                p.marginStart = if (row && i > 0) dp(8) else 0
-                p.topMargin = 0
-                p.resolveLayoutDirection(layoutDirection)   // or the gap set here is not taken
-            }
-            super.onMeasure(w, h)
+            a.forEachIndexed { i, act -> add(act.label, act.primary) { acts.getOrNull(i)?.run?.invoke() } }
         }
     }
 }
