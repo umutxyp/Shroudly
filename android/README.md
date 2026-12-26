@@ -252,8 +252,10 @@ and compare "Signer #1 certificate SHA-256 digest" with the value above.
   Shroudly's background use, the window asks to let it run without battery
   restrictions and opens the app's page in Settings, where every Android
   version and maker has that setting. No permission is used for it.
-- **Share logs** (About) sends, through Android's share sheet and only when
-  the user taps it, the app's version, the Android version, phone model and
+- **Copy logs** and **Share logs** (at the top of the Logs page; Share in About
+  too) give, to the clipboard or through Android's share sheet and only when
+  the user taps one, at most 60,000 letters (mail and chat apps cut a pasted
+  text at 65,536), the newest lines kept: the app's version, the Android version, phone model and
   build, the network (kind, IPv4/IPv6, 464XLAT, Private DNS (a server's
   name with its first label hidden, unless it is a public resolver's, as
   some services put the user's id there), metered), the
