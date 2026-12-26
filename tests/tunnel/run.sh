@@ -13,6 +13,17 @@ set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
 src="$(cd "${1:-$here/../../apple/third_party/hev-socks5-tunnel}" && pwd)"
+
+# hev's own defaults, as they were when somebody last read them. A new one, or
+# a changed one, is a setting nobody of us chose: 2.21 brought a ten-second
+# limit for new UDP sessions beside the one we set, and games lost their
+# server. Read what it does, set it in both TunnelConfig files if need be,
+# then put the new line in defaults.txt.
+if ! sed -n '/^hev_config_reset/,/^}/p' "$src/src/hev-config.c" | tr -d '\n' | tr ';{' '\n\n' | sed -E 's/[[:space:]]+/ /g; s/^ //' \
+     | grep -E '^[a-z0-9_]+ = ' | diff "$here/defaults.txt" -; then
+  echo "tunnel: hev's defaults are not the ones in tests/tunnel/defaults.txt (above: < as read, > now)"; exit 1
+fi
+
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
