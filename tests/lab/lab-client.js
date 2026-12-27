@@ -3,7 +3,9 @@
 /* One request through the Advanced mode lab: TLS to <address>:443 with the
  * given name, or plain HTTP to :80 with it as the Host. Exit 0 when the whole
  * answer arrived within the time, 1 otherwise, and one line saying which.
- *   node tests/lab/lab-client.js <address> <name> [tls|http] [timeout ms] */
+ * http-short is the shortest request a program sends: its packet is under a
+ * hundred bytes.
+ *   node tests/lab/lab-client.js <address> <name> [tls|http|http-short] [timeout ms] */
 
 const tls = require('tls');
 const net = require('net');
@@ -20,11 +22,12 @@ function done(ok, why) {
   process.exit(ok ? 0 : 1);
 }
 
-const sock = kind === 'http'
+const web = kind.startsWith('http');
+const sock = web
   ? net.connect(80, addr)
   : tls.connect({ host: addr, port: 443, servername: name, rejectUnauthorized: false });
-const request = `GET / HTTP/1.1\r\nHost: ${name}\r\nConnection: close\r\n\r\n`;
-sock.once(kind === 'http' ? 'connect' : 'secureConnect', () => sock.write(request));
+const request = `GET / HTTP/1.1\r\nHost: ${name}\r\n${kind === 'http-short' ? '' : 'Connection: close\r\n'}\r\n`;
+sock.once(web ? 'connect' : 'secureConnect', () => sock.write(request));
 sock.on('data', (d) => {
   if (bodyAt < 0) {
     head += d.toString('latin1');

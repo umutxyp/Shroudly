@@ -204,6 +204,7 @@ stat_of() {
 LABEL="no engine, an unfiltered name loads";            expect_load www.allowed.lab tls
 LABEL="no engine, the filtered name is stopped (TLS)";  expect_fail www.blocked.lab tls 5000
 LABEL="no engine, the filtered name is stopped (HTTP)"; expect_fail www.blocked.lab http 5000
+LABEL="no engine, the shortest request is stopped (HTTP)"; expect_fail blocked.lab http-short 5000
 AT=$PRIV
 LABEL="no engine, private address: an unfiltered name loads";   expect_load www.allowed.lab tls
 LABEL="no engine, private address: the filtered name is stopped"; expect_fail www.blocked.lab tls 5000
@@ -214,6 +215,7 @@ start_engine on
 LABEL="cut: the filtered name loads in full (TLS)";  expect_load www.blocked.lab tls
 LABEL="cut: the filtered name loads in full (HTTP)"; expect_load www.blocked.lab http
 LABEL="cut: a bare name loads (TLS)";                expect_load blocked.lab tls
+LABEL="cut: the shortest request loads too (HTTP)";  expect_load blocked.lab http-short
 LABEL="cut: an unfiltered name still loads";         expect_load www.allowed.lab tls
 # The same filter in front of a machine on the local network: the engine
 # leaves that traffic alone, so the filtered name stays stopped there.
@@ -623,8 +625,42 @@ two=$(grep -c 'right, records 2' "$WORK/half.log")
 if [ "$two" -ge 3 ]; then ok "those connections had grown (the ClientHello came in two records, $two times)"; else bad "only $two of them had grown: $(tail -4 "$WORK/half.log")"; fi
 kill "$HALF_PID" 2>/dev/null; HALF_PID=""
 
+# ── 14. standby asked for before it began, and a stop while it begins (#183) ─
+rules_left() { (iptables -t mangle -S 2>/dev/null; nft list ruleset 2>/dev/null) | grep -c -E 'NFQUEUE|queue num|shroudly'; }
+AT=$PUB
+rm -f "$WORK/status.log" "$WORK/status.log.stop"; touch "$WORK/status.log.standby"
+"$ENGINE" --advanced --fake-ttl 4 --status-file "$WORK/status.log" --parent-pid $$ --split on --desync-mode fake --queue 200 &
+ENG_PID=$!
+for _ in $(seq 50); do grep -q '"raw_paused"' "$WORK/status.log" 2>/dev/null && break; sleep 0.1; done
+if grep -q '"raw_ready"' "$WORK/status.log" && grep -q '"raw_paused"' "$WORK/status.log" && [ "$(rules_left)" -eq 0 ]; then ok "begun on standby: no rule is in"; else bad "begun on standby: $(rules_left) rules, $(tail -2 "$WORK/status.log" 2>/dev/null)"; fi
+LABEL="begun on standby: the filtered name is stopped"; expect_fail www.blocked.lab tls 5000
+rm -f "$WORK/status.log.standby"
+for _ in $(seq 50); do grep -q '"raw_resumed"' "$WORK/status.log" 2>/dev/null && break; sleep 0.1; done
+LABEL="begun on standby, then let on: the filtered name loads"; expect_load www.blocked.lab tls
+# On and off as fast as it is asked for: whatever comes last holds.
+for d in 0.05 0.3 0.26 0.6 0.1 0.4; do touch "$WORK/status.log.standby"; sleep $d; rm -f "$WORK/status.log.standby"; sleep $d; done
+sleep 2
+LABEL="after quick standbys: the filtered name loads"; expect_load www.blocked.lab tls
+stop_engine
+# The watchdog looks four times a second from the first moment on, and the
+# rules take about as long to go in: a stop at any point of that leaves none.
+odd=0
+for i in $(seq 0 24); do
+  rm -f "$WORK/status.log" "$WORK/status.log.stop"
+  "$ENGINE" --advanced --fake-ttl 4 --status-file "$WORK/status.log" --parent-pid $$ --drop-rst 1 --autottl 1 --split on --desync-mode fake --queue 200 &
+  ENG_PID=$!
+  sleep "$(awk -v i="$i" 'BEGIN { printf "%.2f", i * 0.02 }')"
+  if [ $((i % 2)) -eq 0 ]; then touch "$WORK/status.log.stop"; else kill -TERM "$ENG_PID"; fi
+  for _ in $(seq 100); do kill -0 "$ENG_PID" 2>/dev/null || break; sleep 0.1; done
+  if kill -0 "$ENG_PID" 2>/dev/null; then odd=$((odd + 1)); echo "  ..  still there after a stop at $i"; kill -9 "$ENG_PID"; fi
+  wait "$ENG_PID" 2>/dev/null; ENG_PID=""
+  n=$(rules_left)
+  if [ "$n" -ne 0 ]; then odd=$((odd + 1)); echo "  ..  $n rules left after a stop at $i"; iptables -t mangle -F; nft delete table ip shroudly 2>/dev/null; fi
+done
+if [ "$odd" -eq 0 ]; then ok "stopped at 25 moments of its start: gone each time, and no rule left"; else bad "$odd of 25 early stops went wrong"; fi
+
 # ── 8. nothing left behind ──────────────────────────────────────────────────
-left=$( (iptables -t mangle -S 2>/dev/null; nft list ruleset 2>/dev/null) | grep -c -E 'NFQUEUE|queue num|shroudly' )
+left=$(rules_left)
 if [ "$left" -eq 0 ]; then ok "after stopping, no firewall rule of the engine is left"; else bad "$left firewall rules left after stopping"; fi
 
 if [ "$FAILS" -eq 0 ]; then echo "advanced-lab: all passed"; exit 0; fi

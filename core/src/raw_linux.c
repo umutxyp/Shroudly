@@ -71,6 +71,7 @@
 #include <errno.h>
 #include <unistd.h>
 #include <time.h>
+#include <pthread.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <netinet/ip.h>
@@ -109,11 +110,40 @@ static int g_udp_match = 0;       /* 1: the UDP rules test payloads (udpdpi.h) *
 static enum { RULE_NONE, RULE_IPTABLES, RULE_NFT } g_rule = RULE_NONE;
 static uint16_t g_ipid = 0x1000; /* rolling IP id for our crafted segments */
 static int g_alert_watch = 0;     /* 1: the inbound TLS alert rule is in place */
-static int g_gate = 0;            /* 1: DNS questions go to the gate (dnsgate.h) */
-static int g_ugate = 0;           /* 1: other datagrams go to the UDP gate (udpgate.h) */
+/* Written by the watchdog's thread, read for every packet. */
+static _Atomic int g_gate = 0;    /* 1: DNS questions go to the gate (dnsgate.h) */
+static _Atomic int g_ugate = 0;   /* 1: other datagrams go to the UDP gate (udpgate.h) */
 static int g_ugate_rule = 0;      /* 1: its rule is in place */
 static int g_ugate_want = 0;      /* 1: F.udpgate asks for it (kept over a standby) */
 static udpgate_conf g_ugate_conf;
+
+/* The rules put in, taken out for a standby and at the end, one at a time: the
+ * watchdog runs before the rules are in, and a stop that came while they were
+ * going in took out what was there and left the rest behind for good. */
+static pthread_mutex_t g_life = PTHREAD_MUTEX_INITIALIZER;
+static int g_over = 0;            /* a stop came: no rule goes in any more */
+static int g_standby = 0, g_resumes = 0;
+/* 1 when it is this thread's now; 0 when it did not come free in time (a
+ * firewall tool that hangs must not hold up a stop). */
+static int life_lock(void) {
+  struct timespec t;
+  clock_gettime(CLOCK_REALTIME, &t);
+  t.tv_sec += 10;
+  return pthread_mutex_timedlock(&g_life, &t) == 0;
+}
+static void life_unlock(int had) { if (had) pthread_mutex_unlock(&g_life); }
+
+/* A signal for this process (Ctrl+C, a stop) must not leave a rule half made. */
+static int wait_child(pid_t pid) {
+  int st;
+  while (waitpid(pid, &st, 0) < 0) if (errno != EINTR) return -1;
+  return WIFEXITED(st) ? WEXITSTATUS(st) : -1;
+}
+static ssize_t read_on(int fd, void *b, size_t n) {
+  ssize_t r;
+  do r = read(fd, b, n); while (r < 0 && errno == EINTR);
+  return r;
+}
 
 
 /* Run a firewall tool quietly. Returns its exit status, or -1. */
@@ -126,9 +156,7 @@ static int run_quiet(char *const argv[]) {
     execvp(argv[0], argv);
     _exit(127);
   }
-  int st;
-  if (waitpid(pid, &st, 0) < 0) return -1;
-  return WIFEXITED(st) ? WEXITSTATUS(st) : -1;
+  return wait_child(pid);
 }
 
 /* Build the UDP destination-port list for the enabled features (empty if none):
@@ -247,8 +275,10 @@ static int ipt(const char *op, const char *chain, const char *const *mid, int qu
  * OUTPUT and INPUT, and with --router on FORWARD too (which sees both
  * directions: a device's packets go to port 80/443, the answers come from
  * it). IR_OALL and IR_I443_ALL are the rules of 2.7.2 and before, used
- * where the kernel lacks a match (and removed if an earlier run left them). */
-enum { IR_O443_FIRST = 0, IR_O80_REQ, IR_O443_GROWN, IR_OALL,
+ * where the kernel lacks a match (and removed if an earlier run left them).
+ * IR_O80_OLD, of 2.7.3 to 2.7.20, is only ever removed: a request shorter than
+ * a hundred bytes ("GET / HTTP/1.1" and a short name) went by it unseen. */
+enum { IR_O443_FIRST = 0, IR_O80_REQ, IR_O443_GROWN, IR_O80_OLD, IR_OALL,
        IR_I_RST, IR_I_SYNACK, IR_I_ALERT, IR_I_400, IR_I443_GROWN, IR_I443_ALL, IR_GROW_MARK, IR_N };
 #define IR_OUT_FIRST IR_O443_FIRST
 #define IR_OUT_LAST  IR_OALL
@@ -263,8 +293,9 @@ static int ipt_rule(const char *op, int id, const char *chain) {
       const char *m[] = { "-p", "tcp", "--dport", "443", "-m", "connbytes", "--connbytes", cb,
         "--connbytes-dir", "original", "--connbytes-mode", "packets", "-m", "mark", "!", "--mark", g_fwm, NULL };
       return ipt(op, chain, m, 1); }
-    case IR_O80_REQ: {
-      const char *m[] = { "-p", "tcp", "--dport", "80", "-m", "length", "--length", "101:65535",
+    case IR_O80_REQ:
+    case IR_O80_OLD: {
+      const char *m[] = { "-p", "tcp", "--dport", "80", "-m", "length", "--length", id == IR_O80_REQ ? "61:65535" : "101:65535",
         "-m", "mark", "!", "--mark", g_fwm, NULL };
       return ipt(op, chain, m, 1); }
     case IR_O443_GROWN: {
@@ -407,7 +438,7 @@ static char g_nft_fail[512];
 static int nft(const char *cmd) {
   char *argv[] = { "nft", (char *)cmd, NULL };
   int fds[2];
-  if (pipe(fds) != 0) return run_quiet(argv);
+  if (pipe2(fds, O_CLOEXEC) != 0) return run_quiet(argv);
   pid_t pid = fork();
   if (pid < 0) { close(fds[0]); close(fds[1]); return -1; }
   if (pid == 0) {
@@ -422,13 +453,11 @@ static int nft(const char *cmd) {
   char said[256];
   size_t n = 0;
   ssize_t r;
-  while ((r = read(fds[0], said + n, sizeof(said) - 1 - n)) > 0 && n < sizeof(said) - 1) n += (size_t)r;
-  while (r > 0) { char sink[256]; r = read(fds[0], sink, sizeof sink); }
+  while ((r = read_on(fds[0], said + n, sizeof(said) - 1 - n)) > 0 && n < sizeof(said) - 1) n += (size_t)r;
+  while (r > 0) { char sink[256]; r = read_on(fds[0], sink, sizeof sink); }
   close(fds[0]);
   said[n] = 0;
-  int st;
-  if (waitpid(pid, &st, 0) < 0) return -1;
-  int rc = WIFEXITED(st) ? WEXITSTATUS(st) : -1;
+  int rc = wait_child(pid);
   if (rc != 0) {
     /* one line: nft's first line, quotes and controls left out */
     char *nl = strchr(said, '\n'); if (nl) *nl = 0;
@@ -582,7 +611,7 @@ static int nft_out_rules(const char *c) {
       c, SHROUDLY_FWMARK, SHROUDLY_FIRST_PACKETS, g_queue_num);
     int a = nft(rule);
     snprintf(rule, sizeof(rule),
-      "add rule ip shroudly %s tcp dport 80 ip length > 100 meta mark and 0x%x == 0 queue num %d bypass",
+      "add rule ip shroudly %s tcp dport 80 ip length > 60 meta mark and 0x%x == 0 queue num %d bypass",
       c, SHROUDLY_FWMARK, g_queue_num);
     if (a == 0 && nft(rule) == 0) goto grown;
     return -1;
@@ -737,7 +766,7 @@ static int install_rule(void) {
   return 0;
 }
 
-void raw_linux_teardown(void) {
+static void teardown_rules(void) {
   if (g_rule == RULE_IPTABLES) ipt_clean_all();
   else if (g_rule == RULE_NFT) nft("delete table ip shroudly");
   if (g_v6_refused) ip6_refuse_off();
@@ -748,6 +777,14 @@ void raw_linux_teardown(void) {
   g_ugate_rule = 0;
   g_limited = 0;
   g_grow_mark = 0;
+}
+
+/* At a stop, from the watchdog; the process ends right after. */
+void raw_linux_teardown(void) {
+  int had = life_lock();
+  g_over = 1;
+  teardown_rules();
+  life_unlock(had);
 }
 
 /* Inject a self-made IPv4 segment (headers included) via the raw socket. It
@@ -1129,11 +1166,13 @@ int raw_linux_udpgate(const char *text, int len) {
   if (!g_run) return 0;
   udpgate_conf c;
   int ok = text && udpgate_conf_parse(text, len, &c) == 0;
+  int had = life_lock();
   ugate_down();
   g_ugate_want = ok;
   if (ok) { g_ugate_conf = c; ugate_up(); }
   printf("{\"type\":\"udpgate\",\"on\":%d,\"asked\":%d,\"bad\":%d}\n", g_ugate, text != NULL, text && !ok);
   fflush(stdout);
+  life_unlock(had);
   return 1;
 }
 
@@ -1363,7 +1402,7 @@ int raw_linux_start(int queue_num, const raw_config *cfg) {
   rawscope_http_reset();
   rawscope_escalate_reset();
 
-  g_raw_fd = socket(AF_INET, SOCK_RAW, IPPROTO_RAW);
+  g_raw_fd = socket(AF_INET, SOCK_RAW | SOCK_CLOEXEC, IPPROTO_RAW);
   if (g_raw_fd < 0) { perror("raw socket"); return -1; }
   int one = 1;
   if (setsockopt(g_raw_fd, IPPROTO_IP, IP_HDRINCL, &one, sizeof(one)) < 0) {
@@ -1376,7 +1415,7 @@ int raw_linux_start(int queue_num, const raw_config *cfg) {
   /* The grown records' socket: without it they go out on the other one, and
    * a grown connection is then queued whole by the rule of 2.7.2. */
   if (g_cfg.tlsrec) {
-    g_raw_grow_fd = socket(AF_INET, SOCK_RAW, IPPROTO_RAW);
+    g_raw_grow_fd = socket(AF_INET, SOCK_RAW | SOCK_CLOEXEC, IPPROTO_RAW);
     int gm = SHROUDLY_FWMARK | SHROUDLY_GROWN;
     if (g_raw_grow_fd >= 0 && (setsockopt(g_raw_grow_fd, IPPROTO_IP, IP_HDRINCL, &one, sizeof(one)) < 0 ||
                                setsockopt(g_raw_grow_fd, SOL_SOCKET, SO_MARK, &gm, sizeof(gm)) < 0)) {
@@ -1388,13 +1427,18 @@ int raw_linux_start(int queue_num, const raw_config *cfg) {
 
   g_nfq = nfq_open_queue((uint16_t)queue_num, 0xffff);
   if (g_nfq < 0) { fprintf(stderr, "could not open the packet queue: %s\n", strerror(errno)); return -1; }
-  if (install_rule() != 0) {
+  int had = life_lock();
+  if (g_over) { life_unlock(had); return 0; }   /* stopped before it began */
+  /* Standby asked for already (F.standby was there): begun without its rules. */
+  int early = g_standby;
+  if (!early && install_rule() != 0) {
+    life_unlock(had);
     fprintf(stderr, "could not install the NFQUEUE rule (need iptables or nft)%s%s\n",
             g_nft_fail[0] ? "; nft: " : "", g_nft_fail);
     return -1;
   }
 
-  g_gate = g_cfg.dns_gate > 0 && dnsgate_start(g_cfg.dns_gate, gate_send, 0) == 0;
+  g_gate = !early && g_cfg.dns_gate > 0 && dnsgate_start(g_cfg.dns_gate, gate_send, 0) == 0;
   int flushed = g_gate && flush_dns_cache();
   g_run = 1;
   int fd = g_nfq;
@@ -1404,7 +1448,9 @@ int raw_linux_start(int queue_num, const raw_config *cfg) {
          "\"router\":%d,\"rules\":\"%s\",\"limited\":%d,\"grow_mark\":%d,\"v6_refused\":%d}\n",
          queue_num, g_cfg.fake_ttl, g_cfg.drop_rst, g_cfg.autottl, g_cfg.seqovl, g_cfg.split, g_cfg.desync_mode, g_quic_block, g_udp_fake, g_alert_watch, g_udp_match, g_gate, flushed, g_cfg.tlsrec, proto_decoy_name_count(),
          g_cfg.router, g_rule == RULE_IPTABLES ? "iptables" : "nft", g_limited, g_grow_mark, g_v6_refused);
+  if (early) printf("{\"type\":\"raw_paused\"}\n");
   fflush(stdout);
+  life_unlock(had);
   while (g_run) {
     int rv = recv(fd, buf, sizeof(buf), 0);
     if (rv >= 0) { nfq_parse(buf, (size_t)rv, on_packet, NULL); continue; }
@@ -1420,22 +1466,26 @@ int raw_linux_start(int queue_num, const raw_config *cfg) {
  * the process, root, stays with its queue open; raw_linux_resume puts the
  * rules back with no password asked (pkexec asked it at every Start until
  * 2.6.86). From the watchdog thread; the packet loop just waits in recv. */
-static int g_standby = 0, g_resumes = 0;
 void raw_linux_pause(void) {
-  if (g_standby || !g_run) return;
+  int had = life_lock();
+  /* Not begun yet: raw_linux_start sees g_standby and says it. */
+  if (g_standby || !g_run) { g_standby = 1; life_unlock(had); return; }
   g_standby = 1;
   if (g_gate) { dnsgate_stop(); g_gate = 0; }
   ugate_down();
-  raw_linux_teardown();
+  teardown_rules();
   printf("{\"type\":\"raw_paused\"}\n");
   fflush(stdout);
+  life_unlock(had);
 }
 
 void raw_linux_resume(void) {
-  if (!g_standby || !g_run) return;
+  int had = life_lock();
+  if (!g_standby || !g_run) { g_standby = 0; life_unlock(had); return; }
   if (install_rule() != 0) {
     printf("{\"type\":\"raw_resume_failed\"}\n");
     fflush(stdout);
+    life_unlock(had);
     return;
   }
   g_standby = 0;
@@ -1443,16 +1493,20 @@ void raw_linux_resume(void) {
   ugate_up();
   printf("{\"type\":\"raw_resumed\",\"n\":%d,\"dns_gate\":%d,\"udpgate\":%d}\n", ++g_resumes, g_gate, g_ugate);
   fflush(stdout);
+  life_unlock(had);
 }
 
 void raw_linux_stop(void) {
   g_run = 0;
+  int had = life_lock();
+  g_over = 1;
   if (g_gate) { dnsgate_stop(); g_gate = 0; }
   if (g_ugate) { udpgate_stop(); g_ugate = 0; }
-  raw_linux_teardown();
+  teardown_rules();
   if (g_nfq >= 0) { nfq_close_queue(g_nfq, (uint16_t)g_queue_num); g_nfq = -1; }
   if (g_raw_fd >= 0) { close(g_raw_fd); g_raw_fd = -1; }
   if (g_raw_grow_fd >= 0) { close(g_raw_grow_fd); g_raw_grow_fd = -1; }
+  life_unlock(had);
 }
 
 #endif /* __linux__ */
