@@ -64,6 +64,12 @@ sealed class EngineEvent {
         val line get() = "UDP to ${if (':' in host) "[$host]" else host}:$port${if (server) " through your own server" else ""}: $sent sent in $secs s and nothing came back (a game, a call)"
     }
 
+    /* A call's or a game's first question, dropped by this network until it was
+     * asked again from a new port behind decoys (core/src/engine.c, udp_ask). */
+    data class UdpAsk(val host: String, val port: Int) : EngineEvent() {
+        val line get() = "UDP to ${if (':' in host) "[$host]" else host}:$port: answered once asked again from a new port (a game, a call); this network's next ones start that way"
+    }
+
     /* Whether the user's own server carries datagrams too (core/src/engine.c,
      * "upstream_udp"): said once a run; why "silent" when it took them and
      * never answered one. */
@@ -154,6 +160,7 @@ sealed class EngineEvent {
                 "netdns" -> NetDns(str("host") ?: "", str("addr") ?: "", str("stage") ?: "", str("via") ?: "netdns")
                 "udp_full" -> UdpFull(num("max").toInt())
                 "udp_mute" -> UdpMute(str("host") ?: "", num("port").toInt(), num("sent"), num("secs"), num("server") != 0L)
+                "udp_ask" -> UdpAsk(str("host") ?: "", num("port").toInt())
                 "error" -> Error(str("msg") ?: "code ${num("code")}", (m["code"] as? Number)?.toInt())
                 "upstream" -> Upstream(num("ok") != 0L, str("why") ?: "")
                 "upstream_udp" -> UpstreamUdp(num("ok") != 0L, str("why") ?: "")

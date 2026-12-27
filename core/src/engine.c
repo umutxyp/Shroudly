@@ -8,6 +8,7 @@
 #include "socksudp.h"
 #include "adblock.h"
 #include "conns.h"
+#include "udpdpi.h"
 #include <ctype.h>
 #include <string.h>
 #include <stdlib.h>
@@ -989,7 +990,8 @@ static void net_forget(void) {
 }
 
 /* The app says the network changed (NET-CHANGED). */
-void engine_network_changed(void) { net_forget(); }
+static _Atomic int g_udp_ask;   /* the way this network's questions start with (udp_ask) */
+void engine_network_changed(void) { net_forget(); atomic_store(&g_udp_ask, 0); }
 
 /* Advanced mode beside the engine (engine_set_advanced). */
 static atomic_int g_advanced;
@@ -3329,6 +3331,10 @@ static void sa_set_port(struct sockaddr_storage *ss, uint16_t port) {
   if (ss->ss_family == AF_INET) ((struct sockaddr_in *)ss)->sin_port = htons(port);
   else if (ss->ss_family == AF_INET6) ((struct sockaddr_in6 *)ss)->sin6_port = htons(port);
 }
+static uint16_t sa_port(const struct sockaddr_storage *ss) {
+  if (ss->ss_family == AF_INET) return ntohs(((const struct sockaddr_in *)ss)->sin_port);
+  return ss->ss_family == AF_INET6 ? ntohs(((const struct sockaddr_in6 *)ss)->sin6_port) : 0;
+}
 
 static int is_loopback4(const struct sockaddr_storage *ss) {
   return ss->ss_family == AF_INET &&
@@ -3465,6 +3471,11 @@ typedef struct {
   uint64_t up_t;
   /* Advanced mode's UDP gate: through the user's own server or dropped. */
   int gate;
+  /* A call's or a game's first question (udp_ask): when it was last asked
+   * anew, which way (0: as it is), and whom the decoys went to already. */
+  uint64_t ask_t;
+  int ask_way, ask_n;
+  uint32_t ask_to[UDP_FLOWS];
 } udp_assoc;
 
 /* Private and link-local ranges (a LAN's own resolver lives there): IPv4
@@ -3605,7 +3616,7 @@ static void udp_mute_look(udp_assoc *u) {
 
 /* A datagram out to d (at `to`): counted under its name or address in the
  * Connections list, a row per destination while the association lives. */
-static void udp_flow_note(udp_assoc *u, const sudp_dst *d, const struct sockaddr_storage *to, size_t plen) {
+static void udp_flow_out(udp_assoc *u, const sudp_dst *d, const struct sockaddr_storage *to, size_t plen) {
   char host[256];
   if (d->atyp == 3) snprintf(host, sizeof(host), "%s", d->host);
   else if (!sa_text(to, host, sizeof(host))) return;
@@ -3632,6 +3643,77 @@ static void udp_flow_back(udp_assoc *u, const struct sockaddr_storage *from, siz
   }
 }
 
+/* ── a call's or a game's first question ────────────────────────────────
+ * Before a call or a game speaks to its server it asks a small question that
+ * looks the same everywhere (a STUN binding request; Discord's own "what is
+ * my address"), and a filter knows it by that look: it drops the question,
+ * and everything after it from that port. The app only waits (forty seconds,
+ * by STUN's own timing), and Advanced mode, which hides these behind decoys,
+ * needs rights a phone does not give.
+ *
+ * What it takes needs no rights: a filter judges a port by its first
+ * datagrams. So a question asked again with nothing back yet, not even to
+ * another, goes out from a new port, a few empty datagrams first (UDP_ASK_NEAR:
+ * with few hops to live, so that they pass the filter and die on the way);
+ * asked once more, from another new port with decoys that go all the way
+ * (UDP_ASK_FAR: a filter further off; a server lets go of what is no question).
+ * A line that answers never sees any of it: its first question is answered
+ * before the app asks again. On a slow one the answer to the first is lost
+ * with its port, and the second's comes: nobody knew that port yet. What got
+ * an answer is what this network's next questions start with. */
+#define UDP_ASK_MS      400   /* STUN asks again after 500 ms at the soonest (RFC 5389) */
+#define UDP_ASK_DECOYS  6
+#define UDP_ASK_LEN     64
+#define UDP_ASK_HOPS    8
+enum { UDP_ASK_PLAIN = 0, UDP_ASK_NEAR = 1, UDP_ASK_FAR = 2 };   /* g_udp_ask, above */
+
+static void udp_ask_decoys(sock_t s, const struct sockaddr_storage *to, socklen_t tl, int way) {
+  static const char empty[UDP_ASK_LEN];
+  int lvl = to->ss_family == AF_INET6 ? IPPROTO_IPV6 : IPPROTO_IP;
+  int opt = to->ss_family == AF_INET6 ? IPV6_UNICAST_HOPS : IP_TTL;
+  int own = 0, few = UDP_ASK_HOPS, near = 0;
+  socklen_t ol = sizeof(own);
+  if (way == UDP_ASK_NEAR && getsockopt(s, lvl, opt, (char *)&own, &ol) == 0)
+    near = setsockopt(s, lvl, opt, (const char *)&few, sizeof(few)) == 0;
+  for (int i = 0; i < UDP_ASK_DECOYS; i++) (void)!sendto(s, empty, UDP_ASK_LEN, 0, (const struct sockaddr *)to, tl);
+  if (near) setsockopt(s, lvl, opt, (const char *)&own, sizeof(own));
+}
+
+/* A question about to go out of *os to `to`: what has to go before it. */
+static void udp_ask(udp_assoc *u, sock_t *os, const struct sockaddr_storage *to, socklen_t tl) {
+  if (u->answered) return;
+  uint64_t t = now_ms();
+  if (!u->ask_t) {
+    u->ask_t = t;
+    u->ask_way = atomic_load(&g_udp_ask);
+  } else if (u->ask_way < UDP_ASK_FAR && age_ms(t, u->ask_t) >= UDP_ASK_MS) {
+    sock_t s = udp_socket(to->ss_family);
+    if (s == SOCK_INVALID) return;
+    sock_close(*os);
+    *os = s;
+    u->ask_t = t; u->ask_way++; u->ask_n = 0;
+  }
+  if (u->ask_way == UDP_ASK_PLAIN) return;
+  /* Each destination once a port: an app asks several servers. */
+  uint32_t h = 2166136261u;
+  const uint8_t *p = to->ss_family == AF_INET6 ? (const uint8_t *)&((const struct sockaddr_in6 *)to)->sin6_addr
+                                               : (const uint8_t *)&((const struct sockaddr_in *)to)->sin_addr;
+  for (int i = 0; i < (to->ss_family == AF_INET6 ? 16 : 4); i++) h = (h ^ p[i]) * 16777619u;
+  h = (h ^ sa_port(to)) * 16777619u;
+  for (int i = 0; i < u->ask_n; i++) if (u->ask_to[i] == h) return;
+  if (u->ask_n >= UDP_FLOWS) return;
+  u->ask_to[u->ask_n++] = h;
+  udp_ask_decoys(*os, to, tl, u->ask_way);
+}
+
+/* The association's first answer. */
+static void udp_ask_answered(const udp_assoc *u, const struct sockaddr_storage *from) {
+  if (!u->ask_t || u->ask_way == UDP_ASK_PLAIN || atomic_exchange(&g_udp_ask, u->ask_way) == u->ask_way) return;
+  char host[256];
+  if (!sa_text(from, host, sizeof(host))) return;
+  engine_printf("{\"type\":\"udp_ask\",\"host\":\"%s\",\"port\":%u,\"way\":%d}\n", host, (unsigned)sa_port(from), u->ask_way);
+}
+
 static int udp_send_out(udp_assoc *u, const sudp_dst *d, const uint8_t *payload, size_t plen) {
   struct sockaddr_storage to; socklen_t tl;
   if (sudp_dst_addr(d, &to, &tl) != 0) {
@@ -3652,11 +3734,12 @@ static int udp_send_out(udp_assoc *u, const sudp_dst *d, const uint8_t *payload,
   sock_t *os = to.ss_family == AF_INET6 ? &u->out6 : &u->out4;
   if (*os == SOCK_INVALID) *os = udp_socket(to.ss_family);
   if (*os == SOCK_INVALID) return -1;
+  if (udp_is_discord_voice(payload, (int)plen) && !udp_dst_private(&to)) udp_ask(u, os, &to, tl);
   /* A datagram the network cannot take now is dropped, as UDP would. */
   if (sendto(*os, (const char *)payload, (int)plen, 0, (struct sockaddr *)&to, tl) < 0) return -1;
   u->last = now_ms();
   atomic_fetch_add(&g_stats.bytes_up, (uint64_t)plen);
-  if (d->port != 53) udp_flow_note(u, d, &to, plen);
+  if (d->port != 53) udp_flow_out(u, d, &to, plen);
   return 0;
 }
 
@@ -3847,10 +3930,6 @@ static int udp_dns_blocked(udp_assoc *u, const sudp_dst *d, const uint8_t *hdr,
   u->last = now_ms();
   return 1;
 }
-
-/* From udpdpi.c (its header is not included here: its flow table names
- * clash with this file's own udp_flow_note). */
-int quic_version_negotiation(const uint8_t *p, int len, uint8_t *out, int cap);
 
 /* QUIC that is turned off: its Initial is answered here, as if the server
  * had, with a Version Negotiation offering no version the app knows
@@ -4067,6 +4146,7 @@ static void udp_to_client(udp_assoc *u, sock_t s) {
     if (sendto(u->relay, (const char *)data - hl, hl + n, 0,
                (struct sockaddr *)&u->client, sizeof(u->client)) < 0) continue;
     u->last = now_ms();
+    if (!u->answered) udp_ask_answered(u, &from);
     u->answered = 1;
     atomic_fetch_add(&g_stats.bytes_down, (uint64_t)n);
     udp_flow_back(u, &from, (size_t)n);
