@@ -245,9 +245,14 @@ pub fn window_op(app: &AppHandle, out: &Arc<dyn Out>, op: &str, m: &Value) -> Re
                 Some(items) => { let menu = build_menu(app, items)?; app.set_menu(menu).map_err(|e| e.to_string())?; }
                 None => { let _ = app.remove_menu(); }
             }
-            // The menu's clicks go to the app like the tray menu's.
-            let o = out.clone();
-            app.on_menu_event(move |_app, ev| o.event(json!({ "ev": "menu", "id": ev.id().0 })));
+            // The menu's clicks go to the app like the tray menu's. Once: the
+            // menu is made again with each language, and every listener added
+            // stays, so one click arrived as many times.
+            static LISTENING: std::sync::Once = std::sync::Once::new();
+            LISTENING.call_once(|| {
+                let o = out.clone();
+                app.on_menu_event(move |_app, ev| o.event(json!({ "ev": "menu", "id": ev.id().0 })));
+            });
             Ok(Value::Null)
         }
         "app.dockIcon" => { dock_icon(app, s(m, "png").map(str::to_string)); Ok(Value::Null) }

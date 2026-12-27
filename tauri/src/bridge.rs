@@ -25,7 +25,7 @@
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 use std::fs::File;
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{channel, Sender};
@@ -148,7 +148,8 @@ impl Bridge {
                 let _ = s.set_read_timeout(Some(Duration::from_secs(10)));
                 let mut first = String::new();
                 let mut r = BufReader::new(match s.try_clone() { Ok(c) => c, Err(_) => continue });
-                if r.read_line(&mut first).is_err() { continue; }
+                // The key's line and no more: whoever connects is a stranger yet.
+                if r.by_ref().take(KEY_LINE_MAX).read_line(&mut first).is_err() { continue; }
                 let ok = serde_json::from_str::<Value>(&first).ok()
                     .and_then(|v| v.get("key").and_then(|k| k.as_str()).map(|k| constant_eq(k, &key)))
                     .unwrap_or(false);
@@ -219,7 +220,7 @@ impl Bridge {
             let mut r = BufReader::new(f);
             let mut line = String::new();
             // The key first, as on the TCP line.
-            if r.read_line(&mut line).is_err() { return; }
+            if r.by_ref().take(KEY_LINE_MAX).read_line(&mut line).is_err() { return; }
             let ok = serde_json::from_str::<Value>(line.trim_end()).ok()
                 .and_then(|v| v.get("key").and_then(|k| k.as_str()).map(|k| constant_eq(k, &key)))
                 .unwrap_or(false);
@@ -251,6 +252,9 @@ impl Bridge {
         Ok(Pipes { requests, answers })
     }
 }
+
+/// The first line, {"key":"<64 letters>"}, has room and to spare in this.
+const KEY_LINE_MAX: u64 = 1024;
 
 type Opener = Box<dyn FnOnce() -> std::io::Result<File> + Send>;
 
@@ -284,6 +288,29 @@ fn platform_pipes() -> std::io::Result<(String, String, Opener, Opener)> {
     ))
 }
 
+/// Windows: who may open the pipes. Left to Windows, every user of the
+/// computer may read: one who found the answers' pipe first took Node's place
+/// on it. Only the user this runs as (the owner), and the system.
+#[cfg(windows)]
+struct OwnerOnly(windows_sys::Win32::Security::SECURITY_ATTRIBUTES);
+#[cfg(windows)]
+impl OwnerOnly {
+    fn new() -> Option<Self> {
+        use windows_sys::Win32::Security::Authorization::{ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1};
+        use windows_sys::Win32::Security::SECURITY_ATTRIBUTES;
+        let sddl: Vec<u16> = "D:P(A;;GA;;;OW)(A;;GA;;;SY)".encode_utf16().chain(Some(0)).collect();
+        let mut sd = std::ptr::null_mut();
+        // SAFETY: a valid wide string; the descriptor is freed in drop.
+        if unsafe { ConvertStringSecurityDescriptorToSecurityDescriptorW(sddl.as_ptr(), SDDL_REVISION_1, &mut sd, std::ptr::null_mut()) } == 0 { return None; }
+        Some(Self(SECURITY_ATTRIBUTES { nLength: std::mem::size_of::<SECURITY_ATTRIBUTES>() as u32, lpSecurityDescriptor: sd, bInheritHandle: 0 }))
+    }
+}
+#[cfg(windows)]
+impl Drop for OwnerOnly {
+    // SAFETY: allocated by the conversion above with LocalAlloc.
+    fn drop(&mut self) { unsafe { windows_sys::Win32::Foundation::LocalFree(self.0.lpSecurityDescriptor as _); } }
+}
+
 /// Windows: two named pipes, one instance each, local clients only.
 #[cfg(windows)]
 fn platform_pipes() -> std::io::Result<(String, String, Opener, Opener)> {
@@ -295,11 +322,12 @@ fn platform_pipes() -> std::io::Result<(String, String, Opener, Opener)> {
     let id = &new_key()[..24];
     let req = format!(r"\\.\pipe\shroudly-{id}-requests");
     let ans = format!(r"\\.\pipe\shroudly-{id}-answers");
+    let owner = OwnerOnly::new();
     let make = |name: &str, access: u32| -> std::io::Result<isize> {
         let w: Vec<u16> = std::ffi::OsStr::new(name).encode_wide().chain(Some(0)).collect();
         // SAFETY: a valid wide string; one instance, local clients only.
         let h = unsafe {
-            CreateNamedPipeW(w.as_ptr(), access | FILE_FLAG_FIRST_PIPE_INSTANCE, PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS, 1, 65536, 65536, 0, std::ptr::null())
+            CreateNamedPipeW(w.as_ptr(), access | FILE_FLAG_FIRST_PIPE_INSTANCE, PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS, 1, 65536, 65536, 0, owner.as_ref().map_or(std::ptr::null(), |o| &o.0 as *const _))
         };
         if h == INVALID_HANDLE_VALUE { return Err(std::io::Error::last_os_error()); }
         Ok(h as isize)
