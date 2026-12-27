@@ -58,12 +58,16 @@ object RemoteConfig {
         val serial = c.optInt("serial", 0)
         when {
             c.optInt("v", 0) != 1 || serial < 1 || !c.has("serial") -> null
-            c.has("expires") && (parseTime(c.optString("expires")) ?: 0L) <= now -> null
+            over(c, now) -> null
             c.has("set") && c.optJSONObject("set") == null -> null
             c.has("rules") && c.optJSONArray("rules") == null -> null
             else -> c
         }
     } catch (_: Exception) { null }
+
+    /* Its own end has come. */
+    fun over(c: JSONObject, now: Long = System.currentTimeMillis()): Boolean =
+        c.has("expires") && (parseTime(c.optString("expires")) ?: 0L) <= now
 
     private fun parseTime(s: String): Long? = try {
         java.time.Instant.parse(s).toEpochMilli()
@@ -233,7 +237,8 @@ object RemoteConfig {
     private fun current(ctx: Context): JSONObject? {
         val p = prefs(ctx)
         val text = p.getString("text", null) ?: return null
-        cached?.let { if (it.first == text) return it.second }
+        // Looked at each time: protection left on for weeks went on with a file that had run out.
+        cached?.let { if (it.first == text) return it.second?.takeUnless { c -> over(c) } }
         val c = if (verify(text, p.getString("sig", "") ?: "")) parse(text) else null
         cached = text to c
         return c

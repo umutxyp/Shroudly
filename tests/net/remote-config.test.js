@@ -68,6 +68,21 @@ const t = suite('remote-config');
   const again = new R.RemoteConfig({ store, publicKey: pub, ctx: () => ({}), fetchText: async () => { throw new Error('offline'); } });
   t.ok(again.serial() === 2 && again.settings().quicOff === false, 'what was taken is there again at the next start, offline too');
 
+  // Left on past a file's own end: over from then on, but its number counts.
+  let at = Date.parse('2026-12-01T00:00:00Z');
+  const kept3 = new Map();
+  const ends = file({ serial: 5, expires: '2026-12-02T00:00:00Z', set: { quicOff: true } });
+  let gives = ends;
+  const e = new R.RemoteConfig({ store: { get: (x) => kept3.get(x), set: (x, v) => kept3.set(x, v) }, publicKey: pub, ctx: () => ({}), now: () => at,
+    fetchText: async (u) => (u.endsWith('.sig') ? sign(gives) : gives) });
+  await e.refresh({ force: true });
+  const during = e.settings().quicOff;
+  at += 2 * 86400e3;
+  gives = file({ serial: 4, set: { quicOff: true } });
+  await e.refresh({ force: true });
+  t.ok(during === true && e.settings().quicOff === undefined && e.serial() === 5,
+    'a file that runs out while the app is left on is not used any more; an older one does not come back in its place');
+
   // Each source in turn: an HTTP 200 alone does not end the check.
   let clock = 1e12;
   const kept2 = new Map();

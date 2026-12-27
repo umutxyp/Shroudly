@@ -159,14 +159,22 @@ final class DohForwarder: NSObject, URLSessionDelegate, @unchecked Sendable {
     private var carried = false
     private var engine: EnginePath?
     private let trust = EngineTrust()
-    private lazy var streamSession: URLSession = {
+    /* Made at the first question that needs it, by whichever is first (many
+     * are asked at once), and let go at stop(). */
+    private var streams: URLSession?
+    private func streamSession() -> URLSession? {
+        lock.lock(); defer { lock.unlock() }
+        if stopped { return nil }
+        if let s = streams { return s }
         let config = URLSessionConfiguration.ephemeral
         config.urlCache = nil
         config.httpCookieStorage = nil
         config.urlCredentialStorage = nil
         config.connectionProxyDictionary = [:]
-        return URLSession(configuration: config, delegate: trust, delegateQueue: nil)
-    }()
+        let s = URLSession(configuration: config, delegate: trust, delegateQueue: nil)
+        streams = s
+        return s
+    }
 
     // "DNS server" (Shared/CustomDns.swift): asked first when set; the
     // engine's path for it whenever the engine runs, own server or not.
@@ -253,7 +261,10 @@ final class DohForwarder: NSObject, URLSessionDelegate, @unchecked Sendable {
     func stop() {
         lock.lock()
         stopped = true
+        let s = streams
+        streams = nil
         lock.unlock()
+        s?.invalidateAndCancel()
         session.invalidateAndCancel()
     }
 
@@ -277,12 +288,17 @@ final class DohForwarder: NSObject, URLSessionDelegate, @unchecked Sendable {
                 self.send(reply, to: client, len: fromLen, on: s)
             }
         }
+        // Under the lock, as send(): an answer still on its way would be
+        // written to whatever got this number next.
+        lock.lock()
+        if fd == s { fd = -1 }
         Darwin.close(s)
+        lock.unlock()
     }
 
     private func send(_ reply: [UInt8], to client: sockaddr_storage, len: socklen_t, on s: Int32) {
-        lock.lock(); let done = stopped; lock.unlock()
-        if done { return }
+        lock.lock(); defer { lock.unlock() }
+        if stopped || fd != s { return }
         var to = client
         _ = withUnsafeMutablePointer(to: &to) { p in
             p.withMemoryRebound(to: sockaddr.self, capacity: 1) { sendto(s, reply, reply.count, 0, $0, len) }
@@ -403,7 +419,8 @@ final class DohForwarder: NSObject, URLSessionDelegate, @unchecked Sendable {
     private func viaEngine(_ r: Route, _ wire: [UInt8], _ query: [UInt8], _ e: EnginePath) async -> Outcome {
         let began = Date()
         let t = DohForwarder.queryTimeout
-        let task = streamSession.streamTask(withHostName: "127.0.0.1", port: e.port)
+        guard let streams = streamSession() else { return .failed }
+        let task = streams.streamTask(withHostName: "127.0.0.1", port: e.port)
         trust.expect(task.taskIdentifier, ip: r.ip, names: r.names)
         task.resume()
         defer { trust.forget(task.taskIdentifier); task.cancel() }

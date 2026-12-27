@@ -74,6 +74,11 @@ class RemoteConfigTest {
         assertNull(RemoteConfig.parse("""{"v":2,"serial":1}"""))
         assertNull(RemoteConfig.parse("""{"v":1,"serial":0}"""))
         assertNull(RemoteConfig.parse("""{"v":1,"serial":3,"expires":"2020-01-01T00:00:00Z"}"""))
+        // One in use whose end comes while the app runs: over from then on.
+        val at = RemoteConfig.parse("""{"v":1,"serial":3,"expires":"2099-01-01T00:00:00Z"}""")!!
+        assertFalse(RemoteConfig.over(at))
+        assertTrue(RemoteConfig.over(at, 4_102_444_800_000L))
+        assertFalse("no end of its own", RemoteConfig.over(RemoteConfig.parse("""{"v":1,"serial":3}""")!!, Long.MAX_VALUE))
         assertNull(RemoteConfig.parse("{"))
     }
 

@@ -15,6 +15,7 @@ import java.security.GeneralSecurityException
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import javax.crypto.Cipher
 import javax.crypto.Mac
@@ -303,11 +304,12 @@ object Shadowsocks {
                 so.write(enc.encode(target))
                 co.write(byteArrayOf(5, 0, 0, 1, 0, 0, 0, 0, 0, 0))
                 co.flush()
-                val back = Thread({ pumpBack(s.getInputStream(), co, dec, c, s) }, "ss-back").apply { isDaemon = true }
+                val moved = AtomicLong(System.nanoTime())
+                val back = Thread({ pumpBack(s.getInputStream(), co, dec, c, s, moved) }, "ss-back").apply { isDaemon = true }
                 back.start()
                 pumpOut(ci, so, enc)
                 try { s.shutdownOutput() } catch (_: IOException) {}
-                back.join()
+                Linger.join(back, moved)
             } catch (_: Exception) {
                 // An I/O error, or a method this device lacks: the connection ends.
             } finally {
@@ -387,12 +389,13 @@ object Shadowsocks {
             } catch (_: IOException) {}
         }
 
-        private fun pumpBack(i: InputStream, o: OutputStream, dec: Decoder, c: Socket, s: Socket) {
+        private fun pumpBack(i: InputStream, o: OutputStream, dec: Decoder, c: Socket, s: Socket, moved: AtomicLong) {
             val b = ByteArray(32 * 1024)
             try {
                 while (true) {
                     val n = i.read(b)
                     if (n < 0) break
+                    moved.set(System.nanoTime())
                     val plain = dec.push(b, 0, n)
                     if (dec.bad) {
                         onError(IOException("the server's answer does not authenticate (another password or method)"), true)

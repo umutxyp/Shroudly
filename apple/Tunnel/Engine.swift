@@ -52,16 +52,31 @@ final class Engine {
     /* A blocked site opened (bypass): its name, the technique, the tries
      * and the ms it took (-1 when not said). */
     var onOpened: ((String, String, Int, Int) -> Void)?
-    private(set) var lastError: String?
+    /* What the engine's own threads write and the tunnel reads: under the
+     * lock on both sides (two threads at one String or dictionary at once end
+     * the tunnel). */
+    private struct Seen {
+        var error: String?
+        var exitCode: Int32?
+        var stats: [String: Any]?
+        var conns: [[String: Any]] = []
+        var outputAt = Date()
+    }
+    private var seen = Seen()
+    private func locked<T>(_ f: (inout Seen) -> T) -> T {
+        lock.lock(); defer { lock.unlock() }
+        return f(&seen)
+    }
+    var lastError: String? { locked { $0.error } }
     /* What the run returned; nil while it runs. */
-    private(set) var exitCode: Int32?
+    var exitCode: Int32? { locked { $0.exitCode } }
     /* The last STATS line, as it came. */
-    private(set) var lastStats: [String: Any]?
+    var lastStats: [String: Any]? { locked { $0.stats } }
     /* The last Connections list (CONNS: rows, then conns_end). */
-    private(set) var lastConns: [[String: Any]] = []
+    var lastConns: [[String: Any]] { locked { $0.conns } }
     private var pendingConns: [[String: Any]] = []
     /* When it last wrote anything. */
-    private(set) var lastOutputAt = Date()
+    var lastOutputAt: Date { locked { $0.outputAt } }
 
     init(log: @escaping (String) -> Void, logSite: @escaping (String) -> Void, onExit: @escaping (Int32) -> Void) {
         self.log = log
@@ -72,14 +87,14 @@ final class Engine {
     /* The run has not returned. */
     var running: Bool {
         lock.lock(); defer { lock.unlock() }
-        return started && exitCode == nil
+        return started && seen.exitCode == nil
     }
 
     /* Starts the engine and waits for its ready line. false (with lastError)
      * if it did not come up; it was then told to stop. */
     func start(args: [String]) -> Bool {
         precondition(!started, "one start per Engine")
-        started = true
+        lock.lock(); started = true; lock.unlock()
         log("Starting engine: \(EngineArgs.shown(args))")
 
         var cmd: [Int32] = [-1, -1]
@@ -97,8 +112,8 @@ final class Engine {
         let run = Thread { [self] in
             let code = Engine.run(args, cmdRead, evWrite)
             lock.lock()
-            exitCode = code
-            if code == SHROUDLY_ENGINE_BUSY { lastError = "another engine run has not returned" }
+            seen.exitCode = code
+            if code == SHROUDLY_ENGINE_BUSY { seen.error = "another engine run has not returned" }
             lock.unlock()
             finished.signal()
         }
@@ -117,7 +132,7 @@ final class Engine {
             lock.lock()
             let wasUp = state == .up
             state = .over
-            let code = exitCode ?? -1
+            let code = seen.exitCode ?? -1
             lock.unlock()
             // Only an engine that had come up and was not stopped on
             // purpose is reported; a start that failed is start()'s to report.
@@ -132,8 +147,10 @@ final class Engine {
         if up { state = .up }
         lock.unlock()
         if up { return true }
-        if lastError == nil { lastError = running ? "engine start timeout" : "engine exited (code \(exitCode ?? -1))" }
-        if !stop() { lastError = (lastError ?? "") + "; the engine did not stop either" }
+        locked { s in
+            if s.error == nil { s.error = s.exitCode == nil ? "engine start timeout" : "engine exited (code \(s.exitCode ?? -1))" }
+        }
+        if !stop() { locked { $0.error = ($0.error ?? "") + "; the engine did not stop either" } }
         return false
     }
 
@@ -162,8 +179,7 @@ final class Engine {
     }
 
     private func fail(_ why: String) -> Bool {
-        lastError = why
-        lock.lock(); state = .over; exitCode = -1; lock.unlock()
+        lock.lock(); seen.error = why; state = .over; seen.exitCode = -1; lock.unlock()
         return false
     }
 
@@ -179,7 +195,7 @@ final class Engine {
         while true {
             let chunk = events.availableData
             if chunk.isEmpty { break }
-            lastOutputAt = Date()
+            locked { $0.outputAt = Date() }
             pending.append(chunk)
             while let nl = pending.firstIndex(of: 0x0a) {
                 let line = String(decoding: pending[pending.startIndex..<nl], as: UTF8.self)
@@ -202,14 +218,16 @@ final class Engine {
         case "ready":
             ready.signal()
         case "error":
-            lastError = obj["msg"] as? String ?? line
+            locked { $0.error = obj["msg"] as? String ?? line }
             log("engine: \(line)")
         case "stats":
-            lock.lock(); lastStats = obj; lock.unlock()
+            locked { $0.stats = obj }
         case "conn":
-            lock.lock(); pendingConns.append(obj); lock.unlock()
+            pendingConns.append(obj)   // this thread's alone
         case "conns_end":
-            lock.lock(); lastConns = pendingConns; pendingConns = []; lock.unlock()
+            let rows = pendingConns
+            pendingConns = []
+            locked { $0.conns = rows }
         case "block":
             break
         case "stopped":
