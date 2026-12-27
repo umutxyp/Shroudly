@@ -193,6 +193,7 @@ object Http1 {
     class Head(val status: Int, val headers: Map<String, String>)
 
     private const val MAX_BODY = 65536
+    private const val MAX_HEADERS = 200
 
     fun head(input: InputStream): Head {
         val statusLine = line(input) ?: throw IOException("no response")
@@ -200,9 +201,14 @@ object Http1 {
         if (parts.size < 2 || !parts[0].startsWith("HTTP/1.")) throw IOException("not HTTP/1: $statusLine")
         val status = parts[1].toIntOrNull() ?: throw IOException("bad status: $statusLine")
         val headers = HashMap<String, String>()
+        var n = 0
+        var size = 0
         while (true) {
             val h = line(input) ?: throw IOException("headers cut short")
             if (h.isEmpty()) break
+            // More than any server sends: not read on for as long as it likes.
+            size += h.length
+            if (++n > MAX_HEADERS || size > MAX_BODY) throw IOException("too many headers")
             val c = h.indexOf(':')
             if (c > 0) headers[h.substring(0, c).trim().lowercase()] = h.substring(c + 1).trim()
         }

@@ -24,7 +24,10 @@
 #     loads;
 #   - the network's DNS giving the very address that is blocked: it does not
 #     load, and the engine says why (the same addresses; unreachable);
-#   - a name nobody filters: it loads, and nothing is said about it.
+#   - a name nobody filters: it loads, and nothing is said about it;
+#   - a filter that drops a call's first question (STUN, Discord's own) and
+#     all that follows it from that port: the app's second try is answered,
+#     the next call's first one, and what is no question passes untouched.
 #
 #   sudo env "PATH=$PATH" bash tests/lab/censor-lab.sh <shroudly-core>
 set -uo pipefail
@@ -84,6 +87,12 @@ for a in $WEB $BLOCKED_IP; do
   ip netns exec shcl-s node "$HERE/lab-server.js" $a > "$WORK/server-$a.log" 2>&1 &
   PIDS+=($!)
 done
+# UDP: who asks from a port is judged by its first datagram. On 3478 a call's
+# question there means nothing is ever let through from that port.
+ip netns exec shcl-s node "$HERE/lab-udp.js" stun-serve $WEB 3479 >> "$WORK/stun.log" 2>&1 &
+PIDS+=($!)
+ip netns exec shcl-s node "$HERE/lab-udp.js" stun-serve $WEB 3478 judge > "$WORK/stun-judge.log" 2>&1 &
+PIDS+=($!)
 # The network's DNS: a cache in the country for cdn.lab, the same for
 # slow.lab but after 3 s, and the blocked address itself for same.lab.
 ip netns exec shcl-s node "$HERE/lab-dns.js" network $NETDNS \
@@ -106,6 +115,9 @@ for n in www.drop.lab www.reset.lab; do
   out=$(node "$HERE/lab-client.js" $WEB $n tls 5000) && bad "no engine: $n should be stopped ($out)" || ok "no engine: $n is stopped ($out)"
 done
 out=$(node "$HERE/lab-client.js" $BLOCKED_IP www.free.lab tls 4000) && bad "no engine: the blocked address should be dropped ($out)" || ok "no engine: the blocked address is dropped ($out)"
+
+out=$(node "$HERE/lab-udp.js" stun-ask $WEB 3479 direct) && ok "no engine: a call's question nobody filters is answered ($out)" || bad "no engine: STUN on a port nobody filters ($out)"
+out=$(node "$HERE/lab-udp.js" stun-ask $WEB 3478 direct) && bad "no engine: STUN should be dropped here ($out)" || ok "no engine: a call's question is dropped, every time it is asked ($out)"
 
 # ── the engine, as in the app ───────────────────────────────────────────────
 printf 'nameserver %s\noptions timeout:5 attempts:1\n' $NETDNS > "$WORK/resolv.conf"
@@ -150,6 +162,16 @@ m=$(mark); out=$(through same.lab 40000)
 if [ $? -ne 0 ]; then ok "the network's DNS gives the blocked address too: does not load ($out)"; else bad "same.lab should not load: $out"; fi
 l=$(lines_for "$m" same.lab | grep -E '"stage":"same"|"type":"unreachable"' | tr '\n' ' ')
 echo "$l" | grep -q '"stage":"same"' && echo "$l" | grep -q '"type":"unreachable"' && ok "  and says why: $l" || bad "  the engine did not say why: $(lines_for "$m" lab | tail -4)"
+
+# A call's first question. Where nobody filters it: one datagram, no decoy.
+: > "$WORK/stun.log"   # (written with >>: it starts over)
+out=$(node "$HERE/lab-udp.js" stun-ask $WEB 3479 $SOCKS)
+if [ $? -eq 0 ] && [ "$(grep -c '^3479 ' "$WORK/stun.log")" -eq 1 ]; then ok "a call's question nobody filters: answered at once, and nothing else is sent ($out)"; else bad "a call's question nobody filters ($out): $(tr '\n' ' ' < "$WORK/stun.log")"; fi
+m=$(mark); out=$(node "$HERE/lab-udp.js" stun-ask $WEB 3478 $SOCKS)
+if [ $? -eq 0 ] && [ "${out#answered on try 2}" != "$out" ]; then ok "a filter that drops it: answered the second time the app asks ($out)"; else bad "a filter that drops a call's question: $out"; fi
+l=$(lines_for "$m" udp_ask | head -1); [ -n "$l" ] && ok "  and says so: $l" || bad "  no udp_ask line"
+out=$(node "$HERE/lab-udp.js" stun-ask $WEB 3478 $SOCKS)
+if [ $? -eq 0 ] && [ "${out#answered on try 1}" != "$out" ]; then ok "  the next call: the first time ($out)"; else bad "  the next call: $out"; fi
 
 # The engine stops on STOP (or when its input closes), not on a signal.
 echo STOP > "$WORK/stdin"

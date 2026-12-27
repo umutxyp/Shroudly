@@ -527,7 +527,7 @@ class DohForwarder(
      * read to the end and the stream closed, without disconnect()). */
     private fun direct(r: DohRoute, msg: ByteArray): ByteArray {
         val c = URL("https://${r.urlHost}/dns-query").openConnection(Proxy.NO_PROXY) as HttpsURLConnection
-        try {
+        return Within.ms(CustomDns.OPEN_MS, { c.disconnect() }) { try {
             c.hostnameVerifier = r.verifier
             c.connectTimeout = QUERY_TIMEOUT_MS
             c.readTimeout = QUERY_TIMEOUT_MS
@@ -540,13 +540,18 @@ class DohForwarder(
             c.outputStream.use { it.write(msg) }
             val status = c.responseCode
             if (status != 200) throw IOException("HTTP $status")
-            val body = c.inputStream.use { it.readBytes() }
+            val body = c.inputStream.use { i ->
+                val o = java.io.ByteArrayOutputStream()
+                val b = ByteArray(4096)
+                while (o.size() <= 65535) { val n = i.read(b); if (n < 0) break; o.write(b, 0, n) }
+                o.toByteArray()
+            }
             if (body.size < 12 || body.size > 65535) throw IOException("bad body")
-            return body
+            body
         } catch (e: Exception) {
             c.disconnect()
             throw e
-        }
+        } }
     }
 
     /* Through the engine's SOCKS5 port to an address, with the name in the
@@ -557,7 +562,7 @@ class DohForwarder(
         val port = socksPort
         if (port <= 0) throw IOException("engine not ready")
         val raw = Socket(Proxy.NO_PROXY)
-        try {
+        return Within.ms(CustomDns.OPEN_MS, { raw.close() }) { try {
             raw.connect(InetSocketAddress(InetAddress.getByName("127.0.0.1"), port), QUERY_TIMEOUT_MS)
             raw.soTimeout = QUERY_TIMEOUT_MS
             Socks5.connect(raw, r.ip, 443, socksAuth)
@@ -577,10 +582,10 @@ class DohForwarder(
             if (resp.status != 200) throw IOException("HTTP ${resp.status}")
             if (resp.body.size < 12) throw IOException("bad body")
             ssl.close()
-            return resp.body
+            resp.body
         } finally {
             try { raw.close() } catch (_: IOException) {}
-        }
+        } }
     }
 }
 

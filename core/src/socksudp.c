@@ -19,7 +19,12 @@ int sudp_parse(const uint8_t *p, size_t n, sudp_dst *d) {
     if (n < off + 1) return SUDP_BAD;
     size_t l = p[off++];
     if (l == 0 || n < off + l + 2) return SUDP_BAD;
-    if (memchr(p + off, 0, l)) return SUDP_BAD;
+    /* A name: nothing in it that would mean something else in a line of the
+     * log or in a request to a proxy (engine.c, name_clean). */
+    for (size_t i = 0; i < l; i++) {
+      uint8_t c = p[off + i];
+      if (c <= 0x20 || c == 0x7f || c == '"' || c == '\\') return SUDP_BAD;
+    }
     memcpy(d->host, p + off, l);   /* 255 at most: always fits */
     d->host[l] = 0;
     off += l;

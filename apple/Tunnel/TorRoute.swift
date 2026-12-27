@@ -302,6 +302,7 @@ final class TorRoute: @unchecked Sendable {  // its state is touched on `queue` 
                 s = try await EngineHTTPS.open(host, via: nil, timeout: t)
             }
             defer { s.close() }
+            s.end(after: t * 2)
             let req = "GET /v1/bridges HTTP/1.1\r\nHost: \(host)\r\nUser-Agent: Shroudly\r\nAccept-Encoding: identity\r\nConnection: close\r\n\r\n"
             try await s.write(Data(req.utf8), timeout: t)
             return countryBridgesOf(try AdBlockFetch.body(of: try await s.readAll(max: 256 * 1024, timeout: t)))

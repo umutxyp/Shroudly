@@ -426,7 +426,7 @@
     <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Tuzatildi: “Faqat roʻyxatdagi saytlar” yoqilganda sayt endi butun xizmatini qamrab oladi. roblox.com endi Roblox fayllari saqlanadigan rbxcdn.com manzilini ham qamrab oladi.\nOʻz serveringiz: Serveri yo‘qolgan ulanish o‘zi tugaydi va ilova qayta ulana oladi.</string>
+    <string name="whatsNewAndroid">Oʻyinlar va ovozli qoʻngʻiroqlar: tarmoq ilovaning serveriga yuborgan birinchi xabarini jimgina tashlab yuborsa, Shroudly endi keyingisini boshqa yoʻl bilan yuboradi. Ishlayotgan ulanishlar oʻzgarmaydi.\nSiz tanlagan DNS server: javob oʻrtasida toʻxtab qolsa, Shroudly kutmaydi va oʻz serverlaridan soʻraydi.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
     <string name="youAreIn">Siz shu yerdasiz</string>

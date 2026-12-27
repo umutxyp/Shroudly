@@ -65,6 +65,45 @@ class CustomDnsTest {
         assertFalse(CustomDns.isIp("1.2.3") || CustomDns.isIp("2001:db8:::1") || CustomDns.isIp("dns.google"))
     }
 
+    /* A server that keeps a lookup waiting: a byte now and then, each in time
+     * for a read; or answers to other questions without end. */
+    @Test
+    fun aServerThatNeverFinishesIsLetGo() {
+        ServerSocket(0, 8, lo).use { srv ->
+            Thread {
+                try {
+                    while (true) {
+                        val c = srv.accept()
+                        Thread {
+                            try {
+                                c.getOutputStream().write(byteArrayOf(0x7f, 0x7f))
+                                while (true) { c.getOutputStream().write(0); Thread.sleep(300) }
+                            } catch (_: IOException) {}
+                        }.start()
+                    }
+                } catch (_: IOException) {}
+            }.start()
+            val t0 = System.nanoTime()
+            var said: Exception? = null
+            try { dns(DnsSpec("tcp", "127.0.0.1", srv.localPort)).query(Dns.buildQuery("example.com", Dns.TYPE_A, 7)) } catch (e: Exception) { said = e }
+            val ms = (System.nanoTime() - t0) / 1_000_000
+            assertTrue("$said after $ms ms", said is IOException && ms in 4000..9000)
+        }
+        ServerSocket(0, 8, lo).use { srv ->
+            Thread {
+                try {
+                    val c = srv.accept()
+                    val o = DataOutputStream(c.getOutputStream())
+                    while (true) { val a = answer(Dns.buildQuery("other.example", Dns.TYPE_A, 9), "1.2.3.4"); o.writeShort(a.size); o.write(a) }
+                } catch (_: IOException) {}
+            }.start()
+            val t0 = System.nanoTime()
+            var said: Exception? = null
+            try { dns(DnsSpec("tcp", "127.0.0.1", srv.localPort)).query(Dns.buildQuery("example.com", Dns.TYPE_A, 7)) } catch (e: Exception) { said = e }
+            assertTrue("$said", said is IOException && (System.nanoTime() - t0) / 1_000_000 < 3000)
+        }
+    }
+
     @Test
     fun plainUdpAnswers() {
         DatagramSocket(0, lo).use { srv ->

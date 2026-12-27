@@ -205,7 +205,7 @@ static HANDLE open_pipe(const wchar_t *name, const wchar_t *key) {
       char hello[128];
       int k = snprintf(hello, sizeof(hello), "key\t%ls\npid\t%lu\n", key, (unsigned long)GetCurrentProcessId());
       DWORD put = 0;
-      if (k > 0) WriteFile(h, hello, (DWORD)k, &put, NULL);
+      if (k > 0 && k < (int)sizeof(hello)) WriteFile(h, hello, (DWORD)k, &put, NULL);
       return h;
     }
     if (GetLastError() == ERROR_PIPE_BUSY) WaitNamedPipeW(name, 500);

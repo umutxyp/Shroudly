@@ -1183,7 +1183,7 @@ const sandbox = () => fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-updtest-')
     const tarball = path.join(dir, 'update.tar');
     spawnSync('tar', ['-cf', tarball, '-C', path.join(dir, 'new'), 'Shroudly.app']);
     const dead = spawnSync(process.execPath, ['-e', '0']).pid;
-    const swap = ({ codesign = goodSign, zip = tarball, relaunch = '1', sha = '', inline = false } = {}) => {
+    const swap = ({ codesign = goodSign, zip = tarball, relaunch = '1', sha = '', inline = false, ...more } = {}) => {
       const app = path.join(dir, 'Applications', 'Shroudly.app');
       fs.rmSync(path.join(dir, 'Applications'), { recursive: true, force: true });
       fs.mkdirSync(app, { recursive: true });
@@ -1194,7 +1194,7 @@ const sandbox = () => fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-updtest-')
       fs.rmSync(marker, { force: true });
       fs.rmSync(opened, { force: true });
       const script = path.join(work, 'install.sh');
-      fs.writeFileSync(script, Updater.macSwapScript({ ...tools, codesign }));
+      fs.writeFileSync(script, Updater.macSwapScript({ ...tools, ...more, codesign }));
       // As root it is given as a text, not as a file (_macSwapAsAdmin).
       const r = spawnSync('/bin/sh', [...(inline ? ['-c', Updater.macSwapScript({ ...tools, codesign }), 'shroudly-update'] : [script]), String(dead), zip, work, app, relaunch, marker, '2.5.6', String(process.getuid()), sha]);
       const read = (f) => { try { return fs.readFileSync(f, 'utf8').trim(); } catch { return null; } };
@@ -1210,6 +1210,8 @@ const sandbox = () => fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-updtest-')
     t.ok(summed.code === 0 && summed.version === '2' && !summed.workLeft && changed.code === 1 && changed.version === '1' && changed.marker === '2.5.6 damaged' && !changed.workLeft
       && lost.code === 1 && lost.version === '1' && lost.marker === '2.5.6 unpack',
       'the zip is looked at once more before it is put in place: another file than the update names is not installed');
+    const noTool = swap({ sha: sum, shasum: tool('shasum-none', 'exit 1'), openssl: path.join(dir, 'no-openssl') });
+    t.ok(noTool.code === 1 && noTool.version === '1' && noTool.marker === '2.5.6 damaged' && !noTool.workLeft, 'nothing on the Mac that can work the sum out: not put in place unchecked');
     const missing = swap({ zip: path.join(dir, 'gone.zip') });
     t.ok(missing.code === 1 && missing.version === '1' && missing.opened.startsWith('-g ') && missing.opened.endsWith(`--args ${Updater.UPDATE_FAILED_ARG}`) && missing.marker === '2.5.6 unpack',
       'the zip gone (macOS empties its temporary folder after three days): the app as it was, opened again, the failure noted');

@@ -18,6 +18,7 @@ enum AdBlockFetch {
             stream = try await EngineHTTPS.open(AdBlock.host, via: nil, timeout: timeout)
         }
         defer { stream.close() }
+        stream.end(after: timeout * 10)
         let req = "GET \(AdBlock.path) HTTP/1.1\r\nHost: \(AdBlock.host)\r\nUser-Agent: Shroudly\r\n" +
             "Accept-Encoding: identity\r\nConnection: close\r\n\r\n"
         try await stream.write(Data(req.utf8), timeout: timeout)

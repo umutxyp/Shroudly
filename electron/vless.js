@@ -610,6 +610,15 @@ function associate(c, p, opts, onError) {
   c.on('end', end);
 }
 
+/* The same text, compared in the same time whatever differs. By its bytes:
+ * two texts of as many letters can be of different lengths in bytes, which
+ * timingSafeEqual throws on. */
+function sameText(a, b) {
+  const x = Buffer.from(String(a));
+  const y = Buffer.from(String(b));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+
 /* ── the local client ───────────────────────────────────────────────────── */
 
 /* A SOCKS5 server on 127.0.0.1 that sends every connection through the
@@ -642,9 +651,7 @@ function startClient(p, { user = '', pass = '', onError = () => {}, ca = null, c
         const u = b.subarray(2, 2 + b[1]).toString();
         const pw = b.subarray(3 + b[1], 3 + b[1] + b[2 + b[1]]).toString();
         b = b.subarray(3 + b[1] + b[2 + b[1]]);
-        const same = u.length === user.length && pw.length === pass.length
-          && crypto.timingSafeEqual(Buffer.from(u), Buffer.from(user)) && crypto.timingSafeEqual(Buffer.from(pw), Buffer.from(pass));
-        if (!same) { c.end(Buffer.from([1, 1])); return; }
+        if (!sameText(u, user) || !sameText(pw, pass)) { c.end(Buffer.from([1, 1])); return; }
         c.write(Buffer.from([1, 0]));
         st = 1;
       }

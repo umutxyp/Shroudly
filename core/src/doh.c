@@ -420,10 +420,10 @@ static void nx_put(const char *name) {
 }
 
 int doh_no_such_name(const char *name) {
-  if (!name || !name[0]) return 0;
+  if (!g_init || !name || !name[0]) return 0;
   int yes = 0;
-  uint64_t now = now_ms();
   mutex_lock(&g_cache_mx);
+  uint64_t now = now_ms();   /* under the lock, so no entry is newer than it */
   for (int i = 0; i < NX_SLOTS; i++)
     if (g_nx[i].name[0] && strcmp(g_nx[i].name, name) == 0) { yes = now - g_nx[i].t < NX_TTL_MS; break; }
   mutex_unlock(&g_cache_mx);

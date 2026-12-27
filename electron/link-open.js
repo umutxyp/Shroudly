@@ -185,7 +185,8 @@ function start(file, rest, env) {
 async function main(argv = process.argv, deps = {}) {
   const a = parseArgs(argv);
   if (!a) return 2;
-  const read = deps.read || ((k) => LH.realIo.readSync(k));
+  // No answer from Windows about one entry: the other may still open it.
+  const read = deps.read || ((k) => { try { return LH.realIo.readSync(k); } catch { return null; } });
   const tpl = template(a.cls, read);
   if (!tpl) return 3;
   const vol = deps.volatile ? deps.volatile() : readVolatile();

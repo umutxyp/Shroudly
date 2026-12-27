@@ -201,6 +201,10 @@ function parseQuery(out) {
 const searchArgs = (root, word) => ['query', root, '/k', '/f', word];
 const withWord = (names, word) => names.filter((n) => n.toLowerCase().includes(word.toLowerCase()));
 
+/* It ran and said no (exit code 1): the key is not there. A sync call has the
+ * code in status, an async one in code. */
+const notThere = (e) => !!e && (e.status === 1 || e.code === 1);
+
 const realIo = {
   searchSync(root, word) {
     let out;
@@ -212,18 +216,22 @@ const realIo = {
     try { out = await regRun(searchArgs(root, word)); } catch (e) { out = e.stdout; }
     return withWord(parseSearch(out, root), word);
   },
-  /* The key and everything under it, or null when it is not there. */
+  /* The key and everything under it, or null when it is not there. Throws
+   * when neither reg.exe nor the engine answered: taken for "not there", a
+   * link's own entry was written over, or left as Shroudly's for good. */
   readSync(key) {
     const f = tmpReg();
-    try { regRunSync(['export', key, f, '/y']); return parseReg(decode(fs.readFileSync(f))); } catch {} finally { rm(f); }
-    if (!WinReg.own()) return null;
-    try { return parseQuery(regRunSync(['query', key, '/s'])); } catch { return null; }
+    try { regRunSync(['export', key, f, '/y']); return parseReg(decode(fs.readFileSync(f))); }
+    catch (e) { if (notThere(e)) return null; } finally { rm(f); }
+    try { return parseQuery(regRunSync(['query', key, '/s'])); }
+    catch (e) { if (notThere(e)) return null; throw e; }
   },
   async read(key) {
     const f = tmpReg();
-    try { await regRun(['export', key, f, '/y']); return parseReg(decode(await fs.promises.readFile(f))); } catch {} finally { rm(f); }
-    if (!WinReg.own()) return null;
-    try { return parseQuery(await regRun(['query', key, '/s'])); } catch { return null; }
+    try { await regRun(['export', key, f, '/y']); return parseReg(decode(await fs.promises.readFile(f))); }
+    catch (e) { if (notThere(e)) return null; } finally { rm(f); }
+    try { return parseQuery(await regRun(['query', key, '/s'])); }
+    catch (e) { if (notThere(e)) return null; throw e; }
   },
   writeSync(blocks) {
     const f = tmpReg();

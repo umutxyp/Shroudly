@@ -327,6 +327,7 @@ class ShroudlyProxyService : Service() {
             }
             is EngineEvent.UdpFull -> log(ev.line)
             is EngineEvent.UdpMute -> ShroudlyVpnService.logSite(ev.line)
+            is EngineEvent.UdpAsk -> ShroudlyVpnService.logSite(ev.line)
             is EngineEvent.FallbackSkip -> if (ev.host.isNotEmpty()) ShroudlyVpnService.logSite(ev.line)
             is EngineEvent.Stats -> {
                 // Carried traffic: a day protection worked (Usage), once a session.

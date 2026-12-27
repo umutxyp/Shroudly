@@ -34,6 +34,7 @@ on:
       - 'electron/chromium-storage.js'
       - 'electron-builder-tauri.js'
       - 'scripts/tauri-stage.js'
+      - 'scripts/ci-bridge-test.js'
       - 'scripts/linux-launcher.js'
       - 'scripts/linux/**'
       - 'scripts/installer*.nsh'
@@ -152,6 +153,11 @@ jobs:
           rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
           rustup default stable
           rustc --version
+
+      # The bridge between the window and the app (tauri/src/bridge.rs), alone:
+      # a stranger that connects and says nothing holds nobody else up.
+      - name: Bridge
+        run: node scripts/ci-bridge-test.js
 
       # Windows and Linux: the shell alone (tauri-build wants the resource
       # folder there), then the folder electron-builder packs.

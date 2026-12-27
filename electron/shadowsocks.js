@@ -137,6 +137,7 @@ class Decoder {
     this.s = null;
     this.salt = null;
     this.want = 0;      // the payload length read, waiting for its body
+    this.ok = false;    // something authenticated: whoever sends has the password
     this.bad = false;
   }
 
@@ -157,6 +158,7 @@ class Decoder {
         if (this.buf.length < 2 + TAG) break;
         const len = this.s.open(this.buf.subarray(0, 2 + TAG));
         if (!len) { this.bad = true; break; }
+        this.ok = true;
         this.want = len.readUInt16BE(0) & MAX_CHUNK;
         this.buf = this.buf.subarray(2 + TAG);
         if (!this.want) { this.bad = true; break; }
@@ -436,7 +438,7 @@ class SaltLog {
  * (people: the addresses connected right now, held only while they are).
  * opts.maxConns bounds what is open at once. Resolves { port, close(),
  * stats() }. */
-function startServer({ host = '0.0.0.0', port = 0, method, password, dial, maxConns = 128, quietMs = QUIET_MS }) {
+function startServer({ host = '0.0.0.0', port = 0, method, password, dial, maxConns = 128, quietMs = QUIET_MS, helloMs = 30000, silentMs = 120000 }) {
   const key = masterKey(password, METHODS[method].key);
   const salts = new SaltLog();
   const stats = { open: 0, total: 0, bytesUp: 0, bytesDown: 0, peers: new Map() };
@@ -450,20 +452,34 @@ function startServer({ host = '0.0.0.0', port = 0, method, password, dial, maxCo
     stats.open++;
     conns.add(c);
     c.once('close', () => { stats.open--; conns.delete(c); });
-    // Nothing that can be a client's: held in silence until it gives up.
-    const silence = () => { c.removeAllListeners('data'); c.on('data', () => {}); c.setTimeout(60000, () => c.destroy()); };
+    // Nothing that can be a client's: held in silence until it gives up, but
+    // not for ever, however little by little it goes on sending.
+    let held = null;
+    const silence = () => {
+      clearTimeout(hello);
+      c.removeAllListeners('data');
+      c.on('data', () => {});
+      c.setTimeout(silentMs / 2, () => c.destroy());
+      held = setTimeout(() => c.destroy(), silentMs);
+    };
     const dec = new Decoder(method, key);
     let plain = Buffer.alloc(0);
-    let started = false;
+    // From connecting to having said where to: all of it within this, byte
+    // by byte or not.
+    const hello = setTimeout(() => c.destroy(), helloMs);
+    c.once('close', () => { clearTimeout(hello); clearTimeout(held); });
+    let known = false;
     const onData = (d) => {
       const p = dec.push(d);
+      // A connection seen before, played back. Looked at once it has shown
+      // the password: random bytes would fill the list otherwise.
+      if (dec.ok && !known) { known = true; if (salts.seen(dec.salt)) { silence(); return; } }
       if (dec.bad) { silence(); return; }
-      if (dec.salt && !started && dec.s && salts.seen(dec.salt)) { silence(); return; }
-      started = started || !!dec.s;
       plain = Buffer.concat([plain, p]);
       const tgt = decodeTarget(plain);
       if (tgt === null) return;
       if (tgt === false) { silence(); return; }
+      clearTimeout(hello);
       c.removeListener('data', onData);
       c.removeListener('end', gone);
       c.pause();
@@ -491,7 +507,6 @@ function startServer({ host = '0.0.0.0', port = 0, method, password, dial, maxCo
       }, () => c.destroy());
     };
     c.on('data', onData);
-    c.setTimeout(30000, () => { if (!started) c.destroy(); });
   });
   return new Promise((resolve, reject) => {
     srv.once('error', reject);

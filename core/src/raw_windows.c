@@ -509,6 +509,7 @@ static int grow_xlate(uint8_t *pkt, UINT len, int outbound) {
       uint32_t s = g.seq;
       changed = tcpdpi_xlate_out(g.sa, g.da, g.sp, g.dp, &s, now);
       if (changed) { wr32be(tcp + 4, s); g.seq = s; }
+      if (tcp[13] & 0x05) rawscope_rec_over(pkt + 16, 4, g.sp, now);
       if (tcp[13] & 0x04) tcpdpi_xlate_end(g.sa, g.da, g.sp, g.dp);           /* RST */
       else if (tcp[13] & 0x01) tcpdpi_xlate_fin(g.sa, g.da, g.sp, g.dp, 1, now);
     } else {
@@ -518,6 +519,12 @@ static int grow_xlate(uint8_t *pkt, UINT len, int outbound) {
         if (changed) { wr32be(tcp + 8, a); g.ack = a; }
         if (hl > 20 && ihl + hl <= (int)len) changed |= tcpdpi_xlate_sack(g.sa, g.da, g.sp, g.dp, tcp, hl);
       }
+      /* How the two records went (rawscope.h). An alert is the main loop's
+       * word: it knows whether the server sent it. */
+      int at = ihl + hl;
+      if (tcp[13] & 0x04) rawscope_rec_reset(pkt + 12, 4, g.dp, g.seq, now);
+      else if (hl >= 20 && at <= (int)len && !((int)len > at && pkt[at] == 0x15))
+        rawscope_rec_back(pkt + 12, 4, g.dp, g.ack, pkt + at, (int)len - at, tcp[13] & 0x01, now);
       /* By the outbound tuple. */
       if (tcp[13] & 0x04) tcpdpi_xlate_end(g.da, g.sa, g.dp, g.sp);
       else if (tcp[13] & 0x01) tcpdpi_xlate_fin(g.da, g.sa, g.dp, g.sp, 0, now);
@@ -546,7 +553,7 @@ static void *grow_loop(void *arg) {
     p_Send(h, pkt, len, &s, &addr);
   }
   free(pkt);
-  p_Close(h);
+  if (p_Shutdown) p_Close(h);   /* without it, grow_drop_locked closed it already */
   InterlockedDecrement(&g_grow_threads);
   return NULL;
 }
@@ -683,7 +690,8 @@ static void grow_down(void) {
  * choice, left as they are). With tlsrec, not on a connection whose record
  * already grew (a resend of its first segment): the stronger way would leave
  * it out of step with the translation table; it is grown the same way again. */
-static int strong_fits(const proto_info *pi, int dport, const uint8_t *pkt, int ihl) {
+static int strong_fits(const proto_info *pi, int dport, const uint8_t *pkt, int len, int ihl) {
+  if (len > TCPDPI_WIRE_MAX) return 0;   /* larger than a packet: handle_big */
   if (pi->kind != PROTO_TLS || dport != 443 || g_cfg.desync_mode != RAW_DESYNC_FAKE) return 0;
   if (!g_cfg.tlsrec) return 1;
   const uint8_t *tcp = pkt + ihl;
@@ -691,24 +699,44 @@ static int strong_fits(const proto_info *pi, int dport, const uint8_t *pkt, int 
                  (uint16_t)((tcp[0] << 8) | tcp[1]), (uint16_t)((tcp[2] << 8) | tcp[3]));
 }
 
-/* tlsrec grows a ClientHello only as a program's TLS library sent it, on a
- * connection of a program other than the app's engine (rawown.h): the engine
- * shapes its own connections with the technique it found for each site, and
- * growing them again broke nearly every site through Shroudly in 2.6.29. A
- * ClientHello already in several records (the engine's own split) is left
- * too, and so is a first segment that went the stronger way before (its
- * bytes may be at the server cut that way). A connection that grew already
- * grows the same way again (a resend). */
-static int grow_fits(const uint8_t *pkt, int ihl, int poff, int plen) {
+/* How a ClientHello's record is to go (RAWSCOPE_REC_*: rawscope.h, "the TLS
+ * record in two: for whom"). Never in two: one that is in several records
+ * already, and one of the app's engine (rawown.h), which shapes its own
+ * connections with the technique it found for each site; growing them again
+ * broke nearly every site through Shroudly in 2.6.29. --tlsrec 2: every
+ * other one is cut. Asked once for each time a ClientHello goes out. */
+static int rec_way(const uint8_t *pkt, int ihl, int poff, int plen, const proto_info *pi, uint64_t now) {
+  if (!g_cfg.tlsrec || g_grow_failed || pi->kind != PROTO_TLS || pi->host_off < 1) return RAWSCOPE_REC_WHOLE;
+  const uint8_t *tcp = pkt + ihl;
+  if (!tcpdpi_hello_one_record(pkt + poff, plen)) { rawscope_count(RAWSCOPE_GROW_SPLIT); return RAWSCOPE_REC_WHOLE; }
+  if (rawown_engine4(pkt, tcp, now)) { rawscope_count(RAWSCOPE_GROW_OWN); return RAWSCOPE_REC_WHOLE; }
+  if (g_cfg.tlsrec > 1) return RAWSCOPE_REC_LISTED;
+  uint32_t seq = rd32be(tcp + 4);
+  AcquireSRWLockExclusive(&g_xl_lock);
+  int way = rawscope_rec_way(pkt + 16, 4, (uint16_t)((tcp[0] << 8) | tcp[1]), seq, rd32be(tcp + 8),
+                             rawscope_tls_next_seq(seq, pkt + poff, plen), pi->host, now);
+  ReleaseSRWLockExclusive(&g_xl_lock);
+  return way;
+}
+
+/* A ClientHello to be cut in two records (way: rec_way) can be. Not a first
+ * segment that went the stronger way before (its bytes may be at the server
+ * cut that way). A connection that grew already grows the same way again
+ * (a resend). */
+static int grow_fits(const uint8_t *pkt, int ihl, int way) {
   const uint8_t *tcp = pkt + ihl;
   uint16_t sp = (uint16_t)((tcp[0] << 8) | tcp[1]), dp = (uint16_t)((tcp[2] << 8) | tcp[3]);
   if (xl_has(rd32be(pkt + 12), rd32be(pkt + 16), sp, dp)) return 1;
-  if (g_grow_failed) return 0;   /* no hook for grown connections: none grows */
-  uint64_t now = now_ms();
-  if (rawscope_first_went_strong(pkt + 16, 4, dp, sp, rd32be(pkt + ihl + 4), now)) return 0;
-  if (!tcpdpi_hello_one_record(pkt + poff, plen)) { rawscope_count(RAWSCOPE_GROW_SPLIT); return 0; }
-  if (rawown_engine4(pkt, tcp, now)) { rawscope_count(RAWSCOPE_GROW_OWN); return 0; }
-  return 1;
+  if (way == RAWSCOPE_REC_WHOLE) return 0;
+  return !rawscope_first_went_strong(pkt + 16, 4, dp, sp, rd32be(pkt + ihl + 4), now_ms());
+}
+
+/* It went out in two records. */
+static void grew(const uint8_t *pkt, int ihl, int decoy) {
+  AcquireSRWLockExclusive(&g_xl_lock);
+  rawscope_rec_cut(pkt + 16, 4, (uint16_t)((pkt[ihl] << 8) | pkt[ihl + 1]), decoy, now_ms());
+  ReleaseSRWLockExclusive(&g_xl_lock);
+  rawscope_count(RAWSCOPE_GROWN);
 }
 
 /* The stronger first segment, only for a server the usual way did not open
@@ -777,6 +805,9 @@ static int grow_again(const uint8_t *pkt, int len, int ihl, int tcphl, int poff,
     send_fake(pkt, len, ihl, tcphl, poff, &pi, decoy_ttl_for(daddr), addr);
   for (int i = 0; i < ns; i++) raw_send(segs[i].data, segs[i].len, addr);
   rawscope_count(RAWSCOPE_GROW_AGAIN);
+  AcquireSRWLockExclusive(&g_xl_lock);
+  rawscope_rec_again(pkt + 16, 4, sport, seq, now_ms());
+  ReleaseSRWLockExclusive(&g_xl_lock);
   return 1;
 }
 
@@ -786,7 +817,7 @@ static int grow_again(const uint8_t *pkt, int len, int ihl, int tcphl, int poff,
  * other techniques' own parts (fakedsplit, seqovl) are left out here: the cut
  * stands in for them. Returns 1 when it went out, 0 to send it as it is. */
 static int handle_big(const uint8_t *pkt, int len, int ihl, int tcphl, int poff,
-                      const proto_info *pi, int decoy, const WINDIVERT_ADDRESS *addr) {
+                      const proto_info *pi, int decoy, int way, const WINDIVERT_ADDRESS *addr) {
   static tcpdpi_seg segs[TCPDPI_BIG_SEGS], fakes[TCPDPI_BIG_SEGS];   /* the packet loop's alone */
   static uint8_t pay[TCPDPI_BIG_MAX + 256];
   int plen = len - poff, ns = 0, nf = 0, grown = 0;
@@ -795,7 +826,7 @@ static int handle_big(const uint8_t *pkt, int len, int ihl, int tcphl, int poff,
   uint16_t sport = (uint16_t)((pkt[ihl] << 8) | pkt[ihl + 1]), dport = (uint16_t)((pkt[ihl + 2] << 8) | pkt[ihl + 3]);
   int otl = pkt[8] ? pkt[8] : 64;
   int cuts[2], nc = tcpdpi_split_points(pkt + poff, plen, pi->host_off, pi->host_len, cuts);
-  if (g_cfg.tlsrec && pi->kind == PROTO_TLS && nc > 0 && cuts[nc - 1] > 5 && grow_fits(pkt, ihl, poff, plen) &&
+  if (g_cfg.tlsrec && pi->kind == PROTO_TLS && nc > 0 && cuts[nc - 1] > 5 && grow_fits(pkt, ihl, way) &&
       tcpdpi_build_big4(segs, TCPDPI_BIG_SEGS, &ns, pkt, ihl, pkt + ihl, tcphl, g_ipid, seq, otl,
                         pkt + poff, plen, NULL, 0, cuts[nc - 1], 0)) {
     grown = xl_begin(saddr, daddr, sport, dport, seq, pkt + poff, cuts[nc - 1]);
@@ -819,17 +850,18 @@ static int handle_big(const uint8_t *pkt, int len, int ihl, int tcphl, int poff,
     }
   }
   for (int i = 0; i < ns; i++) raw_send(segs[i].data, segs[i].len, addr);
-  if (grown) rawscope_count(RAWSCOPE_GROWN);
+  if (grown) grew(pkt, ihl, decoy);
   rawscope_count(RAWSCOPE_BIG);
   return 1;
 }
 
 /* Handle an outbound ClientHello / first request. decoy is 0 for a server in
- * the no-decoy table: then only the cut is sent. Returns 1 if the original
- * was consumed (do not re-inject it), 0 if it must be re-injected unchanged. */
+ * the no-decoy table: then only the cut is sent; way: how the record goes
+ * (rec_way). Returns 1 if the original was consumed (do not re-inject it), 0
+ * if it must be re-injected unchanged. */
 static int handle_outbound(const uint8_t *pkt, int len, int ihl, int tcphl, int poff,
-                           const proto_info *pi, int decoy, const WINDIVERT_ADDRESS *addr) {
-  if (len > TCPDPI_WIRE_MAX) return handle_big(pkt, len, ihl, tcphl, poff, pi, decoy, addr);
+                           const proto_info *pi, int decoy, int way, const WINDIVERT_ADDRESS *addr) {
+  if (len > TCPDPI_WIRE_MAX) return handle_big(pkt, len, ihl, tcphl, poff, pi, decoy, way, addr);
   int plen = len - poff;
   uint32_t daddr = rd32be(pkt + 16);
   uint32_t seq = rd32be(pkt + ihl + 4);
@@ -841,7 +873,7 @@ static int handle_outbound(const uint8_t *pkt, int len, int ihl, int tcphl, int 
    * grows the connection by five bytes, tracked in the translation table; the
    * loop shifts its later segments. Falls through to the cut if it cannot be
    * built or tracked. */
-  if (g_cfg.tlsrec && pi->kind == PROTO_TLS && pi->host_off >= 1 && grow_fits(pkt, ihl, poff, plen)) {
+  if (g_cfg.tlsrec && pi->kind == PROTO_TLS && pi->host_off >= 1 && grow_fits(pkt, ihl, way)) {
     int cuts[2], nc = tcpdpi_split_points(pkt + poff, plen, pi->host_off, pi->host_len, cuts);
     int cut = nc >= 2 ? cuts[1] : (nc == 1 ? cuts[0] : 0);
     tcpdpi_seg segs[2]; int ns = 0;
@@ -856,7 +888,7 @@ static int handle_outbound(const uint8_t *pkt, int len, int ihl, int tcphl, int 
       g_ipid = (uint16_t)(g_ipid + 2);
       if (decoy) send_fake(pkt, len, ihl, tcphl, poff, pi, decoy_ttl_for(daddr), addr);
       for (int i = 0; i < ns; i++) raw_send(segs[i].data, segs[i].len, addr);
-      rawscope_count(RAWSCOPE_GROWN);
+      grew(pkt, ihl, decoy);
       return 1;                          /* the original is replaced by the two records */
     }
   }
@@ -1294,6 +1326,7 @@ int raw_windows_start(const raw_config *cfg) {
   rawscope_nodecoy_reset();
   rawscope_http_reset();
   rawscope_escalate_reset();
+  rawscope_rec_reset_all();
   if (load_windivert() != 0) return -1;
   int had = life_lock();
   if (g_over) { life_unlock(had); return 0; }   /* stopped before it began */
@@ -1361,6 +1394,13 @@ int raw_windows_start(const raw_config *cfg) {
       if (ihl >= 20 && (int)len >= ihl + 20) {
         const uint8_t *tcp = pkt + ihl;
         rawscope_count(RAWSCOPE_TCP_SEEN);
+        /* A reset before any answer: the word on how the ClientHello went
+         * (rawscope.h, "the TLS record in two"), dropped below or not. */
+        if (g_cfg.tlsrec == 1 && (tcp[13] & 0x04)) {
+          AcquireSRWLockExclusive(&g_xl_lock);
+          rawscope_rec_reset(pkt + 12, 4, (uint16_t)((tcp[2] << 8) | tcp[3]), rd32be(tcp + 4), now_ms());
+          ReleaseSRWLockExclusive(&g_xl_lock);
+        }
         if (g_cfg.drop_rst && (tcp[13] & 0x04) && tcpdpi_is_injected_rst4(pkt, (int)len)) {
           if (rawscope_touched(pkt + 12, 4, now_ms())) {
             rawscope_count(RAWSCOPE_RST_DROPPED);
@@ -1377,9 +1417,15 @@ int raw_windows_start(const raw_config *cfg) {
         int tcphl = ((tcp[12] >> 4) & 0x0f) * 4;
         uint16_t sport = (uint16_t)((tcp[0] << 8) | tcp[1]);
         if (sport == 443 && tcphl >= 20 && ihl + tcphl < (int)len &&
-            alert_from_server(rd32be(pkt + 12), pkt[8]))
-          rawscope_decoy_hurt_in(pkt + 12, 4, sport, (uint16_t)((tcp[2] << 8) | tcp[3]),
-                                 pkt + ihl + tcphl, (int)len - ihl - tcphl, now_ms());
+            alert_from_server(rd32be(pkt + 12), pkt[8])) {
+          uint16_t to = (uint16_t)((tcp[2] << 8) | tcp[3]);
+          rawscope_decoy_hurt_in(pkt + 12, 4, sport, to, pkt + ihl + tcphl, (int)len - ihl - tcphl, now_ms());
+          if (g_cfg.tlsrec == 1) {
+            AcquireSRWLockExclusive(&g_xl_lock);
+            rawscope_rec_back(pkt + 12, 4, to, 0, pkt + ihl + tcphl, (int)len - ihl - tcphl, 0, now_ms());
+            ReleaseSRWLockExclusive(&g_xl_lock);
+          }
+        }
         /* "400" to a plain request that carried a decoy: the same, noted. */
         if (sport == 80 && tcphl >= 20 && ihl + tcphl < (int)len)
           rawscope_http_hurt_in(pkt + 12, 4, (uint16_t)((tcp[2] << 8) | tcp[3]),
@@ -1457,6 +1503,20 @@ int raw_windows_start(const raw_config *cfg) {
     int poff = ihl + tcphl;
     int plen = (int)len - poff;
 
+    /* The client giving up on a handshake whose ClientHello carried a decoy:
+     * noted, and the packet goes on. Before a grown connection's numbers are
+     * shifted: this goes by the client's own. */
+    if (plen > 0 && pkt[ihl + 2] == (443 >> 8) && pkt[ihl + 3] == (443 & 0xff)) {
+      rawscope_decoy_hurt_out(pkt + 16, 4, 443, (uint16_t)((pkt[ihl] << 8) | pkt[ihl + 1]),
+                              rd32be(pkt + ihl + 4), pkt + poff, plen, now_ms());
+      /* The rest of a ClientHello, sent again unanswered (rawscope.h). */
+      if (g_cfg.tlsrec == 1) {
+        AcquireSRWLockExclusive(&g_xl_lock);
+        rawscope_rec_sent(pkt + 16, 4, (uint16_t)((pkt[ihl] << 8) | pkt[ihl + 1]), rd32be(pkt + ihl + 4), rd32be(pkt + ihl + 8), now_ms());
+        ReleaseSRWLockExclusive(&g_xl_lock);
+      }
+    }
+
     /* tlsrec: shift a later outbound segment's sequence for a connection whose
      * ClientHello record we grew (the ClientHello itself has no entry yet, so it
      * falls through to the desync below), and forget the connection on FIN/RST. */
@@ -1477,9 +1537,6 @@ int raw_windows_start(const raw_config *cfg) {
       uint16_t sport = (uint16_t)((pkt[ihl] << 8) | pkt[ihl + 1]);
       uint16_t dport = (uint16_t)((pkt[ihl + 2] << 8) | pkt[ihl + 3]);
       uint32_t seq = rd32be(pkt + ihl + 4);
-      /* The client giving up on a handshake whose ClientHello carried a
-       * decoy: noted, and the packet goes on unchanged below. */
-      if (dport == 443) rawscope_decoy_hurt_out(pkt + 16, 4, dport, sport, seq, pkt + poff, plen, now);
       proto_info pi;
       proto_inspect(pkt + poff, (size_t)plen, &pi);
       if (pi.kind != PROTO_UNKNOWN) {
@@ -1505,9 +1562,13 @@ int raw_windows_start(const raw_config *cfg) {
          * (rawscope.h, "escalate"). Any other server, or one the decoy
          * upsets (no decoy), goes on below exactly as before. */
         rawscope_escalate_drain(now);   /* the app's cut servers, taken in here (rawscope.h) */
-        if (strong_fits(&pi, dport, pkt, ihl) && rawscope_escalate_first(pkt + 16, 4, dport, sport, seq, decoy, now))
+        /* A name this network stops in one record goes in two first: the
+         * stronger way is one record too. */
+        int way = dport == 443 ? rec_way(pkt, ihl, poff, plen, &pi, now) : RAWSCOPE_REC_WHOLE;
+        if (way != RAWSCOPE_REC_STOPPED && strong_fits(&pi, dport, pkt, (int)len, ihl) &&
+            rawscope_escalate_first(pkt + 16, 4, dport, sport, seq, decoy, now))
           handled = send_strong(pkt, (int)len, ihl, tcphl, poff, &pi, &addr);
-        if (!handled) handled = handle_outbound(pkt, (int)len, ihl, tcphl, poff, &pi, decoy, &addr);
+        if (!handled) handled = handle_outbound(pkt, (int)len, ihl, tcphl, poff, &pi, decoy, way, &addr);
       }
     }
     if (!handled) { UINT s = 0; p_Send(g_hook, pkt, len, &s, &addr); } /* real packet */

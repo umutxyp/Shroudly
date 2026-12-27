@@ -197,9 +197,10 @@ int tcpdpi_build_seqovl4(uint8_t *dst, size_t dstcap,
                          const uint8_t *real, int real_len,
                          int overlap, uint8_t pattern) {
   if (overlap < 1 || real_len < 1 || !real) return 0;
+  if (ihl < 20 || tcphl < 20 || ihl > 60 || tcphl > 60) return 0;
+  int room = TCPDPI_SEG_MAX - ihl - tcphl;
+  if (overlap > room || real_len > room - overlap) return 0;   /* (their sum could overflow) */
   int paylen = overlap + real_len;
-  if (ihl < 20 || tcphl < 20) return 0;
-  if (ihl + tcphl + paylen > TCPDPI_SEG_MAX) return 0;
   uint8_t pay[TCPDPI_SEG_MAX];
   memset(pay, pattern, (size_t)overlap);
   memcpy(pay + overlap, real, (size_t)real_len);
@@ -768,6 +769,9 @@ int tcpdpi_build_strong4(tcpdpi_seg *segs, int cap, int *nsegs, int *ts_used,
                          const uint8_t *decoy, int decoy_len, int decoy_ttl, int repeats) {
   if (!segs || !nsegs || !real || !decoy || decoy_len < 1 || real_len < 2) return 0;
   if (repeats < 1 || repeats > TCPDPI_STRONG_REPEATS || cap < repeats + 2) return 0;
+  /* A first segment larger than a packet (tcpdpi_build_big4) would leave as
+   * one no network card sends. */
+  if (ihl + tcphl + real_len > TCPDPI_WIRE_MAX) return 0;
   int ts = tcpdpi_ts_offset(tcp_tmpl, tcphl) >= 0;
   /* The real parts first: if they cannot be built, nothing is sent at all. */
   tcpdpi_seg *a = &segs[repeats], *b = &segs[repeats + 1];

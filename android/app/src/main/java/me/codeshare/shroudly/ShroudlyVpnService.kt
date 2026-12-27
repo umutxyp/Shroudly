@@ -1400,6 +1400,7 @@ class ShroudlyVpnService : VpnService() {
             }
             is EngineEvent.UdpFull -> log(ev.line)
             is EngineEvent.UdpMute -> logSite(ev.line)
+            is EngineEvent.UdpAsk -> logSite(ev.line)
             is EngineEvent.FallbackSkip -> if (ev.host.isNotEmpty()) logSite(ev.line)
             is EngineEvent.UpstreamUdp -> log(ev.line)
             is EngineEvent.Error -> log("engine: ${ev.message}")
@@ -1818,7 +1819,7 @@ class ShroudlyVpnService : VpnService() {
         // Under lockdown, Stop asks first in the window (with Shroudly off
         // there apps have no internet at all, MainActivity.confirmStop).
         val stop = if (Protection.lockdown) PendingIntent.getActivity(
-            this, 4, Intent(this, HomeActivity::class.java).putExtra(MainActivity.EXTRA_CONFIRM_STOP, true)
+            this, 4, Asked.window(this).putExtra(MainActivity.EXTRA_CONFIRM_STOP, true)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         ) else stopIntent

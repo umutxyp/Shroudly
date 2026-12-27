@@ -163,24 +163,53 @@ function isResolvable(h) { return !!dnsResolve(h); }
 function weekdayRange() { return true; } function dateRange() { return true; } function timeRange() { return true; }
 `;
 
+/* What a PAC file may ask, answered from what is written into its world as
+ * text before each question (see pacFunction). */
+const PAC_HOST = `
+var __dns = Object.create(null), __ip = '127.0.0.1';
+function dnsResolve(h) { h = String(h); return /^\\d+\\.\\d+\\.\\d+\\.\\d+$/.test(h) ? h : (__dns[h] || null); }
+function myIpAddress() { return __ip; }
+Object.defineProperty(Error, 'prepareStackTrace', { value: undefined, writable: false, configurable: false });
+`;
+
+function myIp() {
+  for (const l of Object.values(os.networkInterfaces())) for (const a of l || []) if (a.family === 'IPv4' && !a.internal) return a.address;
+  return '127.0.0.1';
+}
+
+/* A text (or null) as it is written into a program: JSON, without the few
+ * characters that are plain in JSON and mean something in code. */
+function asCode(x) {
+  return JSON.stringify(x === undefined ? null : x)
+    .replace(/[<>\u0000-\u001f\u007f\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+}
+
 const pacCache = new Map();   // url → { at, fn }
 async function pacFunction(url, fetchDirect) {
   const c = pacCache.get(url);
   if (c && Date.now() - c.at < 5 * 60 * 1000) return c.fn;
-  const text = await fetchDirect(url);
-  // A sandbox of its own, with nothing of Node's in it, and a time limit.
+  const text = String(await fetchDirect(url));
+  // A PAC file is a program from somewhere else, and node:vm alone is no
+  // wall: anything of Node's own that gets in there (a function, an object,
+  // an error one of them threw) leads back out to all of Node. So nothing
+  // does: a world with a global of its own, no eval, no import (its error is
+  // Node's); what the file may know goes in as text, and what comes out is
+  // looked at only once it is known to be text.
+  if (/\bimport\s*[(./]/.test(text)) throw new Error('the proxy file (PAC) is not one Shroudly runs');
+  const ctx = vm.createContext(Object.create(null), { codeGeneration: { strings: false, wasm: false }, microtaskMode: 'afterEvaluate' });
+  const run = (code) => {
+    let v;
+    try { v = vm.runInContext(code, ctx, { timeout: 1000 }); } catch { throw new Error('the proxy file (PAC) could not be run'); }
+    return typeof v === 'string' ? v : '';
+  };
+  run(`${PAC_LIB}${PAC_HOST}__ip = ${asCode(myIp())};`);
+  run(text);
   const resolved = new Map();
-  const ctx = vm.createContext({
-    dnsResolve: (h) => (resolved.has(h) ? resolved.get(h) : null),
-    myIpAddress: () => { for (const l of Object.values(os.networkInterfaces())) for (const a of l || []) if (a.family === 'IPv4' && !a.internal) return a.address; return '127.0.0.1'; },
-  });
-  vm.runInContext(PAC_LIB + text, ctx, { timeout: 1000 });
   const fn = async (u, host) => {
     if (!netmod.isIP(host) && !resolved.has(host)) {
       resolved.set(host, await new Promise((r) => dns.lookup(host, { family: 4 }, (e, a) => r(e ? null : a))));
     }
-    ctx.__u = u; ctx.__h = host;
-    return String(vm.runInContext('FindProxyForURL(__u, __h)', ctx, { timeout: 1000 }) || 'DIRECT');
+    return run(`__ip = ${asCode(myIp())}; __dns[${asCode(String(host))}] = ${asCode(resolved.get(host))}; (function (r) { return typeof r === 'string' ? r : ''; })(FindProxyForURL(${asCode(String(u))}, ${asCode(String(host))}))`).slice(0, 4096) || 'DIRECT';
   };
   pacCache.set(url, { at: Date.now(), fn });
   return fn;

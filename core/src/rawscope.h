@@ -122,11 +122,13 @@ int rawscope_decoy_hurt_in(const uint8_t *raddr, int alen, uint16_t rport, uint1
  *   - a request the TCP stack sends again, unanswered, goes the next milder
  *     way each time: decoy and cut, then the cut alone, then exactly as the
  *     program wrote it. A way that worked where the milder start had failed
- *     (the same connection goes on to its next request) is used for that
- *     server at once for RAWSCOPE_HTTP_TTL_MS.
+ *     (the same connection goes on to its next request, or it is not sent
+ *     again for RAWSCOPE_HTTP_CALM_MS and the server is asked on another
+ *     connection) is used for that server at once for RAWSCOPE_HTTP_TTL_MS.
  * A server that answers is never treated differently from before. */
 #define RAWSCOPE_HTTP_CAP     256
 #define RAWSCOPE_HTTP_TTL_MS  600000 /* 10 minutes, renewed while in use */
+#define RAWSCOPE_HTTP_CALM_MS 3000   /* not sent again for this long: it got through */
 enum { RAWSCOPE_HTTP_USUAL = 0, RAWSCOPE_HTTP_CUT = 1, RAWSCOPE_HTTP_ASIS = 2 };
 
 void rawscope_http_reset(void);
@@ -228,6 +230,76 @@ int  rawscope_escalate_drain(uint64_t now_ms);   /* returns how many were taken 
  * were consumed: up to and including the last newline. */
 int  rawscope_escalate_lines(const char *buf, int len);
 
+/* ── the TLS record in two: for whom ─────────────────────────────────────
+ * tlsrec sends a ClientHello in two TLS records, for a filter that puts the
+ * stream back together and then reads the name in one record (issue #48). It
+ * is legal, and most servers take it, but not all: of 245 well-known names
+ * tried (2026-12), 45 did not, among them every Microsoft and Xbox sign-in,
+ * Outlook, Teams, OneDrive, Windows Update and the big banks. Some answer
+ * with an alert, some close, some acknowledge it and then never say a word.
+ * With every ClientHello cut (2.7.2 to 2.7.21) a program outside the app's
+ * proxy could not reach them at all while Advanced mode ran (issue #183).
+ *
+ * So a record is cut in two only for a name that needs it:
+ *   - one of the services networks block (families.h), from its first
+ *     connection on;
+ *   - a name this network was seen to stop: a reset before any answer
+ *     (rawscope_rec_reset), or the same part of a ClientHello sent three
+ *     times unanswered. Not only its first segment: a browser's takes two,
+ *     and a filter that puts the stream back together lets the first one
+ *     through (the server acknowledges it) and stops the one that completes
+ *     the name's record. Its next connections go in two records, before the
+ *     stronger way is tried.
+ * Any other name keeps its one record, with the decoy and the TCP cut as
+ * ever. A name whose two records come to nothing (an alert to a hello
+ * without a decoy, a close or a reset with nothing said, silence for
+ * RAWSCOPE_REC_QUIET_MS after the server acknowledged all of it, three sends
+ * unanswered) goes back to one record for RAWSCOPE_REC_WHOLE_MS, unless
+ * two records opened it in the last RAWSCOPE_REC_TOOK_MS: then it was a bad
+ * moment, not the server. If the network stops the one record too, it is two
+ * again: neither is ever final.
+ *
+ * By name, not by address: these servers sit on addresses that change from
+ * one question to the next. ways: 0 whole, 1 in two (a service of the list),
+ * 2 in two (this network stopped it whole). Numbers are the client's own
+ * (before any shift). The packet thread's alone on Linux; on Windows the
+ * grown connections' hook calls in as well: under one lock there. */
+#define RAWSCOPE_REC_CAP       256
+#define RAWSCOPE_REC_FLOWS     256
+#define RAWSCOPE_REC_SPLIT_MS  43200000  /* 12 hours, renewed each time it opens */
+#define RAWSCOPE_REC_WHOLE_MS  1800000   /* 30 minutes */
+#define RAWSCOPE_REC_TOOK_MS   600000    /* 10 minutes */
+#define RAWSCOPE_REC_QUIET_MS  1500
+enum { RAWSCOPE_REC_WHOLE = 0, RAWSCOPE_REC_LISTED = 1, RAWSCOPE_REC_STOPPED = 2 };
+
+void rawscope_rec_reset_all(void);
+/* A name of the services networks block (families.h), or under one. */
+int  rawscope_rec_listed(const char *name);
+/* A ClientHello for `name` about to go out: how its record is to go. seq and
+ * ack are its segment's numbers, end the number right after its record
+ * (rawscope_tls_next_seq). Also where an earlier connection to the name that
+ * got no answer is noticed, and this one's own third send. */
+int  rawscope_rec_way(const uint8_t *raddr, int alen, uint16_t lport, uint32_t seq, uint32_t ack,
+                      uint32_t end, const char *name, uint64_t now_ms);
+/* Any segment with data the client sends to port 443, with its own numbers
+ * (before any shift): the later parts of a ClientHello, sent again and again
+ * while the server has said nothing (ack is still the one the first part
+ * went out with), are the word on it as the first part is. */
+void rawscope_rec_sent(const uint8_t *raddr, int alen, uint16_t lport, uint32_t seq, uint32_t ack, uint64_t now_ms);
+/* That ClientHello's record went in two (decoy: a decoy went ahead of it). */
+void rawscope_rec_cut(const uint8_t *raddr, int alen, uint16_t lport, int decoy, uint64_t now_ms);
+/* It was sent again, in two as before. */
+void rawscope_rec_again(const uint8_t *raddr, int alen, uint16_t lport, uint32_t seq, uint64_t now_ms);
+/* A segment from the server on a connection whose record went in two: its
+ * acknowledgement (as the client knows the numbers), its payload, fin. */
+void rawscope_rec_back(const uint8_t *raddr, int alen, uint16_t lport, uint32_t ack,
+                       const uint8_t *p, int plen, int fin, uint64_t now_ms);
+/* A reset from the server's side (or a filter's), seq its number: before any
+ * answer it is the word on how the ClientHello went. */
+void rawscope_rec_reset(const uint8_t *raddr, int alen, uint16_t lport, uint32_t seq, uint64_t now_ms);
+/* The program ended the connection. */
+void rawscope_rec_over(const uint8_t *raddr, int alen, uint16_t lport, uint64_t now_ms);
+
 /* ── counters ────────────────────────────────────────────────────────────
  * Bumped by the packet thread, read by whoever reports them (the supervise
  * thread at stop), so they are atomic. */
@@ -257,6 +329,8 @@ enum {
   RAWSCOPE_HTTP_MILDER,  /* plain requests sent again a milder way, unanswered before */
   RAWSCOPE_GROW_AGAIN,   /* a grown first segment, or a part of it, sent again the same way */
   RAWSCOPE_BIG,          /* first segments larger than a packet, cut into packets (tcpdpi_build_big4) */
+  RAWSCOPE_REC_NEEDED,   /* names this network stopped whole: in two records from then on */
+  RAWSCOPE_REC_REFUSED,  /* names whose two records came to nothing: whole again */
   RAWSCOPE_NCOUNTERS
 };
 void          rawscope_count(int which);
@@ -269,7 +343,7 @@ void          rawscope_counters_reset(void);
  *    "dns_answered":N,"dns_passed":N,"grown":N,"decoy_named":N,
  *    "escalated":N,"strong":N,"strong_ts":N,"cut_asked":N,"grow_split":N,"grow_own":N,
  *    "tcp_seen":N,"grow_seen":N,"http_milder":N,"grow_again":N,
- *    "big":N}
+ *    "big":N,"rec_needed":N,"rec_refused":N}
  * ("desynced" counts every first segment the engine cut or decoyed, the
  * no-decoy and the stronger ones included.)
  * Returns its length, or 0 when it does not fit cap. */

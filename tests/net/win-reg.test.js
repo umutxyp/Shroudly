@@ -115,6 +115,40 @@ const exitErr = (status) => Object.assign(new Error('Command failed'), { status 
     t.ok(err && err.code === 'ETIMEDOUT' && !WinReg.slow(), 'no engine to ask: the error as before');
     WinReg._setHooks({ ...hooks });
   }
+  // "reg export" that got no answer is not a key that is not there
+  // (link-handlers.js): the engine is asked, and when it does not answer
+  // either, that is said.
+  {
+    const LH = require(path.join(ROOT, 'electron', 'link-handlers.js'));
+    const key = 'HKEY_CURRENT_USER\\Software\\Classes\\roblox';
+    const LIST = `\r\n${key}\r\n    (Default)    REG_SZ    URL:roblox\r\n`;
+    const late = () => Object.assign(new Error('ETIMEDOUT'), { status: null, signal: 'SIGTERM', code: 'ETIMEDOUT' });
+    const no = () => Object.assign(new Error('Command failed'), { status: 1 });
+    const make = (reg, eng) => {
+      const both = (file, args) => { calls.push([path.basename(file), ...args]); return (WinReg.isReg(file) ? reg : eng)(args); };
+      return {
+        core,
+        execFileSync: both,
+        execFile(file, args, o, cb) { let v; try { v = both(file, args); } catch (e) { const a = e.status === 1 ? Object.assign(new Error(e.message), { code: 1 }) : Object.assign(new Error(e.message), { killed: true, signal: 'SIGTERM', code: null }); setImmediate(() => cb(a, '', '')); return; } setImmediate(() => cb(null, v, '')); },
+      };
+    };
+    const name = (m) => { const v = m && LH.val(m, key, ''); return v ? v.data : m; };
+    WinReg._setHooks(make(() => { throw late(); }, () => LIST));
+    calls.length = 0;
+    const one = name(LH.realIo.readSync(key));
+    t.ok(one === 'URL:roblox' && !calls.some((c) => c[1] === '--reg' && c[2] === 'export'), 'reg export got no answer: read through the engine at once, not taken for "there is no such key"');
+    WinReg._setHooks(make(() => { throw late(); }, () => LIST));
+    t.ok(name(await LH.realIo.read(key)) === 'URL:roblox', 'the same without blocking');
+    WinReg._setHooks(make(() => { throw no(); }, () => LIST));
+    calls.length = 0;
+    t.ok(LH.realIo.readSync(key) === null && (await LH.realIo.read(key)) === null && calls.length === 2, 'reg.exe that says no: not there, and nobody else asked');
+    WinReg._setHooks(make(() => { throw late(); }, () => { throw late(); }));
+    let a = null; let b = null;
+    try { LH.realIo.readSync(key); } catch (e) { a = e; }
+    try { await LH.realIo.read(key); } catch (e) { b = e; }
+    t.ok(a && b, 'nobody answers: an error, so nothing is written over what could not be read');
+    WinReg._setHooks({ ...hooks });
+  }
   // `reg import` (the Store apps' record): the engine takes one change at a
   // time, so each line of the file goes as its own.
   {

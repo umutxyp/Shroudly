@@ -107,7 +107,15 @@ void proto_inspect(const uint8_t *buf, size_t len, proto_info *out) {
   if (len == 0) return;
   if (buf[0] == 0x16) parse_tls(buf, len, out);
   else parse_http(buf, len, out);
-  for (char *c = out->host; *c; c++) *c = (char)tolower((unsigned char)*c);
+  for (char *c = out->host; *c; c++) {
+    unsigned char ch = (unsigned char)*c;
+    /* No name has a control character, a space, a quote or a backslash in it,
+     * and this one goes into requests to a proxy and into the log's lines:
+     * then it is no name. Where it lies (host_off) stays: the cut still
+     * goes there. */
+    if (ch <= 0x20 || ch == 0x7f || ch == '"' || ch == '\\') { out->host[0] = 0; break; }
+    *c = (char)tolower(ch);
+  }
 }
 
 /* ───────── decoy names ───────── */

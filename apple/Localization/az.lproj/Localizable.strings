@@ -301,7 +301,7 @@
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Düzəldildi: “Yalnız siyahıdakı saytlar” açıq olanda sayt artıq bütün xidmətini gətirir. roblox.com indi Roblox-un fayllarının saxlandığı rbxcdn.com ünvanını da əhatə edir.\nÖz serveriniz: Serveri itmiş bağlantı özü bağlanır və tətbiq yenidən qoşula bilir.";
+"whatsNewApple" = "Oyunlar və səsli zənglər: Şəbəkə tətbiqin serverinə göndərdiyi ilk mesajı səssizcə atırsa, Shroudly indi növbətini başqa yolla göndərir. Onsuz da işləyən bağlantılar olduğu kimi qalır.\nSeçdiyin DNS serveri: cavabın ortasında dayansa, Shroudly artıq gözləmir və öz serverlərindən soruşur.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";

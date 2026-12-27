@@ -304,4 +304,13 @@ class OwnServerTest {
         org.junit.Assert.assertEquals("silent", OwnServer.localIf("silent", "203.0.113.5"))
         org.junit.Assert.assertEquals(R.string.ownServerWhyLocal, OwnServer.whyRes("local"))
     }
+
+    /* A user name or password has 255 bytes in SOCKS5, not 255 letters. */
+    @Test
+    fun theUserIsCountedInBytes() {
+        fun u(n: Int) = "%C3%BC".repeat(n)
+        org.junit.Assert.assertEquals("user", OwnServer.parse("socks5://${u(130)}:p@1.2.3.4:1080").error)
+        org.junit.Assert.assertEquals("user", OwnServer.parse("socks5://u:${u(130)}@1.2.3.4:1080").error)
+        org.junit.Assert.assertEquals("ü".repeat(120), OwnServer.parse("socks5://${u(120)}:p@1.2.3.4:1080").link?.user)
+    }
 }

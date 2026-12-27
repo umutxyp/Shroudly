@@ -108,7 +108,7 @@ function installed(kind = 'player') { return installs(process.platform, kind).le
  * mode has the link go through Shroudly (link-handlers.js), the program it
  * stands for. */
 const REG_ROOTS = { HKCR: 'HKEY_CLASSES_ROOT', HKCU: 'HKEY_CURRENT_USER', HKLM: 'HKEY_LOCAL_MACHINE' };
-async function handler(kind = 'player', { platform = process.platform, read = (key) => LinkHandlers.realIo.read(key), found = exists } = {}) {
+async function handler(kind = 'player', { platform = process.platform, read = (key) => LinkHandlers.realIo.read(key).catch(() => null), found = exists } = {}) {
   if (platform !== 'win32') return null;
   const link = kindOf(kind).link;
   // Read with "reg export", which writes UTF-16: "reg query" prints in the

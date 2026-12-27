@@ -237,6 +237,19 @@ const readAll = (s, n, ms = 20000) => new Promise((resolve, reject) => {
     const errors = [];
     const user = 'u1'; const pass = 'p-secret';
     const client = await V.startClient(p, { user, pass, ca: Server.CERT, onError: (e) => errors.push(e.why || e.message) });
+    // As many letters as the right ones, but not as many bytes: refused like
+    // any other wrong one (this threw, and took the app's Node part with it).
+    if (k.kind === 'vless' && k.net === 'ws') {
+      const odd = await new Promise((resolve) => {
+        const c = net.connect(client.port, '127.0.0.1', () => c.write(Buffer.from([5, 1, 2])));
+        const u = Buffer.from('ü1'); const w = Buffer.from(pass);
+        let st = 0;
+        c.on('data', (d) => { if (st++ === 0) c.write(Buffer.concat([Buffer.from([1, u.length]), u, Buffer.from([w.length]), w])); else { resolve([...d]); c.destroy(); } });
+        c.on('error', () => resolve(null));
+        setTimeout(() => { c.destroy(); resolve(null); }, 3000);
+      });
+      t.ok(odd && odd[0] === 1 && odd[1] !== 0, `${label}: a user name of as many letters and more bytes: refused, and nothing falls over (${odd})`);
+    }
 
     // An echo: what goes up comes back, in several writes.
     let s = await socks(client.port, 'echo.test', 7, { user, pass });

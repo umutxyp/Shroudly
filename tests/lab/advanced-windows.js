@@ -434,13 +434,17 @@ async function loadAll(label) {
   {
     const before = await speed(BIG);
     const st = path.join(dir, 'status-tlsrec.log');
-    const ch = spawn(engine, buildAdvancedArgs({ fakeTtl: 4, statusFile: st, parentPid: process.pid, platform: 'win32', opts: { tlsrec: true } }),
+    // Every connection (--tlsrec 2), so that any site shows it; the app's own
+    // way, only where it is needed, comes after this.
+    const all = buildAdvancedArgs({ fakeTtl: 4, statusFile: st, parentPid: process.pid, platform: 'win32', opts: { tlsrec: true } });
+    all[all.indexOf('--tlsrec') + 1] = '2';
+    const ch = spawn(engine, all,
       { stdio: 'ignore', windowsHide: true });
     let ex = null;
     ch.on('exit', (code) => { ex = code; });
     const rd = () => { try { return fs.readFileSync(st, 'utf8'); } catch { return ''; } };
     for (let i = 0; i < 150 && !/"raw_ready"/.test(rd()) && ex === null; i++) await sleep(100);
-    if (/"raw_ready"[^\n]*"tlsrec":1/.test(rd())) {
+    if (/"raw_ready"[^\n]*"tlsrec":2/.test(rd())) {
       ok('tlsrec: on');
       await loadAll('tlsrec, a program of its own');
       const after = await speed(BIG);
@@ -509,6 +513,60 @@ async function loadAll(label) {
       } else bad(`tlsrec: no raw_stats at stop: ${rd().slice(-300)}`);
     } else {
       bad(`tlsrec: the engine did not come up with it (exit ${ex}): ${rd().slice(-300)}`);
+      try { ch.kill(); } catch {}
+    }
+  }
+
+  // As the app starts it: a record is cut in two only for a name that needs
+  // it. These servers do not take two (issue #183: 2.7.2 to 2.7.21 left every
+  // program outside the proxy without its Microsoft and Xbox sign-in, Outlook
+  // and Windows Update), and Discord, which networks block, does.
+  {
+    const ONE = ['login.live.com', 'login.microsoftonline.com', 'xsts.auth.xboxlive.com', 'user.auth.xboxlive.com', 'outlook.office365.com', 'fe3.delivery.mp.microsoft.com'];
+    const TWO = ['discord.com', 'gateway.discord.gg'];
+    const shake = (name) => new Promise((res) => {
+      const t0 = Date.now();
+      dnsNode.lookup(name, { family: 4 }, (e, a) => {
+        if (e) { res({ why: e.code }); return; }
+        const s = require('tls').connect({ host: a, port: 443, servername: name });
+        const end = (o) => { s.destroy(); res(o); };
+        s.on('secureConnect', () => end({ ok: true, ms: Date.now() - t0 }));
+        // Its certificate came and is of an authority Node does not know
+        // (Windows Update's is Microsoft's own): it answered, which is all
+        // that is asked here.
+        s.on('error', (x) => end(/CERT|UNABLE_TO_/.test(x.code || '') ? { ok: true, ms: Date.now() - t0 } : { why: x.code || x.message }));
+        s.setTimeout(6000, () => end({ why: 'no answer in 6 s' }));
+      });
+    });
+    const before = {};
+    for (const n of [...ONE, ...TWO]) before[n] = await shake(n);
+    const st = path.join(dir, 'status-needed.log');
+    const ch = spawn(engine, buildAdvancedArgs({ fakeTtl: 4, statusFile: st, parentPid: process.pid, platform: 'win32', opts: { tlsrec: true } }),
+      { stdio: 'ignore', windowsHide: true });
+    let ex = null;
+    ch.on('exit', (code) => { ex = code; });
+    const rd = () => { try { return fs.readFileSync(st, 'utf8'); } catch { return ''; } };
+    for (let i = 0; i < 150 && !/"raw_ready"/.test(rd()) && ex === null; i++) await sleep(100);
+    if (/"raw_ready"[^\n]*"tlsrec":1/.test(rd())) {
+      for (const n of [...ONE, ...TWO]) {
+        if (!before[n].ok) { console.log(`  ..  only where needed: ${n} does not answer here without the engine either (${before[n].why})`); continue; }
+        let r = await shake(n), lost = '';
+        // A packet lost on the runner's own line, not two connections' in a row.
+        if (!r.ok) { lost = `, after one that failed (${r.why})`; await sleep(1000); r = await shake(n); }
+        if (r.ok) ok(`only where needed: ${n} answers a program of its own (${r.ms} ms${lost})`);
+        else bad(`only where needed: ${n}: ${r.why}`);
+      }
+      fs.writeFileSync(`${st}.stop`, '');
+      for (let i = 0; i < 100 && ex === null; i++) await sleep(100);
+      const line = (rd().match(/\{"type":"raw_stats"[^\n]*\}/g) || []).pop();
+      console.log(`  ..  only where needed, at stop: ${line}`);
+      const x = line ? JSON.parse(line) : {};
+      if (Number(x.grown) >= 1 && Number(x.grown) <= 4) ok(`only where needed: Discord's went in two records, nothing else's (grown ${x.grown})`);
+      else bad(`only where needed: grown ${x.grown}`);
+      if (Number(x.rec_refused) === 0) ok('only where needed: no name was sent in two for nothing');
+      else bad(`only where needed: rec_refused ${x.rec_refused}`);
+    } else {
+      bad(`only where needed: the engine did not come up (exit ${ex}): ${rd().slice(-300)}`);
       try { ch.kill(); } catch {}
     }
   }

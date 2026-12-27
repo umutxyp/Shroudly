@@ -52,6 +52,42 @@ const Snowflake = require(path.join(ROOT, 'electron', 'snowflake.js'));
     'a relay is taken only on Tor\'s pattern, over wss');
   t.ok(!/\beval\(|new Function|importScripts|innerHTML|document\.write/.test(js), 'no code made from strings, nothing written into the page');
 
+  // The proxy itself with a browser made of stand-ins: Tor's relay sends and
+  // the person does not take it.
+  {
+    const polls = [];
+    const made = { ws: null, pc: null };
+    class WS { constructor(u) { this.url = u; this.readyState = 0; this.bufferedAmount = 0; this.sent = 0; made.ws = this; setTimeout(() => { this.readyState = 1; if (this.onopen) this.onopen(); }, 5); } send(d) { this.sent += d.byteLength; } close() { this.readyState = 3; if (this.onclose) this.onclose(); } }
+    WS.OPEN = 1;
+    class PC {
+      constructor() { this.iceGatheringState = 'complete'; this.connectionState = 'new'; made.pc = this; }
+      async setRemoteDescription() {} async addIceCandidate() {} async createAnswer() { return { type: 'answer', sdp: 'v=0' }; }
+      async setLocalDescription(d) { this.localDescription = d; if (this.onicecandidate) this.onicecandidate({ candidate: null }); }
+      createDataChannel() { return {}; } async createOffer() { return { type: 'offer', sdp: '' }; } addEventListener() {} close() { this.closed = true; }
+    }
+    const cfg = Snowflake.pageConfig({ nat: 'unrestricted', natAt: Date.now(), test: { broker: 'http://127.0.0.1:5/', relay: 'ws://127.0.0.1:6/', relayPattern: '^127.0.0.1', pollMs: 50 } });
+    const offer = { Status: 'client match', Offer: JSON.stringify({ type: 'offer', sdp: 'v=0' }), NAT: 'unrestricted', RelayURL: 'ws://127.0.0.1:6/' };
+    const fetchStub = async (u) => { polls.push(String(u)); const first = polls.length === 1; const body = /answer/.test(u) ? { Status: 'success' } : first ? offer : { Status: 'no match' }; return { ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body) }; };
+    const sandbox = { window: null, fetch: fetchStub, WebSocket: WS, RTCPeerConnection: PC, URL, AbortController, TextDecoder, TextEncoder, crypto: globalThis.crypto, console, setTimeout, clearTimeout, setInterval, clearInterval, Date, Math, JSON, navigator: { onLine: true }, btoa, atob, performance };
+    sandbox.window = sandbox; sandbox.self = sandbox; sandbox.globalThis = sandbox;
+    const stops = [];
+    sandbox.addEventListener = () => {};
+    sandbox.snowflakeHost = { config: async () => cfg, report: () => {}, onStop: (f) => stops.push(f) };
+    require('vm').runInNewContext(js, sandbox);
+    for (let i = 0; i < 100 && !(made.ws && made.ws.onmessage && made.pc && made.pc.ondatachannel); i++) await new Promise((r) => setTimeout(r, 20));
+    const ch = { readyState: 'open', bufferedAmount: 0, got: 0, send(d) { this.got += d.byteLength; }, close() { this.closed = true; } };
+    made.pc.ondatachannel({ channel: ch });
+    ch.onopen();
+    const mb = new ArrayBuffer(1024 * 1024);
+    for (let i = 0; i < 30; i++) made.ws.onmessage({ data: mb });
+    const flowed = ch.got === 30 * 1024 * 1024 && !made.pc.closed;
+    ch.bufferedAmount = 11 * 1024 * 1024;               // the person takes no more
+    let sent = 0;
+    while (!made.pc.closed && sent < 40) { made.ws.onmessage({ data: mb }); sent++; }
+    t.ok(flowed && made.pc.closed && sent === 11, `30 MB to a person who takes it goes through; one who takes nothing more is let go once 10 MB waits, instead of the memory filling (${sent} MB)`);
+    for (const f of stops) try { f(); } catch {}
+  }
+
   const html = fs.readFileSync(page, 'utf8');
   t.ok(/default-src 'none'; script-src 'self';/.test(html) && /<script src="proxy\.js"><\/script>/.test(html) && !/https?:\/\/[^"]*\.js/.test(html),
     'the page runs its own script only (CSP), none from anywhere else');

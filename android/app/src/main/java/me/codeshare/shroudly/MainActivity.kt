@@ -374,19 +374,20 @@ open class MainActivity : Activity() {
         // The channels' names follow the language, also after a per-app
         // language change (which recreates this window).
         ShroudlyVpnService.channels(this)
-        if (savedInstanceState == null) {
-            handleStart(intent)
-            handleInstall(intent)
-            handleConfirmStop(intent)
-            handleStoreCard(intent)
-            handleUpdate(intent)
-        }
+        if (savedInstanceState == null) handleAsked(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         intent.getStringExtra(Chrome.EXTRA_TAB)?.let { n -> Chrome.Tab.values().firstOrNull { it.name == n } }?.let { showTab(it) }
+        handleAsked(intent)
+    }
+
+    /* What the window was opened to do, when Shroudly itself opened it
+     * (Asked): any app can open it, none can have it do these. */
+    private fun handleAsked(intent: Intent?) {
+        if (!Asked.byUs(this, intent)) return
         handleStart(intent)
         handleInstall(intent)
         handleConfirmStop(intent)

@@ -426,7 +426,7 @@
     <string name="upload">Tải lên</string>
     <string name="uptime">Thời gian chạy</string>
     <string name="versionLabel">Phiên bản {version}</string>
-    <string name="whatsNewAndroid">Đã sửa: với “Chỉ các trang trong danh sách”, một trang giờ kéo theo toàn bộ dịch vụ của nó. roblox.com giờ bao gồm cả rbxcdn.com, nơi Roblox lưu các tệp của mình.\nMáy chủ riêng: Kết nối mà máy chủ đã mất sẽ tự kết thúc, để ứng dụng có thể kết nối lại.</string>
+    <string name="whatsNewAndroid">Trò chơi và cuộc gọi thoại: khi mạng âm thầm bỏ tin đầu tiên ứng dụng gửi đến máy chủ, Shroudly nay gửi tin tiếp theo bằng cách khác. Những kết nối vốn đã hoạt động vẫn giữ nguyên.\nMáy chủ DNS bạn chọn: nếu nó dừng giữa chừng khi trả lời, Shroudly thôi chờ và hỏi máy chủ của chính mình.</string>
     <string name="whatsNewOk">Đã hiểu</string>
     <string name="whatsNewTitle">Có gì mới trong {version}</string>
     <string name="youAreIn">Bạn ở đây</string>

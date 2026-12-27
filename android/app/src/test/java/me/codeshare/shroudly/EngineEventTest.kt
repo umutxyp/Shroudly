@@ -24,6 +24,13 @@ class EngineEventTest {
             (EngineEvent.parse("""{"type":"udp_mute","host":"2001:db8::7","port":443,"sent":5,"secs":5,"server":1}""") as EngineEvent.UdpMute).line)
     }
 
+    /* A first question that needed asking anew (core/src/engine.c, udp_ask). */
+    @Test
+    fun udpAsk() {
+        val ev = EngineEvent.parse("""{"type":"udp_ask","host":"192.0.2.7","port":3478,"way":1}""")
+        assertEquals("UDP to 192.0.2.7:3478: answered once asked again from a new port (a game, a call); this network's next ones start that way", (ev as EngineEvent.UdpAsk).line)
+    }
+
     @Test
     fun ready() {
         assertEquals(EngineEvent.Ready(41234, 27), EngineEvent.parse("""{"type":"ready","port":41234,"techniques":27}"""))

@@ -328,6 +328,44 @@ function ssUdpEcho(method, password) {
     await server.close();
   }
 
+  // One that says where to a byte at a time, or never finishes, or goes on
+  // sending nonsense: let go after a while however busy it keeps itself. And
+  // random bytes do not fill the list of connections seen.
+  {
+    const method = 'chacha20-ietf-poly1305';
+    const seen = [];
+    const real = SS.SaltLog.prototype.seen;
+    SS.SaltLog.prototype.seen = function (s) { seen.push(s); return real.call(this, s); };
+    const server = await SS.startServer({ host: '127.0.0.1', method, password: 'right', dial, helloMs: 600, silentMs: 900 });
+    const drip = (bytes, every, ms) => new Promise((resolve) => {
+      const s = net.connect(server.port, '127.0.0.1');
+      const t0 = Date.now();
+      let i = 0; let iv = null;
+      const done = (v) => { clearInterval(iv); s.destroy(); resolve(v); };
+      s.on('error', () => {});
+      s.on('data', () => {});
+      s.on('close', () => done(Date.now() - t0));
+      iv = setInterval(() => { if (Date.now() - t0 > ms) { done(null); return; } if (!s.destroyed) s.write(bytes(i++)); }, every);
+    });
+    const good = new SS.Encoder(method, SS.masterKey('right', 32)).encode(SS.encodeTarget('127.0.0.1', webPort));
+    const slow = await drip((i) => good.subarray(i, i + 1), 50, 3000);
+    t.ok(slow !== null && slow < 1800, `where to, a byte at a time: let go after the time a connection has for it (${slow} ms)`);
+    const noisy = await drip(() => crypto.randomBytes(100), 50, 4000);
+    t.ok(noisy !== null && noisy >= 850 && noisy < 2500, `nonsense without end: held in silence, then let go (${noisy} ms)`);
+    t.ok(seen.length === 0, 'what never showed the password leaves no trace in the list of connections seen');
+    const fine = new SS.Encoder(method, SS.masterKey('right', 32)).encode(Buffer.concat([SS.encodeTarget('127.0.0.1', webPort), Buffer.from('GET / HTTP/1.1\r\n\r\n')]));
+    const slowSite = await new Promise((resolve) => {
+      const s = net.connect(server.port, '127.0.0.1', () => s.write(fine));
+      let got = 0;
+      s.on('data', (d) => { got += d.length; });
+      s.on('error', () => {});
+      setTimeout(() => { s.destroy(); resolve(got); }, 700);
+    });
+    t.ok(slowSite > 0 && seen.length === 1, 'a real client is served as before, and noted once');
+    SS.SaltLog.prototype.seen = real;
+    await server.close();
+  }
+
   // Datagrams: one packet each, sealed on its own.
   for (const method of Object.keys(SS.METHODS)) {
     for (const native of [true, false]) {

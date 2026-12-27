@@ -301,7 +301,7 @@
 "upload" = "Upload";
 "uptime" = "Uptime";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Fixed: with “Only listed sites”, a site now brings its whole service. roblox.com now covers rbxcdn.com too, where Roblox keeps its files.\nYour own server: A connection whose server is gone ends by itself, so the app can connect again.";
+"whatsNewApple" = "Games and voice calls: when a network silently drops the first message an app sends to its server, Shroudly now sends the next one another way. Connections that already work stay as they are.\nDNS server you chose: if it stalls halfway through an answer, Shroudly stops waiting and asks its own servers instead.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Got it";
 "whatsNewTitle" = "What's new in {version}";
