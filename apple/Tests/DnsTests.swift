@@ -13,6 +13,24 @@ final class DnsTests: XCTestCase {
         XCTAssertFalse(Dns.isQuery(r), "a response is not a query")
     }
 
+    /* A label longer than DNS allows: cut to 63 bytes, never a crash. */
+    func testAQueryForANameTooLong() {
+        let q = Dns.query(String(repeating: "a", count: 300) + ".example")
+        XCTAssertTrue(Dns.isQuery(q))
+        XCTAssertEqual(Dns.question(q)?.name, String(repeating: "a", count: 63) + ".example")
+    }
+
+    /* An answer whose lengths make no sense is no answer, never a crash. */
+    func testHttpLengths() {
+        func body(_ h: String) -> [UInt8]? { Http1.body(Array("HTTP/1.1 200 OK\r\n\(h)".utf8), ended: false) }
+        XCTAssertEqual(body("Content-Length: 2\r\n\r\nok"), Array("ok".utf8))
+        XCTAssertEqual(body("Transfer-Encoding: chunked\r\n\r\n2\r\nok\r\n0\r\n\r\n"), Array("ok".utf8))
+        XCTAssertNil(body("Content-Length: -1\r\n\r\nok"))
+        for size in ["-2", "-7fffffffffffffff", "7fffffffffffffff", "7ffffffffffffffd", "8000000000000000", "zz"] {
+            XCTAssertNil(body("Transfer-Encoding: chunked\r\n\r\n\(size)\r\nok\r\n0\r\n\r\n"), size)
+        }
+    }
+
     func testNoRouteIsTheForwardersRefusal() throws {
         let q = Dns.query("example.com", id: 0xabcd)
         let r = try XCTUnwrap(Dns.noRouteReply(q))

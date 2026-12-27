@@ -73,7 +73,7 @@ function hasGlobalIPv6(ifaces = os.networkInterfaces()) {
   for (const list of Object.values(ifaces || {})) {
     for (const a of list || []) {
       if (!a || a.internal) continue;
-      if ((a.family === 'IPv6' || a.family === 6) && /^[23][0-9a-f]{0,3}:/i.test(String(a.address))) return true;
+      if ((a.family === 'IPv6' || a.family === 6) && /^[23][0-9a-f]{3}:/i.test(String(a.address))) return true;
     }
   }
   return false;
@@ -599,7 +599,7 @@ ${v6check}${local}${directCheck}
     // literal with no dot in it as a plain name. Every other IPv6 literal
     // (this computer, link-local, unique-local) stays direct below.
     const v6 = this.hasIPv6()
-      ? `  if (/^\\[?[23][0-9a-fA-F]{0,3}:[0-9a-fA-F:.]*\\]?$/.test(host)) { return ${route}; }\n`
+      ? `  if (/^\\[?[23][0-9a-fA-F]{3}:[0-9a-fA-F:.]*\\]?$/.test(host)) { return ${route}; }\n`
       : '';
     return `function FindProxyForURL(url, host) {
 ${v6}${local}${directCheck}

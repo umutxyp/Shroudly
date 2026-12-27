@@ -45,10 +45,15 @@ static void test_accepts(void) {
   CHECK(n == 29 && !strcmp(argv[3], "--parent-pid") && !strcmp(argv[4], "4242"));
   CHECK(n == 29 && !strcmp(argv[27], "--decoy-name") && !strcmp(argv[28], "e-devlet.example"));
   /* Windows line ends, and no line end after the last one. */
-  n = parse("shroudly-advanced 1\r\nid " ID "\r\n--parent-pid\r\n77\r\n--split\r\ndisorder");
-  CHECK(n == 4 && !strcmp(argv[1], "77") && !strcmp(argv[3], "disorder"));
-  /* The least there is: who to end with. */
-  CHECK(parse(HEAD "--parent-pid\n1\n") == 2);
+  n = parse("shroudly-advanced 1\r\nid " ID "\r\n--advanced\r\n--parent-pid\r\n77\r\n--split\r\ndisorder");
+  CHECK(n == 5 && !strcmp(argv[2], "77") && !strcmp(argv[4], "disorder"));
+  /* The least there is: what for, and who to end with. */
+  CHECK(parse(HEAD "--advanced\n--parent-pid\n1\n") == 3);
+  CHECK(parse(HEAD "--parent-pid\n1\n--advanced\n") == 3);
+  /* Not for Advanced mode: the ordinary engine is never started with an
+   * administrator's rights. */
+  CHECK(parse(HEAD "--parent-pid\n1\n") == -1);
+  CHECK(parse(HEAD "--parent-pid\n1\n--decoy-name\n--advanced\n") == -1);
 }
 
 /* Linux: the NFQUEUE number (advpolkit.h). */

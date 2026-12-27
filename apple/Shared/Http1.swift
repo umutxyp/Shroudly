@@ -15,7 +15,7 @@ enum Http1 {
             fields[l[..<c].lowercased()] = l[l.index(after: c)...].trimmingCharacters(in: .whitespaces)
         }
         let rest = Array(b[(end + 4)...])
-        if let n = fields["content-length"].flatMap({ Int($0) }) { return rest.count >= n ? Array(rest.prefix(n)) : nil }
+        if let n = fields["content-length"].flatMap({ Int($0) }) { return n >= 0 && rest.count >= n ? Array(rest.prefix(n)) : nil }
         if fields["transfer-encoding"]?.lowercased().contains("chunked") == true {
             var out = [UInt8](), i = 0
             while true {
@@ -23,7 +23,8 @@ enum Http1 {
                       let size = Int(String(decoding: rest[i..<e], as: UTF8.self).split(separator: ";").first ?? "", radix: 16) else { return nil }
                 if size == 0 { return out }
                 let start = e + 2
-                guard rest.count >= start + size + 2 else { return nil }
+                // A negative size, or one past counting, is no size at all.
+                guard size > 0, rest.count - start - 2 >= size else { return nil }
                 out += rest[start..<(start + size)]
                 i = start + size + 2
             }

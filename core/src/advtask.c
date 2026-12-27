@@ -75,7 +75,7 @@ int advtask_parse(char *text, size_t len, char id[ADVTASK_ID_LEN + 1], char **ar
     if (c == '\r' && i + 1 < len && text[i + 1] == '\n') continue;
     if (c < 0x20 || c > 0x7e) return -1;
   }
-  int n = 0, line = 0, pid_seen = 0;
+  int n = 0, line = 0, pid_seen = 0, adv_seen = 0;
   char pending = 0;          /* the kind of value the option before waits for */
   char *p = text, *end = text + len;
   while (p < end) {
@@ -112,6 +112,7 @@ int advtask_parse(char *text, size_t len, char id[ADVTASK_ID_LEN + 1], char **ar
         char k = kind_of(p);
         if (!k) return -1;
         if (k != 'f') pending = k;
+        else if (!strcmp(p, "--advanced")) adv_seen = 1;
       }
       argv[n++] = p;
     }
@@ -122,6 +123,10 @@ int advtask_parse(char *text, size_t len, char id[ADVTASK_ID_LEN + 1], char **ar
   if (*uninstall) return 0;
   /* An engine nobody is the parent of would never end. */
   if (!pid_seen) return -1;
+  /* Advanced mode is all the permission was given for: without this the
+   * ordinary engine would start, a proxy taking commands, with the rights of
+   * an administrator. */
+  if (!adv_seen) return -1;
   return n;
 }
 
@@ -276,9 +281,17 @@ static HRESULT register_task(const wchar_t *name, const wchar_t *sid, const wcha
   if (!bname || !bxml || !sd.bstrVal) hr = E_OUTOFMEMORY;
   else {
     hr = ITaskFolder_RegisterTask(root, bname, bxml, TASK_CREATE_OR_UPDATE, none, none, TASK_LOGON_INTERACTIVE_TOKEN, sd, &task);
-    /* A Windows that will not take the access list: its own (the task's
-     * user may start it there too). */
-    if (FAILED(hr)) hr = ITaskFolder_RegisterTask(root, bname, bxml, TASK_CREATE_OR_UPDATE, none, none, TASK_LOGON_INTERACTIVE_TOKEN, none, &task);
+    /* A Windows that will not take the access list with the task: given to it
+     * right after. Without it the user's own programs could change what the
+     * task starts as an administrator, so then there is no task at all, and
+     * Windows asks at each start. */
+    if (FAILED(hr)) {
+      hr = ITaskFolder_RegisterTask(root, bname, bxml, TASK_CREATE_OR_UPDATE, none, none, TASK_LOGON_INTERACTIVE_TOKEN, none, &task);
+      if (SUCCEEDED(hr)) {
+        hr = IRegisteredTask_SetSecurityDescriptor(task, sd.bstrVal, 0);
+        if (FAILED(hr)) ITaskFolder_DeleteTask(root, bname, 0);
+      }
+    }
   }
   if (task) IRegisteredTask_Release(task);
   SysFreeString(bname); SysFreeString(bxml); SysFreeString(sd.bstrVal);

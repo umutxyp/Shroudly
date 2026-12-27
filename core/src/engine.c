@@ -1362,6 +1362,25 @@ static int socks_reply(sock_t c, const socks_req *rq, int ok) {
 
 /* SOCKS4: VN CD DSTPORT DSTIP USERID\0, and for SOCKS4a (DSTIP 0.0.0.x, x
  * not 0) the host name\0 after that. VN and CD are already read. */
+/* A name an app may ask for: no control character, space, quote or
+ * backslash, and nothing after a NUL. It goes into requests to the user's
+ * own HTTP proxy and into the log's lines, where such a byte would be read as
+ * something else than a name. Bytes above 0x7e pass (a name typed raw). */
+static int name_clean(const char *h, size_t l) {
+  for (size_t i = 0; i < l; i++) {
+    unsigned char c = (unsigned char)h[i];
+    if (c <= 0x20 || c == 0x7f || c == '"' || c == '\\') return 0;
+  }
+  return l > 0;
+}
+
+/* An HTTP answer's status, from the three digits after "HTTP/1.x "; 0 when
+ * they are not digits. p holds at least 12 bytes. */
+static int http_code(const uint8_t *p) {
+  for (int i = 9; i < 12; i++) if (p[i] < '0' || p[i] > '9') return 0;
+  return (p[9] - '0') * 100 + (p[10] - '0') * 10 + (p[11] - '0');
+}
+
 static int socks4_accept(sock_t c, int cmd, socks_req *rq) {
   uint8_t h[6];
   if (recv_exact(c, h, 6) != 0) return -1;
@@ -1373,7 +1392,7 @@ static int socks4_accept(sock_t c, int cmd, socks_req *rq) {
   if (h[2] == 0 && h[3] == 0 && h[4] == 0 && h[5] != 0) {
     /* SOCKS4a: the client left the name to us, so it goes through our own
      * resolver like any SOCKS5 name. */
-    if (recv_cstr(c, rq->host, sizeof(rq->host)) != 0 || !rq->host[0]) {
+    if (recv_cstr(c, rq->host, sizeof(rq->host)) != 0 || !name_clean(rq->host, strlen(rq->host))) {
       socks4_reply(c, 0x5B); return -1;
     }
     return 0;
@@ -2005,6 +2024,7 @@ static int socks_accept(sock_t c, socks_req *rq) {
     if (l == 0) return -1;                      /* 255 at most: always fits */
     if (recv_exact(c, (uint8_t *)rq->host, l) != 0) return -1;
     rq->host[l] = 0;
+    if (!name_clean(rq->host, l)) { socks5_reply(c, 0x04); return -1; }
   } else if (atyp == 0x04) {
     uint8_t a[16]; if (recv_exact(c, a, 16) != 0) return -1;
     memcpy(rq->addr, a, 16);
@@ -2878,7 +2898,7 @@ static int read_reply(sock_t up, const proto_info *pi, uint8_t *rbuf, int rcap, 
     if (!tls_reply_ok(rbuf, n))
       return (n >= 7 && rbuf[0] == 0x15 && rbuf[1] == 0x03 && rbuf[3] == 0 && rbuf[4] == 2) ? ATT_ALERT : ATT_REFUSED;
   } else if (judge_http && pi->kind == PROTO_HTTP && n >= 12 && memcmp(rbuf, "HTTP/1.", 7) == 0) {
-    int code = atoi((const char *)rbuf + 9);
+    int code = http_code(rbuf);
     if ((code >= 300 && code < 400) || code == 403) {
       /* The headers (and a 403's first lines) in full before judging. */
       while (n < rcap && n < 1536 && sock_wait_readable(up, 300) == 1) {
@@ -5493,14 +5513,20 @@ static sock_t proxy_open(const proxy_ref *x, const char *host, uint16_t port) {
     int sent = sock_send_all(s, (const uint8_t *)req, (size_t)n, 0);
     memset(req, 0, sizeof(req));
     if (sent != 0) goto bad;
-    /* The answer's head, a byte at a time: nothing of the site's after it. */
+    /* The answer's head, a byte at a time: nothing of the site's after it.
+     * To its end, however many headers the proxy adds: what was left of them
+     * would be read as the site's first bytes. Only its start is kept. */
     size_t got = 0;
-    while (got < sizeof(b) - 1) {
-      if (recv_exact(s, b + got, 1) != 0) goto bad;
+    uint32_t tail = 0;
+    for (;;) {
+      uint8_t ch;
+      if (got >= 16384 || recv_exact(s, &ch, 1) != 0) goto bad;
+      if (got < sizeof(b) - 1) b[got] = ch;
       got++;
-      if (got >= 4 && !memcmp(b + got - 4, "\r\n\r\n", 4)) break;
+      tail = (tail << 8) | ch;
+      if (tail == 0x0d0a0d0au) break;
     }
-    b[got] = 0;
+    b[got < sizeof(b) - 1 ? got : sizeof(b) - 1] = 0;
     int code = 0;
     if (sscanf((const char *)b, "HTTP/1.%*d %d", &code) != 1) goto bad;
     if (code == 407) { proxy_report(x, "asks for a user name and password", host); goto quiet; }
@@ -6242,7 +6268,7 @@ static int ka_reply(kbuf *S, sock_t client, int head_req) {
     first = 0;
     const char *h = (const char *)S->b + S->off;
     if (hl < 12 || memcmp(h, "HTTP/1.", 7) != 0) return -1;
-    int code = atoi(h + 9);
+    int code = http_code((const uint8_t *)h);
     int keep = h[7] == '1';
     const char *ve, *v;
     if ((v = ka_header(h, hl, "connection", &ve))) {
@@ -6258,7 +6284,10 @@ static int ka_reply(kbuf *S, sock_t client, int head_req) {
       while (v < ve && (*v == ' ' || *v == '\t')) v++;
       if (v < ve && *v >= '0' && *v <= '9') {
         has_len = 1;
-        while (v < ve && *v >= '0' && *v <= '9') { clen = clen * 10 + (uint64_t)(*v - '0'); v++; }
+        while (v < ve && *v >= '0' && *v <= '9') {
+          if (clen > (UINT64_MAX >> 8)) return -1;   /* no such length */
+          clen = clen * 10 + (uint64_t)(*v - '0'); v++;
+        }
       }
     }
     if (ka_send_down(client, S->b + S->off, hl) != 0) return -1;
@@ -6271,8 +6300,10 @@ static int ka_reply(kbuf *S, sock_t client, int head_req) {
       for (;;) {
         if (ka_line(S, client, line, sizeof(line)) != 0) return -1;
         char *e;
+        /* Hexadecimal digits at once: strtoull would take a sign, too. */
+        if (!isxdigit((unsigned char)line[0])) return -1;
         unsigned long long sz = strtoull(line, &e, 16);
-        if (e == line) return -1;
+        if (sz > (UINT64_MAX >> 8)) return -1;
         if (sz == 0) break;
         if (ka_copy(S, client, (uint64_t)sz + 2) != 0) return -1;
       }

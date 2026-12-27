@@ -51,6 +51,8 @@ async function tlsVia(socksPort, name, target, port) {
   let threw = false;
   try { dechunk(Buffer.from('5\r\nhel')); } catch { threw = true; }
   t.ok(threw, 'a cut chunked body is refused, not taken for a list');
+  const odd = ['-4\r\nhello\r\n0\r\n\r\n', '+5\r\nhello\r\n0\r\n\r\n', '\r\nhello', 'zz\r\nhello', 'fffffffffffffffff\r\nhello'].filter((x) => { try { dechunk(Buffer.from(x)); return true; } catch { return false; } });
+  t.ok(odd.length === 0, `a chunk whose length makes no sense is refused, at once (${JSON.stringify(odd)})`);
 
   // ── the engine blocks listed names and only those ──
   const srv = tls.createServer(testServerOptions(), (c) => { c.on('data', () => c.write('pong')); c.on('error', () => {}); });
