@@ -301,7 +301,7 @@
 "upload" = "Yükleme";
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
-"whatsNewApple" = "Düzeltildi: bir oyun, oyuna girerken yükleme ekranında kalabiliyordu.\nYeşil ya da sarı şerit artık durum kartının üstünü kenarlarına kadar dolduruyor.\nGüncellemeler, yenilikler ve duyurular artık ekranın ortasında bir kutuda geliyor; düğmeler her dilde hep görünüyor.\nHarita akıcı kayıyor ve işlemciyi çok daha az yoruyor; hiçbir şey hareket etmezken neredeyse hiç.\n“Kayıtları kopyala” artık Kayıtlar sayfasının en üstünde ve sana yardım etmemiz için gereken her şeyi kopyalıyor.\nDüzeltildi: uzun süre açık kalınca koruma kendiliğinden sonlanabiliyordu.\nArtık kullanılamayan bir sürüm bunu söylüyor ve güncellenene kadar kapalı kalıyor; ayarların korunuyor.";
+"whatsNewApple" = "Düzeltildi: “Yalnızca listedeki siteler” açıkken bir site artık hizmetinin tamamını getiriyor. roblox.com yazınca yalnızca Roblox'un ana ekranı değil, oyunlar da açılıyor.\nSunucusu artık yanıt vermeyen bir bağlantı kendiliğinden kapanıyor, böylece uygulama yeniden bağlanabiliyor.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";

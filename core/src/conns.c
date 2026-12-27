@@ -470,9 +470,10 @@ void conns_only_mode(int on) {
 }
 
 /* 1 when only listed names are worked on and this one is not among them, nor
- * another name of a service that is: it goes out as it is, untouched. The mode with nothing listed changes
- * nothing: every name is worked on, as without it (an Iran report: the
- * switch turned on, no site added, and nothing opened any more). */
+ * another name of a service that is: it goes out as it is, untouched. The
+ * mode with nothing listed changes nothing: every name is worked on, as
+ * without it (an Iran report: the switch turned on, no site added, and
+ * nothing opened any more). */
 int conns_only_skip(const char *host) {
   if (!atomic_load(&g_ready) || !host || !host[0]) return 0;
   char h[256];

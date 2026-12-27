@@ -426,7 +426,7 @@
     <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Tuzatildi: o‘yinga kirishda o‘yin yuklash ekranida qolib ketishi mumkin edi.\nTuzatildi: uzoq vaqt yoqilgan holda himoya o‘z-o‘zidan tugab qolishi mumkin edi.\nYangilanishlar, yangiliklar va e’lonlar endi ekran o‘rtasidagi oynada chiqadi; tugmalar har bir tilda doim ko‘rinib turadi.\n“Jurnalni nusxalash” endi Jurnal sahifasining eng yuqorisida va sizga yordam berish uchun kerak hamma narsani nusxalaydi.\nXarita surilganda faqat ko‘rinib turgan davlatlar chiziladi: kuchsiz telefon va televizorlar uchun yengilroq.\nEndi foydalanib bo‘lmaydigan versiya buni aytadi va yangilanmaguncha o‘chiq turadi; sozlamalaringiz saqlanadi.</string>
+    <string name="whatsNewAndroid">Tuzatildi: “Faqat roʻyxatdagi saytlar” yoqilganda sayt endi butun xizmatini qamrab oladi. Ro‘yxatda roblox.com bo‘lsa, Roblox\'ning bosh ekrani emas, o‘yinlari ham ochiladi.\nServeri yo‘qolgan ulanish o‘zi tugaydi va ilova qayta ulana oladi.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
     <string name="youAreIn">Siz shu yerdasiz</string>

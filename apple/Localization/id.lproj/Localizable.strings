@@ -301,7 +301,7 @@
 "upload" = "Unggah";
 "uptime" = "Waktu aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Diperbaiki: game bisa tertahan di layar pemuatan saat bergabung.\nPita hijau atau kuning kini mengisi bagian atas kartu status sampai ke tepinya.\nPembaruan, hal baru, dan pengumuman kini muncul dalam kotak di tengah layar, dengan tombol yang selalu terlihat dalam setiap bahasa.\nPeta bergerak mulus dan jauh lebih sedikit membebani prosesor; saat tidak ada yang bergerak, hampir tidak sama sekali.\n“Salin log” kini ada di bagian atas halaman Log dan menyalin semua yang kami perlukan untuk membantumu.\nDiperbaiki: setelah lama menyala, perlindungan bisa berhenti sendiri.\nVersi yang tidak bisa digunakan lagi memberi tahu dan tetap mati sampai diperbarui; pengaturanmu disimpan.";
+"whatsNewApple" = "Diperbaiki: dengan “Hanya situs dalam daftar”, sebuah situs kini membawa seluruh layanannya. Dengan roblox.com di daftar, game Roblox juga terbuka, bukan hanya berandanya.\nKoneksi yang servernya hilang berakhir sendiri, sehingga aplikasi bisa tersambung lagi.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Mengerti";
 "whatsNewTitle" = "Yang baru di {version}";
