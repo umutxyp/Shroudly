@@ -107,6 +107,10 @@ function socksConnect(socksPort, host, port, { publicOnly = false } = {}) {
         s.removeListener('error', fail);
         s.removeAllListeners('close');
         s.setTimeout(0);
+        // Held until whoever asked for it reads: a server that speaks first
+        // (SSH, mail) can have its words in the same packet as this answer,
+        // and with nobody listening yet they were thrown away.
+        s.pause();
         if (buf.length > need) s.unshift(buf.subarray(need));
         resolve(s);
       }

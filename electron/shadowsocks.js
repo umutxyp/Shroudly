@@ -498,6 +498,7 @@ function startServer({ host = '0.0.0.0', port = 0, method, password, dial, maxCo
           if (q.length && up.writable) { stats.bytesUp += q.length; up.write(q); }
         });
         up.on('data', (x) => { stats.bytesDown += x.length; c.write(enc.encode(x)); });
+        up.resume();                     // handed over held (discord-relay.js socksConnect)
         whenEnded(c, () => closeAfter(up, quietMs));
         up.on('end', () => c.end());
         c.on('close', () => up.destroy());

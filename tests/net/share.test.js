@@ -109,6 +109,31 @@ async function through(link, host, port) {
     for (const h of ['evil.example', 'nobody.example']) { try { await off.dial(h, 80); why.push('reached'); } catch (e) { why.push(e.message); } }
     t.ok(why.join() === 'a name for a local address,a name with no address', `protection off: a name that leads here, or nowhere, is refused before anything is connected (${why.join('; ')})`);
   }
+  {
+    // A server that speaks first (SSH, mail), its words in the same packet as
+    // the engine's "connected": they were thrown away before anyone listened,
+    // and both ends waited for each other.
+    const { socksConnect } = require(path.join(H.ROOT, 'electron', 'discord-relay.js'));
+    const engine = net.createServer((c) => {
+      let greeted = false; c.on('error', () => {});
+      c.on('data', () => {
+        if (!greeted) { greeted = true; c.write(Buffer.from([5, 0])); return; }
+        c.end(Buffer.concat([Buffer.from([5, 0, 0, 1, 127, 0, 0, 1, 0, 22]), Buffer.from('SSH-2.0-first')]));
+      });
+    });
+    engine.listen(0, '127.0.0.1'); await listening(engine);
+    const alone = await socksConnect(engine.address().port, 'ssh.example', 22);
+    await H.sleep(50);                   // whoever asked for it may be a moment away
+    const words = await new Promise((res) => { let got = ''; alone.on('data', (d) => { got += d; }); alone.on('close', () => res(got)); alone.resume(); setTimeout(() => res(got), 4000).unref(); });
+    t.ok(words === 'SSH-2.0-first', `a server that speaks first: its words are kept until they are read (${words || 'nothing'})`);
+    const method = 'aes-256-gcm'; const password = 'test-only';
+    const server = await SS.startServer({ host: '127.0.0.1', port: 0, method, password, dial: (h, p) => socksConnect(engine.address().port, h, p, { publicOnly: true }) });
+    const client = await SS.startClient({ server: '127.0.0.1', port: server.port, method, password });
+    const s = await H.socks(client.port, 'ssh.example', 22);
+    const shared = await new Promise((res) => { let got = ''; s.on('data', (d) => { got += d; if (got.length >= 13) res(got); }); s.on('close', () => res(got)); s.on('error', () => res(got)); s.write('SSH-2.0-client'); setTimeout(() => res(got), 4000).unref(); });
+    s.destroy(); client.close(); server.close(); engine.close();
+    t.ok(shared === 'SSH-2.0-first', `the same through a shared connection (${shared || 'nothing'})`);
+  }
   t.ok(localName('printer') && localName('nas.lan') && localName('x.home.arpa') && !localName('example.com'), 'local names told from sites');
 
   // A new link: the old one stops working.
