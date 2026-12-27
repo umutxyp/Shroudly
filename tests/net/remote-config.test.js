@@ -129,6 +129,19 @@ const t = suite('remote-config');
   const text = fs.readFileSync(path.join(ROOT, 'remote.json'), 'utf8');
   t.ok(R.parse(text) && R.verify(text, fs.readFileSync(path.join(ROOT, 'remote.json.sig'), 'utf8')), 'remote.json on main is signed with the key the apps carry');
 
+  // The tool that signs it knows every key the apps read, and says when one
+  // would do nothing.
+  {
+    const S = require(path.join(ROOT, 'scripts', 'sign-remote.js'));
+    const src = fs.readFileSync(path.join(ROOT, 'electron', 'remote-config.js'), 'utf8');
+    const keys = [...src.slice(src.indexOf('Keys (each'), src.indexOf("*/")).matchAll(/^ \*   ([a-zA-Z]+) +(?:\[|bool|\{|")/gm)].map((m) => m[1]);
+    t.ok(keys.length === 9 && keys.every((k) => S.KNOWN.has(k)) && S.KNOWN.size === keys.length, `sign-remote.js knows every key of remote-config.js (${keys.join(', ')})`);
+    const w = (set) => S.problem({ v: 1, serial: 2, rules: [{ set }] });
+    t.ok(w({ updateBelow: '2.7.21' }) === null && w({ notice: { id: 'a', text: { en: 'x' }, link: 'https://shroudly.codeshare.me/' } }) === null && w({ advancedTlsRec: false }) === null, 'it signs updateBelow, a notice and advancedTlsRec');
+    t.ok(w({ updateBelow: '2.7' }) && w({ updatebelow: '2.7.21' }) && w({ notice: { id: 'a b', text: { en: 'x' } } }) && w({ notice: { id: 'a', text: { en: 'x' }, link: 'http://x.example/' } }) && w({ engineArgs: ['--port', '1'] }),
+      'and refuses what the apps would not take');
+  }
+
   // The phones carry the same public key and the same allow-list.
   const kt = fs.readFileSync(path.join(ROOT, 'android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly', 'RemoteConfig.kt'), 'utf8');
   const sw = fs.readFileSync(path.join(ROOT, 'apple', 'Shared', 'RemoteConfig.swift'), 'utf8');
