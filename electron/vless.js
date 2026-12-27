@@ -45,9 +45,12 @@ const tls = require('tls');
 const dgram = require('dgram');
 
 const NETS = ['tcp', 'ws', 'httpupgrade'];
-// After the program closed its side, the server's last bytes are waited for
-// this long (Xray itself gives a connection two seconds then).
-const LINGER_MS = 10000;
+// After the program closed its side, what the server still sends is waited
+// for: as long as something comes, and this long after the last of it (a
+// server gone without a word closes nothing). In a WebSocket the server is
+// not told that the program is done, and may never end: not for long there.
+const QUIET_MS = 60000;
+const WS_QUIET_MS = 10000;
 // Datagrams: VLESS's connections, one for each destination, at most this
 // many (the one used longest ago closed for a new one); a quiet one closed.
 const UDP_LINES = 32;
@@ -414,15 +417,17 @@ async function connect(p, host, port, opts = {}) {
     s.destroy();
     throw Object.assign(e, { why: e.why || 'protocol' });
   }
-  return new Tunnel(s, p, host, port, rest, opts.cmd);
+  return new Tunnel(s, p, host, port, rest, opts.cmd, opts.quietMs);
 }
 
 class Tunnel extends require('events') {
   /* cmd: undefined for a connection, 'udp' for datagrams. */
-  constructor(s, p, host, port, rest, cmd) {
+  constructor(s, p, host, port, rest, cmd, quietMs) {
     super();
     this.s = s;
     this.ws = p.net === 'ws';
+    this.quietMs = quietMs || (this.ws ? WS_QUIET_MS : QUIET_MS);
+    this.lingering = null;
     this.header = p.kind === 'vless' ? vlessHeader(p.id, host, port, cmd === 'udp' ? 2 : 1)
       : trojanHeader(p.password, host, port, cmd === 'udp' ? 3 : 1);
     // VLESS's answer starts with two bytes and its additions: taken off.
@@ -473,6 +478,7 @@ class Tunnel extends require('events') {
         if (!b.length) continue;
       }
       this.answered = true;
+      if (this.lingering) this.lingering.refresh();   // (a WebSocket's pings are not data)
       this.emit('data', b);
     }
   }
@@ -483,17 +489,17 @@ class Tunnel extends require('events') {
 
   /* The program has sent all it will (it closed its side): what it wrote
    * still goes out, and what the server still sends is still handed on,
-   * for LINGER_MS at most. On plain TCP and HTTPUpgrade the server is told
-   * (the connection's own end); a WebSocket has no way to say "done
-   * sending" without closing, so it is only kept open that long. */
+   * until it has been quiet for quietMs. On plain TCP and HTTPUpgrade the
+   * server is told (the connection's own end); a WebSocket has no way to say
+   * "done sending" without closing, so it is only kept open that long. */
   end() {
     if (this.closed || this.ended) return;
     this.ended = true;
     if (this.header) this.open();
     if (!this.ws) { try { this.s.end(); } catch { this.destroy(); return; } }
-    const t = setTimeout(() => this.destroy(), LINGER_MS);
-    if (t.unref) t.unref();
-    this.once('close', () => clearTimeout(t));
+    this.lingering = setTimeout(() => this.destroy(), this.quietMs);
+    if (this.lingering.unref) this.lingering.unref();
+    this.once('close', () => clearTimeout(this.lingering));
   }
 
   destroy() {
@@ -612,12 +618,15 @@ function associate(c, p, opts, onError) {
  * each client, so no other program or user of this computer can use the
  * user's server through it. onError(e): the server could not be used (e.why
  * 'noAnswer', 'tls' or 'protocol'). Resolves { port, close() }. */
-function startClient(p, { user = '', pass = '', onError = () => {}, ca = null, connectTo = null } = {}) {
+function startClient(p, { user = '', pass = '', onError = () => {}, ca = null, connectTo = null, quietMs = 0 } = {}) {
   const open = new Set();
   const srv = net.createServer({ allowHalfOpen: true }, (c) => {
     c.on('error', () => {});
     open.add(c);
     c.on('close', () => open.delete(c));
+    // Gone before it asked for anything (or a UDP association's end).
+    const gone = () => c.end();
+    c.on('end', gone);
     let b = Buffer.alloc(0);
     let st = 0;
     const onData = (d) => {
@@ -657,8 +666,9 @@ function startClient(p, { user = '', pass = '', onError = () => {}, ca = null, c
         st = 2;
         c.removeListener('data', onData);
         if (b[1] === 3) { associate(c, p, { ca, connectTo }, onError); return; }
+        c.removeListener('end', gone);
         c.pause();
-        connect(p, host, port, { ca, connectTo }).then((t) => {
+        connect(p, host, port, { ca, connectTo, quietMs }).then((t) => {
           if (c.destroyed) { t.destroy(); return; }
           c.write(Buffer.from([5, 0, 0, 1, 0, 0, 0, 0, 0, 0]));
           // Each side waits when the other cannot take more.
@@ -670,8 +680,9 @@ function startClient(p, { user = '', pass = '', onError = () => {}, ca = null, c
           t.on('error', () => {});
           // What the server sent last still reaches the program; what the
           // program wrote last still reaches the server.
-          t.on('close', () => { if (!c.destroyed) c.end(); });
-          c.on('end', () => t.end());
+          t.on('close', () => { if (!c.destroyed) { c.end(); c.setTimeout(quietMs || QUIET_MS, () => c.destroy()); } });
+          // (Its end may have come while the server was still being reached.)
+          if (c.readableEnded) setImmediate(() => t.end()); else c.on('end', () => t.end());
           c.on('close', () => t.destroy());
           if (early.length) t.write(early);
           // A program that waits for the server to speak first never sends:

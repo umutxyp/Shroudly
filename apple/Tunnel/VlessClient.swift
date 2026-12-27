@@ -26,7 +26,10 @@ final class VlessClient {
     private let onError: (String) -> Void
     /* Tests: a certificate to take as the server's own root. */
     private let anchor: SecCertificate?
-    private static let lingerSeconds = 10.0
+    /* An app done sending: how long the server may be quiet then (Linger). In
+     * a WebSocket it is not told so and may never end: not for long there. */
+    private static let wsQuietSeconds = 10.0
+    var quietSeconds: Double?   // tests
     private static let connectSeconds = 15.0
 
     init(link: VlessLink, auth: SocksAuth, anchor: SecCertificate? = nil, onError: @escaping (String) -> Void = { _ in }) {
@@ -193,7 +196,10 @@ final class VlessClient {
                 // Not reached (refused, no route): not waited for, the app is told.
                 refuse(Self.isTls(e) ? "tls" : "noAnswer")
             case .failed(let e):
-                if started { c.cancel() } else { refuse(Self.isTls(e) ? "tls" : "noAnswer") }
+                // Once both sides are closed the system says "failed" too, with
+                // the server's last bytes maybe not read yet: the relay reads
+                // them, and ends at the end or the error behind them.
+                if !started { refuse(Self.isTls(e) ? "tls" : "noAnswer") }
             case .cancelled:
                 if started { c.cancel() }
             default:
@@ -411,6 +417,7 @@ final class VlessClient {
         let ws = link.net == "ws"
         var pending: [UInt8]? = header
         var done = false
+        var heard = DispatchTime.now()   // the server's last bytes for the app
         let finish = { if !done { done = true; up.cancel(); c.cancel() } }
         func sendUp(_ bytes: [UInt8]) {
             // With nothing to send, the header alone (once).
@@ -434,7 +441,10 @@ final class VlessClient {
                     // transport can say it, and its last bytes waited for.
                     sendUp([])
                     if !ws { up.send(content: nil, contentContext: .finalMessage, isComplete: true, completion: .idempotent) }
-                    self?.queue.asyncAfter(deadline: .now() + Self.lingerSeconds) { finish() }
+                    if let self {
+                        Linger.watch(on: self.queue, quiet: self.quietSeconds ?? (ws ? Self.wsQuietSeconds : Linger.quietSeconds),
+                                     last: { heard }, over: { done }, end: finish)
+                    } else { finish() }
                     return
                 }
                 pumpUp()
@@ -452,7 +462,8 @@ final class VlessClient {
                 guard let d = try? reader.push(bytes) else { return false }
                 data = d
             } else { data = bytes }
-            if data.isEmpty { return true }
+            if data.isEmpty { return true }   // (a WebSocket's pings are not data)
+            heard = .now()
             if skip != 0 {
                 pre += data
                 if skip < 0 {

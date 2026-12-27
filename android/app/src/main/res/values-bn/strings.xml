@@ -426,7 +426,7 @@
     <string name="upload">আপলোড</string>
     <string name="uptime">চালু থাকার সময়</string>
     <string name="versionLabel">সংস্করণ {version}</string>
-    <string name="whatsNewAndroid">ঠিক করা হয়েছে: “শুধু তালিকাভুক্ত সাইট” চালু থাকলে একটি সাইট এখন তার পুরো সেবা নিয়ে আসে। তালিকায় roblox.com থাকলে শুধু Roblox-এর হোম নয়, গেমও খোলে।\nযে সংযোগের সার্ভার আর নেই সেটি নিজে থেকেই শেষ হয়, যাতে অ্যাপ আবার যুক্ত হতে পারে।</string>
+    <string name="whatsNewAndroid">ঠিক করা হয়েছে: “শুধু তালিকাভুক্ত সাইট” চালু থাকলে একটি সাইট এখন তার পুরো সেবা নিয়ে আসে। তালিকায় roblox.com থাকলে শুধু Roblox-এর হোম নয়, গেমও খোলে।\nনিজের সার্ভার: যে সংযোগের সার্ভার আর নেই সেটি নিজে থেকেই শেষ হয়, যাতে অ্যাপ আবার যুক্ত হতে পারে।</string>
     <string name="whatsNewOk">বুঝেছি</string>
     <string name="whatsNewTitle">{version}-এ নতুন যা আছে</string>
     <string name="youAreIn">আপনি এখানে</string>

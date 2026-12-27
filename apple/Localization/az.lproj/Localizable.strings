@@ -301,7 +301,7 @@
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Düzəldildi: “Yalnız siyahıdakı saytlar” açıq olanda sayt artıq bütün xidmətini gətirir. Siyahıda roblox.com varsa, təkcə Roblox-un ana ekranı yox, oyunlar da açılır.\nServeri itmiş bağlantı özü bağlanır və tətbiq yenidən qoşula bilir.";
+"whatsNewApple" = "Düzəldildi: “Yalnız siyahıdakı saytlar” açıq olanda sayt artıq bütün xidmətini gətirir. Siyahıda roblox.com varsa, təkcə Roblox-un ana ekranı yox, oyunlar da açılır.\nÖz serveriniz: Serveri itmiş bağlantı özü bağlanır və tətbiq yenidən qoşula bilir.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";

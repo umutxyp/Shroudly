@@ -301,7 +301,7 @@
 "upload" = "Unggah";
 "uptime" = "Waktu aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Diperbaiki: dengan “Hanya situs dalam daftar”, sebuah situs kini membawa seluruh layanannya. Dengan roblox.com di daftar, game Roblox juga terbuka, bukan hanya berandanya.\nKoneksi yang servernya hilang berakhir sendiri, sehingga aplikasi bisa tersambung lagi.";
+"whatsNewApple" = "Diperbaiki: dengan “Hanya situs dalam daftar”, sebuah situs kini membawa seluruh layanannya. Dengan roblox.com di daftar, game Roblox juga terbuka, bukan hanya berandanya.\nServer sendiri: Koneksi yang servernya hilang berakhir sendiri, sehingga aplikasi bisa tersambung lagi.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Mengerti";
 "whatsNewTitle" = "Yang baru di {version}";

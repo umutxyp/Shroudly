@@ -426,7 +426,7 @@
     <string name="upload">Iberiş</string>
     <string name="uptime">Işlän wagty</string>
     <string name="versionLabel">Wersiýa {version}</string>
-    <string name="whatsNewAndroid">Düzedildi: “Diňe sanawdaky saýtlar” açyk bolanda saýt indi tutuş hyzmatyny öz içine alýar. Sanawda roblox.com bar bolsa, Roblox-yň diňe baş ekrany däl, oýunlary hem açylýar.\nSerweri ýiten birikme özi tamamlanýar we programma täzeden birigip bilýär.</string>
+    <string name="whatsNewAndroid">Düzedildi: “Diňe sanawdaky saýtlar” açyk bolanda saýt indi tutuş hyzmatyny öz içine alýar. Sanawda roblox.com bar bolsa, Roblox-yň diňe baş ekrany däl, oýunlary hem açylýar.\nÖz serweriňiz: Serweri ýiten birikme özi tamamlanýar we programma täzeden birigip bilýär.</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
     <string name="youAreIn">Siz şu ýerde</string>

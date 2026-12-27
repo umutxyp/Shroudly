@@ -301,7 +301,7 @@
 "upload" = "Gesendet";
 "uptime" = "Laufzeit";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Behoben: Mit „Nur gelistete Seiten“ bringt eine Seite jetzt ihren ganzen Dienst mit. Steht roblox.com in der Liste, öffnen sich auch die Spiele, nicht nur die Startseite.\nEine Verbindung, deren Server weg ist, endet von selbst, damit die App sich neu verbinden kann.";
+"whatsNewApple" = "Behoben: Mit „Nur gelistete Seiten“ bringt eine Seite jetzt ihren ganzen Dienst mit. Steht roblox.com in der Liste, öffnen sich auch die Spiele, nicht nur die Startseite.\nEigener Server: Eine Verbindung, deren Server weg ist, endet von selbst, damit die App sich neu verbinden kann.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Verstanden";
 "whatsNewTitle" = "Neu in {version}";

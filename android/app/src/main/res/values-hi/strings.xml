@@ -426,7 +426,7 @@
     <string name="upload">अपलोड</string>
     <string name="uptime">सक्रिय समय</string>
     <string name="versionLabel">संस्करण {version}</string>
-    <string name="whatsNewAndroid">ठीक किया गया: “केवल सूचीबद्ध साइटें” के साथ अब एक साइट अपनी पूरी सेवा लाती है। सूची में roblox.com हो तो सिर्फ़ Roblox का होम नहीं, गेम भी खुलते हैं।\nजिस कनेक्शन का सर्वर गायब हो जाए वह अपने आप खत्म हो जाता है, ताकि ऐप फिर से जुड़ सके।</string>
+    <string name="whatsNewAndroid">ठीक किया गया: “केवल सूचीबद्ध साइटें” के साथ अब एक साइट अपनी पूरी सेवा लाती है। सूची में roblox.com हो तो सिर्फ़ Roblox का होम नहीं, गेम भी खुलते हैं।\nअपना सर्वर: जिस कनेक्शन का सर्वर गायब हो जाए वह अपने आप खत्म हो जाता है, ताकि ऐप फिर से जुड़ सके।</string>
     <string name="whatsNewOk">समझ गया</string>
     <string name="whatsNewTitle">{version} में नया क्या है</string>
     <string name="youAreIn">आप यहाँ हैं</string>

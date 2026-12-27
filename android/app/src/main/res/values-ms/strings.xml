@@ -426,7 +426,7 @@
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Dibaiki: dengan “Hanya laman tersenarai”, sesebuah laman kini membawa seluruh perkhidmatannya. Dengan roblox.com dalam senarai, permainan Roblox juga dibuka, bukan hanya laman utamanya.\nSambungan yang pelayannya hilang tamat sendiri, supaya aplikasi boleh bersambung semula.</string>
+    <string name="whatsNewAndroid">Dibaiki: dengan “Hanya laman tersenarai”, sesebuah laman kini membawa seluruh perkhidmatannya. Dengan roblox.com dalam senarai, permainan Roblox juga dibuka, bukan hanya laman utamanya.\nPelayan sendiri: Sambungan yang pelayannya hilang tamat sendiri, supaya aplikasi boleh bersambung semula.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
     <string name="youAreIn">Anda di sini</string>

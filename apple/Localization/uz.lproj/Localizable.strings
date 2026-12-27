@@ -301,7 +301,7 @@
 "upload" = "Yuklash";
 "uptime" = "Ish vaqti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Tuzatildi: “Faqat roʻyxatdagi saytlar” yoqilganda sayt endi butun xizmatini qamrab oladi. Ro‘yxatda roblox.com bo‘lsa, Roblox'ning bosh ekrani emas, o‘yinlari ham ochiladi.\nServeri yo‘qolgan ulanish o‘zi tugaydi va ilova qayta ulana oladi.";
+"whatsNewApple" = "Tuzatildi: “Faqat roʻyxatdagi saytlar” yoqilganda sayt endi butun xizmatini qamrab oladi. Ro‘yxatda roblox.com bo‘lsa, Roblox'ning bosh ekrani emas, o‘yinlari ham ochiladi.\nOʻz serveringiz: Serveri yo‘qolgan ulanish o‘zi tugaydi va ilova qayta ulana oladi.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Tushunarli";
 "whatsNewTitle" = "{version} versiyasida yangiliklar";

@@ -426,7 +426,7 @@
     <string name="upload">Выгрузка</string>
     <string name="uptime">Время работы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="whatsNewAndroid">Исправлено: с «Только сайты из списка» сайт теперь приводит весь свой сервис. Если в списке есть roblox.com, открываются и игры Roblox, а не только главный экран.\nСоединение, сервер которого пропал, завершается само, и приложение может подключиться снова.</string>
+    <string name="whatsNewAndroid">Исправлено: с «Только сайты из списка» сайт теперь приводит весь свой сервис. Если в списке есть roblox.com, открываются и игры Roblox, а не только главный экран.\nСвой сервер: Соединение, сервер которого пропал, завершается само, и приложение может подключиться снова.</string>
     <string name="whatsNewOk">Понятно</string>
     <string name="whatsNewTitle">Что нового в {version}</string>
     <string name="youAreIn">Вы здесь</string>

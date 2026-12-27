@@ -426,7 +426,7 @@
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Düzeltildi: “Yalnızca listedeki siteler” açıkken bir site artık hizmetinin tamamını getiriyor. roblox.com yazınca yalnızca Roblox\'un ana ekranı değil, oyunlar da açılıyor.\nSunucusu artık yanıt vermeyen bir bağlantı kendiliğinden kapanıyor, böylece uygulama yeniden bağlanabiliyor.</string>
+    <string name="whatsNewAndroid">Düzeltildi: “Yalnızca listedeki siteler” açıkken bir site artık hizmetinin tamamını getiriyor. roblox.com yazınca yalnızca Roblox\'un ana ekranı değil, oyunlar da açılıyor.\nKendi sunucun: Sunucusu artık yanıt vermeyen bir bağlantı kendiliğinden kapanıyor, böylece uygulama yeniden bağlanabiliyor.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
     <string name="youAreIn">Buradasın</string>

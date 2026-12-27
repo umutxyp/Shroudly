@@ -426,7 +426,7 @@
     <string name="upload">Subida</string>
     <string name="uptime">Tiempo activo</string>
     <string name="versionLabel">Versión {version}</string>
-    <string name="whatsNewAndroid">Corregido: con «Solo los sitios de la lista», un sitio trae ahora todo su servicio. Con roblox.com en la lista se abren también los juegos de Roblox, no solo su inicio.\nUna conexión cuyo servidor ya no está termina sola, para que la app pueda conectarse de nuevo.</string>
+    <string name="whatsNewAndroid">Corregido: con «Solo los sitios de la lista», un sitio trae ahora todo su servicio. Con roblox.com en la lista se abren también los juegos de Roblox, no solo su inicio.\nTu propio servidor: Una conexión cuyo servidor ya no está termina sola, para que la app pueda conectarse de nuevo.</string>
     <string name="whatsNewOk">Entendido</string>
     <string name="whatsNewTitle">Novedades de la {version}</string>
     <string name="youAreIn">Estás aquí</string>

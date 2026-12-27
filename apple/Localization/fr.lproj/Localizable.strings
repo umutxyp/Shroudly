@@ -301,7 +301,7 @@
 "upload" = "Envoi";
 "uptime" = "Durée d’activité";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Corrigé : avec « Uniquement les sites listés », un site apporte maintenant tout son service. Avec roblox.com dans la liste, les jeux de Roblox s'ouvrent aussi, pas seulement l'accueil.\nUne connexion dont le serveur a disparu se termine d'elle-même, pour que l'app puisse se reconnecter.";
+"whatsNewApple" = "Corrigé : avec « Uniquement les sites listés », un site apporte maintenant tout son service. Avec roblox.com dans la liste, les jeux de Roblox s'ouvrent aussi, pas seulement l'accueil.\nVotre propre serveur : Une connexion dont le serveur a disparu se termine d'elle-même, pour que l'app puisse se reconnecter.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Compris";
 "whatsNewTitle" = "Nouveautés de la {version}";

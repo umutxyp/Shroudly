@@ -426,7 +426,7 @@
     <string name="upload">اپلوډ</string>
     <string name="uptime">د کار موده</string>
     <string name="versionLabel">نسخه {version}</string>
-    <string name="whatsNewAndroid">سم شو: له «یوازې د لېست سایټونه» سره یو سایټ اوس خپل ټول خدمت راوړي. که roblox.com په لېست کې وي، یوازې د Roblox کور پاڼه نه، لوبې یې هم پرانیستل کېږي.\nهغه اړیکه چې سرور یې ورک شوی وي پخپله پای ته رسېږي، څو اپلیکېشن بیا ونښلېدلی شي.</string>
+    <string name="whatsNewAndroid">سم شو: له «یوازې د لېست سایټونه» سره یو سایټ اوس خپل ټول خدمت راوړي. که roblox.com په لېست کې وي، یوازې د Roblox کور پاڼه نه، لوبې یې هم پرانیستل کېږي.\nخپل سرور: هغه اړیکه چې سرور یې ورک شوی وي پخپله پای ته رسېږي، څو اپلیکېشن بیا ونښلېدلی شي.</string>
     <string name="whatsNewOk">پوه شوم</string>
     <string name="whatsNewTitle">په {version} کې نوي څه</string>
     <string name="youAreIn">تاسو دلته یاست</string>

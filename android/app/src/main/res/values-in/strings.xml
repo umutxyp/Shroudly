@@ -426,7 +426,7 @@
     <string name="upload">Unggah</string>
     <string name="uptime">Waktu aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Diperbaiki: dengan “Hanya situs dalam daftar”, sebuah situs kini membawa seluruh layanannya. Dengan roblox.com di daftar, game Roblox juga terbuka, bukan hanya berandanya.\nKoneksi yang servernya hilang berakhir sendiri, sehingga aplikasi bisa tersambung lagi.</string>
+    <string name="whatsNewAndroid">Diperbaiki: dengan “Hanya situs dalam daftar”, sebuah situs kini membawa seluruh layanannya. Dengan roblox.com di daftar, game Roblox juga terbuka, bukan hanya berandanya.\nServer sendiri: Koneksi yang servernya hilang berakhir sendiri, sehingga aplikasi bisa tersambung lagi.</string>
     <string name="whatsNewOk">Mengerti</string>
     <string name="whatsNewTitle">Yang baru di {version}</string>
     <string name="youAreIn">Anda di sini</string>

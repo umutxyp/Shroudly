@@ -341,6 +341,37 @@ const readAll = (s, n, ms = 20000) => new Promise((resolve, reject) => {
     client.close();
     srv.close();
   }
+  // A program that is done sending: the answer whole, longer than the wait for
+  // a silent server; a server that never says a word let go; and one that
+  // ended while the server was still being reached, too.
+  {
+    let gone = 0; let there = 0;
+    const slow = net.createServer({ allowHalfOpen: true }, (c) => {
+      c.on('error', () => {}); c.resume();
+      c.on('end', async () => { for (let i = 0; i < 6; i++) { c.write(`${i};`); await new Promise((r) => setTimeout(r, 250)); } c.end('done'); });
+    }).listen(0, '127.0.0.1');
+    const silent = net.createServer({ allowHalfOpen: true }, (c) => { there++; c.on('error', () => {}); c.on('close', () => { gone++; }); c.resume(); }).listen(0, '127.0.0.1');
+    await new Promise((r) => setTimeout(r, 100));
+    targets['slow.test'] = slow.address().port; targets['silent.test'] = silent.address().port;
+    const srv = await Server.start({ kind: 'vless', net: 'tcp', tls: false, id: IDHEX, dial });
+    const client = await V.startClient(V.parseLink(`vless://${ID}@127.0.0.1:${srv.port}?type=tcp`), { quietMs: 800 });
+    const ask = async (name) => {
+      const s = await socks(client.port, name, 80);
+      const t0 = Date.now();
+      const out = new Promise((resolve) => { let got = ''; s.on('data', (d) => { got += d; }); s.on('close', () => resolve({ got, ms: Date.now() - t0 })); setTimeout(() => resolve({ got: `${got} (still open)`, ms: 9000 }), 9000); });
+      s.end('hello');
+      return out;
+    };
+    const [a, b] = await Promise.all([ask('slow.test'), ask('silent.test')]);
+    t.ok(a.got === '0;1;2;3;4;5;done', `done sending: the answer comes whole, longer than the wait for a silent server (${a.got}, ${a.ms} ms)`);
+    t.ok(b.got === '' && b.ms < 4000, `done sending to a server that never says a word: let go (${b.ms} ms)`);
+    const early = net.connect(client.port, '127.0.0.1', () => { early.end(Buffer.concat([Buffer.from([5, 1, 0]), Buffer.from([5, 1, 0, 3, 11]), Buffer.from('silent.test'), Buffer.from([0, 80])])); });
+    early.on('error', () => {}); early.resume();
+    const left = await new Promise((resolve) => { early.on('close', () => resolve(true)); setTimeout(() => resolve(false), 5000); });
+    t.ok(left, 'one that ended while the server was still being reached is let go too');
+    client.close(); srv.close(); slow.close(); silent.close();
+  }
+
   // Nothing listening there at all.
   {
     const why = [];

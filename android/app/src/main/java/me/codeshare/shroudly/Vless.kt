@@ -765,8 +765,9 @@ object Vless {
                 while (reader?.closed != true) {
                     val n = i.read(b)
                     if (n < 0) break
-                    moved.set(System.nanoTime())
-                    if (!hand(if (reader != null) reader.push(b, 0, n) else b.copyOfRange(0, n))) break
+                    val d = if (reader != null) reader.push(b, 0, n) else b.copyOfRange(0, n)
+                    if (d.isNotEmpty()) moved.set(System.nanoTime())   // (a WebSocket's pings are not data)
+                    if (!hand(d)) break
                 }
             } catch (_: IOException) {
             } finally {

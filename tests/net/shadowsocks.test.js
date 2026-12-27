@@ -223,6 +223,48 @@ function ssUdpEcho(method, password) {
     await server.close();
   }
 
+  // A program that is done sending still gets the whole answer, however long
+  // it takes, and a server gone without a word is not waited for for ever.
+  {
+    const method = 'aes-256-gcm';
+    const slow = net.createServer({ allowHalfOpen: true }, (c) => {
+      let n = 0;
+      c.on('error', () => {});
+      c.on('data', (d) => { n += d.length; });
+      c.on('end', async () => {
+        c.write(`total ${n};`);
+        for (let i = 0; i < 6; i++) { await H.sleep(250); c.write(`${i};`); }
+        c.end('done');
+      });
+    }).listen(0, '127.0.0.1');
+    await listening(slow);
+    let mute = null;
+    const silent = net.createServer({ allowHalfOpen: true }, (c) => { mute = c; c.on('error', () => {}); c.resume(); }).listen(0, '127.0.0.1');
+    await listening(silent);
+    const half = (host, port) => new Promise((res, rej) => { const s = net.connect({ port, host: '127.0.0.1', allowHalfOpen: true }, () => res(s)); s.once('error', rej); });
+    const server = await SS.startServer({ host: '127.0.0.1', method, password: 'half', dial: half, quietMs: 800 });
+    const client = await SS.startClient({ server: '127.0.0.1', port: server.port, method, password: 'half', quietMs: 800 });
+    const ask = (port) => new Promise((resolve) => {
+      const s = net.connect({ port: client.port, host: '127.0.0.1', allowHalfOpen: true }, () => s.write(Buffer.from([5, 1, 0])));
+      const t0 = Date.now();
+      let st = 0; let out = '';
+      s.on('data', (d) => {
+        if (st === 0) { st = 1; s.write(Buffer.from([5, 1, 0, 1, 192, 0, 2, 1, port >> 8, port & 255])); return; }
+        if (st === 1) { st = 2; s.end(Buffer.alloc(100000)); return; }
+        out += d;
+      });
+      s.on('error', () => {});
+      s.on('end', () => { s.end(); resolve({ out, ms: Date.now() - t0 }); });
+      setTimeout(() => { s.destroy(); resolve({ out: `${out} (still open)`, ms: Date.now() - t0 }); }, 9000);
+    });
+    const a = await ask(slow.address().port);
+    t.ok(a.out === 'total 100000;0;1;2;3;4;5;done', `done sending: the answer comes whole, longer than the wait for a silent server (${a.out}, ${a.ms} ms)`);
+    const b = await ask(silent.address().port);
+    await H.sleep(1200);
+    t.ok(b.out === '' && b.ms < 4000 && server.stats().open === 0, `done sending to a server that never says a word: let go (${b.ms} ms, ${server.stats().open} open)`);
+    client.close(); await server.close(); slow.close(); if (mute) mute.destroy(); silent.close();
+  }
+
   // Someone who leaves while the way out is still being opened: nothing of
   // theirs stays open, on the client's side and the server's.
   {

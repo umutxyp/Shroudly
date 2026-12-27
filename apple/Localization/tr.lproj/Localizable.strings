@@ -301,7 +301,7 @@
 "upload" = "Yükleme";
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
-"whatsNewApple" = "Düzeltildi: “Yalnızca listedeki siteler” açıkken bir site artık hizmetinin tamamını getiriyor. roblox.com yazınca yalnızca Roblox'un ana ekranı değil, oyunlar da açılıyor.\nSunucusu artık yanıt vermeyen bir bağlantı kendiliğinden kapanıyor, böylece uygulama yeniden bağlanabiliyor.";
+"whatsNewApple" = "Düzeltildi: “Yalnızca listedeki siteler” açıkken bir site artık hizmetinin tamamını getiriyor. roblox.com yazınca yalnızca Roblox'un ana ekranı değil, oyunlar da açılıyor.\nKendi sunucun: Sunucusu artık yanıt vermeyen bir bağlantı kendiliğinden kapanıyor, böylece uygulama yeniden bağlanabiliyor.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";

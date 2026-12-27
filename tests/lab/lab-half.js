@@ -55,13 +55,13 @@ function records(b) {
 }
 
 /* A real ClientHello with the name in it, as this Node's TLS writes it (one
- * key share, so that it fits one packet). */
+ * key share, so that it fits one packet). Nobody answers it. */
 function hello(cb) {
   const srv = net.createServer((s) => {
     s.on('error', () => {});
     s.once('data', (d) => { s.destroy(); srv.close(); cb(d); });
   }).listen(0, '127.0.0.1', () => {
-    tls.connect({ host: '127.0.0.1', port: srv.address().port, servername: name, rejectUnauthorized: false, ecdhCurve: 'X25519' }).on('error', () => {});
+    tls.connect({ host: '127.0.0.1', port: srv.address().port, servername: name, ecdhCurve: 'X25519' }).on('error', () => {});
   });
 }
 
