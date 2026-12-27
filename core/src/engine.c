@@ -3472,9 +3472,10 @@ typedef struct {
   /* Advanced mode's UDP gate: through the user's own server or dropped. */
   int gate;
   /* A call's or a game's first question (udp_ask): when it was last asked
-   * anew, which way (0: as it is), and whom the decoys went to already. */
+   * anew, which way (0: as it is), the ways tried (bits), and whom the decoys
+   * went to already. */
   uint64_t ask_t;
-  int ask_way, ask_n;
+  int ask_way, ask_done, ask_n;
   uint32_t ask_to[UDP_FLOWS];
 } udp_assoc;
 
@@ -3652,11 +3653,14 @@ static void udp_flow_back(udp_assoc *u, const struct sockaddr_storage *from, siz
  * needs rights a phone does not give.
  *
  * What it takes needs no rights: a filter judges a port by its first
- * datagrams. So a question asked again with nothing back yet, not even to
- * another, goes out from a new port, a few empty datagrams first (UDP_ASK_NEAR:
- * with few hops to live, so that they pass the filter and die on the way);
- * asked once more, from another new port with decoys that go all the way
- * (UDP_ASK_FAR: a filter further off; a server lets go of what is no question).
+ * datagrams. So a question asked again with nothing back yet, not even from
+ * another server, goes out from a new port, a few empty datagrams first, with
+ * few hops to live: they pass the filter and die on the way. They must not
+ * arrive: Roblox's servers give a port no answer any more once a single
+ * datagram from it made no sense (measured, December 2026; Google's and
+ * Cloudflare's do not mind). So the next try has fewer hops still, for a
+ * server that near.
+ *
  * A line that answers never sees any of it: its first question is answered
  * before the app asks again. On a slow one the answer to the first is lost
  * with its port, and the second's comes: nobody knew that port yet. What got
@@ -3664,34 +3668,39 @@ static void udp_flow_back(udp_assoc *u, const struct sockaddr_storage *from, siz
 #define UDP_ASK_MS      400   /* STUN asks again after 500 ms at the soonest (RFC 5389) */
 #define UDP_ASK_DECOYS  6
 #define UDP_ASK_LEN     64
-#define UDP_ASK_HOPS    8
-enum { UDP_ASK_PLAIN = 0, UDP_ASK_NEAR = 1, UDP_ASK_FAR = 2 };   /* g_udp_ask, above */
+enum { UDP_ASK_PLAIN = 0, UDP_ASK_FAR = 1, UDP_ASK_NEAR = 2, UDP_ASK_WAYS = 3 };   /* g_udp_ask, above */
+static const int UDP_ASK_HOPS[UDP_ASK_WAYS] = { 0, 8, 4 };
 
-static void udp_ask_decoys(sock_t s, const struct sockaddr_storage *to, socklen_t tl, int way) {
+static void udp_ask_decoys(sock_t s, const struct sockaddr_storage *to, socklen_t tl, int hops) {
   static const char empty[UDP_ASK_LEN];
-  int lvl = to->ss_family == AF_INET6 ? IPPROTO_IPV6 : IPPROTO_IP;
-  int opt = to->ss_family == AF_INET6 ? IPV6_UNICAST_HOPS : IP_TTL;
-  int own = 0, few = UDP_ASK_HOPS, near = 0;
+  int six = to->ss_family == AF_INET6;
+  int lvl = six ? IPPROTO_IPV6 : IPPROTO_IP, opt = six ? IPV6_UNICAST_HOPS : IP_TTL;
+  int own = 0;
   socklen_t ol = sizeof(own);
-  if (way == UDP_ASK_NEAR && getsockopt(s, lvl, opt, (char *)&own, &ol) == 0)
-    near = setsockopt(s, lvl, opt, (const char *)&few, sizeof(few)) == 0;
+  if (getsockopt(s, lvl, opt, (char *)&own, &ol) != 0 ||
+      setsockopt(s, lvl, opt, (const char *)&hops, sizeof(hops)) != 0) return;   /* none that would arrive */
   for (int i = 0; i < UDP_ASK_DECOYS; i++) (void)!sendto(s, empty, UDP_ASK_LEN, 0, (const struct sockaddr *)to, tl);
-  if (near) setsockopt(s, lvl, opt, (const char *)&own, sizeof(own));
+  setsockopt(s, lvl, opt, (const char *)&own, sizeof(own));
 }
 
 /* A question about to go out of *os to `to`: what has to go before it. */
 static void udp_ask(udp_assoc *u, sock_t *os, const struct sockaddr_storage *to, socklen_t tl) {
+  static const int order[UDP_ASK_WAYS] = { UDP_ASK_FAR, UDP_ASK_NEAR, UDP_ASK_PLAIN };
   if (u->answered) return;
   uint64_t t = now_ms();
   if (!u->ask_t) {
     u->ask_t = t;
     u->ask_way = atomic_load(&g_udp_ask);
-  } else if (u->ask_way < UDP_ASK_FAR && age_ms(t, u->ask_t) >= UDP_ASK_MS) {
-    sock_t s = udp_socket(to->ss_family);
-    if (s == SOCK_INVALID) return;
-    sock_close(*os);
-    *os = s;
-    u->ask_t = t; u->ask_way++; u->ask_n = 0;
+    u->ask_done = 1 << u->ask_way;
+  } else if (age_ms(t, u->ask_t) >= UDP_ASK_MS) {
+    int way = -1;
+    for (int i = 0; i < UDP_ASK_WAYS && way < 0; i++) if (!(u->ask_done & (1 << order[i]))) way = order[i];
+    sock_t s = way < 0 ? SOCK_INVALID : udp_socket(to->ss_family);
+    if (s != SOCK_INVALID) {
+      sock_close(*os);
+      *os = s;
+      u->ask_t = t; u->ask_way = way; u->ask_done |= 1 << way; u->ask_n = 0;
+    }
   }
   if (u->ask_way == UDP_ASK_PLAIN) return;
   /* Each destination once a port: an app asks several servers. */
@@ -3703,12 +3712,12 @@ static void udp_ask(udp_assoc *u, sock_t *os, const struct sockaddr_storage *to,
   for (int i = 0; i < u->ask_n; i++) if (u->ask_to[i] == h) return;
   if (u->ask_n >= UDP_FLOWS) return;
   u->ask_to[u->ask_n++] = h;
-  udp_ask_decoys(*os, to, tl, u->ask_way);
+  udp_ask_decoys(*os, to, tl, UDP_ASK_HOPS[u->ask_way]);
 }
 
 /* The association's first answer. */
 static void udp_ask_answered(const udp_assoc *u, const struct sockaddr_storage *from) {
-  if (!u->ask_t || u->ask_way == UDP_ASK_PLAIN || atomic_exchange(&g_udp_ask, u->ask_way) == u->ask_way) return;
+  if (!u->ask_t || atomic_exchange(&g_udp_ask, u->ask_way) == u->ask_way || u->ask_way == UDP_ASK_PLAIN) return;
   char host[256];
   if (!sa_text(from, host, sizeof(host))) return;
   engine_printf("{\"type\":\"udp_ask\",\"host\":\"%s\",\"port\":%u,\"way\":%d}\n", host, (unsigned)sa_port(from), u->ask_way);

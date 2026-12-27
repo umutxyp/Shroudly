@@ -38,6 +38,42 @@ static int next_usable(int i) {
   return -1;
 }
 
+/* A question sent the way udp_send_out sends one, and what its server got (see
+ * 10b). hops: how many the last decoy had left (-1: this system does not say). */
+static int asked_of(udp_assoc *u, sock_t srv, const struct sockaddr_storage *to, socklen_t tl,
+                    const uint8_t *ask, size_t len, uint16_t *port, int *hops) {
+  int one = 1, n = 0;
+  *port = 0; *hops = -1;
+#ifdef IP_RECVTTL
+  setsockopt(srv, IPPROTO_IP, IP_RECVTTL, (const char *)&one, sizeof(one));
+#endif
+  (void)one;
+  udp_ask(u, &u->out4, to, tl);
+  if (sendto(u->out4, (const char *)ask, len, 0, (const struct sockaddr *)to, tl) != (int)len) return -1;
+  for (;;) {
+    int rd = 0, ttl = -1, got; uint8_t b[256]; struct sockaddr_storage f; socklen_t fl = sizeof(f);
+    if (sock_wait_any(&srv, 1, 1000, &rd) <= 0) return -1;
+#if defined(IP_RECVTTL) && !defined(_WIN32)
+    char ctl[128]; struct iovec iov = { b, sizeof(b) }; struct msghdr m;
+    memset(&m, 0, sizeof(m));
+    m.msg_name = &f; m.msg_namelen = fl; m.msg_iov = &iov; m.msg_iovlen = 1; m.msg_control = ctl; m.msg_controllen = sizeof(ctl);
+    got = (int)recvmsg(srv, &m, 0);
+    for (struct cmsghdr *h = CMSG_FIRSTHDR(&m); h; h = CMSG_NXTHDR(&m, h)) {
+      if (h->cmsg_level != IPPROTO_IP) continue;
+      if (h->cmsg_type == IP_RECVTTL) ttl = *(const uint8_t *)CMSG_DATA(h);          /* BSD, macOS: one byte */
+      else if (h->cmsg_type == IP_TTL) memcpy(&ttl, CMSG_DATA(h), sizeof(ttl));      /* Linux */
+    }
+#else
+    got = (int)recvfrom(srv, (char *)b, sizeof(b), 0, (struct sockaddr *)&f, &fl);
+#endif
+    if (*port && sa_port(&f) != *port) return -1;
+    *port = sa_port(&f);
+    if (got == (int)len && !memcmp(b, ask, len)) return n;
+    if (got != UDP_ASK_LEN || b[0] || b[1]) return -1;
+    n++; *hops = ttl;
+  }
+}
+
 int main(void) {
   plat_init();
   mutex_init(&g_hs_mx);
@@ -497,7 +533,8 @@ int main(void) {
   printf("  SOCKS5 authentication file and comparison: OK\n");
 
   /* 10b. a call's first question that nothing answers (udp_ask): asked again
-   *      from a new port, behind decoys; a line that answers sees none of it. */
+   *      from a new port, behind decoys that never arrive; a line that answers
+   *      sees none of it. */
   {
     struct sockaddr_storage to; socklen_t tl = sizeof(to);
     memset(&to, 0, sizeof(to));
@@ -507,52 +544,46 @@ int main(void) {
     CHECK(srv != SOCK_INVALID && bind(srv, (struct sockaddr *)&to, sizeof(struct sockaddr_in)) == 0);
     CHECK(getsockname(srv, (struct sockaddr *)&to, &tl) == 0);
     tl = sizeof(struct sockaddr_in);
+    int own = 0, hops = 0; socklen_t hl = sizeof(own);
+    CHECK(getsockopt(srv, IPPROTO_IP, IP_TTL, (char *)&own, &hl) == 0 && own > UDP_ASK_HOPS[UDP_ASK_FAR]);
     uint8_t ask[20] = { 0, 1, 0, 0, 0x21, 0x12, 0xa4, 0x42, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
     CHECK(udp_is_discord_voice(ask, sizeof(ask)));
-    /* One question out, as udp_send_out does it: what the server got (0: the
-     * question alone, n: n decoys and then it, -1: anything else), and the
-     * port it came from. */
-    uint16_t from = 0;
-    int got = 0;
-    #define ASK(u) do { \
-      udp_ask(&(u), &(u).out4, &to, tl); \
-      CHECK(sendto((u).out4, (const char *)ask, sizeof(ask), 0, (struct sockaddr *)&to, tl) == sizeof(ask)); \
-      got = 0; from = 0; \
-      for (int end = 0; !end; ) { \
-        int rd = 0; uint8_t b[256]; struct sockaddr_storage f; socklen_t fl = sizeof(f); \
-        if (sock_wait_any(&srv, 1, 1000, &rd) <= 0) { got = -1; break; } \
-        int n = (int)recvfrom(srv, (char *)b, sizeof(b), 0, (struct sockaddr *)&f, &fl); \
-        if (from && sa_port(&f) != from) { got = -1; break; } \
-        from = sa_port(&f); \
-        if (n == (int)sizeof(ask) && !memcmp(b, ask, sizeof(ask))) end = 1; \
-        else if (n == UDP_ASK_LEN && b[0] == 0 && b[1] == 0) got++; \
-        else { got = -1; break; } \
-      } } while (0)
-    udp_assoc a; memset(&a, 0, sizeof(a)); a.out4 = udp_socket(AF_INET);
-    atomic_store(&g_udp_ask, 0);
-    ASK(a); CHECK(got == 0); uint16_t p1 = from;                    /* as it is */
-    ASK(a); CHECK(got == 0 && from == p1);                          /* again at once: another server's, say */
-    a.ask_t -= UDP_ASK_MS;
-    ASK(a); CHECK(got == UDP_ASK_DECOYS && from != p1); uint16_t p2 = from;
-    int hops = 0; socklen_t hl = sizeof(hops);
-    CHECK(getsockopt(a.out4, IPPROTO_IP, IP_TTL, (char *)&hops, &hl) == 0 && hops > UDP_ASK_HOPS);   /* its own again */
-    ASK(a); CHECK(got == 0 && from == p2);                          /* decoys once a port and server */
-    a.ask_t -= UDP_ASK_MS;
-    ASK(a); CHECK(got == UDP_ASK_DECOYS && from != p2 && a.ask_way == UDP_ASK_FAR); uint16_t p3 = from;
-    a.ask_t -= UDP_ASK_MS;
-    ASK(a); CHECK(got == 0 && from == p3);                          /* and no more than that */
-    CHECK(atomic_load(&g_udp_ask) == 0);
+    udp_assoc a, b, c;
+    uint16_t from, was;
+    /* asked(): one question out, as udp_send_out does it. How many decoys the
+     * server saw before it (-1: anything else came), and from which port. */
+    #define asked(u) asked_of(&(u), srv, &to, tl, ask, sizeof(ask), &from, &hops)
+    #define later(u) ((u).ask_t -= UDP_ASK_MS)
+    memset(&a, 0, sizeof(a)); a.out4 = udp_socket(AF_INET);
+    atomic_store(&g_udp_ask, UDP_ASK_PLAIN);
+    CHECK(asked(a) == 0); was = from;                              /* as it is */
+    CHECK(asked(a) == 0 && from == was);                           /* again at once: another server's, say */
+    later(a);
+    CHECK(asked(a) == UDP_ASK_DECOYS && from != was); was = from;
+    CHECK(hops == UDP_ASK_HOPS[UDP_ASK_FAR] || hops < 0);
+    CHECK(getsockopt(a.out4, IPPROTO_IP, IP_TTL, (char *)&hops, &hl) == 0 && hops == own);   /* its own again */
+    CHECK(asked(a) == 0 && from == was);                           /* decoys once a port and server */
+    later(a);
+    CHECK(asked(a) == UDP_ASK_DECOYS && from != was && a.ask_way == UDP_ASK_NEAR); was = from;
+    CHECK(hops == UDP_ASK_HOPS[UDP_ASK_NEAR] || hops < 0);
+    later(a);
+    CHECK(asked(a) == 0 && from == was);                           /* and no more than that */
+    CHECK(atomic_load(&g_udp_ask) == UDP_ASK_PLAIN);
     udp_ask_answered(&a, &to); a.answered = 1;
-    CHECK(atomic_load(&g_udp_ask) == UDP_ASK_FAR);                  /* what this network takes */
-    a.ask_t -= UDP_ASK_MS;
-    ASK(a); CHECK(got == 0 && from == p3);                          /* answered: left alone */
-    udp_assoc b; memset(&b, 0, sizeof(b)); b.out4 = udp_socket(AF_INET);
-    ASK(b); CHECK(got == UDP_ASK_DECOYS);                           /* the next call: from its first question */
-    engine_network_changed();
-    udp_assoc c; memset(&c, 0, sizeof(c)); c.out4 = udp_socket(AF_INET);
-    ASK(c); CHECK(got == 0);                                        /* another network: as it is */
-    udp_ask_answered(&c, &to); CHECK(atomic_load(&g_udp_ask) == 0);
-    #undef ASK
+    CHECK(atomic_load(&g_udp_ask) == UDP_ASK_NEAR);                /* what this network takes */
+    later(a);
+    CHECK(asked(a) == 0 && from == was);                           /* answered: left alone */
+    memset(&b, 0, sizeof(b)); b.out4 = udp_socket(AF_INET);
+    CHECK(asked(b) == UDP_ASK_DECOYS); was = from;                 /* the next call: from its first question */
+    later(b); CHECK(asked(b) == UDP_ASK_DECOYS && from != was && b.ask_way == UDP_ASK_FAR); was = from;
+    later(b); CHECK(asked(b) == 0 && from != was && b.ask_way == UDP_ASK_PLAIN);   /* and as it is, at last */
+    udp_ask_answered(&b, &to); CHECK(atomic_load(&g_udp_ask) == UDP_ASK_PLAIN);
+    atomic_store(&g_udp_ask, UDP_ASK_FAR); engine_network_changed();
+    memset(&c, 0, sizeof(c)); c.out4 = udp_socket(AF_INET);
+    CHECK(asked(c) == 0);                                          /* another network: as it is */
+    udp_ask_answered(&c, &to); CHECK(atomic_load(&g_udp_ask) == UDP_ASK_PLAIN);
+    #undef asked
+    #undef later
     sock_close(a.out4); sock_close(b.out4); sock_close(c.out4); sock_close(srv);
   }
   printf("  a call's unanswered first question, asked anew: OK\n");
