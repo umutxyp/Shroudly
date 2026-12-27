@@ -520,7 +520,7 @@ static void test_stats(void) {
   CHECK(rawscope_stats_json(line, sizeof line) > 0);
   CHECK(strcmp(line, "{\"type\":\"raw_stats\",\"desynced\":0,\"skipped\":0,\"rst_dropped\":0,\"rst_passed\":0,\"nodecoy\":0,\"decoy_hurt\":0,"
                      "\"udp_seen\":0,\"udp_decoys\":0,\"quic_dropped\":0,\"dns_answered\":0,\"dns_passed\":0,\"grown\":0,\"decoy_named\":0,"
-                     "\"escalated\":0,\"strong\":0,\"strong_ts\":0,\"cut_asked\":0,\"grow_split\":0,\"grow_own\":0,\"tcp_seen\":0,\"grow_seen\":0,\"http_milder\":0,\"grow_again\":0,\"big\":0}") == 0);
+                     "\"escalated\":0,\"strong\":0,\"strong_ts\":0,\"cut_asked\":0,\"grow_split\":0,\"grow_own\":0,\"tcp_seen\":0,\"grow_seen\":0,\"http_milder\":0,\"grow_again\":0,\"big\":0,\"rec_needed\":0,\"rec_refused\":0}") == 0);
   rawscope_count(RAWSCOPE_DESYNCED); rawscope_count(RAWSCOPE_DESYNCED);
   rawscope_count(RAWSCOPE_SKIPPED);
   for (int i = 0; i < 3; i++) rawscope_count(RAWSCOPE_RST_DROPPED);
@@ -545,13 +545,15 @@ static void test_stats(void) {
   for (int i = 0; i < 22; i++) rawscope_count(RAWSCOPE_HTTP_MILDER);
   for (int i = 0; i < 23; i++) rawscope_count(RAWSCOPE_GROW_AGAIN);
   for (int i = 0; i < 24; i++) rawscope_count(RAWSCOPE_BIG);
+  for (int i = 0; i < 25; i++) rawscope_count(RAWSCOPE_REC_NEEDED);
+  for (int i = 0; i < 26; i++) rawscope_count(RAWSCOPE_REC_REFUSED);
   rawscope_count(-1); rawscope_count(RAWSCOPE_NCOUNTERS);   /* ignored */
   CHECK(rawscope_counter(RAWSCOPE_DESYNCED) == 2);
   CHECK(rawscope_counter(RAWSCOPE_NCOUNTERS) == 0);
   CHECK(rawscope_stats_json(line, sizeof line) > 0);
   CHECK(strcmp(line, "{\"type\":\"raw_stats\",\"desynced\":2,\"skipped\":1,\"rst_dropped\":3,\"rst_passed\":4,\"nodecoy\":5,\"decoy_hurt\":6,"
                      "\"udp_seen\":7,\"udp_decoys\":8,\"quic_dropped\":9,\"dns_answered\":10,\"dns_passed\":11,\"grown\":12,\"decoy_named\":13,"
-                     "\"escalated\":14,\"strong\":15,\"strong_ts\":16,\"cut_asked\":17,\"grow_split\":18,\"grow_own\":19,\"tcp_seen\":20,\"grow_seen\":21,\"http_milder\":22,\"grow_again\":23,\"big\":24}") == 0);
+                     "\"escalated\":14,\"strong\":15,\"strong_ts\":16,\"cut_asked\":17,\"grow_split\":18,\"grow_own\":19,\"tcp_seen\":20,\"grow_seen\":21,\"http_milder\":22,\"grow_again\":23,\"big\":24,\"rec_needed\":25,\"rec_refused\":26}") == 0);
   /* The largest counters still fit the line rawscope_stats_print writes. */
   char big[1024];
   for (int c = 0; c < RAWSCOPE_NCOUNTERS; c++) for (int i = 0; i < 3; i++) rawscope_count(c);
@@ -653,6 +655,15 @@ static void test_http(void) {
   CHECK(rawscope_http_way(s1, 4, 40005, 9, T + 2601 + 2 * RAWSCOPE_HTTP_TTL_MS) == RAWSCOPE_HTTP_USUAL);
   /* A port taken again long after, with the same number by chance: new. */
   CHECK(rawscope_http_way(s2, 4, 40003, 9, T + 2600 + RAWSCOPE_RETX_WINDOW_MS + 1) == RAWSCOPE_HTTP_USUAL);
+  /* A connection for each request (a download in parts): what got the last
+   * one through is known from its not being sent again for a while. */
+  rawscope_http_reset();
+  CHECK(rawscope_http_way(s1, 4, 40010, 7, T) == RAWSCOPE_HTTP_USUAL);
+  CHECK(rawscope_http_way(s1, 4, 40010, 7, T + 300) == RAWSCOPE_HTTP_CUT);
+  CHECK(rawscope_http_way(s1, 4, 40011, 7, T + 299 + RAWSCOPE_HTTP_CALM_MS) == RAWSCOPE_HTTP_USUAL);
+  CHECK(rawscope_http_way(s1, 4, 40012, 7, T + 300 + RAWSCOPE_HTTP_CALM_MS) == RAWSCOPE_HTTP_CUT);
+  CHECK(rawscope_http_way(s1, 4, 40013, 7, T + 400 + RAWSCOPE_HTTP_CALM_MS) == RAWSCOPE_HTTP_CUT);
+  CHECK(rawscope_http_way(s2, 4, 40014, 7, T + 400 + RAWSCOPE_HTTP_CALM_MS) == RAWSCOPE_HTTP_USUAL);
 
   /* "400" to a decoyed request: no decoy for that server, still cut. */
   rawscope_nodecoy_reset(); rawscope_http_reset(); rawscope_counters_reset();
@@ -681,8 +692,130 @@ static void test_http(void) {
   rawscope_nodecoy_reset(); rawscope_http_reset(); rawscope_counters_reset();
 }
 
+/* Which ClientHellos have their record cut in two (rawscope.h). */
+#define WAY(ip, port, seq, name, t) rawscope_rec_way(ip, 4, port, seq, (seq) + 5000u, (seq) + 517u, name, t)
+static void test_record(void) {
+  const uint8_t a[4] = { 20, 190, 160, 1 }, b[4] = { 20, 190, 160, 2 };
+  const uint8_t hello[60] = { 0x16, 3, 3, 0, 55, 2 }, alert[7] = { 0x15, 3, 1, 0, 2, 2, 70 };
+  const uint64_t T = 5000000;
+
+  /* The services networks block, and names under them; nothing that only looks like one. */
+  CHECK(rawscope_rec_listed("discord.com") == 1 && rawscope_rec_listed("gateway.discord.gg") == 1);
+  CHECK(rawscope_rec_listed("CLIENTCONFIG.rpg.RiotGames.com") == 1 && rawscope_rec_listed("roblox.com.") == 1);
+  CHECK(rawscope_rec_listed("notdiscord.com") == 0 && rawscope_rec_listed("discord.com.evil.net") == 0);
+  CHECK(rawscope_rec_listed("login.live.com") == 0 && rawscope_rec_listed("xsts.auth.xboxlive.com") == 0);
+  CHECK(rawscope_rec_listed("www.garanti.com.tr") == 0 && rawscope_rec_listed("com") == 0);
+  CHECK(rawscope_rec_listed("") == 0 && rawscope_rec_listed(NULL) == 0);
+
+  /* Any other name keeps its one record, however often it is asked for. */
+  rawscope_rec_reset_all(); rawscope_counters_reset();
+  for (uint32_t i = 0; i < 50; i++) CHECK(WAY(a, (uint16_t)(40000 + i), 100 + i, "login.live.com", T + i) == RAWSCOPE_REC_WHOLE);
+  CHECK(WAY(a, 41000, 1, "discord.com", T) == RAWSCOPE_REC_LISTED);
+  CHECK(rawscope_rec_way(NULL, 4, 1, 1, 1, 1, "discord.com", T) == RAWSCOPE_REC_WHOLE);
+  CHECK(rawscope_rec_way(a, 4, 1, 1, 1, 1, "", T) == RAWSCOPE_REC_WHOLE);
+
+  /* Stopped whole: a reset before any answer. In two from the next one on,
+   * at every address of the name, in any spelling, before the stronger way. */
+  CHECK(WAY(a, 42000, 7000, "blocked.example", T) == RAWSCOPE_REC_WHOLE);
+  rawscope_rec_reset(a, 4, 42000, 7000 + 5000, T + 20);
+  CHECK(WAY(b, 42001, 8000, "Blocked.Example.", T + 30) == RAWSCOPE_REC_STOPPED);
+  CHECK(rawscope_counter(RAWSCOPE_REC_NEEDED) == 1);
+  /* A reset once the server had answered says nothing, nor one of another connection. */
+  CHECK(WAY(a, 42002, 9000, "fine.example", T) == RAWSCOPE_REC_WHOLE);
+  rawscope_rec_reset(a, 4, 42002, 9000 + 5000 + 1400, T + 20);
+  rawscope_rec_reset(a, 4, 42003, 9000 + 5000, T + 20);
+  rawscope_rec_reset(b, 4, 42002, 9000 + 5000, T + 20);
+  CHECK(WAY(a, 42004, 9100, "fine.example", T + 30) == RAWSCOPE_REC_WHOLE);
+  /* ... or dropped without a word: sent three times. Twice is a lost packet.
+   * The connection itself keeps its one record. */
+  CHECK(WAY(a, 42010, 50, "silent.example", T) == RAWSCOPE_REC_WHOLE);
+  CHECK(WAY(a, 42010, 50, "silent.example", T + 300) == RAWSCOPE_REC_WHOLE);
+  CHECK(WAY(a, 42011, 60, "silent.example", T + 400) == RAWSCOPE_REC_WHOLE);
+  CHECK(WAY(a, 42010, 50, "silent.example", T + 900) == RAWSCOPE_REC_WHOLE);
+  CHECK(WAY(a, 42012, 70, "silent.example", T + 1000) == RAWSCOPE_REC_STOPPED);
+
+  /* Two records the server answers: kept, for 12 hours after the last time. */
+  rawscope_rec_cut(a, 4, 42012, 1, T + 1000);
+  rawscope_rec_back(a, 4, 42012, 70 + 517, NULL, 0, 0, T + 1040);
+  rawscope_rec_back(a, 4, 42012, 70 + 517, hello, sizeof hello, 0, T + 1050);
+  CHECK(WAY(a, 42013, 80, "silent.example", T + 1050 + RAWSCOPE_REC_SPLIT_MS) == RAWSCOPE_REC_STOPPED);
+  CHECK(WAY(a, 42014, 80, "silent.example", T + 1051 + RAWSCOPE_REC_SPLIT_MS) == RAWSCOPE_REC_WHOLE);
+  /* A silence a moment after they opened it is not held against them. */
+  rawscope_rec_reset_all();
+  CHECK(WAY(a, 43000, 10, "discord.com", T) == RAWSCOPE_REC_LISTED);
+  rawscope_rec_cut(a, 4, 43000, 1, T);
+  rawscope_rec_back(a, 4, 43000, 10 + 517, hello, sizeof hello, 0, T + 40);
+  CHECK(WAY(a, 43001, 20, "discord.com", T + 100) == RAWSCOPE_REC_LISTED);   /* not "stopped": the stronger way stays open to it */
+  rawscope_rec_cut(a, 4, 43001, 1, T + 100);
+  rawscope_rec_back(a, 4, 43001, 20 + 517, NULL, 0, 0, T + 140);
+  rawscope_rec_over(a, 4, 43001, T + 9000);
+  CHECK(WAY(a, 43002, 30, "discord.com", T + 9100) == RAWSCOPE_REC_LISTED);
+
+  /* What a server that does not take two records does with them, on a name of
+   * the list that never took them: each puts the name back to one. */
+  for (int how = 0; how < 7; how++) {
+    rawscope_rec_reset_all(); rawscope_counters_reset();
+    CHECK(WAY(a, 44000, 10, "x.com", T) == RAWSCOPE_REC_LISTED);
+    rawscope_rec_cut(a, 4, 44000, how == 1 ? 1 : 0, T);
+    int want = RAWSCOPE_REC_WHOLE;
+    if (how == 0) rawscope_rec_back(a, 4, 44000, 0, alert, sizeof alert, 0, T + 150);              /* an alert */
+    if (how == 1) { rawscope_rec_back(a, 4, 44000, 0, alert, sizeof alert, 0, T + 150); want = RAWSCOPE_REC_LISTED; }   /* it may be the decoy */
+    if (how == 2) rawscope_rec_back(a, 4, 44000, 10 + 517, NULL, 0, 1, T + 150);                     /* a close */
+    if (how == 3) rawscope_rec_reset(a, 4, 44000, 10 + 5000, T + 150);                               /* a reset */
+    if (how == 4) {                                                                                /* never a word, and the program gives up */
+      rawscope_rec_back(a, 4, 44000, 10 + 517, NULL, 0, 0, T + 150);
+      rawscope_rec_over(a, 4, 44000, T + 150 + RAWSCOPE_REC_QUIET_MS);
+    }
+    if (how == 5) {                                                                                /* ... or tries again beside it */
+      rawscope_rec_back(a, 4, 44000, 10 + 517, NULL, 0, 0, T + 150);
+      CHECK(WAY(b, 44001, 20, "x.com", T + 149 + RAWSCOPE_REC_QUIET_MS) == RAWSCOPE_REC_LISTED);
+      CHECK(WAY(b, 44002, 30, "x.com", T + 150 + RAWSCOPE_REC_QUIET_MS) == RAWSCOPE_REC_WHOLE);
+    }
+    if (how == 6) {                                                                                /* never even acknowledged */
+      rawscope_rec_again(a, 4, 44000, 10, T + 300);
+      CHECK(WAY(b, 44001, 20, "x.com", T + 400) == RAWSCOPE_REC_LISTED);
+      rawscope_rec_again(a, 4, 44000, 10, T + 900);
+    }
+    CHECK(WAY(b, 44005, 90, "x.com", T + 3000) == want);
+    CHECK(rawscope_counter(RAWSCOPE_REC_REFUSED) == (want == RAWSCOPE_REC_WHOLE ? 1u : 0u));
+    if (want != RAWSCOPE_REC_WHOLE) continue;
+    /* Stopped whole as well: two again, never stuck with one of them. */
+    rawscope_rec_reset(b, 4, 44005, 90 + 5000, T + 3100);
+    CHECK(WAY(b, 44006, 95, "x.com", T + 3200) == RAWSCOPE_REC_STOPPED);
+    CHECK(WAY(b, 44007, 99, "x.com", T + 3200 + RAWSCOPE_REC_SPLIT_MS) == RAWSCOPE_REC_LISTED);
+  }
+  /* A quick close by the program, or with part of it unacknowledged, tells nothing. */
+  rawscope_rec_reset_all();
+  CHECK(WAY(a, 45000, 10, "x.com", T) == RAWSCOPE_REC_LISTED);
+  rawscope_rec_cut(a, 4, 45000, 0, T);
+  rawscope_rec_back(a, 4, 45000, 10 + 517, NULL, 0, 0, T + 100);
+  rawscope_rec_over(a, 4, 45000, T + 600);
+  CHECK(WAY(a, 45001, 20, "x.com", T + 700) == RAWSCOPE_REC_LISTED);
+  rawscope_rec_cut(a, 4, 45001, 0, T + 700);
+  rawscope_rec_back(a, 4, 45001, 20 + 100, NULL, 0, 0, T + 800);
+  rawscope_rec_over(a, 4, 45001, T + 9000);
+  CHECK(WAY(a, 45002, 30, "x.com", T + 9100) == RAWSCOPE_REC_LISTED);
+  /* Back to one record is for half an hour, on a name of the list. */
+  rawscope_rec_cut(a, 4, 45002, 0, T + 9100);
+  rawscope_rec_back(a, 4, 45002, 0, NULL, 0, 1, T + 9200);
+  CHECK(WAY(a, 45003, 40, "x.com", T + 9200 + RAWSCOPE_REC_WHOLE_MS) == RAWSCOPE_REC_WHOLE);
+  CHECK(WAY(a, 45004, 50, "x.com", T + 9201 + RAWSCOPE_REC_WHOLE_MS) == RAWSCOPE_REC_LISTED);
+
+  /* Full tables: the oldest make room, nothing is read outside them. */
+  rawscope_rec_reset_all();
+  for (int i = 0; i < 3 * RAWSCOPE_REC_CAP; i++) {
+    char n[32]; snprintf(n, sizeof n, "n%d.example", i);
+    CHECK(WAY(a, (uint16_t)(1024 + i), (uint32_t)i, n, T + (uint64_t)i) == RAWSCOPE_REC_WHOLE);
+    rawscope_rec_reset(a, 4, (uint16_t)(1024 + i), (uint32_t)i + 5000u, T + (uint64_t)i);
+  }
+  CHECK(WAY(b, 9, 9, "n0.example", T + 2000) == RAWSCOPE_REC_WHOLE);
+  CHECK(WAY(b, 10, 9, "n700.example", T + 2000) == RAWSCOPE_REC_STOPPED);
+  rawscope_rec_reset_all(); rawscope_counters_reset();
+}
+
 int main(void) {
   test_http();
+  test_record();
   test_scope4();
   test_scope6();
   test_touched();

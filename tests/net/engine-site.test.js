@@ -25,6 +25,9 @@ const t = suite('engine-site');
 const BLOCKED = ['.blocked.example', '.github.io'];
 const STRICT = 'own.blocked.example';
 const SILENT = '.vid.example';
+/* Not blocked, but on servers of another kind: a ClientHello in two records is
+ * acknowledged and never answered (Microsoft's sign-in, Xbox: issue #183). */
+const ONE_ONLY = 'login.blocked.example';
 
 /* The server name and the shape of a first flight, once the whole ClientHello
  * is in: 'one' (one record holding the whole name), 'sni+1' (records split one
@@ -85,7 +88,8 @@ function sni(h) {
       decided = true;
       // Dropped without a word: nothing comes back, nothing is reset.
       if (k.name.endsWith(SILENT)) { seen.push({ ...k, passed: false }); return; }
-      const blocked = BLOCKED.some((s) => k.name.endsWith(s));
+      if (k.name === ONE_ONLY && k.shape !== 'one') { seen.push({ ...k, passed: false }); return; }
+      const blocked = k.name !== ONE_ONLY && BLOCKED.some((s) => k.name.endsWith(s));
       const passed = !blocked || (k.name === STRICT ? k.shape === 'end' : k.shape !== 'one');
       seen.push({ ...k, passed });
       if (!passed) { c.resetAndDestroy(); return; }
@@ -126,6 +130,17 @@ function sni(h) {
   t.ok(r.ok && r.tries.length === 1 && r.tries[0].passed && r.ms < 2000,
     `b.blocked.example opens on its FIRST attempt with what the site learned: no refusal (${shapes(r)}, ${r.ms} ms)`);
   t.ok(!r.bypass, 'and it is not reported as a new bypass');
+
+  // A name of the site whose server never answers two records: the site's
+  // technique has a moment, not seconds, and then the next one goes out.
+  r = await visit(ONE_ONLY);
+  t.ok(r.ok && r.ms < 1500 && r.tries.length === 2 && r.tries[0].shape === 'mid' && r.tries[1].passed,
+    `${ONE_ONLY}: its server says nothing to the site's technique, and it opens all the same (${shapes(r)}, ${r.ms} ms)`);
+  r = await visit(ONE_ONLY);
+  t.ok(r.ok && r.tries.length === 1 && r.tries[0].passed && r.ms < 1000, `and at once from then on (${shapes(r)}, ${r.ms} ms)`);
+  r = await visit('c.blocked.example');
+  t.ok(r.ok && r.tries.length === 1 && r.tries[0].shape === 'mid' && r.ms < 1000,
+    `while the site's other names still start with what opened the site (${shapes(r)}, ${r.ms} ms)`);
 
   // A stricter name of the same site: what the site learned does not work for
   // it, so its ladder goes on and it learns its own.

@@ -75,7 +75,7 @@ ENGINE="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="$(mktemp -d)"
 SRV_PID=""; SRV2_PID=""; SRV3_PID=""; UDP_PID=""; UDP2_PID=""; ENG_PID=""; DNS_PID=""; FWD_PID=""; DPI_PID=""
-ECHO_PID=""; OWN_PID=""; MAIN_PID=""; PX_PID=""; HALF_PID=""
+ECHO_PID=""; OWN_PID=""; MAIN_PID=""; PX_PID=""; HALF_PID=""; REC_PID=""
 FAILS=0
 PUB=198.51.100.2   # the server as seen on the internet
 PRIV=10.77.3.2     # the same server on a private (local network) address
@@ -85,6 +85,7 @@ VOICE=198.51.100.4 # a voice / STUN server, UDP only: no TCP goes there, so the
 NETDNS=198.51.100.5 # the network's DNS, which forges every answer
 OWN=198.51.100.6   # the user's own server (SOCKS5 with UDP), past the filter
 HALF=198.51.100.7  # a server that answers once the client has finished
+ONEREC=198.51.100.8 # a server that does not take a ClientHello in two records
 ECHO_PORT=50010    # a call service's port on $VOICE the network drops datagrams to
 MAIN_PORT=11990    # the app's own engine (the proxy), which knows the server
 FORGED=198.51.100.66
@@ -109,6 +110,7 @@ cleanup() {
   [ -n "$MAIN_PID" ] && kill "$MAIN_PID" 2>/dev/null
   [ -n "$PX_PID" ] && kill "$PX_PID" 2>/dev/null
   [ -n "$HALF_PID" ] && kill "$HALF_PID" 2>/dev/null
+  [ -n "$REC_PID" ] && kill "$REC_PID" 2>/dev/null
   ip netns del shlab-r 2>/dev/null; ip netns del shlab-s 2>/dev/null; ip link del shlab-c 2>/dev/null
   rm -rf "$WORK"
 }
@@ -133,6 +135,7 @@ ip -n shlab-s addr add $VOICE/24 dev shlab-s0
 ip -n shlab-s addr add $NETDNS/24 dev shlab-s0
 ip -n shlab-s addr add $OWN/24 dev shlab-s0
 ip -n shlab-s addr add $HALF/24 dev shlab-s0
+ip -n shlab-s addr add $ONEREC/24 dev shlab-s0
 ip -n shlab-s link set lo up
 ip -n shlab-s route add default via 198.51.100.1
 ip route add 198.51.100.0/24 via 10.77.1.2
@@ -396,8 +399,8 @@ else
     LABEL="reasm DPI, TCP cut: the name is still stopped (the reassembler wins)"; expect_fail www.blocked.lab tls 6000
     stop_engine
     # Splitting the TLS record does: the name is never whole inside one record.
-    start_engine on --tlsrec 1
-    if grep -m1 '"raw_ready"' "$WORK/status.log" | grep -q '"tlsrec":1'; then ok "tlsrec is on"; else bad "tlsrec did not turn on: $(grep -m1 '"raw_ready"' "$WORK/status.log")"; fi
+    start_engine on --tlsrec 2
+    if grep -m1 '"raw_ready"' "$WORK/status.log" | grep -q '"tlsrec":2'; then ok "tlsrec is on"; else bad "tlsrec did not turn on: $(grep -m1 '"raw_ready"' "$WORK/status.log")"; fi
     LABEL="reasm DPI, tlsrec: the name loads in full";  expect_load www.blocked.lab tls
     # allowed.lab should load (the reassembler never blocks it); if it does not,
     # the sequence translation is wrong, so capture the router's view of the wire.
@@ -425,7 +428,7 @@ else
     # name always loads, and with a record split inside the filtered words the
     # name does too (one after the name's first letter leaves "blocked.lab"
     # whole in one record, which this censor stops, Advanced mode or not).
-    start_engine on --tlsrec 1
+    start_engine on --tlsrec 2
     PX_PORT=11991
     rm -f "$WORK/px.in"; mkfifo "$WORK/px.in"
     for strat in 'none' 'split(sni)' 'tlsrec(sni_mid)' 'split(1),tlsrec(sni+1)' 'disorder(sni+1),tlsrec(sni+1)' 'tlsrec(sni_end-1)' 'oob(sni+1),tlsrec(sni+1)' 'split(1),split(sni_mid),tlsrec(sni+1)'; do
@@ -445,6 +448,39 @@ else
     LABEL="tlsrec beside the engine: a direct program's name still loads"; expect_load www.blocked.lab tls
     stop_engine
     ok "beside the engine, at stop: $(grep '"type":"raw_stats"' "$WORK/status.log" | tail -1)"
+
+    # Only where it is needed (--tlsrec 1, what the app uses; rawscope.h).
+    # Many servers do not take two records (#183): a name nobody blocks keeps
+    # its one record and opens at once. One this network stops goes in two
+    # from its second connection on. One of the services networks block starts
+    # in two, and goes back to one if its server will not have it.
+    ip netns exec shlab-s node "$HERE/lab-records.js" $ONEREC > "$WORK/rec.log" 2>&1 &
+    REC_PID=$!
+    for _ in $(seq 50); do grep -q "lab records" "$WORK/rec.log" 2>/dev/null && break; sleep 0.1; done
+    start_engine on --tlsrec 1
+    AT=$ONEREC
+    for how in stall alert close reset; do
+      LABEL="only where needed: a server that would $how two records opens the first time"; expect_load $how.signin.lab tls 3000
+    done
+    AT=$PUB
+    LABEL="only where needed: another name loads";                             expect_load www.allowed.lab tls
+    LABEL="only where needed: a blocked name's first connection is stopped";   expect_fail www.blocked.lab tls 4000
+    LABEL="only where needed: its next one opens";                             expect_load www.blocked.lab tls
+    LABEL="only where needed: and the one after";                              expect_load www.blocked.lab tls
+    AT=$ONEREC
+    LABEL="only where needed: a service networks block, two records taken";    expect_load api.discord.com tls
+    for how in stall close reset; do
+      LABEL="only where needed: such a service, its server would $how: the first is lost"; expect_fail $how.discord.com tls 4000
+      LABEL="only where needed: such a service, its server would $how: then it opens";      expect_load $how.discord.com tls 3000
+    done
+    AT=$PUB
+    stop_engine
+    ok "only where needed, at stop: $(grep '"type":"raw_stats"' "$WORK/status.log" | tail -1)"
+    if grep -q 'hello [a-z]*.signin.lab records 2' "$WORK/rec.log"; then bad "a name nobody blocks went in two records: $(grep signin "$WORK/rec.log" | tr '\n' ',')"; else ok "no name that nobody blocks went in two records"; fi
+    if grep -q 'hello api.discord.com records 2' "$WORK/rec.log"; then ok "a service networks block went in two from the first time"; else bad "api.discord.com went whole: $(grep discord "$WORK/rec.log" | tr '\n' ',')"; fi
+    needed=$(stat_of rec_needed); refused=$(stat_of rec_refused)
+    if [ "${needed:-0}" -ge 1 ] && [ "${refused:-0}" -ge 3 ]; then ok "rec_needed $needed, rec_refused $refused"; else bad "rec_needed ${needed:-none}, rec_refused ${refused:-none}"; fi
+    kill "$REC_PID" 2>/dev/null; wait "$REC_PID" 2>/dev/null; REC_PID=""
   fi
   kill "$DPI_PID" 2>/dev/null; wait "$DPI_PID" 2>/dev/null; DPI_PID=""
   ip netns exec shlab-r iptables -D FORWARD -p tcp --dport 443 -j NFQUEUE --queue-num 201 --queue-bypass 2>/dev/null
@@ -615,7 +651,7 @@ if ip netns exec shlab-r iptables -A FORWARD -p tcp -d $HALF -m length --length 
   && ip netns exec shlab-r iptables -A FORWARD -p tcp -s $HALF -m length --length 200: -m statistic --mode random --probability 0.02 -j DROP; then LOSSY=1; fi
 half() { node "$HERE/lab-half.js" ask $HALF www.allowed.lab 40000; }
 if out=$(half); then ok "no engine, 2% lost: $out"; else bad "no engine, 2% lost: $out"; fi
-start_engine on --tlsrec 1
+start_engine on --tlsrec 2
 for i in 1 2 3; do
   if out=$(half); then ok "tlsrec, packets lost (lossy $LOSSY), run $i: $out"; else bad "tlsrec, packets lost (lossy $LOSSY), run $i: $out"; fi
 done

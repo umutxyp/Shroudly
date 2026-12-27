@@ -195,7 +195,8 @@ static void usage(void) {
     "  --no-udp-fake         Advanced: no decoys for Discord voice UDP\n"
     "  --dns-gate <port>     Advanced: answer other programs' DNS from the\n"
     "                        encrypted-DNS forwarder on 127.0.0.1:<port>\n"
-    "  --tlsrec <0|1>        Advanced: split the ClientHello's TLS record (#48)\n"
+    "  --tlsrec <0|1|2>      Advanced: split the ClientHello's TLS record (#48): 1 for the names\n"
+    "                        that need it, 2 for every one\n"
     "  --keep-driver <0|1>   Advanced, Windows: leave the WinDivert driver loaded\n"
     "                        at stop (another program uses it; default: unload)\n"
     "  --router              Advanced, Linux: also the traffic this machine forwards\n"
@@ -266,7 +267,7 @@ int engine_main(int argc, char **argv, FILE *in, FILE *out, int embedded) {
     else if (!strcmp(argv[i], "--no-quic-block")) g_quic_block = 0;
     else if (!strcmp(argv[i], "--no-udp-fake")) g_udp_fake = 0;
     else if (!strcmp(argv[i], "--dns-gate") && i+1<argc) g_dns_gate = atoi(argv[++i]);
-    else if (!strcmp(argv[i], "--tlsrec") && i+1<argc) g_tlsrec = atoi(argv[++i]) ? 1 : 0;
+    else if (!strcmp(argv[i], "--tlsrec") && i+1<argc) { int v = atoi(argv[++i]); g_tlsrec = v <= 0 ? 0 : v == 1 ? 1 : 2; }
     else if (!strcmp(argv[i], "--keep-driver") && i+1<argc) g_keep_driver = atoi(argv[++i]) ? 1 : 0;
     else if (!strcmp(argv[i], "--router")) g_router = 1;
 #if defined(SHROUDLY_RAW)

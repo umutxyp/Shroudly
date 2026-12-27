@@ -4,6 +4,7 @@
  * hurts, and its counters.
  */
 #include "rawscope.h"
+#include "families.h"
 #include <stdatomic.h>
 #include <stdio.h>
 #include <string.h>
@@ -271,6 +272,14 @@ int rawscope_http_way(const uint8_t *raddr, int alen, uint16_t lport, uint32_t s
     http_ent *e = &g_http[i];
     if (e->used && now_ms - e->t > RAWSCOPE_RETX_WINDOW_MS) e->used = 0;
     if (e->used && e->lport == lport && !memcmp(e->a, key, 16)) { f = e; break; }
+    /* Another connection to it, sent again a milder way and not again since:
+     * that way got through. A program that opens a connection for each
+     * request (a download in parts) never sends the second one on the same
+     * connection that tells it below. */
+    if (e->used && e->resent && now_ms - e->t >= RAWSCOPE_HTTP_CALM_MS && !memcmp(e->a, key, 16)) {
+      e->resent = 0;
+      if (e->way > httpway_get(key, now_ms)) httpway_put(key, e->way, now_ms);
+    }
     if (!room || (room->used && (!e->used || e->t < room->t))) room = e;
   }
   if (f && f->seq == seq) {
@@ -469,6 +478,195 @@ int rawscope_escalate_lines(const char *buf, int len) {
   return used;
 }
 
+/* ───────────────────────── the TLS record in two: for whom ───────────────────────── */
+typedef struct {
+  uint64_t key;      /* the name, hashed; 0: free */
+  uint64_t t;        /* when the way was last confirmed */
+  uint64_t took;     /* when two records last opened it (0: never) */
+  int split;         /* 1: in two; 0: whole, two came to nothing */
+  int stopped;       /* this network stopped it whole */
+} rec_name;
+typedef struct {
+  uint8_t a[16]; uint16_t lport; int used;
+  uint64_t key;
+  uint32_t seq, ack, end;
+  uint64_t t;        /* its last send */
+  int sent;          /* how many times it went out */
+  int cut, decoy;    /* in two records; a decoy ahead */
+  int acked;         /* the server has all of it */
+} rec_flow;
+static rec_name g_rec[RAWSCOPE_REC_CAP];
+static rec_flow g_recf[RAWSCOPE_REC_FLOWS];
+
+void rawscope_rec_reset_all(void) {
+  memset(g_rec, 0, sizeof(g_rec));
+  memset(g_recf, 0, sizeof(g_recf));
+}
+
+static int lower(int c) { return c >= 'A' && c <= 'Z' ? c + 32 : c; }
+
+/* `name` is `of`, or a name under it. */
+static int name_under(const char *name, const char *of) {
+  size_t n = strlen(name), m = strlen(of);
+  if (n && name[n - 1] == '.') n--;
+  if (n < m || (n > m && name[n - m - 1] != '.')) return 0;
+  for (size_t i = 0; i < m; i++) if (lower((unsigned char)name[n - m + i]) != of[i]) return 0;
+  return 1;
+}
+
+int rawscope_rec_listed(const char *name) {
+  (void)FAMILY_CAPTCHA;   /* the captchas are nobody's block list */
+  if (!name || !name[0]) return 0;
+  for (int f = 0; f < FAMILIES_N; f++)
+    for (const char *const *w = FAMILIES[f].names; *w; w++) if (name_under(name, *w)) return 1;
+  return 0;
+}
+
+/* FNV-1a of the name in lower case, never 0. */
+static uint64_t rec_key(const char *name) {
+  uint64_t h = 14695981039346656037ull;
+  size_t n = strlen(name);
+  if (n && name[n - 1] == '.') n--;
+  for (size_t i = 0; i < n; i++) { h ^= (uint64_t)lower((unsigned char)name[i]); h *= 1099511628211ull; }
+  return h ? h : 1;
+}
+
+static rec_name *rec_find(uint64_t key, uint64_t now_ms) {
+  for (int i = 0; i < RAWSCOPE_REC_CAP; i++) {
+    rec_name *e = &g_rec[i];
+    if (e->key != key) continue;
+    if (now_ms - e->t > (uint64_t)(e->split ? RAWSCOPE_REC_SPLIT_MS : RAWSCOPE_REC_WHOLE_MS)) { e->key = 0; return NULL; }
+    return e;
+  }
+  return NULL;
+}
+
+/* The name's entry, made when there is none (over the oldest when full). */
+static rec_name *rec_put(uint64_t key, uint64_t now_ms) {
+  rec_name *e = rec_find(key, now_ms);
+  if (e) return e;
+  e = &g_rec[0];
+  for (int i = 0; i < RAWSCOPE_REC_CAP; i++) {
+    if (!g_rec[i].key) { e = &g_rec[i]; break; }
+    if (g_rec[i].t < e->t) e = &g_rec[i];
+  }
+  memset(e, 0, sizeof *e);
+  e->key = key;
+  return e;
+}
+
+/* The network stopped it in one record: two from now on. */
+static void rec_needed(uint64_t key, uint64_t now_ms) {
+  rec_name *e = rec_put(key, now_ms);
+  if (!e->stopped) rawscope_count(RAWSCOPE_REC_NEEDED);
+  e->split = e->stopped = 1; e->t = now_ms;
+}
+
+/* Two records came to nothing: one, unless they opened it a moment ago. */
+static void rec_refused(uint64_t key, uint64_t now_ms) {
+  rec_name *e = rec_put(key, now_ms);
+  if (e->took && now_ms - e->took <= RAWSCOPE_REC_TOOK_MS) return;
+  if (e->split || !e->t) rawscope_count(RAWSCOPE_REC_REFUSED);
+  e->split = e->stopped = 0; e->t = now_ms;
+}
+
+static rec_flow *recf_find(const uint8_t *raddr, int alen, uint16_t lport, uint64_t now_ms) {
+  uint8_t key[16];
+  if (!addr_key(raddr, alen, key)) return NULL;
+  for (int i = 0; i < RAWSCOPE_REC_FLOWS; i++) {
+    rec_flow *f = &g_recf[i];
+    if (!f->used || f->lport != lport || memcmp(f->a, key, 16)) continue;
+    /* One in two records is kept as long as its program may wait for it. */
+    if (now_ms - f->t > (f->cut ? 120000u : RAWSCOPE_RETX_WINDOW_MS)) { f->used = 0; return NULL; }
+    return f;
+  }
+  return NULL;
+}
+
+/* In two, all of it at the server, and nothing said for a while. */
+static int rec_quiet(const rec_flow *f, uint64_t now_ms) {
+  return f->used && f->cut && f->acked && now_ms - f->t >= RAWSCOPE_REC_QUIET_MS;
+}
+
+int rawscope_rec_way(const uint8_t *raddr, int alen, uint16_t lport, uint32_t seq, uint32_t ack,
+                     uint32_t end, const char *name, uint64_t now_ms) {
+  uint8_t a[16];
+  if (!name || !name[0] || !addr_key(raddr, alen, a)) return RAWSCOPE_REC_WHOLE;
+  uint64_t key = rec_key(name);
+  rec_flow *f = recf_find(raddr, alen, lport, now_ms);
+  if (f && f->seq == seq && f->key == key) {
+    /* Out again, unanswered: the way it went is kept to (its bytes may be at
+     * the server); the third time is the word on it. */
+    f->t = now_ms;
+    if (++f->sent == 3 && !f->cut) rec_needed(key, now_ms);
+    return RAWSCOPE_REC_WHOLE;
+  }
+  /* Another connection to the name that was left without a word. */
+  for (int i = 0; i < RAWSCOPE_REC_FLOWS; i++)
+    if (g_recf[i].key == key && rec_quiet(&g_recf[i], now_ms)) { g_recf[i].used = 0; rec_refused(key, now_ms); }
+  if (!f) {
+    f = &g_recf[0];
+    for (int i = 0; i < RAWSCOPE_REC_FLOWS; i++) {
+      if (!g_recf[i].used) { f = &g_recf[i]; break; }
+      if (g_recf[i].t < f->t) f = &g_recf[i];
+    }
+  }
+  memset(f, 0, sizeof *f);
+  memcpy(f->a, a, 16);
+  f->lport = lport; f->used = 1; f->key = key;
+  f->seq = seq; f->ack = ack; f->end = end; f->t = now_ms; f->sent = 1;
+  const rec_name *e = rec_find(key, now_ms);
+  if (e) return e->stopped ? RAWSCOPE_REC_STOPPED : e->split ? RAWSCOPE_REC_LISTED : RAWSCOPE_REC_WHOLE;
+  return rawscope_rec_listed(name) ? RAWSCOPE_REC_LISTED : RAWSCOPE_REC_WHOLE;
+}
+
+void rawscope_rec_cut(const uint8_t *raddr, int alen, uint16_t lport, int decoy, uint64_t now_ms) {
+  rec_flow *f = recf_find(raddr, alen, lport, now_ms);
+  if (f) { f->cut = 1; f->decoy = decoy; }
+}
+
+void rawscope_rec_again(const uint8_t *raddr, int alen, uint16_t lport, uint32_t seq, uint64_t now_ms) {
+  rec_flow *f = recf_find(raddr, alen, lport, now_ms);
+  if (!f || !f->cut || f->seq != seq || f->acked) return;
+  f->t = now_ms;
+  if (++f->sent == 3) rec_refused(f->key, now_ms);
+}
+
+void rawscope_rec_back(const uint8_t *raddr, int alen, uint16_t lport, uint32_t ack,
+                       const uint8_t *p, int plen, int fin, uint64_t now_ms) {
+  rec_flow *f = recf_find(raddr, alen, lport, now_ms);
+  if (!f || !f->cut) return;
+  if (p && plen > 0) {
+    f->used = 0;
+    if (rawscope_tls_kind(p, plen) == RAWSCOPE_TLS_ALERT) {
+      /* A decoy ahead of it may be what upset the server: the no-decoy table
+       * takes that first, and the next one tells. */
+      if (!f->decoy) rec_refused(f->key, now_ms);
+    } else if (p[0] == 0x16) {
+      rec_name *e = rec_put(f->key, now_ms);
+      e->split = 1; e->t = e->took = now_ms;
+    }
+    return;
+  }
+  if (fin) { f->used = 0; rec_refused(f->key, now_ms); return; }
+  if (!f->acked && (int32_t)(ack - f->end) >= 0) { f->acked = 1; f->t = now_ms; }
+}
+
+void rawscope_rec_reset(const uint8_t *raddr, int alen, uint16_t lport, uint32_t seq, uint64_t now_ms) {
+  rec_flow *f = recf_find(raddr, alen, lport, now_ms);
+  if (!f || seq != f->ack) return;       /* the server had answered: another matter */
+  int cut = f->cut; uint64_t key = f->key;
+  f->used = 0;
+  if (cut) rec_refused(key, now_ms); else rec_needed(key, now_ms);
+}
+
+void rawscope_rec_over(const uint8_t *raddr, int alen, uint16_t lport, uint64_t now_ms) {
+  rec_flow *f = recf_find(raddr, alen, lport, now_ms);
+  if (!f || !f->cut) return;
+  if (rec_quiet(f, now_ms)) rec_refused(f->key, now_ms);
+  f->used = 0;
+}
+
 /* ───────────────────────── counters ───────────────────────── */
 static atomic_ulong g_counters[RAWSCOPE_NCOUNTERS];
 
@@ -492,7 +690,8 @@ int rawscope_stats_json(char *buf, size_t cap) {
     "\"nodecoy\":%lu,\"decoy_hurt\":%lu,\"udp_seen\":%lu,\"udp_decoys\":%lu,\"quic_dropped\":%lu,"
     "\"dns_answered\":%lu,\"dns_passed\":%lu,\"grown\":%lu,\"decoy_named\":%lu,"
     "\"escalated\":%lu,\"strong\":%lu,\"strong_ts\":%lu,\"cut_asked\":%lu,"
-    "\"grow_split\":%lu,\"grow_own\":%lu,\"tcp_seen\":%lu,\"grow_seen\":%lu,\"http_milder\":%lu,\"grow_again\":%lu,\"big\":%lu}",
+    "\"grow_split\":%lu,\"grow_own\":%lu,\"tcp_seen\":%lu,\"grow_seen\":%lu,\"http_milder\":%lu,\"grow_again\":%lu,\"big\":%lu,"
+    "\"rec_needed\":%lu,\"rec_refused\":%lu}",
     rawscope_counter(RAWSCOPE_DESYNCED), rawscope_counter(RAWSCOPE_SKIPPED),
     rawscope_counter(RAWSCOPE_RST_DROPPED), rawscope_counter(RAWSCOPE_RST_PASSED),
     rawscope_counter(RAWSCOPE_NODECOY), rawscope_counter(RAWSCOPE_DECOY_HURT),
@@ -505,7 +704,8 @@ int rawscope_stats_json(char *buf, size_t cap) {
     rawscope_counter(RAWSCOPE_GROW_SPLIT), rawscope_counter(RAWSCOPE_GROW_OWN),
     rawscope_counter(RAWSCOPE_TCP_SEEN), rawscope_counter(RAWSCOPE_GROW_SEEN),
     rawscope_counter(RAWSCOPE_HTTP_MILDER), rawscope_counter(RAWSCOPE_GROW_AGAIN),
-    rawscope_counter(RAWSCOPE_BIG));
+    rawscope_counter(RAWSCOPE_BIG), rawscope_counter(RAWSCOPE_REC_NEEDED),
+    rawscope_counter(RAWSCOPE_REC_REFUSED));
   if (n < 0 || (size_t)n >= cap) { buf[0] = 0; return 0; }
   return n;
 }

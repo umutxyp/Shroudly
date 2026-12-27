@@ -185,7 +185,7 @@ else
     for RULES in "" nft; do
       name=${RULES:-iptables}
       if [ "$name" = nft ] && ! command -v nft >/dev/null 2>&1; then continue; fi
-      start_engine --tlsrec 1
+      start_engine --tlsrec 2
       if ready_has '"grow_mark":1'; then ok "$name, tlsrec: grown connections queued by their mark"; else bad "$name, tlsrec: no grow mark ($(grep -m1 '"raw_ready"' "$WORK/status.log"))"; fi
       if [ "$(liberal)" = 1 ]; then ok "$name, tlsrec: conntrack's window check liberal while it runs"; else bad "$name, tlsrec: conntrack liberal is $(liberal)"; fi
       LABEL="$name, tlsrec: the device opens the name in full past the reassembler"; expect_load www.blocked.lab tls 10000
@@ -197,6 +197,15 @@ else
       if [ "${grown:-0}" -ge 2 ]; then ok "$name, tlsrec: the device's ClientHellos were split (grown $grown)"; else bad "$name, tlsrec: grown ${grown:-none}"; fi
       if [ "$(liberal)" = "$LIB0" ]; then ok "$name, tlsrec: conntrack's setting back as it was ($LIB0)"; else bad "$name, tlsrec: conntrack liberal left at $(liberal), was $LIB0"; fi
       rules_gone "$name, tlsrec"
+      # As the app and the installer use it: in two only for a name that needs it.
+      start_engine --tlsrec 1
+      LABEL="$name, only where needed: another name loads";                           expect_load www.allowed.lab tls 10000
+      LABEL="$name, only where needed: a blocked name's first connection is stopped"; expect_fail www.blocked.lab tls 4000
+      LABEL="$name, only where needed: its next one opens";                           expect_load www.blocked.lab tls 10000
+      stop_engine
+      ok "$name, only where needed, at stop: $(grep '"type":"raw_stats"' "$WORK/status.log" | tail -1)"
+      needed=$(stat_of rec_needed); grown=$(stat_of grown)
+      if [ "${needed:-0}" -ge 1 ] && [ "${grown:-0}" -ge 1 ]; then ok "$name: rec_needed $needed, grown $grown"; else bad "$name: rec_needed ${needed:-none}, grown ${grown:-none}"; fi
     done
     RULES=""
   fi

@@ -875,6 +875,14 @@ static void hs_put(const char *h, int preset) {
   mutex_unlock(&g_hs_mx);
 }
 
+/* Learned for this one name: nothing was shown about its site. */
+static void hs_put_own(const char *h, int preset) {
+  mutex_lock(&g_hs_mx);
+  hs_store(h, preset);
+  atomic_fetch_add(&g_hs_gen, 1);
+  mutex_unlock(&g_hs_mx);
+}
+
 /* The technique a ladder started with failed, and the untouched request then
  * got through: forget it where it came from — the host's own entry, or the
  * site's, so a stale site entry does not go on costing every other name of the
@@ -1175,6 +1183,18 @@ static unsigned preset_traits(const strategy *st) {
     if (st->ops[i].kind == OP_HTTP) m |= TRAIT_HTTP;
   }
   return m;
+}
+
+/* A ladder's next steps, those that keep the ClientHello in one record
+ * first, each kind in its order: a server that said nothing to one record
+ * split says nothing to the others either. */
+static void one_record_first(int *cand, int n) {
+  int late[ATT_MAX], nl = 0, k = 0;
+  for (int i = 0; i < n; i++) {
+    if (cand[i] >= 0 && (preset_traits(strategy_preset(cand[i])) & TRAIT_TLSREC)) { if (nl < ATT_MAX) late[nl++] = cand[i]; }
+    else cand[k++] = cand[i];
+  }
+  for (int i = 0; i < nl; i++) cand[k++] = late[i];
 }
 
 /* The kinds left out for this name (0: none). */
@@ -3001,6 +3021,7 @@ typedef struct {
   int plain_alert;         /* ... with a TLS alert */
   int hard_refusals;       /* refusals that were not alerts: resets, closes, anything else */
   int first_failed;        /* the technique it opened with was refused, or (TLS) went unanswered */
+  int hurried;             /* ... unanswered for a moment only: a record split of the site's (see handle) */
   int made;                /* attempts that went out */
   int silent;              /* attempts whose wait ran out unanswered */
   int dropped;             /* plain HTTP: the network took the request (legs_unheard) */
@@ -3170,10 +3191,13 @@ static int ladder_won(ladder_st *st, const leg *w) {
       (plain_open && (legs_unheard(&st->L) || age_ms(now_ms(), plain_at) >= VERIFY_DESYNC_MS));
   int replaces = st->opened_learned && st->first_failed && w->idx != 0;
   if (untouched_blocked || replaces) {
-    hs_put(st->key, w->cand);
+    /* The site's record split was only given a moment, and this answered:
+     * right for this name, and no word against the split for the others. */
+    int own = !untouched_blocked && st->hurried;
+    if (own) hs_put_own(st->key, w->cand); else hs_put(st->key, w->cand);
     /* What opens sites on this network (net_best): only from proof, the
      * same proof that is learned from. */
-    if (st->tls) {
+    if (st->tls && !own) {
       mutex_lock(&g_hs_mx);
       net_note(st->key, w->cand);
       mutex_unlock(&g_hs_mx);
@@ -6991,6 +7015,18 @@ static int handle_one(sock_t client) {
         int wait_ms = c == ATT_PLAIN ? (head ? race_head : VERIFY_PLAIN_MS)
                     : (st.silent && !st.saw_refusal) ? VERIFY_SILENT_MS : VERIFY_DESYNC_MS;
         if (site_short && a == 0 && !head && c == ATT_PLAIN) wait_ms = race_head;
+        int hurry = 0;
+        /* A record split handed down from another name of the site: many
+         * servers acknowledge one and never answer (every Microsoft sign-in,
+         * Xbox, Outlook), and a site's names are often not all on the same
+         * servers: packagespc.xboxlive.com takes it, xsts.auth.xboxlive.com
+         * does not (issue #183). So here it has only a moment to itself, not
+         * VERIFY_DESYNC_MS, before the next technique goes out beside it; the
+         * first to answer is used, and a name it does open is not kept
+         * waiting by this. */
+        if (a == 0 && st.opened_learned && inherited && watch_tls && c >= 0 &&
+            (preset_traits(strategy_preset(c)) & TRAIT_TLSREC) && wait_ms > race_head)
+          { wait_ms = race_head; hurry = 1; }
         /* In a batch: only its last attempt waits, for all of them. */
         int mid = 0;
         if (burst) {
@@ -7118,7 +7154,8 @@ static int handle_one(sock_t client) {
           if (r == ATT_OK) break;
           if (r == ATT_SILENT && mid) continue;   /* the batch's wait is its last attempt's */
           if (r == ATT_SILENT && !head) {
-            if (a == 0 && st.opened_learned && watch_tls) st.first_failed = 1;
+            if (a == 0 && st.opened_learned && watch_tls) { st.first_failed = 1; st.hurried = hurry; }
+            if (hurry) one_record_first(cand + a + 1, ncand - a - 1);
             if (site_short && a == 0) st.silent++;   /* its site is known to be dropped: one silence is enough */
             if (++st.silent >= 2 && !st.saw_refusal && !watch_tls && !st.dropped) {
               /* Twice now the far end simply said nothing to a plain HTTP
