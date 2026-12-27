@@ -37,6 +37,7 @@
 "engine-refused.test.js": 10,
 "engine-resume.test.js": 30,
 "engine-search.test.js": 222,
+"engine-signals.test.js": 1,
 "engine-silent.test.js": 30,
 "engine-site.test.js": 42,
 "engine-slowpath.test.js": 48,

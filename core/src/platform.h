@@ -33,6 +33,9 @@
   #define SOCK_INVALID INVALID_SOCKET
   #define sock_errno() WSAGetLastError()
   #define SE_CONNRESET WSAECONNRESET
+  /* Nothing listens at a connected UDP socket's other end (ICMP): Winsock
+   * says it as a reset. */
+  #define SE_UDP_REFUSED WSAECONNRESET
   #define SE_TIMEDOUT  WSAETIMEDOUT
   #define SE_INTR      WSAEINTR
   #define SE_WOULDBLOCK WSAEWOULDBLOCK
@@ -55,6 +58,7 @@
   #define SOCK_INVALID (-1)
   #define sock_errno() errno
   #define SE_CONNRESET ECONNRESET
+  #define SE_UDP_REFUSED ECONNREFUSED
   #define SE_TIMEDOUT  ETIMEDOUT
   #define SE_INTR      EINTR
   #define SE_WOULDBLOCK EWOULDBLOCK

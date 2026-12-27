@@ -192,20 +192,25 @@ static void query_key(HKEY k, const wchar_t *path, int recurse, int list_subkeys
   out_w(L"\r\n");
   out_w(path);
   out_w(L"\r\n");
-  wchar_t name[16384];
+  /* A value's name is up to 16383 letters: not on the stack, which /s takes
+   * this function down a key at a time. Any error but "there is more" ends the
+   * walk: a key deleted meanwhile says the same for every number, for ever. */
+  const DWORD cap = 16384;
+  wchar_t *name = (wchar_t *)malloc(cap * sizeof(wchar_t));
+  if (!name) return;
   for (DWORD i = 0;; i++) {
-    DWORD nlen = sizeof(name) / sizeof(name[0]), type = 0, size = 0;
+    DWORD nlen = cap, type = 0, size = 0;
     LONG rc = p_enumv(k, i, name, &nlen, NULL, &type, NULL, &size);
-    if (rc == ERROR_NO_MORE_ITEMS) break;
-    if (rc != ERROR_SUCCESS) continue;
+    if (rc == ERROR_MORE_DATA) continue;
+    if (rc != ERROR_SUCCESS) break;
     BYTE *data = NULL; DWORD t = 0, sz = 0;
     if (read_value(k, name, &t, &data, &sz) == ERROR_SUCCESS) { print_value(name, t, data, sz); free(data); }
   }
   for (DWORD i = 0;; i++) {
-    DWORD nlen = sizeof(name) / sizeof(name[0]);
+    DWORD nlen = cap;
     LONG rc = p_enumk(k, i, name, &nlen, NULL, NULL, NULL, NULL);
-    if (rc == ERROR_NO_MORE_ITEMS) break;
-    if (rc != ERROR_SUCCESS) continue;
+    if (rc == ERROR_MORE_DATA) continue;
+    if (rc != ERROR_SUCCESS) break;
     size_t plen = wcslen(path) + 1 + wcslen(name) + 1;
     wchar_t *sub = (wchar_t *)malloc(plen * sizeof(wchar_t));
     if (!sub) continue;
@@ -223,6 +228,7 @@ static void query_key(HKEY k, const wchar_t *path, int recurse, int list_subkeys
     }
     free(sub);
   }
+  free(name);
 }
 
 static const wchar_t *opt(const wchar_t *flag, int *present) {

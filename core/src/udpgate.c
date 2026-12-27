@@ -330,21 +330,29 @@ static int recv_n(sock_t s, uint8_t *b, int n, int ms) {
 /* An association with the engine as the gate: the control connection, the
  * relay in *relay. SOCK_INVALID when it cannot be had. */
 static sock_t associate(struct sockaddr_in *relay) {
+  /* The gate may be started again (another port, another password) while this
+   * asks: one of the two whole, never half of each. */
+  char user[256], pass[256];
+  mutex_lock(&g_mx);
+  int port = g_port;
+  memcpy(user, g_user, sizeof user);
+  memcpy(pass, g_pass, sizeof pass);
+  mutex_unlock(&g_mx);
   sock_t c = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
   if (c == SOCK_INVALID) return SOCK_INVALID;
   struct sockaddr_in to;
   memset(&to, 0, sizeof(to));
   to.sin_family = AF_INET;
-  to.sin_port = htons((uint16_t)g_port);
+  to.sin_port = htons((uint16_t)port);
   to.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
   uint8_t b[600];
   if (connect(c, (struct sockaddr *)&to, sizeof(to)) != 0) goto bad;
   uint8_t hello[3] = { 5, 1, 2 };
   if (send(c, (const char *)hello, 3, 0) != 3 || recv_n(c, b, 2, 3000) != 0 || b[0] != 5 || b[1] != 2) goto bad;
-  size_t ul = strlen(g_user), pl = strlen(g_pass);
+  size_t ul = strlen(user), pl = strlen(pass);
   int k = 0;
-  b[k++] = 1; b[k++] = (uint8_t)ul; memcpy(b + k, g_user, ul); k += (int)ul;
-  b[k++] = (uint8_t)pl; memcpy(b + k, g_pass, pl); k += (int)pl;
+  b[k++] = 1; b[k++] = (uint8_t)ul; memcpy(b + k, user, ul); k += (int)ul;
+  b[k++] = (uint8_t)pl; memcpy(b + k, pass, pl); k += (int)pl;
   if (send(c, (const char *)b, k, 0) != k || recv_n(c, b, 2, 3000) != 0 || b[1] != 0) goto bad;
   uint8_t req[10] = { 5, 3, 0, 1, 0, 0, 0, 0, 0, 0 };
   if (send(c, (const char *)req, 10, 0) != 10 || recv_n(c, b, 4, 5000) != 0 || b[1] != 0) goto bad;

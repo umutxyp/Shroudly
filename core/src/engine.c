@@ -4627,6 +4627,13 @@ static int osdns_follow(const char *host) {
   int follow = st == 1 || st == 2;
   mutex_lock(&g_osdns_mx);
   if (st == 0) g_osdns_slow_until = now_ms() + OSDNS_TTL_MS;   /* decided: ours, for a while */
+  /* Looked for anew: while the system was asked, others wrote here, this
+   * name's own second connection among them. */
+  slot = -1; oldest = 0;
+  for (int i = 0; i < OSDNS_SLOTS; i++) {
+    if (g_osdns[i].host[0] && strcmp(g_osdns[i].host, host) == 0) { slot = i; break; }
+    if (g_osdns[i].t < g_osdns[oldest].t) oldest = i;
+  }
   if (slot < 0) slot = oldest;
   snprintf(g_osdns[slot].host, sizeof(g_osdns[slot].host), "%s", host);
   g_osdns[slot].follow = follow;

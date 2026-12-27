@@ -408,9 +408,16 @@ int engine_main(int argc, char **argv, FILE *in, FILE *out, int embedded) {
 #ifndef _WIN32
   /* Inside another program the signals are that program's own. */
   if (!embedded) {
-    signal(SIGINT, on_signal);
-    signal(SIGTERM, on_signal);
-    signal(SIGHUP, on_signal);
+    /* Not signal(): it has the read of stdin below go on after the signal,
+     * and an engine whose stdin stays open (a router's service, a terminal)
+     * was only gone once it was killed. */
+    struct sigaction sa;
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_handler = on_signal;
+    sigemptyset(&sa.sa_mask);
+    sigaction(SIGINT, &sa, NULL);
+    sigaction(SIGTERM, &sa, NULL);
+    sigaction(SIGHUP, &sa, NULL);
   }
 #endif
 

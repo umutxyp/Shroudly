@@ -95,6 +95,7 @@ static const char *RESOLVERS[MAX_RESOLVERS] = {
 #define FWD_LATE_MS   8000   /* still taken this long after the question, when nothing else answers */
 #define FWD_DEAD_MS   30000  /* it said it has no route: not waited for this long, unless it answers */
 #define FWD_DEAD_WAIT_MS 250 /* ... meanwhile, its answer before anything else is asked */
+#define FWD_GONE_MS   1500   /* nothing listens at its port (it is being started again): asked again this long */
 
 typedef struct {
   char     name[256];
@@ -658,6 +659,9 @@ static int dns_parse(const uint8_t *r, int len, int want6,
     (*naddr)++;
     if (ttl < ttl_lo) ttl_lo = ttl;
   }
+  /* "Did not fit" (TC) with no address in it says nothing about the name:
+   * it was read as "no such record", and nobody else was asked. */
+  if (*naddr == 0 && (r[2] & 0x02)) return -1;
   if (*naddr == 0) return damaged ? -1 : private ? DNS_PRIVATE : DNS_NODATA;
   if (min_ttl) *min_ttl = ttl_lo;
   return 0;
@@ -674,6 +678,8 @@ typedef struct {
   uint16_t           id;
   int                want6;
   uint64_t           again_at;   /* the forwarder's: asked once more then, if still unanswered (fwd_late) */
+  int                is_fwd;     /* the forwarder on this machine, not a resolver out there */
+  uint64_t           gone_since; /* when its port was first found shut; 0: not */
 } udp_ask;
 
 static void udp_ask_close(udp_ask *a) {
@@ -730,7 +736,21 @@ static int udp_ask_wait(udp_ask *a, int timeout_ms, uint8_t (*addrs)[16], int *n
     uint8_t r[1500];
     struct sockaddr_in from; socklen_t fl = sizeof(from);
     int n = recvfrom(a->s, (char *)r, sizeof(r), 0, (struct sockaddr *)&from, &fl);
+    if (n < 0 && sock_errno() == SE_UDP_REFUSED) {
+      /* Nothing listens there: no answer will come. A resolver out there is
+       * given up at once (its whole wait used to be sat out). Our forwarder
+       * may only be starting again: it is asked anew for a moment, so that a
+       * name is not shown to the plaintext resolvers for a gap that short. */
+      if (!a->is_fwd || left == 0) break;
+      t = now_ms();
+      if (!a->gone_since) a->gone_since = t;
+      if (t - a->gone_since >= FWD_GONE_MS || t >= deadline) break;
+      sleep_ms(100);
+      udp_ask_again(a);
+      continue;
+    }
     if (n < 12) { if (left == 0) break; continue; }
+    if (!(r[2] & 0x80)) { if (left == 0) break; continue; }                          /* a question, not an answer */
     if (((r[0] << 8) | r[1]) != a->id) { if (left == 0) break; continue; }          /* id mismatch = spoof */
     if (from.sin_addr.s_addr != a->to.sin_addr.s_addr) { if (left == 0) break; continue; } /* wrong source */
     if (from.sin_port != a->to.sin_port) { if (left == 0) break; continue; }        /* right host, wrong port */
@@ -929,6 +949,7 @@ static int resolve_fresh(const char *name, uint16_t port, int want6,
     mutex_lock(&g_cache_mx);
     int dead = asked < g_fwd_dead_until;
     mutex_unlock(&g_cache_mx);
+    fwd.is_fwd = 1;
     int fr = udp_ask_wait(&fwd, dead ? FWD_DEAD_WAIT_MS : FWD_WAIT_MS, addrs, &n, &ttl);
     fwd_heard(fr);
     if (fr == 0) { udp_ask_close(&fwd); return answer(name, port, family, addrs, n, ttl, out, outlen, max); }
@@ -1061,7 +1082,8 @@ int doh_reply_usable(const uint8_t *r, int len, uint16_t qtype) {
   int n = 0;
   uint32_t ttl = 0;
   int pr = dns_parse(r, len, qtype == 28, addrs, DOH_MAX_ADDRS, &n, &ttl);
-  return pr == 0 || pr == DNS_NODATA;
+  /* One that did not fit (TC) is the asker's to have: it asks again over TCP. */
+  return pr == 0 || pr == DNS_NODATA || (r[2] & 0x02);
 }
 
 int doh_resolve(const char *name, uint16_t port, int want6,

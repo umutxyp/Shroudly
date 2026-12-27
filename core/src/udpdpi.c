@@ -7,6 +7,9 @@
 #include <string.h>
 
 /* ── QUIC ────────────────────────────────────────────────────────────────── */
+/* Any packet with a long header of a known version, not the Initial alone:
+ * the 0-RTT and Handshake packets a client sends beside a dropped Initial are
+ * of no use to it either. */
 int quic_is_initial(const uint8_t *p, int len) {
   if (!p || len < 5) return 0;
   if ((p[0] & 0x80) == 0) return 0;             /* short header -> not Initial */
