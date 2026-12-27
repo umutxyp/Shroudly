@@ -264,6 +264,11 @@ final class Engine {
         case "fallback_skip":
             // The last way out did not reach a name: the usual way for a while.
             logSite("\(obj["host"] as? String ?? "?"): the last way out (Tor) did not reach it; it goes the usual way for a while")
+        case "udp_ask":
+            // A call's or a game's first question, dropped by this network until
+            // it went out anew from another port (core/src/engine.c, udp_ask).
+            let host = obj["host"] as? String ?? "?", port = (obj["port"] as? NSNumber)?.intValue ?? 0
+            logSite("UDP to \(host.contains(":") ? "[\(host)]" : host):\(port): answered once asked again from a new port (a game, a call); this network's next ones start that way")
         case "cut_addr":
             // For Advanced mode on the desktop (the server of a connection cut
             // after its handshake); there is none here, and the cut itself

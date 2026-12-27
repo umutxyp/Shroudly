@@ -426,7 +426,7 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">修正: 「リストのサイトのみ」で、サイトを 1 つ書けばそのサービス全体が対象になります。roblox.com には、Roblox のファイルが置かれている rbxcdn.com も含まれるようになりました。\n自分のサーバー: サーバーがいなくなった接続は自動で終わり、アプリがつなぎ直せます。</string>
+    <string name="whatsNewAndroid">ゲームと音声通話: アプリがサーバーへ送る最初のメッセージをネットワークが黙って捨てたとき、Shroudly は次のメッセージを別の方法で送るようになりました。すでに使えている接続はそのままです。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
     <string name="youAreIn">現在地</string>

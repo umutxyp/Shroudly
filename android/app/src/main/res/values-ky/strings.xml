@@ -426,7 +426,7 @@
     <string name="upload">Жөнөтүү</string>
     <string name="uptime">Иштөө убактысы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="whatsNewAndroid">Оңдолду: «Тизмедеги сайттар гана» күйгүзүлгөндө сайт эми бүт кызматын камтыйт. roblox.com эми Roblox файлдары сакталган rbxcdn.com дарегин да камтыйт.\nӨз сервериңиз: Сервери жок болгон туташуу өзү бүтөт, ошондо колдонмо кайра туташа алат.</string>
+    <string name="whatsNewAndroid">Оюндар жана үн чалуулар: тармак колдонмонун серверине жиберген биринчи билдирүүсүн үнсүз таштаса, Shroudly эми кийинкисин башка жол менен жиберет. Иштеп турган туташуулар ошол бойдон калат.</string>
     <string name="whatsNewOk">Түшүнүктүү</string>
     <string name="whatsNewTitle">{version} версиясындагы жаңылыктар</string>
     <string name="youAreIn">Сиз ушул жердесиз</string>

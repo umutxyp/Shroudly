@@ -426,7 +426,7 @@
     <string name="upload">Жүктеп салу</string>
     <string name="uptime">Жұмыс уақыты</string>
     <string name="versionLabel">Нұсқа {version}</string>
-    <string name="whatsNewAndroid">Түзетілді: «Тек тізімдегі сайттар» қосулы кезде сайт енді бүкіл қызметін қамтиды. roblox.com енді Roblox файлдары сақталатын rbxcdn.com мекенжайын да қамтиды.\nӨз серверіңіз: Сервері жоғалған қосылым өзі аяқталады, сонда қолданба қайта қосыла алады.</string>
+    <string name="whatsNewAndroid">Ойындар мен дауыстық қоңыраулар: желі қолданбаның серверіне жіберген алғашқы хабарын үнсіз тастаса, Shroudly енді келесісін басқа жолмен жібереді. Жұмыс істеп тұрған қосылымдар сол күйі қалады.</string>
     <string name="whatsNewOk">Түсінікті</string>
     <string name="whatsNewTitle">{version} нұсқасындағы жаңалықтар</string>
     <string name="youAreIn">Сіз осындасыз</string>

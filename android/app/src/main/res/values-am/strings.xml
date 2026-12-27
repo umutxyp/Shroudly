@@ -426,7 +426,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">ተስተካክሏል፦ በ“የተዘረዘሩ ድረ-ገጾች ብቻ” አንድ ድረ-ገጽ አሁን ሙሉ አገልግሎቱን ያመጣል። roblox.com አሁን Roblox ፋይሎቹን የሚያስቀምጥበትን rbxcdn.comንም ያካትታል።\nየራስዎ አገልጋይ፦ አገልጋዩ የጠፋ ግንኙነት በራሱ ያበቃል፤ መተግበሪያው እንደገና መገናኘት ይችላል።</string>
+    <string name="whatsNewAndroid">ጨዋታዎችና የድምፅ ጥሪዎች፦ አውታረ መረቡ መተግበሪያው ለአገልጋዩ የሚልከውን የመጀመሪያ መልእክት በዝምታ ሲጥል፣ Shroudly አሁን ቀጣዩን በሌላ መንገድ ይልካል። አስቀድመው የሚሠሩ ግንኙነቶች እንዳሉ ይቆያሉ።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
     <string name="youAreIn">እዚህ ነዎት</string>

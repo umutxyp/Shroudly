@@ -301,7 +301,7 @@
 "upload" = "Gesendet";
 "uptime" = "Laufzeit";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Behoben: Mit „Nur gelistete Seiten“ bringt eine Seite jetzt ihren ganzen Dienst mit. roblox.com umfasst jetzt auch rbxcdn.com, wo Roblox seine Dateien ablegt.\nEigener Server: Eine Verbindung, deren Server weg ist, endet von selbst, damit die App sich neu verbinden kann.";
+"whatsNewApple" = "Spiele und Sprachanrufe: Verwirft ein Netz still die erste Nachricht einer App an ihren Server, schickt Shroudly die nächste jetzt auf anderem Weg. Verbindungen, die schon gehen, bleiben, wie sie sind.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Verstanden";
 "whatsNewTitle" = "Neu in {version}";

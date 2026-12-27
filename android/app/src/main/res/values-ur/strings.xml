@@ -426,7 +426,7 @@
     <string name="upload">اپ لوڈ</string>
     <string name="uptime">چلنے کا دورانیہ</string>
     <string name="versionLabel">ورژن {version}</string>
-    <string name="whatsNewAndroid">درست کیا گیا: ”صرف فہرست شدہ سائٹس“ کے ساتھ اب ایک سائٹ اپنی پوری سروس ساتھ لاتی ہے۔ roblox.com میں اب rbxcdn.com بھی شامل ہے، جہاں Roblox اپنی فائلیں رکھتا ہے۔\nاپنا سرور: جس کنکشن کا سرور غائب ہو جائے وہ خود ختم ہو جاتا ہے، تاکہ ایپ دوبارہ جڑ سکے۔</string>
+    <string name="whatsNewAndroid">گیمز اور وائس کالز: جب نیٹ ورک کسی ایپ کا اپنے سرور کو بھیجا پہلا پیغام خاموشی سے گرا دے تو Shroudly اب اگلا پیغام دوسرے طریقے سے بھیجتا ہے۔ جو کنکشن پہلے سے چل رہے ہیں وہ ویسے ہی رہتے ہیں۔</string>
     <string name="whatsNewOk">سمجھ گیا</string>
     <string name="whatsNewTitle">‏{version} میں نیا کیا ہے</string>
     <string name="youAreIn">آپ یہاں ہیں</string>

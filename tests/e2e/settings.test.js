@@ -367,21 +367,28 @@ async function shot(locator, name) {
   try {
     const version = require(path.join(ROOT, 'package.json')).version;
     const news = page.locator('[data-testid="whats-new"]');
-    ok(!!(await until(() => news.isVisible(), 10000)), 'after an update: the box says what changed, over whichever page is open');
-    const inside = await news.evaluate((el) => {
-      const r = el.querySelector('.popup').getBoundingClientRect(); const b = [...el.querySelectorAll('button')].map((x) => x.getBoundingClientRect());
-      return el.getAttribute('role') === 'dialog' && r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && b.length > 0 && b.every((x) => x.bottom <= r.bottom && x.top >= r.top);
-    });
-    ok(inside, 'all of it inside the window, its button in sight');
-    const newsText = await news.innerText();
-    const lines = t.whatsNewDesktop.split('\n').filter(Boolean);
-    ok(newsText.includes(t.whatsNewTitle.replace('{version}', version)) && lines.every((l) => newsText.includes(l.trim())),
-      `in the window's language, every line of it (${lines.length})`);
-    await page.screenshot({ path: path.join(SHOTS, `whats-new-${tag}.png`) });
-    ok(!(await page.locator('[data-testid="help-banner"]').isVisible()), 'one card at a time: the help card waits');
-    await news.getByRole('button', { name: t.whatsNewOk, exact: true }).click();
-    ok(!!(await until(async () => !(await news.isVisible()), 5000)) && (await app.evaluate(() => global.shroudlyE2E.store.get('whatsNew'))) == null
-      && (await app.evaluate(() => global.shroudlyE2E.store.get('lastVersionSeen'))) === version, 'closed: gone, and kept as seen');
+    // A version that changes nothing on a computer has no notes for one ("" in
+    // whatsNewDesktop), and shows no box.
+    if (t.whatsNewDesktop.trim()) {
+      ok(!!(await until(() => news.isVisible(), 10000)), 'after an update: the box says what changed, over whichever page is open');
+      const inside = await news.evaluate((el) => {
+        const r = el.querySelector('.popup').getBoundingClientRect(); const b = [...el.querySelectorAll('button')].map((x) => x.getBoundingClientRect());
+        return el.getAttribute('role') === 'dialog' && r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && b.length > 0 && b.every((x) => x.bottom <= r.bottom && x.top >= r.top);
+      });
+      ok(inside, 'all of it inside the window, its button in sight');
+      const newsText = await news.innerText();
+      const lines = t.whatsNewDesktop.split('\n').filter(Boolean);
+      ok(newsText.includes(t.whatsNewTitle.replace('{version}', version)) && lines.every((l) => newsText.includes(l.trim())),
+        `in the window's language, every line of it (${lines.length})`);
+      await page.screenshot({ path: path.join(SHOTS, `whats-new-${tag}.png`) });
+      ok(!(await page.locator('[data-testid="help-banner"]').isVisible()), 'one card at a time: the help card waits');
+      await news.getByRole('button', { name: t.whatsNewOk, exact: true }).click();
+      ok(!!(await until(async () => !(await news.isVisible()), 5000)) && (await app.evaluate(() => global.shroudlyE2E.store.get('whatsNew'))) == null
+        && (await app.evaluate(() => global.shroudlyE2E.store.get('lastVersionSeen'))) === version, 'closed: gone, and kept as seen');
+    } else {
+      ok(!!(await until(() => app.evaluate(() => global.shroudlyE2E.store.get('lastVersionSeen')).then((v) => v === version), 10000)) && !(await news.isVisible()),
+        'after an update with nothing new on a computer: no box, and the version kept as seen');
+    }
     await page.reload();
     await page.waitForLoadState('domcontentloaded');
     await page.locator(`[data-tour="nav-control"][aria-label="${t.navProtection}"]`).click();

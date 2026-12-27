@@ -426,7 +426,7 @@
     <string name="upload">Göndərmə</string>
     <string name="uptime">İş müddəti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Düzəldildi: “Yalnız siyahıdakı saytlar” açıq olanda sayt artıq bütün xidmətini gətirir. roblox.com indi Roblox-un fayllarının saxlandığı rbxcdn.com ünvanını da əhatə edir.\nÖz serveriniz: Serveri itmiş bağlantı özü bağlanır və tətbiq yenidən qoşula bilir.</string>
+    <string name="whatsNewAndroid">Oyunlar və səsli zənglər: Şəbəkə tətbiqin serverinə göndərdiyi ilk mesajı səssizcə atırsa, Shroudly indi növbətini başqa yolla göndərir. Onsuz da işləyən bağlantılar olduğu kimi qalır.</string>
     <string name="whatsNewOk">Aydındır</string>
     <string name="whatsNewTitle">{version} versiyasında yeniliklər</string>
     <string name="youAreIn">Buradasınız</string>

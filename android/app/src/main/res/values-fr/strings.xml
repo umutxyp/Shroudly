@@ -426,7 +426,7 @@
     <string name="upload">Envoi</string>
     <string name="uptime">Durée d’activité</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Corrigé : avec « Uniquement les sites listés », un site apporte maintenant tout son service. roblox.com comprend maintenant aussi rbxcdn.com, où Roblox garde ses fichiers.\nVotre propre serveur : Une connexion dont le serveur a disparu se termine d\'elle-même, pour que l\'app puisse se reconnecter.</string>
+    <string name="whatsNewAndroid">Jeux et appels vocaux : quand un réseau jette en silence le premier message d\'une app à son serveur, Shroudly envoie désormais le suivant autrement. Les connexions qui marchent déjà ne changent pas.</string>
     <string name="whatsNewOk">Compris</string>
     <string name="whatsNewTitle">Nouveautés de la {version}</string>
     <string name="youAreIn">Vous êtes ici</string>

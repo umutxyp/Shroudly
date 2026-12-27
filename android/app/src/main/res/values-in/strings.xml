@@ -426,7 +426,7 @@
     <string name="upload">Unggah</string>
     <string name="uptime">Waktu aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Diperbaiki: dengan “Hanya situs dalam daftar”, sebuah situs kini membawa seluruh layanannya. roblox.com kini juga mencakup rbxcdn.com, tempat Roblox menyimpan filenya.\nServer sendiri: Koneksi yang servernya hilang berakhir sendiri, sehingga aplikasi bisa tersambung lagi.</string>
+    <string name="whatsNewAndroid">Game dan panggilan suara: saat jaringan diam-diam membuang pesan pertama aplikasi ke servernya, Shroudly kini mengirim pesan berikutnya dengan cara lain. Koneksi yang sudah berjalan tetap seperti semula.</string>
     <string name="whatsNewOk">Mengerti</string>
     <string name="whatsNewTitle">Yang baru di {version}</string>
     <string name="youAreIn">Anda di sini</string>
