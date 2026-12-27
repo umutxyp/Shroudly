@@ -301,7 +301,7 @@
 "upload" = "Tải lên";
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
-"whatsNewApple" = "Đã sửa: với “Chỉ các trang trong danh sách”, một trang giờ kéo theo toàn bộ dịch vụ của nó. Có roblox.com trong danh sách thì trò chơi Roblox cũng mở được, không chỉ trang chủ.\nMáy chủ riêng: Kết nối mà máy chủ đã mất sẽ tự kết thúc, để ứng dụng có thể kết nối lại.";
+"whatsNewApple" = "Đã sửa: với “Chỉ các trang trong danh sách”, một trang giờ kéo theo toàn bộ dịch vụ của nó. roblox.com giờ bao gồm cả rbxcdn.com, nơi Roblox lưu các tệp của mình.\nMáy chủ riêng: Kết nối mà máy chủ đã mất sẽ tự kết thúc, để ứng dụng có thể kết nối lại.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";

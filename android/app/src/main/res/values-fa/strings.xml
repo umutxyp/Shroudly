@@ -426,7 +426,7 @@
     <string name="upload">آپلود</string>
     <string name="uptime">مدت فعالیت</string>
     <string name="versionLabel">نسخهٔ {version}</string>
-    <string name="whatsNewAndroid">رفع شد: با «فقط سایت‌های فهرست»، یک سایت اکنون کل سرویسش را می‌آورد. اگر roblox.com در فهرست باشد، بازی‌های Roblox هم باز می‌شوند، نه فقط صفحهٔ اصلی آن.\nسرور خودتان: اتصالی که سرورش از بین رفته خودش پایان می‌یابد تا برنامه بتواند دوباره وصل شود.</string>
+    <string name="whatsNewAndroid">رفع شد: با «فقط سایت‌های فهرست»، یک سایت اکنون کل سرویسش را می‌آورد. roblox.com اکنون rbxcdn.com را هم در بر می‌گیرد، جایی که Roblox فایل‌هایش را نگه می‌دارد.\nسرور خودتان: اتصالی که سرورش از بین رفته خودش پایان می‌یابد تا برنامه بتواند دوباره وصل شود.</string>
     <string name="whatsNewOk">متوجه شدم</string>
     <string name="whatsNewTitle">تازه‌های نسخهٔ {version}</string>
     <string name="youAreIn">شما اینجا هستید</string>

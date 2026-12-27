@@ -301,7 +301,7 @@
 "upload" = "Subida";
 "uptime" = "Tiempo activo";
 "versionLabel" = "Versión {version}";
-"whatsNewApple" = "Corregido: con «Solo los sitios de la lista», un sitio trae ahora todo su servicio. Con roblox.com en la lista se abren también los juegos de Roblox, no solo su inicio.\nTu propio servidor: Una conexión cuyo servidor ya no está termina sola, para que la app pueda conectarse de nuevo.";
+"whatsNewApple" = "Corregido: con «Solo los sitios de la lista», un sitio trae ahora todo su servicio. roblox.com incluye ahora también rbxcdn.com, donde Roblox guarda sus archivos.\nTu propio servidor: Una conexión cuyo servidor ya no está termina sola, para que la app pueda conectarse de nuevo.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Entendido";
 "whatsNewTitle" = "Novedades de la {version}";

@@ -426,7 +426,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Fixed: with “Only listed sites”, a site now brings its whole service. List roblox.com and Roblox\'s games open too, not only its home.\nYour own server: A connection whose server is gone ends by itself, so the app can connect again.</string>
+    <string name="whatsNewAndroid">Fixed: with “Only listed sites”, a site now brings its whole service. roblox.com now covers rbxcdn.com too, where Roblox keeps its files.\nYour own server: A connection whose server is gone ends by itself, so the app can connect again.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
     <string name="youAreIn">You are here</string>

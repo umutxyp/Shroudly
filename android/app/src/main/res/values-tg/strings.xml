@@ -426,7 +426,7 @@
     <string name="upload">Ирсол</string>
     <string name="uptime">Вақти кор</string>
     <string name="versionLabel">Версияи {version}</string>
-    <string name="whatsNewAndroid">Ислоҳ шуд: бо «Танҳо сомонаҳои рӯйхат» сомона акнун тамоми хидматашро меорад. Агар roblox.com дар рӯйхат бошад, на танҳо саҳифаи асосии Roblox, балки бозиҳояш низ кушода мешаванд.\nСервери худи шумо: Пайвасте, ки сервераш нест шудааст, худаш анҷом меёбад, то барнома аз нав пайваст шавад.</string>
+    <string name="whatsNewAndroid">Ислоҳ шуд: бо «Танҳо сомонаҳои рӯйхат» сомона акнун тамоми хидматашро меорад. roblox.com акнун rbxcdn.com-ро низ дар бар мегирад, ки Roblox файлҳояшро дар он ҷо нигоҳ медорад.\nСервери худи шумо: Пайвасте, ки сервераш нест шудааст, худаш анҷом меёбад, то барнома аз нав пайваст шавад.</string>
     <string name="whatsNewOk">Фаҳмо</string>
     <string name="whatsNewTitle">Навигариҳои {version}</string>
     <string name="youAreIn">Шумо дар ин ҷоед</string>

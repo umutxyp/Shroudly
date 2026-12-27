@@ -426,7 +426,7 @@
     <string name="upload">Запампоўка</string>
     <string name="uptime">Час працы</string>
     <string name="versionLabel">Версія {version}</string>
-    <string name="whatsNewAndroid">Выпраўлена: з «Толькі сайты са спіса» сайт цяпер прыводзіць увесь свой сэрвіс. Калі ў спісе ёсць roblox.com, адкрываюцца і гульні Roblox, а не толькі галоўны экран.\nУласны сервер: Злучэнне, сервер якога знік, завяршаецца само, і праграма можа падключыцца зноў.</string>
+    <string name="whatsNewAndroid">Выпраўлена: з «Толькі сайты са спіса» сайт цяпер прыводзіць увесь свой сэрвіс. roblox.com цяпер ахоплівае і rbxcdn.com, дзе Roblox захоўвае свае файлы.\nУласны сервер: Злучэнне, сервер якога знік, завяршаецца само, і праграма можа падключыцца зноў.</string>
     <string name="whatsNewOk">Зразумела</string>
     <string name="whatsNewTitle">Што новага ў {version}</string>
     <string name="youAreIn">Вы тут</string>

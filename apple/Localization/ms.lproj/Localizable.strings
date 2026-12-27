@@ -301,7 +301,7 @@
 "upload" = "Muat naik";
 "uptime" = "Masa aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Dibaiki: dengan “Hanya laman tersenarai”, sesebuah laman kini membawa seluruh perkhidmatannya. Dengan roblox.com dalam senarai, permainan Roblox juga dibuka, bukan hanya laman utamanya.\nPelayan sendiri: Sambungan yang pelayannya hilang tamat sendiri, supaya aplikasi boleh bersambung semula.";
+"whatsNewApple" = "Dibaiki: dengan “Hanya laman tersenarai”, sesebuah laman kini membawa seluruh perkhidmatannya. roblox.com kini turut merangkumi rbxcdn.com, tempat Roblox menyimpan failnya.\nPelayan sendiri: Sambungan yang pelayannya hilang tamat sendiri, supaya aplikasi boleh bersambung semula.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Faham";
 "whatsNewTitle" = "Apa yang baharu dalam {version}";

@@ -426,7 +426,7 @@
     <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
-    <string name="whatsNewAndroid">תוקן: עם „רק אתרים מהרשימה”, אתר מביא עכשיו את כל השירות שלו. אם roblox.com ברשימה, נפתחים גם המשחקים של Roblox ולא רק דף הבית.\nשרת משלכם: חיבור שהשרת שלו נעלם מסתיים מעצמו, כדי שהאפליקציה תוכל להתחבר שוב.</string>
+    <string name="whatsNewAndroid">תוקן: עם „רק אתרים מהרשימה”, אתר מביא עכשיו את כל השירות שלו. roblox.com כולל עכשיו גם את rbxcdn.com, שבו Roblox שומרת את הקבצים שלה.\nשרת משלכם: חיבור שהשרת שלו נעלם מסתיים מעצמו, כדי שהאפליקציה תוכל להתחבר שוב.</string>
     <string name="whatsNewOk">הבנתי</string>
     <string name="whatsNewTitle">מה חדש בגרסה {version}</string>
     <string name="youAreIn">אתה כאן</string>

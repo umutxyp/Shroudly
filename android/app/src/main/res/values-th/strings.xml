@@ -426,7 +426,7 @@
     <string name="upload">อัปโหลด</string>
     <string name="uptime">เวลาทำงาน</string>
     <string name="versionLabel">เวอร์ชัน {version}</string>
-    <string name="whatsNewAndroid">แก้ไขแล้ว: เมื่อเปิด “เฉพาะเว็บไซต์ในรายการ” เว็บไซต์หนึ่งจะรวมบริการทั้งหมดของมันด้วย ใส่ roblox.com ในรายการแล้ว เกมของ Roblox ก็เปิดได้ ไม่ใช่แค่หน้าแรก\nเซิร์ฟเวอร์ของคุณเอง: การเชื่อมต่อที่เซิร์ฟเวอร์หายไปจะจบเอง เพื่อให้แอปเชื่อมต่อใหม่ได้</string>
+    <string name="whatsNewAndroid">แก้ไขแล้ว: เมื่อเปิด “เฉพาะเว็บไซต์ในรายการ” เว็บไซต์หนึ่งจะรวมบริการทั้งหมดของมันด้วย roblox.com ครอบคลุม rbxcdn.com ซึ่งเป็นที่เก็บไฟล์ของ Roblox ด้วยแล้ว\nเซิร์ฟเวอร์ของคุณเอง: การเชื่อมต่อที่เซิร์ฟเวอร์หายไปจะจบเอง เพื่อให้แอปเชื่อมต่อใหม่ได้</string>
     <string name="whatsNewOk">เข้าใจแล้ว</string>
     <string name="whatsNewTitle">มีอะไรใหม่ใน {version}</string>
     <string name="youAreIn">คุณอยู่ที่นี่</string>

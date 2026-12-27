@@ -301,7 +301,7 @@
 "upload" = "上传";
 "uptime" = "运行时长";
 "versionLabel" = "版本 {version}";
-"whatsNewApple" = "已修复：使用“仅列表中的网站”时，列出一个网站就会包含它的整个服务。列表中有 roblox.com 时，不仅能打开 Roblox 首页，也能进入游戏。\n自己的服务器：服务器已消失的连接会自行结束，让应用可以重新连接。";
+"whatsNewApple" = "已修复：使用“仅列表中的网站”时，列出一个网站就会包含它的整个服务。roblox.com 现在也包含 Roblox 存放文件的 rbxcdn.com。\n自己的服务器：服务器已消失的连接会自行结束，让应用可以重新连接。";
 "whatsNewMac" = "";
 "whatsNewOk" = "知道了";
 "whatsNewTitle" = "{version} 的新内容";
