@@ -47,8 +47,7 @@ function processes() {
   return out.split('\n').map((l) => l.trim().split(/\s+/)).filter((p) => p.length >= 4)
     .map(([pid, ppid, rss, ...name]) => ({ pid: +pid, ppid: +ppid, mb: +rss / 1024, name: name.join(' ') }));
 }
-function tree(root) {
-  const all = processes();
+function tree(root, all = processes()) {
   const out = []; const want = new Set([root]);
   for (let grew = true; grew;) {
     grew = false;
@@ -176,8 +175,11 @@ async function memory(label, root, keep = () => true) {
     ok(!ended && !/\[link down\]/.test(log), 'back in the tray, still running');
     // The window had a process of its own (tauri/src/winhost.rs): it is
     // gone, and with it every process of the web view's.
-    const nodeTree = new Set(tree(node).map((p) => p.pid));
-    const others = tree(app.pid).filter((p) => p.pid !== app.pid && !nodeTree.has(p.pid));
+    // One look at the processes for both: a program the Node part starts
+    // between two looks (powershell.exe) counted as the window's.
+    const all = processes();
+    const nodeTree = new Set(tree(node, all).map((p) => p.pid));
+    const others = tree(app.pid, all).filter((p) => p.pid !== app.pid && !nodeTree.has(p.pid));
     ok(others.length === 0, `the window's process has ended${others.length ? ` (left: ${others.map((p) => path.basename(p.name)).join(', ')})` : ''}`);
     const oursLeft = () => webviewNow().filter((p) => ours.has(p.pid));
     const gone = await until(() => oursLeft().length === 0, MAC ? 30000 : 10000);

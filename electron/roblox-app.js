@@ -35,7 +35,8 @@ const reEscape = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // With `session`, only the processes in that Windows session (tasklist's
 // fourth column): another user's programs on the same PC (fast user
 // switching, a terminal server) are none of this user's Shroudly's business.
-const csvPids = (out, exe, session = null) => [...String(out || '').matchAll(new RegExp(`^"${reEscape(exe)}","(\\d+)","[^"]*","(\\d+)"`, 'gmi'))]
+const csvPids = (out, exe, session = null) => csvPidsRe(out, reEscape(exe), session);
+const csvPidsRe = (out, name, session = null) => [...String(out || '').matchAll(new RegExp(`^"${name}","(\\d+)","[^"]*","(\\d+)"`, 'gmi'))]
   .filter((m) => session == null || Number(m[2]) === session).map((m) => Number(m[1]));
 const localAppData = () => process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
 
@@ -54,6 +55,14 @@ const KINDS = {
   studio: { exe: 'RobloxStudioBeta.exe', apps: ['RobloxStudio.app'], mac: 'RobloxStudio', channel: 'WindowsStudio64', installer: 'RobloxStudioInstaller.exe', link: 'roblox-studio' },
 };
 const kindOf = (k) => KINDS[k] || KINDS.player;
+/* An installer's name as people have it: the website adds a mark of its own
+ * (RobloxPlayerInstaller-7E5P8QVX8P.exe), the browser a number when the file
+ * is there already ("RobloxPlayerInstaller (1).exe"), Windows a word for a
+ * copy. Known by the exact name only, those went around Shroudly unseen and
+ * installed nothing (#184). Whether it is Roblox's is for its signature to
+ * say. A pattern, for a name without its folder. */
+const installerRe = (kind) => `${reEscape(kindOf(kind).installer.replace(/\.exe$/i, ''))}(?:[^a-z0-9"\\\\/][^"\\\\/]{0,80})?\\.exe`;
+const isInstallerName = (name, kind) => new RegExp(`^${installerRe(kind)}$`, 'i').test(String(name || ''));
 
 /* Installed copies, newest first. macOS: the app bundle. Windows: the
  * program in each version folder, Roblox's own and the bootstrappers'
@@ -206,7 +215,7 @@ async function pids(kind = 'player') {
  * again, since it keeps nothing of its own. */
 function parseInstallerPids(out, session = null) {
   const found = { player: [], studio: [] };
-  for (const [kind, k] of Object.entries(KINDS)) found[kind] = csvPids(out, k.installer, session);
+  for (const kind of Object.keys(KINDS)) found[kind] = csvPidsRe(out, installerRe(kind), session);
   return found;
 }
 async function installerPids() {
@@ -619,13 +628,13 @@ function signedCache(saved = [], keep = () => {}) {
 
 /* Is `file` Roblox's installer of this kind, validly signed by Roblox? Its
  * content's SHA-256 when it is (sameFile checks that again right before it is
- * started), else null: not found, renamed, not Roblox's, not signed, or
+ * started), else null: not found, under a name of another kind, not Roblox's, not signed, or
  * changed while it was being checked. Started again from that file, an
  * installer caught going around Shroudly needs no download: the common case
  * on shared machines, where a script or a launcher starts it from a game disk
  * before Shroudly has set anything. Nothing is ever started on less. */
 async function signedInstaller(file, kind = 'player', { cache = null, signature = signatureOf } = {}) {
-  if (!file || path.win32.basename(file).toLowerCase() !== kindOf(kind).installer.toLowerCase()) return null;
+  if (!file || !isInstallerName(path.win32.basename(file), kind)) return null;
   const before = await fileHash(file);
   if (!before) return null;
   if (cache && cache.has(before)) return before;

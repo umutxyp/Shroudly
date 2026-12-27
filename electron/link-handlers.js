@@ -54,7 +54,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
-const { execFile, execFileSync } = require('child_process');
+const WinReg = require('./win-reg');
 
 const USER = 'HKEY_CURRENT_USER\\Software\\Classes';
 const MACHINE = 'HKEY_LOCAL_MACHINE\\Software\\Classes';
@@ -171,36 +171,67 @@ function parseSearch(out, root) {
 
 const regExe = () => path.join(process.env.SystemRoot || process.env.windir || 'C:\\Windows', 'System32', 'reg.exe');
 const tmpReg = () => path.join(os.tmpdir(), `shroudly-reg-${process.pid}-${crypto.randomBytes(6).toString('hex')}.reg`);
-const RUN = { windowsHide: true, timeout: 15000, stdio: ['ignore', 'pipe', 'ignore'] };
+// Through win-reg.js: where Windows does not let reg.exe start (issue #64) or
+// it never answers, the engine reads and writes the same.
+const WAIT = 15000;
+const regRun = (args) => WinReg.run(args, { timeout: WAIT, cmd: regExe() });
+const regRunSync = (args) => WinReg.runSync(args, { timeout: WAIT, cmd: regExe() });
 const decode = (buf) => (buf[0] === 0xff && buf[1] === 0xfe ? buf.slice(2).toString('utf16le') : buf.toString('utf8'));
 const bom = (text) => Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(text, 'utf16le')]);
-const run = (args) => new Promise((resolve, reject) => execFile(regExe(), args, { windowsHide: true, timeout: 15000 },
-  (err, out) => (err ? reject(Object.assign(err, { stdout: out })) : resolve(String(out)))));
 const rm = (f) => { try { fs.rmSync(f, { force: true }); } catch {} };
+
+/* A key and everything under it as "reg query <key> /s" lists it, for the
+ * engine, which has no export: as parseReg gives it (strings alone; that is
+ * all that is looked at). */
+function parseQuery(out) {
+  const keys = new Map();
+  let cur = null;
+  for (const line of String(out || '').split(/\r?\n/)) {
+    if (/^HKEY_/.test(line)) { cur = { path: line, values: new Map() }; keys.set(line.toUpperCase(), cur); continue; }
+    const m = /^ {4}(.*?) {4}(REG_\w+) {4}(.*)$/.exec(line);
+    if (!cur || !m) continue;
+    const name = m[1] === '(Default)' ? '' : m[1];
+    cur.values.set(name.toLowerCase(), { name, type: m[2], data: m[3] });
+  }
+  return keys.size ? keys : null;
+}
+
+/* What to ask for the keys with `word` in their name, and what of the answer
+ * has it: the engine lists every key under root. */
+const searchArgs = (root, word) => ['query', root, '/k', '/f', word];
+const withWord = (names, word) => names.filter((n) => n.toLowerCase().includes(word.toLowerCase()));
 
 const realIo = {
   searchSync(root, word) {
-    try { return parseSearch(execFileSync(regExe(), ['query', root, '/k', '/f', word], RUN), root); } catch (e) { return parseSearch(e.stdout, root); }
+    let out;
+    try { out = regRunSync(searchArgs(root, word)); } catch (e) { out = e.stdout; }
+    return withWord(parseSearch(out, root), word);
   },
   async search(root, word) {
-    try { return parseSearch(await run(['query', root, '/k', '/f', word]), root); } catch (e) { return parseSearch(e.stdout, root); }
+    let out;
+    try { out = await regRun(searchArgs(root, word)); } catch (e) { out = e.stdout; }
+    return withWord(parseSearch(out, root), word);
   },
   /* The key and everything under it, or null when it is not there. */
   readSync(key) {
     const f = tmpReg();
-    try { execFileSync(regExe(), ['export', key, f, '/y'], RUN); return parseReg(decode(fs.readFileSync(f))); } catch { return null; } finally { rm(f); }
+    try { regRunSync(['export', key, f, '/y']); return parseReg(decode(fs.readFileSync(f))); } catch {} finally { rm(f); }
+    if (!WinReg.own()) return null;
+    try { return parseQuery(regRunSync(['query', key, '/s'])); } catch { return null; }
   },
   async read(key) {
     const f = tmpReg();
-    try { await run(['export', key, f, '/y']); return parseReg(decode(await fs.promises.readFile(f))); } catch { return null; } finally { rm(f); }
+    try { await regRun(['export', key, f, '/y']); return parseReg(decode(await fs.promises.readFile(f))); } catch {} finally { rm(f); }
+    if (!WinReg.own()) return null;
+    try { return parseQuery(await regRun(['query', key, '/s'])); } catch { return null; }
   },
   writeSync(blocks) {
     const f = tmpReg();
-    try { fs.writeFileSync(f, bom(regText(blocks))); execFileSync(regExe(), ['import', f], RUN); } finally { rm(f); }
+    try { fs.writeFileSync(f, bom(regText(blocks))); regRunSync(['import', f]); } finally { rm(f); }
   },
   async write(blocks) {
     const f = tmpReg();
-    try { await fs.promises.writeFile(f, bom(regText(blocks))); await run(['import', f]); } finally { rm(f); }
+    try { await fs.promises.writeFile(f, bom(regText(blocks))); await regRun(['import', f]); } finally { rm(f); }
   },
 };
 
@@ -412,5 +443,5 @@ class LinkHandlers {
 module.exports = LinkHandlers;
 Object.assign(module.exports, {
   USER, MACHINE, CHOICE, OWN, INDEX, CMD, V, ARG, WORDS, SAFE,
-  parseReg, regText, parseSearch, val, text, isOurs, commandFor, prefixFor, planApply, planRestore, runSync, runAsync, realIo,
+  parseReg, parseQuery, regText, parseSearch, val, text, isOurs, commandFor, prefixFor, planApply, planRestore, runSync, runAsync, realIo,
 });

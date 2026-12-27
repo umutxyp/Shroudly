@@ -218,6 +218,9 @@ async function robloxInstaller(proxy, socksPort) {
   t.ok(['127.0.0.1', '10.1.2.3', '172.20.0.1', '192.168.1.1', '169.254.1.1', '100.64.0.9', '::1', 'fd00::1', 'localhost', 'printer.local', 'nas'].every(AppProxy.isLocal), 'local network recognised');
   t.ok(['128.116.97.3', '172.32.0.1', 'www.roblox.com', '2606:4700::1111'].every((h) => !AppProxy.isLocal(h)), 'internet addresses are not local');
   t.ok(AppProxy.addrClass('::ffff:127.0.0.1') === 'loopback' && AppProxy.addrClass('::ffff:c0a8:101') === 'private' && AppProxy.addrClass('64:ff9b::8.8.8.8') === 'public', 'IPv4 inside IPv6 (mapped, NAT64) judged as the IPv4 it is');
+  t.ok(AppProxy.addrClass('0:0:0:0:0:0:0:1') === 'loopback' && AppProxy.addrClass('0000::1') === 'loopback' && AppProxy.addrClass('0:0:0:0:0:ffff:127.0.0.1') === 'loopback'
+    && AppProxy.addrClass('0:0:0:0:0:0:0:0') === 'unspecified' && AppProxy.addrClass('FE80:0:0:0::1') === 'linklocal' && AppProxy.addrClass('2606:4700:0:0::1111') === 'public',
+    'an IPv6 address written the long way is the address it is (this computer is never "the internet")');
   t.ok(socksAddress('1.2.3.4').equals(Buffer.from([1, 1, 2, 3, 4])), 'SOCKS: IPv4 sent as an address');
   t.ok(socksAddress('2606:4700::1111').equals(Buffer.from([4, 0x26, 0x06, 0x47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x11, 0x11])), 'SOCKS: IPv6 sent as an address');
   t.ok(socksAddress('::ffff:127.0.0.1').equals(Buffer.from([4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 127, 0, 0, 1])), 'SOCKS: IPv4-mapped IPv6 encoded correctly');
@@ -272,6 +275,12 @@ async function robloxInstaller(proxy, socksPort) {
   {
     const inst = RobloxApp.parseInstallerPids(`${tasklist}\r\n"RobloxStudioInstaller.exe","6300","Console","1","20,000 K"`);
     t.ok(JSON.stringify(inst) === '{"player":[6100],"studio":[6300]}', "Windows: the player's and Studio's installers, each by its own name");
+    // As browsers and the website name them (#184), and names that only look alike.
+    const row = (n, pid) => `"${n}","${pid}","Console","1","20,000 K"`;
+    const more = RobloxApp.parseInstallerPids([row('RobloxPlayerInstaller (1).exe', 1), row('RobloxPlayerInstaller-7E5P8QVX8P.exe', 2), row('RobloxPlayerInstaller - Kopya.exe', 3),
+      row('robloxplayerinstaller(12).EXE', 4), row('RobloxStudioInstaller (2).exe', 5), row('RobloxPlayerInstallerHelper.exe', 6), row('RobloxPlayerInstaller2.exe', 7),
+      row('RobloxPlayerLauncher.exe', 8), row('My RobloxPlayerInstaller.exe', 9), row('RobloxPlayerBeta.exe', 10)].join('\r\n'), 1);
+    t.ok(JSON.stringify(more) === '{"player":[1,2,3,4],"studio":[5]}', `Windows: an installer downloaded twice, or with the website's mark, is an installer too (${JSON.stringify(more)})`);
   }
   {
     // Only this user's session: another user's Roblox on the same PC (fast
@@ -333,6 +342,11 @@ async function robloxInstaller(proxy, socksPort) {
     t.ok(!(await RobloxApp.sameFile(own, h)), '…a file changed since is not started');
     t.ok(await RobloxApp.signedInstaller(own, 'player', { cache, signature: sig(signed.replace('Valid', 'HashMismatch')) }) === null && asked === 2, 'a changed file is checked again, whatever its name, and refused if its signature does not hold');
     t.ok(await RobloxApp.signedInstaller(own, 'player', { signature: sig('Valid|CN=Someone Else, O=Someone Else|') }) === null, 'nor one signed by anyone else');
+    const again = path.join(dir, 'RobloxPlayerInstaller (1).exe');
+    fs.writeFileSync(again, 'MZ installer bytes, downloaded twice');
+    t.ok(/^[0-9a-f]{64}$/.test(await RobloxApp.signedInstaller(again, 'player', { signature: sig(signed) }) || '')
+      && await RobloxApp.signedInstaller(again, 'player', { signature: sig('NotSigned||') }) === null,
+    'a second download ("(1)") signed by Roblox is started again too; without the signature it is not');
     const other = path.join(dir, 'Setup.exe');
     fs.writeFileSync(other, 'MZ');
     t.ok(await RobloxApp.signedInstaller(other, 'player', { signature: sig(signed) }) === null && await RobloxApp.signedInstaller(own, 'studio', { signature: sig(signed) }) === null,

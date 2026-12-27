@@ -301,7 +301,7 @@
 "upload" = "Tải lên";
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
-"whatsNewApple" = "Đã sửa: trò chơi có thể kẹt ở màn hình tải khi vào trận.\nDải xanh hoặc vàng giờ lấp đầy phần trên của thẻ trạng thái đến tận mép.\nBản cập nhật, điểm mới và thông báo giờ hiện trong một hộp ở giữa màn hình, các nút luôn nhìn thấy trong mọi ngôn ngữ.\nBản đồ di chuyển mượt và tốn ít bộ xử lý hơn nhiều; khi không có gì chuyển động thì gần như không tốn.\n“Sao chép nhật ký” giờ nằm ở đầu trang Nhật ký và sao chép mọi thứ chúng tôi cần để giúp bạn.\nĐã sửa: sau thời gian dài bật, bảo vệ có thể tự kết thúc.\nPhiên bản không còn dùng được sẽ báo và tắt cho đến khi được cập nhật; cài đặt của bạn được giữ nguyên.";
+"whatsNewApple" = "Đã sửa: với “Chỉ các trang trong danh sách”, một trang giờ kéo theo toàn bộ dịch vụ của nó. roblox.com giờ bao gồm cả rbxcdn.com, nơi Roblox lưu các tệp của mình.\nMáy chủ riêng: Kết nối mà máy chủ đã mất sẽ tự kết thúc, để ứng dụng có thể kết nối lại.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";

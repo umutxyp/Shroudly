@@ -134,6 +134,12 @@ android {
         language { enableSplit = false }
     }
 
+    // A failed unit test says why, and where it was called from: without this
+    // a CI log holds only the exception's class and one line.
+    testOptions {
+        unitTests.all { it.testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+    }
+
     lint {
         // Translations come from locales/*.json and are checked there.
         disable += listOf("MissingTranslation", "ExtraTranslation")

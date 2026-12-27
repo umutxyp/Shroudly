@@ -198,8 +198,12 @@ fi
 if ! id "$NAME" >/dev/null 2>&1; then
   useradd --system --home-dir "$HOME_DIR" --create-home --shell "$(command -v nologin || echo /bin/false)" "$NAME"
 fi
+# Only its data is its own: what this script writes beside it (as root, every
+# week) is root's, so the service cannot point it anywhere else.
 mkdir -p "$HOME_DIR/data"
-chown -R "$NAME:$NAME" "$HOME_DIR"
+chown root:root "$HOME_DIR" && chmod 755 "$HOME_DIR"
+for f in version installed-by-helper; do [ -L "$HOME_DIR/$f" ] && rm -f "$HOME_DIR/$f"; done
+chown -Rh "$NAME:$NAME" "$HOME_DIR/data"
 if [ ! -f "$HOME_DIR/installed-by-helper" ] && { [ "$before" = no ] || [ "$KIND" = appimage ]; }; then
   echo "$KIND" > "$HOME_DIR/installed-by-helper"
 fi
@@ -215,8 +219,8 @@ Wants=network-online.target
 [Service]
 User=$NAME
 Group=$NAME
-Environment=HOME=$HOME_DIR
-WorkingDirectory=$HOME_DIR
+Environment=HOME=$HOME_DIR/data
+WorkingDirectory=$HOME_DIR/data
 ExecStart=$RUN --data-dir=$HOME_DIR/data
 Restart=always
 RestartSec=30

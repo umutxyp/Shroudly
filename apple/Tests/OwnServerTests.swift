@@ -192,6 +192,89 @@ final class OwnServerTests: XCTestCase {
         }
     }
 
+    /* An app that is done sending (it closed its side) gets the whole answer,
+     * longer than the wait for a silent server; a server that never says a
+     * word is let go. */
+    func testAnAppThatIsDoneSending() throws {
+        for speaks in [true, false] {
+            let method = "aes-256-gcm", key = Shadowsocks.masterKey("pw", OwnServer.methods[method]!)
+            let l = Darwin.socket(AF_INET, SOCK_STREAM, 0)
+            var a = TestNet.sockaddrV4("127.0.0.1", 0)
+            var len = socklen_t(MemoryLayout<sockaddr_in>.size)
+            let ok = withUnsafeMutablePointer(to: &a) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                Darwin.bind(l, $0, len) == 0 && Darwin.getsockname(l, $0, &len) == 0 } }
+            XCTAssertTrue(ok && Darwin.listen(l, 4) == 0)
+            defer { Darwin.shutdown(l, SHUT_RDWR); Darwin.close(l) }
+            Thread {
+                let c = Darwin.accept(l, nil, nil)
+                if c < 0 { return }
+                var one: Int32 = 1
+                setsockopt(c, SOL_SOCKET, SO_NOSIGPIPE, &one, socklen_t(MemoryLayout<Int32>.size))
+                var buf = [UInt8](repeating: 0, count: 4096)
+                while Darwin.recv(c, &buf, buf.count, 0) > 0 {}
+                // The app's end has come through.
+                if !speaks { Thread.sleep(forTimeInterval: 6); Darwin.close(c); return }
+                let e = Shadowsocks.Encoder(method: method, key: key)
+                for i in 0..<6 { TestNet.send(c, e.encode(Array("\(i);".utf8))); Thread.sleep(forTimeInterval: 0.3) }
+                TestNet.send(c, e.encode(Array("done".utf8)))
+                Darwin.close(c)
+            }.start()
+            let auth = SocksAuth.random()
+            let client = ShadowsocksClient(link: OwnServerLink(kind: "ss", host: "127.0.0.1", port: Int(UInt16(bigEndian: a.sin_port)), method: method, password: "pw"), auth: auth)
+            client.quietSeconds = 1
+            let port = try client.start()
+            defer { client.stop() }
+            let s = TestNet.socks(port, user: auth.user, pass: auth.pass, to: .name("example.com"), 443)
+            XCTAssertEqual(s.code, 0)
+            TestNet.send(s.fd, Array("hello".utf8))
+            Darwin.shutdown(s.fd, SHUT_WR)
+            let t0 = Date()
+            let out = String(decoding: TestNet.recv(s.fd, 100), as: UTF8.self)
+            let took = Date().timeIntervalSince(t0)
+            XCTAssertEqual(out, speaks ? "0;1;2;3;4;5;done" : "")
+            if speaks { XCTAssertGreaterThan(took, 1.5) } else { XCTAssertLessThan(took, 4, "a silent server was waited for") }
+            close(s.fd)
+        }
+    }
+
+    /* The answer and the server's end come at once, to an app that is done
+     * sending: its last bytes are not lost to the closing. */
+    func testTheLastBytesBeforeTheEnd() throws {
+        let method = "aes-256-gcm", key = Shadowsocks.masterKey("pw", OwnServer.methods[method]!)
+        let l = Darwin.socket(AF_INET, SOCK_STREAM, 0)
+        var a = TestNet.sockaddrV4("127.0.0.1", 0)
+        var len = socklen_t(MemoryLayout<sockaddr_in>.size)
+        let ok = withUnsafeMutablePointer(to: &a) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+            Darwin.bind(l, $0, len) == 0 && Darwin.getsockname(l, $0, &len) == 0 } }
+        XCTAssertTrue(ok && Darwin.listen(l, 4) == 0)
+        defer { Darwin.shutdown(l, SHUT_RDWR); Darwin.close(l) }
+        Thread {
+            var buf = [UInt8](repeating: 0, count: 4096)
+            while true {
+                let c = Darwin.accept(l, nil, nil)
+                if c < 0 { return }
+                var one: Int32 = 1
+                setsockopt(c, SOL_SOCKET, SO_NOSIGPIPE, &one, socklen_t(MemoryLayout<Int32>.size))
+                while Darwin.recv(c, &buf, buf.count, 0) > 0 {}
+                TestNet.send(c, Shadowsocks.Encoder(method: method, key: key).encode([UInt8](repeating: 7, count: 20_000)))
+                Darwin.close(c)
+            }
+        }.start()
+        let auth = SocksAuth.random()
+        let client = ShadowsocksClient(link: OwnServerLink(kind: "ss", host: "127.0.0.1", port: Int(UInt16(bigEndian: a.sin_port)), method: method, password: "pw"), auth: auth)
+        let port = try client.start()
+        defer { client.stop() }
+        for i in 0..<150 {
+            let s = TestNet.socks(port, user: auth.user, pass: auth.pass, to: .name("example.com"), 443)
+            XCTAssertEqual(s.code, 0)
+            TestNet.send(s.fd, Array("hello".utf8))
+            Darwin.shutdown(s.fd, SHUT_WR)
+            if i % 3 == 0 { usleep(3000) }   // read a little later
+            XCTAssertEqual(TestNet.recv(s.fd, 30_000).count, 20_000, "round \(i)")
+            close(s.fd)
+        }
+    }
+
     func testTheClientCarriesDatagrams() throws {
         for method in ["chacha20-ietf-poly1305", "aes-256-gcm", "aes-128-gcm"] {
             let key = Shadowsocks.masterKey("pw", OwnServer.methods[method]!)

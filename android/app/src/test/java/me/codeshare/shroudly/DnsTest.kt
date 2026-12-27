@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
@@ -115,6 +116,15 @@ class DnsTest {
         assertEquals(200, head.status)
         assertEquals(0, head.body.size)
         assertEquals("1282290", head.headers["content-length"])
+    }
+
+    /* A length no body has: refused before any memory is asked for. */
+    @Test
+    fun refusesChunksPastTheLimit() {
+        for (size in listOf("7fffffff", "7ffffffe", "-2", "80000000", "10001")) {
+            val b = "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n2\r\nab\r\n$size\r\nxx".toByteArray()
+            assertThrows(size, IOException::class.java) { Http1.read(ByteArrayInputStream(b), 65536) }
+        }
     }
 
     @Test(expected = IOException::class)

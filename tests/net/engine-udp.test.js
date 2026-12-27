@@ -655,6 +655,29 @@ const LAN6 = (ifaces.find((i) => (i.family === 'IPv6' || i.family === 6) && !/^f
     fs.rmSync(dir, { recursive: true, force: true });
   }
 
+  // ── a game's server that never answers: said, once
+  // Two associations at the same time (a game asks again from a new port),
+  // to a documentation address nobody has, and to a silent one on the LAN.
+  {
+    const quiet = require('dgram').createSocket('udp4');
+    await new Promise((res) => quiet.bind(0, LAN4, res));
+    const ends = [];
+    for (let k = 0; k < 2; k++) { const s = await client(); ends.push({ s, a: await associate(P) }); }
+    for (let i = 0; i < 16; i++) {
+      for (const { s, a: x } of ends) {
+        s.s.send(Buffer.concat([header('192.0.2.77', 50012), Buffer.alloc(40, i)]), x.port, '127.0.0.1');
+        s.s.send(Buffer.concat([header(LAN4, quiet.address().port), Buffer.alloc(40, i)]), x.port, '127.0.0.1');
+      }
+      await sleep(400);
+    }
+    await sleep(1200);
+    const mute = eng.out.split('\n').filter((l) => l.includes('"type":"udp_mute"')).map((l) => JSON.parse(l));
+    if ((await eng.stats()).bytes_up < 1) console.log('  --  no way out here');
+    t.ok(mute.length === 1 && mute[0].host === '192.0.2.77' && mute[0].port === 50012 && mute[0].sent >= 5 && mute[0].secs >= 5 && mute[0].server === 0,
+      `datagrams nothing answers are said, once for both, and never for the local network (${JSON.stringify(mute)})`);
+    ends.forEach(({ s, a: x }) => { x.ctl.destroy(); s.close(); }); quiet.close();
+  }
+
   const st = await eng.stats();
   t.ok(st && st.bytes_up > 60000 && st.bytes_down > 60000, `datagram bytes are counted (up ${st && st.bytes_up}, down ${st && st.bytes_down})`);
   await sleep(300);

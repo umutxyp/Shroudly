@@ -71,6 +71,7 @@
 #include <errno.h>
 #include <unistd.h>
 #include <time.h>
+#include <pthread.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <netinet/ip.h>
@@ -109,11 +110,40 @@ static int g_udp_match = 0;       /* 1: the UDP rules test payloads (udpdpi.h) *
 static enum { RULE_NONE, RULE_IPTABLES, RULE_NFT } g_rule = RULE_NONE;
 static uint16_t g_ipid = 0x1000; /* rolling IP id for our crafted segments */
 static int g_alert_watch = 0;     /* 1: the inbound TLS alert rule is in place */
-static int g_gate = 0;            /* 1: DNS questions go to the gate (dnsgate.h) */
-static int g_ugate = 0;           /* 1: other datagrams go to the UDP gate (udpgate.h) */
+/* Written by the watchdog's thread, read for every packet. */
+static _Atomic int g_gate = 0;    /* 1: DNS questions go to the gate (dnsgate.h) */
+static _Atomic int g_ugate = 0;   /* 1: other datagrams go to the UDP gate (udpgate.h) */
 static int g_ugate_rule = 0;      /* 1: its rule is in place */
 static int g_ugate_want = 0;      /* 1: F.udpgate asks for it (kept over a standby) */
 static udpgate_conf g_ugate_conf;
+
+/* The rules put in, taken out for a standby and at the end, one at a time: the
+ * watchdog runs before the rules are in, and a stop that came while they were
+ * going in took out what was there and left the rest behind for good. */
+static pthread_mutex_t g_life = PTHREAD_MUTEX_INITIALIZER;
+static int g_over = 0;            /* a stop came: no rule goes in any more */
+static int g_standby = 0, g_resumes = 0;
+/* 1 when it is this thread's now; 0 when it did not come free in time (a
+ * firewall tool that hangs must not hold up a stop). */
+static int life_lock(void) {
+  struct timespec t;
+  clock_gettime(CLOCK_REALTIME, &t);
+  t.tv_sec += 10;
+  return pthread_mutex_timedlock(&g_life, &t) == 0;
+}
+static void life_unlock(int had) { if (had) pthread_mutex_unlock(&g_life); }
+
+/* A signal for this process (Ctrl+C, a stop) must not leave a rule half made. */
+static int wait_child(pid_t pid) {
+  int st;
+  while (waitpid(pid, &st, 0) < 0) if (errno != EINTR) return -1;
+  return WIFEXITED(st) ? WEXITSTATUS(st) : -1;
+}
+static ssize_t read_on(int fd, void *b, size_t n) {
+  ssize_t r;
+  do r = read(fd, b, n); while (r < 0 && errno == EINTR);
+  return r;
+}
 
 
 /* Run a firewall tool quietly. Returns its exit status, or -1. */
@@ -126,9 +156,7 @@ static int run_quiet(char *const argv[]) {
     execvp(argv[0], argv);
     _exit(127);
   }
-  int st;
-  if (waitpid(pid, &st, 0) < 0) return -1;
-  return WIFEXITED(st) ? WEXITSTATUS(st) : -1;
+  return wait_child(pid);
 }
 
 /* Build the UDP destination-port list for the enabled features (empty if none):
@@ -247,9 +275,11 @@ static int ipt(const char *op, const char *chain, const char *const *mid, int qu
  * OUTPUT and INPUT, and with --router on FORWARD too (which sees both
  * directions: a device's packets go to port 80/443, the answers come from
  * it). IR_OALL and IR_I443_ALL are the rules of 2.7.2 and before, used
- * where the kernel lacks a match (and removed if an earlier run left them). */
-enum { IR_O443_FIRST = 0, IR_O80_REQ, IR_O443_GROWN, IR_OALL,
-       IR_I_RST, IR_I_SYNACK, IR_I_ALERT, IR_I443_GROWN, IR_I443_ALL, IR_GROW_MARK, IR_N };
+ * where the kernel lacks a match (and removed if an earlier run left them).
+ * IR_O80_OLD, of 2.7.3 to 2.7.20, is only ever removed: a request shorter than
+ * a hundred bytes ("GET / HTTP/1.1" and a short name) went by it unseen. */
+enum { IR_O443_FIRST = 0, IR_O80_REQ, IR_O443_GROWN, IR_O80_OLD, IR_OALL,
+       IR_I_RST, IR_I_SYNACK, IR_I_ALERT, IR_I_400, IR_I443_GROWN, IR_I443_ALL, IR_GROW_MARK, IR_N };
 #define IR_OUT_FIRST IR_O443_FIRST
 #define IR_OUT_LAST  IR_OALL
 #define IR_IN_FIRST  IR_I_RST
@@ -263,8 +293,9 @@ static int ipt_rule(const char *op, int id, const char *chain) {
       const char *m[] = { "-p", "tcp", "--dport", "443", "-m", "connbytes", "--connbytes", cb,
         "--connbytes-dir", "original", "--connbytes-mode", "packets", "-m", "mark", "!", "--mark", g_fwm, NULL };
       return ipt(op, chain, m, 1); }
-    case IR_O80_REQ: {
-      const char *m[] = { "-p", "tcp", "--dport", "80", "-m", "length", "--length", "101:65535",
+    case IR_O80_REQ:
+    case IR_O80_OLD: {
+      const char *m[] = { "-p", "tcp", "--dport", "80", "-m", "length", "--length", id == IR_O80_REQ ? "61:65535" : "101:65535",
         "-m", "mark", "!", "--mark", g_fwm, NULL };
       return ipt(op, chain, m, 1); }
     case IR_O443_GROWN: {
@@ -284,6 +315,11 @@ static int ipt_rule(const char *op, int id, const char *chain) {
       /* A plaintext TLS alert: u32 walks the IP and TCP header lengths to
        * the first payload bytes; a packet without payload never matches. */
       const char *m[] = { "-p", "tcp", "--sport", "443", "-m", "u32", "--u32", "0>>22&0x3C@12>>26&0x3C@0>>16=0x1503", NULL };
+      return ipt(op, chain, m, 1); }
+    case IR_I_400: {
+      /* "HTTP/1.x 400" from a plain web server, the same way: " 400" is the
+       * payload's bytes 8 to 11. */
+      const char *m[] = { "-p", "tcp", "--sport", "80", "-m", "u32", "--u32", "0>>22&0x3C@12>>26&0x3C@0=0x48545450&&0>>22&0x3C@12>>26&0x3C@8=0x20343030", NULL };
       return ipt(op, chain, m, 1); }
     case IR_I443_GROWN: {
       const char *m[] = { "-p", "tcp", "--sport", "443", "-m", "connmark", "--mark", g_grm, NULL };
@@ -402,7 +438,7 @@ static char g_nft_fail[512];
 static int nft(const char *cmd) {
   char *argv[] = { "nft", (char *)cmd, NULL };
   int fds[2];
-  if (pipe(fds) != 0) return run_quiet(argv);
+  if (pipe2(fds, O_CLOEXEC) != 0) return run_quiet(argv);
   pid_t pid = fork();
   if (pid < 0) { close(fds[0]); close(fds[1]); return -1; }
   if (pid == 0) {
@@ -417,13 +453,11 @@ static int nft(const char *cmd) {
   char said[256];
   size_t n = 0;
   ssize_t r;
-  while ((r = read(fds[0], said + n, sizeof(said) - 1 - n)) > 0 && n < sizeof(said) - 1) n += (size_t)r;
-  while (r > 0) { char sink[256]; r = read(fds[0], sink, sizeof sink); }
+  while ((r = read_on(fds[0], said + n, sizeof(said) - 1 - n)) > 0 && n < sizeof(said) - 1) n += (size_t)r;
+  while (r > 0) { char sink[256]; r = read_on(fds[0], sink, sizeof sink); }
   close(fds[0]);
   said[n] = 0;
-  int st;
-  if (waitpid(pid, &st, 0) < 0) return -1;
-  int rc = WIFEXITED(st) ? WEXITSTATUS(st) : -1;
+  int rc = wait_child(pid);
   if (rc != 0) {
     /* one line: nft's first line, quotes and controls left out */
     char *nl = strchr(said, '\n'); if (nl) *nl = 0;
@@ -560,6 +594,7 @@ static int install_iptables(void) {
     if (g_cfg.drop_rst) ipt_rule("-I", IR_I_RST, ins[c]);
     if (g_cfg.autottl)  ipt_rule("-I", IR_I_SYNACK, ins[c]);
     if (ipt_rule("-I", IR_I_ALERT, ins[c]) != 0) g_alert_watch = 0;   /* best effort: needs the u32 match */
+    ipt_rule("-I", IR_I_400, ins[c]);   /* best effort, the same */
     if (g_cfg.tlsrec && !g_grow_mark) ipt_rule("-I", IR_I443_ALL, ins[c]);
   }
   for (int c = 0; c < 2; c++) if (outs[c]) iptables_udp_install(outs[c]);  /* best effort: TCP still works without it */
@@ -576,7 +611,7 @@ static int nft_out_rules(const char *c) {
       c, SHROUDLY_FWMARK, SHROUDLY_FIRST_PACKETS, g_queue_num);
     int a = nft(rule);
     snprintf(rule, sizeof(rule),
-      "add rule ip shroudly %s tcp dport 80 ip length > 100 meta mark and 0x%x == 0 queue num %d bypass",
+      "add rule ip shroudly %s tcp dport 80 ip length > 60 meta mark and 0x%x == 0 queue num %d bypass",
       c, SHROUDLY_FWMARK, g_queue_num);
     if (a == 0 && nft(rule) == 0) goto grown;
     return -1;
@@ -638,6 +673,14 @@ static int nft_in_rules(const char *c) {
     snprintf(rule, sizeof(rule), "add rule ip shroudly %s tcp sport 443 tcp doff 5 @th,160,16 0x1503 queue num %d bypass", c, g_queue_num);
     int b = nft(rule);
     if (a != 0 && b != 0) g_alert_watch = 0;
+  }
+  /* "HTTP/1.x 400" from a plain web server (rawscope.h), best effort. */
+  snprintf(rule, sizeof(rule), "add rule ip shroudly %s tcp sport 80 @ih,0,32 0x48545450 @ih,64,32 0x20343030 queue num %d bypass", c, g_queue_num);
+  if (nft(rule) != 0) {
+    snprintf(rule, sizeof(rule), "add rule ip shroudly %s tcp sport 80 tcp doff 8 @th,256,32 0x48545450 @th,320,32 0x20343030 queue num %d bypass", c, g_queue_num);
+    nft(rule);
+    snprintf(rule, sizeof(rule), "add rule ip shroudly %s tcp sport 80 tcp doff 5 @th,160,32 0x48545450 @th,224,32 0x20343030 queue num %d bypass", c, g_queue_num);
+    nft(rule);
   }
   if (g_cfg.drop_rst) {
     snprintf(rule, sizeof(rule), "add rule ip shroudly %s tcp sport { 80, 443 } tcp flags & rst == rst queue num %d bypass", c, g_queue_num);
@@ -723,7 +766,7 @@ static int install_rule(void) {
   return 0;
 }
 
-void raw_linux_teardown(void) {
+static void teardown_rules(void) {
   if (g_rule == RULE_IPTABLES) ipt_clean_all();
   else if (g_rule == RULE_NFT) nft("delete table ip shroudly");
   if (g_v6_refused) ip6_refuse_off();
@@ -734,6 +777,14 @@ void raw_linux_teardown(void) {
   g_ugate_rule = 0;
   g_limited = 0;
   g_grow_mark = 0;
+}
+
+/* At a stop, from the watchdog; the process ends right after. */
+void raw_linux_teardown(void) {
+  int had = life_lock();
+  g_over = 1;
+  teardown_rules();
+  life_unlock(had);
 }
 
 /* Inject a self-made IPv4 segment (headers included) via the raw socket. It
@@ -881,6 +932,29 @@ static int send_cut(const struct iphdr *ip, const struct tcphdr *tcp,
   return 0;
 }
 
+/* A grown connection's first segment, or a part of it, sent again by the
+ * system (tcpdpi_xlate_again): out as it went the first time, the decoy ahead
+ * of it when it is all of it. 1 when it went out. */
+static int grow_again(const struct iphdr *ip, const struct tcphdr *tcp, const uint8_t *payload, int plen) {
+  static uint8_t pay[TCPDPI_BIG_MAX];                 /* the packet loop's alone */
+  static tcpdpi_seg segs[TCPDPI_BIG_SEGS];
+  uint32_t seq = ntohl(tcp->seq);
+  int at = 0, ns = 0;
+  int n = tcpdpi_xlate_again(ip->saddr, ip->daddr, tcp->source, tcp->dest, seq, payload, plen,
+                             pay, (int)sizeof pay, &at, now_ms());
+  if (n < 2 || !tcpdpi_build_big4(segs, TCPDPI_BIG_SEGS, &ns, (const uint8_t *)ip, ip->ihl * 4,
+                                  (const uint8_t *)tcp, tcp->doff * 4, g_ipid, seq, ip->ttl ? ip->ttl : 64,
+                                  pay, n, &at, at > 0 && at < n ? 1 : 0, 0, 0)) return 0;
+  g_ipid = (uint16_t)(g_ipid + ns);
+  proto_info pi;
+  proto_inspect(payload, (size_t)plen, &pi);
+  if (pi.kind == PROTO_TLS && !rawscope_nodecoy((const uint8_t *)&ip->daddr, 4, now_ms()))
+    send_fake(ip, tcp, payload, plen, &pi, decoy_ttl_for(ip->daddr));
+  for (int i = 0; i < ns; i++) raw_send_grown(segs[i].data, segs[i].len, ip->daddr, tcp->dest);
+  rawscope_count(RAWSCOPE_GROW_AGAIN);
+  return 1;
+}
+
 /* Handle an outbound ClientHello / first request. decoy is 0 for a server in
  * the no-decoy table: then only the cut is sent. Returns 1 if the original
  * was consumed (caller must DROP it), 0 if it must be ACCEPTED unchanged. */
@@ -905,7 +979,8 @@ static int handle_outbound(const struct iphdr *ip, const struct tcphdr *tcp,
     int ok = cut > 5 && tcpdpi_build_tlsrec_pair(segs, &ns, ip_tmpl, iphl, tcp_tmpl, tcphl,
                                                  g_ipid, seq, otl, payload, plen, cut);
     if (ok && tcpdpi_xlate_begin(ip->saddr, ip->daddr, tcp->source, tcp->dest,
-                                 seq + (uint32_t)plen, TCPDPI_TLSREC_GROWTH, now_ms())) {
+                                 seq + (uint32_t)cut, TCPDPI_TLSREC_GROWTH, now_ms())) {
+      tcpdpi_xlate_record(ip->saddr, ip->daddr, tcp->source, tcp->dest, seq, payload, cut);
       g_ipid = (uint16_t)(g_ipid + 2);
       if (decoy) send_fake(ip, tcp, payload, plen, pi, decoy_ttl_for(ip->daddr));
       for (int i = 0; i < ns; i++) raw_send_grown(segs[i].data, segs[i].len, ip->daddr, tcp->dest);
@@ -1091,11 +1166,13 @@ int raw_linux_udpgate(const char *text, int len) {
   if (!g_run) return 0;
   udpgate_conf c;
   int ok = text && udpgate_conf_parse(text, len, &c) == 0;
+  int had = life_lock();
   ugate_down();
   g_ugate_want = ok;
   if (ok) { g_ugate_conf = c; ugate_up(); }
   printf("{\"type\":\"udpgate\",\"on\":%d,\"asked\":%d,\"bad\":%d}\n", g_ugate, text != NULL, text && !ok);
   fflush(stdout);
+  life_unlock(had);
   return 1;
 }
 
@@ -1152,15 +1229,24 @@ static uint32_t judge(const nfq_packet *q) {
       if (sport == 443 && iphl + tcphl < len && alert_from_server(ip->saddr, ip->ttl))
         rawscope_decoy_hurt_in((const uint8_t *)&ip->saddr, 4, (uint16_t)sport, (uint16_t)dport,
                                pkt + iphl + tcphl, len - iphl - tcphl, now_ms());
+      /* "400" to a plain request that carried a decoy: the same, noted. */
+      if (sport == 80 && iphl + tcphl < len)
+        rawscope_http_hurt_in((const uint8_t *)&ip->saddr, 4, (uint16_t)dport,
+                              pkt + iphl + tcphl, len - iphl - tcphl, now_ms());
       /* tlsrec: bring the acknowledgement back for a connection whose
        * ClientHello record we grew, and forget the connection when it ends. */
-      if (g_cfg.tlsrec && tcp->ack) {
-        uint32_t ack = ntohl(tcp->ack_seq);
-        int changed = tcpdpi_xlate_in(ip->saddr, ip->daddr, tcp->source, tcp->dest, &ack, now_ms());
-        if (tcp->fin || tcp->rst)   /* the stored tuple is the outbound one (client -> server) */
-          tcpdpi_xlate_end(ip->daddr, ip->saddr, tcp->dest, tcp->source);
+      if (g_cfg.tlsrec) {
+        int changed = 0;
+        if (tcp->ack) {
+          uint32_t ack = ntohl(tcp->ack_seq);
+          if (tcpdpi_xlate_in(ip->saddr, ip->daddr, tcp->source, tcp->dest, &ack, now_ms())) { tcp->ack_seq = htonl(ack); changed = 1; }
+          if (tcphl > 20 && iphl + tcphl <= len)
+            changed |= tcpdpi_xlate_sack(ip->saddr, ip->daddr, tcp->source, tcp->dest, pkt + iphl, tcphl);
+        }
+        /* The stored tuple is the outbound one (client -> server). */
+        if (tcp->rst) tcpdpi_xlate_end(ip->daddr, ip->saddr, tcp->dest, tcp->source);
+        else if (tcp->fin) tcpdpi_xlate_fin(ip->daddr, ip->saddr, tcp->dest, tcp->source, 0, now_ms());
         if (changed) {
-          tcp->ack_seq = htonl(ack);
           tcpdpi_refresh_csum4(pkt, len, iphl);
           return verdict_changed(q->id, pkt, len);
         }
@@ -1173,9 +1259,13 @@ static uint32_t judge(const nfq_packet *q) {
      * forget the connection on its FIN/RST). The ClientHello itself is before
      * the growth, so it is left for handle_outbound below. */
     if (g_cfg.tlsrec) {
+      if (len > iphl + tcphl && grow_again(ip, tcp, pkt + iphl + tcphl, len - iphl - tcphl)) return NF_DROP;
       uint32_t s = ntohl(tcp->seq);
-      int changed = tcpdpi_xlate_out(ip->saddr, ip->daddr, tcp->source, tcp->dest, &s, now_ms());
-      if (tcp->fin || tcp->rst) tcpdpi_xlate_end(ip->saddr, ip->daddr, tcp->source, tcp->dest);
+      int changed = 0;
+      if (tcp->syn && !tcp->ack) tcpdpi_xlate_end(ip->saddr, ip->daddr, tcp->source, tcp->dest);   /* a new connection */
+      else changed = tcpdpi_xlate_out(ip->saddr, ip->daddr, tcp->source, tcp->dest, &s, now_ms());
+      if (tcp->rst) tcpdpi_xlate_end(ip->saddr, ip->daddr, tcp->source, tcp->dest);
+      else if (tcp->fin) tcpdpi_xlate_fin(ip->saddr, ip->daddr, tcp->source, tcp->dest, 1, now_ms());
       if (changed) {
         tcp->seq = htonl(s);
         tcpdpi_refresh_csum4(pkt, len, iphl);
@@ -1205,6 +1295,13 @@ static uint32_t judge(const nfq_packet *q) {
     rawscope_touch((const uint8_t *)&ip->daddr, 4, now);
     rawscope_count(RAWSCOPE_DESYNCED);
     int decoy = !rawscope_nodecoy((const uint8_t *)&ip->daddr, 4, now);
+    /* A plain request sent again unanswered goes a milder way each time
+     * (rawscope.h, "plain web servers"). */
+    if (pi.kind == PROTO_HTTP && dport == 80) {
+      int way = rawscope_http_way((const uint8_t *)&ip->daddr, 4, (uint16_t)sport, seq, now);
+      if (way == RAWSCOPE_HTTP_ASIS) return NF_ACCEPT;
+      decoy = way == RAWSCOPE_HTTP_USUAL;
+    }
     if (!decoy) rawscope_count(RAWSCOPE_NODECOY);
     else if (pi.kind == PROTO_TLS)
       rawscope_decoy_sent((const uint8_t *)&ip->daddr, 4, (uint16_t)dport, (uint16_t)sport,
@@ -1302,9 +1399,10 @@ int raw_linux_start(int queue_num, const raw_config *cfg) {
   tcpdpi_xlate_reset();
   rawscope_touch_reset();
   rawscope_nodecoy_reset();
+  rawscope_http_reset();
   rawscope_escalate_reset();
 
-  g_raw_fd = socket(AF_INET, SOCK_RAW, IPPROTO_RAW);
+  g_raw_fd = socket(AF_INET, SOCK_RAW | SOCK_CLOEXEC, IPPROTO_RAW);
   if (g_raw_fd < 0) { perror("raw socket"); return -1; }
   int one = 1;
   if (setsockopt(g_raw_fd, IPPROTO_IP, IP_HDRINCL, &one, sizeof(one)) < 0) {
@@ -1317,7 +1415,7 @@ int raw_linux_start(int queue_num, const raw_config *cfg) {
   /* The grown records' socket: without it they go out on the other one, and
    * a grown connection is then queued whole by the rule of 2.7.2. */
   if (g_cfg.tlsrec) {
-    g_raw_grow_fd = socket(AF_INET, SOCK_RAW, IPPROTO_RAW);
+    g_raw_grow_fd = socket(AF_INET, SOCK_RAW | SOCK_CLOEXEC, IPPROTO_RAW);
     int gm = SHROUDLY_FWMARK | SHROUDLY_GROWN;
     if (g_raw_grow_fd >= 0 && (setsockopt(g_raw_grow_fd, IPPROTO_IP, IP_HDRINCL, &one, sizeof(one)) < 0 ||
                                setsockopt(g_raw_grow_fd, SOL_SOCKET, SO_MARK, &gm, sizeof(gm)) < 0)) {
@@ -1329,13 +1427,18 @@ int raw_linux_start(int queue_num, const raw_config *cfg) {
 
   g_nfq = nfq_open_queue((uint16_t)queue_num, 0xffff);
   if (g_nfq < 0) { fprintf(stderr, "could not open the packet queue: %s\n", strerror(errno)); return -1; }
-  if (install_rule() != 0) {
+  int had = life_lock();
+  if (g_over) { life_unlock(had); return 0; }   /* stopped before it began */
+  /* Standby asked for already (F.standby was there): begun without its rules. */
+  int early = g_standby;
+  if (!early && install_rule() != 0) {
+    life_unlock(had);
     fprintf(stderr, "could not install the NFQUEUE rule (need iptables or nft)%s%s\n",
             g_nft_fail[0] ? "; nft: " : "", g_nft_fail);
     return -1;
   }
 
-  g_gate = g_cfg.dns_gate > 0 && dnsgate_start(g_cfg.dns_gate, gate_send, 0) == 0;
+  g_gate = !early && g_cfg.dns_gate > 0 && dnsgate_start(g_cfg.dns_gate, gate_send, 0) == 0;
   int flushed = g_gate && flush_dns_cache();
   g_run = 1;
   int fd = g_nfq;
@@ -1345,7 +1448,9 @@ int raw_linux_start(int queue_num, const raw_config *cfg) {
          "\"router\":%d,\"rules\":\"%s\",\"limited\":%d,\"grow_mark\":%d,\"v6_refused\":%d}\n",
          queue_num, g_cfg.fake_ttl, g_cfg.drop_rst, g_cfg.autottl, g_cfg.seqovl, g_cfg.split, g_cfg.desync_mode, g_quic_block, g_udp_fake, g_alert_watch, g_udp_match, g_gate, flushed, g_cfg.tlsrec, proto_decoy_name_count(),
          g_cfg.router, g_rule == RULE_IPTABLES ? "iptables" : "nft", g_limited, g_grow_mark, g_v6_refused);
+  if (early) printf("{\"type\":\"raw_paused\"}\n");
   fflush(stdout);
+  life_unlock(had);
   while (g_run) {
     int rv = recv(fd, buf, sizeof(buf), 0);
     if (rv >= 0) { nfq_parse(buf, (size_t)rv, on_packet, NULL); continue; }
@@ -1361,22 +1466,26 @@ int raw_linux_start(int queue_num, const raw_config *cfg) {
  * the process, root, stays with its queue open; raw_linux_resume puts the
  * rules back with no password asked (pkexec asked it at every Start until
  * 2.6.86). From the watchdog thread; the packet loop just waits in recv. */
-static int g_standby = 0, g_resumes = 0;
 void raw_linux_pause(void) {
-  if (g_standby || !g_run) return;
+  int had = life_lock();
+  /* Not begun yet: raw_linux_start sees g_standby and says it. */
+  if (g_standby || !g_run) { g_standby = 1; life_unlock(had); return; }
   g_standby = 1;
   if (g_gate) { dnsgate_stop(); g_gate = 0; }
   ugate_down();
-  raw_linux_teardown();
+  teardown_rules();
   printf("{\"type\":\"raw_paused\"}\n");
   fflush(stdout);
+  life_unlock(had);
 }
 
 void raw_linux_resume(void) {
-  if (!g_standby || !g_run) return;
+  int had = life_lock();
+  if (!g_standby || !g_run) { g_standby = 0; life_unlock(had); return; }
   if (install_rule() != 0) {
     printf("{\"type\":\"raw_resume_failed\"}\n");
     fflush(stdout);
+    life_unlock(had);
     return;
   }
   g_standby = 0;
@@ -1384,16 +1493,20 @@ void raw_linux_resume(void) {
   ugate_up();
   printf("{\"type\":\"raw_resumed\",\"n\":%d,\"dns_gate\":%d,\"udpgate\":%d}\n", ++g_resumes, g_gate, g_ugate);
   fflush(stdout);
+  life_unlock(had);
 }
 
 void raw_linux_stop(void) {
   g_run = 0;
+  int had = life_lock();
+  g_over = 1;
   if (g_gate) { dnsgate_stop(); g_gate = 0; }
   if (g_ugate) { udpgate_stop(); g_ugate = 0; }
-  raw_linux_teardown();
+  teardown_rules();
   if (g_nfq >= 0) { nfq_close_queue(g_nfq, (uint16_t)g_queue_num); g_nfq = -1; }
   if (g_raw_fd >= 0) { close(g_raw_fd); g_raw_fd = -1; }
   if (g_raw_grow_fd >= 0) { close(g_raw_grow_fd); g_raw_grow_fd = -1; }
+  life_unlock(had);
 }
 
 #endif /* __linux__ */

@@ -217,7 +217,13 @@ class RemoteConfig {
     if (isObj(kept) && verify(kept.text, kept.sig, publicKey)) this.current = parse(kept.text, now());
   }
 
-  settings() { return effective(this.current, this.ctx()); }
+  /* The file in use, until its own end: an app left on for weeks went on
+   * with one that had run out. Its number still counts (take). */
+  live() {
+    const c = this.current;
+    return c && c.expires !== undefined && !(Date.parse(c.expires) > this.now()) ? null : c;
+  }
+  settings() { return effective(this.live(), this.ctx()); }
   serial() { return this.current ? this.current.serial : 0; }
 
   /* A file and its signature as fetched: what it is worth.

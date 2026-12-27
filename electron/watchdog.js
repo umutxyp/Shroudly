@@ -96,6 +96,9 @@ function start(opts) {
 const CONNECT_MS = 15000;
 function startPiped(cmd, args, env) {
   const name = `\\\\.\\pipe\\shroudly-watchdog-${process.pid}-${crypto.randomBytes(8).toString('hex')}`;
+  // Said first by the copy: another user of this computer can list the pipes
+  // and open one, and was taken for the watchdog then.
+  const key = crypto.randomBytes(24).toString('hex');
   const pending = [];
   let sock = null;
   let ended = false;
@@ -113,23 +116,30 @@ function startPiped(cmd, args, env) {
   const server = net.createServer((s) => {
     // One copy, once: anything else that connects is turned away.
     if (sock || ended) { s.destroy(); return; }
-    sock = s;
     s.unref();
     s.setEncoding('utf8');
     s.on('error', () => {});
-    s.on('close', gone);
+    s.on('close', () => { if (sock === s) gone(); });
     let said = '';
     s.on('data', (d) => {
-      said = (said + d).slice(-64);
+      said += d;
+      if (sock !== s) {
+        const nl = said.indexOf('\n');
+        if (nl < 0 && said.length < 128) return;
+        if (sock || ended || said.slice(0, nl) !== `key\t${key}`) { s.destroy(); return; }
+        sock = s;
+        said = said.slice(nl + 1);
+        for (const line of pending.splice(0)) s.write(line);
+      }
       const m = /pid\t(\d+)\n/.exec(said);
       if (m) w.pid = Number(m[1]);
+      said = said.slice(-64);
     });
-    for (const line of pending.splice(0)) s.write(line);
   });
   server.on('error', gone);
   server.listen(name);
   server.unref();
-  const c = spawn(cmd, args, { detached: true, stdio: 'ignore', windowsHide: true, env: { ...env, SHROUDLY_WD_PIPE: name } });
+  const c = spawn(cmd, args, { detached: true, stdio: 'ignore', windowsHide: true, env: { ...env, SHROUDLY_WD_PIPE: name, SHROUDLY_WD_KEY: key } });
   c.on('error', gone);
   c.unref();
   const wait = setTimeout(() => { if (!sock) gone(); }, CONNECT_MS);

@@ -215,7 +215,7 @@ function socksAny(P, host, port) {
     // 3 = a named proxy: Qt then tunnels through it with CONNECT, which the
     // engine takes on the same port (checked for real below).
     t.ok(/^3 .*127\.0\.0\.1:10808/.test(got), 'WinHTTP hands Telegram Desktop (Qt) the engine as its proxy (not "no proxy")');
-    t.ok(/^1\b/.test(plain), 'plain http:// is as before (WinHTTP: no proxy; it is never handed whole requests to a tunnel-only port)');
+    t.ok(/^3 .*127\.0\.0\.1:10808/.test(plain), 'and for plain http:// the same: it no longer goes around Shroudly (#183)');
   }
 
 

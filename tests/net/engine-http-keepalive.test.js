@@ -113,6 +113,20 @@ async function run(flags) {
   t.ok(back.status === 200 && back.body === 'A GET /back', `... and the first site after it${tag}`);
   const other2 = await req(P, agent, bp, '/b2');
   t.ok(other2.body === 'B GET /b2', `... and the other again${tag}`);
+  // Forty changes later it is still one connection in the engine, not one
+  // inside the other (up to 2.7.20 each change opened one more, to itself).
+  const n0 = a.conns + b.conns, hop = new Set();
+  let hops = 0;
+  for (let i = 0; i < 40; i++) {
+    const [p, n] = i % 2 ? [bp, 'B'] : [ap, 'A'];
+    const r = await req(P, agent, p, `/hop${i}`);
+    hop.add(r.sock);
+    if (r.body === `${n} GET /hop${i}`) hops++;
+  }
+  const mid = await eng.stats();
+  t.ok(hops === 40 && hop.size === 1, `forty changes between two sites on one connection: every answer the right one (${hops}, ${hop.size} connection)${tag}`);
+  t.ok(mid && mid.conns_active <= 2, `... and nothing piles up in the engine (${mid && mid.conns_active} open)${tag}`);
+  t.ok(a.conns + b.conns - n0 === 40, `... each on a server connection of its own (${a.conns + b.conns - n0})${tag}`);
   agent.destroy();
 
   // 4. the server closes between requests
@@ -150,7 +164,24 @@ async function run(flags) {
   const i1 = piped.indexOf('A GET /p1'), i2 = piped.indexOf('A GET /p2');
   t.ok(i1 > 0 && i2 > i1, `two pipelined requests: two answers in order${tag}`);
 
-  // 7. a client that leaves: the engine lets the connection go
+  // 7. a server whose lengths make no sense: the connection ends there, the
+  // next answer is never read from the wrong place
+  for (const [what, answer] of [['a negative chunk', 'Transfer-Encoding: chunked\r\n\r\n-2\r\nxx\r\n0\r\n\r\n'], ['a chunk past counting', 'Transfer-Encoding: chunked\r\n\r\nfffffffffffffffe\r\nxx'],
+    ['a length past counting', 'Content-Length: 99999999999999999999999999\r\n\r\nxx']]) {
+    const odd = net.createServer((k) => { k.on('error', () => {}); k.on('data', () => k.write(`HTTP/1.1 200 OK\r\n${answer}`)); });
+    const op = await listen(odd);
+    const closed = await new Promise((resolve) => {
+      const s = net.connect(P, '127.0.0.1');
+      s.on('connect', () => s.write(`GET http://127.0.0.1:${op}/ HTTP/1.1\r\nHost: x\r\n\r\n`));
+      s.on('data', () => {}); s.on('error', () => {});
+      s.on('close', () => resolve(true));
+      setTimeout(() => { resolve(false); s.destroy(); }, 4000);
+    });
+    t.ok(closed === true, `${what}: the connection ends (${closed})${tag}`);
+    odd.close();
+  }
+
+  // 8. a client that leaves: the engine lets the connection go
   await H.sleep(300);
   const st = await eng.stats();
   t.ok(st && eng.exited === null, `the engine is still running${tag}`);

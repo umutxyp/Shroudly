@@ -296,7 +296,7 @@ object Http1 {
         while (true) {
             val size = line(input)?.substringBefore(';')?.trim()?.toIntOrNull(16) ?: throw IOException("bad chunk")
             if (size == 0) break
-            if (size < 0 || out.size() + size > max) throw IOException("body too large")
+            if (size < 0 || size > max - out.size()) throw IOException("body too large")
             out.write(exactly(input, size))
             line(input)
         }

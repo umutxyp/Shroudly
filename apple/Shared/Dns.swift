@@ -79,11 +79,13 @@ enum Dns {
         return (parts.joined(separator: "."), u16(m, end - 4))
     }
 
-    /* A query for name (type A unless given), with this ID. */
+    /* A query for name (type A unless given), with this ID. A label longer
+     * than DNS allows (63 bytes) is cut: no such name exists, and the answer
+     * says so. */
     static func query(_ name: String, type: Int = 1, id: UInt16 = 0x1234) -> [UInt8] {
         var m: [UInt8] = [UInt8(id >> 8), UInt8(id & 0xff), 0x01, 0x00, 0, 1, 0, 0, 0, 0, 0, 0]
         for label in name.split(separator: ".") {
-            let b = Array(label.utf8)
+            let b = Array(label.utf8.prefix(63))
             m.append(UInt8(b.count))
             m += b
         }

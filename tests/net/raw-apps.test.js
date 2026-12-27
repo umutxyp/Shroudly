@@ -180,6 +180,24 @@ const t = suite('raw-apps');
     'one of an app\'s many names is asked about as the app (X for abs.twimg.com, YouTube for a googlevideo.com server)');
   }
 
+  // Linux: whose connection it is, from the kernel's tables. One closed a
+  // moment ago (TIME_WAIT, nobody's) with the same ports hides nothing.
+  if (process.platform !== 'win32') {
+    const fs = require('fs'), os = require('os'), path = require('path');
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-proc-'));
+    fs.mkdirSync(path.join(root, 'net')); fs.mkdirSync(path.join(root, '4242', 'fd'), { recursive: true });
+    fs.writeFileSync(path.join(root, '4242', 'comm'), 'roblox\n');
+    fs.symlinkSync('socket:[777]', path.join(root, '4242', 'fd', '9'));
+    const row = (l, r, st, inode) => `   0: ${l} ${r} ${st} 00000000:00000000 00:00000000 00000000  1000        0 ${inode} 1`;
+    const head = '  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode';
+    const L = '0100007F:C001', R = '0100007F:2A30';
+    fs.writeFileSync(path.join(root, 'net', 'tcp'), [head, row(L, R, '06', '0'), row('0A00020F:C001', '08080808:2A30', '01', '555'), row(L, R, '01', '777')].join('\n'));
+    fs.writeFileSync(path.join(root, 'net', 'tcp6'), [head, row('0000000000000000FFFF00000100007F:C002', '0000000000000000FFFF00000100007F:2A30', '01', '777'), row('00000000000000000000000001000000:C003', '00000000000000000000000001000000:2A30', '01', '777')].join('\n'));
+    const who = [0xc001, 0xc002, 0xc003].map((p) => procnet.procOwner(p, 0x2a30, root));
+    t.ok(who.every((w) => w && w.pid === 4242 && w.name === 'roblox') && procnet.procOwner(0xc004, 0x2a30, root) === null, `Linux: a connection's program is found past a closed one with the same ports (${JSON.stringify(who.map((w) => w && w.pid))})`);
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+
   console.log(`raw-apps: ${t.count} checks passed`);
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

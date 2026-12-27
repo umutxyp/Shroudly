@@ -331,6 +331,28 @@ async function loadAll(label) {
     else bad(`back from standby: the DNS gate gave ${again}, not ${GATE_ADDR}`);
   }
 
+  // Standby and back as fast as it is asked for, with traffic all the while
+  // (#183): one that came while the driver was being opened left a hook open
+  // that nobody read, and the computer without its web.
+  {
+    let going = true;
+    const traffic = (async () => { while (going) { await Promise.all([get(SITES[0], 4000), lookup4(GATE_NAME)]); } })();
+    const n = (what) => (read().match(new RegExp(`"${what}"`, 'g')) || []).length;
+    for (const d of [50, 300, 260, 600, 1100, 400]) {
+      fs.writeFileSync(`${status}.standby`, '');
+      await sleep(d);
+      fs.rmSync(`${status}.standby`, { force: true });
+      await sleep(d);
+    }
+    await sleep(1000);
+    for (let i = 0; i < 200 && n('raw_resumed') < n('raw_paused') && exited === null; i++) await sleep(100);
+    going = false;
+    await traffic;
+    if (exited === null && n('raw_paused') > 1 && n('raw_resumed') === n('raw_paused') && !n('raw_resume_failed')) ok(`quick standbys: let go and taken again ${n('raw_paused')} times`);
+    else bad(`quick standbys: ${n('raw_paused')} let go, ${n('raw_resumed')} taken again, ${n('raw_resume_failed')} failed (exit ${exited}): ${read().slice(-400)}`);
+    await loadAll('after quick standbys');
+  }
+
   fs.writeFileSync(`${status}.stop`, '');
   for (let i = 0; i < 100 && exited === null; i++) await sleep(100);
   if (exited !== null) ok(`engine stopped by its stop file (exit ${exited})`);
@@ -376,6 +398,29 @@ async function loadAll(label) {
   }
 
   await loadAll('after stop');
+
+  // Standby asked for before it began: up, with no driver, then as asked.
+  {
+    const st = path.join(dir, 'status-early.log');
+    fs.writeFileSync(`${st}.standby`, '');
+    const ch = spawn(engine, buildAdvancedArgs({ fakeTtl: 4, statusFile: st, parentPid: process.pid, platform: 'win32' }), { stdio: 'ignore', windowsHide: true });
+    let ex = null;
+    ch.on('exit', (code) => { ex = code; });
+    const rd = () => { try { return fs.readFileSync(st, 'utf8'); } catch { return ''; } };
+    for (let i = 0; i < 150 && !/"raw_paused"/.test(rd()) && ex === null; i++) await sleep(100);
+    // Either way round: seen before the driver was opened, or right after.
+    for (let i = 0; i < 50 && driverState() !== 'missing'; i++) await sleep(100);
+    if (/"raw_ready"/.test(rd()) && /"raw_paused"/.test(rd()) && driverState() === 'missing') ok('begun on standby: up, and no driver');
+    else bad(`begun on standby (exit ${ex}, driver ${driverState()}): ${rd().slice(-400)}`);
+    fs.rmSync(`${st}.standby`, { force: true });
+    for (let i = 0; i < 150 && !/"raw_resumed"/.test(rd()) && ex === null; i++) await sleep(100);
+    if (/"raw_resumed"/.test(rd()) && /RUNNING/i.test(driverState())) ok('and the driver once the standby is over');
+    else bad(`begun on standby, then let on (exit ${ex}, driver ${driverState()}): ${rd().slice(-400)}`);
+    await loadAll('begun on standby, then let on');
+    fs.writeFileSync(`${st}.stop`, '');
+    for (let i = 0; i < 100 && ex === null; i++) await sleep(100);
+    if (ex === null) { bad('begun on standby: did not stop'); ch.kill(); }
+  }
   try { execFileSync('ipconfig', ['/flushdns'], { stdio: 'ignore' }); } catch {}
   const after = ask(RESOLVER, GATE_NAME);
   if (after !== GATE_ADDR) ok(`after stop, ${RESOLVER}'s own answer again (${after})`);

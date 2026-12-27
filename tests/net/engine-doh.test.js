@@ -119,6 +119,33 @@ async function reach(P, name, port) {
   r = await reach(P, 'again.example', X);
   t.ok(r.ok && states[states.length - 1].s === 'ok', `and "ok" again at the next answer (${r.ms} ms)`);
 
+  /* Nothing at the forwarder's port for a moment (it is being started
+   * again): the name waits that moment for it. It waited 4 s, and was then
+   * shown to the plaintext resolvers. */
+  {
+    const dgram = require('dgram');
+    const gone = await freePort();
+    const P3 = await freePort();
+    const eng3 = await startEngine(P3, ['--auto', '--doh', '--doh-port', String(gone)]);
+    const asked = reach(P3, 'reborn.example', X);
+    await sleep(500);
+    const back = dgram.createSocket('udp4');
+    let cut = true;
+    back.on('message', (q, from) => {
+      const a = answerFor(q);
+      // Its first answers did not fit (TC): not "no such record".
+      if (cut && q.includes('trimmed')) { a[2] |= 0x02; a.writeUInt16BE(0, 6); back.send(a.subarray(0, q.length), from.port, from.address); return; }
+      back.send(a, from.port, from.address);
+    });
+    await new Promise((res) => back.bind(gone, '127.0.0.1', res));
+    r = await asked;
+    t.ok(r.ok && r.ms < 1500, `the forwarder's port shut for 0.5 s: the name is answered by it as soon as it is back (${r.ok ? `${r.ms} ms` : r.err})`);
+    setTimeout(() => { cut = false; }, 1000);
+    r = await reach(P3, 'trimmed.example', X);
+    t.ok(r.ok, `an answer that did not fit is not taken for "no such record": asked on (${r.ok ? `${r.ms} ms` : r.err})`);
+    eng3.stop(); back.close();
+  }
+
   t.ok(eng.exited === null && !/AddressSanitizer|runtime error:/.test(eng.err), 'engine still up, no sanitizer errors');
   eng.stop(); f.stop(); target.close();
 

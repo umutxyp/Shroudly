@@ -1,6 +1,7 @@
 /* Connections, by name (conns.h, issue #74). */
 #include "conns.h"
 #include "engine.h"
+#include "families.h"
 
 #include <ctype.h>
 #include <stdatomic.h>
@@ -11,13 +12,24 @@
 typedef struct {
   char host[256];
   int active;
-  uint64_t conns, blocked, last;
-  _Atomic uint64_t up, down;
+  uint64_t conns, blocked;
+  _Atomic uint64_t up, down, last;   /* moved by the relays without the lock */
   int route;   /* the last connection's way out */
 } host_row;
 
 static host_row g_h[CONNS_HOSTS];
 static struct { int used; int h; sock_t a, b; } g_act[CONNS_ACTIVE];
+
+/* What conns_begin hands out is the slot and the start it belongs to: in an
+ * app that starts the engine again in the same process, a connection of the
+ * start before ends a moment later, and must not touch the slot that is
+ * another one's by then (conns_forget). */
+#define CONNS_RUNS 4096
+static atomic_int g_run_no;
+static int slot_of(int id) {
+  if (id < 0 || id / CONNS_ACTIVE != atomic_load(&g_run_no)) return -1;
+  return id % CONNS_ACTIVE;
+}
 static char g_block[CONNS_BLOCK][256];
 static int g_nblock;
 /* Names the user sends through Tor (TOR), and the only names Shroudly
@@ -75,12 +87,14 @@ int conns_begin(const char *host) {
   if (r < 0) { mutex_unlock(&g_mx); return -1; }
   g_act[slot].used = 1; g_act[slot].h = r; g_act[slot].a = g_act[slot].b = SOCK_INVALID;
   g_h[r].active++; g_h[r].conns++; g_h[r].last = now_ms();
+  int id = slot + CONNS_ACTIVE * atomic_load(&g_run_no);
   mutex_unlock(&g_mx);
-  return slot;
+  return id;
 }
 
-void conns_name(int slot, const char *host) {
-  if (slot < 0 || slot >= CONNS_ACTIVE || !host || !host[0]) return;
+void conns_name(int id, const char *host) {
+  int slot = slot_of(id);
+  if (slot < 0 || !host || !host[0]) return;
   char h[256];
   lower(h, sizeof(h), host);
   mutex_lock(&g_mx);
@@ -100,22 +114,25 @@ void conns_name(int slot, const char *host) {
   mutex_unlock(&g_mx);
 }
 
-void conns_route(int slot, int route) {
-  if (slot < 0 || slot >= CONNS_ACTIVE) return;
+void conns_route(int id, int route) {
+  int slot = slot_of(id);
+  if (slot < 0) return;
   mutex_lock(&g_mx);
   if (g_act[slot].used) g_h[g_act[slot].h].route = route;
   mutex_unlock(&g_mx);
 }
 
-void conns_sockets(int slot, sock_t a, sock_t b) {
-  if (slot < 0 || slot >= CONNS_ACTIVE) return;
+void conns_sockets(int id, sock_t a, sock_t b) {
+  int slot = slot_of(id);
+  if (slot < 0) return;
   mutex_lock(&g_mx);
   if (g_act[slot].used) { g_act[slot].a = a; g_act[slot].b = b; }
   mutex_unlock(&g_mx);
 }
 
-void conns_bytes(int slot, uint64_t up, uint64_t down) {
-  if (slot < 0 || slot >= CONNS_ACTIVE) return;
+void conns_bytes(int id, uint64_t up, uint64_t down) {
+  int slot = slot_of(id);
+  if (slot < 0) return;
   /* The row of a used slot stays while it is open (row_for never takes one
    * with anything open), so the counters need no lock. */
   int r = g_act[slot].h;
@@ -125,8 +142,9 @@ void conns_bytes(int slot, uint64_t up, uint64_t down) {
   g_h[r].last = now_ms();
 }
 
-void conns_end(int slot) {
-  if (slot < 0 || slot >= CONNS_ACTIVE) return;
+void conns_end(int id) {
+  int slot = slot_of(id);
+  if (slot < 0) return;
   mutex_lock(&g_mx);
   if (g_act[slot].used) {
     host_row *row = &g_h[g_act[slot].h];
@@ -416,6 +434,24 @@ void conns_tor_clear(void (*each)(const char *)) {
   if (each) for (int i = 0; i < n; i++) each(was[i]);
 }
 
+/* A service is listed whole: roblox.com typed alone means its games' files
+ * (rbxcdn.com), its sign-in and its captcha too, or the app opens and no game
+ * does. As on the desktop, whose list has every service's names. */
+static int family_has(const char *const *names, const char *host) {
+  for (; *names; names++) if (under(host, *names)) return 1;
+  return 0;
+}
+
+/* Under the lock. */
+static int only_by_family(const char *host) {
+  int captcha = family_has(FAMILY_CAPTCHA, host);
+  for (int f = 0; f < FAMILIES_N; f++) {
+    if (!(captcha && FAMILIES[f].captcha) && !family_has(FAMILIES[f].names, host)) continue;
+    for (int i = 0; i < g_nonly; i++) if (family_has(FAMILIES[f].names, g_only[i])) return 1;
+  }
+  return 0;
+}
+
 int conns_only_add(const char *host) { return list_add(g_only, &g_nonly, host); }
 int conns_only_del(const char *host) { return list_del(g_only, &g_nonly, host); }
 
@@ -433,16 +469,17 @@ void conns_only_mode(int on) {
   mutex_unlock(&g_mx);
 }
 
-/* 1 when only listed names are worked on and this one is not among them:
- * it goes out as it is, untouched. The mode with nothing listed changes
- * nothing: every name is worked on, as without it (an Iran report: the
- * switch turned on, no site added, and nothing opened any more). */
+/* 1 when only listed names are worked on and this one is not among them, nor
+ * another name of a service that is: it goes out as it is, untouched. The
+ * mode with nothing listed changes nothing: every name is worked on, as
+ * without it (an Iran report: the switch turned on, no site added, and
+ * nothing opened any more). */
 int conns_only_skip(const char *host) {
   if (!atomic_load(&g_ready) || !host || !host[0]) return 0;
   char h[256];
   lower(h, sizeof(h), host);
   mutex_lock(&g_mx);
-  int skip = g_only_mode && g_nonly > 0 && !list_has(g_only, g_nonly, h);
+  int skip = g_only_mode && g_nonly > 0 && !list_has(g_only, g_nonly, h) && !only_by_family(h);
   mutex_unlock(&g_mx);
   return skip;
 }
@@ -451,8 +488,11 @@ static const char *route_name(int r) {
   return r == CONN_TECHNIQUE ? "technique" : r == CONN_SERVER ? "server" : r == CONN_TOR ? "tor" : r == CONN_UDP ? "udp" : "direct";
 }
 
+/* A row and when it was last used, as it was when the list was asked for: the
+ * connections go on moving `last` while it is put in order. */
+typedef struct { int i; uint64_t last; } row_at;
 static int by_last(const void *a, const void *b) {
-  uint64_t x = g_h[*(const int *)a].last, y = g_h[*(const int *)b].last;
+  uint64_t x = ((const row_at *)a)->last, y = ((const row_at *)b)->last;
   return x < y ? 1 : x > y ? -1 : 0;
 }
 
@@ -474,13 +514,13 @@ void conns_ad(const char *host) {
 
 void conns_emit(void) {
   if (!atomic_load(&g_ready)) { engine_printf("{\"type\":\"conns_end\",\"n\":0}\n"); return; }
-  int idx[CONNS_HOSTS], n = 0;
+  row_at idx[CONNS_HOSTS]; int n = 0;
   mutex_lock(&g_mx);
   uint64_t now = now_ms();
-  for (int i = 0; i < CONNS_HOSTS; i++) if (g_h[i].host[0]) idx[n++] = i;
-  qsort(idx, (size_t)n, sizeof(int), by_last);
+  for (int i = 0; i < CONNS_HOSTS; i++) if (g_h[i].host[0]) { idx[n].i = i; idx[n++].last = g_h[i].last; }
+  qsort(idx, (size_t)n, sizeof(idx[0]), by_last);
   for (int k = 0; k < n; k++) {
-    host_row *r = &g_h[idx[k]];
+    host_row *r = &g_h[idx[k].i];
     /* Names are checked when they come in (proto.c, socks); any other
      * character is left out rather than escaped. */
     char h[256]; size_t o = 0;
@@ -496,7 +536,7 @@ void conns_emit(void) {
                   "\"route\":\"%s\",\"blocked\":%d,\"refused\":%llu,\"ago\":%llu,\"tor\":%d}\n",
                   h, r->active, (unsigned long long)r->conns, (unsigned long long)atomic_load(&r->up),
                   (unsigned long long)atomic_load(&r->down), route_name(r->route), blocked,
-                  (unsigned long long)r->blocked, (unsigned long long)(now > r->last ? now - r->last : 0), tor);
+                  (unsigned long long)r->blocked, (unsigned long long)(now > idx[k].last ? now - idx[k].last : 0), tor);
   }
   for (int i = 0; i < CONNS_ADS; i++) {
     if (!g_ads[i].host[0]) continue;
@@ -519,6 +559,7 @@ void conns_forget(void) {
   memset(g_h, 0, sizeof(g_h));
   memset(g_act, 0, sizeof(g_act));
   memset(g_ads, 0, sizeof(g_ads));
+  atomic_store(&g_run_no, (atomic_load(&g_run_no) + 1) % CONNS_RUNS);
   for (int i = 0; i < CONNS_ACTIVE; i++) g_act[i].a = g_act[i].b = SOCK_INVALID;
   mutex_unlock(&g_mx);
 }

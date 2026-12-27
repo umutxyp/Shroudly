@@ -426,7 +426,7 @@
     <string name="upload">Subida</string>
     <string name="uptime">Tiempo activo</string>
     <string name="versionLabel">Versión {version}</string>
-    <string name="whatsNewAndroid">Corregido: un juego podía quedarse en la pantalla de carga al entrar en una partida.\nCorregido: tras mucho tiempo encendida, la protección podía terminar sola.\nLas actualizaciones, novedades y avisos aparecen ahora en un recuadro en el centro de la pantalla, con los botones siempre a la vista en todos los idiomas.\n«Copiar registros» está ahora arriba en la página Registros y copia todo lo que necesitamos para ayudarte.\nAl mover el mapa solo se dibujan los países visibles: más ligero para teléfonos y televisores modestos.\nUna versión que ya no se puede usar lo dice y queda apagada hasta que se actualiza; tus ajustes se conservan.</string>
+    <string name="whatsNewAndroid">Corregido: con «Solo los sitios de la lista», un sitio trae ahora todo su servicio. roblox.com incluye ahora también rbxcdn.com, donde Roblox guarda sus archivos.\nTu propio servidor: Una conexión cuyo servidor ya no está termina sola, para que la app pueda conectarse de nuevo.</string>
     <string name="whatsNewOk">Entendido</string>
     <string name="whatsNewTitle">Novedades de la {version}</string>
     <string name="youAreIn">Estás aquí</string>

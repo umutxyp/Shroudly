@@ -163,6 +163,7 @@ static void finish(void) {
  * elsewhere. */
 #define WD_PIPE_ENV L"SHROUDLY_WD_PIPE"
 #define WD_COPY_ENV L"SHROUDLY_WD_COPY"
+#define WD_KEY_ENV L"SHROUDLY_WD_KEY"
 
 static void watch_line(char *line);
 
@@ -194,13 +195,15 @@ static int start_copy(void) {
   return 1;
 }
 
-/* The copy: Shroudly's pipe, which it is told its process id on. */
-static HANDLE open_pipe(const wchar_t *name) {
+/* The copy: Shroudly's pipe, which it is told its process id on, after the
+ * key only this user's own programs can have read (its environment): the
+ * pipe's name can be listed by anybody on the computer. */
+static HANDLE open_pipe(const wchar_t *name, const wchar_t *key) {
   for (int i = 0; i < 20; i++) {
     HANDLE h = CreateFileW(name, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL);
     if (h != INVALID_HANDLE_VALUE) {
-      char hello[32];
-      int k = snprintf(hello, sizeof(hello), "pid\t%lu\n", (unsigned long)GetCurrentProcessId());
+      char hello[128];
+      int k = snprintf(hello, sizeof(hello), "key\t%ls\npid\t%lu\n", key, (unsigned long)GetCurrentProcessId());
       DWORD put = 0;
       if (k > 0) WriteFile(h, hello, (DWORD)k, &put, NULL);
       return h;
@@ -281,7 +284,7 @@ int watchdog_main(int argc, char **argv) {
   g_wfirst = 3;
   if (!g_wargv || g_wargc < 4) return 2;
   SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
-  static wchar_t pipe_name[512];
+  static wchar_t pipe_name[512], pipe_key[80];
   DWORD pn = GetEnvironmentVariableW(WD_PIPE_ENV, pipe_name, sizeof(pipe_name) / sizeof(pipe_name[0]));
   int piped = pn > 0 && pn < sizeof(pipe_name) / sizeof(pipe_name[0]) && !wcsncmp(pipe_name, L"\\\\.\\pipe\\", 9);
   if (piped) {
@@ -289,8 +292,11 @@ int watchdog_main(int argc, char **argv) {
     if (!GetEnvironmentVariableW(WD_COPY_ENV, copy, 4) && start_copy()) return 0;
     /* Not passed on to the restore. A copy that could not be started:
      * this one watches, still in Shroudly's tree. */
+    DWORD kn = GetEnvironmentVariableW(WD_KEY_ENV, pipe_key, sizeof(pipe_key) / sizeof(pipe_key[0]));
+    if (kn == 0 || kn >= sizeof(pipe_key) / sizeof(pipe_key[0])) pipe_key[0] = 0;
     SetEnvironmentVariableW(WD_PIPE_ENV, NULL);
     SetEnvironmentVariableW(WD_COPY_ENV, NULL);
+    SetEnvironmentVariableW(WD_KEY_ENV, NULL);
   }
 #else
   g_argv = argv + 3;
@@ -306,7 +312,7 @@ int watchdog_main(int argc, char **argv) {
    * closing is the signal that Shroudly is ending, however it ends. */
 #ifdef _WIN32
   if (piped) {
-    HANDLE h = open_pipe(pipe_name);
+    HANDLE h = open_pipe(pipe_name, pipe_key);
     if (h != INVALID_HANDLE_VALUE) read_pipe(h);
   } else
 #endif

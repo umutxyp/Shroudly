@@ -50,9 +50,16 @@ function lookupAll(host, timeout = 3000) {
 /* A port that cannot be ours: in use, or reserved by Windows. */
 const PORT_TAKEN = new Set(['EADDRINUSE', 'EACCES']);
 
-function directConnect(host, port) {
+function directConnect(host, port, addrs = null) {
   return new Promise((resolve, reject) => {
-    const s = net.connect({ host, port });
+    // To the addresses already looked at, not to what the name says when it
+    // is asked once more: that may be this computer by then.
+    const lookup = addrs && ((name, o, cb) => {
+      const list = addrs.map((address) => ({ address, family: net.isIP(address) })).filter((a) => !o.family || a.family === Number(String(o.family).replace(/\D/g, '')));
+      if (!list.length) { cb(Object.assign(new Error(`no address for ${name}`), { code: 'ENOTFOUND' })); return; }
+      if (o.all) cb(null, list); else cb(null, list[0].address, list[0].family);
+    });
+    const s = net.connect(lookup ? { host, port, lookup } : { host, port });
     s.setTimeout(15000, () => s.destroy(new Error('timeout')));
     s.once('error', reject);
     s.once('connect', () => { s.setTimeout(0); s.removeListener('error', reject); resolve(s); });
@@ -116,12 +123,15 @@ class Share {
    * its network. Through the engine while protection is on. */
   async dial(host, port) {
     if (net.isIP(host) ? UPnP.privateAddress(host) : localName(host)) throw new Error('a local address');
+    let addrs = null;
     if (!net.isIP(host)) {
-      const addrs = await this.lookup(host);
+      addrs = await this.lookup(host);
       if (addrs.some((a) => UPnP.privateAddress(a))) throw new Error('a name for a local address');
     }
     const sp = this.socksPort();
-    return sp ? this.connectVia(sp, host, port) : directConnect(host, port);
+    if (sp) return this.connectVia(sp, host, port);
+    if (addrs && !addrs.length) throw new Error('a name with no address');
+    return directConnect(host, port, addrs);
   }
 
   get on() { return !!this.server; }
@@ -212,4 +222,4 @@ class Share {
   }
 }
 
-module.exports = { Share, localName, lanAddresses };
+module.exports = { Share, localName, lanAddresses, directConnect };

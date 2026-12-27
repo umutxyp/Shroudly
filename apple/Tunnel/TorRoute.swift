@@ -589,7 +589,7 @@ final class TorRoute: @unchecked Sendable {  // its state is touched on `queue` 
     }
 
     private func setBridges(_ lines: [String]) {
-        send("SETCONF " + pinned(lines).map { "Bridge=\"\($0.replacingOccurrences(of: "\"", with: ""))\"" }.joined(separator: " "))
+        send("SETCONF " + pinned(lines).map { "Bridge=\"\($0.filter { $0 != "\"" && $0 != "\\" })\"" }.joined(separator: " "))
     }
 
     /* The bundle's bridges got nowhere either (the Tor Project's own list is

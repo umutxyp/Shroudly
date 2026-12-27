@@ -241,7 +241,8 @@ function fakeSpawn(runs) {
     t.ok(P('webtunnel [2001:db8::1]:443 FFFF url=https://other.example/x', pins) === 'webtunnel [2001:db8::1]:443 FFFF url=https://other.example/x', 'a name not looked up: as before');
     t.ok(P('obfs4 203.0.113.1:443 AAAA cert=x', pins) === 'obfs4 203.0.113.1:443 AAAA cert=x' && P('webtunnel [2001:db8::1]:443 F url=https://198.51.100.1/x', pins).indexOf('addr=') < 0, 'other transports, and a url by address: untouched');
     const A = TorRoute.publicAddr;
-    t.ok(!A('10.10.34.35') && !A('127.0.0.1') && !A('192.168.1.1') && !A('198.18.0.2') && !A('2001:db8::1') && !A('fe80::1') && A('198.51.100.9') && A('2001:4860::1'), 'only addresses on the internet are dialled');
+    t.ok(!A('10.10.34.35') && !A('127.0.0.1') && !A('192.168.1.1') && !A('198.18.0.2') && !A('2001:db8::1') && !A('fe80::1') && A('198.51.100.9') && A('2001:4860::1')
+      && !A('::ffff:10.10.34.35') && !A('0:0:0:0:0:0:0:1') && !A('::ffff:127.0.0.1') && !A('64:ff9b::7f00:1') && A('64:ff9b::c633:6409'), 'only addresses on the internet are dialled, however they are written');
 
     // In the route: looked up while Snowflake is tried, given to the next stage.
     const pruns = []; const plogs = []; const asked = [];

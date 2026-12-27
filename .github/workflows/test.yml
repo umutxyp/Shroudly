@@ -372,9 +372,12 @@ jobs:
       - name: Baseline for comparison (${{ inputs.baseline_ref }})
         if: inputs.baseline_ref != ''
         shell: bash
+        env:
+          REF: ${{ inputs.baseline_ref }}
         run: |
-          git fetch --depth=1 origin "refs/tags/${{ inputs.baseline_ref }}:refs/tags/${{ inputs.baseline_ref }}" || git fetch --depth=1 origin "${{ inputs.baseline_ref }}"
-          git worktree add "$RUNNER_TEMP/baseline" "${{ inputs.baseline_ref }}"
+          git check-ref-format --allow-onelevel "$REF"
+          git fetch --depth=1 origin "refs/tags/$REF:refs/tags/$REF" || git fetch --depth=1 origin "$REF"
+          git worktree add "$RUNNER_TEMP/baseline" "$REF"
           (cd "$RUNNER_TEMP/baseline" && npm ci && node scripts/build-core.js && npm run build)
           export SHROUDLY_APP_DIR="$RUNNER_TEMP/baseline"
           if [ "$RUNNER_OS" = Linux ]; then dbus-run-session -- xvfb-run -a node tests/e2e/app.test.js

@@ -220,6 +220,105 @@ int rawscope_decoy_hurt_in(const uint8_t *raddr, int alen, uint16_t rport, uint1
   return f ? hurt(raddr, alen, f, now_ms) : 0;
 }
 
+/* ───────────────────────── plain web servers ───────────────────────── */
+/* The last request of a flow and the way it went; and, by server, the way
+ * that worked after a stronger one had not. */
+typedef struct {
+  uint8_t a[16]; uint16_t lport; uint32_t seq; uint64_t t; int used;
+  int way;
+  int decoyed;   /* 1 while a "400" can still be put down to its decoy */
+  int resent;    /* it did not go through the first time */
+} http_ent;
+typedef struct { uint8_t a[16]; uint64_t t; int used, way; } httpway_ent;
+static http_ent g_http[RAWSCOPE_HTTP_CAP];
+static httpway_ent g_httpway[RAWSCOPE_HTTP_CAP];
+
+void rawscope_http_reset(void) {
+  memset(g_http, 0, sizeof(g_http));
+  memset(g_httpway, 0, sizeof(g_httpway));
+}
+
+static void httpway_put(const uint8_t key[16], int way, uint64_t now_ms) {
+  int free_slot = -1, oldest = 0;
+  for (int i = 0; i < RAWSCOPE_HTTP_CAP; i++) {
+    httpway_ent *e = &g_httpway[i];
+    if (e->used && !memcmp(e->a, key, 16)) { e->way = way; e->t = now_ms; return; }
+    if (!e->used) { if (free_slot < 0) free_slot = i; continue; }
+    if (e->t < g_httpway[oldest].t) oldest = i;
+  }
+  httpway_ent *e = &g_httpway[free_slot >= 0 ? free_slot : oldest];
+  memcpy(e->a, key, 16);
+  e->way = way; e->t = now_ms; e->used = 1;
+}
+
+/* The way known for a server, renewed; the usual one for any other. */
+static int httpway_get(const uint8_t key[16], uint64_t now_ms) {
+  for (int i = 0; i < RAWSCOPE_HTTP_CAP; i++) {
+    httpway_ent *e = &g_httpway[i];
+    if (!e->used || memcmp(e->a, key, 16)) continue;
+    if (now_ms - e->t > RAWSCOPE_HTTP_TTL_MS) { e->used = 0; break; }
+    e->t = now_ms;
+    return e->way;
+  }
+  return RAWSCOPE_HTTP_USUAL;
+}
+
+int rawscope_http_way(const uint8_t *raddr, int alen, uint16_t lport, uint32_t seq, uint64_t now_ms) {
+  uint8_t key[16];
+  if (!addr_key(raddr, alen, key)) return RAWSCOPE_HTTP_USUAL;
+  http_ent *f = NULL, *room = NULL;
+  for (int i = 0; i < RAWSCOPE_HTTP_CAP; i++) {
+    http_ent *e = &g_http[i];
+    if (e->used && now_ms - e->t > RAWSCOPE_RETX_WINDOW_MS) e->used = 0;
+    if (e->used && e->lport == lport && !memcmp(e->a, key, 16)) { f = e; break; }
+    if (!room || (room->used && (!e->used || e->t < room->t))) room = e;
+  }
+  if (f && f->seq == seq) {
+    /* Unanswered as it went: the next milder way. */
+    f->t = now_ms;
+    f->resent = 1;
+    if (f->way < RAWSCOPE_HTTP_ASIS) {
+      f->way++;
+      rawscope_count(RAWSCOPE_HTTP_MILDER);
+    }
+    f->decoyed = 0;
+    return f->way;
+  }
+  int way = httpway_get(key, now_ms);
+  if (f) {
+    /* The connection's next request: the last one was answered. */
+    if (f->resent && f->way > way && (int32_t)(seq - f->seq) > 0) {
+      way = f->way;
+      httpway_put(key, way, now_ms);
+    }
+  } else {
+    f = room;
+    memcpy(f->a, key, 16);
+    f->lport = lport;
+  }
+  if (way == RAWSCOPE_HTTP_USUAL && rawscope_nodecoy(raddr, alen, now_ms)) way = RAWSCOPE_HTTP_CUT;
+  f->seq = seq; f->t = now_ms; f->used = 1; f->resent = 0;
+  f->way = way;
+  f->decoyed = way == RAWSCOPE_HTTP_USUAL;
+  return way;
+}
+
+int rawscope_http_hurt_in(const uint8_t *raddr, int alen, uint16_t lport,
+                          const uint8_t *p, int plen, uint64_t now_ms) {
+  uint8_t key[16];
+  if (!p || plen < 12 || memcmp(p, "HTTP/1.", 7) || memcmp(p + 8, " 400", 4) || !addr_key(raddr, alen, key)) return 0;
+  for (int i = 0; i < RAWSCOPE_HTTP_CAP; i++) {
+    http_ent *e = &g_http[i];
+    if (!e->used || e->lport != lport || memcmp(e->a, key, 16)) continue;
+    if (!e->decoyed || now_ms - e->t > RAWSCOPE_HURT_WINDOW_MS) return 0;
+    e->decoyed = 0;
+    rawscope_nodecoy_add(raddr, alen, now_ms);
+    rawscope_count(RAWSCOPE_DECOY_HURT);
+    return 1;
+  }
+  return 0;
+}
+
 /* ───────────────────────── escalate ───────────────────────── */
 static addr_ent g_escalate[RAWSCOPE_ESCALATE_CAP];
 
@@ -393,7 +492,7 @@ int rawscope_stats_json(char *buf, size_t cap) {
     "\"nodecoy\":%lu,\"decoy_hurt\":%lu,\"udp_seen\":%lu,\"udp_decoys\":%lu,\"quic_dropped\":%lu,"
     "\"dns_answered\":%lu,\"dns_passed\":%lu,\"grown\":%lu,\"decoy_named\":%lu,"
     "\"escalated\":%lu,\"strong\":%lu,\"strong_ts\":%lu,\"cut_asked\":%lu,"
-    "\"grow_split\":%lu,\"grow_own\":%lu,\"tcp_seen\":%lu,\"grow_seen\":%lu}",
+    "\"grow_split\":%lu,\"grow_own\":%lu,\"tcp_seen\":%lu,\"grow_seen\":%lu,\"http_milder\":%lu,\"grow_again\":%lu,\"big\":%lu}",
     rawscope_counter(RAWSCOPE_DESYNCED), rawscope_counter(RAWSCOPE_SKIPPED),
     rawscope_counter(RAWSCOPE_RST_DROPPED), rawscope_counter(RAWSCOPE_RST_PASSED),
     rawscope_counter(RAWSCOPE_NODECOY), rawscope_counter(RAWSCOPE_DECOY_HURT),
@@ -404,13 +503,15 @@ int rawscope_stats_json(char *buf, size_t cap) {
     rawscope_counter(RAWSCOPE_ESCALATED), rawscope_counter(RAWSCOPE_STRONG),
     rawscope_counter(RAWSCOPE_STRONG_TS), rawscope_counter(RAWSCOPE_CUT_ASKED),
     rawscope_counter(RAWSCOPE_GROW_SPLIT), rawscope_counter(RAWSCOPE_GROW_OWN),
-    rawscope_counter(RAWSCOPE_TCP_SEEN), rawscope_counter(RAWSCOPE_GROW_SEEN));
+    rawscope_counter(RAWSCOPE_TCP_SEEN), rawscope_counter(RAWSCOPE_GROW_SEEN),
+    rawscope_counter(RAWSCOPE_HTTP_MILDER), rawscope_counter(RAWSCOPE_GROW_AGAIN),
+    rawscope_counter(RAWSCOPE_BIG));
   if (n < 0 || (size_t)n >= cap) { buf[0] = 0; return 0; }
   return n;
 }
 
 void rawscope_stats_print(void) {
-  char line[768];
+  char line[1024];
   if (rawscope_stats_json(line, sizeof line) > 0) {
     printf("%s\n", line);
     fflush(stdout);

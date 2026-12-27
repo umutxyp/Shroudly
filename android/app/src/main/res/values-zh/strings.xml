@@ -426,7 +426,7 @@
     <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">已修复：加入游戏时，游戏可能会停在加载画面。\n已修复：长时间开启后，保护可能会自行结束。\n更新、新功能和公告现在以方框显示在屏幕中央，按钮在任何语言下都始终可见。\n“复制日志”现在位于日志页面顶部，会复制我们帮助你所需的全部信息。\n移动地图时只绘制看得见的国家：对性能较弱的手机和电视更轻。\n已无法继续使用的版本会告诉你，并在更新前保持关闭；你的设置会保留。</string>
+    <string name="whatsNewAndroid">已修复：使用“仅列表中的网站”时，列出一个网站就会包含它的整个服务。roblox.com 现在也包含 Roblox 存放文件的 rbxcdn.com。\n自己的服务器：服务器已消失的连接会自行结束，让应用可以重新连接。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
     <string name="youAreIn">你在这里</string>

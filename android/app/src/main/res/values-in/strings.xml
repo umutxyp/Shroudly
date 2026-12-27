@@ -426,7 +426,7 @@
     <string name="upload">Unggah</string>
     <string name="uptime">Waktu aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Diperbaiki: game bisa tertahan di layar pemuatan saat bergabung.\nDiperbaiki: setelah lama menyala, perlindungan bisa berhenti sendiri.\nPembaruan, hal baru, dan pengumuman kini muncul dalam kotak di tengah layar, dengan tombol yang selalu terlihat dalam setiap bahasa.\n“Salin log” kini ada di bagian atas halaman Log dan menyalin semua yang kami perlukan untuk membantumu.\nSaat peta digeser, hanya negara yang terlihat yang digambar: lebih ringan untuk ponsel dan TV yang lemah.\nVersi yang tidak bisa digunakan lagi memberi tahu dan tetap mati sampai diperbarui; pengaturanmu disimpan.</string>
+    <string name="whatsNewAndroid">Diperbaiki: dengan “Hanya situs dalam daftar”, sebuah situs kini membawa seluruh layanannya. roblox.com kini juga mencakup rbxcdn.com, tempat Roblox menyimpan filenya.\nServer sendiri: Koneksi yang servernya hilang berakhir sendiri, sehingga aplikasi bisa tersambung lagi.</string>
     <string name="whatsNewOk">Mengerti</string>
     <string name="whatsNewTitle">Yang baru di {version}</string>
     <string name="youAreIn">Anda di sini</string>

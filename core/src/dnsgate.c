@@ -224,7 +224,9 @@ static int ask(const job *j, uint8_t *r, int cap) {
   struct sockaddr_in to;
   memset(&to, 0, sizeof(to));
   to.sin_family = AF_INET;
+  mutex_lock(&g_mx);
   to.sin_port = htons((uint16_t)g_port);
+  mutex_unlock(&g_mx);
   to.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
   int got = -1;
   if (connect(s, (struct sockaddr *)&to, sizeof(to)) == 0 &&
@@ -256,6 +258,9 @@ static int ask(const job *j, uint8_t *r, int cap) {
 /* One program's question, answered with r (usable) or sent on unchanged. */
 static void deliver(waiter *w, const uint8_t *r, int rl) {
   if (!atomic_load(&g_running)) return;
+  mutex_lock(&g_mx);
+  dnsgate_send_fn send_fn = g_send;   /* set again after a standby */
+  mutex_unlock(&g_mx);
   if (r) {
     int dl, off = dnsgate_payload(w->pkt, w->len, &dl);
     char name[256]; uint16_t qt; int qend;
@@ -264,14 +269,14 @@ static void deliver(waiter *w, const uint8_t *r, int rl) {
       uint8_t out[PKT_MAX + 48 + 1232];
       int n = dnsgate_reply(w->pkt, w->len, r, rl, out, (int)sizeof out);
       if (n > 0) {
-        g_send(out, n, w->meta, 1);
+        send_fn(out, n, w->meta, 1);
         atomic_fetch_add(&g_answered, 1);
         rawscope_count(RAWSCOPE_DNS_ANSWERED);
         return;
       }
     }
   }
-  g_send(w->pkt, w->len, w->meta, 0);
+  send_fn(w->pkt, w->len, w->meta, 0);
   atomic_fetch_add(&g_passed, 1);
   rawscope_count(RAWSCOPE_DNS_PASSED);
 }

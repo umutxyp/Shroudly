@@ -352,6 +352,16 @@ final class VlessTests: XCTestCase {
                 send(Array("220 hello\r\n".utf8))
                 let got = buf.isEmpty ? (piece(c, ws) ?? []) : buf
                 send(Array("got \(got.count)\r\n".utf8))
+            case "last.test":
+                while piece(c, ws) != nil {}
+                send(Array(FakeServer.blob.prefix(20_000)))
+            case "slow.test", "silent.test":
+                if buf.isEmpty { _ = piece(c, ws) }
+                // The app's end comes through where the transport can say it.
+                if !ws { while piece(c, ws) != nil {} }
+                if host == "silent.test" { Thread.sleep(forTimeInterval: 5); return }
+                for i in 0..<6 { send(Array("\(i);".utf8)); Thread.sleep(forTimeInterval: 0.3) }
+                send(Array("done".utf8))
             case "giver.test":
                 if buf.isEmpty { _ = piece(c, ws) }
                 send(FakeServer.blob)
@@ -368,7 +378,7 @@ final class VlessTests: XCTestCase {
         }
     }
 
-    private func through(_ kind: String, _ net: String, key: String? = nil, path: String = "/tunnel", _ body: (Int, SocksAuth, FakeServer, () -> [String]) throws -> Void) throws {
+    private func through(_ kind: String, _ net: String, key: String? = nil, path: String = "/tunnel", quiet: Double? = nil, _ body: (Int, SocksAuth, FakeServer, () -> [String]) throws -> Void) throws {
         let server = try FakeServer(kind: kind, net: net, idHex: idHex)
         defer { server.stop() }
         var link = VlessLink(kind: kind, host: "127.0.0.1", port: server.port, net: net, wsHost: "front.example", path: path)
@@ -377,6 +387,7 @@ final class VlessTests: XCTestCase {
         let lock = NSLock()
         var errors: [String] = []
         let client = VlessClient(link: link, auth: auth, onError: { why in lock.lock(); errors.append(why); lock.unlock() })
+        client.quietSeconds = quiet
         let port = try client.start()
         defer { client.stop() }
         try body(port, auth, server, { lock.lock(); defer { lock.unlock() }; return errors })
@@ -423,6 +434,44 @@ final class VlessTests: XCTestCase {
                     if bad.fd >= 0 { close(bad.fd) }
                     XCTAssertEqual(server.requests.count, 3, label)
                 }
+            }
+        }
+    }
+
+    /* An app that is done sending (it closed its side) gets the whole answer,
+     * longer than the wait for a silent server; a server that never says a
+     * word is let go. */
+    func testAnAppThatIsDoneSending() throws {
+        for net in ["tcp", "ws"] {
+            try through("vless", net, quiet: 1) { port, auth, _, _ in
+                for host in ["slow.test", "silent.test"] {
+                    let s = TestNet.socks(port, user: auth.user, pass: auth.pass, to: .name(host), 80)
+                    XCTAssertEqual(s.code, 0, "\(host) over \(net)")
+                    TestNet.send(s.fd, Array("hello".utf8))
+                    Darwin.shutdown(s.fd, SHUT_WR)
+                    let t0 = Date()
+                    let out = String(decoding: TestNet.recv(s.fd, 100), as: UTF8.self)
+                    let took = Date().timeIntervalSince(t0)
+                    XCTAssertEqual(out, host == "slow.test" ? "0;1;2;3;4;5;done" : "", "\(host) over \(net)")
+                    if host == "slow.test" { XCTAssertGreaterThan(took, 1.5, net) } else { XCTAssertLessThan(took, 4, "a silent server was waited for over \(net)") }
+                    close(s.fd)
+                }
+            }
+        }
+    }
+
+    /* The answer and the server's end come at once, to an app that is done
+     * sending: its last bytes are not lost to the closing. */
+    func testTheLastBytesBeforeTheEnd() throws {
+        try through("vless", "tcp") { port, auth, _, _ in
+            for i in 0..<150 {
+                let s = TestNet.socks(port, user: auth.user, pass: auth.pass, to: .name("last.test"), 80)
+                XCTAssertEqual(s.code, 0)
+                TestNet.send(s.fd, Array("hello".utf8))
+                Darwin.shutdown(s.fd, SHUT_WR)
+                if i % 3 == 0 { usleep(3000) }   // read a little later
+                XCTAssertEqual(TestNet.recv(s.fd, 30_000).count, 20_000, "round \(i)")
+                close(s.fd)
             }
         }
     }
@@ -551,6 +600,11 @@ final class VlessTests: XCTestCase {
         guard getnameinfo(first.pointee.ai_addr, first.pointee.ai_addrlen, &name, socklen_t(name.count), nil, 0, NI_NUMERICHOST) == 0 else { throw XCTSkip("no address") }
         let ip = String(cString: name)
         XCTAssertNotNil(Vless.ipv4Bytes(ip), ip)
+        // A network whose DNS answers with its own router (a sign-in page): not the site.
+        let b = ip.split(separator: ".").compactMap { Int($0) }
+        if b.count == 4, b[0] == 10 || b[0] == 127 || (b[0] == 192 && b[1] == 168) || (b[0] == 172 && (16...31).contains(b[1])) || (b[0] == 100 && (64...127).contains(b[1])) {
+            throw XCTSkip("example.com is answered by this network itself (\(ip))")
+        }
         // With the name in sni: the certificate is good (the answer is then the site's own "no").
         try real(ip, sni: "example.com", "protocol")
         // Without it the certificate is not one for the bare address.

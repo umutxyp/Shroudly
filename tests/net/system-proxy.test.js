@@ -174,6 +174,7 @@ function pacEval(body) {
   vm.runInContext(body, ctx);
   const find = (host) => ctx.FindProxyForURL(`https://${host}/`, host);
   find.http = (host) => ctx.FindProxyForURL(`http://${host}/`, host);
+  find.url = (url, host) => ctx.FindProxyForURL(url, host);
   return find;
 }
 
@@ -208,12 +209,13 @@ const readState = (file) => { try { return JSON.parse(fs.readFileSync(file, 'utf
     // (SOCKS4) entry after SOCKS5, so Java, WinINET and .NET clients that do
     // not understand "SOCKS5" are still routed instead of failing. No DIRECT.
     // Windows: WinHTTP answers "no proxy" to any answer holding a SOCKS entry,
-    // so for https:// the engine is offered as an HTTP (CONNECT) proxy only;
-    // plain http:// keeps the SOCKS entries.
+    // so for https:// and plain http:// (#183) the engine is offered as an
+    // HTTP proxy only; any other scheme keeps the SOCKS entries.
     const socksOnly = 'SOCKS5 127.0.0.1:10808; SOCKS 127.0.0.1:10808';
     const want = platform === 'win32' ? 'PROXY 127.0.0.1:10808' : socksOnly;
     t.ok(find('discord.com') === want, `PAC (${where}): a routed host gets "${want}", no DIRECT to slip around Shroudly`);
-    t.ok(find.http('discord.com') === socksOnly, `PAC (${where}): plain http:// gets "${socksOnly}"`);
+    t.ok(find.http('discord.com') === want, `PAC (${where}): plain http:// gets "${want}"`);
+    t.ok(find.url('ftp://discord.com/x', 'discord.com') === socksOnly && find.url('HTTP://discord.com/x', 'discord.com') === want, `PAC (${where}): any other scheme gets "${socksOnly}", capitals change nothing`);
     t.ok(['nas', 'printer.local', 'router.lan', '192.168.1.1', '10.2.3.4', '172.20.0.1', '169.254.1.1', '100.100.1.1', '127.0.0.1', '[::1]']
       .every((h) => find(h) === 'DIRECT'), `PAC (${where}): this machine and the local network stay direct`);
     t.ok(find('172.32.0.1') === want && find('8.8.8.8') === want, `PAC (${where}): public addresses are routed`);

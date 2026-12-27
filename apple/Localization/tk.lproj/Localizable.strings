@@ -301,7 +301,7 @@
 "upload" = "Iberiş";
 "uptime" = "Işlän wagty";
 "versionLabel" = "Wersiýa {version}";
-"whatsNewApple" = "Düzedildi: oýna goşulanda oýun ýüklenýän ekranda galyp bilýärdi.\nÝaşyl ýa-da sary zolak indi ýagdaý kartasynyň üstüni gyralaryna çenli doldurýar.\nTäzelenmeler, täzelikler we bildirişler indi ekranyň ortasynda gutuda çykýar; düwmeler her dilde hemişe görünýär.\nKarta ýumşak süýşýär we prosessory has az ýükleýär; hiç zat hereket etmese, diýen ýaly ýüklemeýär.\n“Ýazgylary göçüriň” indi Ýazgylar sahypasynyň iň ýokarsynda we size kömek etmek üçin gerek zatlaryň hemmesini göçürýär.\nDüzedildi: uzak wagt açyk durandan soň gorag öz-özünden gutaryp bilýärdi.\nIndi ulanyp bolmaýan wersiýa muny aýdýar we täzelenýänçä öçük durýar; sazlamalaryňyz saklanýar.";
+"whatsNewApple" = "Düzedildi: “Diňe sanawdaky saýtlar” açyk bolanda saýt indi tutuş hyzmatyny öz içine alýar. roblox.com indi Roblox-yň faýllarynyň saklanýan ýeri bolan rbxcdn.com salgysyny hem öz içine alýar.\nÖz serweriňiz: Serweri ýiten birikme özi tamamlanýar we programma täzeden birigip bilýär.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Düşnükli";
 "whatsNewTitle" = "{version} wersiýasynda täzelikler";

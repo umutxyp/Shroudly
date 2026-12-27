@@ -112,7 +112,23 @@ static PFN_Close    p_Close;
 static PFN_Shutdown p_Shutdown;
 static PFN_CalcCsum p_CalcCsum;
 
+/* The packet hook. g_handle is what other threads see and send on (the DNS
+ * gate's), under g_hook_lock: once it is taken away there nothing of theirs
+ * reaches it. g_hook is the same handle, the packet loop's own: it reads and
+ * sends on it until the read ends, and then says so (g_hook_idle); only after
+ * that is it closed. Closed under the loop, its number could be any other
+ * handle's a moment later. */
 static HANDLE g_handle = INVALID_HANDLE_VALUE;
+static HANDLE g_hook = INVALID_HANDLE_VALUE;
+static SRWLOCK g_hook_lock = SRWLOCK_INIT;
+static HANDLE g_hook_idle = NULL;     /* set while the loop holds no hook */
+/* Taking the hook, letting go of it (standby) and the stop, one at a time: a
+ * standby that came while the driver was being opened left the new hook open
+ * with nobody reading it, and the computer without its web. */
+static HANDLE g_life = NULL;
+static INIT_ONCE g_life_once = INIT_ONCE_STATIC_INIT;
+#define LIFE_WAIT_MS 8000   /* a driver that never answers must not hold up a stop */
+static volatile int g_over = 0;       /* a stop came: nothing is opened any more */
 static volatile int g_run = 0;
 static volatile LONG g_standby = 0;   /* raw_windows_pause: hook closed, driver unloaded */
 static volatile LONG g_resumes = 0;
@@ -299,7 +315,7 @@ static void raw_send(const uint8_t *seg, int len, const WINDIVERT_ADDRESS *base)
   a.IPChecksum = 1;
   a.TCPChecksum = 1;
   UINT sent = 0;
-  p_Send(g_handle, seg, (UINT)len, &sent, &a);
+  p_Send(g_hook, seg, (UINT)len, &sent, &a);
 }
 
 static int decoy_ttl_for(uint32_t daddr);
@@ -324,12 +340,12 @@ static void send_udp_decoys(uint32_t saddr, uint32_t daddr, uint16_t sportn,
                             plen, ttl, ipid, seed);
     if (n <= 0) break;
     UINT s = 0;
-    if (p_Send(g_handle, buf, (UINT)n, &s, &a)) rawscope_count(RAWSCOPE_UDP_DECOYS);
+    if (p_Send(g_hook, buf, (UINT)n, &s, &a)) rawscope_count(RAWSCOPE_UDP_DECOYS);
   }
 }
 
-/* The decoy's payload, written to pay (room for 1600 bytes; plen is at most
- * 1500): a name the network allows (--decoy-name), where one is given and
+/* The decoy's payload, written to pay (room for `cap` bytes, at least 100 more
+ * than plen): a name the network allows (--decoy-name), where one is given and
  * fits; else the name scrambled. Returns its length. Shared by send_fake and
  * send_strong. */
 static int decoy_payload(uint8_t *pay, int cap, const uint8_t *payload, int plen,
@@ -433,9 +449,12 @@ static int xl_has(uint32_t sa, uint32_t da, uint16_t sp, uint16_t dp) {
   return r;
 }
 
-static int xl_begin(uint32_t sa, uint32_t da, uint16_t sp, uint16_t dp, uint32_t at, int growth) {
+/* A ClientHello (hello, its first byte at `first`) about to go out with its
+ * record split at `cut`. */
+static int xl_begin(uint32_t sa, uint32_t da, uint16_t sp, uint16_t dp, uint32_t first, const uint8_t *hello, int cut) {
   AcquireSRWLockExclusive(&g_xl_lock);
-  int r = tcpdpi_xlate_begin(sa, da, sp, dp, at, growth, now_ms());
+  int r = tcpdpi_xlate_begin(sa, da, sp, dp, first + (uint32_t)cut, TCPDPI_TLSREC_GROWTH, now_ms());
+  if (r) tcpdpi_xlate_record(sa, da, sp, dp, first, hello, cut);
   ReleaseSRWLockExclusive(&g_xl_lock);
   return r;
 }
@@ -471,9 +490,9 @@ static int gsig_seen(const grow_sig *g, uint64_t now) {
          s->dp == g->dp && s->seq == g->seq && s->ack == g->ack && s->id == g->id && s->len == g->len;
 }
 
-/* Shift one IPv4 TCP segment of a grown connection, either way, and forget
- * the connection at its FIN or RST. 1 when changed (its checksums are then
- * the caller's to redo). */
+/* Shift one IPv4 TCP segment of a grown connection, either way; the
+ * connection is forgotten at its RST or a new SYN, and some time after a FIN
+ * (tcpdpi.h). 1 when changed (its checksums are then the caller's to redo). */
 static int grow_xlate(uint8_t *pkt, UINT len, int outbound) {
   int ihl = (pkt[0] & 0x0f) * 4;
   if (ihl < 20 || (int)len < ihl + 20 || pkt[9] != 6) return 0;
@@ -483,18 +502,25 @@ static int grow_xlate(uint8_t *pkt, UINT len, int outbound) {
   int changed = 0;
   AcquireSRWLockExclusive(&g_xl_lock);
   if (!gsig_seen(&g, now)) {
-    if (outbound) {
+    int hl = ((tcp[12] >> 4) & 0x0f) * 4;
+    if (outbound && (tcp[13] & 0x12) == 0x02) {
+      tcpdpi_xlate_end(g.sa, g.da, g.sp, g.dp);                                /* SYN: a new connection */
+    } else if (outbound) {
       uint32_t s = g.seq;
       changed = tcpdpi_xlate_out(g.sa, g.da, g.sp, g.dp, &s, now);
       if (changed) { wr32be(tcp + 4, s); g.seq = s; }
-      if (tcp[13] & 0x05) tcpdpi_xlate_end(g.sa, g.da, g.sp, g.dp);           /* FIN or RST */
+      if (tcp[13] & 0x04) tcpdpi_xlate_end(g.sa, g.da, g.sp, g.dp);           /* RST */
+      else if (tcp[13] & 0x01) tcpdpi_xlate_fin(g.sa, g.da, g.sp, g.dp, 1, now);
     } else {
       if (tcp[13] & 0x10) {                                                    /* ACK set */
         uint32_t a = g.ack;
         changed = tcpdpi_xlate_in(g.sa, g.da, g.sp, g.dp, &a, now);
         if (changed) { wr32be(tcp + 8, a); g.ack = a; }
+        if (hl > 20 && ihl + hl <= (int)len) changed |= tcpdpi_xlate_sack(g.sa, g.da, g.sp, g.dp, tcp, hl);
       }
-      if (tcp[13] & 0x05) tcpdpi_xlate_end(g.da, g.sa, g.dp, g.sp);           /* the outbound tuple */
+      /* By the outbound tuple. */
+      if (tcp[13] & 0x04) tcpdpi_xlate_end(g.da, g.sa, g.dp, g.sp);
+      else if (tcp[13] & 0x01) tcpdpi_xlate_fin(g.da, g.sa, g.dp, g.sp, 0, now);
     }
     if (changed) { g.t = now; g_gsig[gsig_slot(&g)] = g; }
   }
@@ -730,11 +756,80 @@ static int send_cut(const uint8_t *pkt, int ihl, int tcphl, int poff, int plen,
   return 0;
 }
 
+/* A grown connection's first segment, or a part of it, sent again by the
+ * system (tcpdpi_xlate_again): out as it went the first time, the decoy ahead
+ * of it when it is all of it. 1 when it went out. */
+static int grow_again(const uint8_t *pkt, int len, int ihl, int tcphl, int poff, const WINDIVERT_ADDRESS *addr) {
+  static uint8_t pay[TCPDPI_BIG_MAX];                 /* the packet loop's alone */
+  static tcpdpi_seg segs[TCPDPI_BIG_SEGS];
+  uint32_t saddr = rd32be(pkt + 12), daddr = rd32be(pkt + 16), seq = rd32be(pkt + ihl + 4);
+  uint16_t sport = (uint16_t)((pkt[ihl] << 8) | pkt[ihl + 1]), dport = (uint16_t)((pkt[ihl + 2] << 8) | pkt[ihl + 3]);
+  int at = 0, ns = 0, plen = len - poff;
+  AcquireSRWLockExclusive(&g_xl_lock);
+  int n = tcpdpi_xlate_again(saddr, daddr, sport, dport, seq, pkt + poff, plen, pay, (int)sizeof pay, &at, now_ms());
+  ReleaseSRWLockExclusive(&g_xl_lock);
+  if (n < 2 || !tcpdpi_build_big4(segs, TCPDPI_BIG_SEGS, &ns, pkt, ihl, pkt + ihl, tcphl, g_ipid, seq,
+                                  pkt[8] ? pkt[8] : 64, pay, n, &at, at > 0 && at < n ? 1 : 0, 0, 0)) return 0;
+  g_ipid = (uint16_t)(g_ipid + ns);
+  proto_info pi;
+  proto_inspect(pkt + poff, (size_t)plen, &pi);
+  if (pi.kind == PROTO_TLS && len <= TCPDPI_WIRE_MAX && !rawscope_nodecoy(pkt + 16, 4, now_ms()))
+    send_fake(pkt, len, ihl, tcphl, poff, &pi, decoy_ttl_for(daddr), addr);
+  for (int i = 0; i < ns; i++) raw_send(segs[i].data, segs[i].len, addr);
+  rawscope_count(RAWSCOPE_GROW_AGAIN);
+  return 1;
+}
+
+/* A first segment larger than a packet, as Windows hands it over when the
+ * network card does the cutting (tcpdpi.h, "a first segment larger than a
+ * packet"): the same decoy and cut, or record split, packet by packet. The
+ * other techniques' own parts (fakedsplit, seqovl) are left out here: the cut
+ * stands in for them. Returns 1 when it went out, 0 to send it as it is. */
+static int handle_big(const uint8_t *pkt, int len, int ihl, int tcphl, int poff,
+                      const proto_info *pi, int decoy, const WINDIVERT_ADDRESS *addr) {
+  static tcpdpi_seg segs[TCPDPI_BIG_SEGS], fakes[TCPDPI_BIG_SEGS];   /* the packet loop's alone */
+  static uint8_t pay[TCPDPI_BIG_MAX + 256];
+  int plen = len - poff, ns = 0, nf = 0, grown = 0;
+  if (plen > TCPDPI_BIG_MAX) return 0;
+  uint32_t saddr = rd32be(pkt + 12), daddr = rd32be(pkt + 16), seq = rd32be(pkt + ihl + 4);
+  uint16_t sport = (uint16_t)((pkt[ihl] << 8) | pkt[ihl + 1]), dport = (uint16_t)((pkt[ihl + 2] << 8) | pkt[ihl + 3]);
+  int otl = pkt[8] ? pkt[8] : 64;
+  int cuts[2], nc = tcpdpi_split_points(pkt + poff, plen, pi->host_off, pi->host_len, cuts);
+  if (g_cfg.tlsrec && pi->kind == PROTO_TLS && nc > 0 && cuts[nc - 1] > 5 && grow_fits(pkt, ihl, poff, plen) &&
+      tcpdpi_build_big4(segs, TCPDPI_BIG_SEGS, &ns, pkt, ihl, pkt + ihl, tcphl, g_ipid, seq, otl,
+                        pkt + poff, plen, NULL, 0, cuts[nc - 1], 0)) {
+    grown = xl_begin(saddr, daddr, sport, dport, seq, pkt + poff, cuts[nc - 1]);
+    if (grown && !(grow_sync() && grow_covers(sport))) { xl_end(saddr, daddr, sport, dport); grown = 0; }
+  }
+  if (!grown) {
+    int faked = g_cfg.desync_mode == RAW_DESYNC_FAKEDSPLIT || g_cfg.desync_mode == RAW_DESYNC_FAKEDDISORDER;
+    if (nc <= 0 || (g_cfg.split == RAW_SPLIT_OFF && !faked && !decoy)) return 0;
+    int reverse = g_cfg.split == RAW_SPLIT_DISORDER || g_cfg.desync_mode == RAW_DESYNC_FAKEDDISORDER;
+    if (!tcpdpi_build_big4(segs, TCPDPI_BIG_SEGS, &ns, pkt, ihl, pkt + ihl, tcphl, g_ipid, seq, otl,
+                           pkt + poff, plen, cuts, g_cfg.split == RAW_SPLIT_OFF && !faked ? 0 : nc, 0, reverse))
+      return 0;
+  }
+  g_ipid = (uint16_t)(g_ipid + ns);
+  if (decoy) {
+    int dlen = decoy_payload(pay, (int)sizeof pay, pkt + poff, plen, pi, ihl, tcphl);
+    if (tcpdpi_build_big_decoy4(fakes, TCPDPI_BIG_SEGS, &nf, pkt, ihl, pkt + ihl, tcphl, g_ipid, seq,
+                                decoy_ttl_for(daddr), pay, dlen)) {
+      g_ipid = (uint16_t)(g_ipid + nf);
+      for (int i = 0; i < nf; i++) raw_send(fakes[i].data, fakes[i].len, addr);
+    }
+  }
+  for (int i = 0; i < ns; i++) raw_send(segs[i].data, segs[i].len, addr);
+  if (grown) rawscope_count(RAWSCOPE_GROWN);
+  rawscope_count(RAWSCOPE_BIG);
+  return 1;
+}
+
 /* Handle an outbound ClientHello / first request. decoy is 0 for a server in
  * the no-decoy table: then only the cut is sent. Returns 1 if the original
  * was consumed (do not re-inject it), 0 if it must be re-injected unchanged. */
 static int handle_outbound(const uint8_t *pkt, int len, int ihl, int tcphl, int poff,
                            const proto_info *pi, int decoy, const WINDIVERT_ADDRESS *addr) {
+  if (len > TCPDPI_WIRE_MAX) return handle_big(pkt, len, ihl, tcphl, poff, pi, decoy, addr);
   int plen = len - poff;
   uint32_t daddr = rd32be(pkt + 16);
   uint32_t seq = rd32be(pkt + ihl + 4);
@@ -754,7 +849,7 @@ static int handle_outbound(const uint8_t *pkt, int len, int ihl, int tcphl, int 
                                                  g_ipid, seq, otl, pkt + poff, plen, cut);
     uint32_t saddr = rd32be(pkt + 12);
     uint16_t sport = (uint16_t)((pkt[ihl] << 8) | pkt[ihl + 1]), dport = (uint16_t)((pkt[ihl + 2] << 8) | pkt[ihl + 3]);
-    int grown = ok && xl_begin(saddr, daddr, sport, dport, seq + (uint32_t)plen, TCPDPI_TLSREC_GROWTH);
+    int grown = ok && xl_begin(saddr, daddr, sport, dport, seq, pkt + poff, cut);
     /* Its later packets must come up here before the grown record leaves. */
     if (grown && !(grow_sync() && grow_covers(sport))) { xl_end(saddr, daddr, sport, dport); grown = 0; }
     if (grown) {
@@ -849,19 +944,80 @@ static int tcp_timestamps_on(void) {
  * any thread): an answer goes in to the program that asked, on the interface
  * its question left by; a question it does not answer goes out as it came. */
 static void gate_send(const uint8_t *pkt, int len, const void *meta, int inbound) {
-  if (g_handle == INVALID_HANDLE_VALUE || len <= 0 || len > 4096) return;
+  if (len <= 0 || len > 4096) return;
   WINDIVERT_ADDRESS a;
   memcpy(&a, meta, sizeof(a));
-  UINT s = 0;
-  if (!inbound) { p_Send(g_handle, pkt, (UINT)len, &s, &a); return; }
   uint8_t buf[4096];
   memcpy(buf, pkt, (size_t)len);
-  a.Outbound = 0;
-  a.Loopback = 0;
-  a.Impostor = 0;
-  a.IPv6 = (buf[0] >> 4) == 6;
-  p_CalcCsum(buf, (UINT)len, &a, 0);
-  p_Send(g_handle, buf, (UINT)len, &s, &a);
+  if (inbound) {
+    a.Outbound = 0;
+    a.Loopback = 0;
+    a.Impostor = 0;
+    a.IPv6 = (buf[0] >> 4) == 6;
+    p_CalcCsum(buf, (UINT)len, &a, 0);
+  }
+  AcquireSRWLockShared(&g_hook_lock);
+  if (g_handle != INVALID_HANDLE_VALUE) {
+    UINT s = 0;
+    p_Send(g_handle, buf, (UINT)len, &s, &a);
+  }
+  ReleaseSRWLockShared(&g_hook_lock);
+}
+
+/* ── the hook, taken and let go ──────────────────────────────────────────── */
+
+static BOOL CALLBACK life_init(PINIT_ONCE o, PVOID p, PVOID *c) {
+  (void)o; (void)p; (void)c;
+  g_life = CreateMutexW(NULL, FALSE, NULL);
+  g_hook_idle = CreateEventW(NULL, TRUE, TRUE, NULL);
+  return TRUE;
+}
+
+/* 1 when it is this thread's now; 0 when it did not come free in time. */
+static int life_lock(void) {
+  InitOnceExecuteOnce(&g_life_once, life_init, NULL, NULL);
+  if (!g_life) return 0;
+  DWORD r = WaitForSingleObject(g_life, LIFE_WAIT_MS);
+  return r == WAIT_OBJECT_0 || r == WAIT_ABANDONED;
+}
+static void life_unlock(int had) { if (had) ReleaseMutex(g_life); }
+
+/* The packet loop: the hook it opened, for every thread to use; the hook
+ * taken away by another thread; it is through with it. */
+static void hook_publish(void) {
+  if (g_hook_idle) ResetEvent(g_hook_idle);
+  AcquireSRWLockExclusive(&g_hook_lock);
+  g_handle = g_hook;
+  ReleaseSRWLockExclusive(&g_hook_lock);
+}
+static int hook_taken(void) {
+  AcquireSRWLockShared(&g_hook_lock);
+  int t = g_handle != g_hook;
+  ReleaseSRWLockShared(&g_hook_lock);
+  return t;
+}
+static void hook_done(void) {
+  g_hook = INVALID_HANDLE_VALUE;
+  if (g_hook_idle) SetEvent(g_hook_idle);
+}
+
+/* The hook let go: taken from the gate's threads, shut down (what it holds
+ * already is still read and sent on), closed once the loop is through.
+ * Without WinDivertShutdown (2.2 has it) the close itself ends the read. */
+static void hook_close(void) {
+  AcquireSRWLockExclusive(&g_hook_lock);
+  HANDLE h = g_handle;
+  g_handle = INVALID_HANDLE_VALUE;
+  ReleaseSRWLockExclusive(&g_hook_lock);
+  if (h == INVALID_HANDLE_VALUE) return;
+  if (p_Shutdown) {
+    p_Shutdown(h, 0x1 /*WINDIVERT_SHUTDOWN_RECV*/);
+    if (g_hook_idle) WaitForSingleObject(g_hook_idle, 3000);
+    p_Close(h);
+  } else {
+    p_Close(h);
+    if (g_hook_idle) WaitForSingleObject(g_hook_idle, 3000);
+  }
 }
 
 /* ── the UDP gate ────────────────────────────────────────────────────────── */
@@ -1041,7 +1197,8 @@ static void ugate_locked(int up) {
 /* Opens the packet hook (WinDivert loads its driver for it): the filter for
  * what the loop acts on, simpler ones should the driver refuse a payload
  * test, and the repairs for a driver that would not load. 0 when open, -1
- * after saying why. At start, and again when standby ends (raw_windows_resume). */
+ * after saying why. At start, and again when standby ends (raw_windows_resume);
+ * from the packet loop's thread, under life_lock. */
 static int open_hook(void) {
   /* The kernel filter takes only what the loop below acts on:
    *   - outbound TCP 80/443 with payload (the decoy / desync path);
@@ -1052,7 +1209,8 @@ static int open_hook(void) {
    *     ahead of the first datagrams of a call); the call itself stays out;
    *   - inbound TCP RST and SYN-ACK from 80/443 (the RST-drop, the hop measurement);
    *   - inbound TCP from 443 whose payload starts 15 03: a plaintext TLS alert,
-   *     the sign that a decoy reached the server and broke the handshake.
+   *     the sign that a decoy reached the server and broke the handshake;
+   *     from 80 one that starts "HTTP/1.x 400", the same for a plain request.
    * Each clause is added only for the features that are on. Should a payload
    * test ever be refused, the filter is opened without it: the TLS alert one
    * first, then the UDP ones (the ports alone, as before). IPv6 outbound is
@@ -1064,7 +1222,7 @@ static int open_hook(void) {
   /* "Not found" (2, 3) with our files here: once more after a stopped
    * "WinDivert" service is deleted, then from the system's own copy
    * (repair_stale_service, use_system_copy). */
-  for (int round = 0; round < 3 && g_handle == INVALID_HANDLE_VALUE; round++) {
+  for (int round = 0; round < 3 && g_hook == INVALID_HANDLE_VALUE; round++) {
   if (round) {
     if (open_err != ERROR_FILE_NOT_FOUND && open_err != ERROR_PATH_NOT_FOUND) break;
     if (round == 1 && !repair_stale_service()) continue;
@@ -1075,7 +1233,7 @@ static int open_hook(void) {
     }
     open_err = 0;
   }
-  for (int udp_how = UDP_PREFILTER_PAYLOAD; udp_how >= UDP_PREFILTER_PORTS && g_handle == INVALID_HANDLE_VALUE; udp_how--) {
+  for (int udp_how = UDP_PREFILTER_PAYLOAD; udp_how >= UDP_PREFILTER_PORTS && g_hook == INVALID_HANDLE_VALUE; udp_how--) {
     char udp[1024];
     if (udp_windivert_clause(udp, sizeof(udp), g_quic_block, g_udp_fake, udp_how) < 0) continue;
     /* Payload-bearing 80/443. With tlsrec, a grown connection's other
@@ -1088,19 +1246,21 @@ static int open_hook(void) {
     if (g_cfg.dns_gate > 0)
       base += snprintf(filter + base, sizeof(filter) - base, " or (outbound and !loopback and udp and udp.DstPort == 53)");
     for (int watch = 1; watch >= 0; watch--) {
-      char sub[256]; sub[0] = 0; int so = 0;
+      char sub[512]; sub[0] = 0; int so = 0;
       if (g_cfg.drop_rst) so += snprintf(sub + so, sizeof(sub) - so, "%stcp.Rst", so ? " or " : "");
       if (g_cfg.autottl)  so += snprintf(sub + so, sizeof(sub) - so, "%s(tcp.Syn and tcp.Ack)", so ? " or " : "");
       if (watch)
         so += snprintf(sub + so, sizeof(sub) - so,
-          "%s(tcp.SrcPort == 443 and tcp.PayloadLength >= 7 and tcp.Payload[0] == 21 and tcp.Payload[1] == 3)",
+          "%s(tcp.SrcPort == 443 and tcp.PayloadLength >= 7 and tcp.Payload[0] == 21 and tcp.Payload[1] == 3)"
+          " or (tcp.SrcPort == 80 and tcp.PayloadLength >= 12 and tcp.Payload[0] == 72 and tcp.Payload[8] == 32"
+          " and tcp.Payload[9] == 52 and tcp.Payload[10] == 48 and tcp.Payload[11] == 48)",
           so ? " or " : "");
       filter[base] = 0;
       if (sub[0])
         snprintf(filter + base, sizeof(filter) - base,
           " or (inbound and tcp and (tcp.SrcPort == 443 or tcp.SrcPort == 80) and (%s))", sub);
-      g_handle = p_Open(filter, WINDIVERT_LAYER_NETWORK, 0, 0);
-      if (g_handle != INVALID_HANDLE_VALUE) {
+      g_hook = p_Open(filter, WINDIVERT_LAYER_NETWORK, 0, 0);
+      if (g_hook != INVALID_HANDLE_VALUE) {
         g_alert_watch = watch;
         g_udp_match = udp[0] && udp_how == UDP_PREFILTER_PAYLOAD;
         break;
@@ -1110,12 +1270,13 @@ static int open_hook(void) {
     }
   }
   }
-  if (g_handle == INVALID_HANDLE_VALUE) {
+  if (g_hook == INVALID_HANDLE_VALUE) {
     /* 2: the driver file is not there; 5, 577, 1275: Windows or an
      * antivirus refused the driver (this engine is elevated already). */
     report_windivert_error("windivert_open", "WinDivertOpen", open_err ? open_err : GetLastError());
     return -1;
   }
+  hook_publish();
   return 0;
 }
 
@@ -1131,17 +1292,24 @@ int raw_windows_start(const raw_config *cfg) {
   tcpdpi_xlate_reset();
   rawscope_touch_reset();
   rawscope_nodecoy_reset();
+  rawscope_http_reset();
   rawscope_escalate_reset();
   if (load_windivert() != 0) return -1;
-  if (open_hook() != 0) return -1;
+  int had = life_lock();
+  if (g_over) { life_unlock(had); return 0; }   /* stopped before it began */
+  /* Standby asked for already (F.standby was there): begun without a hook. */
+  int early = g_standby != 0;
+  if (!early && open_hook() != 0) { life_unlock(had); return -1; }
 
-  g_gate = g_cfg.dns_gate > 0 && dnsgate_start(g_cfg.dns_gate, gate_send, (int)sizeof(WINDIVERT_ADDRESS)) == 0;
+  g_gate = !early && g_cfg.dns_gate > 0 && dnsgate_start(g_cfg.dns_gate, gate_send, (int)sizeof(WINDIVERT_ADDRESS)) == 0;
   int flushed = g_gate && flush_dns_cache();
   int tcp_ts = tcp_timestamps_on();
   g_run = 1;
   printf("{\"type\":\"raw_ready\",\"backend\":\"windivert\",\"ttl\":%d,\"drop_rst\":%d,\"autottl\":%d,\"seqovl\":%d,\"split\":%d,\"mode\":%d,\"quic_block\":%d,\"udp_fake\":%d,\"alert_watch\":%d,\"udp_match\":%d,\"dns_gate\":%d,\"dns_flushed\":%d,\"tlsrec\":%d,\"decoy_names\":%d,\"tcp_ts\":%d}\n",
          g_cfg.fake_ttl, g_cfg.drop_rst, g_cfg.autottl, g_cfg.seqovl, g_cfg.split, g_cfg.desync_mode, g_quic_block, g_udp_fake, g_alert_watch, g_udp_match, g_gate, flushed, g_cfg.tlsrec, proto_decoy_name_count(), tcp_ts);
+  if (early) printf("{\"type\":\"raw_paused\"}\n");
   fflush(stdout);
+  life_unlock(had);
 
   uint8_t pkt[65535];
   WINDIVERT_ADDRESS addr;
@@ -1149,12 +1317,15 @@ int raw_windows_start(const raw_config *cfg) {
     /* Standby (raw_windows_pause): the hook closed and its driver unloaded,
      * the process kept, elevated; at its end the hook is opened again here,
      * with no permission prompt. */
-    if (g_standby || g_handle == INVALID_HANDLE_VALUE) {
+    if (g_hook == INVALID_HANDLE_VALUE) {
       if (g_standby) { Sleep(100); continue; }
+      int in = life_lock();
+      if (!in || !g_run || g_standby) { life_unlock(in); continue; }
       InterlockedExchange(&g_unload_state, 0);
       if (open_hook() != 0) {
         printf("{\"type\":\"raw_resume_failed\"}\n"); fflush(stdout);
         InterlockedExchange(&g_standby, 1);
+        life_unlock(in);
         continue;
       }
       g_gate = g_cfg.dns_gate > 0 && dnsgate_start(g_cfg.dns_gate, gate_send, (int)sizeof(WINDIVERT_ADDRESS)) == 0;
@@ -1162,16 +1333,18 @@ int raw_windows_start(const raw_config *cfg) {
       grow_sync();   /* connections that grew before the standby */
       printf("{\"type\":\"raw_resumed\",\"n\":%ld,\"dns_gate\":%d,\"udpgate\":%d}\n", (long)InterlockedIncrement(&g_resumes), g_gate, g_ugate);
       fflush(stdout);
+      life_unlock(in);
       continue;
     }
     UINT len = 0;
-    if (!p_Recv(g_handle, pkt, sizeof(pkt), &len, &addr)) {
-      if (g_standby) continue;                     /* closed for standby */
-      if (GetLastError() == ERROR_NO_DATA) break; /* shutdown */
+    if (!p_Recv(g_hook, pkt, sizeof(pkt), &len, &addr)) {
+      DWORD e = GetLastError();
+      if (hook_taken()) { hook_done(); continue; } /* let go: standby, or a stop */
+      if (e == ERROR_NO_DATA) break;               /* shutdown */
       continue;
     }
     /* Anything we cannot safely classify is re-injected unchanged. */
-    if (len < 28) { UINT s; p_Send(g_handle, pkt, len, &s, &addr); continue; }
+    if (len < 28) { UINT s; p_Send(g_hook, pkt, len, &s, &addr); continue; }
 
     /* ── Inbound: RST-drop and SYN-ACK hop measurement ───────────────────── */
     /* A reset is only dropped from a server we desynced (rawscope_touched);
@@ -1182,7 +1355,7 @@ int raw_windows_start(const raw_config *cfg) {
           if (rawscope_touched(pkt + 8, 16, now_ms())) { rawscope_count(RAWSCOPE_RST_DROPPED); continue; }
           rawscope_count(RAWSCOPE_RST_PASSED);
         }
-        UINT s; p_Send(g_handle, pkt, len, &s, &addr); continue;
+        UINT s; p_Send(g_hook, pkt, len, &s, &addr); continue;
       }
       int ihl = (pkt[0] & 0x0f) * 4;
       if (ihl >= 20 && (int)len >= ihl + 20) {
@@ -1207,27 +1380,31 @@ int raw_windows_start(const raw_config *cfg) {
             alert_from_server(rd32be(pkt + 12), pkt[8]))
           rawscope_decoy_hurt_in(pkt + 12, 4, sport, (uint16_t)((tcp[2] << 8) | tcp[3]),
                                  pkt + ihl + tcphl, (int)len - ihl - tcphl, now_ms());
+        /* "400" to a plain request that carried a decoy: the same, noted. */
+        if (sport == 80 && tcphl >= 20 && ihl + tcphl < (int)len)
+          rawscope_http_hurt_in(pkt + 12, 4, (uint16_t)((tcp[2] << 8) | tcp[3]),
+                                pkt + ihl + tcphl, (int)len - ihl - tcphl, now_ms());
         /* tlsrec: bring the acknowledgement back for a grown connection, and
          * forget it when it ends. */
         if (g_cfg.tlsrec && grow_xlate(pkt, len, 0)) {
           p_CalcCsum(pkt, len, &addr, 0);
-          UINT s; p_Send(g_handle, pkt, len, &s, &addr); continue;
+          UINT s; p_Send(g_hook, pkt, len, &s, &addr); continue;
         }
       }
-      UINT s; p_Send(g_handle, pkt, len, &s, &addr); continue; /* kept unchanged */
+      UINT s; p_Send(g_hook, pkt, len, &s, &addr); continue; /* kept unchanged */
     }
 
     /* ── Outbound ───────────────────────────────────────────────────────── */
     /* A DNS question: the gate answers it, or sends it on itself. */
     if (g_gate && dnsgate_take(pkt, (int)len, &addr)) continue;
-    if (addr.IPv6) { UINT s; p_Send(g_handle, pkt, len, &s, &addr); continue; }
+    if (addr.IPv6) { UINT s; p_Send(g_hook, pkt, len, &s, &addr); continue; }
     int ihl = (pkt[0] & 0x0f) * 4;
-    if (ihl < 20 || (int)len < ihl) { UINT s; p_Send(g_handle, pkt, len, &s, &addr); continue; }
+    if (ihl < 20 || (int)len < ihl) { UINT s; p_Send(g_hook, pkt, len, &s, &addr); continue; }
     int proto = pkt[9];
 
     if (proto == 17 /* UDP */) {
       rawscope_count(RAWSCOPE_UDP_SEEN);
-      if ((int)len < ihl + 8) { UINT s; p_Send(g_handle, pkt, len, &s, &addr); continue; }
+      if ((int)len < ihl + 8) { UINT s; p_Send(g_hook, pkt, len, &s, &addr); continue; }
       int poff = ihl + 8;
       int plen = (int)len - poff;
       const uint8_t *up = pkt + poff;
@@ -1251,14 +1428,14 @@ int raw_windows_start(const raw_config *cfg) {
           }
           rawscope_count(RAWSCOPE_SKIPPED);
         }
-        UINT s = 0; p_Send(g_handle, pkt, len, &s, &addr);
+        UINT s = 0; p_Send(g_hook, pkt, len, &s, &addr);
         continue;
       }
 
       /* (2) Discord voice / STUN: decoys ahead of the first datagrams only,
        * never toward a local address. */
       if (g_udp_fake && discord_voice_port(dport_h) && plen > 0 && udp_is_discord_voice(up, plen)) {
-        if (local) { rawscope_count(RAWSCOPE_SKIPPED); UINT s = 0; p_Send(g_handle, pkt, len, &s, &addr); continue; }
+        if (local) { rawscope_count(RAWSCOPE_SKIPPED); UINT s = 0; p_Send(g_hook, pkt, len, &s, &addr); continue; }
         uint32_t saddr, daddr; uint16_t sportn, dportn;
         memcpy(&saddr, pkt + 12, 4);
         memcpy(&daddr, pkt + 16, 4);
@@ -1268,15 +1445,15 @@ int raw_windows_start(const raw_config *cfg) {
           send_udp_decoys(saddr, daddr, sportn, dportn, plen, &addr);
       }
       /* real datagram always re-injected unchanged */
-      UINT s = 0; p_Send(g_handle, pkt, len, &s, &addr);
+      UINT s = 0; p_Send(g_hook, pkt, len, &s, &addr);
       continue;
     }
 
     /* TCP: the decoy / desync. Any other protocol is re-injected unchanged. */
-    if (proto != 6 || (int)len < ihl + 20) { UINT s; p_Send(g_handle, pkt, len, &s, &addr); continue; }
+    if (proto != 6 || (int)len < ihl + 20) { UINT s; p_Send(g_hook, pkt, len, &s, &addr); continue; }
     rawscope_count(RAWSCOPE_TCP_SEEN);
     int tcphl = ((pkt[ihl + 12] >> 4) & 0x0f) * 4;
-    if (tcphl < 20 || ihl + tcphl > (int)len) { UINT s; p_Send(g_handle, pkt, len, &s, &addr); continue; }
+    if (tcphl < 20 || ihl + tcphl > (int)len) { UINT s; p_Send(g_hook, pkt, len, &s, &addr); continue; }
     int poff = ihl + tcphl;
     int plen = (int)len - poff;
 
@@ -1286,9 +1463,10 @@ int raw_windows_start(const raw_config *cfg) {
     if (g_cfg.tlsrec) {
       /* Now and then: a hook naming fewer ended connections' ports. */
       if (now_ms() - g_grow_look >= GROW_LOOK_MS) grow_sync();
+      if (plen > 0 && grow_again(pkt, (int)len, ihl, tcphl, poff, &addr)) continue;
       if (grow_xlate(pkt, len, 1)) {
         p_CalcCsum(pkt, len, &addr, 0);
-        UINT sent; p_Send(g_handle, pkt, len, &sent, &addr);
+        UINT sent; p_Send(g_hook, pkt, len, &sent, &addr);
         continue;
       }
     }
@@ -1307,11 +1485,18 @@ int raw_windows_start(const raw_config *cfg) {
       if (pi.kind != PROTO_UNKNOWN) {
         if (rawscope_local4(pkt + 16)) {
           rawscope_count(RAWSCOPE_SKIPPED);  /* the router, the LAN, local hosts: left alone */
-          UINT s = 0; p_Send(g_handle, pkt, len, &s, &addr); continue;
+          UINT s = 0; p_Send(g_hook, pkt, len, &s, &addr); continue;
         }
         rawscope_touch(pkt + 16, 4, now);
         rawscope_count(RAWSCOPE_DESYNCED);
         int decoy = !rawscope_nodecoy(pkt + 16, 4, now);
+        /* A plain request sent again unanswered goes a milder way each time
+         * (rawscope.h, "plain web servers"). */
+        if (pi.kind == PROTO_HTTP && dport == 80) {
+          int way = rawscope_http_way(pkt + 16, 4, sport, seq, now);
+          if (way == RAWSCOPE_HTTP_ASIS) { UINT s = 0; p_Send(g_hook, pkt, len, &s, &addr); continue; }
+          decoy = way == RAWSCOPE_HTTP_USUAL;
+        }
         if (!decoy) rawscope_count(RAWSCOPE_NODECOY);
         else if (pi.kind == PROTO_TLS)
           rawscope_decoy_sent(pkt + 16, 4, dport, sport, rawscope_tls_next_seq(seq, pkt + poff, plen), now);
@@ -1325,8 +1510,9 @@ int raw_windows_start(const raw_config *cfg) {
         if (!handled) handled = handle_outbound(pkt, (int)len, ihl, tcphl, poff, &pi, decoy, &addr);
       }
     }
-    if (!handled) { UINT s = 0; p_Send(g_handle, pkt, len, &s, &addr); } /* real packet */
+    if (!handled) { UINT s = 0; p_Send(g_hook, pkt, len, &s, &addr); } /* real packet */
   }
+  hook_done();
 
   return 0;
 }
@@ -1378,17 +1564,17 @@ static void unload_driver(void) {
  * the administrator's permission every time. Called from the watchdog. */
 void raw_windows_pause(void) {
   if (InterlockedCompareExchange(&g_standby, 1, 0) != 0) return;
+  int had = life_lock();
+  /* Not begun yet: raw_windows_start sees g_standby and says it. */
+  if (!g_run) { life_unlock(had); return; }
   if (g_gate) { dnsgate_stop(); g_gate = 0; }
   ugate_locked(0);
   grow_down();
-  HANDLE h = (HANDLE)InterlockedExchangePointer((PVOID volatile *)&g_handle, INVALID_HANDLE_VALUE);
-  if (h != INVALID_HANDLE_VALUE) {
-    if (p_Shutdown) p_Shutdown(h, 0x1 /*WINDIVERT_SHUTDOWN_RECV*/);
-    p_Close(h);
-  }
+  hook_close();
   if (!g_cfg.keep_driver) unload_driver();
   printf("{\"type\":\"raw_paused\"}\n");
   fflush(stdout);
+  life_unlock(had);
 }
 
 void raw_windows_resume(void) { InterlockedExchange(&g_standby, 0); }
@@ -1398,15 +1584,14 @@ void raw_windows_resume(void) { InterlockedExchange(&g_standby, 0); }
  * whichever comes first. */
 void raw_windows_stop(void) {
   g_run = 0;
+  g_over = 1;
+  int had = life_lock();
   if (g_gate) { dnsgate_stop(); g_gate = 0; }
   ugate_locked(0);
   grow_down();
-  HANDLE h = (HANDLE)InterlockedExchangePointer((PVOID volatile *)&g_handle, INVALID_HANDLE_VALUE);
-  if (h != INVALID_HANDLE_VALUE) {
-    if (p_Shutdown) p_Shutdown(h, 0x1 /*WINDIVERT_SHUTDOWN_RECV*/);
-    p_Close(h);
-  }
+  hook_close();
   if (!g_cfg.keep_driver) unload_driver();
+  life_unlock(had);
 }
 
 #endif /* _WIN32 */

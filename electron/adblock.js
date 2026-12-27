@@ -50,8 +50,9 @@ function dechunk(buf) {
   for (;;) {
     const eol = buf.indexOf('\r\n', i);
     if (eol === -1) throw new Error('cut off');
-    const size = parseInt(buf.slice(i, eol).toString('latin1').split(';')[0], 16);
-    if (!Number.isFinite(size)) throw new Error('bad chunk');
+    const digits = buf.slice(i, eol).toString('latin1').split(';')[0].trim();
+    if (!/^[0-9a-f]{1,8}$/i.test(digits)) throw new Error('bad chunk');   // no sign: "-4" went back and round for ever
+    const size = parseInt(digits, 16);
     if (size === 0) return Buffer.concat(parts);
     const start = eol + 2;
     if (start + size > buf.length) throw new Error('cut off');

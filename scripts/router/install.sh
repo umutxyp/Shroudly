@@ -32,7 +32,7 @@ REPO="umutxyp/Shroudly"
 BASE="${SHROUDLY_BASE:-https://github.com/$REPO/releases/latest/download}"
 # The same files from Shroudly's own host, where github.com is blocked.
 MIRROR="https://shroudly.codeshare.me/dl"
-WORKDIR="/tmp/shroudly-router.$$"
+WORKDIR=""
 # Sites blocked somewhere (Türkiye, Russia, Iran, …): the self-test tries
 # them before and after, and reports on those this network blocks.
 TEST_SITES="discord.com www.roblox.com x.com www.instagram.com rutracker.org www.wattpad.com"
@@ -145,7 +145,10 @@ if [ "$ACTION" = status ]; then
 fi
 
 # ── install ─────────────────────────────────────────────────────────────────
-mkdir -p "$WORKDIR" || die "cannot write to /tmp"
+# A folder nobody else on the router made or can write to (mktemp, or a plain
+# mkdir, which refuses one that is there): what is checked is what is run.
+WORKDIR=$(umask 077; mktemp -d /tmp/shroudly-router.XXXXXX 2>/dev/null || { d="/tmp/shroudly-router.$$.$(date +%s)"; mkdir "$d" 2>/dev/null && echo "$d"; })
+[ -n "$WORKDIR" ] && [ -d "$WORKDIR" ] || die "cannot write to /tmp"
 trap 'rm -rf "$WORKDIR"' EXIT INT TERM
 
 fetch() {   # fetch <url> <file>

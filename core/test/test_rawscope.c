@@ -515,12 +515,12 @@ static void test_escalate(void) {
 }
 
 static void test_stats(void) {
-  char line[768];
+  char line[1024];
   rawscope_counters_reset();
   CHECK(rawscope_stats_json(line, sizeof line) > 0);
   CHECK(strcmp(line, "{\"type\":\"raw_stats\",\"desynced\":0,\"skipped\":0,\"rst_dropped\":0,\"rst_passed\":0,\"nodecoy\":0,\"decoy_hurt\":0,"
                      "\"udp_seen\":0,\"udp_decoys\":0,\"quic_dropped\":0,\"dns_answered\":0,\"dns_passed\":0,\"grown\":0,\"decoy_named\":0,"
-                     "\"escalated\":0,\"strong\":0,\"strong_ts\":0,\"cut_asked\":0,\"grow_split\":0,\"grow_own\":0,\"tcp_seen\":0,\"grow_seen\":0}") == 0);
+                     "\"escalated\":0,\"strong\":0,\"strong_ts\":0,\"cut_asked\":0,\"grow_split\":0,\"grow_own\":0,\"tcp_seen\":0,\"grow_seen\":0,\"http_milder\":0,\"grow_again\":0,\"big\":0}") == 0);
   rawscope_count(RAWSCOPE_DESYNCED); rawscope_count(RAWSCOPE_DESYNCED);
   rawscope_count(RAWSCOPE_SKIPPED);
   for (int i = 0; i < 3; i++) rawscope_count(RAWSCOPE_RST_DROPPED);
@@ -542,15 +542,18 @@ static void test_stats(void) {
   for (int i = 0; i < 19; i++) rawscope_count(RAWSCOPE_GROW_OWN);
   for (int i = 0; i < 20; i++) rawscope_count(RAWSCOPE_TCP_SEEN);
   for (int i = 0; i < 21; i++) rawscope_count(RAWSCOPE_GROW_SEEN);
+  for (int i = 0; i < 22; i++) rawscope_count(RAWSCOPE_HTTP_MILDER);
+  for (int i = 0; i < 23; i++) rawscope_count(RAWSCOPE_GROW_AGAIN);
+  for (int i = 0; i < 24; i++) rawscope_count(RAWSCOPE_BIG);
   rawscope_count(-1); rawscope_count(RAWSCOPE_NCOUNTERS);   /* ignored */
   CHECK(rawscope_counter(RAWSCOPE_DESYNCED) == 2);
   CHECK(rawscope_counter(RAWSCOPE_NCOUNTERS) == 0);
   CHECK(rawscope_stats_json(line, sizeof line) > 0);
   CHECK(strcmp(line, "{\"type\":\"raw_stats\",\"desynced\":2,\"skipped\":1,\"rst_dropped\":3,\"rst_passed\":4,\"nodecoy\":5,\"decoy_hurt\":6,"
                      "\"udp_seen\":7,\"udp_decoys\":8,\"quic_dropped\":9,\"dns_answered\":10,\"dns_passed\":11,\"grown\":12,\"decoy_named\":13,"
-                     "\"escalated\":14,\"strong\":15,\"strong_ts\":16,\"cut_asked\":17,\"grow_split\":18,\"grow_own\":19,\"tcp_seen\":20,\"grow_seen\":21}") == 0);
+                     "\"escalated\":14,\"strong\":15,\"strong_ts\":16,\"cut_asked\":17,\"grow_split\":18,\"grow_own\":19,\"tcp_seen\":20,\"grow_seen\":21,\"http_milder\":22,\"grow_again\":23,\"big\":24}") == 0);
   /* The largest counters still fit the line rawscope_stats_print writes. */
-  char big[768];
+  char big[1024];
   for (int c = 0; c < RAWSCOPE_NCOUNTERS; c++) for (int i = 0; i < 3; i++) rawscope_count(c);
   CHECK(rawscope_stats_json(big, sizeof big) > 0 && strlen(big) + RAWSCOPE_NCOUNTERS * 19 < sizeof big);
   CHECK(rawscope_stats_json(line, 10) == 0 && line[0] == 0);  /* too small: nothing */
@@ -625,7 +628,61 @@ static void test_cut_requests(void) {
   rawscope_escalate_reset(); rawscope_counters_reset();
 }
 
+static void test_http(void) {
+  const uint8_t s1[4] = { 203, 0, 113, 80 }, s2[4] = { 203, 0, 113, 81 };
+  const uint8_t bad[] = "HTTP/1.1 400 Bad Request\r\n", ok[] = "HTTP/1.1 200 OK\r\n", nf[] = "HTTP/1.1 404 Not Found\r\n";
+  const uint64_t T = 100000;
+  rawscope_nodecoy_reset(); rawscope_http_reset(); rawscope_counters_reset();
+  /* A server that answers: the usual way, request after request. */
+  for (uint32_t i = 0; i < 20; i++) CHECK(rawscope_http_way(s1, 4, 40000, 100 + i * 300, T + i * 50) == RAWSCOPE_HTTP_USUAL);
+  CHECK(rawscope_counter(RAWSCOPE_HTTP_MILDER) == 0);
+  /* The same request again and again: milder each time, never past "as is". */
+  CHECK(rawscope_http_way(s1, 4, 40001, 7, T) == RAWSCOPE_HTTP_USUAL);
+  CHECK(rawscope_http_way(s1, 4, 40001, 7, T + 300) == RAWSCOPE_HTTP_CUT);
+  CHECK(rawscope_http_way(s1, 4, 40001, 7, T + 900) == RAWSCOPE_HTTP_ASIS);
+  CHECK(rawscope_http_way(s1, 4, 40001, 7, T + 2100) == RAWSCOPE_HTTP_ASIS);
+  CHECK(rawscope_counter(RAWSCOPE_HTTP_MILDER) == 2);
+  /* Not yet known to have worked: another connection starts the usual way. */
+  CHECK(rawscope_http_way(s1, 4, 40002, 7, T + 2200) == RAWSCOPE_HTTP_USUAL);
+  /* The connection goes on: that way worked, and is used at once from now on. */
+  CHECK(rawscope_http_way(s1, 4, 40001, 400, T + 2500) == RAWSCOPE_HTTP_ASIS);
+  CHECK(rawscope_http_way(s1, 4, 40003, 9, T + 2600) == RAWSCOPE_HTTP_ASIS);
+  CHECK(rawscope_http_way(s2, 4, 40003, 9, T + 2600) == RAWSCOPE_HTTP_USUAL);   /* that server alone */
+  /* Ten minutes unused, then from the start again; use renews it. */
+  CHECK(rawscope_http_way(s1, 4, 40004, 9, T + 2600 + RAWSCOPE_HTTP_TTL_MS) == RAWSCOPE_HTTP_ASIS);
+  CHECK(rawscope_http_way(s1, 4, 40005, 9, T + 2601 + 2 * RAWSCOPE_HTTP_TTL_MS) == RAWSCOPE_HTTP_USUAL);
+  /* A port taken again long after, with the same number by chance: new. */
+  CHECK(rawscope_http_way(s2, 4, 40003, 9, T + 2600 + RAWSCOPE_RETX_WINDOW_MS + 1) == RAWSCOPE_HTTP_USUAL);
+
+  /* "400" to a decoyed request: no decoy for that server, still cut. */
+  rawscope_nodecoy_reset(); rawscope_http_reset(); rawscope_counters_reset();
+  CHECK(rawscope_http_way(s1, 4, 41000, 1, T) == RAWSCOPE_HTTP_USUAL);
+  CHECK(rawscope_http_hurt_in(s1, 4, 41000, ok, sizeof ok - 1, T + 20) == 0);
+  CHECK(rawscope_http_hurt_in(s1, 4, 41000, nf, sizeof nf - 1, T + 20) == 0);
+  CHECK(rawscope_http_hurt_in(s1, 4, 41000, bad, 11, T + 20) == 0);            /* cut short */
+  CHECK(rawscope_http_hurt_in(s1, 4, 41001, bad, sizeof bad - 1, T + 20) == 0); /* another flow */
+  CHECK(rawscope_http_hurt_in(s1, 4, 41000, bad, sizeof bad - 1, T + 20) == 1);
+  CHECK(rawscope_http_hurt_in(s1, 4, 41000, bad, sizeof bad - 1, T + 21) == 0); /* once */
+  CHECK(rawscope_counter(RAWSCOPE_DECOY_HURT) == 1);
+  CHECK(rawscope_http_way(s1, 4, 41002, 1, T + 100) == RAWSCOPE_HTTP_CUT);
+  /* A "400" with no decoy behind it, or long after it, says nothing. */
+  CHECK(rawscope_http_hurt_in(s1, 4, 41002, bad, sizeof bad - 1, T + 120) == 0);
+  CHECK(rawscope_http_way(s2, 4, 41003, 1, T) == RAWSCOPE_HTTP_USUAL);
+  CHECK(rawscope_http_hurt_in(s2, 4, 41003, bad, sizeof bad - 1, T + RAWSCOPE_HURT_WINDOW_MS + 1) == 0);
+  CHECK(rawscope_nodecoy(s2, 4, T + 6000) == 0);
+  CHECK(rawscope_http_way(NULL, 4, 1, 1, T) == RAWSCOPE_HTTP_USUAL);
+  CHECK(rawscope_http_hurt_in(s1, 3, 1, bad, sizeof bad - 1, T) == 0 && rawscope_http_hurt_in(s1, 4, 1, NULL, 20, T) == 0);
+
+  /* More flows than there is room for: the oldest go, the rest stay right. */
+  rawscope_nodecoy_reset(); rawscope_http_reset();
+  for (int i = 0; i < RAWSCOPE_HTTP_CAP + 10; i++) CHECK(rawscope_http_way(s1, 4, (uint16_t)(1000 + i), 5, T + (uint64_t)i) == RAWSCOPE_HTTP_USUAL);
+  CHECK(rawscope_http_way(s1, 4, (uint16_t)(1000 + RAWSCOPE_HTTP_CAP + 9), 5, T + 400) == RAWSCOPE_HTTP_CUT);
+  CHECK(rawscope_http_way(s1, 4, 1000, 5, T + 401) == RAWSCOPE_HTTP_USUAL);     /* forgotten: as new */
+  rawscope_nodecoy_reset(); rawscope_http_reset(); rawscope_counters_reset();
+}
+
 int main(void) {
+  test_http();
   test_scope4();
   test_scope6();
   test_touched();

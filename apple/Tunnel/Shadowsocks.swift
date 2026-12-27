@@ -210,6 +210,7 @@ final class ShadowsocksClient {
     private let queue = DispatchQueue(label: "shroudly.shadowsocks")
     private var listener: NWListener?
     private let log: (String) -> Void
+    var quietSeconds = Linger.quietSeconds   // tests: shorter
 
     init(link: OwnServerLink, auth: SocksAuth, log: @escaping (String) -> Void = { _ in }) {
         self.link = link
@@ -323,6 +324,9 @@ final class ShadowsocksClient {
         let enc = Shadowsocks.Encoder(method: link.method, key: key)
         let dec = Shadowsocks.Decoder(method: link.method, key: key)
         var started = false
+        var heard = DispatchTime.now()   // the server's last bytes
+        var asked = false, answered = false   // the app, and the server, are done sending
+        let finish = { up.cancel(); c.cancel() }
         up.stateUpdateHandler = { [weak self] state in
             switch state {
             case .ready:
@@ -330,14 +334,26 @@ final class ShadowsocksClient {
                 started = true
                 c.send(content: Data([5, 0, 0, 1, 0, 0, 0, 0, 0, 0]), completion: .idempotent)
                 up.send(content: Data(enc.encode(target + early)), completion: .idempotent)
-                self?.pump(from: c, to: up) { enc.encode($0) }
-                self?.pump(from: up, to: c) { bytes in
+                self?.pump(from: c, to: up, { enc.encode($0) }) {
+                    asked = true
+                    if answered { finish(); return }
+                    guard let self else { finish(); return }
+                    Linger.watch(on: self.queue, quiet: self.quietSeconds, last: { heard }, over: { answered }, end: finish)
+                }
+                self?.pump(from: up, to: c, { bytes in
+                    heard = .now()
                     let out = dec.push(bytes)
-                    if dec.bad { up.cancel(); c.cancel() }
+                    if dec.bad { finish() }
                     return out
+                }) {
+                    answered = true
+                    if asked { finish() }
                 }
             case .failed, .cancelled:
-                if !started { c.send(content: Data([5, 5, 0, 1, 0, 0, 0, 0, 0, 0]), completion: .contentProcessed { _ in c.cancel() }) } else { c.cancel() }
+                if !started { c.send(content: Data([5, 5, 0, 1, 0, 0, 0, 0, 0, 0]), completion: .contentProcessed { _ in c.cancel() }) } else if case .cancelled = state { c.cancel() }
+                // (Failed once started: both sides closed, for one, with the
+                // server's last bytes maybe not read yet. The pump reads them,
+                // and ends at the end or the error behind them.)
             default:
                 break
             }
@@ -371,19 +387,24 @@ final class ShadowsocksClient {
         relay.start(control: c) { up.cancel() }
     }
 
-    /* Everything from `a` to `b`, changed by `transform`, until either ends. */
-    private func pump(from a: NWConnection, to b: NWConnection, _ transform: @escaping ([UInt8]) -> [UInt8]) {
+    /* Everything from `a` to `b`, changed by `transform`, until either ends;
+     * ended: `a` is done sending, and `b` has been given all of it. */
+    private func pump(from a: NWConnection, to b: NWConnection, _ transform: @escaping ([UInt8]) -> [UInt8], ended: @escaping () -> Void) {
         a.receive(minimumIncompleteLength: 1, maximumLength: 65536) { [weak self] data, _, complete, error in
             if let data, !data.isEmpty {
                 let out = transform(Array(data))
                 if !out.isEmpty { b.send(content: Data(out), completion: .idempotent) }
             }
             if complete || error != nil {
-                b.send(content: nil, contentContext: .finalMessage, isComplete: true, completion: .idempotent)
-                if error != nil { a.cancel(); b.cancel() }
+                if error != nil {
+                    b.send(content: nil, contentContext: .finalMessage, isComplete: true, completion: .idempotent)
+                    a.cancel(); b.cancel()
+                    return
+                }
+                b.send(content: nil, contentContext: .finalMessage, isComplete: true, completion: .contentProcessed { _ in ended() })
                 return
             }
-            self?.pump(from: a, to: b, transform)
+            self?.pump(from: a, to: b, transform, ended: ended)
         }
     }
 }

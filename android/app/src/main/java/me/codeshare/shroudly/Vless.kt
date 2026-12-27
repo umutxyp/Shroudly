@@ -20,6 +20,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLSession
@@ -551,7 +552,8 @@ object Vless {
                 co.write(byteArrayOf(5, 0, 0, 1, 0, 0, 0, 0, 0, 0))
                 co.flush()
                 val header = if (l.kind == "vless") vlessHeader(l.id, host, port) else trojanHeader(l.password, host, port)
-                val back = Thread({ pumpBack(s, co, c, ws, rest) { d -> synchronized(lock) { so.write(wsFrame(d, 0, d.size, 10)); so.flush() } } }, "vless-back").apply { isDaemon = true }
+                val moved = AtomicLong(System.nanoTime())
+                val back = Thread({ pumpBack(s, co, c, ws, rest, moved) { d -> synchronized(lock) { so.write(wsFrame(d, 0, d.size, 10)); so.flush() } } }, "vless-back").apply { isDaemon = true }
                 back.start()
                 // The header goes out with the app's first bytes; an app that
                 // waits for the server to speak first never sends, and the
@@ -570,7 +572,8 @@ object Vless {
                 // The app is done sending: said to the server where the
                 // transport can say it, and its last bytes waited for.
                 if (!ws) try { s.shutdownOutput() } catch (_: Exception) {}
-                back.join(LINGER_MS)
+                // (Inside a WebSocket the server is not told: not for long there.)
+                Linger.join(back, moved, if (ws) LINGER_MS else Linger.QUIET_MS)
             } catch (_: Exception) {
                 // An I/O error: the connection ends.
             } finally {
@@ -730,7 +733,7 @@ object Vless {
             }
         }
 
-        private fun pumpBack(s: Socket, o: OutputStream, c: Socket, ws: Boolean, rest: ByteArray, pong: (ByteArray) -> Unit) {
+        private fun pumpBack(s: Socket, o: OutputStream, c: Socket, ws: Boolean, rest: ByteArray, moved: AtomicLong, pong: (ByteArray) -> Unit) {
             val reader = if (ws) WsReader { d -> try { pong(d) } catch (_: IOException) {} } else null
             // VLESS's answer starts with two bytes and its additions: taken off.
             var skip = if (l.kind == "vless") -1 else 0
@@ -762,7 +765,9 @@ object Vless {
                 while (reader?.closed != true) {
                     val n = i.read(b)
                     if (n < 0) break
-                    if (!hand(if (reader != null) reader.push(b, 0, n) else b.copyOfRange(0, n))) break
+                    val d = if (reader != null) reader.push(b, 0, n) else b.copyOfRange(0, n)
+                    if (d.isNotEmpty()) moved.set(System.nanoTime())   // (a WebSocket's pings are not data)
+                    if (!hand(d)) break
                 }
             } catch (_: IOException) {
             } finally {

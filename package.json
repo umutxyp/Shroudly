@@ -1,7 +1,7 @@
 {
   "name": "shroudly",
-  "version": "2.7.20",
-  "whatsNewFor": "2.7.20",
+  "version": "2.7.21",
+  "whatsNewFor": "2.7.21",
   "description": "Shroudly - Unseen. Unstoppable. | Cross-platform DPI bypass (self-contained engine)",
   "main": "electron/main.js",
   "private": true,
@@ -27,7 +27,7 @@
     "postinstall": "node scripts/build-core.js || echo \"[core] skipped (no compiler); run npm run build:core later\"",
     "test:core": "cd core && make test",
     "create-icon": "node scripts/create-icon.js",
-    "check:translations": "node scripts/check-translations.js && node scripts/gen-polkit.js --check",
+    "check:translations": "node scripts/check-translations.js && node scripts/gen-polkit.js --check && node android/scripts/gen-strings.js --check && node apple/scripts/gen-strings.js --check",
     "verify": "npm run build:core && npm run check:translations && npm run build",
     "electron": "npm run build && electron .",
     "electron:dev": "concurrently \"next dev\" \"wait-on http://localhost:3000 && electron .\"",

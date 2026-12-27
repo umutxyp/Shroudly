@@ -332,11 +332,16 @@ function procOwner(localPort, remotePort, root = '/proc') {
     for (const line of read(`${root}/net/${table}`).split('\n').slice(1)) {
       const f = line.trim().split(/\s+/);
       if (f.length < 10) continue;
-      if (parseInt((f[1].split(':')[1] || ''), 16) === localPort && parseInt((f[2].split(':')[1] || ''), 16) === remotePort) { inode = f[9]; break; }
+      // The other end on this computer, as the two readers above ask, and
+      // somebody's: one closed a moment ago (TIME_WAIT) is nobody's (inode
+      // 0), and hid the live one with the same ports behind it.
+      const [rh, rp] = f[2].split(':');
+      if (f[9] === '0' || !/^(?:[0-9A-F]{6}7F|0{24}01000000|0{16}FFFF0000[0-9A-F]{6}7F)$/i.test(rh)) continue;
+      if (parseInt((f[1].split(':')[1] || ''), 16) === localPort && parseInt(rp || '', 16) === remotePort) { inode = f[9]; break; }
     }
     if (inode) break;
   }
-  if (!inode || inode === '0') return null;
+  if (!inode) return null;
   let pids = [];
   try { pids = fs.readdirSync(root).filter((d) => /^\d+$/.test(d)); } catch { return null; }
   for (const pid of pids) {

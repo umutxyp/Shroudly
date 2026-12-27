@@ -6,3 +6,15 @@ remote.json -text
 remote.json.sig -text
 # A shell script the Linux packages run as is.
 scripts/linux/*.tpl text eol=lf
+# Written by a generator and compared byte for byte by its --check
+# (npm run check:translations, on Windows too): LF on every checkout.
+android/app/src/main/res/values*/strings.xml text eol=lf
+android/app/src/main/res/values/languages.xml text eol=lf
+android/app/src/main/res/xml/locales_config.xml text eol=lf
+android/app/src/main/assets/block-ips.txt text eol=lf
+android/app/src/main/assets/donate.txt text eol=lf
+android/app/src/main/assets/raw-apps.txt text eol=lf
+android/app/src/main/java/me/codeshare/shroudly/TorAppsList.kt text eol=lf
+apple/Localization/*.lproj/*.strings text eol=lf
+apple/Shared/TorAppsList.swift text eol=lf
+apple/Tunnel/RawAppsList.swift text eol=lf

@@ -245,6 +245,38 @@ function rssKb(pid) {
     fs.rmSync(state, { force: true });
   }
 
+  // 9. Windows: a stranger that opens the pipe first (its name can be listed
+  //    by anybody on the computer) is told nothing and does not take the
+  //    watchdog's place.
+  if (process.platform === 'win32') {
+    const state = path.join(dir, 'state 9.json');
+    const out = path.join(dir, 'restored 9.json');
+    fs.writeFileSync(state, '{}');
+    const lib = path.join(__dirname, '..', '..', 'electron', 'watchdog.js');
+    // The stranger sits in the same process, at the moment the pipe opens.
+    const script = `const net = require('net'); const listen = net.Server.prototype.listen;
+      net.Server.prototype.listen = function (p, cb) {
+        return listen.call(this, p, () => {
+          const c = net.connect(p); let got = '';
+          c.on('error', () => {}); c.on('data', (d) => { got += d; });
+          c.on('connect', () => { c.write('key\\tguess\\npid\\t4\\n'); if (cb) cb(); });
+          c.on('close', () => console.log('stranger out ' + JSON.stringify(got)));
+        });
+      };
+      const W = require(${JSON.stringify(lib)});
+      W.watch({ core: ${JSON.stringify(enginePath())}, restore: { exe: process.execPath, args: ['-e', ${JSON.stringify(RECORD)}, ${JSON.stringify(out)}] } }, 'proxy', ${JSON.stringify(state)});
+      const t = setInterval(() => { if (W.pid() > 4) { console.log('watchdog ' + W.pid()); clearInterval(t); } }, 50);
+      setInterval(() => {}, 1000);`;
+    const app = spawn(process.execPath, ['-e', script], { stdio: ['ignore', 'pipe', 'ignore'] });
+    let said = '';
+    app.stdout.on('data', (d) => { said += d; });
+    t.ok(await waitFor(() => /watchdog \d+/.test(said) && /stranger out/.test(said), 10000) && /stranger out ""/.test(said),
+      `Windows: a stranger on the watchdog's pipe is told nothing, and the watchdog still gets its place (${said.trim().replace(/\s+/g, ' ') || 'nothing said'})`);
+    execFileSync('taskkill', ['/T', '/F', '/PID', String(app.pid)], { stdio: 'ignore' });
+    t.ok(await waitFor(() => fs.existsSync(out), 10000), 'and it puts things back when Shroudly is gone');
+    fs.rmSync(state, { force: true });
+  }
+
   fs.rmSync(dir, { recursive: true, force: true });
   console.log(`watchdog: ${t.count} passed`);
   process.exit(0);

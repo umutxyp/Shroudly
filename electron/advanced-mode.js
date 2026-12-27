@@ -80,9 +80,9 @@ function windowsHostIsArm() {
   if (hostArmCache !== null) return hostArmCache;
   hostArmCache = false;
   try {
-    const out = require('child_process').execFileSync('reg', ['query',
-      'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment', '/v', 'PROCESSOR_ARCHITECTURE'],
-    { encoding: 'utf8', windowsHide: true, timeout: 5000 });
+    // (win-reg.js: also where Windows does not let reg.exe start, #64.)
+    const out = require('./win-reg').runSync(['query',
+      'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment', '/v', 'PROCESSOR_ARCHITECTURE'], { timeout: 5000 });
     hostArmCache = /PROCESSOR_ARCHITECTURE\s+REG_SZ\s+ARM64/i.test(out);
   } catch {}
   return hostArmCache;

@@ -108,6 +108,35 @@ const listening = (srv) => new Promise((r) => (srv.listening ? r() : srv.once('l
     eng.stop(); up.close();
   }
 
+  // A proxy that answers with a long head (headers of its own): all of it is
+  // taken off before the site's bytes. One whose head never ends is let go.
+  // And a name that would write lines of its own into the request is refused.
+  {
+    const asked = [];
+    const proxy = (head) => net.createServer((c) => {
+      c.on('error', () => {});
+      c.once('data', (d) => { asked.push(d.toString()); c.write(head); c.once('data', () => c.end('HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok')); });
+    }).listen(0, '127.0.0.1');
+    for (const [what, head, good] of [['3 KB of headers', `HTTP/1.1 200 Connection established\r\n${'X-Trace: 0123456789abcdef\r\n'.repeat(120)}\r\n`, true],
+      ['a head that never ends', `HTTP/1.1 200 Connection established\r\n${'X-Trace: 0123456789abcdef\r\n'.repeat(800)}`, false]]) {
+      const up = proxy(head); await listening(up);
+      const P = await H.freePort();
+      const eng = await H.startEngine(P, ['--upstream-file', file('lh.txt', `http://127.0.0.1:${up.address().port}`)]);
+      const first = await fetchVia(P, 'long.example', 443).catch(() => 'refused');
+      t.ok(good ? first === 'HTTP/1.1 200 OK' : first !== 'HTTP/1.1 200 OK', `HTTP CONNECT answered with ${what}: ${good ? 'the site comes back whole' : 'not taken for the site'} (${JSON.stringify(first)})`);
+      if (good) {
+        const n = asked.length;
+        for (const bad of ['a.example:443 HTTP/1.1\r\nX-Evil: 1\r\nHost: b', 'a b.example', 'a\0.example', 'a"b.example', '\0']) {
+          let r = 'taken';
+          try { (await H.socks(P, bad, 443)).destroy(); } catch { r = 'refused'; }
+          t.ok(r === 'refused' && asked.length === n, `a name with ${JSON.stringify(bad)} in it: refused, the proxy asked nothing`);
+        }
+        t.ok(await fetchVia(P, 'xn--bcher-kva.example', 443) === 'HTTP/1.1 200 OK', 'and names as they are go on');
+      }
+      eng.stop(); up.close();
+    }
+  }
+
   // A server that does not answer; one that speaks something else.
   {
     const dead = await H.freePort();

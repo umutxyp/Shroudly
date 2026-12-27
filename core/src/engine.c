@@ -1362,6 +1362,25 @@ static int socks_reply(sock_t c, const socks_req *rq, int ok) {
 
 /* SOCKS4: VN CD DSTPORT DSTIP USERID\0, and for SOCKS4a (DSTIP 0.0.0.x, x
  * not 0) the host name\0 after that. VN and CD are already read. */
+/* A name an app may ask for: no control character, space, quote or
+ * backslash, and nothing after a NUL. It goes into requests to the user's
+ * own HTTP proxy and into the log's lines, where such a byte would be read as
+ * something else than a name. Bytes above 0x7e pass (a name typed raw). */
+static int name_clean(const char *h, size_t l) {
+  for (size_t i = 0; i < l; i++) {
+    unsigned char c = (unsigned char)h[i];
+    if (c <= 0x20 || c == 0x7f || c == '"' || c == '\\') return 0;
+  }
+  return l > 0;
+}
+
+/* An HTTP answer's status, from the three digits after "HTTP/1.x "; 0 when
+ * they are not digits. p holds at least 12 bytes. */
+static int http_code(const uint8_t *p) {
+  for (int i = 9; i < 12; i++) if (p[i] < '0' || p[i] > '9') return 0;
+  return (p[9] - '0') * 100 + (p[10] - '0') * 10 + (p[11] - '0');
+}
+
 static int socks4_accept(sock_t c, int cmd, socks_req *rq) {
   uint8_t h[6];
   if (recv_exact(c, h, 6) != 0) return -1;
@@ -1373,7 +1392,7 @@ static int socks4_accept(sock_t c, int cmd, socks_req *rq) {
   if (h[2] == 0 && h[3] == 0 && h[4] == 0 && h[5] != 0) {
     /* SOCKS4a: the client left the name to us, so it goes through our own
      * resolver like any SOCKS5 name. */
-    if (recv_cstr(c, rq->host, sizeof(rq->host)) != 0 || !rq->host[0]) {
+    if (recv_cstr(c, rq->host, sizeof(rq->host)) != 0 || !name_clean(rq->host, strlen(rq->host))) {
       socks4_reply(c, 0x5B); return -1;
     }
     return 0;
@@ -2005,6 +2024,7 @@ static int socks_accept(sock_t c, socks_req *rq) {
     if (l == 0) return -1;                      /* 255 at most: always fits */
     if (recv_exact(c, (uint8_t *)rq->host, l) != 0) return -1;
     rq->host[l] = 0;
+    if (!name_clean(rq->host, l)) { socks5_reply(c, 0x04); return -1; }
   } else if (atyp == 0x04) {
     uint8_t a[16]; if (recv_exact(c, a, 16) != 0) return -1;
     memcpy(rq->addr, a, 16);
@@ -2616,6 +2636,9 @@ static void relay(sock_t a, sock_t b, cut_watch *cw) {
     ok_put(cw->host);
     if (cw->has_peer4) { front_put(cw->host, cw->peer4); kin_put(cw->host, cw->peer4); }
   }
+  /* The caller closes the server's side next, and its number may be another
+   * connection's a moment later: nothing may be shut by it from here on. */
+  conns_sockets(t_conn, a, SOCK_INVALID);
   free(buf);
 }
 
@@ -2878,7 +2901,7 @@ static int read_reply(sock_t up, const proto_info *pi, uint8_t *rbuf, int rcap, 
     if (!tls_reply_ok(rbuf, n))
       return (n >= 7 && rbuf[0] == 0x15 && rbuf[1] == 0x03 && rbuf[3] == 0 && rbuf[4] == 2) ? ATT_ALERT : ATT_REFUSED;
   } else if (judge_http && pi->kind == PROTO_HTTP && n >= 12 && memcmp(rbuf, "HTTP/1.", 7) == 0) {
-    int code = atoi((const char *)rbuf + 9);
+    int code = http_code(rbuf);
     if ((code >= 300 && code < 400) || code == 403) {
       /* The headers (and a 403's first lines) in full before judging. */
       while (n < rcap && n < 1536 && sock_wait_readable(up, 300) == 1) {
@@ -3428,7 +3451,8 @@ typedef struct {
   int answered;                          /* one came back from the far side */
   /* Where its datagrams went (not DNS), for the Connections list: the name
    * or address, the address replies come from, its row (conns). */
-  struct { char host[256]; uint16_t port; struct sockaddr_storage sa; int slot; } flow[UDP_FLOWS];
+  struct { char host[256]; uint16_t port; struct sockaddr_storage sa; int slot;
+           uint64_t t0; unsigned sent; int back, told; } flow[UDP_FLOWS];   /* for udp_mute */
   int nflow;
   /* Port 443 with QUIC turned off: 0 nothing sent there yet, 1 QUIC (its
    * Initial refused, the rest dropped), 2 not QUIC (a call's or a game's
@@ -3536,6 +3560,49 @@ static int sa_same(const struct sockaddr_storage *a, const struct sockaddr_stora
   return x->sin6_port == y->sin6_port && memcmp(&x->sin6_addr, &y->sin6_addr, sizeof(x->sin6_addr)) == 0;
 }
 
+/* A game or a call whose server never answers says nothing itself: it stays on
+ * its loading screen, and the log had not one line about it (a December 2026
+ * report: nothing told whether Roblox's game server had been reached). So once
+ * UDP_MUTE_SENT datagrams went to one destination over UDP_MUTE_MS and none
+ * came back, that is said ("udp_mute"): once per destination in ten minutes,
+ * and UDP_MUTE_BURST a minute in all (peer-to-peer programs try dead addresses
+ * all day). Not for the local network, where many a datagram wants no answer. */
+#define UDP_MUTE_MS     5000
+#define UDP_MUTE_SENT   5
+#define UDP_MUTE_AGAIN  600     /* seconds */
+#define UDP_MUTE_BURST  10
+static _Atomic uint64_t g_udp_mute_seen[64];   /* a destination's hash, and when (s) */
+static _Atomic uint64_t g_udp_mute_min;        /* the minute, and how many in it */
+
+static void udp_flow_new(udp_assoc *u, int k) {
+  u->flow[k].t0 = now_ms();
+  u->flow[k].sent = 1;
+  u->flow[k].back = u->flow[k].told = 0;
+}
+
+static void udp_mute_look(udp_assoc *u) {
+  uint64_t t = now_ms();
+  for (int i = 0; i < u->nflow; i++) {
+    if (u->flow[i].back || u->flow[i].told || u->flow[i].sent < UDP_MUTE_SENT || age_ms(t, u->flow[i].t0) < UDP_MUTE_MS) continue;
+    u->flow[i].told = 1;
+    int server = u->flow[i].sa.ss_family == 0;   /* through the user's own (udp_flow_up) */
+    if (!server && udp_dst_private(&u->flow[i].sa)) continue;
+    uint32_t h = 2166136261u;
+    for (const char *p = u->flow[i].host; *p; p++) h = (h ^ (uint8_t)*p) * 16777619u;
+    h = ((h ^ u->flow[i].port) * 16777619u) | 1u;
+    uint64_t s = t / 1000, was = atomic_load(&g_udp_mute_seen[h % 64]);
+    if ((uint32_t)(was >> 32) == h && s - (uint32_t)was < UDP_MUTE_AGAIN) continue;
+    uint64_t m = atomic_load(&g_udp_mute_min);
+    if ((m >> 8) != s / 60) m = (s / 60) << 8;
+    if ((m & 0xff) >= UDP_MUTE_BURST) continue;
+    /* Two of its flows (a game asks again from a new port) can look at once. */
+    if (!atomic_compare_exchange_strong(&g_udp_mute_seen[h % 64], &was, ((uint64_t)h << 32) | (uint32_t)s)) continue;
+    atomic_store(&g_udp_mute_min, m + 1);
+    engine_printf("{\"type\":\"udp_mute\",\"host\":\"%s\",\"port\":%u,\"sent\":%u,\"secs\":%u,\"server\":%d}\n",
+                  u->flow[i].host, (unsigned)u->flow[i].port, u->flow[i].sent, (unsigned)(age_ms(t, u->flow[i].t0) / 1000), server);
+  }
+}
+
 /* A datagram out to d (at `to`): counted under its name or address in the
  * Connections list, a row per destination while the association lives. */
 static void udp_flow_note(udp_assoc *u, const sudp_dst *d, const struct sockaddr_storage *to, size_t plen) {
@@ -3543,7 +3610,7 @@ static void udp_flow_note(udp_assoc *u, const sudp_dst *d, const struct sockaddr
   if (d->atyp == 3) snprintf(host, sizeof(host), "%s", d->host);
   else if (!sa_text(to, host, sizeof(host))) return;
   for (int i = 0; i < u->nflow; i++) {
-    if (u->flow[i].port == d->port && strcmp(u->flow[i].host, host) == 0) { conns_bytes(u->flow[i].slot, plen, 0); return; }
+    if (u->flow[i].port == d->port && strcmp(u->flow[i].host, host) == 0) { u->flow[i].sent++; conns_bytes(u->flow[i].slot, plen, 0); return; }
   }
   if (u->nflow >= UDP_FLOWS) return;
   int slot = conns_begin(host);
@@ -3555,12 +3622,13 @@ static void udp_flow_note(udp_assoc *u, const sudp_dst *d, const struct sockaddr
   u->flow[k].port = d->port;
   u->flow[k].sa = *to;
   u->flow[k].slot = slot;
+  udp_flow_new(u, k);
 }
 
 /* A datagram back from `from`: counted under the destination it answers. */
 static void udp_flow_back(udp_assoc *u, const struct sockaddr_storage *from, size_t n) {
   for (int i = 0; i < u->nflow; i++) {
-    if (sa_same(&u->flow[i].sa, from)) { conns_bytes(u->flow[i].slot, 0, n); return; }
+    if (sa_same(&u->flow[i].sa, from)) { u->flow[i].back = 1; conns_bytes(u->flow[i].slot, 0, n); return; }
   }
 }
 
@@ -3837,7 +3905,7 @@ static void udp_flow_up(udp_assoc *u, const sudp_dst *d, size_t plen) {
   char host[256];
   if (!sudp_text(d, host, sizeof(host))) return;
   for (int i = 0; i < u->nflow; i++) {
-    if (u->flow[i].port == d->port && strcmp(u->flow[i].host, host) == 0) { conns_bytes(u->flow[i].slot, plen, 0); return; }
+    if (u->flow[i].port == d->port && strcmp(u->flow[i].host, host) == 0) { u->flow[i].sent++; conns_bytes(u->flow[i].slot, plen, 0); return; }
   }
   if (u->nflow >= UDP_FLOWS) return;
   int slot = conns_begin(host);
@@ -3849,6 +3917,7 @@ static void udp_flow_up(udp_assoc *u, const sudp_dst *d, size_t plen) {
   u->flow[k].port = d->port;
   memset(&u->flow[k].sa, 0, sizeof(u->flow[k].sa));   /* never matches a direct reply */
   u->flow[k].slot = slot;
+  udp_flow_new(u, k);
 }
 
 /* A reply through the server: under the flow its header names, else (the
@@ -3859,11 +3928,11 @@ static void udp_flow_up_back(udp_assoc *u, const sudp_dst *src, size_t n) {
   if (!sudp_text(src, host, sizeof(host))) return;
   for (int i = 0; i < u->nflow; i++) {
     if (u->flow[i].sa.ss_family != 0 || u->flow[i].port != src->port) continue;
-    if (strcmp(u->flow[i].host, host) == 0) { conns_bytes(u->flow[i].slot, 0, n); return; }
+    if (strcmp(u->flow[i].host, host) == 0) { u->flow[i].back = 1; conns_bytes(u->flow[i].slot, 0, n); return; }
     if (any >= 0) many = 1;
     any = i;
   }
-  if (any >= 0 && !many) conns_bytes(u->flow[any].slot, 0, n);
+  if (any >= 0 && !many) { u->flow[any].back = 1; conns_bytes(u->flow[any].slot, 0, n); }
 }
 
 /* Datagrams back from the user's own server's relay, already headed with
@@ -4091,6 +4160,7 @@ static void udp_associate(sock_t client, const socks_req *rq) {
       int k = (int)recv(u.up_ctl, tmp, sizeof(tmp), 0);
       if (k == 0 || (k < 0 && sock_errno() != SE_INTR && sock_errno() != SE_WOULDBLOCK)) udp_up_close(&u);
     }
+    udp_mute_look(&u);
     /* The gate's flows have a limit of their own (udpgate.c). */
     if (age_ms(now_ms(), u.last) >= (!u.other ? UDP_DNS_IDLE_MS : u.answered || u.gate ? UDP_IDLE_MS : UDP_NEW_IDLE_MS)) break;
   }
@@ -4604,6 +4674,13 @@ static int osdns_follow(const char *host) {
   int follow = st == 1 || st == 2;
   mutex_lock(&g_osdns_mx);
   if (st == 0) g_osdns_slow_until = now_ms() + OSDNS_TTL_MS;   /* decided: ours, for a while */
+  /* Looked for anew: while the system was asked, others wrote here, this
+   * name's own second connection among them. */
+  slot = -1; oldest = 0;
+  for (int i = 0; i < OSDNS_SLOTS; i++) {
+    if (g_osdns[i].host[0] && strcmp(g_osdns[i].host, host) == 0) { slot = i; break; }
+    if (g_osdns[i].t < g_osdns[oldest].t) oldest = i;
+  }
   if (slot < 0) slot = oldest;
   snprintf(g_osdns[slot].host, sizeof(g_osdns[slot].host), "%s", host);
   g_osdns[slot].follow = follow;
@@ -5493,14 +5570,20 @@ static sock_t proxy_open(const proxy_ref *x, const char *host, uint16_t port) {
     int sent = sock_send_all(s, (const uint8_t *)req, (size_t)n, 0);
     memset(req, 0, sizeof(req));
     if (sent != 0) goto bad;
-    /* The answer's head, a byte at a time: nothing of the site's after it. */
+    /* The answer's head, a byte at a time: nothing of the site's after it.
+     * To its end, however many headers the proxy adds: what was left of them
+     * would be read as the site's first bytes. Only its start is kept. */
     size_t got = 0;
-    while (got < sizeof(b) - 1) {
-      if (recv_exact(s, b + got, 1) != 0) goto bad;
+    uint32_t tail = 0;
+    for (;;) {
+      uint8_t ch;
+      if (got >= 16384 || recv_exact(s, &ch, 1) != 0) goto bad;
+      if (got < sizeof(b) - 1) b[got] = ch;
       got++;
-      if (got >= 4 && !memcmp(b + got - 4, "\r\n\r\n", 4)) break;
+      tail = (tail << 8) | ch;
+      if (tail == 0x0d0a0d0au) break;
     }
-    b[got] = 0;
+    b[got < sizeof(b) - 1 ? got : sizeof(b) - 1] = 0;
     int code = 0;
     if (sscanf((const char *)b, "HTTP/1.%*d %d", &code) != 1) goto bad;
     if (code == 407) { proxy_report(x, "asks for a user name and password", host); goto quiet; }
@@ -6127,11 +6210,16 @@ static int via_fallback(sock_t client, socks_req *rq, const char *again) {
  * Now a request without a body keeps its server connection: the engine reads
  * each answer to its end (Content-Length, chunks, or nothing at all for HEAD,
  * 204 and 304) and hands the client's next request for the same site to the
- * same connection, with the technique the first one went out with. Anything
- * it cannot follow like that (a request with a body, one for another site,
- * the server closing in between) is handed back to the engine as a new
- * connection of its own (http_ka_handoff), so nothing changes for it. */
+ * same connection, with the technique the first one went out with. A request
+ * it cannot follow like that (one with a body, one for another site) is left
+ * unread, and the client's connection starts over with it (handle), the old
+ * server connection closed: a browser that keeps one connection to its proxy
+ * for every plain site it visits goes on like that for hours. Up to 2.7.20
+ * each such change opened a connection of the engine to itself, inside the
+ * one before, all kept open to the end. That way (http_ka_handoff) is left
+ * for what was read already: the server closing as a request went out. */
 #define KA_IDLE_MS   120000   /* the client's next request, at most this long */
+#define KA_HEAD_MS   3000     /* ... and the rest of its head, once it began */
 #define KA_REPLY_MS  300000   /* a server that says nothing for this long is gone */
 
 /* watch: the other side, which leaving ends the wait (a download the user
@@ -6242,7 +6330,7 @@ static int ka_reply(kbuf *S, sock_t client, int head_req) {
     first = 0;
     const char *h = (const char *)S->b + S->off;
     if (hl < 12 || memcmp(h, "HTTP/1.", 7) != 0) return -1;
-    int code = atoi(h + 9);
+    int code = http_code((const uint8_t *)h);
     int keep = h[7] == '1';
     const char *ve, *v;
     if ((v = ka_header(h, hl, "connection", &ve))) {
@@ -6258,7 +6346,10 @@ static int ka_reply(kbuf *S, sock_t client, int head_req) {
       while (v < ve && (*v == ' ' || *v == '\t')) v++;
       if (v < ve && *v >= '0' && *v <= '9') {
         has_len = 1;
-        while (v < ve && *v >= '0' && *v <= '9') { clen = clen * 10 + (uint64_t)(*v - '0'); v++; }
+        while (v < ve && *v >= '0' && *v <= '9') {
+          if (clen > (UINT64_MAX >> 8)) return -1;   /* no such length */
+          clen = clen * 10 + (uint64_t)(*v - '0'); v++;
+        }
       }
     }
     if (ka_send_down(client, S->b + S->off, hl) != 0) return -1;
@@ -6271,8 +6362,10 @@ static int ka_reply(kbuf *S, sock_t client, int head_req) {
       for (;;) {
         if (ka_line(S, client, line, sizeof(line)) != 0) return -1;
         char *e;
+        /* Hexadecimal digits at once: strtoull would take a sign, too. */
+        if (!isxdigit((unsigned char)line[0])) return -1;
         unsigned long long sz = strtoull(line, &e, 16);
-        if (e == line) return -1;
+        if (sz > (UINT64_MAX >> 8)) return -1;
         if (sz == 0) break;
         if (ka_copy(S, client, (uint64_t)sz + 2) != 0) return -1;
       }
@@ -6297,9 +6390,29 @@ static int ka_reply(kbuf *S, sock_t client, int head_req) {
   }
 }
 
-/* A request this connection cannot carry: the engine takes it as a new
- * connection of its own, through its own port, and this one only passes the
- * bytes on from here. */
+/* The client's next request, looked at but left where it is: its head's
+ * length, 0 when the client left or sent nothing, -1 when no whole head came
+ * (some systems show only the first piece of what is there): b then holds the
+ * *got bytes there were. */
+static int ka_peek_head(sock_t c, uint8_t *b, int cap, int *got) {
+  *got = 0;
+  if (sock_wait_readable(c, KA_IDLE_MS) != 1) return 0;
+  uint64_t t0 = now_ms();
+  for (;;) {
+    int n = recv(c, (char *)b, cap, MSG_PEEK);
+    if (n <= 0) return 0;
+    *got = n;
+    kbuf k = { c, b, n, 0, cap, SOCK_INVALID };
+    int hl = kb_head_len(&k);
+    if (hl) return hl;
+    if (n >= cap || age_ms(now_ms(), t0) > KA_HEAD_MS) return -1;
+    sleep_ms(10);
+  }
+}
+
+/* A request this connection cannot carry, its bytes read already: the engine
+ * takes it as a new connection of its own, through its own port, and this one
+ * only passes the bytes on from here. */
 static void http_ka_handoff(sock_t client, const uint8_t *a, int an, const uint8_t *b, int bn) {
   struct sockaddr_in sa; socklen_t sl = sizeof(sa);
   memset(&sa, 0, sizeof(sa));
@@ -6316,13 +6429,15 @@ static void http_ka_handoff(sock_t client, const uint8_t *a, int an, const uint8
 /* After the first answer (whose start, rlen bytes, is in rbuf): the client's
  * next requests on the same connection (see "plain http:// requests on one
  * server connection"). first is the request that went out, for whether it
- * was a HEAD. */
-static void http_keepalive(sock_t client, sock_t up, int fam, int cand, const uint8_t *first, int flen,
-                           uint8_t *rbuf, int rlen, const char *host, uint16_t port) {
+ * was a HEAD. 1: the client's next request waits unread, for a connection of
+ * its own; 0: this one is over. */
+static int http_keepalive(sock_t client, sock_t up, int fam, int cand, const uint8_t *first, int flen,
+                          uint8_t *rbuf, int rlen, const char *host, uint16_t port) {
   kbuf S = { up, (uint8_t *)malloc(RELAY_BUF), 0, 0, RELAY_BUF, client };
-  kbuf C = { client, (uint8_t *)malloc(HTTP_HEAD_MAX + 1), 0, 0, HTTP_HEAD_MAX, SOCK_INVALID };
+  uint8_t *C = (uint8_t *)malloc(HTTP_HEAD_MAX + 1);
   char *out = (char *)malloc(HTTP_HEAD_MAX + 512);
-  if (!S.b || !C.b || !out) goto end;
+  int next = 0;
+  if (!S.b || !C || !out) goto end;
   if (rlen > 0) { memcpy(S.b, rbuf, (size_t)rlen); S.len = rlen; }
   int head_req = flen >= 5 && memcmp(first, "HEAD ", 5) == 0;
   conns_sockets(t_conn, client, up);
@@ -6336,11 +6451,13 @@ static void http_keepalive(sock_t client, sock_t up, int fam, int cand, const ui
     }
     if (r != 0) break;
     /* The client's next request. */
-    int hl;
-    while ((hl = kb_head_len(&C)) == 0) {
-      if (C.len - C.off >= C.cap || kb_fill(&C, KA_IDLE_MS) != 1) goto end;
+    int got = 0, hl = ka_peek_head(client, C, HTTP_HEAD_MAX, &got);
+    if (hl == 0) goto end;
+    if (hl < 0) {
+      if (recv_exact(client, C, got) == 0) http_ka_handoff(client, C, got, NULL, 0);
+      goto end;
     }
-    const char *raw = (const char *)C.b + C.off;
+    const char *raw = (const char *)C;
     char h2[sizeof(((socks_req *)0)->host)];
     uint16_t p2 = 0;
     int ka2 = 0;
@@ -6358,36 +6475,36 @@ static void http_keepalive(sock_t client, sock_t up, int fam, int cand, const ui
       proto_inspect((const uint8_t *)out, (size_t)len, &pi);
       if (attempt_send(up, fam, (uint8_t *)out, HTTP_HEAD_MAX + 512, len, &pi, cand) == 0) {
         conns_bytes(t_conn, (uint64_t)len, 0);
-        int hr = len >= 5 && memcmp(out, "HEAD ", 5) == 0;
-        /* Kept until the answer starts, for a server that closed meanwhile. */
-        uint8_t *keep = (uint8_t *)malloc((size_t)hl);
-        if (keep) memcpy(keep, raw, (size_t)hl);
-        C.off += hl;
-        int kl = hl;
-        head_req = hr;
+        head_req = len >= 5 && memcmp(out, "HEAD ", 5) == 0;
+        /* Taken in now, so that the client leaving is seen while the server
+         * thinks; kept in C until the answer starts. */
+        if (recv_exact(client, C, hl) != 0) goto end;
         /* The answer's first bytes, or the server gone: then the request
          * goes the other way, as nothing of it was answered. */
         if (S.off == S.len) {
           int fr = kb_fill(&S, KA_REPLY_MS);
           if (fr != 1) {
-            if (fr == 0 && keep) http_ka_handoff(client, keep, kl, C.b + C.off, C.len - C.off);
-            free(keep);
+            if (fr == 0) { conns_sockets(t_conn, client, SOCK_INVALID); http_ka_handoff(client, C, hl, NULL, 0); }
             goto end;
           }
         }
-        free(keep);
         continue;
       }
     }
-    /* Another site, a body, or not sent: the engine takes it from here. */
-    http_ka_handoff(client, C.b + C.off, C.len - C.off, NULL, 0);
+    /* Another site, a body, or not sent: a connection of its own from here. */
+    next = 1;
     goto end;
   }
 end:
-  free(S.b); free(C.b); free(out);
+  conns_sockets(t_conn, client, SOCK_INVALID);
+  free(S.b); free(C); free(out);
+  return next;
 }
 
-static void handle(sock_t client) {
+/* One request's way (a tunnel's whole life, or a plain http:// proxy
+ * connection as long as it stays with one site). 1: the client's connection
+ * goes on with another request, unread; 0: it is closed. */
+static int handle_one(sock_t client) {
   atomic_fetch_add(&g_stats.conns_total, 1);
   atomic_fetch_add(&g_stats.conns_active, 1);
 
@@ -6402,6 +6519,7 @@ static void handle(sock_t client) {
   int kin = 0;  /* ... at another server of the name's site (see "a site's other servers") */
   int cdn_near = 0; /* ... to a CDN's copy it gives (see "a CDN's nearest copy"); not "near": a macro on Windows */
   dial_info di;
+  int next = 0;
   uint64_t waiting = 0;   /* the first payload went out and is still unanswered */
 
   sock_set_timeouts(client, 30000);
@@ -6795,7 +6913,9 @@ static void handle(sock_t client) {
           cur.s = up; up = SOCK_INVALID;   /* owned by the ladder from here on */
         } else {
           /* Anything the client sent meanwhile belongs in the replay. */
-          while (flen < RELAY_BUF && sock_wait_readable(client, 0) == 1) {
+          /* (A plain request without a body is whole: what follows it is the
+           * next one, for http_keepalive, not a part of this.) */
+          while (!(rq.ver == 2 && rq.ka) && flen < RELAY_BUF && sock_wait_readable(client, 0) == 1) {
             int n = recv(client, (char *)first + flen, RELAY_BUF - flen, 0);
             if (n <= 0) break;
             flen += n;
@@ -7101,7 +7221,7 @@ static void handle(sock_t client) {
   /* How it went out, for the Connections list (Tor is said where it is used). */
   if (used_cand != ATT_PLAIN && used_cand >= 0) conns_route(t_conn, CONN_TECHNIQUE);
   if (rq.ver == 2 && rq.ka && !(watch_tls && cut_key[0]) && raw_done) {
-    http_keepalive(client, up, fam, used_cand, first, flen, rbuf, rlen, rq.host, rq.port);
+    next = http_keepalive(client, up, fam, used_cand, first, flen, rbuf, rlen, rq.host, rq.port);
     goto done;
   }
   if (rlen > 0) {
@@ -7158,7 +7278,13 @@ done:
   if (up != SOCK_INVALID) sock_close(up);
   free(first); free(work); free(rbuf); free(rq.head);
   atomic_fetch_sub(&g_stats.conns_active, 1);
+  if (next && g_running) return 1;
   sock_close_graceful(client);
+  return 0;
+}
+
+static void handle(sock_t client) {
+  while (handle_one(client)) {}
 }
 
 /* The connection's socket travels as the thread's argument itself: nothing

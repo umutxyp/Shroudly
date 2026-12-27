@@ -14,6 +14,7 @@
   #include <io.h>
 #else
   #include <fcntl.h>
+  #include <sys/stat.h>
 #endif
 
 static char g_stop_path[1100];
@@ -56,11 +57,35 @@ int sup_redirect_output(const char *status_file) {
   return 0;
 }
 
+#ifndef _WIN32
+#ifndef O_CLOEXEC
+#define O_CLOEXEC 0
+#endif
+/* A control file, opened by root in a folder of the unprivileged user: a
+ * plain file and nothing else. A pipe or a device put there under its name
+ * would hold the watchdog at open() for good, and with it the stop request,
+ * the look after the app and the network rules' removal. */
+static FILE *open_control(const char *p) {
+  int fd = open(p, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
+  if (fd < 0) return NULL;
+  struct stat st;
+  FILE *f = fstat(fd, &st) == 0 && S_ISREG(st.st_mode) ? fdopen(fd, "rb") : NULL;
+  if (!f) close(fd);
+  return f;
+}
+#endif
+
 static int file_exists(const char *p) {
+#ifndef _WIN32
+  /* There, and a plain file: it need not be readable. */
+  struct stat st;
+  return lstat(p, &st) == 0 && S_ISREG(st.st_mode);
+#else
   FILE *f = fopen_utf8(p, "rb");
   if (!f) return 0;
   fclose(f);
   return 1;
+#endif
 }
 
 static int parent_alive(long pid) {
@@ -102,10 +127,8 @@ static void escalate_poll(void) {
   FILE *f = fopen_utf8(g_esc_path, "rb");
   if (!f) return;
 #else
-  int fd = open(g_esc_path, O_RDONLY | O_NOFOLLOW);
-  if (fd < 0) return;
-  FILE *f = fdopen(fd, "rb");
-  if (!f) { close(fd); return; }
+  FILE *f = open_control(g_esc_path);
+  if (!f) return;
 #endif
   char buf[4096];
   if (fseek(f, g_esc_off, SEEK_SET) == 0) {
@@ -126,9 +149,7 @@ static void udpgate_poll(void) {
 #ifdef _WIN32
   FILE *f = fopen_utf8(g_ugate_path, "rb");
 #else
-  int fd = open(g_ugate_path, O_RDONLY | O_NOFOLLOW);
-  FILE *f = fd >= 0 ? fdopen(fd, "rb") : NULL;
-  if (fd >= 0 && !f) close(fd);
+  FILE *f = open_control(g_ugate_path);
 #endif
   if (f) {
     size_t r = fread(buf, 1, sizeof(buf), f);

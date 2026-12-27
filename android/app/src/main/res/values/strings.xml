@@ -426,7 +426,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Fixed: a game could stay on its loading screen while joining.\nFixed: after a long time on, protection could end by itself.\nUpdates, what\'s new and announcements now come as a box in the middle of the screen, with the buttons always in sight in every language.\n“Copy logs” is at the top of the Logs page now, and copies all we need to help you.\nWhile the map moves, only the countries in view are drawn: lighter for weaker phones and TVs.\nA version that can no longer be used says so and stays off until it is updated; your settings are kept.</string>
+    <string name="whatsNewAndroid">Fixed: with “Only listed sites”, a site now brings its whole service. roblox.com now covers rbxcdn.com too, where Roblox keeps its files.\nYour own server: A connection whose server is gone ends by itself, so the app can connect again.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
     <string name="youAreIn">You are here</string>

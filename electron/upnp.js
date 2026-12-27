@@ -35,11 +35,12 @@ for (const [a, n] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127
 const PRIVATE6 = new net.BlockList();
 for (const [a, n] of [['::', 127], ['fc00::', 7], ['fe80::', 10], ['ff00::', 8]]) PRIVATE6.addSubnet(a, n, 'ipv6');
 
-/* The IPv4 address inside an IPv4-mapped IPv6 one (::ffff:a.b.c.d), or null. */
+/* The IPv4 address inside an IPv4-mapped IPv6 one (::ffff:a.b.c.d) or one
+ * behind a NAT64 gateway (64:ff9b::a.b.c.d), or null. */
 function mappedV4(ip) {
   let h;
   try { h = new URL(`http://[${ip}]/`).hostname.slice(1, -1).toLowerCase(); } catch { return null; }
-  const m = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(h);
+  const m = /^(?:::ffff|64:ff9b:):([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(h);
   if (!m) return null;
   const a = parseInt(m[1], 16);
   const b = parseInt(m[2], 16);
@@ -55,6 +56,21 @@ function privateAddress(ip) {
   return true;
 }
 
+/* A device's address as an http:// URL names it: one on the local network,
+ * never this computer itself. Whoever answers a search on the network writes
+ * these URLs, and Shroudly asks them. `known`: a host it already talks to. */
+const HERE4 = new net.BlockList();
+for (const [a, n] of [['0.0.0.0', 8], ['127.0.0.0', 8], ['224.0.0.0', 3]]) HERE4.addSubnet(a, n, 'ipv4');
+function deviceUrl(url, known = null, base = undefined) {
+  let u;
+  try { u = new URL(url, base); } catch { return null; }
+  if (u.protocol !== 'http:') return null;
+  const h = u.hostname.replace(/^\[|\]$/g, '');
+  if (known && h === known) return u.toString();
+  if (net.isIPv4(h)) return !HERE4.check(h, 'ipv4') && privateAddress(h) ? u.toString() : null;
+  return net.isIPv6(h) && /^f[cde]/i.test(h) ? u.toString() : null;
+}
+
 /* The routers that answer an SSDP search: their description URLs. */
 function discover({ timeout = 2500 } = {}) {
   return new Promise((resolve) => {
@@ -63,9 +79,11 @@ function discover({ timeout = 2500 } = {}) {
     try { sock = dgram.createSocket({ type: 'udp4', reuseAddr: true }); } catch { resolve([]); return; }
     const done = () => { try { sock.close(); } catch {} resolve([...found]); };
     sock.on('error', done);
-    sock.on('message', (msg) => {
+    sock.on('message', (msg, from) => {
       const m = /^location:\s*(\S+)/im.exec(msg.toString('latin1'));
-      if (m && /^http:\/\//i.test(m[1])) found.add(m[1]);
+      const sender = from && net.isIPv4(from.address) && !HERE4.check(from.address, 'ipv4') ? from.address : null;
+      const url = m && deviceUrl(m[1], sender);
+      if (url) found.add(url);
     });
     sock.bind(0, () => {
       for (const st of ['urn:schemas-upnp-org:device:InternetGatewayDevice:1', 'urn:schemas-upnp-org:device:InternetGatewayDevice:2']) {
@@ -105,7 +123,9 @@ async function service(location) {
     const m = /<controlURL>\s*([^<\s]+)\s*<\/controlURL>/.exec(r.body.slice(at, end < 0 ? undefined : end));
     if (!m) continue;
     const base = (/<URLBase>\s*([^<\s]+)\s*<\/URLBase>/.exec(r.body) || [])[1] || location;
-    return { control: new URL(m[1], base).toString(), service: type, local: (r.local || '').replace(/^::ffff:/, '') };
+    const control = deviceUrl(m[1], new URL(location).hostname, base);
+    if (!control) continue;
+    return { control, service: type, local: (r.local || '').replace(/^::ffff:/, '') };
   }
   return null;
 }
@@ -168,4 +188,4 @@ async function unmap(m) {
   try { await soap(m.svc, 'DeletePortMapping', { NewRemoteHost: '', NewExternalPort: m.port, NewProtocol: 'TCP' }); } catch {}
 }
 
-module.exports = { map, unmap, discover, privateAddress };
+module.exports = { map, unmap, discover, privateAddress, deviceUrl };

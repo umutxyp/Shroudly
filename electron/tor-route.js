@@ -60,6 +60,7 @@ function torDir(platform = process.platform, arch = process.arch) {
 }
 
 const { withStore } = require('./bridge-store');
+const { privateAddress } = require('./upnp');
 
 function files(dir, platform = process.platform) {
   const exe = platform === 'win32' ? '.exe' : '';
@@ -109,13 +110,8 @@ function webtunnelHost(line) {
 /* Only an address on the internet is dialled: never a private, loopback or
  * block-page range (10.10.34.35 is one). */
 function publicAddr(a) {
-  if (net.isIPv4(a)) {
-    const [x, y] = a.split('.').map(Number);
-    return !(x === 0 || x === 10 || x === 127 || x >= 224 || (x === 100 && y >= 64 && y < 128) || (x === 169 && y === 254)
-      || (x === 172 && y >= 16 && y < 32) || (x === 192 && y === 168) || (x === 198 && (y === 18 || y === 19)));
-  }
-  if (net.isIPv6(a)) { const l = a.toLowerCase(); return !(l === '::' || l === '::1' || /^f[cd]/.test(l) || /^fe[89ab]/.test(l) || /^ff/.test(l) || l.startsWith('2001:db8')); }
-  return false;
+  // (2001:db8::/32 is for documents: no server is there.)
+  return net.isIP(a) !== 0 && !privateAddress(a) && !/^2001:0?db8:/i.test(a);
 }
 function pinWebtunnel(line, pins) {
   const w = webtunnelHost(line);

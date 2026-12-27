@@ -387,17 +387,74 @@ static void test_xlate(void) {
   uint32_t a;
   a = 1005; CHECK(tcpdpi_xlate_in(da, sa, dp, sp, &a, T) == 1 && a == 1000);
   a = 2005; CHECK(tcpdpi_xlate_in(da, sa, dp, sp, &a, T) == 1 && a == 2000);
-  a = 1004; CHECK(tcpdpi_xlate_in(da, sa, dp, sp, &a, T) == 0 && a == 1004);   /* not yet past the growth */
+  a = 1004; CHECK(tcpdpi_xlate_in(da, sa, dp, sp, &a, T) == 1 && a == 1000);   /* inside the growth: nothing past it yet */
+  a = 1000; CHECK(tcpdpi_xlate_in(da, sa, dp, sp, &a, T) == 0 && a == 1000);
+  a = 900;  CHECK(tcpdpi_xlate_in(da, sa, dp, sp, &a, T) == 0 && a == 900);
   /* the sequence space wraps */
   CHECK(tcpdpi_xlate_begin(sa, da, 0x2222, dp, 0xfffffff0u, 5, T) == 1);
   s = 0x00000003u; CHECK(tcpdpi_xlate_out(sa, da, 0x2222, dp, &s, T) == 1 && s == 0x00000008u);
   /* closing a connection forgets it */
+  /* the server's selective acknowledgements come back too: an MSS-like option
+   * before, two blocks (one past the growth, one that starts at it) */
+  {
+    uint8_t h[60]; memset(h, 0, sizeof h);
+    h[20] = 1; h[21] = 1; h[22] = 5; h[23] = 18;
+    wr32(h + 24, 3005); wr32(h + 28, 4005);
+    wr32(h + 32, 1002); wr32(h + 36, 1505);
+    CHECK(tcpdpi_xlate_sack(da, sa, dp, sp, h, 44) == 1);
+    CHECK(rd32(h + 24) == 3000 && rd32(h + 28) == 4000);
+    CHECK(rd32(h + 32) == 1000 && rd32(h + 36) == 1500);
+    /* before the growth: unchanged; another connection: unchanged */
+    wr32(h + 24, 500); wr32(h + 28, 1000); wr32(h + 32, 600); wr32(h + 36, 700);
+    CHECK(tcpdpi_xlate_sack(da, sa, dp, sp, h, 44) == 0 && rd32(h + 24) == 500 && rd32(h + 28) == 1000);
+    wr32(h + 24, 3005); wr32(h + 28, 4005);
+    CHECK(tcpdpi_xlate_sack(da, sa, dp, 0x1111, h, 44) == 0 && rd32(h + 24) == 3005);
+    /* no options, a cut option, a zero length, the end marker: never read past */
+    CHECK(tcpdpi_xlate_sack(da, sa, dp, sp, h, 20) == 0);
+    h[20] = 5; h[21] = 34; CHECK(tcpdpi_xlate_sack(da, sa, dp, sp, h, 44) == 0);
+    h[21] = 0; CHECK(tcpdpi_xlate_sack(da, sa, dp, sp, h, 44) == 0);
+    h[20] = 0; h[21] = 1; h[22] = 5; h[23] = 18; CHECK(tcpdpi_xlate_sack(da, sa, dp, sp, h, 44) == 0);
+    h[20] = 1; h[22] = 1; h[23] = 5; CHECK(tcpdpi_xlate_sack(da, sa, dp, sp, h, 24) == 0);
+  }
+
+  /* closing: the client's FIN first. The server still sends a long answer, and
+   * the client's last bytes go out again: both stay shifted. */
+  tcpdpi_xlate_fin(sa, da, sp, dp, 1, T);
+  s = 2000; CHECK(tcpdpi_xlate_out(sa, da, sp, dp, &s, T + 100) == 1 && s == 2005);
+  for (uint64_t t = T; t < T + 10 * TCPDPI_XLATE_FIN_MS; t += TCPDPI_XLATE_FIN_MS - 1) {
+    a = 2006; CHECK(tcpdpi_xlate_in(da, sa, dp, sp, &a, t) == 1 && a == 2001);
+  }
+  {
+    uint64_t t = T + 20 * TCPDPI_XLATE_FIN_MS;
+    CHECK(tcpdpi_xlate_begin(sa, da, sp, dp, 1000, 5, t) == 1);   /* taken anew: open again */
+    s = 1000; CHECK(tcpdpi_xlate_out(sa, da, sp, dp, &s, t) == 1);
+    CHECK(tcpdpi_xlate_live(t + 2 * TCPDPI_XLATE_FIN_MS) >= 1);
+    s = 1100; CHECK(tcpdpi_xlate_out(sa, da, sp, dp, &s, t + 2 * TCPDPI_XLATE_FIN_MS) == 1 && s == 1105);
+    /* both FINs seen: a few seconds more, then forgotten */
+    tcpdpi_xlate_fin(sa, da, sp, dp, 1, t); tcpdpi_xlate_fin(sa, da, sp, dp, 0, t);
+    a = 1106; CHECK(tcpdpi_xlate_in(da, sa, dp, sp, &a, t + TCPDPI_XLATE_DONE_MS) == 1 && a == 1101);
+    a = 1106; CHECK(tcpdpi_xlate_in(da, sa, dp, sp, &a, t + 3 * TCPDPI_XLATE_DONE_MS) == 0 && a == 1106);
+    CHECK(tcpdpi_xlate_has(sa, da, sp, dp) == 0);
+    /* a new connection on a closing one's ports, its SYN not seen: its
+     * sequence is far away, so it is never shifted */
+    CHECK(tcpdpi_xlate_begin(sa, da, sp, dp, 1000, 5, t) == 1);
+    tcpdpi_xlate_fin(sa, da, sp, dp, 0, t);
+    s = 0x70000000u; CHECK(tcpdpi_xlate_out(sa, da, sp, dp, &s, t + 1) == 0 && s == 0x70000000u);
+    CHECK(tcpdpi_xlate_has(sa, da, sp, dp) == 0);
+    CHECK(tcpdpi_xlate_begin(sa, da, sp, dp, 1000, 5, T) == 1);
+  }
+
   tcpdpi_xlate_end(sa, da, sp, dp);
   s = 2000; CHECK(tcpdpi_xlate_out(sa, da, sp, dp, &s, T) == 0 && s == 2000);
   /* a full table of live connections refuses a new one, never corrupts one */
   tcpdpi_xlate_reset();
   for (int i = 0; i < TCPDPI_XLATE_CAP; i++) CHECK(tcpdpi_xlate_begin((uint32_t)(0x0a000000u + i), da, sp, dp, 100, 5, T) == 1);
   CHECK(tcpdpi_xlate_live(T) == TCPDPI_XLATE_CAP);
+  CHECK(tcpdpi_xlate_begin(0xdeadbeef, da, sp, dp, 100, 5, T) == 0);
+  /* one that is closing makes room for a new connection */
+  tcpdpi_xlate_fin(0x0a000007u, da, sp, dp, 1, T);
+  CHECK(tcpdpi_xlate_begin(0xdeadbeee, da, sp, dp, 100, 5, T) == 1);
+  CHECK(tcpdpi_xlate_has(0x0a000007u, da, sp, dp) == 0 && tcpdpi_xlate_has(0x0a000008u, da, sp, dp) == 1);
   CHECK(tcpdpi_xlate_begin(0xdeadbeef, da, sp, dp, 100, 5, T) == 0);
   /* once the live ones age out, there is room again */
   CHECK(tcpdpi_xlate_begin(0xdeadbeef, da, sp, dp, 100, 5, T + TCPDPI_XLATE_TTL_MS + 1) == 1);
@@ -654,7 +711,152 @@ static void test_strong(void) {
   CHECK(tcpdpi_build_strong4(segs, TCPDPI_STRONG_SEGS, &ns, &ts, t, 20, t + 20, 32, 1, seq, 64, huge, 1700, decoy, 520, 3, 2) == 0);
 }
 
+/* A ClientHello-shaped record of n bytes, numbered so that a byte out of
+ * place is seen. */
+static void mk_hello(uint8_t *b, int n) {
+  for (int i = 0; i < n; i++) b[i] = (uint8_t)(i * 7 + (i >> 8) * 13 + 1);
+  b[0] = 0x16; b[1] = 3; b[2] = 1; wr16(b + 3, (uint16_t)(n - 5));
+  b[5] = 1; b[6] = 0; wr16(b + 7, (uint16_t)(n - 9));
+}
+
+/* First segments larger than a packet. */
+static void test_big(void) {
+  static tcpdpi_seg segs[TCPDPI_BIG_SEGS];
+  static uint8_t real[TCPDPI_BIG_MAX + 1], got[TCPDPI_BIG_MAX + 16];
+  uint8_t tmpl[40]; mk_hdr(tmpl, 50000, 443, 0x19 /* FIN PSH ACK */, 0);
+  const int sizes[] = { 1461, 1750, 2720, 2721, 4000, TCPDPI_BIG_MAX };
+  for (unsigned z = 0; z < sizeof sizes / sizeof *sizes; z++) {
+    int n = sizes[z], ns = 0;
+    mk_hello(real, n);
+    for (int rev = 0; rev < 2; rev++) for (int rec = 0; rec < 2; rec++) {
+      int cuts[2] = { n - 40, n - 30 };       /* a name near the end, in the second packet */
+      if (rec && rev) continue;
+      CHECK(tcpdpi_build_big4(segs, TCPDPI_BIG_SEGS, &ns, tmpl, 20, tmpl + 20, 20, 9, 5000, 64, real, n, cuts, 2, rec ? cuts[1] : 0, rev) == 1);
+      memset(got, 0, sizeof got);
+      int sum = 0, fins = 0, want = n + (rec ? 5 : 0);
+      for (int i = 0; i < ns; i++) {
+        int off = (int)(rd32(segs[i].data + 24) - 5000), l = segs[i].len - 40;
+        CHECK(l > 0 && l <= TCPDPI_BIG_CHUNK && segs[i].len <= 1500 && off >= 0 && off + l <= want);
+        CHECK(ip_csum_ok(segs[i].data, 20) && tcp_csum_ok(segs[i].data, segs[i].len, 20));
+        if (segs[i].data[33] & 1) { fins++; CHECK(off + l == want); }   /* the FIN on the last bytes only */
+        memcpy(got + off, segs[i].data + 40, (size_t)l); sum += l;
+      }
+      CHECK(sum == want && fins == 1);
+      CHECK(rev ? rd32(segs[ns - 1].data + 24) == 5000 : rd32(segs[0].data + 24) == 5000);
+      if (!rec) CHECK(!memcmp(got, real, (size_t)n));
+      else {
+        int k = cuts[1] - 5;
+        CHECK(rd16(got + 3) == k && !memcmp(got + 5, real + 5, (size_t)k));
+        CHECK(got[5 + k] == 0x16 && rd16(got + 5 + k + 3) == n - 5 - k && !memcmp(got + 10 + k, real + 5 + k, (size_t)(n - 5 - k)));
+      }
+    }
+    CHECK(tcpdpi_build_big_decoy4(segs, TCPDPI_BIG_SEGS, &ns, tmpl, 20, tmpl + 20, 20, 9, 5000, 4, real, n) == 1);
+    for (int i = 0; i < ns; i++)
+      CHECK(segs[i].data[8] == 4 && segs[i].is_fake && !(segs[i].data[33] & 1) && !tcp_csum_ok(segs[i].data, segs[i].len, 20) && segs[i].len <= 1500);
+  }
+  int ns = 0, bad[2] = { 30, 30 };
+  CHECK(tcpdpi_build_big4(segs, TCPDPI_BIG_SEGS, &ns, tmpl, 20, tmpl + 20, 20, 9, 1, 64, real, TCPDPI_BIG_MAX + 1, NULL, 0, 0, 0) == 0);
+  CHECK(tcpdpi_build_big4(segs, TCPDPI_BIG_SEGS, &ns, tmpl, 20, tmpl + 20, 20, 9, 1, 64, real, 2000, bad, 2, 0, 0) == 0);
+  CHECK(tcpdpi_build_big4(segs, 1, &ns, tmpl, 20, tmpl + 20, 20, 9, 1, 64, real, 2000, NULL, 0, 0, 0) == 0);   /* no room */
+  /* The FIN of a small one too: the last part alone. */
+  mk_hello(real, 400);
+  int cuts[2] = { 100, 200 };
+  CHECK(tcpdpi_build_multisplit4(segs, &ns, tmpl, 20, tmpl + 20, 20, 1, 1, 64, real, 400, cuts, 2, 0) == 1 && ns == 3);
+  CHECK(!(segs[0].data[33] & 1) && !(segs[1].data[33] & 1) && (segs[2].data[33] & 1) && tcp_csum_ok(segs[0].data, segs[0].len, 20));
+  CHECK(tcpdpi_build_tlsrec_pair(segs, &ns, tmpl, 20, tmpl + 20, 20, 1, 1, 64, real, 400, 200) == 1);
+  CHECK(!(segs[0].data[33] & 1) && (segs[1].data[33] & 1));
+}
+
+/* A whole grown connection, with packets lost: the client's own TCP (it knows
+ * nothing of the split) sends, sends again from what was acknowledged, in
+ * pieces of any size; the server keeps what arrives. Every byte that reaches
+ * the server must be the right one for its place, every acknowledgement and
+ * selective one must name only bytes the server really has, and in the end
+ * all of it is there. */
+static uint32_t g_rnd = 1;
+static uint32_t rnd(uint32_t n) { g_rnd = g_rnd * 1103515245u + 12345u; return (g_rnd >> 8) % n; }
+
+static void test_grown_lossy(void) {
+  static uint8_t orig[9000], want[9100], have[9100], out[TCPDPI_BIG_MAX];
+  static tcpdpi_seg segs[TCPDPI_BIG_SEGS];
+  uint32_t sa = 0x0100000a, da = 0x02020202; uint16_t sp = 0x3930, dp = 0xbb01;
+  int again = 0, wrong = 0, stuck = 0, cutloss = 0;
+  tcpdpi_xlate_reset();
+  for (int run = 0; run < 3000; run++) {
+    g_rnd = (uint32_t)run * 2654435761u + 7u;
+    int L = 200 + (int)rnd(1900), D = (int)rnd(5000), n = L + D, mss = 500 + (int)rnd(961);
+    int cut = 6 + (int)rnd((uint32_t)(L - 7)), k = cut - 5;
+    uint32_t isn = rnd(2) ? 0xffffff00u + rnd(200) : rnd(0xffffff) * 251u;
+    uint8_t tmpl[40]; mk_hdr(tmpl, 50000, 443, 0x18, isn);
+    mk_hello(orig, L);
+    for (int i = L; i < n; i++) orig[i] = (uint8_t)(i * 3 + 5);
+    memcpy(want, orig, (size_t)cut); wr16(want + 3, (uint16_t)k);
+    want[cut] = 0x16; want[cut + 1] = 3; want[cut + 2] = 1; wr16(want + cut + 3, (uint16_t)(L - 5 - k));
+    memcpy(want + cut + 5, orig + cut, (size_t)(n - cut));
+    memset(have, 0, sizeof have);
+    int una = 0, sent = 0, lossy = (int)rnd(60), steps = 0, grown = 0;
+    uint64_t T = 1000;
+    while (una < n && steps++ < 4000) {
+      T += 10;
+      /* What the client sends: something new, or again from what is not acknowledged. */
+      int start = sent < n && (sent == una || rnd(2)) ? sent : una;
+      int len = start == 0 && !sent ? (rnd(2) ? L : (L < mss ? L : mss)) : 1 + (int)rnd((uint32_t)mss);
+      if (start == 0 && sent && rnd(2)) len = L;
+      if (start < L && start + len > L && start == 0) len = L;
+      if (start + len > n) len = n - start;
+      if (start == sent) sent += len; else if (start + len > sent) len = sent - start;
+      int ns = 0, at = 0, o;
+      if (!grown) {
+        /* The first time out: the engine splits it when the split is in it. */
+        if (len <= cut) { len = L; if (sent < L) sent = L; }
+        CHECK(tcpdpi_xlate_begin(sa, da, sp, dp, isn + (uint32_t)cut, 5, T) == 1);
+        tcpdpi_xlate_record(sa, da, sp, dp, isn, orig, cut);
+        CHECK(tcpdpi_build_big4(segs, TCPDPI_BIG_SEGS, &ns, tmpl, 20, tmpl + 20, 20, 1, isn, 64, orig, len, NULL, 0, cut, 0) == 1);
+        grown = 1;
+      } else if ((o = tcpdpi_xlate_again(sa, da, sp, dp, isn + (uint32_t)start, orig + start, len, out, sizeof out, &at, T)) > 0) {
+        again++;
+        if (o == 1) { memcpy(segs[0].data, tmpl, 40); wr32(segs[0].data + 24, isn + (uint32_t)start); segs[0].data[40] = out[0]; segs[0].len = 41; ns = 1; }
+        else CHECK(tcpdpi_build_big4(segs, TCPDPI_BIG_SEGS, &ns, tmpl, 20, tmpl + 20, 20, 1, isn + (uint32_t)start, 64, out, o, &at, at > 0 && at < o ? 1 : 0, 0, 0) == 1);
+      } else {
+        uint32_t q = isn + (uint32_t)start;
+        tcpdpi_xlate_out(sa, da, sp, dp, &q, T);
+        memcpy(segs[0].data, tmpl, 40); wr32(segs[0].data + 24, q);
+        memcpy(segs[0].data + 40, orig + start, (size_t)len); segs[0].len = 40 + len; ns = 1;
+      }
+      for (int i = 0; i < ns; i++) {
+        if ((int)rnd(100) < lossy) { cutloss += ns > 1; continue; }
+        int off = (int)(rd32(segs[i].data + 24) - isn), l = segs[i].len - 40;
+        if (off < 0 || off + l > n + 5 || memcmp(want + off, segs[i].data + 40, (size_t)l)) { wrong++; continue; }
+        memset(have + off, 1, (size_t)l);
+      }
+      /* The server's answer: how far it has everything, and one block beyond. */
+      int p = 0; while (p < n + 5 && have[p]) p++;
+      int bl = p; while (bl < n + 5 && !have[bl]) bl++;
+      int br = bl; while (br < n + 5 && have[br]) br++;
+      uint32_t a = isn + (uint32_t)p;
+      tcpdpi_xlate_in(da, sa, dp, sp, &a, T);
+      int ao = (int)(a - isn), right = p <= cut ? p : p < cut + 5 ? cut : p - 5;
+      if (ao != right) wrong++;
+      if (bl < br) {
+        uint8_t h[32]; memset(h, 1, sizeof h); h[20] = h[21] = 1; h[22] = 5; h[23] = 10;
+        wr32(h + 24, isn + (uint32_t)bl); wr32(h + 28, isn + (uint32_t)br);
+        tcpdpi_xlate_sack(da, sa, dp, sp, h, 32);
+        int sl = (int)(rd32(h + 24) - isn), sr = (int)(rd32(h + 28) - isn);
+        for (int x = sl; x < sr; x++) if (x < 0 || x >= n || !have[x < cut ? x : x + 5]) { wrong++; break; }
+      }
+      if (ao > una) una = ao;
+    }
+    if (una < n) stuck++;
+    tcpdpi_xlate_end(sa, da, sp, dp);
+  }
+  CHECK(wrong == 0); CHECK(stuck == 0);
+  CHECK(again > 1000 && cutloss > 500);           /* the case really came up */
+  printf("grown and lossy: 3000 connections, %d first parts sent again, %d wrong, %d stuck\n", again, wrong, stuck);
+}
+
 int main(void) {
+  test_big();
+  test_grown_lossy();
   test_rst();
   test_hops();
   test_seqovl();

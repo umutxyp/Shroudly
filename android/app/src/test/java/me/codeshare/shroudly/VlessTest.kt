@@ -364,7 +364,12 @@ class VlessTest {
                         send(first + b.copyOfRange(0, n))
                         first = ByteArray(0)
                     }
-                } catch (_: IOException) {} finally { try { s.close() } catch (_: IOException) {} }
+                } catch (_: IOException) {} finally {
+                    // Said to be the end, and closed once the client is done too (below): closed with
+                    // something of the client's still unread (its answer to the ping), the connection is
+                    // reset, and what was still on its way to the client is lost.
+                    try { s.shutdownOutput() } catch (_: IOException) {}
+                }
             }.apply { isDaemon = true }
             back.start()
             try {

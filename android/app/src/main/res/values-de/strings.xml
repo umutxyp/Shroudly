@@ -426,7 +426,7 @@
     <string name="upload">Gesendet</string>
     <string name="uptime">Laufzeit</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Behoben: Ein Spiel konnte beim Beitreten im Ladebildschirm hängen bleiben.\nBehoben: Nach langer Laufzeit konnte der Schutz von selbst enden.\nUpdates, Neuerungen und Mitteilungen kommen jetzt als Fenster in der Bildschirmmitte, die Knöpfe sind in jeder Sprache immer zu sehen.\n„Protokoll kopieren“ steht jetzt ganz oben auf der Seite Protokoll und kopiert alles, was wir brauchen, um dir zu helfen.\nBeim Bewegen der Karte werden nur die sichtbaren Länder gezeichnet: leichter für schwächere Handys und Fernseher.\nEine Version, die nicht mehr verwendet werden kann, sagt es und bleibt bis zum Update aus; deine Einstellungen bleiben erhalten.</string>
+    <string name="whatsNewAndroid">Behoben: Mit „Nur gelistete Seiten“ bringt eine Seite jetzt ihren ganzen Dienst mit. roblox.com umfasst jetzt auch rbxcdn.com, wo Roblox seine Dateien ablegt.\nEigener Server: Eine Verbindung, deren Server weg ist, endet von selbst, damit die App sich neu verbinden kann.</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
     <string name="youAreIn">Du bist hier</string>

@@ -159,8 +159,24 @@ function cleanLegacyFeed() {
   fs.writeFileSync(file, s);
 }
 
-async function api(url, opts = {}) {
-  const res = await fetch(url, { ...opts, headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', ...(opts.headers || {}) } });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* A request to GitHub. The connection breaking on the way ("fetch failed",
+ * which ended v2.7.20's release after 18 of its files) or GitHub failing for
+ * a moment (5xx) is waited out and tried again; any other answer is final. */
+async function api(url, opts = {}, tries = 5) {
+  let res;
+  for (let i = 1; ; i++) {
+    try {
+      res = await fetch(url, { ...opts, headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', ...(opts.headers || {}) } });
+      if (res.status < 500 || i >= tries) break;
+      console.log(`  GitHub said ${res.status}, again in ${i * 5} s`);
+    } catch (e) {
+      if (i >= tries) throw e;
+      console.log(`  ${e.message}, again in ${i * 5} s`);
+    }
+    await sleep(i * 5000);
+  }
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(`${res.status} ${body.message || url}`);
   return body;
@@ -186,15 +202,18 @@ async function api(url, opts = {}) {
   // Idempotent: if this version is already released or drafted (published
   // locally, or a re-run after a job that died), reuse it and upload only the
   // files it is missing. A draft has no tag yet, so it is found in the list.
-  let release = await api(`https://api.github.com/repos/${OWNER}/${REPO}/releases/tags/v${version}`).catch(() => null);
-  if (!release) {
-    const recent = await api(`https://api.github.com/repos/${OWNER}/${REPO}/releases?per_page=30`).catch(() => []);
-    release = (Array.isArray(recent) ? recent : []).find((r) => r.tag_name === `v${version}`) || null;
-  }
+  const find = async () => {
+    const byTag = await api(`https://api.github.com/repos/${OWNER}/${REPO}/releases/tags/v${version}`)
+      .catch((e) => { if (/^404 /.test(e.message)) return null; throw e; });
+    if (byTag) return byTag;
+    const recent = await api(`https://api.github.com/repos/${OWNER}/${REPO}/releases?per_page=30`);
+    return (Array.isArray(recent) ? recent : []).find((r) => r.tag_name === `v${version}`) || null;
+  };
+  let release = await find();
   if (release) {
     console.log(`release exists ${release.html_url}${release.draft ? ' (draft)' : ''}`);
   } else {
-    release = await api(`https://api.github.com/repos/${OWNER}/${REPO}/releases`, {
+    const make = () => api(`https://api.github.com/repos/${OWNER}/${REPO}/releases`, {
       method: 'POST',
       body: JSON.stringify({
         tag_name: `v${version}`,
@@ -203,16 +222,48 @@ async function api(url, opts = {}) {
         body: notesFile ? fs.readFileSync(notesFile, 'utf8') : '',
         draft: true,
       }),
-    });
+    }, 1);
+    // Looked for before it is asked for again: the answer may be all that got
+    // lost, and GitHub makes a second draft for the same version if asked.
+    for (let i = 1; !release; i++) {
+      try { release = await make(); } catch (e) {
+        if (i >= 5) throw e;
+        console.log(`  ${e.message}, again in ${i * 5} s`);
+        await sleep(i * 5000);
+        release = await find();
+      }
+    }
     console.log(`release ${release.html_url}`);
   }
-  const have = new Set((release.assets || []).map((a) => a.name));
+  /* A file that broke off on the way stays listed, not "uploaded", under its
+   * name: it is taken away, and sent again. */
+  const dropBroken = async () => {
+    const list = await api(`https://api.github.com/repos/${OWNER}/${REPO}/releases/${release.id}/assets?per_page=100`);
+    for (const a of list.filter((x) => x.state !== 'uploaded')) {
+      await api(`https://api.github.com/repos/${OWNER}/${REPO}/releases/assets/${a.id}`, { method: 'DELETE' })
+        .catch((e) => { if (!/^404 /.test(e.message)) throw e; });
+      console.log(`  removed   ${a.name} (${a.state})`);
+    }
+    return new Set(list.filter((x) => x.state === 'uploaded').map((x) => x.name));
+  };
+  const have = await dropBroken();
   for (const [name, label, o] of ASSETS) {
     if (have.has(name)) { console.log(`  exists    ${name}`); continue; }
     if (o && o.optional && !fs.existsSync(path.join(dist, name))) { console.log(`  skipped   ${name} (not built)`); continue; }
     const data = fs.readFileSync(path.join(dist, name));
     const url = `https://uploads.github.com/repos/${OWNER}/${REPO}/releases/${release.id}/assets?name=${encodeURIComponent(name)}&label=${encodeURIComponent(label)}`;
-    const a = await api(url, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: data });
+    let a = null;
+    for (let i = 1; !a; i++) {
+      try {
+        a = await api(url, { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body: data }, 1);
+      } catch (e) {
+        if (i >= 5) throw e;
+        console.log(`  ${name}: ${e.message}, again in ${i * 10} s`);
+        await sleep(i * 10000);
+        // It may have arrived all the same.
+        if ((await dropBroken()).has(name)) a = { state: 'uploaded' };
+      }
+    }
     console.log(`  ${a.state}  ${name}`);
   }
   // Everything is there: now it is the release, and the latest. One already
