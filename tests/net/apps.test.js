@@ -428,6 +428,69 @@ async function robloxInstaller(proxy, socksPort) {
     t.ok(r.startsWith('HTTP/1.1 502') && asked.join() === 'clientsettingscdn.roblox.com' && carried.length === 0, `a request whose server cannot be reached is still seen as Roblox using Shroudly (${r.split('\r\n')[0]}, asked ${asked.length})`);
   }
   {
+    // Issue #188: this machine's DNS (a hosts file, a filter, the provider)
+    // said 127.0.0.1 for every Roblox name, that was taken for a developer's
+    // server here, and each request ended at a closed port. Nobody answering
+    // here means the name was blocked: the engine, by name. Somebody
+    // answering is that developer's server, as before.
+    const names = [];                   // what the engine's stand-in was asked for
+    const socks = net.createServer((c) => {
+      let stage = 0;
+      c.on('error', () => {});
+      c.on('data', (d) => {
+        if (stage === 0) { stage = 1; c.write(Buffer.from([5, 0])); return; }
+        if (stage === 1) {
+          stage = 2;
+          names.push(`${d.subarray(5, 5 + d[4]).toString()}:${d.readUInt16BE(5 + d[4])}`);
+          c.write(Buffer.concat([Buffer.from([5, 0, 0, 1, 127, 0, 0, 1, 0, 80]), Buffer.from('from the engine')]));
+        }
+      });
+    });
+    await new Promise((res) => socks.listen(0, '127.0.0.1', res));
+    const own = net.createServer((c) => { c.on('error', () => {}); c.write('from here'); });
+    await new Promise((res) => own.listen(0, '127.0.0.1', res));
+    const openPort = own.address().port; const closedPort = await freePort();
+    let on = true; let listed = null;
+    const lines = []; const dialed = [];
+    const p = new AppProxy((l, m) => lines.push(m), () => (on ? socks.address().port : null), (h) => !listed || listed.includes(h));
+    const answers = { 'apis.roblox.com': ['127.0.0.1'], 'users.roblox.com': ['127.0.0.1', '::1'], 'devbox.example': ['127.0.0.1'], 'git.corp.example': ['10.20.30.40'], 'slow.roblox.com': ['127.0.0.1'] };
+    p.lookup = async (h) => answers[h] || null;
+    const real = p.direct;
+    p.direct = (h, port, ms) => { dialed.push({ h, port, ms }); return real('127.0.0.1', port, ms); };
+    const pp = await p.start(await freePort());
+    const ask = (h, port) => new Promise((resolve) => {
+      const c = net.connect(pp, '127.0.0.1', () => c.write(`CONNECT ${h}:${port} HTTP/1.1\r\nHost: ${h}:${port}\r\n\r\n`));
+      let out = ''; const done = () => { c.destroy(); resolve(out); };
+      c.on('data', (d) => { out += d; if (/from (here|the engine)$/.test(out) || !out.startsWith('HTTP/1.1 200')) done(); });
+      c.on('error', done); c.on('close', done); setTimeout(done, 8000).unref();
+    });
+    const first = await ask('apis.roblox.com', closedPort);
+    t.ok(first.endsWith('from the engine') && names.join() === `apis.roblox.com:${closedPort}` && dialed.length === 1 && lines.length === 0,
+      `issue #188: a name this computer's DNS answers with 127.0.0.1, and nothing answers there: through the engine, by name (${first.split('\r\n')[0]}, engine asked for ${names.join() || 'nothing'}${lines.length ? `, ${lines.join(' | ')}` : ''})`);
+    await ask('apis.roblox.com', closedPort);
+    t.ok(names.length === 2 && dialed.length === 1, `issue #188: …and the next connection goes there at once, this computer is not tried again (tried ${dialed.length} time(s))`);
+    t.ok((await ask('users.roblox.com', closedPort)).endsWith('from the engine') && names[2] === `users.roblox.com:${closedPort}`, 'issue #188: the same with ::1 beside it');
+    const dev = await ask('devbox.example', openPort);
+    t.ok(dev.endsWith('from here') && names.length === 3 && dialed[dialed.length - 1].h === 'devbox.example', "issue #188: a developer's own server here is still the one that answers, and its name is given to nobody");
+    // Windows asks a closed port again for two seconds before it says so.
+    const quick = p.direct;
+    p.direct = (h, port, ms) => new Promise((res, rej) => { dialed.push({ h, port, ms }); setTimeout(() => rej(new Error('connect timeout')), ms || 15000); });
+    const at = Date.now(); const slow = await ask('slow.roblox.com', closedPort); const took = Date.now() - at;
+    t.ok(slow.endsWith('from the engine') && dialed[dialed.length - 1].ms <= 1000 && took < 5000, `issue #188: a port that says nothing is waited for a moment only (${dialed[dialed.length - 1].ms} ms at most, ${took} ms here)`);
+    p.direct = quick;
+    // What does not change.
+    const asked = names.length;
+    p.direct = (h, port, ms) => { dialed.push({ h, port, ms }); return real('127.0.0.1', closedPort, ms); };
+    t.ok((await ask('git.corp.example', closedPort)).startsWith('HTTP/1.1 502') && names.length === asked, "issue #188: an internal server that is down is not asked of the engine's DNS");
+    p.setDirect(['roblox.com']);
+    t.ok((await ask('apis.roblox.com', closedPort)).startsWith('HTTP/1.1 502') && names.length === asked, 'issue #188: a name on the direct list stays direct');
+    p.setDirect([]); listed = ['something.else'];
+    t.ok((await ask('apis.roblox.com', closedPort)).startsWith('HTTP/1.1 502') && names.length === asked, 'issue #188: so does one that is not on the list, with only listed sites routed');
+    listed = null; on = false;
+    t.ok((await ask('apis.roblox.com', closedPort)).startsWith('HTTP/1.1 502') && names.length === asked, 'issue #188: and everything with protection off');
+    p.stop(); socks.close(); own.close();
+  }
+  {
     // Issue #29: a host it cannot reach, asked for again and again, is said
     // once (then at most every half hour); another host is said at once,
     // not held back behind the first.
@@ -821,6 +884,20 @@ async function robloxInstaller(proxy, socksPort) {
     const s1 = await eng.stats();
     t.ok(r.tunnel === 200 && r.status >= 200 && r.status < 500, `[engine] ${host} over HTTPS (HTTP ${r.status})`);
     t.ok(s1 && s0 && s1.conns_total > s0.conns_total && s1.tls > s0.tls, `[engine] ${host} went through the engine (its TLS handshake seen and desynced)`);
+  }
+
+  // Issue #188, with the real engine: this computer's DNS says 127.0.0.1.
+  {
+    const host = 'clientsettingscdn.roblox.com';
+    const lookup = proxy.lookup; const dial = proxy.direct; const closed = await freePort();
+    proxy.decisions.clear(); proxy.nobodyHere.clear();
+    proxy.lookup = async (h) => (h === host ? ['127.0.0.1'] : lookup(h));
+    proxy.direct = (h, p, ms) => (h === host ? dial('127.0.0.1', closed, ms) : dial(h, p, ms));
+    const s0 = await eng.stats();
+    const r = await getWithRetry(port, host);
+    const s1 = await eng.stats();
+    proxy.lookup = lookup; proxy.direct = dial; proxy.decisions.clear(); proxy.nobodyHere.clear();
+    t.ok(r.tunnel === 200 && r.status >= 200 && r.status < 500 && s1 && s0 && s1.conns_total > s0.conns_total, `[engine] issue #188: ${host}, which this computer's DNS says is 127.0.0.1, opens through the engine (HTTP ${r.status})`);
   }
 
   // This machine is never reachable through it.

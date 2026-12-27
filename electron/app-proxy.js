@@ -29,6 +29,11 @@
  *    and refusing them keeps this from being a way in to local services.
  * A private address that is a known block page (Iran answers 10.10.34.34 for
  * blocked names) is a block, not an internal server: that goes to the engine.
+ * A name this machine's DNS puts on this machine itself (127.0.0.1) is one of
+ * two things: a developer's own server, or a hosts file, a filter or a
+ * provider saying "blocked". Whether anything answers here tells them apart:
+ * it is tried here first, and goes to the engine when nothing does (#188:
+ * every Roblox name was 127.0.0.1, and each request ended at a closed port).
  *
  * An http:// proxy rather than the engine's SOCKS port: that is the one form
  * everything that reads HTTPS_PROXY understands. A socks5h:// value makes
@@ -52,6 +57,9 @@ const PREFERRED_PORTS = [10810, 18810, 28810];
 const CONNECT_TIMEOUT_MS = 15000;
 const LOOKUP_TIMEOUT_MS = 1500;
 const DECISION_TTL_MS = 60000;
+// A server on this machine takes a connection at once. A closed port is said
+// at once too, except on Windows, which asks it again for two seconds first.
+const HERE_WAIT_MS = 500;
 const MAX_TUNNELS = 1024;
 
 function proxyUrl(port) { return `http://127.0.0.1:${port}`; }
@@ -184,12 +192,18 @@ function carried(rawHeaders, flat) {
   return flat ? list : obj;
 }
 
-function direct(host, port) {
+function direct(host, port, ms = CONNECT_TIMEOUT_MS) {
   return new Promise((resolve, reject) => {
     const s = net.connect({ host, port });
-    s.setTimeout(CONNECT_TIMEOUT_MS, () => { s.destroy(); reject(new Error('connect timeout')); });
-    s.once('error', reject);
-    s.once('connect', () => { s.setTimeout(0); s.removeListener('error', reject); resolve(s); });
+    // Given up on only after what has already come in was looked at: on a
+    // busy computer the time can be over with the connection made.
+    const timer = setTimeout(() => setImmediate(() => {
+      if (!s.connecting) return;
+      s.destroy(); reject(new Error('connect timeout'));
+    }), ms);
+    const fail = (e) => { clearTimeout(timer); reject(e); };
+    s.once('error', fail);
+    s.once('connect', () => { clearTimeout(timer); s.removeListener('error', fail); resolve(s); });
   });
 }
 
@@ -227,7 +241,8 @@ class AppProxy {
     this.lastOkAt = 0;
     this.sockets = new Set();
     this.open = 0;
-    this.decisions = new Map();         // host -> { via, until }
+    this.decisions = new Map();         // host -> { via, here, until }
+    this.nobodyHere = new Map();        // "host:port" on this machine by its DNS, and nothing answered: until when
     // Domains sent straight out whatever else holds: services found to work
     // without Shroudly on this network whose sign-in takes a proxy amiss
     // (main.js applyDirectRoutes, the same list the PAC answers with).
@@ -254,6 +269,7 @@ class AppProxy {
     if (next.join() === this.directNames.join()) return false;
     this.directNames = next;
     this.decisions.clear();
+    this.nobodyHere.clear();
     return true;
   }
 
@@ -299,6 +315,7 @@ class AppProxy {
     for (const s of this.sockets) { try { s.destroy(); } catch {} }
     this.sockets.clear();
     this.decisions.clear();
+    this.nobodyHere.clear();
     this.server = null;
   }
 
@@ -333,14 +350,35 @@ class AppProxy {
     // 0.0.0.0 or :: is not a server anywhere: it is how DNS filters (a
     // local ad blocker, an ISP) say "blocked", so the engine's own DNS decides.
     const addrs = await this.lookup(host);
-    let via = 'engine';
+    let via = 'engine'; let here = false;
     if (addrs && addrs.length && !addrs.some((a) => countryOf(embeddedV4(a) || a))) {
       const classes = addrs.map(addrClass);
-      if (!classes.includes('unspecified') && classes.every((c) => c !== 'public')) via = 'direct';
+      if (!classes.includes('unspecified') && classes.every((c) => c !== 'public')) { via = 'direct'; here = classes.includes('loopback'); }
     }
     if (this.decisions.size > 4000) this.decisions.clear();
-    this.decisions.set(host, { via, until: Date.now() + DECISION_TTL_MS });
+    this.decisions.set(host, { via, here, until: Date.now() + DECISION_TTL_MS });
     return via;
+  }
+
+  /* A name this machine's DNS puts on this machine (127.0.0.1, ::1), going
+   * straight out for that reason alone. */
+  _saidHere(host) {
+    const d = this.decisions.get(host);
+    return !!(d && d.here && d.via === 'direct' && this.routed(host) && !this._goesDirect(host));
+  }
+
+  /* The connection to such a name: to the server here when there is one
+   * (a developer's), else null: the name was blocked by pointing it here,
+   * and the engine asks its own DNS. (A name that DNS does not know either
+   * is then connected to where this machine says, engine.c osdns_follow.)
+   * Remembered for a minute, so only the first connection waits. */
+  async _openHere(host, port) {
+    const key = `${host}:${port}`;
+    if (this.nobodyHere.get(key) > Date.now()) return null;
+    try { return await this.direct(host, port, HERE_WAIT_MS); } catch {}
+    if (this.nobodyHere.size > 4000) this.nobodyHere.clear();
+    this.nobodyHere.set(key, Date.now() + DECISION_TTL_MS);
+    return null;
   }
 
   /* No engine: straight out while protection is off; while it is on its
@@ -362,6 +400,11 @@ class AppProxy {
       via = await this.route(host);
       if (via === 'refuse') throw Object.assign(new Error('not carried'), { status: 403 });
       if (via === 'later') throw Object.assign(new Error('Shroudly is restarting; try again in a moment'), { later: true });
+      if (via === 'direct' && this.getSocksPort() && this._saidHere(host)) {
+        const own = await this._openHere(host, port);
+        if (own) return { up: own, via };
+        via = 'engine';
+      }
       const socksPort = via === 'engine' ? this.getSocksPort() : null;
       const up = socksPort ? await socksConnect(socksPort, host, port) : await this.direct(host, port);
       return { up, via: socksPort ? 'engine' : 'direct' };
