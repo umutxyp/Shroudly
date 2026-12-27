@@ -426,7 +426,7 @@
     <string name="upload">আপলোড</string>
     <string name="uptime">চালু থাকার সময়</string>
     <string name="versionLabel">সংস্করণ {version}</string>
-    <string name="whatsNewAndroid">গেম ও ভয়েস কল: নেটওয়ার্ক কোনো অ্যাপের সার্ভারে পাঠানো প্রথম বার্তা নীরবে ফেলে দিলে Shroudly এখন পরেরটি অন্য পথে পাঠায়। যে সংযোগগুলো আগে থেকেই কাজ করে সেগুলো যেমন আছে তেমনই থাকে।</string>
+    <string name="whatsNewAndroid">গেম ও ভয়েস কল: নেটওয়ার্ক কোনো অ্যাপের সার্ভারে পাঠানো প্রথম বার্তা নীরবে ফেলে দিলে Shroudly এখন পরেরটি অন্য পথে পাঠায়। যে সংযোগগুলো আগে থেকেই কাজ করে সেগুলো যেমন আছে তেমনই থাকে।\nআপনার বেছে নেওয়া DNS সার্ভার: উত্তরের মাঝপথে আটকে গেলে Shroudly আর অপেক্ষা না করে নিজের সার্ভারকে জিজ্ঞাসা করে।</string>
     <string name="whatsNewOk">বুঝেছি</string>
     <string name="whatsNewTitle">{version}-এ নতুন যা আছে</string>
     <string name="youAreIn">আপনি এখানে</string>

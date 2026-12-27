@@ -426,7 +426,7 @@
     <string name="upload">Iberiş</string>
     <string name="uptime">Işlän wagty</string>
     <string name="versionLabel">Wersiýa {version}</string>
-    <string name="whatsNewAndroid">Oýunlar we sesli jaňlar: tor programmanyň serwerine iberen ilkinji habaryny sessiz taşlasa, Shroudly indi indikisini başga ýol bilen iberýär. Eýýäm işleýän birikmeler şol durşuna galýar.</string>
+    <string name="whatsNewAndroid">Oýunlar we sesli jaňlar: tor programmanyň serwerine iberen ilkinji habaryny sessiz taşlasa, Shroudly indi indikisini başga ýol bilen iberýär. Eýýäm işleýän birikmeler şol durşuna galýar.\nSaýlan DNS serweri: jogabyň ortasynda duran bolsa, Shroudly indi garaşmaýar we öz serwerlerinden soraýar.</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
     <string name="youAreIn">Siz şu ýerde</string>

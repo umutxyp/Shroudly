@@ -301,7 +301,7 @@
 "upload" = "Gesendet";
 "uptime" = "Laufzeit";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Spiele und Sprachanrufe: Verwirft ein Netz still die erste Nachricht einer App an ihren Server, schickt Shroudly die nächste jetzt auf anderem Weg. Verbindungen, die schon gehen, bleiben, wie sie sind.";
+"whatsNewApple" = "Spiele und Sprachanrufe: Verwirft ein Netz still die erste Nachricht einer App an ihren Server, schickt Shroudly die nächste jetzt auf anderem Weg. Verbindungen, die schon gehen, bleiben, wie sie sind.\nSelbst gewählter DNS-Server: Bleibt er mitten in einer Antwort stehen, wartet Shroudly nicht weiter und fragt die eigenen Server.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Verstanden";
 "whatsNewTitle" = "Neu in {version}";

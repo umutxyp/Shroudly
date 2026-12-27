@@ -426,7 +426,7 @@
     <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">游戏和语音通话：当网络悄悄丢弃应用发给其服务器的第一条消息时，Shroudly 现在会换一种方式发送下一条。原本就能用的连接保持不变。</string>
+    <string name="whatsNewAndroid">游戏和语音通话：当网络悄悄丢弃应用发给其服务器的第一条消息时，Shroudly 现在会换一种方式发送下一条。原本就能用的连接保持不变。\n您选择的DNS 服务器：如果它答到一半停住，Shroudly 不再等待，改问自己的服务器。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
     <string name="youAreIn">你在这里</string>

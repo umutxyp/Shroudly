@@ -426,7 +426,7 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">ゲームと音声通話: アプリがサーバーへ送る最初のメッセージをネットワークが黙って捨てたとき、Shroudly は次のメッセージを別の方法で送るようになりました。すでに使えている接続はそのままです。</string>
+    <string name="whatsNewAndroid">ゲームと音声通話: アプリがサーバーへ送る最初のメッセージをネットワークが黙って捨てたとき、Shroudly は次のメッセージを別の方法で送るようになりました。すでに使えている接続はそのままです。\n自分で選んだDNS サーバー: 応答の途中で止まったら、Shroudly は待つのをやめて自前のサーバーに問い合わせます。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
     <string name="youAreIn">現在地</string>

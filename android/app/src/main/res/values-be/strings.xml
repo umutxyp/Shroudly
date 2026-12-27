@@ -426,7 +426,7 @@
     <string name="upload">Запампоўка</string>
     <string name="uptime">Час працы</string>
     <string name="versionLabel">Версія {version}</string>
-    <string name="whatsNewAndroid">Гульні і галасавыя званкі: калі сетка моўчкі адкідае першае паведамленне праграмы яе серверу, Shroudly цяпер адпраўляе наступнае іншым спосабам. Злучэнні, якія ўжо працуюць, не мяняюцца.</string>
+    <string name="whatsNewAndroid">Гульні і галасавыя званкі: калі сетка моўчкі адкідае першае паведамленне праграмы яе серверу, Shroudly цяпер адпраўляе наступнае іншым спосабам. Злучэнні, якія ўжо працуюць, не мяняюцца.\nВыбраны вамі DNS-сервер: калі ён змоўк пасярод адказу, Shroudly больш не чакае і пытаецца ў сваіх сервераў.</string>
     <string name="whatsNewOk">Зразумела</string>
     <string name="whatsNewTitle">Што новага ў {version}</string>
     <string name="youAreIn">Вы тут</string>

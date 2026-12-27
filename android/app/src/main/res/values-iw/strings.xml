@@ -426,7 +426,7 @@
     <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
-    <string name="whatsNewAndroid">משחקים ושיחות קוליות: כשרשת משליכה בשקט את ההודעה הראשונה שאפליקציה שולחת לשרת שלה, Shroudly שולח עכשיו את הבאה בדרך אחרת. חיבורים שכבר עובדים נשארים כמו שהם.</string>
+    <string name="whatsNewAndroid">משחקים ושיחות קוליות: כשרשת משליכה בשקט את ההודעה הראשונה שאפליקציה שולחת לשרת שלה, Shroudly שולח עכשיו את הבאה בדרך אחרת. חיבורים שכבר עובדים נשארים כמו שהם.\nשרת DNS שבחרת: אם הוא נתקע באמצע תשובה, Shroudly מפסיקה לחכות ושואלת את השרתים שלה.</string>
     <string name="whatsNewOk">הבנתי</string>
     <string name="whatsNewTitle">מה חדש בגרסה {version}</string>
     <string name="youAreIn">אתה כאן</string>

@@ -426,7 +426,7 @@
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Oyunlar ve sesli aramalar: Ağ, uygulamanın sunucusuna gönderdiği ilk mesajı sessizce düşürürse Shroudly artık sonrakini başka bir yoldan gönderiyor. Zaten çalışan bağlantılar olduğu gibi kalıyor.</string>
+    <string name="whatsNewAndroid">Oyunlar ve sesli aramalar: Ağ, uygulamanın sunucusuna gönderdiği ilk mesajı sessizce düşürürse Shroudly artık sonrakini başka bir yoldan gönderiyor. Zaten çalışan bağlantılar olduğu gibi kalıyor.\nSeçtiğin DNS sunucusu: Yanıtın ortasında takılırsa Shroudly artık beklemeyi bırakıp kendi sunucularına soruyor.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
     <string name="youAreIn">Buradasın</string>

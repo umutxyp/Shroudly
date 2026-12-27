@@ -301,7 +301,7 @@
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Oyunlar və səsli zənglər: Şəbəkə tətbiqin serverinə göndərdiyi ilk mesajı səssizcə atırsa, Shroudly indi növbətini başqa yolla göndərir. Onsuz da işləyən bağlantılar olduğu kimi qalır.";
+"whatsNewApple" = "Oyunlar və səsli zənglər: Şəbəkə tətbiqin serverinə göndərdiyi ilk mesajı səssizcə atırsa, Shroudly indi növbətini başqa yolla göndərir. Onsuz da işləyən bağlantılar olduğu kimi qalır.\nSeçdiyin DNS serveri: cavabın ortasında dayansa, Shroudly artıq gözləmir və öz serverlərindən soruşur.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";

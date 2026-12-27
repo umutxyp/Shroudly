@@ -426,7 +426,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Games and voice calls: when a network silently drops the first message an app sends to its server, Shroudly now sends the next one another way. Connections that already work stay as they are.</string>
+    <string name="whatsNewAndroid">Games and voice calls: when a network silently drops the first message an app sends to its server, Shroudly now sends the next one another way. Connections that already work stay as they are.\nDNS server you chose: if it stalls halfway through an answer, Shroudly stops waiting and asks its own servers instead.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
     <string name="youAreIn">You are here</string>

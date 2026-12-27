@@ -301,7 +301,7 @@
 "upload" = "Tải lên";
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
-"whatsNewApple" = "Trò chơi và cuộc gọi thoại: khi mạng âm thầm bỏ tin đầu tiên ứng dụng gửi đến máy chủ, Shroudly nay gửi tin tiếp theo bằng cách khác. Những kết nối vốn đã hoạt động vẫn giữ nguyên.";
+"whatsNewApple" = "Trò chơi và cuộc gọi thoại: khi mạng âm thầm bỏ tin đầu tiên ứng dụng gửi đến máy chủ, Shroudly nay gửi tin tiếp theo bằng cách khác. Những kết nối vốn đã hoạt động vẫn giữ nguyên.\nMáy chủ DNS bạn chọn: nếu nó dừng giữa chừng khi trả lời, Shroudly thôi chờ và hỏi máy chủ của chính mình.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";

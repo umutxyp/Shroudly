@@ -301,7 +301,7 @@
 "upload" = "Unggah";
 "uptime" = "Waktu aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Game dan panggilan suara: saat jaringan diam-diam membuang pesan pertama aplikasi ke servernya, Shroudly kini mengirim pesan berikutnya dengan cara lain. Koneksi yang sudah berjalan tetap seperti semula.";
+"whatsNewApple" = "Game dan panggilan suara: saat jaringan diam-diam membuang pesan pertama aplikasi ke servernya, Shroudly kini mengirim pesan berikutnya dengan cara lain. Koneksi yang sudah berjalan tetap seperti semula.\nServer DNS pilihan Anda: jika terhenti di tengah jawaban, Shroudly tidak menunggu lagi dan bertanya ke servernya sendiri.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Mengerti";
 "whatsNewTitle" = "Yang baru di {version}";

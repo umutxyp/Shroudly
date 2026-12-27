@@ -301,7 +301,7 @@
 "upload" = "Iberiş";
 "uptime" = "Işlän wagty";
 "versionLabel" = "Wersiýa {version}";
-"whatsNewApple" = "Oýunlar we sesli jaňlar: tor programmanyň serwerine iberen ilkinji habaryny sessiz taşlasa, Shroudly indi indikisini başga ýol bilen iberýär. Eýýäm işleýän birikmeler şol durşuna galýar.";
+"whatsNewApple" = "Oýunlar we sesli jaňlar: tor programmanyň serwerine iberen ilkinji habaryny sessiz taşlasa, Shroudly indi indikisini başga ýol bilen iberýär. Eýýäm işleýän birikmeler şol durşuna galýar.\nSaýlan DNS serweri: jogabyň ortasynda duran bolsa, Shroudly indi garaşmaýar we öz serwerlerinden soraýar.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Düşnükli";
 "whatsNewTitle" = "{version} wersiýasynda täzelikler";

@@ -301,7 +301,7 @@
 "upload" = "Enviado";
 "uptime" = "Tempo ativo";
 "versionLabel" = "Versão {version}";
-"whatsNewApple" = "Jogos e chamadas de voz: quando uma rede descarta em silêncio a primeira mensagem de um app ao servidor, o Shroudly agora envia a próxima de outra forma. Conexões que já funcionam ficam como estão.";
+"whatsNewApple" = "Jogos e chamadas de voz: quando uma rede descarta em silêncio a primeira mensagem de um app ao servidor, o Shroudly agora envia a próxima de outra forma. Conexões que já funcionam ficam como estão.\nServidor DNS que você escolheu: se ele travar no meio de uma resposta, o Shroudly para de esperar e pergunta aos próprios servidores.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Entendi";
 "whatsNewTitle" = "Novidades da {version}";

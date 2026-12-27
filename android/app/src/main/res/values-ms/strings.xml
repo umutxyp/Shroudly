@@ -426,7 +426,7 @@
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Permainan dan panggilan suara: apabila rangkaian membuang secara senyap mesej pertama aplikasi kepada pelayannya, Shroudly kini menghantar yang seterusnya dengan cara lain. Sambungan yang sudah berfungsi kekal sama.</string>
+    <string name="whatsNewAndroid">Permainan dan panggilan suara: apabila rangkaian membuang secara senyap mesej pertama aplikasi kepada pelayannya, Shroudly kini menghantar yang seterusnya dengan cara lain. Sambungan yang sudah berfungsi kekal sama.\nPelayan DNS pilihan anda: jika terhenti di tengah jawapan, Shroudly tidak menunggu lagi dan bertanya kepada pelayannya sendiri.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
     <string name="youAreIn">Anda di sini</string>

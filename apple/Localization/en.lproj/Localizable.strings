@@ -301,7 +301,7 @@
 "upload" = "Upload";
 "uptime" = "Uptime";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Games and voice calls: when a network silently drops the first message an app sends to its server, Shroudly now sends the next one another way. Connections that already work stay as they are.";
+"whatsNewApple" = "Games and voice calls: when a network silently drops the first message an app sends to its server, Shroudly now sends the next one another way. Connections that already work stay as they are.\nDNS server you chose: if it stalls halfway through an answer, Shroudly stops waiting and asks its own servers instead.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Got it";
 "whatsNewTitle" = "What's new in {version}";

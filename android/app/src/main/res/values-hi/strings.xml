@@ -426,7 +426,7 @@
     <string name="upload">अपलोड</string>
     <string name="uptime">सक्रिय समय</string>
     <string name="versionLabel">संस्करण {version}</string>
-    <string name="whatsNewAndroid">गेम और वॉइस कॉल: जब नेटवर्क किसी ऐप का अपने सर्वर को भेजा पहला संदेश चुपचाप गिरा दे, तो Shroudly अब अगला संदेश दूसरे तरीके से भेजता है। जो कनेक्शन पहले से चल रहे हैं वे वैसे ही रहते हैं।</string>
+    <string name="whatsNewAndroid">गेम और वॉइस कॉल: जब नेटवर्क किसी ऐप का अपने सर्वर को भेजा पहला संदेश चुपचाप गिरा दे, तो Shroudly अब अगला संदेश दूसरे तरीके से भेजता है। जो कनेक्शन पहले से चल रहे हैं वे वैसे ही रहते हैं।\nआपका चुना DNS सर्वर: अगर वह जवाब के बीच में अटक जाए, तो Shroudly इंतज़ार छोड़कर अपने सर्वरों से पूछता है।</string>
     <string name="whatsNewOk">समझ गया</string>
     <string name="whatsNewTitle">{version} में नया क्या है</string>
     <string name="youAreIn">आप यहाँ हैं</string>

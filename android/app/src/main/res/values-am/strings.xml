@@ -426,7 +426,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">ጨዋታዎችና የድምፅ ጥሪዎች፦ አውታረ መረቡ መተግበሪያው ለአገልጋዩ የሚልከውን የመጀመሪያ መልእክት በዝምታ ሲጥል፣ Shroudly አሁን ቀጣዩን በሌላ መንገድ ይልካል። አስቀድመው የሚሠሩ ግንኙነቶች እንዳሉ ይቆያሉ።</string>
+    <string name="whatsNewAndroid">ጨዋታዎችና የድምፅ ጥሪዎች፦ አውታረ መረቡ መተግበሪያው ለአገልጋዩ የሚልከውን የመጀመሪያ መልእክት በዝምታ ሲጥል፣ Shroudly አሁን ቀጣዩን በሌላ መንገድ ይልካል። አስቀድመው የሚሠሩ ግንኙነቶች እንዳሉ ይቆያሉ።\nየመረጡት የDNS አገልጋይ፦ በመልሱ መሃል ከቆመ Shroudly መጠበቁን ትቶ የራሱን አገልጋዮች ይጠይቃል።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
     <string name="youAreIn">እዚህ ነዎት</string>

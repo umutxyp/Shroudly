@@ -301,7 +301,7 @@
 "upload" = "Yükleme";
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
-"whatsNewApple" = "Oyunlar ve sesli aramalar: Ağ, uygulamanın sunucusuna gönderdiği ilk mesajı sessizce düşürürse Shroudly artık sonrakini başka bir yoldan gönderiyor. Zaten çalışan bağlantılar olduğu gibi kalıyor.";
+"whatsNewApple" = "Oyunlar ve sesli aramalar: Ağ, uygulamanın sunucusuna gönderdiği ilk mesajı sessizce düşürürse Shroudly artık sonrakini başka bir yoldan gönderiyor. Zaten çalışan bağlantılar olduğu gibi kalıyor.\nSeçtiğin DNS sunucusu: Yanıtın ortasında takılırsa Shroudly artık beklemeyi bırakıp kendi sunucularına soruyor.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";

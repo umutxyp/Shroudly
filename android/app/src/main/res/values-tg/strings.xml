@@ -426,7 +426,7 @@
     <string name="upload">Ирсол</string>
     <string name="uptime">Вақти кор</string>
     <string name="versionLabel">Версияи {version}</string>
-    <string name="whatsNewAndroid">Бозиҳо ва зангҳои овозӣ: агар шабака паёми аввалини барномаро ба сервераш хомӯшона партояд, Shroudly акнун паёми навбатиро бо роҳи дигар мефиристад. Пайвастҳое, ки кор мекунанд, тағйир намеёбанд.</string>
+    <string name="whatsNewAndroid">Бозиҳо ва зангҳои овозӣ: агар шабака паёми аввалини барномаро ба сервераш хомӯшона партояд, Shroudly акнун паёми навбатиро бо роҳи дигар мефиристад. Пайвастҳое, ки кор мекунанд, тағйир намеёбанд.\nСервери DNS-и интихобкардаи шумо: агар дар миёнаи ҷавоб бимонад, Shroudly дигар интизор намешавад ва аз серверҳои худ мепурсад.</string>
     <string name="whatsNewOk">Фаҳмо</string>
     <string name="whatsNewTitle">Навигариҳои {version}</string>
     <string name="youAreIn">Шумо дар ин ҷоед</string>

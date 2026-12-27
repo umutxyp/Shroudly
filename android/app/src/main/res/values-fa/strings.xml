@@ -426,7 +426,7 @@
     <string name="upload">آپلود</string>
     <string name="uptime">مدت فعالیت</string>
     <string name="versionLabel">نسخهٔ {version}</string>
-    <string name="whatsNewAndroid">بازی‌ها و تماس‌های صوتی: وقتی شبکه اولین پیام برنامه به سرورش را بی‌صدا دور می‌اندازد، Shroudly حالا پیام بعدی را از راه دیگری می‌فرستد. اتصال‌هایی که از قبل کار می‌کنند همان‌طور می‌مانند.</string>
+    <string name="whatsNewAndroid">بازی‌ها و تماس‌های صوتی: وقتی شبکه اولین پیام برنامه به سرورش را بی‌صدا دور می‌اندازد، Shroudly حالا پیام بعدی را از راه دیگری می‌فرستد. اتصال‌هایی که از قبل کار می‌کنند همان‌طور می‌مانند.\nسرور DNS انتخابی شما: اگر وسط پاسخ متوقف شود، Shroudly دیگر منتظر نمی‌ماند و از سرورهای خودش می‌پرسد.</string>
     <string name="whatsNewOk">متوجه شدم</string>
     <string name="whatsNewTitle">تازه‌های نسخهٔ {version}</string>
     <string name="youAreIn">شما اینجا هستید</string>
