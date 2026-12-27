@@ -124,7 +124,7 @@ async function through(link, host, port) {
     engine.listen(0, '127.0.0.1'); await listening(engine);
     const alone = await socksConnect(engine.address().port, 'ssh.example', 22);
     await H.sleep(50);                   // whoever asked for it may be a moment away
-    const words = await new Promise((res) => { let got = ''; alone.on('data', (d) => { got += d; }); alone.on('close', () => res(got)); alone.resume(); setTimeout(() => res(got), 4000).unref(); });
+    const words = await new Promise((res) => { let got = ''; alone.on('data', (d) => { got += d; }); alone.on('close', () => res(got)); setTimeout(() => res(got), 4000).unref(); });
     t.ok(words === 'SSH-2.0-first', `a server that speaks first: its words are kept until they are read (${words || 'nothing'})`);
     const method = 'aes-256-gcm'; const password = 'test-only';
     const server = await SS.startServer({ host: '127.0.0.1', port: 0, method, password, dial: (h, p) => socksConnect(engine.address().port, h, p, { publicOnly: true }) });

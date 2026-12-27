@@ -107,10 +107,16 @@ function socksConnect(socksPort, host, port, { publicOnly = false } = {}) {
         s.removeListener('error', fail);
         s.removeAllListeners('close');
         s.setTimeout(0);
-        // Held until whoever asked for it reads: a server that speaks first
-        // (SSH, mail) can have its words in the same packet as this answer,
-        // and with nobody listening yet they were thrown away.
+        // Held until whoever asked for it reads, however they do (a pipe, TLS,
+        // 'data'): a server that speaks first (SSH, mail) can have its words
+        // in the same packet as this answer, and with nobody listening yet
+        // they were thrown away.
         s.pause();
+        s.on('newListener', function reads(name) {
+          if (name !== 'data') return;
+          s.removeListener('newListener', reads);
+          process.nextTick(() => s.resume());
+        });
         if (buf.length > need) s.unshift(buf.subarray(need));
         resolve(s);
       }
