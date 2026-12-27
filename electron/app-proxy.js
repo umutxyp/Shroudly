@@ -67,8 +67,15 @@ function parseTarget(s) {
   return { host, port };
 }
 
+/* An IPv6 address in its one short form: "0:0:0:0:0:0:0:1" is "::1", and
+ * was taken for an address on the internet. */
+function canon6(ip) {
+  try { return new URL(`http://[${ip}]/`).hostname.slice(1, -1).toLowerCase(); } catch { return String(ip).toLowerCase(); }
+}
+
 /* The IPv4 address inside an IPv4-mapped or NAT64 IPv6 address, if any. */
 function embeddedV4(ip) {
+  if (net.isIPv6(ip)) ip = canon6(ip);
   let m = /^(?:::ffff:|64:ff9b::)(\d+\.\d+\.\d+\.\d+)$/i.exec(ip);
   if (m && net.isIPv4(m[1])) return m[1];
   m = /^(?:::ffff:|64:ff9b::)([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i.exec(ip);
@@ -90,7 +97,7 @@ function addrClass(ip) {
     if (a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127)) return 'private';
     return 'public';
   }
-  const h = String(ip).toLowerCase();
+  const h = net.isIPv6(ip) ? canon6(ip) : String(ip).toLowerCase();
   if (h === '::1') return 'loopback';
   if (h === '::') return 'unspecified';
   if (/^fe[89ab]/.test(h)) return 'linklocal';

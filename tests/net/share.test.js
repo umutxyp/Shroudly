@@ -20,7 +20,7 @@ const net = require('net');
 const path = require('path');
 const H = require('./helpers');
 
-const { Share, localName } = require(path.join(H.ROOT, 'electron', 'share.js'));
+const { Share, localName, directConnect } = require(path.join(H.ROOT, 'electron', 'share.js'));
 const UPnP = require(path.join(H.ROOT, 'electron', 'upnp.js'));
 const SS = require(path.join(H.ROOT, 'electron', 'shadowsocks.js'));
 const Own = require(path.join(H.ROOT, 'electron', 'own-server.js'));
@@ -181,6 +181,19 @@ async function through(link, host, port) {
   t.ok(UPnP.privateAddress('192.168.0.1') && UPnP.privateAddress('100.64.0.1') && UPnP.privateAddress('fd00::1') && UPnP.privateAddress('0:0:0:0:0:0:0:1')
     && UPnP.privateAddress('::ffff:10.0.0.1') && !UPnP.privateAddress('5.6.7.8') && !UPnP.privateAddress('2001:4860::8888'),
     'private addresses told from the internet\'s');
+  // Whoever answers the search on the network names the addresses that are asked.
+  const D = UPnP.deviceUrl;
+  t.ok(D('http://192.168.1.1:5000/d.xml') === 'http://192.168.1.1:5000/d.xml' && D('http://[fe80::1]:80/d.xml') !== null && D('http://203.0.113.1/d.xml', '203.0.113.1') !== null
+    && ['http://127.0.0.1:8080/x', 'http://localhost/x', 'http://0.0.0.0/x', 'http://[::1]/x', 'http://8.8.8.8/x', 'http://router.example/x', 'https://192.168.1.1/x', 'file:///etc/hosts', 'nonsense'].every((u) => D(u) === null)
+    && D('/ctl/IPConn', '192.168.1.1', 'http://192.168.1.1:5000/d.xml') === 'http://192.168.1.1:5000/ctl/IPConn' && D('http://127.0.0.1:631/', '192.168.1.1', 'http://192.168.1.1:5000/') === null,
+    'UPnP: only devices on the network are asked, never this computer or a site');
+  // Protection off: the address that was looked at is the one dialed.
+  const seen = await new Promise((res) => {
+    const s = net.createServer((c) => { res(true); c.destroy(); }).listen(0, '127.0.0.1', () => {
+      directConnect('no-such-name.example', s.address().port, ['127.0.0.1']).then((c) => c.destroy(), () => res(false)).finally(() => s.close());
+    });
+  });
+  t.ok(seen, 'a name is dialed at the address that was looked at, and not asked for again');
   igd.close();
   web.close();
   console.log(`share: ${t.count} passed`);

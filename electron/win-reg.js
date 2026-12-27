@@ -98,6 +98,13 @@ function runSync(args, { timeout = 4000, cmd = 'reg.exe' } = {}) {
     }
   }
   if (!refused && !engine()) throw Object.assign(new Error('reg.exe did not answer in time'), { code: 'ETIMEDOUT' });
+  if (args[0] === 'import') {
+    for (const step of importSteps(fs.readFileSync(args[1], 'utf16le'))) {
+      try { viaEngineSync(step, timeout); }
+      catch (e) { if (step[0] !== 'delete') throw e; }   // nothing there to delete
+    }
+    return '';
+  }
   return viaEngineSync(args, timeout);
 }
 
@@ -137,25 +144,34 @@ async function run(args, { timeout = 8000, cmd = 'reg.exe' } = {}) {
   return execAsync(core, ['--reg', ...args], timeout);
 }
 
-/* `reg import` of a file Shroudly wrote (string values, keys and values
- * deleted), for the engine, which takes one change at a time: each line as
- * its own add or delete. */
+/* `reg import` of a file Shroudly wrote (string values, plain or as the
+ * bytes of a text with line ends or %variables% in it, keys and values
+ * deleted; "@" is a key's default value), for the engine, which takes one
+ * change at a time: each line as its own add or delete. */
 function importSteps(text) {
   const un = (s) => s.replace(/\\(["\\])/g, '$1');
   const steps = [];
   let key = null;
+  let fresh = null;   // a key named with nothing under it yet: made all the same
   for (const raw of String(text).replace(/^\uFEFF/, '').split(/\r?\n/)) {
     const line = raw.trim();
     const k = /^\[(-?)(HKEY_[^\]]+)\]$/.exec(line);
+    if (k && fresh) { steps.push(['add', fresh, '/f']); fresh = null; }
     if (k) {
       key = k[1] ? null : k[2];
       if (k[1]) steps.push(['delete', k[2], '/f']);
+      else fresh = k[2];
       continue;
     }
-    const v = /^"((?:[^"\\]|\\.)*)"=(-|"((?:[^"\\]|\\.)*)")$/.exec(line);
+    const v = /^(?:@|"((?:[^"\\]|\\.)*)")=(-|"((?:[^"\\]|\\.)*)"|hex\(([12])\):([0-9a-f,]*))$/i.exec(line);
     if (!key || !v) continue;
-    steps.push(v[2] === '-' ? ['delete', key, '/v', un(v[1]), '/f'] : ['add', key, '/v', un(v[1]), '/t', 'REG_SZ', '/d', un(v[3]), '/f']);
+    fresh = null;
+    const name = v[1] === undefined ? ['/ve'] : ['/v', un(v[1])];
+    if (v[2] === '-') { steps.push(['delete', key, ...name, '/f']); continue; }
+    const text = v[4] ? Buffer.from(v[5].split(',').filter(Boolean).map((x) => parseInt(x, 16))).toString('utf16le').replace(/\0+$/, '') : un(v[3]);
+    steps.push(['add', key, ...name, '/t', v[4] === '2' ? 'REG_EXPAND_SZ' : 'REG_SZ', '/d', text, '/f']);
   }
+  if (fresh) steps.push(['add', fresh, '/f']);
   return steps;
 }
 async function importFile(core, file, timeout) {
@@ -173,6 +189,10 @@ module.exports = {
   engineSync,
   run,
   setLog(fn) { log = typeof fn === 'function' ? fn : () => {}; },
+  importSteps,
+  // The engine answers instead of reg.exe in this run: it knows query, add,
+  // delete and import, not export.
+  own: () => !!refused || slow >= SLOW_MAX,
   // Whether reg.exe was refused this run (Repair and the log say so).
   refused: () => !!refused,
   // Whether reg.exe is no longer tried in this run for not answering in time.

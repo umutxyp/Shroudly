@@ -138,6 +138,21 @@ const exitErr = (status) => Object.assign(new Error('Command failed'), { status 
     ]) && StoreApps.RECORD_KEY.replace(/^HKCU/, 'HKEY_CURRENT_USER').startsWith(root), `an import without reg.exe: each change on its own (${JSON.stringify(calls.slice(1))})`);
     fs.rmSync(dir, { recursive: true, force: true });
     WinReg._setHooks({ ...hooks });
+    // The link takeover's (link-handlers.js): default values, a %variable%,
+    // a text with a line end, a key with nothing in it.
+    const LH = require(path.join(ROOT, 'electron', 'link-handlers.js'));
+    const K = 'HKEY_CURRENT_USER\\Software\\Classes\\x';
+    t.ok(JSON.stringify(WinReg.importSteps(LH.regText([
+      { key: K, values: [{ name: '', type: 'REG_SZ', data: 'URL:x "q" \\ ü' }, { name: 'URL Protocol', type: 'REG_SZ', data: '' }, { name: 'old', remove: true }] },
+      { key: `${K}\\empty`, values: [] },
+      { key: `${K}\\shell`, values: [{ name: '', type: 'REG_EXPAND_SZ', data: '"%ProgramFiles%\\a.exe" "%1"' }, { name: 'n', type: 'REG_SZ', data: 'a\r\nb' }, { name: '', remove: true }] },
+      { key: `${K}\\gone`, remove: true },
+    ]))) === JSON.stringify([
+      ['add', K, '/ve', '/t', 'REG_SZ', '/d', 'URL:x "q" \\ ü', '/f'], ['add', K, '/v', 'URL Protocol', '/t', 'REG_SZ', '/d', '', '/f'], ['delete', K, '/v', 'old', '/f'],
+      ['add', `${K}\\empty`, '/f'],
+      ['add', `${K}\\shell`, '/ve', '/t', 'REG_EXPAND_SZ', '/d', '"%ProgramFiles%\\a.exe" "%1"', '/f'], ['add', `${K}\\shell`, '/v', 'n', '/t', 'REG_SZ', '/d', 'a\r\nb', '/f'], ['delete', `${K}\\shell`, '/ve', '/f'],
+      ['delete', `${K}\\gone`, '/f'],
+    ]), 'an import of links: default values, %variables%, line ends and empty keys, each as its own change');
   }
   WinReg._setHooks({ ...hooks, core: path.join(path.dirname(core), 'not-there.exe') });
   let err = null;

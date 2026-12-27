@@ -218,6 +218,9 @@ async function robloxInstaller(proxy, socksPort) {
   t.ok(['127.0.0.1', '10.1.2.3', '172.20.0.1', '192.168.1.1', '169.254.1.1', '100.64.0.9', '::1', 'fd00::1', 'localhost', 'printer.local', 'nas'].every(AppProxy.isLocal), 'local network recognised');
   t.ok(['128.116.97.3', '172.32.0.1', 'www.roblox.com', '2606:4700::1111'].every((h) => !AppProxy.isLocal(h)), 'internet addresses are not local');
   t.ok(AppProxy.addrClass('::ffff:127.0.0.1') === 'loopback' && AppProxy.addrClass('::ffff:c0a8:101') === 'private' && AppProxy.addrClass('64:ff9b::8.8.8.8') === 'public', 'IPv4 inside IPv6 (mapped, NAT64) judged as the IPv4 it is');
+  t.ok(AppProxy.addrClass('0:0:0:0:0:0:0:1') === 'loopback' && AppProxy.addrClass('0000::1') === 'loopback' && AppProxy.addrClass('0:0:0:0:0:ffff:127.0.0.1') === 'loopback'
+    && AppProxy.addrClass('0:0:0:0:0:0:0:0') === 'unspecified' && AppProxy.addrClass('FE80:0:0:0::1') === 'linklocal' && AppProxy.addrClass('2606:4700:0:0::1111') === 'public',
+    'an IPv6 address written the long way is the address it is (this computer is never "the internet")');
   t.ok(socksAddress('1.2.3.4').equals(Buffer.from([1, 1, 2, 3, 4])), 'SOCKS: IPv4 sent as an address');
   t.ok(socksAddress('2606:4700::1111').equals(Buffer.from([4, 0x26, 0x06, 0x47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x11, 0x11])), 'SOCKS: IPv6 sent as an address');
   t.ok(socksAddress('::ffff:127.0.0.1').equals(Buffer.from([4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 127, 0, 0, 1])), 'SOCKS: IPv4-mapped IPv6 encoded correctly');

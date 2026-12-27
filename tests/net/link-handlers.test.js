@@ -453,6 +453,36 @@ fs.renameSync(path.join(__dirname, 'run-' + n + '.json.tmp'), path.join(__dirnam
     const beforeM = machineToo ? exp(`${MC}\\${mscheme}`) : null;
     t.ok(beforeU.includes('shroudly-Ümit-ş-'), 'reg export reads it back exactly (UTF-16), the user name included');
 
+    // Where Windows will not start reg.exe (#64): the engine finds, reads and
+    // writes the same.
+    {
+      const WinReg = require(path.join(ROOT, 'electron', 'win-reg.js'));
+      const { enginePath } = require('./helpers');
+      const no = () => Object.assign(new Error('spawn reg.exe EPERM'), { code: 'EPERM' });
+      const without = () => WinReg._setHooks({
+        core: enginePath(),
+        execFileSync: (f, a, o) => { if (WinReg.isReg(f)) throw no(); return cp.execFileSync(f, a, o); },
+        execFile: (f, a, o, cb) => { if (WinReg.isReg(f)) { setImmediate(() => cb(no(), '', '')); return; } cp.execFile(f, a, o, cb); },
+      });
+      const found = LH.realIo.searchSync(UC, 'shroudlytest');
+      without();
+      const same = exp(`${UC}\\${scheme}`);
+      const list = LH.realIo.searchSync(UC, 'shroudlytest');
+      const later = JSON.stringify([...((await LH.realIo.read(`${UC}\\${scheme}`)) || new Map()).values()].map((x) => [x.path, [...x.values.values()]]));
+      t.ok(WinReg.refused() && found.includes(scheme) && JSON.stringify(list) === JSON.stringify(found) && same === beforeU && later === beforeU && LH.realIo.readSync(`${UC}\\shroudlytest-not-there`) === null,
+        'without reg.exe: the same links found, and read the same');
+      const key = `${UC}\\${scheme}\\without`;
+      const blocks = [{ key, values: [{ name: '', type: 'REG_EXPAND_SZ', data: '"%SystemRoot%\\ü ş.exe" "%1"' }, { name: 'a "b" \\', type: 'REG_SZ', data: 'c:\\d\\ "e"' }] }];
+      LH.realIo.writeSync(blocks);
+      WinReg._setHooks(null);
+      const wrote = LH.realIo.readSync(key);
+      without();
+      await LH.realIo.write([{ key, remove: true }]);
+      WinReg._setHooks(null);
+      t.ok(wrote && LH.val(wrote, key, '').data === '"%SystemRoot%\\ü ş.exe" "%1"' && LH.val(wrote, key, '').type === 'REG_EXPAND_SZ' && LH.val(wrote, key, 'a "b" \\').data === 'c:\\d\\ "e"'
+        && LH.realIo.readSync(key) === null && exp(`${UC}\\${scheme}`) === beforeU, 'and what is written and taken away without it, reg.exe reads the same');
+    }
+
     // Stands in for Shroudly's local proxy: its port answers.
     const server = await new Promise((resolve) => { const s = net.createServer((c) => c.destroy()); s.listen(0, '127.0.0.1', () => resolve(s)); });
     const proxyUrl = `http://127.0.0.1:${server.address().port}`;
