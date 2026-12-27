@@ -209,6 +209,33 @@ int tcpdpi_build_tlsrec_pair(tcpdpi_seg segs[2], int *nsegs,
 /* The extra bytes tcpdpi_build_tlsrec4 adds (one TLS record header). */
 #define TCPDPI_TLSREC_GROWTH 5
 
+/* ───────── a first segment larger than a packet ─────────
+ * Windows hands a program's first bytes over as one "segment" however long
+ * they are when the network card cuts them up itself (large send offload):
+ * a ClientHello with a post-quantum key share, as Chrome, Edge, Discord and
+ * every other Chromium program sends, is about 1,750 bytes. The builders
+ * above make one packet each and refuse it, so such a ClientHello used to go
+ * out exactly as it was, name and all. These cut it into packets of at most
+ * TCPDPI_BIG_CHUNK bytes of payload as well (it fits a PPPoE line and a
+ * phone's tunnel).
+ *   tcpdpi_build_big4: the real payload, cut at cuts[0..ncuts) (ascending)
+ *     and wherever a packet is full; with rec_cut > 0 the TLS record split
+ *     there instead (tcpdpi_build_tlsrec_pair; the stream grows by
+ *     TCPDPI_TLSREC_GROWTH) and cuts[] not used. reverse: last part first.
+ *   tcpdpi_build_big_decoy4: a decoy as long, the same way, with a bad
+ *     checksum and the decoy's TTL.
+ * Return 1, or 0 on any error (nothing is to be sent then). */
+#define TCPDPI_BIG_CHUNK 1360
+#define TCPDPI_BIG_MAX   8192
+#define TCPDPI_BIG_SEGS  12
+int tcpdpi_build_big4(tcpdpi_seg *segs, int cap, int *nsegs,
+                      const uint8_t *ip_tmpl, int ihl, const uint8_t *tcp_tmpl, int tcphl,
+                      uint16_t ip_id, uint32_t seq, int ttl, const uint8_t *real, int real_len,
+                      const int *cuts, int ncuts, int rec_cut, int reverse);
+int tcpdpi_build_big_decoy4(tcpdpi_seg *segs, int cap, int *nsegs,
+                            const uint8_t *ip_tmpl, int ihl, const uint8_t *tcp_tmpl, int tcphl,
+                            uint16_t ip_id, uint32_t seq, int ttl, const uint8_t *decoy, int decoy_len);
+
 /* Recompute the IPv4 and TCP checksums of a complete IPv4+TCP segment in place
  * (good checksums), after its sequence or acknowledgement number was changed by
  * the sequence translation below. `len` is the whole packet, `ihl` the IPv4
@@ -254,6 +281,26 @@ void tcpdpi_xlate_reset(void);
 int  tcpdpi_xlate_begin(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport,
                         uint32_t at_seq, int growth, uint64_t now_ms);
 
+/* The record split behind that growth, so that the first segment, or any part
+ * of it, can go out again the same way: `first` is the sequence number of the
+ * ClientHello's first byte, `rec` the ClientHello as the program sent it (its
+ * first 5 bytes are read), `cut` where its record was split (at_seq of _begin
+ * is then first + cut: the five bytes stand exactly there). */
+void tcpdpi_xlate_record(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport,
+                         uint32_t first, const uint8_t *rec, int cut);
+
+/* An outbound payload of a grown connection that holds the split, or a byte
+ * of the first record's length: something of the first segment sent again (all
+ * of it, or only what the server has not acknowledged). Written to `out` as it
+ * has to go: the record's length put right, the second record's header in its
+ * place. It goes out at the segment's own sequence number, not shifted. *at is
+ * where the second record starts in it (0: at its start, or not in it).
+ * Returns its length (at most cap; what does not fit is left out, the client
+ * sends it again), or 0 when the payload is no such one. */
+int  tcpdpi_xlate_again(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport,
+                        uint32_t seq, const uint8_t *payload, int plen,
+                        uint8_t *out, int cap, int *at, uint64_t now_ms);
+
 /* Adjust an outbound segment's sequence `*seq` for its connection: += growth
  * when the segment is at or after where the growth began. Returns 1 if changed.
  * A matching entry's age is refreshed. */
@@ -261,7 +308,8 @@ int  tcpdpi_xlate_out(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t d
                       uint32_t *seq, uint64_t now_ms);
 
 /* Adjust an inbound segment's acknowledgement `*ack` for its connection: -=
- * growth when the server is acknowledging bytes past where the growth began.
+ * growth when the server is acknowledging bytes past where the growth began
+ * (back to where it began when it is somewhere inside the grown bytes).
  * The four-tuple is the inbound one (server -> client); it is matched against
  * the stored outbound tuple reversed. Returns 1 if changed. */
 int  tcpdpi_xlate_in(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport,

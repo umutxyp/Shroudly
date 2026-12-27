@@ -895,6 +895,29 @@ static int send_cut(const struct iphdr *ip, const struct tcphdr *tcp,
   return 0;
 }
 
+/* A grown connection's first segment, or a part of it, sent again by the
+ * system (tcpdpi_xlate_again): out as it went the first time, the decoy ahead
+ * of it when it is all of it. 1 when it went out. */
+static int grow_again(const struct iphdr *ip, const struct tcphdr *tcp, const uint8_t *payload, int plen) {
+  static uint8_t pay[TCPDPI_BIG_MAX];                 /* the packet loop's alone */
+  static tcpdpi_seg segs[TCPDPI_BIG_SEGS];
+  uint32_t seq = ntohl(tcp->seq);
+  int at = 0, ns = 0;
+  int n = tcpdpi_xlate_again(ip->saddr, ip->daddr, tcp->source, tcp->dest, seq, payload, plen,
+                             pay, (int)sizeof pay, &at, now_ms());
+  if (n < 2 || !tcpdpi_build_big4(segs, TCPDPI_BIG_SEGS, &ns, (const uint8_t *)ip, ip->ihl * 4,
+                                  (const uint8_t *)tcp, tcp->doff * 4, g_ipid, seq, ip->ttl ? ip->ttl : 64,
+                                  pay, n, &at, at > 0 && at < n ? 1 : 0, 0, 0)) return 0;
+  g_ipid = (uint16_t)(g_ipid + ns);
+  proto_info pi;
+  proto_inspect(payload, (size_t)plen, &pi);
+  if (pi.kind == PROTO_TLS && !rawscope_nodecoy((const uint8_t *)&ip->daddr, 4, now_ms()))
+    send_fake(ip, tcp, payload, plen, &pi, decoy_ttl_for(ip->daddr));
+  for (int i = 0; i < ns; i++) raw_send_grown(segs[i].data, segs[i].len, ip->daddr, tcp->dest);
+  rawscope_count(RAWSCOPE_GROW_AGAIN);
+  return 1;
+}
+
 /* Handle an outbound ClientHello / first request. decoy is 0 for a server in
  * the no-decoy table: then only the cut is sent. Returns 1 if the original
  * was consumed (caller must DROP it), 0 if it must be ACCEPTED unchanged. */
@@ -919,7 +942,8 @@ static int handle_outbound(const struct iphdr *ip, const struct tcphdr *tcp,
     int ok = cut > 5 && tcpdpi_build_tlsrec_pair(segs, &ns, ip_tmpl, iphl, tcp_tmpl, tcphl,
                                                  g_ipid, seq, otl, payload, plen, cut);
     if (ok && tcpdpi_xlate_begin(ip->saddr, ip->daddr, tcp->source, tcp->dest,
-                                 seq + (uint32_t)plen, TCPDPI_TLSREC_GROWTH, now_ms())) {
+                                 seq + (uint32_t)cut, TCPDPI_TLSREC_GROWTH, now_ms())) {
+      tcpdpi_xlate_record(ip->saddr, ip->daddr, tcp->source, tcp->dest, seq, payload, cut);
       g_ipid = (uint16_t)(g_ipid + 2);
       if (decoy) send_fake(ip, tcp, payload, plen, pi, decoy_ttl_for(ip->daddr));
       for (int i = 0; i < ns; i++) raw_send_grown(segs[i].data, segs[i].len, ip->daddr, tcp->dest);
@@ -1196,6 +1220,7 @@ static uint32_t judge(const nfq_packet *q) {
      * forget the connection on its FIN/RST). The ClientHello itself is before
      * the growth, so it is left for handle_outbound below. */
     if (g_cfg.tlsrec) {
+      if (len > iphl + tcphl && grow_again(ip, tcp, pkt + iphl + tcphl, len - iphl - tcphl)) return NF_DROP;
       uint32_t s = ntohl(tcp->seq);
       int changed = 0;
       if (tcp->syn && !tcp->ack) tcpdpi_xlate_end(ip->saddr, ip->daddr, tcp->source, tcp->dest);   /* a new connection */

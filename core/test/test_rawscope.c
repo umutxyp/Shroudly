@@ -515,12 +515,12 @@ static void test_escalate(void) {
 }
 
 static void test_stats(void) {
-  char line[768];
+  char line[1024];
   rawscope_counters_reset();
   CHECK(rawscope_stats_json(line, sizeof line) > 0);
   CHECK(strcmp(line, "{\"type\":\"raw_stats\",\"desynced\":0,\"skipped\":0,\"rst_dropped\":0,\"rst_passed\":0,\"nodecoy\":0,\"decoy_hurt\":0,"
                      "\"udp_seen\":0,\"udp_decoys\":0,\"quic_dropped\":0,\"dns_answered\":0,\"dns_passed\":0,\"grown\":0,\"decoy_named\":0,"
-                     "\"escalated\":0,\"strong\":0,\"strong_ts\":0,\"cut_asked\":0,\"grow_split\":0,\"grow_own\":0,\"tcp_seen\":0,\"grow_seen\":0,\"http_milder\":0}") == 0);
+                     "\"escalated\":0,\"strong\":0,\"strong_ts\":0,\"cut_asked\":0,\"grow_split\":0,\"grow_own\":0,\"tcp_seen\":0,\"grow_seen\":0,\"http_milder\":0,\"grow_again\":0,\"big\":0}") == 0);
   rawscope_count(RAWSCOPE_DESYNCED); rawscope_count(RAWSCOPE_DESYNCED);
   rawscope_count(RAWSCOPE_SKIPPED);
   for (int i = 0; i < 3; i++) rawscope_count(RAWSCOPE_RST_DROPPED);
@@ -543,15 +543,17 @@ static void test_stats(void) {
   for (int i = 0; i < 20; i++) rawscope_count(RAWSCOPE_TCP_SEEN);
   for (int i = 0; i < 21; i++) rawscope_count(RAWSCOPE_GROW_SEEN);
   for (int i = 0; i < 22; i++) rawscope_count(RAWSCOPE_HTTP_MILDER);
+  for (int i = 0; i < 23; i++) rawscope_count(RAWSCOPE_GROW_AGAIN);
+  for (int i = 0; i < 24; i++) rawscope_count(RAWSCOPE_BIG);
   rawscope_count(-1); rawscope_count(RAWSCOPE_NCOUNTERS);   /* ignored */
   CHECK(rawscope_counter(RAWSCOPE_DESYNCED) == 2);
   CHECK(rawscope_counter(RAWSCOPE_NCOUNTERS) == 0);
   CHECK(rawscope_stats_json(line, sizeof line) > 0);
   CHECK(strcmp(line, "{\"type\":\"raw_stats\",\"desynced\":2,\"skipped\":1,\"rst_dropped\":3,\"rst_passed\":4,\"nodecoy\":5,\"decoy_hurt\":6,"
                      "\"udp_seen\":7,\"udp_decoys\":8,\"quic_dropped\":9,\"dns_answered\":10,\"dns_passed\":11,\"grown\":12,\"decoy_named\":13,"
-                     "\"escalated\":14,\"strong\":15,\"strong_ts\":16,\"cut_asked\":17,\"grow_split\":18,\"grow_own\":19,\"tcp_seen\":20,\"grow_seen\":21,\"http_milder\":22}") == 0);
+                     "\"escalated\":14,\"strong\":15,\"strong_ts\":16,\"cut_asked\":17,\"grow_split\":18,\"grow_own\":19,\"tcp_seen\":20,\"grow_seen\":21,\"http_milder\":22,\"grow_again\":23,\"big\":24}") == 0);
   /* The largest counters still fit the line rawscope_stats_print writes. */
-  char big[768];
+  char big[1024];
   for (int c = 0; c < RAWSCOPE_NCOUNTERS; c++) for (int i = 0; i < 3; i++) rawscope_count(c);
   CHECK(rawscope_stats_json(big, sizeof big) > 0 && strlen(big) + RAWSCOPE_NCOUNTERS * 19 < sizeof big);
   CHECK(rawscope_stats_json(line, 10) == 0 && line[0] == 0);  /* too small: nothing */

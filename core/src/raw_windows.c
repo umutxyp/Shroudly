@@ -328,8 +328,8 @@ static void send_udp_decoys(uint32_t saddr, uint32_t daddr, uint16_t sportn,
   }
 }
 
-/* The decoy's payload, written to pay (room for 1600 bytes; plen is at most
- * 1500): a name the network allows (--decoy-name), where one is given and
+/* The decoy's payload, written to pay (room for `cap` bytes, at least 100 more
+ * than plen): a name the network allows (--decoy-name), where one is given and
  * fits; else the name scrambled. Returns its length. Shared by send_fake and
  * send_strong. */
 static int decoy_payload(uint8_t *pay, int cap, const uint8_t *payload, int plen,
@@ -433,9 +433,12 @@ static int xl_has(uint32_t sa, uint32_t da, uint16_t sp, uint16_t dp) {
   return r;
 }
 
-static int xl_begin(uint32_t sa, uint32_t da, uint16_t sp, uint16_t dp, uint32_t at, int growth) {
+/* A ClientHello (hello, its first byte at `first`) about to go out with its
+ * record split at `cut`. */
+static int xl_begin(uint32_t sa, uint32_t da, uint16_t sp, uint16_t dp, uint32_t first, const uint8_t *hello, int cut) {
   AcquireSRWLockExclusive(&g_xl_lock);
-  int r = tcpdpi_xlate_begin(sa, da, sp, dp, at, growth, now_ms());
+  int r = tcpdpi_xlate_begin(sa, da, sp, dp, first + (uint32_t)cut, TCPDPI_TLSREC_GROWTH, now_ms());
+  if (r) tcpdpi_xlate_record(sa, da, sp, dp, first, hello, cut);
   ReleaseSRWLockExclusive(&g_xl_lock);
   return r;
 }
@@ -737,11 +740,80 @@ static int send_cut(const uint8_t *pkt, int ihl, int tcphl, int poff, int plen,
   return 0;
 }
 
+/* A grown connection's first segment, or a part of it, sent again by the
+ * system (tcpdpi_xlate_again): out as it went the first time, the decoy ahead
+ * of it when it is all of it. 1 when it went out. */
+static int grow_again(const uint8_t *pkt, int len, int ihl, int tcphl, int poff, const WINDIVERT_ADDRESS *addr) {
+  static uint8_t pay[TCPDPI_BIG_MAX];                 /* the packet loop's alone */
+  static tcpdpi_seg segs[TCPDPI_BIG_SEGS];
+  uint32_t saddr = rd32be(pkt + 12), daddr = rd32be(pkt + 16), seq = rd32be(pkt + ihl + 4);
+  uint16_t sport = (uint16_t)((pkt[ihl] << 8) | pkt[ihl + 1]), dport = (uint16_t)((pkt[ihl + 2] << 8) | pkt[ihl + 3]);
+  int at = 0, ns = 0, plen = len - poff;
+  AcquireSRWLockExclusive(&g_xl_lock);
+  int n = tcpdpi_xlate_again(saddr, daddr, sport, dport, seq, pkt + poff, plen, pay, (int)sizeof pay, &at, now_ms());
+  ReleaseSRWLockExclusive(&g_xl_lock);
+  if (n < 2 || !tcpdpi_build_big4(segs, TCPDPI_BIG_SEGS, &ns, pkt, ihl, pkt + ihl, tcphl, g_ipid, seq,
+                                  pkt[8] ? pkt[8] : 64, pay, n, &at, at > 0 && at < n ? 1 : 0, 0, 0)) return 0;
+  g_ipid = (uint16_t)(g_ipid + ns);
+  proto_info pi;
+  proto_inspect(pkt + poff, (size_t)plen, &pi);
+  if (pi.kind == PROTO_TLS && len <= TCPDPI_WIRE_MAX && !rawscope_nodecoy(pkt + 16, 4, now_ms()))
+    send_fake(pkt, len, ihl, tcphl, poff, &pi, decoy_ttl_for(daddr), addr);
+  for (int i = 0; i < ns; i++) raw_send(segs[i].data, segs[i].len, addr);
+  rawscope_count(RAWSCOPE_GROW_AGAIN);
+  return 1;
+}
+
+/* A first segment larger than a packet, as Windows hands it over when the
+ * network card does the cutting (tcpdpi.h, "a first segment larger than a
+ * packet"): the same decoy and cut, or record split, packet by packet. The
+ * other techniques' own parts (fakedsplit, seqovl) are left out here: the cut
+ * stands in for them. Returns 1 when it went out, 0 to send it as it is. */
+static int handle_big(const uint8_t *pkt, int len, int ihl, int tcphl, int poff,
+                      const proto_info *pi, int decoy, const WINDIVERT_ADDRESS *addr) {
+  static tcpdpi_seg segs[TCPDPI_BIG_SEGS], fakes[TCPDPI_BIG_SEGS];   /* the packet loop's alone */
+  static uint8_t pay[TCPDPI_BIG_MAX + 256];
+  int plen = len - poff, ns = 0, nf = 0, grown = 0;
+  if (plen > TCPDPI_BIG_MAX) return 0;
+  uint32_t saddr = rd32be(pkt + 12), daddr = rd32be(pkt + 16), seq = rd32be(pkt + ihl + 4);
+  uint16_t sport = (uint16_t)((pkt[ihl] << 8) | pkt[ihl + 1]), dport = (uint16_t)((pkt[ihl + 2] << 8) | pkt[ihl + 3]);
+  int otl = pkt[8] ? pkt[8] : 64;
+  int cuts[2], nc = tcpdpi_split_points(pkt + poff, plen, pi->host_off, pi->host_len, cuts);
+  if (g_cfg.tlsrec && pi->kind == PROTO_TLS && nc > 0 && cuts[nc - 1] > 5 && grow_fits(pkt, ihl, poff, plen) &&
+      tcpdpi_build_big4(segs, TCPDPI_BIG_SEGS, &ns, pkt, ihl, pkt + ihl, tcphl, g_ipid, seq, otl,
+                        pkt + poff, plen, NULL, 0, cuts[nc - 1], 0)) {
+    grown = xl_begin(saddr, daddr, sport, dport, seq, pkt + poff, cuts[nc - 1]);
+    if (grown && !(grow_sync() && grow_covers(sport))) { xl_end(saddr, daddr, sport, dport); grown = 0; }
+  }
+  if (!grown) {
+    int faked = g_cfg.desync_mode == RAW_DESYNC_FAKEDSPLIT || g_cfg.desync_mode == RAW_DESYNC_FAKEDDISORDER;
+    if (nc <= 0 || (g_cfg.split == RAW_SPLIT_OFF && !faked && !decoy)) return 0;
+    int reverse = g_cfg.split == RAW_SPLIT_DISORDER || g_cfg.desync_mode == RAW_DESYNC_FAKEDDISORDER;
+    if (!tcpdpi_build_big4(segs, TCPDPI_BIG_SEGS, &ns, pkt, ihl, pkt + ihl, tcphl, g_ipid, seq, otl,
+                           pkt + poff, plen, cuts, g_cfg.split == RAW_SPLIT_OFF && !faked ? 0 : nc, 0, reverse))
+      return 0;
+  }
+  g_ipid = (uint16_t)(g_ipid + ns);
+  if (decoy) {
+    int dlen = decoy_payload(pay, (int)sizeof pay, pkt + poff, plen, pi, ihl, tcphl);
+    if (tcpdpi_build_big_decoy4(fakes, TCPDPI_BIG_SEGS, &nf, pkt, ihl, pkt + ihl, tcphl, g_ipid, seq,
+                                decoy_ttl_for(daddr), pay, dlen)) {
+      g_ipid = (uint16_t)(g_ipid + nf);
+      for (int i = 0; i < nf; i++) raw_send(fakes[i].data, fakes[i].len, addr);
+    }
+  }
+  for (int i = 0; i < ns; i++) raw_send(segs[i].data, segs[i].len, addr);
+  if (grown) rawscope_count(RAWSCOPE_GROWN);
+  rawscope_count(RAWSCOPE_BIG);
+  return 1;
+}
+
 /* Handle an outbound ClientHello / first request. decoy is 0 for a server in
  * the no-decoy table: then only the cut is sent. Returns 1 if the original
  * was consumed (do not re-inject it), 0 if it must be re-injected unchanged. */
 static int handle_outbound(const uint8_t *pkt, int len, int ihl, int tcphl, int poff,
                            const proto_info *pi, int decoy, const WINDIVERT_ADDRESS *addr) {
+  if (len > TCPDPI_WIRE_MAX) return handle_big(pkt, len, ihl, tcphl, poff, pi, decoy, addr);
   int plen = len - poff;
   uint32_t daddr = rd32be(pkt + 16);
   uint32_t seq = rd32be(pkt + ihl + 4);
@@ -761,7 +833,7 @@ static int handle_outbound(const uint8_t *pkt, int len, int ihl, int tcphl, int 
                                                  g_ipid, seq, otl, pkt + poff, plen, cut);
     uint32_t saddr = rd32be(pkt + 12);
     uint16_t sport = (uint16_t)((pkt[ihl] << 8) | pkt[ihl + 1]), dport = (uint16_t)((pkt[ihl + 2] << 8) | pkt[ihl + 3]);
-    int grown = ok && xl_begin(saddr, daddr, sport, dport, seq + (uint32_t)plen, TCPDPI_TLSREC_GROWTH);
+    int grown = ok && xl_begin(saddr, daddr, sport, dport, seq, pkt + poff, cut);
     /* Its later packets must come up here before the grown record leaves. */
     if (grown && !(grow_sync() && grow_covers(sport))) { xl_end(saddr, daddr, sport, dport); grown = 0; }
     if (grown) {
@@ -1301,6 +1373,7 @@ int raw_windows_start(const raw_config *cfg) {
     if (g_cfg.tlsrec) {
       /* Now and then: a hook naming fewer ended connections' ports. */
       if (now_ms() - g_grow_look >= GROW_LOOK_MS) grow_sync();
+      if (plen > 0 && grow_again(pkt, (int)len, ihl, tcphl, poff, &addr)) continue;
       if (grow_xlate(pkt, len, 1)) {
         p_CalcCsum(pkt, len, &addr, 0);
         UINT sent; p_Send(g_handle, pkt, len, &sent, &addr);

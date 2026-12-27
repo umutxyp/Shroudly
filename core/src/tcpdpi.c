@@ -170,8 +170,24 @@ int tcpdpi_build_segment4(uint8_t *dst, size_t dstcap,
   wr16(dst + 4, ip_id);                     /* IPv4 identification */
   dst[8] = (uint8_t)(ttl < 1 ? 1 : (ttl > 255 ? 255 : ttl)); /* TTL */
   wr32(dst + ihl + 4, seq);                 /* TCP sequence number */
+  if (bad_tcp_csum) dst[ihl + 13] &= (uint8_t)~TCPF_FIN;   /* a decoy never ends the stream */
   fill_checksums4(dst, total, ihl, bad_tcp_csum);
   return total;
+}
+
+/* One part of a first segment that goes out in several, good checksum. A
+ * program that sends its request and closes at once has the FIN on that very
+ * segment: only the part with its last bytes (`last`) keeps it. On an earlier
+ * one the server would take the stream as over in the middle of the name. */
+static int build_part4(uint8_t *dst, size_t dstcap, const uint8_t *ip_tmpl, int ihl,
+                       const uint8_t *tcp_tmpl, int tcphl, uint16_t ip_id, uint32_t seq, int ttl,
+                       const uint8_t *payload, int seg_len, int last) {
+  int n = tcpdpi_build_segment4(dst, dstcap, ip_tmpl, ihl, tcp_tmpl, tcphl, ip_id, seq, ttl, payload, seg_len, 0);
+  if (n > 0 && !last && (dst[ihl + 13] & TCPF_FIN)) {
+    dst[ihl + 13] &= (uint8_t)~TCPF_FIN;
+    fill_checksums4(dst, n, ihl, 0);
+  }
+  return n;
 }
 
 int tcpdpi_build_seqovl4(uint8_t *dst, size_t dstcap,
@@ -215,8 +231,8 @@ int tcpdpi_build_fakedsplit4(tcpdpi_seg segs[3], int *nsegs,
   int a, f, b;
   if (!disorder) {            /* fakedsplit: A, fake@split, B */
     memset(junk, pattern, (size_t)lenB);
-    a = tcpdpi_build_segment4(segs[0].data, sizeof segs[0].data, ip_tmpl, ihl, tcp_tmpl, tcphl,
-                              ip_id, seq, ttl, real, lenA, 0);
+    a = build_part4(segs[0].data, sizeof segs[0].data, ip_tmpl, ihl, tcp_tmpl, tcphl,
+                    ip_id, seq, ttl, real, lenA, 0);
     f = tcpdpi_build_segment4(segs[1].data, sizeof segs[1].data, ip_tmpl, ihl, tcp_tmpl, tcphl,
                               (uint16_t)(ip_id + 1), seqB, fake_ttl, junk, lenB, 1);
     b = tcpdpi_build_segment4(segs[2].data, sizeof segs[2].data, ip_tmpl, ihl, tcp_tmpl, tcphl,
@@ -228,8 +244,8 @@ int tcpdpi_build_fakedsplit4(tcpdpi_seg segs[3], int *nsegs,
                               ip_id, seqB, ttl, real + split_pos, lenB, 0);
     f = tcpdpi_build_segment4(segs[1].data, sizeof segs[1].data, ip_tmpl, ihl, tcp_tmpl, tcphl,
                               (uint16_t)(ip_id + 1), seq, fake_ttl, junk, lenA, 1);
-    a = tcpdpi_build_segment4(segs[2].data, sizeof segs[2].data, ip_tmpl, ihl, tcp_tmpl, tcphl,
-                              (uint16_t)(ip_id + 2), seq, ttl, real, lenA, 0);
+    a = build_part4(segs[2].data, sizeof segs[2].data, ip_tmpl, ihl, tcp_tmpl, tcphl,
+                    (uint16_t)(ip_id + 2), seq, ttl, real, lenA, 0);
     segs[0].is_fake = 0; segs[1].is_fake = 1; segs[2].is_fake = 0;
   }
   if (a <= 0 || f <= 0 || b <= 0) return 0;
@@ -274,9 +290,9 @@ int tcpdpi_build_multisplit4(tcpdpi_seg segs[3], int *nsegs,
   at[k] = real_len;
   for (int i = 0; i < k; i++) {
     int slot = reverse ? k - 1 - i : i;
-    int len = tcpdpi_build_segment4(segs[slot].data, sizeof segs[slot].data, ip_tmpl, ihl,
-                                    tcp_tmpl, tcphl, (uint16_t)(ip_id + i), seq + (uint32_t)at[i],
-                                    ttl, real + at[i], at[i + 1] - at[i], 0);
+    int len = build_part4(segs[slot].data, sizeof segs[slot].data, ip_tmpl, ihl,
+                          tcp_tmpl, tcphl, (uint16_t)(ip_id + i), seq + (uint32_t)at[i],
+                          ttl, real + at[i], at[i + 1] - at[i], i == k - 1);
     if (len <= 0) return 0;
     segs[slot].len = len;
     segs[slot].is_fake = 0;
@@ -299,8 +315,8 @@ void tcpdpi_refresh_csum4(uint8_t *pkt, int len, int ihl) {
  * error. A ClientHello that spans several TCP segments is handled: record 2's
  * body simply continues in the later segments (shifted by the translation
  * table); the split only needs the name to straddle it, and the name's SNI sits
- * early, in this first segment. */
-static int tlsrec_form(uint8_t *pay, const uint8_t *real, int real_len, int cut, int *rec1_len) {
+ * early, in this first segment. `cap` is the room in pay. */
+static int tlsrec_form(uint8_t *pay, int cap, const uint8_t *real, int real_len, int cut, int *rec1_len) {
   if (!pay || !real || real_len < 6) return 0;
   if (real[0] != 0x16 || real[1] != 0x03) return 0;        /* a TLS record */
   int rl = rd16(real + 3);                                  /* this record's body */
@@ -313,7 +329,7 @@ static int tlsrec_form(uint8_t *pay, const uint8_t *real, int real_len, int cut,
   int rec2_here = this_rec - k;                             /* record 2 body bytes in this segment */
   int tail = present - this_rec;                            /* bytes after this record (another record) */
   int total = real_len + TCPDPI_TLSREC_GROWTH;
-  if (total > TCPDPI_SEG_MAX) return 0;
+  if (total > cap) return 0;
 
   int o = 0;
   pay[o++] = 0x16; pay[o++] = real[1]; pay[o++] = real[2];   /* record 1 header, length k */
@@ -342,7 +358,7 @@ int tcpdpi_build_tlsrec4(uint8_t *dst, size_t dstcap,
                          const uint8_t *real, int real_len, int cut) {
   if (ihl < 20 || tcphl < 20) return 0;
   uint8_t pay[TCPDPI_SEG_MAX];
-  int o = tlsrec_form(pay, real, real_len, cut, NULL);
+  int o = tlsrec_form(pay, TCPDPI_SEG_MAX, real, real_len, cut, NULL);
   if (o <= 0) return 0;
   return tcpdpi_build_segment4(dst, dstcap, ip_tmpl, ihl, tcp_tmpl, tcphl,
                                ip_id, seq, ttl, pay, o, 0 /* good: the server keeps it */);
@@ -356,20 +372,85 @@ int tcpdpi_build_tlsrec_pair(tcpdpi_seg segs[2], int *nsegs,
   if (!segs || !nsegs || ihl < 20 || tcphl < 20) return 0;
   uint8_t pay[TCPDPI_SEG_MAX];
   int rec1 = 0;
-  int total = tlsrec_form(pay, real, real_len, cut, &rec1);
+  int total = tlsrec_form(pay, TCPDPI_SEG_MAX, real, real_len, cut, &rec1);
   if (total <= 0 || rec1 <= 0 || rec1 >= total) return 0;
   /* Two TCP segments, split at the record boundary: record 1, then record 2 and
    * any tail. Each is no larger than the original segment, so neither can exceed
    * the path MTU the way one five-bytes-bigger segment might; and the two
    * records land in separate segments, which a filter must also reassemble. */
-  int a = tcpdpi_build_segment4(segs[0].data, sizeof segs[0].data, ip_tmpl, ihl, tcp_tmpl, tcphl,
-                                ip_id, seq, ttl, pay, rec1, 0);
+  int a = build_part4(segs[0].data, sizeof segs[0].data, ip_tmpl, ihl, tcp_tmpl, tcphl,
+                      ip_id, seq, ttl, pay, rec1, 0);
   int b = tcpdpi_build_segment4(segs[1].data, sizeof segs[1].data, ip_tmpl, ihl, tcp_tmpl, tcphl,
                                 (uint16_t)(ip_id + 1), seq + (uint32_t)rec1, ttl, pay + rec1, total - rec1, 0);
   if (a <= 0 || b <= 0) return 0;
   segs[0].len = a; segs[0].is_fake = 0;
   segs[1].len = b; segs[1].is_fake = 0;
   *nsegs = 2;
+  return 1;
+}
+
+/* ───────────────────────── a first segment larger than a packet ───────────────────────── */
+/* data[0,n) as segments of at most `chunk` payload bytes, cut at cuts[] too. */
+static int build_chunks4(tcpdpi_seg *segs, int cap, const uint8_t *ip_tmpl, int ihl,
+                         const uint8_t *tcp_tmpl, int tcphl, uint16_t ip_id, uint32_t seq, int ttl,
+                         const uint8_t *data, int n, const int *cuts, int ncuts, int chunk,
+                         int reverse, int decoy) {
+  int at[TCPDPI_BIG_SEGS + 1], k = 0, c = 0, pos = 0;
+  while (pos < n) {
+    if (k >= TCPDPI_BIG_SEGS || k >= cap) return 0;
+    at[k++] = pos;
+    while (c < ncuts && cuts[c] <= pos) c++;
+    int next = pos + chunk;
+    if (c < ncuts && cuts[c] < next) next = cuts[c];
+    pos = next < n ? next : n;
+  }
+  at[k] = n;
+  for (int i = 0; i < k; i++) {
+    int slot = reverse ? k - 1 - i : i;
+    int len = decoy
+      ? tcpdpi_build_segment4(segs[slot].data, sizeof segs[slot].data, ip_tmpl, ihl, tcp_tmpl, tcphl,
+                              (uint16_t)(ip_id + i), seq + (uint32_t)at[i], ttl, data + at[i], at[i + 1] - at[i], 1)
+      : build_part4(segs[slot].data, sizeof segs[slot].data, ip_tmpl, ihl, tcp_tmpl, tcphl,
+                    (uint16_t)(ip_id + i), seq + (uint32_t)at[i], ttl, data + at[i], at[i + 1] - at[i], i == k - 1);
+    if (len <= 0) return 0;
+    segs[slot].len = len;
+    segs[slot].is_fake = decoy ? 1 : 0;
+  }
+  return k;
+}
+
+int tcpdpi_build_big4(tcpdpi_seg *segs, int cap, int *nsegs,
+                      const uint8_t *ip_tmpl, int ihl, const uint8_t *tcp_tmpl, int tcphl,
+                      uint16_t ip_id, uint32_t seq, int ttl, const uint8_t *real, int real_len,
+                      const int *cuts, int ncuts, int rec_cut, int reverse) {
+  if (!segs || !nsegs || !real || ihl < 20 || tcphl < 20 || ncuts < 0 || (ncuts && !cuts)) return 0;
+  if (real_len < 2 || real_len > TCPDPI_BIG_MAX) return 0;
+  for (int i = 0; i < ncuts; i++)
+    if (cuts[i] < 1 || cuts[i] >= real_len || (i && cuts[i] <= cuts[i - 1])) return 0;
+  int k;
+  if (rec_cut > 0) {
+    uint8_t pay[TCPDPI_BIG_MAX + TCPDPI_TLSREC_GROWTH];
+    int rec1 = 0, total = tlsrec_form(pay, (int)sizeof pay, real, real_len, rec_cut, &rec1);
+    if (total <= 0 || rec1 <= 0 || rec1 >= total) return 0;
+    k = build_chunks4(segs, cap, ip_tmpl, ihl, tcp_tmpl, tcphl, ip_id, seq, ttl, pay, total, &rec1, 1,
+                      TCPDPI_BIG_CHUNK, 0, 0);
+  } else {
+    k = build_chunks4(segs, cap, ip_tmpl, ihl, tcp_tmpl, tcphl, ip_id, seq, ttl, real, real_len, cuts, ncuts,
+                      TCPDPI_BIG_CHUNK, reverse, 0);
+  }
+  if (k <= 0) return 0;
+  *nsegs = k;
+  return 1;
+}
+
+int tcpdpi_build_big_decoy4(tcpdpi_seg *segs, int cap, int *nsegs,
+                            const uint8_t *ip_tmpl, int ihl, const uint8_t *tcp_tmpl, int tcphl,
+                            uint16_t ip_id, uint32_t seq, int ttl, const uint8_t *decoy, int decoy_len) {
+  if (!segs || !nsegs || !decoy || ihl < 20 || tcphl < 20 || decoy_len < 1) return 0;
+  int k = build_chunks4(segs, cap, ip_tmpl, ihl, tcp_tmpl, tcphl, ip_id, seq, ttl, decoy, decoy_len, NULL, 0,
+                        TCPDPI_BIG_CHUNK, 0, 1);
+  if (k <= 0) return 0;
+  *nsegs = k;
   return 1;
 }
 
@@ -381,6 +462,10 @@ typedef struct {
   uint64_t t;                         /* last touched */
   uint32_t last;                      /* the latest outbound sequence seen, as the client counts */
   int      fins;                      /* FINs seen: 1 the client's, 2 the server's */
+  int      split;                     /* 1: first, k and hdr below are known */
+  uint32_t first;                     /* the ClientHello's first sequence number */
+  uint16_t k;                         /* the first record's body length */
+  uint8_t  hdr[TCPDPI_TLSREC_GROWTH]; /* the second record's header */
   int      used;
 } xl_ent;
 static xl_ent g_xl[TCPDPI_XLATE_CAP];
@@ -457,7 +542,7 @@ int tcpdpi_xlate_begin(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t 
                        uint32_t at_seq, int growth, uint64_t now_ms) {
   if (growth <= 0) return 0;
   xl_ent *e = xl_find(saddr, daddr, sport, dport);
-  if (e) { e->from = e->last = at_seq; e->growth = growth; e->t = now_ms; e->fins = 0; return 1; } /* refresh */
+  if (e) { e->from = e->last = at_seq; e->growth = growth; e->t = now_ms; e->fins = e->split = 0; return 1; } /* refresh */
   int free_slot = -1, closing = -1;
   for (int i = 0; i < TCPDPI_XLATE_CAP; i++) {
     if (!g_xl[i].used) { if (free_slot < 0) free_slot = i; continue; }
@@ -469,9 +554,47 @@ int tcpdpi_xlate_begin(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t 
   if (free_slot < 0) return 0;              /* full of live connections: do not grow */
   xl_ent *s = &g_xl[free_slot];
   s->sa = saddr; s->da = daddr; s->sp = sport; s->dp = dport;
-  s->from = s->last = at_seq; s->growth = growth; s->t = now_ms; s->fins = 0;
+  s->from = s->last = at_seq; s->growth = growth; s->t = now_ms; s->fins = s->split = 0;
   xl_link(free_slot);
   return 1;
+}
+
+void tcpdpi_xlate_record(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport,
+                         uint32_t first, const uint8_t *rec, int cut) {
+  xl_ent *e = xl_find(saddr, daddr, sport, dport);
+  if (!e || !rec || cut < 6 || e->growth != TCPDPI_TLSREC_GROWTH || e->from != first + (uint32_t)cut) return;
+  int k = cut - 5, rl = rd16(rec + 3);
+  if (k >= rl) return;
+  e->first = first; e->k = (uint16_t)k; e->split = 1;
+  e->hdr[0] = rec[0]; e->hdr[1] = rec[1]; e->hdr[2] = rec[2];
+  wr16(e->hdr + 3, (uint16_t)(rl - k));
+}
+
+int tcpdpi_xlate_again(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport,
+                       uint32_t seq, const uint8_t *payload, int plen,
+                       uint8_t *out, int cap, int *at, uint64_t now_ms) {
+  if (at) *at = 0;
+  if (!payload || !out || plen < 1 || cap < 16) return 0;
+  xl_ent *e = xl_find(saddr, daddr, sport, dport);
+  if (!e || !e->split || xl_over(e, now_ms) || xl_other(e, seq)) return 0;
+  int32_t a = (int32_t)(seq - e->first), cut = 5 + (int32_t)e->k;
+  if (a < 0 || a > cut) return 0;                  /* past the split: only shifted */
+  int holds = cut - a < plen;                      /* the split is in it */
+  if (!holds && a > 4) return 0;                   /* between the two: as it is */
+  int room = cap - (holds ? TCPDPI_TLSREC_GROWTH : 0);
+  if (plen > room) plen = room;
+  holds = cut - a < plen;
+  int o = 0, before = holds ? (int)(cut - a) : plen;
+  memcpy(out, payload, (size_t)before); o = before;
+  if (a <= 3 && 3 - a < before) out[3 - a] = (uint8_t)(e->k >> 8);
+  if (a <= 4 && 4 - a < before) out[4 - a] = (uint8_t)e->k;
+  if (holds) {
+    if (at) *at = o;
+    memcpy(out + o, e->hdr, TCPDPI_TLSREC_GROWTH); o += TCPDPI_TLSREC_GROWTH;
+    memcpy(out + o, payload + before, (size_t)(plen - before)); o += plen - before;
+  }
+  e->t = now_ms;
+  return o;
 }
 
 int tcpdpi_xlate_has(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport) {
@@ -498,7 +621,11 @@ int tcpdpi_xlate_in(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dpo
   if (xl_over(e, now_ms) || xl_other(e, *ack)) { xl_unlink((int)(e - g_xl)); return 0; }
   e->t = now_ms;
   /* The server acknowledges grown bytes once it has taken anything past `from`. */
-  if (!seq_ge(*ack, e->from + (uint32_t)e->growth)) return 0;
+  if (!seq_ge(*ack, e->from + (uint32_t)e->growth)) {
+    if (!seq_ge(*ack, e->from + 1u)) return 0;
+    *ack = e->from;                          /* in the middle of what was put in: nothing past it yet */
+    return 1;
+  }
   *ack -= (uint32_t)e->growth;
   return 1;
 }
@@ -522,10 +649,10 @@ int tcpdpi_xlate_sack(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t d
         uint32_t l = rd32(tcp + b), r = rd32(tcp + b + 4);
         /* The end of a block past the growth comes back by it; so does its
          * start, never to before where the growth began. */
-        if (!seq_ge(r, e->from + g)) continue;
+        if (!seq_ge(r, e->from + 1u)) continue;
         uint32_t nl = seq_ge(l, e->from + g) ? l - g : seq_ge(l, e->from) ? e->from : l;
-        uint32_t nr = r - g;
-        if (nl == nr || !seq_ge(nr, nl)) continue;
+        uint32_t nr = seq_ge(r, e->from + g) ? r - g : e->from;
+        if (!seq_ge(nr, nl) || (nl == l && nr == r)) continue;
         wr32(tcp + b, nl); wr32(tcp + b + 4, nr);
         changed = 1;
       }
@@ -597,8 +724,8 @@ int tcpdpi_build_ts_decoy4(uint8_t *dst, size_t dstcap,
                            const uint8_t *payload, int seg_len, uint32_t ts_back) {
   int at = tcpdpi_ts_offset(tcp_tmpl, tcphl);
   if (at < 0) return 0;
-  int n = tcpdpi_build_segment4(dst, dstcap, ip_tmpl, ihl, tcp_tmpl, tcphl,
-                                ip_id, seq, ttl, payload, seg_len, 0);
+  int n = build_part4(dst, dstcap, ip_tmpl, ihl, tcp_tmpl, tcphl,
+                      ip_id, seq, ttl, payload, seg_len, 0);
   if (n <= 0) return 0;
   uint8_t *ts = dst + ihl + at;
   uint32_t v = ((uint32_t)ts[0] << 24) | ((uint32_t)ts[1] << 16) | ((uint32_t)ts[2] << 8) | ts[3];
@@ -624,10 +751,11 @@ int tcpdpi_build_seqovl_prefix4(uint8_t *dst, size_t dstcap,
   memcpy(pay, prefix, (size_t)overlap);
   memcpy(pay + overlap, real, (size_t)real_len);
   /* Sequence moved back by the overlap: the prefix lands on sequence numbers
-   * the server has behind it, and only real[0,real_len) is taken. */
-  int n = tcpdpi_build_segment4(dst, dstcap, ip_tmpl, ihl, tcp_tmpl, tcphl,
-                                ip_id, seq - (uint32_t)overlap, ttl,
-                                pay, overlap + real_len, 0);
+   * the server has behind it, and only real[0,real_len) is taken: the first
+   * part of the segment, so never its FIN. */
+  int n = build_part4(dst, dstcap, ip_tmpl, ihl, tcp_tmpl, tcphl,
+                      ip_id, seq - (uint32_t)overlap, ttl,
+                      pay, overlap + real_len, 0);
   if (n > 0 && overlap_out) *overlap_out = overlap;
   return n;
 }

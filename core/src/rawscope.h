@@ -255,6 +255,8 @@ enum {
   RAWSCOPE_TCP_SEEN,     /* TCP segments the packet loop was handed (what the kernel queued) */
   RAWSCOPE_GROW_SEEN,    /* Windows: segments of grown connections on their own hook */
   RAWSCOPE_HTTP_MILDER,  /* plain requests sent again a milder way, unanswered before */
+  RAWSCOPE_GROW_AGAIN,   /* a grown first segment, or a part of it, sent again the same way */
+  RAWSCOPE_BIG,          /* first segments larger than a packet, cut into packets (tcpdpi_build_big4) */
   RAWSCOPE_NCOUNTERS
 };
 void          rawscope_count(int which);
@@ -266,7 +268,8 @@ void          rawscope_counters_reset(void);
  *    "nodecoy":N,"decoy_hurt":N,"udp_seen":N,"udp_decoys":N,"quic_dropped":N,
  *    "dns_answered":N,"dns_passed":N,"grown":N,"decoy_named":N,
  *    "escalated":N,"strong":N,"strong_ts":N,"cut_asked":N,"grow_split":N,"grow_own":N,
- *    "tcp_seen":N,"grow_seen":N,"http_milder":N}
+ *    "tcp_seen":N,"grow_seen":N,"http_milder":N,"grow_again":N,
+ *    "big":N}
  * ("desynced" counts every first segment the engine cut or decoyed, the
  * no-decoy and the stronger ones included.)
  * Returns its length, or 0 when it does not fit cap. */
