@@ -1059,7 +1059,8 @@ static int open_hook(void) {
    *     ahead of the first datagrams of a call); the call itself stays out;
    *   - inbound TCP RST and SYN-ACK from 80/443 (the RST-drop, the hop measurement);
    *   - inbound TCP from 443 whose payload starts 15 03: a plaintext TLS alert,
-   *     the sign that a decoy reached the server and broke the handshake.
+   *     the sign that a decoy reached the server and broke the handshake;
+   *     from 80 one that starts "HTTP/1.x 400", the same for a plain request.
    * Each clause is added only for the features that are on. Should a payload
    * test ever be refused, the filter is opened without it: the TLS alert one
    * first, then the UDP ones (the ports alone, as before). IPv6 outbound is
@@ -1095,12 +1096,14 @@ static int open_hook(void) {
     if (g_cfg.dns_gate > 0)
       base += snprintf(filter + base, sizeof(filter) - base, " or (outbound and !loopback and udp and udp.DstPort == 53)");
     for (int watch = 1; watch >= 0; watch--) {
-      char sub[256]; sub[0] = 0; int so = 0;
+      char sub[512]; sub[0] = 0; int so = 0;
       if (g_cfg.drop_rst) so += snprintf(sub + so, sizeof(sub) - so, "%stcp.Rst", so ? " or " : "");
       if (g_cfg.autottl)  so += snprintf(sub + so, sizeof(sub) - so, "%s(tcp.Syn and tcp.Ack)", so ? " or " : "");
       if (watch)
         so += snprintf(sub + so, sizeof(sub) - so,
-          "%s(tcp.SrcPort == 443 and tcp.PayloadLength >= 7 and tcp.Payload[0] == 21 and tcp.Payload[1] == 3)",
+          "%s(tcp.SrcPort == 443 and tcp.PayloadLength >= 7 and tcp.Payload[0] == 21 and tcp.Payload[1] == 3)"
+          " or (tcp.SrcPort == 80 and tcp.PayloadLength >= 12 and tcp.Payload[0] == 72 and tcp.Payload[8] == 32"
+          " and tcp.Payload[9] == 52 and tcp.Payload[10] == 48 and tcp.Payload[11] == 48)",
           so ? " or " : "");
       filter[base] = 0;
       if (sub[0])
@@ -1138,6 +1141,7 @@ int raw_windows_start(const raw_config *cfg) {
   tcpdpi_xlate_reset();
   rawscope_touch_reset();
   rawscope_nodecoy_reset();
+  rawscope_http_reset();
   rawscope_escalate_reset();
   if (load_windivert() != 0) return -1;
   if (open_hook() != 0) return -1;
@@ -1214,6 +1218,10 @@ int raw_windows_start(const raw_config *cfg) {
             alert_from_server(rd32be(pkt + 12), pkt[8]))
           rawscope_decoy_hurt_in(pkt + 12, 4, sport, (uint16_t)((tcp[2] << 8) | tcp[3]),
                                  pkt + ihl + tcphl, (int)len - ihl - tcphl, now_ms());
+        /* "400" to a plain request that carried a decoy: the same, noted. */
+        if (sport == 80 && tcphl >= 20 && ihl + tcphl < (int)len)
+          rawscope_http_hurt_in(pkt + 12, 4, (uint16_t)((tcp[2] << 8) | tcp[3]),
+                                pkt + ihl + tcphl, (int)len - ihl - tcphl, now_ms());
         /* tlsrec: bring the acknowledgement back for a grown connection, and
          * forget it when it ends. */
         if (g_cfg.tlsrec && grow_xlate(pkt, len, 0)) {
@@ -1319,6 +1327,13 @@ int raw_windows_start(const raw_config *cfg) {
         rawscope_touch(pkt + 16, 4, now);
         rawscope_count(RAWSCOPE_DESYNCED);
         int decoy = !rawscope_nodecoy(pkt + 16, 4, now);
+        /* A plain request sent again unanswered goes a milder way each time
+         * (rawscope.h, "plain web servers"). */
+        if (pi.kind == PROTO_HTTP && dport == 80) {
+          int way = rawscope_http_way(pkt + 16, 4, sport, seq, now);
+          if (way == RAWSCOPE_HTTP_ASIS) { UINT s = 0; p_Send(g_handle, pkt, len, &s, &addr); continue; }
+          decoy = way == RAWSCOPE_HTTP_USUAL;
+        }
         if (!decoy) rawscope_count(RAWSCOPE_NODECOY);
         else if (pi.kind == PROTO_TLS)
           rawscope_decoy_sent(pkt + 16, 4, dport, sport, rawscope_tls_next_seq(seq, pkt + poff, plen), now);

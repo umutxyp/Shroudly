@@ -249,7 +249,7 @@ static int ipt(const char *op, const char *chain, const char *const *mid, int qu
  * it). IR_OALL and IR_I443_ALL are the rules of 2.7.2 and before, used
  * where the kernel lacks a match (and removed if an earlier run left them). */
 enum { IR_O443_FIRST = 0, IR_O80_REQ, IR_O443_GROWN, IR_OALL,
-       IR_I_RST, IR_I_SYNACK, IR_I_ALERT, IR_I443_GROWN, IR_I443_ALL, IR_GROW_MARK, IR_N };
+       IR_I_RST, IR_I_SYNACK, IR_I_ALERT, IR_I_400, IR_I443_GROWN, IR_I443_ALL, IR_GROW_MARK, IR_N };
 #define IR_OUT_FIRST IR_O443_FIRST
 #define IR_OUT_LAST  IR_OALL
 #define IR_IN_FIRST  IR_I_RST
@@ -284,6 +284,11 @@ static int ipt_rule(const char *op, int id, const char *chain) {
       /* A plaintext TLS alert: u32 walks the IP and TCP header lengths to
        * the first payload bytes; a packet without payload never matches. */
       const char *m[] = { "-p", "tcp", "--sport", "443", "-m", "u32", "--u32", "0>>22&0x3C@12>>26&0x3C@0>>16=0x1503", NULL };
+      return ipt(op, chain, m, 1); }
+    case IR_I_400: {
+      /* "HTTP/1.x 400" from a plain web server, the same way: " 400" is the
+       * payload's bytes 8 to 11. */
+      const char *m[] = { "-p", "tcp", "--sport", "80", "-m", "u32", "--u32", "0>>22&0x3C@12>>26&0x3C@0=0x48545450&&0>>22&0x3C@12>>26&0x3C@8=0x20343030", NULL };
       return ipt(op, chain, m, 1); }
     case IR_I443_GROWN: {
       const char *m[] = { "-p", "tcp", "--sport", "443", "-m", "connmark", "--mark", g_grm, NULL };
@@ -560,6 +565,7 @@ static int install_iptables(void) {
     if (g_cfg.drop_rst) ipt_rule("-I", IR_I_RST, ins[c]);
     if (g_cfg.autottl)  ipt_rule("-I", IR_I_SYNACK, ins[c]);
     if (ipt_rule("-I", IR_I_ALERT, ins[c]) != 0) g_alert_watch = 0;   /* best effort: needs the u32 match */
+    ipt_rule("-I", IR_I_400, ins[c]);   /* best effort, the same */
     if (g_cfg.tlsrec && !g_grow_mark) ipt_rule("-I", IR_I443_ALL, ins[c]);
   }
   for (int c = 0; c < 2; c++) if (outs[c]) iptables_udp_install(outs[c]);  /* best effort: TCP still works without it */
@@ -638,6 +644,14 @@ static int nft_in_rules(const char *c) {
     snprintf(rule, sizeof(rule), "add rule ip shroudly %s tcp sport 443 tcp doff 5 @th,160,16 0x1503 queue num %d bypass", c, g_queue_num);
     int b = nft(rule);
     if (a != 0 && b != 0) g_alert_watch = 0;
+  }
+  /* "HTTP/1.x 400" from a plain web server (rawscope.h), best effort. */
+  snprintf(rule, sizeof(rule), "add rule ip shroudly %s tcp sport 80 @ih,0,32 0x48545450 @ih,64,32 0x20343030 queue num %d bypass", c, g_queue_num);
+  if (nft(rule) != 0) {
+    snprintf(rule, sizeof(rule), "add rule ip shroudly %s tcp sport 80 tcp doff 8 @th,256,32 0x48545450 @th,320,32 0x20343030 queue num %d bypass", c, g_queue_num);
+    nft(rule);
+    snprintf(rule, sizeof(rule), "add rule ip shroudly %s tcp sport 80 tcp doff 5 @th,160,32 0x48545450 @th,224,32 0x20343030 queue num %d bypass", c, g_queue_num);
+    nft(rule);
   }
   if (g_cfg.drop_rst) {
     snprintf(rule, sizeof(rule), "add rule ip shroudly %s tcp sport { 80, 443 } tcp flags & rst == rst queue num %d bypass", c, g_queue_num);
@@ -1152,6 +1166,10 @@ static uint32_t judge(const nfq_packet *q) {
       if (sport == 443 && iphl + tcphl < len && alert_from_server(ip->saddr, ip->ttl))
         rawscope_decoy_hurt_in((const uint8_t *)&ip->saddr, 4, (uint16_t)sport, (uint16_t)dport,
                                pkt + iphl + tcphl, len - iphl - tcphl, now_ms());
+      /* "400" to a plain request that carried a decoy: the same, noted. */
+      if (sport == 80 && iphl + tcphl < len)
+        rawscope_http_hurt_in((const uint8_t *)&ip->saddr, 4, (uint16_t)dport,
+                              pkt + iphl + tcphl, len - iphl - tcphl, now_ms());
       /* tlsrec: bring the acknowledgement back for a connection whose
        * ClientHello record we grew, and forget the connection when it ends. */
       if (g_cfg.tlsrec) {
@@ -1213,6 +1231,13 @@ static uint32_t judge(const nfq_packet *q) {
     rawscope_touch((const uint8_t *)&ip->daddr, 4, now);
     rawscope_count(RAWSCOPE_DESYNCED);
     int decoy = !rawscope_nodecoy((const uint8_t *)&ip->daddr, 4, now);
+    /* A plain request sent again unanswered goes a milder way each time
+     * (rawscope.h, "plain web servers"). */
+    if (pi.kind == PROTO_HTTP && dport == 80) {
+      int way = rawscope_http_way((const uint8_t *)&ip->daddr, 4, (uint16_t)sport, seq, now);
+      if (way == RAWSCOPE_HTTP_ASIS) return NF_ACCEPT;
+      decoy = way == RAWSCOPE_HTTP_USUAL;
+    }
     if (!decoy) rawscope_count(RAWSCOPE_NODECOY);
     else if (pi.kind == PROTO_TLS)
       rawscope_decoy_sent((const uint8_t *)&ip->daddr, 4, (uint16_t)dport, (uint16_t)sport,
@@ -1310,6 +1335,7 @@ int raw_linux_start(int queue_num, const raw_config *cfg) {
   tcpdpi_xlate_reset();
   rawscope_touch_reset();
   rawscope_nodecoy_reset();
+  rawscope_http_reset();
   rawscope_escalate_reset();
 
   g_raw_fd = socket(AF_INET, SOCK_RAW, IPPROTO_RAW);

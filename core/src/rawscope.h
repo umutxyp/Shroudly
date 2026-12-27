@@ -110,6 +110,35 @@ int rawscope_decoy_hurt_out(const uint8_t *raddr, int alen, uint16_t rport, uint
 int rawscope_decoy_hurt_in(const uint8_t *raddr, int alen, uint16_t rport, uint16_t lport,
                            const uint8_t *p, int plen, uint64_t now_ms);
 
+/* ── plain web servers (port 80) ─────────────────────────────────────────
+ * A plain http:// request gets the decoy and the cut as well, each one, on a
+ * kept connection too. There is no handshake to fail and no alert to see: a
+ * server or a provider's own cache (one a few hops away, which many big
+ * downloads come from) that takes the decoy in, or cannot put the parts
+ * together, answers "400 Bad Request" or not at all, and the program behind
+ * it gives up after a minute (issue #183, a Microsoft Store game). So:
+ *   - "400" right after a decoyed request puts the server in the no-decoy
+ *     table (rawscope_http_hurt_in);
+ *   - a request the TCP stack sends again, unanswered, goes the next milder
+ *     way each time: decoy and cut, then the cut alone, then exactly as the
+ *     program wrote it. A way that worked where the milder start had failed
+ *     (the same connection goes on to its next request) is used for that
+ *     server at once for RAWSCOPE_HTTP_TTL_MS.
+ * A server that answers is never treated differently from before. */
+#define RAWSCOPE_HTTP_CAP     256
+#define RAWSCOPE_HTTP_TTL_MS  600000 /* 10 minutes, renewed while in use */
+enum { RAWSCOPE_HTTP_USUAL = 0, RAWSCOPE_HTTP_CUT = 1, RAWSCOPE_HTTP_ASIS = 2 };
+
+void rawscope_http_reset(void);
+/* A plain request about to go out (lport the client's port, seq its sequence
+ * number): the way it is to go. A server in the no-decoy table starts at
+ * RAWSCOPE_HTTP_CUT. */
+int  rawscope_http_way(const uint8_t *raddr, int alen, uint16_t lport, uint32_t seq, uint64_t now_ms);
+/* A payload from port 80: 1 when it is a "400" to a request that carried the
+ * decoy less than RAWSCOPE_HURT_WINDOW_MS ago (counted as RAWSCOPE_DECOY_HURT). */
+int  rawscope_http_hurt_in(const uint8_t *raddr, int alen, uint16_t lport,
+                           const uint8_t *p, int plen, uint64_t now_ms);
+
 /* ── servers the usual way did not open ──────────────────────────────────
  * The usual first segment (one decoy, then the real one cut) gets most
  * servers through. Where it does not, a filter that drops silently (as
@@ -225,6 +254,7 @@ enum {
   RAWSCOPE_GROW_OWN,     /* ClientHellos tlsrec left as they were: the app's own engine's connection */
   RAWSCOPE_TCP_SEEN,     /* TCP segments the packet loop was handed (what the kernel queued) */
   RAWSCOPE_GROW_SEEN,    /* Windows: segments of grown connections on their own hook */
+  RAWSCOPE_HTTP_MILDER,  /* plain requests sent again a milder way, unanswered before */
   RAWSCOPE_NCOUNTERS
 };
 void          rawscope_count(int which);
@@ -235,7 +265,8 @@ void          rawscope_counters_reset(void);
  *   {"type":"raw_stats","desynced":N,"skipped":N,"rst_dropped":N,"rst_passed":N,
  *    "nodecoy":N,"decoy_hurt":N,"udp_seen":N,"udp_decoys":N,"quic_dropped":N,
  *    "dns_answered":N,"dns_passed":N,"grown":N,"decoy_named":N,
- *    "escalated":N,"strong":N,"strong_ts":N,"cut_asked":N,"grow_split":N,"grow_own":N}
+ *    "escalated":N,"strong":N,"strong_ts":N,"cut_asked":N,"grow_split":N,"grow_own":N,
+ *    "tcp_seen":N,"grow_seen":N,"http_milder":N}
  * ("desynced" counts every first segment the engine cut or decoyed, the
  * no-decoy and the stronger ones included.)
  * Returns its length, or 0 when it does not fit cap. */
