@@ -1154,13 +1154,18 @@ static uint32_t judge(const nfq_packet *q) {
                                pkt + iphl + tcphl, len - iphl - tcphl, now_ms());
       /* tlsrec: bring the acknowledgement back for a connection whose
        * ClientHello record we grew, and forget the connection when it ends. */
-      if (g_cfg.tlsrec && tcp->ack) {
-        uint32_t ack = ntohl(tcp->ack_seq);
-        int changed = tcpdpi_xlate_in(ip->saddr, ip->daddr, tcp->source, tcp->dest, &ack, now_ms());
-        if (tcp->fin || tcp->rst)   /* the stored tuple is the outbound one (client -> server) */
-          tcpdpi_xlate_end(ip->daddr, ip->saddr, tcp->dest, tcp->source);
+      if (g_cfg.tlsrec) {
+        int changed = 0;
+        if (tcp->ack) {
+          uint32_t ack = ntohl(tcp->ack_seq);
+          if (tcpdpi_xlate_in(ip->saddr, ip->daddr, tcp->source, tcp->dest, &ack, now_ms())) { tcp->ack_seq = htonl(ack); changed = 1; }
+          if (tcphl > 20 && iphl + tcphl <= len)
+            changed |= tcpdpi_xlate_sack(ip->saddr, ip->daddr, tcp->source, tcp->dest, pkt + iphl, tcphl);
+        }
+        /* The stored tuple is the outbound one (client -> server). */
+        if (tcp->rst) tcpdpi_xlate_end(ip->daddr, ip->saddr, tcp->dest, tcp->source);
+        else if (tcp->fin) tcpdpi_xlate_fin(ip->daddr, ip->saddr, tcp->dest, tcp->source, 0, now_ms());
         if (changed) {
-          tcp->ack_seq = htonl(ack);
           tcpdpi_refresh_csum4(pkt, len, iphl);
           return verdict_changed(q->id, pkt, len);
         }
@@ -1174,8 +1179,11 @@ static uint32_t judge(const nfq_packet *q) {
      * the growth, so it is left for handle_outbound below. */
     if (g_cfg.tlsrec) {
       uint32_t s = ntohl(tcp->seq);
-      int changed = tcpdpi_xlate_out(ip->saddr, ip->daddr, tcp->source, tcp->dest, &s, now_ms());
-      if (tcp->fin || tcp->rst) tcpdpi_xlate_end(ip->saddr, ip->daddr, tcp->source, tcp->dest);
+      int changed = 0;
+      if (tcp->syn && !tcp->ack) tcpdpi_xlate_end(ip->saddr, ip->daddr, tcp->source, tcp->dest);   /* a new connection */
+      else changed = tcpdpi_xlate_out(ip->saddr, ip->daddr, tcp->source, tcp->dest, &s, now_ms());
+      if (tcp->rst) tcpdpi_xlate_end(ip->saddr, ip->daddr, tcp->source, tcp->dest);
+      else if (tcp->fin) tcpdpi_xlate_fin(ip->saddr, ip->daddr, tcp->source, tcp->dest, 1, now_ms());
       if (changed) {
         tcp->seq = htonl(s);
         tcpdpi_refresh_csum4(pkt, len, iphl);

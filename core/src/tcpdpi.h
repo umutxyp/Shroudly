@@ -227,14 +227,23 @@ void tcpdpi_refresh_csum4(uint8_t *pkt, int len, int ihl);
  *
  * It is not locked: Linux reads and writes it from its single packet-loop
  * thread; Windows, which reads grown connections' packets on a second thread
- * too, holds its own lock around every call. Entries live until the connection's FIN or RST is seen (the
- * backend calls _end then) or, as a backstop for a connection whose close is
- * never seen, until TCPDPI_XLATE_TTL_MS of silence. The table is sized for many
+ * too, holds its own lock around every call. Entries live until the connection's
+ * RST is seen, or a new SYN on its ports (the backend calls _end then), or, as a
+ * backstop for a connection whose close is never seen, until
+ * TCPDPI_XLATE_TTL_MS of silence. After a FIN (_fin) an entry lives on for
+ * TCPDPI_XLATE_FIN_MS of silence, TCPDPI_XLATE_DONE_MS once both sides have
+ * sent theirs: until then the other side may still have a whole download to
+ * send, and what was lost on the way comes after the FIN. Forgotten at the
+ * first FIN, those segments carried acknowledgements the client had never
+ * reached (five bytes on), it dropped them, and the end of an answer never
+ * arrived. The table is sized for many
  * concurrent long-lived connections (a Discord gateway socket lasts hours);
  * when it is nonetheless full of live entries, _begin returns 0 and the caller
  * does not split that connection's record rather than ever corrupt another. */
 #define TCPDPI_XLATE_CAP     4096
 #define TCPDPI_XLATE_TTL_MS  (6 * 3600 * 1000) /* a long-lived socket, untouched */
+#define TCPDPI_XLATE_FIN_MS  60000             /* half closed: the other side may still send */
+#define TCPDPI_XLATE_DONE_MS 5000              /* closed both ways: the last segments, sent again */
 
 void tcpdpi_xlate_reset(void);
 
@@ -261,7 +270,21 @@ int  tcpdpi_xlate_in(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dp
 /* 1 when the connection (its outbound four-tuple) grew and is remembered. */
 int  tcpdpi_xlate_has(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport);
 
-/* Forget a connection (its FIN or RST was seen), by its outbound four-tuple. */
+/* The server's selective acknowledgements (TCP option 5) in an inbound
+ * segment: the blocks past where the growth began brought back by it, as the
+ * acknowledgement is. tcp is the whole TCP header, tcphl its length. Returns 1
+ * if changed (the checksum is then the caller's to redo). The four-tuple is
+ * the inbound one. */
+int  tcpdpi_xlate_sack(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport,
+                       uint8_t *tcp, int tcphl);
+
+/* A FIN went by (outbound: 1 the client's, 0 the server's), by the outbound
+ * four-tuple: the entry ends soon after (above), not now. */
+void tcpdpi_xlate_fin(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport,
+                      int outbound, uint64_t now_ms);
+
+/* Forget a connection (its RST was seen, or a new one takes its ports), by its
+ * outbound four-tuple. */
 void tcpdpi_xlate_end(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport);
 
 /* How many connections are currently remembered (for the raw_stats line). */

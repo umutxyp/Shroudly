@@ -471,9 +471,9 @@ static int gsig_seen(const grow_sig *g, uint64_t now) {
          s->dp == g->dp && s->seq == g->seq && s->ack == g->ack && s->id == g->id && s->len == g->len;
 }
 
-/* Shift one IPv4 TCP segment of a grown connection, either way, and forget
- * the connection at its FIN or RST. 1 when changed (its checksums are then
- * the caller's to redo). */
+/* Shift one IPv4 TCP segment of a grown connection, either way; the
+ * connection is forgotten at its RST or a new SYN, and some time after a FIN
+ * (tcpdpi.h). 1 when changed (its checksums are then the caller's to redo). */
 static int grow_xlate(uint8_t *pkt, UINT len, int outbound) {
   int ihl = (pkt[0] & 0x0f) * 4;
   if (ihl < 20 || (int)len < ihl + 20 || pkt[9] != 6) return 0;
@@ -483,18 +483,25 @@ static int grow_xlate(uint8_t *pkt, UINT len, int outbound) {
   int changed = 0;
   AcquireSRWLockExclusive(&g_xl_lock);
   if (!gsig_seen(&g, now)) {
-    if (outbound) {
+    int hl = ((tcp[12] >> 4) & 0x0f) * 4;
+    if (outbound && (tcp[13] & 0x12) == 0x02) {
+      tcpdpi_xlate_end(g.sa, g.da, g.sp, g.dp);                                /* SYN: a new connection */
+    } else if (outbound) {
       uint32_t s = g.seq;
       changed = tcpdpi_xlate_out(g.sa, g.da, g.sp, g.dp, &s, now);
       if (changed) { wr32be(tcp + 4, s); g.seq = s; }
-      if (tcp[13] & 0x05) tcpdpi_xlate_end(g.sa, g.da, g.sp, g.dp);           /* FIN or RST */
+      if (tcp[13] & 0x04) tcpdpi_xlate_end(g.sa, g.da, g.sp, g.dp);           /* RST */
+      else if (tcp[13] & 0x01) tcpdpi_xlate_fin(g.sa, g.da, g.sp, g.dp, 1, now);
     } else {
       if (tcp[13] & 0x10) {                                                    /* ACK set */
         uint32_t a = g.ack;
         changed = tcpdpi_xlate_in(g.sa, g.da, g.sp, g.dp, &a, now);
         if (changed) { wr32be(tcp + 8, a); g.ack = a; }
+        if (hl > 20 && ihl + hl <= (int)len) changed |= tcpdpi_xlate_sack(g.sa, g.da, g.sp, g.dp, tcp, hl);
       }
-      if (tcp[13] & 0x05) tcpdpi_xlate_end(g.da, g.sa, g.dp, g.sp);           /* the outbound tuple */
+      /* By the outbound tuple. */
+      if (tcp[13] & 0x04) tcpdpi_xlate_end(g.da, g.sa, g.dp, g.sp);
+      else if (tcp[13] & 0x01) tcpdpi_xlate_fin(g.da, g.sa, g.dp, g.sp, 0, now);
     }
     if (changed) { g.t = now; g_gsig[gsig_slot(&g)] = g; }
   }

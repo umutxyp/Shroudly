@@ -392,12 +392,67 @@ static void test_xlate(void) {
   CHECK(tcpdpi_xlate_begin(sa, da, 0x2222, dp, 0xfffffff0u, 5, T) == 1);
   s = 0x00000003u; CHECK(tcpdpi_xlate_out(sa, da, 0x2222, dp, &s, T) == 1 && s == 0x00000008u);
   /* closing a connection forgets it */
+  /* the server's selective acknowledgements come back too: an MSS-like option
+   * before, two blocks (one past the growth, one that starts at it) */
+  {
+    uint8_t h[60]; memset(h, 0, sizeof h);
+    h[20] = 1; h[21] = 1; h[22] = 5; h[23] = 18;
+    wr32(h + 24, 3005); wr32(h + 28, 4005);
+    wr32(h + 32, 1002); wr32(h + 36, 1505);
+    CHECK(tcpdpi_xlate_sack(da, sa, dp, sp, h, 44) == 1);
+    CHECK(rd32(h + 24) == 3000 && rd32(h + 28) == 4000);
+    CHECK(rd32(h + 32) == 1000 && rd32(h + 36) == 1500);
+    /* before the growth: unchanged; another connection: unchanged */
+    wr32(h + 24, 500); wr32(h + 28, 1000); wr32(h + 32, 600); wr32(h + 36, 700);
+    CHECK(tcpdpi_xlate_sack(da, sa, dp, sp, h, 44) == 0 && rd32(h + 24) == 500 && rd32(h + 28) == 1000);
+    wr32(h + 24, 3005); wr32(h + 28, 4005);
+    CHECK(tcpdpi_xlate_sack(da, sa, dp, 0x1111, h, 44) == 0 && rd32(h + 24) == 3005);
+    /* no options, a cut option, a zero length, the end marker: never read past */
+    CHECK(tcpdpi_xlate_sack(da, sa, dp, sp, h, 20) == 0);
+    h[20] = 5; h[21] = 34; CHECK(tcpdpi_xlate_sack(da, sa, dp, sp, h, 44) == 0);
+    h[21] = 0; CHECK(tcpdpi_xlate_sack(da, sa, dp, sp, h, 44) == 0);
+    h[20] = 0; h[21] = 1; h[22] = 5; h[23] = 18; CHECK(tcpdpi_xlate_sack(da, sa, dp, sp, h, 44) == 0);
+    h[20] = 1; h[22] = 1; h[23] = 5; CHECK(tcpdpi_xlate_sack(da, sa, dp, sp, h, 24) == 0);
+  }
+
+  /* closing: the client's FIN first. The server still sends a long answer, and
+   * the client's last bytes go out again: both stay shifted. */
+  tcpdpi_xlate_fin(sa, da, sp, dp, 1, T);
+  s = 2000; CHECK(tcpdpi_xlate_out(sa, da, sp, dp, &s, T + 100) == 1 && s == 2005);
+  for (uint64_t t = T; t < T + 10 * TCPDPI_XLATE_FIN_MS; t += TCPDPI_XLATE_FIN_MS - 1) {
+    a = 2006; CHECK(tcpdpi_xlate_in(da, sa, dp, sp, &a, t) == 1 && a == 2001);
+  }
+  {
+    uint64_t t = T + 20 * TCPDPI_XLATE_FIN_MS;
+    CHECK(tcpdpi_xlate_begin(sa, da, sp, dp, 1000, 5, t) == 1);   /* taken anew: open again */
+    s = 1000; CHECK(tcpdpi_xlate_out(sa, da, sp, dp, &s, t) == 1);
+    CHECK(tcpdpi_xlate_live(t + 2 * TCPDPI_XLATE_FIN_MS) >= 1);
+    s = 1100; CHECK(tcpdpi_xlate_out(sa, da, sp, dp, &s, t + 2 * TCPDPI_XLATE_FIN_MS) == 1 && s == 1105);
+    /* both FINs seen: a few seconds more, then forgotten */
+    tcpdpi_xlate_fin(sa, da, sp, dp, 1, t); tcpdpi_xlate_fin(sa, da, sp, dp, 0, t);
+    a = 1106; CHECK(tcpdpi_xlate_in(da, sa, dp, sp, &a, t + TCPDPI_XLATE_DONE_MS) == 1 && a == 1101);
+    a = 1106; CHECK(tcpdpi_xlate_in(da, sa, dp, sp, &a, t + 3 * TCPDPI_XLATE_DONE_MS) == 0 && a == 1106);
+    CHECK(tcpdpi_xlate_has(sa, da, sp, dp) == 0);
+    /* a new connection on a closing one's ports, its SYN not seen: its
+     * sequence is far away, so it is never shifted */
+    CHECK(tcpdpi_xlate_begin(sa, da, sp, dp, 1000, 5, t) == 1);
+    tcpdpi_xlate_fin(sa, da, sp, dp, 0, t);
+    s = 0x70000000u; CHECK(tcpdpi_xlate_out(sa, da, sp, dp, &s, t + 1) == 0 && s == 0x70000000u);
+    CHECK(tcpdpi_xlate_has(sa, da, sp, dp) == 0);
+    CHECK(tcpdpi_xlate_begin(sa, da, sp, dp, 1000, 5, T) == 1);
+  }
+
   tcpdpi_xlate_end(sa, da, sp, dp);
   s = 2000; CHECK(tcpdpi_xlate_out(sa, da, sp, dp, &s, T) == 0 && s == 2000);
   /* a full table of live connections refuses a new one, never corrupts one */
   tcpdpi_xlate_reset();
   for (int i = 0; i < TCPDPI_XLATE_CAP; i++) CHECK(tcpdpi_xlate_begin((uint32_t)(0x0a000000u + i), da, sp, dp, 100, 5, T) == 1);
   CHECK(tcpdpi_xlate_live(T) == TCPDPI_XLATE_CAP);
+  CHECK(tcpdpi_xlate_begin(0xdeadbeef, da, sp, dp, 100, 5, T) == 0);
+  /* one that is closing makes room for a new connection */
+  tcpdpi_xlate_fin(0x0a000007u, da, sp, dp, 1, T);
+  CHECK(tcpdpi_xlate_begin(0xdeadbeee, da, sp, dp, 100, 5, T) == 1);
+  CHECK(tcpdpi_xlate_has(0x0a000007u, da, sp, dp) == 0 && tcpdpi_xlate_has(0x0a000008u, da, sp, dp) == 1);
   CHECK(tcpdpi_xlate_begin(0xdeadbeef, da, sp, dp, 100, 5, T) == 0);
   /* once the live ones age out, there is room again */
   CHECK(tcpdpi_xlate_begin(0xdeadbeef, da, sp, dp, 100, 5, T + TCPDPI_XLATE_TTL_MS + 1) == 1);

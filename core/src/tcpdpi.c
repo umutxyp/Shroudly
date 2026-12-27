@@ -9,6 +9,7 @@
 /* ── byte helpers (explicit big-endian, so the result is host-independent) ── */
 static uint16_t rd16(const uint8_t *p) { return (uint16_t)((p[0] << 8) | p[1]); }
 static void     wr16(uint8_t *p, uint16_t v) { p[0] = (uint8_t)(v >> 8); p[1] = (uint8_t)v; }
+static uint32_t rd32(const uint8_t *p) { return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | p[3]; }
 static void     wr32(uint8_t *p, uint32_t v) { p[0]=(uint8_t)(v>>24); p[1]=(uint8_t)(v>>16); p[2]=(uint8_t)(v>>8); p[3]=(uint8_t)v; }
 
 /* TCP flag bits. */
@@ -378,6 +379,8 @@ typedef struct {
   uint32_t from;                      /* outbound sequence where the growth began */
   int      growth;                    /* bytes added at/after `from` */
   uint64_t t;                         /* last touched */
+  uint32_t last;                      /* the latest outbound sequence seen, as the client counts */
+  int      fins;                      /* FINs seen: 1 the client's, 2 the server's */
   int      used;
 } xl_ent;
 static xl_ent g_xl[TCPDPI_XLATE_CAP];
@@ -405,6 +408,20 @@ void tcpdpi_xlate_reset(void) {
   memset(g_xl_head, 0, sizeof(g_xl_head));
   memset(g_xl_next, 0, sizeof(g_xl_next));
   g_xl_n = 0;
+}
+
+/* Silent for longer than what is left of its connection allows. */
+static int xl_over(const xl_ent *e, uint64_t now) {
+  uint64_t ttl = e->fins == 3 ? TCPDPI_XLATE_DONE_MS : e->fins ? TCPDPI_XLATE_FIN_MS : TCPDPI_XLATE_TTL_MS;
+  /* Signed: `now` may have been read a moment before another thread's. */
+  return (int64_t)(now - e->t) > (int64_t)ttl;
+}
+
+/* A sequence far from where a closing connection was: a new connection on the
+ * same ports, whose start was not seen. */
+static int xl_other(const xl_ent *e, uint32_t seq) {
+  uint32_t d = seq - e->last;
+  return e->fins && d > (1u << 24) && d < 0u - (1u << 24);
 }
 
 static xl_ent *xl_find(uint32_t sa, uint32_t da, uint16_t sp, uint16_t dp) {
@@ -440,16 +457,19 @@ int tcpdpi_xlate_begin(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t 
                        uint32_t at_seq, int growth, uint64_t now_ms) {
   if (growth <= 0) return 0;
   xl_ent *e = xl_find(saddr, daddr, sport, dport);
-  if (e) { e->from = at_seq; e->growth = growth; e->t = now_ms; return 1; } /* refresh */
-  int free_slot = -1;
+  if (e) { e->from = e->last = at_seq; e->growth = growth; e->t = now_ms; e->fins = 0; return 1; } /* refresh */
+  int free_slot = -1, closing = -1;
   for (int i = 0; i < TCPDPI_XLATE_CAP; i++) {
     if (!g_xl[i].used) { if (free_slot < 0) free_slot = i; continue; }
-    if (now_ms - g_xl[i].t > TCPDPI_XLATE_TTL_MS) { xl_unlink(i); if (free_slot < 0) free_slot = i; }
+    if (xl_over(&g_xl[i], now_ms)) { xl_unlink(i); if (free_slot < 0) free_slot = i; continue; }
+    if (g_xl[i].fins && (closing < 0 || g_xl[i].t < g_xl[closing].t)) closing = i;
   }
+  /* Full: the one that closed longest ago makes room for a new connection. */
+  if (free_slot < 0 && closing >= 0) { xl_unlink(closing); free_slot = closing; }
   if (free_slot < 0) return 0;              /* full of live connections: do not grow */
   xl_ent *s = &g_xl[free_slot];
   s->sa = saddr; s->da = daddr; s->sp = sport; s->dp = dport;
-  s->from = at_seq; s->growth = growth; s->t = now_ms;
+  s->from = s->last = at_seq; s->growth = growth; s->t = now_ms; s->fins = 0;
   xl_link(free_slot);
   return 1;
 }
@@ -462,7 +482,9 @@ int tcpdpi_xlate_out(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dp
                      uint32_t *seq, uint64_t now_ms) {
   xl_ent *e = xl_find(saddr, daddr, sport, dport);
   if (!e) return 0;
+  if (xl_over(e, now_ms) || xl_other(e, *seq)) { xl_unlink((int)(e - g_xl)); return 0; }
   e->t = now_ms;
+  if (seq_ge(*seq, e->last)) e->last = *seq;
   if (!seq_ge(*seq, e->from)) return 0;     /* before the growth: unchanged */
   *seq += (uint32_t)e->growth;
   return 1;
@@ -473,11 +495,51 @@ int tcpdpi_xlate_in(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dpo
   /* inbound server->client: match the stored outbound tuple reversed */
   xl_ent *e = xl_find(daddr, saddr, dport, sport);
   if (!e) return 0;
+  if (xl_over(e, now_ms) || xl_other(e, *ack)) { xl_unlink((int)(e - g_xl)); return 0; }
   e->t = now_ms;
   /* The server acknowledges grown bytes once it has taken anything past `from`. */
   if (!seq_ge(*ack, e->from + (uint32_t)e->growth)) return 0;
   *ack -= (uint32_t)e->growth;
   return 1;
+}
+
+int tcpdpi_xlate_sack(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport,
+                      uint8_t *tcp, int tcphl) {
+  if (!tcp || tcphl <= 20 || tcphl > 60) return 0;
+  xl_ent *e = xl_find(daddr, saddr, dport, sport);
+  if (!e) return 0;
+  uint32_t g = (uint32_t)e->growth;
+  int changed = 0;
+  for (int i = 20; i < tcphl;) {
+    uint8_t kind = tcp[i];
+    if (kind == 0) break;                     /* End of Options */
+    if (kind == 1) { i++; continue; }         /* No-Operation */
+    if (i + 1 >= tcphl) break;
+    int olen = tcp[i + 1];
+    if (olen < 2 || i + olen > tcphl) break;
+    if (kind == 5)
+      for (int b = i + 2; b + 8 <= i + olen; b += 8) {
+        uint32_t l = rd32(tcp + b), r = rd32(tcp + b + 4);
+        /* The end of a block past the growth comes back by it; so does its
+         * start, never to before where the growth began. */
+        if (!seq_ge(r, e->from + g)) continue;
+        uint32_t nl = seq_ge(l, e->from + g) ? l - g : seq_ge(l, e->from) ? e->from : l;
+        uint32_t nr = r - g;
+        if (nl == nr || !seq_ge(nr, nl)) continue;
+        wr32(tcp + b, nl); wr32(tcp + b + 4, nr);
+        changed = 1;
+      }
+    i += olen;
+  }
+  return changed;
+}
+
+void tcpdpi_xlate_fin(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport,
+                      int outbound, uint64_t now_ms) {
+  xl_ent *e = xl_find(saddr, daddr, sport, dport);
+  if (!e) return;
+  e->fins |= outbound ? 1 : 2;
+  e->t = now_ms;
 }
 
 void tcpdpi_xlate_end(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t dport) {
@@ -488,7 +550,7 @@ void tcpdpi_xlate_end(uint32_t saddr, uint32_t daddr, uint16_t sport, uint16_t d
 int tcpdpi_xlate_live(uint64_t now_ms) {
   int n = 0;
   for (int i = 0; i < TCPDPI_XLATE_CAP; i++)
-    if (g_xl[i].used && now_ms - g_xl[i].t <= TCPDPI_XLATE_TTL_MS) n++;
+    if (g_xl[i].used && !xl_over(&g_xl[i], now_ms)) n++;
   return n;
 }
 
@@ -497,7 +559,7 @@ int tcpdpi_xlate_sports(uint16_t *out, int cap, uint64_t now_ms) {
   memset(seen, 0, sizeof seen);
   if (g_xl_n)
     for (int i = 0; i < TCPDPI_XLATE_CAP; i++)
-      if (g_xl[i].used && now_ms - g_xl[i].t <= TCPDPI_XLATE_TTL_MS)
+      if (g_xl[i].used && !xl_over(&g_xl[i], now_ms))
         seen[g_xl[i].sp >> 3] |= (uint8_t)(1u << (g_xl[i].sp & 7));
   int n = 0;
   for (int b = 0; b < (int)sizeof seen; b++) {
