@@ -58,6 +58,12 @@ sealed class EngineEvent {
         val line get() = "UDP: $max flows at once, the most the engine takes; a new one (a game, a call, an app's QUIC) was refused until others end"
     }
 
+    /* A game's or a call's datagrams that nothing answered (core/src/engine.c,
+     * udp_mute): the app itself only stays on its loading screen. */
+    data class UdpMute(val host: String, val port: Int, val sent: Long, val secs: Long, val server: Boolean) : EngineEvent() {
+        val line get() = "UDP to ${if (':' in host) "[$host]" else host}:$port${if (server) " through your own server" else ""}: $sent sent in $secs s and nothing came back (a game, a call)"
+    }
+
     /* Whether the user's own server carries datagrams too (core/src/engine.c,
      * "upstream_udp"): said once a run; why "silent" when it took them and
      * never answered one. */
@@ -147,6 +153,7 @@ sealed class EngineEvent {
                 )
                 "netdns" -> NetDns(str("host") ?: "", str("addr") ?: "", str("stage") ?: "", str("via") ?: "netdns")
                 "udp_full" -> UdpFull(num("max").toInt())
+                "udp_mute" -> UdpMute(str("host") ?: "", num("port").toInt(), num("sent"), num("secs"), num("server") != 0L)
                 "error" -> Error(str("msg") ?: "code ${num("code")}", (m["code"] as? Number)?.toInt())
                 "upstream" -> Upstream(num("ok") != 0L, str("why") ?: "")
                 "upstream_udp" -> UpstreamUdp(num("ok") != 0L, str("why") ?: "")

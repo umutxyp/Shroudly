@@ -628,6 +628,8 @@ kill "$HALF_PID" 2>/dev/null; HALF_PID=""
 # ── 14. standby asked for before it began, and a stop while it begins (#183) ─
 rules_left() { (iptables -t mangle -S 2>/dev/null; nft list ruleset 2>/dev/null) | grep -c -E 'NFQUEUE|queue num|shroudly'; }
 AT=$PUB
+# The plain filter again (parts 9 and 10 took it out for their own).
+for port in 443 80; do ip netns exec shlab-r iptables -A FORWARD -p tcp --dport $port -m string --algo bm --string "blocked.lab" -j DROP; done
 rm -f "$WORK/status.log" "$WORK/status.log.stop"; touch "$WORK/status.log.standby"
 "$ENGINE" --advanced --fake-ttl 4 --status-file "$WORK/status.log" --parent-pid $$ --split on --desync-mode fake --queue 200 &
 ENG_PID=$!

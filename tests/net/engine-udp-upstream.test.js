@@ -295,6 +295,14 @@ const stun = () => {
     const r = await roundTrip(c, g.port, '198.51.100.7', 3478, Buffer.from('via'));
     t.ok(own.got.length === 1 && own.got[0].host === '198.51.100.7' && r && r.data.toString() === 'echo:via',
       'the gate\'s datagrams go through a server that carries UDP');
+    // A game going on: every datagram answered, so nothing is said of it
+    // (udp_mute, core/src/engine.c).
+    for (let i = 0; i < 15; i++) {
+      c.s.send(Buffer.concat([header('198.51.100.7', 3478), Buffer.from(`tick ${i}`)]), g.port, '127.0.0.1');
+      await H.sleep(400);
+    }
+    await H.sleep(1100);
+    t.ok(own.got.length === 16 && !/"type":"udp_mute"/.test(eng.out), `a game its server answers is not called silent (${own.got.length} went through)`);
     c.close(); g.ctl.destroy(); eng.stop(); own.close();
   }
   // A relay elsewhere than the server's own address (not this computer's):

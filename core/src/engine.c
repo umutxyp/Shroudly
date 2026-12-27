@@ -3451,7 +3451,8 @@ typedef struct {
   int answered;                          /* one came back from the far side */
   /* Where its datagrams went (not DNS), for the Connections list: the name
    * or address, the address replies come from, its row (conns). */
-  struct { char host[256]; uint16_t port; struct sockaddr_storage sa; int slot; } flow[UDP_FLOWS];
+  struct { char host[256]; uint16_t port; struct sockaddr_storage sa; int slot;
+           uint64_t t0; unsigned sent; int back, told; } flow[UDP_FLOWS];   /* for udp_mute */
   int nflow;
   /* Port 443 with QUIC turned off: 0 nothing sent there yet, 1 QUIC (its
    * Initial refused, the rest dropped), 2 not QUIC (a call's or a game's
@@ -3559,6 +3560,49 @@ static int sa_same(const struct sockaddr_storage *a, const struct sockaddr_stora
   return x->sin6_port == y->sin6_port && memcmp(&x->sin6_addr, &y->sin6_addr, sizeof(x->sin6_addr)) == 0;
 }
 
+/* A game or a call whose server never answers says nothing itself: it stays on
+ * its loading screen, and the log had not one line about it (a December 2026
+ * report: nothing told whether Roblox's game server had been reached). So once
+ * UDP_MUTE_SENT datagrams went to one destination over UDP_MUTE_MS and none
+ * came back, that is said ("udp_mute"): once per destination in ten minutes,
+ * and UDP_MUTE_BURST a minute in all (peer-to-peer programs try dead addresses
+ * all day). Not for the local network, where many a datagram wants no answer. */
+#define UDP_MUTE_MS     5000
+#define UDP_MUTE_SENT   5
+#define UDP_MUTE_AGAIN  600     /* seconds */
+#define UDP_MUTE_BURST  10
+static _Atomic uint64_t g_udp_mute_seen[64];   /* a destination's hash, and when (s) */
+static _Atomic uint64_t g_udp_mute_min;        /* the minute, and how many in it */
+
+static void udp_flow_new(udp_assoc *u, int k) {
+  u->flow[k].t0 = now_ms();
+  u->flow[k].sent = 1;
+  u->flow[k].back = u->flow[k].told = 0;
+}
+
+static void udp_mute_look(udp_assoc *u) {
+  uint64_t t = now_ms();
+  for (int i = 0; i < u->nflow; i++) {
+    if (u->flow[i].back || u->flow[i].told || u->flow[i].sent < UDP_MUTE_SENT || age_ms(t, u->flow[i].t0) < UDP_MUTE_MS) continue;
+    u->flow[i].told = 1;
+    int server = u->flow[i].sa.ss_family == 0;   /* through the user's own (udp_flow_up) */
+    if (!server && udp_dst_private(&u->flow[i].sa)) continue;
+    uint32_t h = 2166136261u;
+    for (const char *p = u->flow[i].host; *p; p++) h = (h ^ (uint8_t)*p) * 16777619u;
+    h = ((h ^ u->flow[i].port) * 16777619u) | 1u;
+    uint64_t s = t / 1000, was = atomic_load(&g_udp_mute_seen[h % 64]);
+    if ((uint32_t)(was >> 32) == h && s - (uint32_t)was < UDP_MUTE_AGAIN) continue;
+    uint64_t m = atomic_load(&g_udp_mute_min);
+    if ((m >> 8) != s / 60) m = (s / 60) << 8;
+    if ((m & 0xff) >= UDP_MUTE_BURST) continue;
+    /* Two of its flows (a game asks again from a new port) can look at once. */
+    if (!atomic_compare_exchange_strong(&g_udp_mute_seen[h % 64], &was, ((uint64_t)h << 32) | (uint32_t)s)) continue;
+    atomic_store(&g_udp_mute_min, m + 1);
+    engine_printf("{\"type\":\"udp_mute\",\"host\":\"%s\",\"port\":%u,\"sent\":%u,\"secs\":%u,\"server\":%d}\n",
+                  u->flow[i].host, (unsigned)u->flow[i].port, u->flow[i].sent, (unsigned)(age_ms(t, u->flow[i].t0) / 1000), server);
+  }
+}
+
 /* A datagram out to d (at `to`): counted under its name or address in the
  * Connections list, a row per destination while the association lives. */
 static void udp_flow_note(udp_assoc *u, const sudp_dst *d, const struct sockaddr_storage *to, size_t plen) {
@@ -3566,7 +3610,7 @@ static void udp_flow_note(udp_assoc *u, const sudp_dst *d, const struct sockaddr
   if (d->atyp == 3) snprintf(host, sizeof(host), "%s", d->host);
   else if (!sa_text(to, host, sizeof(host))) return;
   for (int i = 0; i < u->nflow; i++) {
-    if (u->flow[i].port == d->port && strcmp(u->flow[i].host, host) == 0) { conns_bytes(u->flow[i].slot, plen, 0); return; }
+    if (u->flow[i].port == d->port && strcmp(u->flow[i].host, host) == 0) { u->flow[i].sent++; conns_bytes(u->flow[i].slot, plen, 0); return; }
   }
   if (u->nflow >= UDP_FLOWS) return;
   int slot = conns_begin(host);
@@ -3578,12 +3622,13 @@ static void udp_flow_note(udp_assoc *u, const sudp_dst *d, const struct sockaddr
   u->flow[k].port = d->port;
   u->flow[k].sa = *to;
   u->flow[k].slot = slot;
+  udp_flow_new(u, k);
 }
 
 /* A datagram back from `from`: counted under the destination it answers. */
 static void udp_flow_back(udp_assoc *u, const struct sockaddr_storage *from, size_t n) {
   for (int i = 0; i < u->nflow; i++) {
-    if (sa_same(&u->flow[i].sa, from)) { conns_bytes(u->flow[i].slot, 0, n); return; }
+    if (sa_same(&u->flow[i].sa, from)) { u->flow[i].back = 1; conns_bytes(u->flow[i].slot, 0, n); return; }
   }
 }
 
@@ -3860,7 +3905,7 @@ static void udp_flow_up(udp_assoc *u, const sudp_dst *d, size_t plen) {
   char host[256];
   if (!sudp_text(d, host, sizeof(host))) return;
   for (int i = 0; i < u->nflow; i++) {
-    if (u->flow[i].port == d->port && strcmp(u->flow[i].host, host) == 0) { conns_bytes(u->flow[i].slot, plen, 0); return; }
+    if (u->flow[i].port == d->port && strcmp(u->flow[i].host, host) == 0) { u->flow[i].sent++; conns_bytes(u->flow[i].slot, plen, 0); return; }
   }
   if (u->nflow >= UDP_FLOWS) return;
   int slot = conns_begin(host);
@@ -3872,6 +3917,7 @@ static void udp_flow_up(udp_assoc *u, const sudp_dst *d, size_t plen) {
   u->flow[k].port = d->port;
   memset(&u->flow[k].sa, 0, sizeof(u->flow[k].sa));   /* never matches a direct reply */
   u->flow[k].slot = slot;
+  udp_flow_new(u, k);
 }
 
 /* A reply through the server: under the flow its header names, else (the
@@ -3882,11 +3928,11 @@ static void udp_flow_up_back(udp_assoc *u, const sudp_dst *src, size_t n) {
   if (!sudp_text(src, host, sizeof(host))) return;
   for (int i = 0; i < u->nflow; i++) {
     if (u->flow[i].sa.ss_family != 0 || u->flow[i].port != src->port) continue;
-    if (strcmp(u->flow[i].host, host) == 0) { conns_bytes(u->flow[i].slot, 0, n); return; }
+    if (strcmp(u->flow[i].host, host) == 0) { u->flow[i].back = 1; conns_bytes(u->flow[i].slot, 0, n); return; }
     if (any >= 0) many = 1;
     any = i;
   }
-  if (any >= 0 && !many) conns_bytes(u->flow[any].slot, 0, n);
+  if (any >= 0 && !many) { u->flow[any].back = 1; conns_bytes(u->flow[any].slot, 0, n); }
 }
 
 /* Datagrams back from the user's own server's relay, already headed with
@@ -4114,6 +4160,7 @@ static void udp_associate(sock_t client, const socks_req *rq) {
       int k = (int)recv(u.up_ctl, tmp, sizeof(tmp), 0);
       if (k == 0 || (k < 0 && sock_errno() != SE_INTR && sock_errno() != SE_WOULDBLOCK)) udp_up_close(&u);
     }
+    udp_mute_look(&u);
     /* The gate's flows have a limit of their own (udpgate.c). */
     if (age_ms(now_ms(), u.last) >= (!u.other ? UDP_DNS_IDLE_MS : u.answered || u.gate ? UDP_IDLE_MS : UDP_NEW_IDLE_MS)) break;
   }

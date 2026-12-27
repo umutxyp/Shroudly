@@ -1399,6 +1399,7 @@ class ShroudlyVpnService : VpnService() {
                 Saver.shared.put(getSharedPreferences(PREFS, MODE_PRIVATE), "learned", learned.encode())
             }
             is EngineEvent.UdpFull -> log(ev.line)
+            is EngineEvent.UdpMute -> logSite(ev.line)
             is EngineEvent.FallbackSkip -> if (ev.host.isNotEmpty()) logSite(ev.line)
             is EngineEvent.UpstreamUdp -> log(ev.line)
             is EngineEvent.Error -> log("engine: ${ev.message}")
