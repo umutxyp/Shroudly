@@ -115,6 +115,8 @@
     <string name="androidWifiSettings">การตั้งค่า Wi-Fi</string>
     <string name="androidWorkApps">แอปในโปรไฟล์งานของคุณไม่ผ่าน Shroudly</string>
     <string name="appSection">แอปพลิเคชัน</string>
+    <string name="appleUpdateOpen">อัปเดต</string>
+    <string name="appleUpdateTitle">อัปเดต Shroudly</string>
     <string name="autoRawBlocked">เครือข่ายนี้หยุดการเชื่อมต่อของ {app} และไม่มีเทคนิคใดของ Shroudly ผ่านได้ ให้ใช้การตั้งค่าพร็อกซีของ {app} เองหรือ VPN</string>
     <string name="autoRawUnreachable">{app} เข้าถึงเซิร์ฟเวอร์ของตัวเองไม่ได้: เครือข่ายนี้บล็อกที่อยู่ของเซิร์ฟเวอร์เหล่านั้น และ Shroudly เลี่ยงสิ่งนี้ไม่ได้หากไม่มีเซิร์ฟเวอร์ที่อยู่ที่อื่น ให้ใช้การตั้งค่าพร็อกซีของ {app} เองหรือ VPN</string>
     <string name="autoRowDesc">ทางที่ใช้ได้ สำหรับแต่ละเว็บไซต์</string>
@@ -410,16 +412,21 @@
     <string name="totalCount">ทั้งหมด: {count}</string>
     <string name="unknownPlace">ยังไม่ทราบตำแหน่ง</string>
     <string name="updAvailable">มีเวอร์ชัน {version} ให้ใช้งานแล้ว</string>
+    <string name="updChecking">กำลังตรวจหาการอัปเดต…</string>
     <string name="updDownload">ดาวน์โหลดและติดตั้ง</string>
     <string name="updDownloading" formatted="false">กำลังดาวน์โหลดเวอร์ชัน {version}… {percent}%</string>
+    <string name="updError">ไม่สามารถตรวจหาการอัปเดตได้ Shroudly จะลองอีกครั้งในภายหลัง</string>
     <string name="updInstallFailed">ติดตั้งการอัปเดตไม่สำเร็จ ลองอีกครั้ง หรือดาวน์โหลดจากหน้าดาวน์โหลด</string>
     <string name="updLater">ภายหลัง</string>
+    <string name="updOpenDownload">เปิดหน้าดาวน์โหลด</string>
     <string name="updReady">เวอร์ชัน {version} พร้อมติดตั้งแล้ว</string>
     <string name="updRestartNow">เริ่มใหม่เลย</string>
+    <string name="updTryAgain">ลองอีกครั้ง</string>
+    <string name="updateRequired">ไม่สามารถใช้ Shroudly เวอร์ชันนี้ได้อีกต่อไป หากต้องการใช้ต่อ ให้อัปเดตเป็นเวอร์ชัน {version} การตั้งค่าของคุณจะยังคงเดิม</string>
     <string name="upload">อัปโหลด</string>
     <string name="uptime">เวลาทำงาน</string>
     <string name="versionLabel">เวอร์ชัน {version}</string>
-    <string name="whatsNewAndroid">บนโทรศัพท์รุ่นใหม่ (Android 16 และ 17) แอปปิดเองทันทีที่เปิด ตอนนี้เปิดได้แล้ว\nสถิติ บอกว่าผู้ที่ออนไลน์อยู่แสดงบนแผนที่กี่คน ที่เหลือใช้เวอร์ชันเก่ากว่า หรือไม่ทราบประเทศ\nแผนที่เขียนชื่อประเทศเป็นภาษาของคุณ และแสดงเป็นสีเขียวว่าตอนนี้แต่ละประเทศมีกี่คนที่เปิด Shroudly อยู่: มีแค่ตัวเลข ไม่มีข้อมูลของใคร\nจุดของคุณอยู่ที่เมืองของคุณเองแล้ว ไม่ใช่กลางประเทศ\nลากและซูมแผนที่ได้ด้วยนิ้ว แตะสองครั้งเพื่อกลับตำแหน่งเดิม\nเอฟเฟกต์กระจกทำขึ้นใหม่: แผนที่อยู่ใต้ทุกหน้า ส่วนเมนู การ์ด และแผงเป็นแผ่นกระจกที่อยู่เหนือแผนที่\nแท็บเล็ต: รายการเว็บไซต์ แผนที่ และเมนูอยู่เคียงกัน</string>
+    <string name="whatsNewAndroid">แก้ไขแล้ว: เกมอาจค้างที่หน้าจอโหลดตอนเข้าร่วม\nแก้ไขแล้ว: หลังเปิดไว้นาน การป้องกันอาจสิ้นสุดเอง\nการอัปเดต สิ่งใหม่ และประกาศ ตอนนี้แสดงเป็นกล่องกลางหน้าจอ และเห็นปุ่มเสมอในทุกภาษา\n“คัดลอกบันทึก” อยู่ด้านบนสุดของหน้าบันทึกแล้ว และคัดลอกทุกอย่างที่เราต้องใช้เพื่อช่วยคุณ\nขณะเลื่อนแผนที่จะวาดเฉพาะประเทศที่มองเห็น เบาขึ้นสำหรับโทรศัพท์และทีวีที่ไม่แรง\nเวอร์ชันที่ใช้ไม่ได้อีกต่อไปจะแจ้งให้ทราบและปิดอยู่จนกว่าจะอัปเดต การตั้งค่าของคุณยังคงอยู่</string>
     <string name="whatsNewOk">เข้าใจแล้ว</string>
     <string name="whatsNewTitle">มีอะไรใหม่ใน {version}</string>
     <string name="youAreIn">คุณอยู่ที่นี่</string>

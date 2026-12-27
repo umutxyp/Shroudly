@@ -115,6 +115,8 @@
     <string name="androidWifiSettings">Wi-Fi sozlamalari</string>
     <string name="androidWorkApps">Ish profilingizdagi ilovalar Shroudly orqali oʻtmaydi.</string>
     <string name="appSection">Ilova</string>
+    <string name="appleUpdateOpen">Yangilash</string>
+    <string name="appleUpdateTitle">Shroudly\'ni yangilang</string>
     <string name="autoRawBlocked">Bu tarmoq {app} ilovasining ulanishlarini toʻxtatadi va Shroudly usullaridan hech biri oʻta olmadi. {app} ilovasining oʻz proksi sozlamasidan yoki VPNdan foydalaning.</string>
     <string name="autoRawUnreachable">{app} ilovasi oʻz serverlariga ulana olmayapti: bu tarmoq ularning manzillarini bloklaydi, Shroudly esa boshqa joydagi serversiz buni chetlab oʻta olmaydi. {app} ilovasining oʻz proksi sozlamasidan yoki VPNdan foydalaning.</string>
     <string name="autoRowDesc">Har bir sayt uchun ishlaydigan yoʻl</string>
@@ -410,16 +412,21 @@
     <string name="totalCount">Jami: {count}</string>
     <string name="unknownPlace">Joylashuv hali nomaʼlum</string>
     <string name="updAvailable">{version} versiyasi mavjud</string>
+    <string name="updChecking">Yangilanishlar tekshirilmoqda…</string>
     <string name="updDownload">Yuklab olish va oʻrnatish</string>
     <string name="updDownloading" formatted="false">{version} versiyasi yuklab olinmoqda… {percent}%</string>
+    <string name="updError">Yangilanishlarni tekshirib boʻlmadi. Shroudly keyinroq yana urinib koʻradi.</string>
     <string name="updInstallFailed">Yangilanishni oʻrnatib boʻlmadi. Yana urinib koʻring yoki uni yuklab olish sahifasidan oling.</string>
     <string name="updLater">Keyinroq</string>
+    <string name="updOpenDownload">Yuklab olish sahifasini ochish</string>
     <string name="updReady">{version} versiyasi oʻrnatishga tayyor</string>
     <string name="updRestartNow">Hozir qayta yoqish</string>
+    <string name="updTryAgain">Qayta urinish</string>
+    <string name="updateRequired">Shroudly’ning bu versiyasidan endi foydalanib bo‘lmaydi. Davom etish uchun {version} versiyasiga yangilang. Sozlamalaringiz o‘zgarmaydi.</string>
     <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Yangi telefonlarda (Android 16 va 17) ilova ochilishi bilan yopilib qolardi. Endi ochiladi.\nStatistika onlayn bo‘lganlarning nechtasi xaritada ko‘rinishini aytadi; qolganlarida eskiroq versiya yoki mamlakati noma’lum.\nXarita mamlakatlar nomini sizning tilingizda yozadi va har birida hozir nechta odamda Shroudly ochiqligini yashil rangda ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.\nNuqtangiz endi mamlakat o‘rtasida emas, o‘z shahringizda.\nXaritani barmoq bilan surish va yaqinlashtirish mumkin; ikki marta tegilsa, joyiga qaytadi.\nSuyuq shisha qaytadan yasaldi: xarita har bir sahifa ostida turadi, menyu, kartalar va panellar esa uning ustidagi shisha plitalardir.\nPlanshetlar: saytlar ro‘yxati, xarita va menyu yonma-yon.</string>
+    <string name="whatsNewAndroid">Tuzatildi: o‘yinga kirishda o‘yin yuklash ekranida qolib ketishi mumkin edi.\nTuzatildi: uzoq vaqt yoqilgan holda himoya o‘z-o‘zidan tugab qolishi mumkin edi.\nYangilanishlar, yangiliklar va e’lonlar endi ekran o‘rtasidagi oynada chiqadi; tugmalar har bir tilda doim ko‘rinib turadi.\n“Jurnalni nusxalash” endi Jurnal sahifasining eng yuqorisida va sizga yordam berish uchun kerak hamma narsani nusxalaydi.\nXarita surilganda faqat ko‘rinib turgan davlatlar chiziladi: kuchsiz telefon va televizorlar uchun yengilroq.\nEndi foydalanib bo‘lmaydigan versiya buni aytadi va yangilanmaguncha o‘chiq turadi; sozlamalaringiz saqlanadi.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
     <string name="youAreIn">Siz shu yerdasiz</string>

@@ -115,6 +115,8 @@
     <string name="androidWifiSettings">Налаштування Wi-Fi</string>
     <string name="androidWorkApps">Застосунки в робочому профілі не йдуть через Shroudly.</string>
     <string name="appSection">Програма</string>
+    <string name="appleUpdateOpen">Оновити</string>
+    <string name="appleUpdateTitle">Оновіть Shroudly</string>
     <string name="autoRawBlocked">Ця мережа обриває з’єднання застосунку {app}, і жодна з технік Shroudly не пройшла. Скористайтеся налаштуванням проксі в самому застосунку {app} або VPN.</string>
     <string name="autoRawUnreachable">Застосунок {app} не може з’єднатися зі своїми серверами: ця мережа блокує їхні адреси, і без сервера деінде Shroudly не може це обійти. Скористайтеся налаштуванням проксі в самому застосунку {app} або VPN.</string>
     <string name="autoRowDesc">Спосіб, що працює для кожного сайту</string>
@@ -410,16 +412,21 @@
     <string name="totalCount">Усього: {count}</string>
     <string name="unknownPlace">Розташування поки невідоме</string>
     <string name="updAvailable">Доступна версія {version}</string>
+    <string name="updChecking">Перевірка оновлень…</string>
     <string name="updDownload">Завантажити та встановити</string>
     <string name="updDownloading" formatted="false">Завантаження версії {version}… {percent}%</string>
+    <string name="updError">Не вдалося перевірити оновлення. Shroudly спробує пізніше.</string>
     <string name="updInstallFailed">Не вдалося встановити оновлення. Спробуйте ще раз або завантажте його зі сторінки завантаження.</string>
     <string name="updLater">Пізніше</string>
+    <string name="updOpenDownload">Відкрити сторінку завантаження</string>
     <string name="updReady">Версія {version} готова до встановлення</string>
     <string name="updRestartNow">Перезапустити</string>
+    <string name="updTryAgain">Спробувати ще раз</string>
+    <string name="updateRequired">Цією версією Shroudly більше не можна користуватися. Щоб продовжити, оновіться до версії {version}. Ваші налаштування збережуться.</string>
     <string name="upload">Вивантаження</string>
     <string name="uptime">Час роботи</string>
     <string name="versionLabel">Версія {version}</string>
-    <string name="whatsNewAndroid">На новіших телефонах (Android 16 і 17) застосунок закривався одразу після запуску. Тепер він відкривається.\nСтатистика: видно, скільки з тих, хто онлайн, показано на карті; решта має старішу версію, або їхня країна невідома.\nМапа підписує країни вашою мовою і зеленим показує, у скількох у кожній зараз відкрито Shroudly: лише числа, нічого про людей.\nВаша точка тепер у вашому місті, а не посередині країни.\nМапу можна рухати й наближати пальцями; подвійний дотик повертає її на місце.\nРідке скло зроблено наново: мапа лежить під кожною сторінкою, а меню, картки й панелі — скляні пластини над нею.\nПланшети: список сайтів, мапа й меню поруч.</string>
+    <string name="whatsNewAndroid">Виправлено: гра могла застрягти на екрані завантаження під час входу.\nВиправлено: після довгої роботи захист міг завершитися сам.\nОновлення, новинки версії та оголошення тепер з\'являються у вікні посередині екрана; кнопки завжди видно будь-якою мовою.\n«Скопіювати журнал» тепер угорі сторінки «Журнал» і копіює все, що потрібно нам, щоб допомогти.\nПід час руху мапи малюються лише видимі країни: легше для слабших телефонів і телевізорів.\nВерсія, якою більше не можна користуватися, повідомляє про це й лишається вимкненою до оновлення; налаштування зберігаються.</string>
     <string name="whatsNewOk">Зрозуміло</string>
     <string name="whatsNewTitle">Що нового у {version}</string>
     <string name="youAreIn">Ви тут</string>

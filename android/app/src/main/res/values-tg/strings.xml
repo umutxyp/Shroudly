@@ -115,6 +115,8 @@
     <string name="androidWifiSettings">Танзимоти Wi-Fi</string>
     <string name="androidWorkApps">Барномаҳои профили кории шумо аз Shroudly намегузаранд.</string>
     <string name="appSection">Барнома</string>
+    <string name="appleUpdateOpen">Навсозӣ</string>
+    <string name="appleUpdateTitle">Shroudly-ро навсозӣ кунед</string>
     <string name="autoRawBlocked">Пайвастҳои барномаи {app} дар ин шабака қатъ мешаванд ва ҳеҷ яке аз усулҳои Shroudly гузашта натавонист. Аз танзими проксии худи барномаи {app} ё VPN истифода баред.</string>
     <string name="autoRawUnreachable">Барномаи {app} ба серверҳои худ пайваст шуда наметавонад: ин шабака суроғаҳои онҳоро мебандад ва Shroudly бе сервере дар ҷои дигар инро давр зада наметавонад. Аз танзими проксии худи барномаи {app} ё VPN истифода баред.</string>
     <string name="autoRowDesc">Роҳе, ки барои ҳар сайт кор мекунад</string>
@@ -410,16 +412,21 @@
     <string name="totalCount">Ҳамагӣ: {count}</string>
     <string name="unknownPlace">Макон ҳоло маълум нест</string>
     <string name="updAvailable">Версияи {version} дастрас аст</string>
+    <string name="updChecking">Навсозиҳо санҷида мешаванд…</string>
     <string name="updDownload">Боргирӣ ва насб</string>
     <string name="updDownloading" formatted="false">Боргирии версияи {version}… {percent}%</string>
+    <string name="updError">Навсозиҳо санҷида нашуданд. Shroudly баъдтар бори дигар кӯшиш мекунад.</string>
     <string name="updInstallFailed">Навсозӣ насб нашуд. Бори дигар кӯшиш кунед ё онро аз саҳифаи боргирӣ гиред.</string>
     <string name="updLater">Баъдтар</string>
+    <string name="updOpenDownload">Кушодани саҳифаи боргирӣ</string>
     <string name="updReady">Версияи {version} барои насб омода аст</string>
     <string name="updRestartNow">Ҳозир бозоғоз</string>
+    <string name="updTryAgain">Аз нав кӯшиш кардан</string>
+    <string name="updateRequired">Ин версияи Shroudly-ро дигар истифода бурдан мумкин нест. Барои идома ба версияи {version} навсозӣ кунед. Танзимоти шумо ҳамон тавр мемонад.</string>
     <string name="upload">Ирсол</string>
     <string name="uptime">Вақти кор</string>
     <string name="versionLabel">Версияи {version}</string>
-    <string name="whatsNewAndroid">Дар телефонҳои навтар (Android 16 ва 17) барнома баробари кушодан баста мешуд. Акнун кушода мешавад.\nОмор мегӯяд, ки чанд нафар аз онҳое, ки онлайнанд, дар харита намоёнанд; дигарон версияи кӯҳнатар доранд ё кишварашон маълум нест.\nХарита номи кишварҳоро бо забони шумо менависад ва бо ранги сабз нишон медиҳад, ки ҳоло дар ҳар кишвар Shroudly дар чанд нафар кушода аст: танҳо рақамҳо, ҳеҷ чиз дар бораи касе.\nНуқтаи шумо акнун дар шаҳри худатон аст, на дар миёнаи кишвар.\nХаритаро бо ангуштон кашидан ва наздик кардан мумкин аст; ду ламс онро ба ҷояш бармегардонад.\nШишаи моеъ аз нав сохта шуд: харита зери ҳар саҳифа аст, меню, кортҳо ва панелҳо лавҳаҳои шиша болои он мебошанд.\nПланшетҳо: рӯйхати сайтҳо, харита ва меню дар паҳлуи ҳам.</string>
+    <string name="whatsNewAndroid">Ислоҳ шуд: ҳангоми пайвастан бозӣ метавонист дар экрани боркунӣ монад.\nИслоҳ шуд: пас аз муддати дароз фаъол будан ҳимоя метавонист худ ба худ ба охир расад.\nНавсозиҳо, навигариҳо ва эълонҳо акнун дар қуттие дар мобайни экран мебароянд; тугмаҳо дар ҳар забон ҳамеша намоёнанд.\n«Нусха бардоштани сабтҳо» акнун дар болои саҳифаи Сабтҳо аст ва ҳар чиро, ки барои кӯмак ба шумо лозим аст, нусха мебардорад.\nҲангоми ҳаракати харита танҳо кишварҳои намоён кашида мешаванд: барои телефону телевизорҳои заиф сабуктар.\nВерсияе, ки дигар истифодаи он мумкин нест, инро мегӯяд ва то навсозӣ хомӯш мемонад; танзимоти шумо нигоҳ дошта мешавад.</string>
     <string name="whatsNewOk">Фаҳмо</string>
     <string name="whatsNewTitle">Навигариҳои {version}</string>
     <string name="youAreIn">Шумо дар ин ҷоед</string>

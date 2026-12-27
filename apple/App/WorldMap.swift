@@ -1,3 +1,4 @@
+import CoreText
 import SwiftUI
 #if os(macOS)
 import AppKit
@@ -22,12 +23,15 @@ import UIKit
  * country for those whose city is not known.
  *
  * Drawn only when something in it changes: the ring going out from the dot
- * is a view of its own over it.
+ * is a view of its own over it. While it is moved each frame draws only the
+ * countries in view; the names are chosen anew ten times a second and drawn
+ * from pictures made once (NameTags), and the heat keeps its picture.
  */
 struct WorldMapData {
     let size: CGSize
     let places: [String: CGPoint]
-    let shapes: [(cc: String, path: Path)]
+    /* box: what of the plane it covers, so what is out of view is not drawn. */
+    let shapes: [(cc: String, path: Path, box: CGRect)]
     /* Each country's largest piece of land, its width and height (France's
      * own, not French Guiana's): whether its name fits on it. */
     let wide: [String: CGSize]
@@ -41,7 +45,7 @@ struct WorldMapData {
     static func parse(_ text: [UInt8]) -> WorldMapData? {
         var w: CGFloat = 4000, h: CGFloat = 2832
         var places: [String: CGPoint] = [:]
-        var shapes: [(cc: String, path: Path)] = []
+        var shapes: [(cc: String, path: Path, box: CGRect)] = []
         var wide: [String: CGSize] = [:]
         for line in text.split(separator: 10) {
             if line.first == 35 { continue }                                  // "#"
@@ -61,7 +65,7 @@ struct WorldMapData {
                 if let o = wide[cc], o.width * o.height >= ring.width * ring.height { return }
                 wide[cc] = ring
             }
-            if let p { shapes.append((cc, p)) }
+            if let p { shapes.append((cc, p, p.boundingRect)) }
         }
         return shapes.isEmpty ? nil : WorldMapData(size: CGSize(width: w, height: h), places: places, shapes: shapes, wide: wide)
     }
@@ -346,6 +350,9 @@ struct WorldMap: View, Equatable {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var heat = HeatCache()
+    @State private var tags = NameTags()
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.displayScale) private var density
 
     /* Read from the couch on Apple TV: everything written on it larger. */
     private static let ui: CGFloat = Theme.isTV ? 1.9 : 1
@@ -403,24 +410,11 @@ struct WorldMap: View, Equatable {
         return String(String.UnicodeScalarView(cc.uppercased().unicodeScalars.compactMap { Unicode.Scalar(0x1F1E6 + $0.value - 65) }))
     }
 
-    /* A text's width at the names' size, kept. */
-    private static var widths: [String: CGFloat] = [:]
-    private static func width(_ s: String) -> CGFloat {
-        if let w = widths[s] { return w }
-        #if os(macOS)
-        let font = NSFont.systemFont(ofSize: 11, weight: .medium)
-        #else
-        let font = UIFont.systemFont(ofSize: 11, weight: .medium)
-        #endif
-        let w = (s as NSString).size(withAttributes: [.font: font]).width
-        widths[s] = w
-        return w
-    }
-
-    /* Only the land (Still, and under everything here). */
-    static func land(_ c: GraphicsContext, _ m: WorldMapData, _ px: CGFloat, home: String? = nil, lit: Color = Theme.mapLand, tints: [String: Double] = [:]) {
+    /* The land in view. */
+    static func land(_ c: GraphicsContext, _ m: WorldMapData, _ px: CGFloat, in view: CGRect, home: String? = nil, lit: Color = Theme.mapLand, tints: [String: Double] = [:]) {
         let border = StrokeStyle(lineWidth: 1.1 * px, lineJoin: .round)
-        for shape in m.shapes {
+        let near = view.insetBy(dx: -2 * px, dy: -2 * px)
+        for shape in m.shapes where shape.box.intersects(near) {
             c.fill(shape.path, with: .color(shape.cc == home ? lit : Theme.mapLand))
             if shape.cc != home, let t = tints[shape.cc] { c.fill(shape.path, with: .color(Theme.mapLit.opacity(t))) }
             c.stroke(shape.path, with: .color(Theme.mapSea), style: border)
@@ -435,7 +429,7 @@ struct WorldMap: View, Equatable {
         // Sizes in points, whatever the zoom.
         let px = Self.ui / s
         let lit: Color = tone == .on ? Theme.mapHomeOn : tone == .warn ? Theme.mapHomeWarn : Theme.mapHomeOff
-        Self.land(c, m, px, home: home, lit: lit, tints: MapMath.tints(countries: crowd?.countries ?? [:], cities: crowd?.cities.map { ($0.cc, $0.n) } ?? []))
+        Self.land(c, m, px, in: b, home: home, lit: lit, tints: heat.tints(crowd))
         if let h = heat.image(m, crowd, f, ui: Self.ui, moving: moving) {
             c.draw(Image(decorative: h.image, scale: 1), in: h.box)
         }
@@ -452,37 +446,27 @@ struct WorldMap: View, Equatable {
             c.fill(end, with: .color(Theme.mapSea))
             c.stroke(end, with: .color(Theme.accent), lineWidth: 2.2 * px)
         }
-        write(ctx, m, f, over, dot)
+        write(ctx, m, f, over, dot, moving)
     }
 
     /* The names, and how many are open there in green. */
-    private func write(_ ctx: GraphicsContext, _ m: WorldMapData, _ f: MapMover.Frame, _ over: [CGRect], _ dot: CGPoint?) {
+    private func write(_ ctx: GraphicsContext, _ m: WorldMapData, _ f: MapMover.Frame, _ over: [CGRect], _ dot: CGPoint?, _ moving: Bool) {
         let ui = Self.ui
-        let dp = f.scale / ui
-        let ox = f.box.minX * dp - mover.origin.x / ui, oy = f.box.minY * dp - mover.origin.y / ui
-        let labels = MapMath.labels(
-            places: m.places, wide: m.wide, dp: dp, box: f.box, home: home,
-            avoid: over.map { CGRect(x: $0.minX / ui + ox, y: $0.minY / ui + oy, width: $0.width / ui, height: $0.height / ui) },
-            counts: crowd?.countries ?? [:], nameOf: { Self.name($0) }, countOf: { $0.formatted(.number) }, dot: dot, measure: { Self.width($0) })
-        guard !labels.isEmpty else { return }
-        var layer = ctx
-        // The sea's colour around the letters, so they read over the heat.
-        layer.addFilter(.shadow(color: Theme.mapSea, radius: 1.2 * ui))
-        layer.addFilter(.shadow(color: Theme.mapSea.opacity(0.8), radius: 1.2 * ui))
-        layer.drawLayer { l in
-            for t in labels {
-                let p = f.on(t.at)
-                let own = t.cc == home
-                let name = Text(verbatim: t.name).font(.system(size: 11 * ui, weight: own ? .semibold : .regular)).foregroundColor(own ? Theme.text : Theme.secondaryText)
-                if t.count.isEmpty { l.draw(name, at: p, anchor: .center); continue }
-                let cut = p.x + t.cut * ui
-                let way: CGFloat = t.rtl ? -1 : 1
-                l.draw(name, at: CGPoint(x: cut, y: p.y), anchor: t.rtl ? .leading : .trailing)
-                let r = 2.6 * ui
-                l.fill(Path(ellipseIn: CGRect(x: cut + 7 * way * ui - r, y: p.y - r, width: 2 * r, height: 2 * r)), with: .color(Theme.ok))
-                l.draw(Text(verbatim: t.count).font(.system(size: 11 * ui, weight: .semibold)).foregroundColor(Theme.ok),
-                       at: CGPoint(x: cut + 12 * way * ui, y: p.y), anchor: t.rtl ? .trailing : .leading)
-            }
+        let labels = tags.labels(.init(box: f.box, size: f.size, origin: mover.origin, over: over, home: home, dot: dot, crowd: crowd), moving: moving) {
+            let dp = f.scale / ui
+            let ox = f.box.minX * dp - mover.origin.x / ui, oy = f.box.minY * dp - mover.origin.y / ui
+            return MapMath.labels(
+                places: m.places, wide: m.wide, dp: dp, box: f.box, home: home,
+                avoid: over.map { CGRect(x: $0.minX / ui + ox, y: $0.minY / ui + oy, width: $0.width / ui, height: $0.height / ui) },
+                counts: crowd?.countries ?? [:], nameOf: { Self.name($0) }, countOf: { $0.formatted(.number) }, dot: dot, measure: { NameTags.width($0) })
+        }
+        for t in labels {
+            guard let tag = tags.tag(t, own: t.cc == home, ui: ui, density: density, dark: scheme == .dark) else { continue }
+            let p = f.on(t.at)
+            // On whole pixels while it rests: the letters stay sharp.
+            var at = CGPoint(x: p.x - tag.size.width / 2, y: p.y - tag.size.height / 2)
+            if !moving { at = CGPoint(x: (at.x * density).rounded() / density, y: (at.y * density).rounded() / density) }
+            ctx.draw(Image(decorative: tag.image, scale: density), in: CGRect(origin: at, size: tag.size))
         }
     }
 
@@ -496,27 +480,13 @@ struct WorldMap: View, Equatable {
         var body: some View {
             ZStack {
                 Circle().fill(color.opacity(0.18)).frame(width: r * 6.4, height: r * 6.4)
-                if beats { Ring(r: r, color: color).id(color) }
+                if beats { Ring(r: r, color: color).frame(width: r * 3.6, height: r * 3.6) }
                 Circle().fill(.white).frame(width: r * 2.44, height: r * 2.44)
                 Circle().fill(color).frame(width: r * 1.6, height: r * 1.6)
             }
             .allowsHitTesting(false)
         }
     }
-    private struct Ring: View {
-        let r: CGFloat
-        let color: Color
-        @State private var out = false
-
-        var body: some View {
-            Circle().stroke(color, lineWidth: 2)
-                .frame(width: r * 3.6, height: r * 3.6)
-                .scaleEffect(out ? 2.6 : 0.6)
-                .opacity(out ? 0 : 0.7)
-                .onAppear { withAnimation(.easeOut(duration: 2.6).repeatForever(autoreverses: false)) { out = true } }
-        }
-    }
-
     /* The land alone, still: what the glass look's other pages lie over. */
     struct Still: View, Equatable {
         let home: String?
@@ -535,7 +505,8 @@ struct WorldMap: View, Equatable {
                 // read. (One layer: the edges, in the land's own colour, add nothing up.)
                 c.opacity = 0.45
                 c.drawLayer { l in
-                    for p in m.shapes {
+                    let view = CGRect(x: at.x - w / 2, y: at.y - w * size.height / size.width / 2, width: w, height: w * size.height / size.width)
+                    for p in m.shapes where p.box.intersects(view) {
                         l.fill(p.path, with: .color(Theme.mapLand))
                         l.stroke(p.path, with: .color(Theme.mapLand), lineWidth: 1 / s)
                     }
@@ -547,6 +518,65 @@ struct WorldMap: View, Equatable {
         }
     }
 }
+
+/* The ring going out from the dot. The system's own animation server runs it
+ * (Core Animation), not the app: as a SwiftUI animation it was worked out
+ * anew for every frame, for as long as the page was open. */
+private struct Ring {
+    let r: CGFloat
+    let color: Color
+
+    final class Beat: CAShapeLayer {
+        func show(_ r: CGFloat, _ c: CGColor) {
+            let d = r * 3.6
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            bounds = CGRect(x: 0, y: 0, width: d, height: d)
+            position = CGPoint(x: d / 2, y: d / 2)
+            path = CGPath(ellipseIn: bounds, transform: nil)
+            fillColor = nil; strokeColor = c; lineWidth = 2; opacity = 0
+            CATransaction.commit()
+            beat()
+        }
+        /* Taken off by the system when the view leaves its window. */
+        func beat() {
+            guard animation(forKey: "beat") == nil else { return }
+            let grow = CABasicAnimation(keyPath: "transform.scale"); grow.fromValue = 0.6; grow.toValue = 2.6
+            let fade = CABasicAnimation(keyPath: "opacity"); fade.fromValue = 0.7; fade.toValue = 0
+            let both = CAAnimationGroup()
+            both.animations = [grow, fade]
+            both.duration = 2.6
+            both.repeatCount = .infinity
+            both.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            both.isRemovedOnCompletion = false
+            add(both, forKey: "beat")
+        }
+    }
+}
+#if os(macOS)
+extension Ring: NSViewRepresentable {
+    final class Place: NSView {
+        let ring = Beat()
+        override init(frame: NSRect) { super.init(frame: frame); wantsLayer = true; layer?.masksToBounds = false; layer?.addSublayer(ring) }
+        required init?(coder: NSCoder) { nil }
+        override func viewDidMoveToWindow() { super.viewDidMoveToWindow(); if window != nil { ring.beat() } }
+        override func hitTest(_ point: NSPoint) -> NSView? { nil }
+    }
+    func makeNSView(context: Context) -> Place { Place() }
+    func updateNSView(_ v: Place, context: Context) { v.ring.show(r, Theme.cg(color, dark: context.environment.colorScheme == .dark)) }
+}
+#else
+extension Ring: UIViewRepresentable {
+    final class Place: UIView {
+        let ring = Beat()
+        override init(frame: CGRect) { super.init(frame: frame); isUserInteractionEnabled = false; layer.addSublayer(ring) }
+        required init?(coder: NSCoder) { nil }
+        override func didMoveToWindow() { super.didMoveToWindow(); if window != nil { ring.beat() } }
+    }
+    func makeUIView(context: Context) -> Place { Place() }
+    func updateUIView(_ v: Place, context: Context) { v.ring.show(r, Theme.cg(color, dark: context.environment.colorScheme == .dark)) }
+}
+#endif
 
 /* The heat as an image for one view: soft glows added where they overlap,
  * each inside its own country, the sum coloured from a cool blue (a few) to
@@ -568,6 +598,15 @@ final class HeatCache {
         return all
     }
 
+    /* How strongly each country is tinted, worked out once for a crowd. */
+    private var tinted: (of: WorldMap.Crowd?, tints: [String: Double]) = (nil, [:])
+    func tints(_ crowd: WorldMap.Crowd?) -> [String: Double] {
+        if tinted.of != crowd {
+            tinted = (crowd, crowd.map { MapMath.tints(countries: $0.countries, cities: $0.cities.map { ($0.cc, $0.n) }) } ?? [:])
+        }
+        return tinted.tints
+    }
+
     private static let stops: [(Double, (Double, Double, Double))] = [
         (0, (0x2F, 0x6B, 0xFF)), (0.35, (0x1F, 0xC7, 0xD4)), (0.55, (0x3D, 0xDC, 0x84)),
         (0.72, (0xFF, 0xD4, 0x3B)), (0.86, (0xFF, 0x92, 0x2B)), (1, (0xF0, 0x3E, 0x3E)),
@@ -587,15 +626,15 @@ final class HeatCache {
 
     func image(_ m: WorldMapData, _ crowd: WorldMap.Crowd?, _ f: MapMover.Frame, ui: CGFloat, moving: Bool) -> (image: CGImage, box: CGRect)? {
         guard let crowd else { key = nil; last = nil; return nil }
+        let b = f.box
+        let k = Key(box: b, size: f.size, crowd: crowd)
+        // While it moves: the one there is, on its place.
+        if let last, k == key || (moving && key?.size == f.size && key?.crowd == crowd) { return last }
         var all = crowd.cities.map { (cc: $0.cc, at: m.project(lat: $0.lat, lon: $0.lon), n: $0.n) }
         for (cc, n) in MapMath.small(countries: crowd.countries, cities: crowd.cities.map { ($0.cc, $0.n) }, wide: m.wide) {
             if let p = m.places[cc] { all.append((cc, p, n)) }
         }
         guard !all.isEmpty else { key = nil; last = nil; return nil }
-        let b = f.box
-        let k = Key(box: b, size: f.size, crowd: crowd)
-        // While it moves: the one there is, on its place.
-        if let last, k == key || (moving && key?.size == f.size && key?.crowd == crowd) { return last }
         let w = max(1, Int(f.size.width / 2)), h = max(1, Int(f.size.height / 2))
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),
               let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: space,
@@ -640,6 +679,105 @@ final class HeatCache {
         key = k
         last = (img, b)
         return last
+    }
+}
+
+/* The names on the map: which ones and where, kept while nothing changes and
+ * chosen anew ten times a second while the map moves (between that they move
+ * with it); and each as a picture made once, with the sea's colour around
+ * its letters so that it reads over the heat. */
+final class NameTags {
+    struct Key: Equatable {
+        let box: CGRect; let size: CGSize; let origin: CGPoint; let over: [CGRect]
+        let home: String?; let dot: CGPoint?; let crowd: WorldMap.Crowd?
+    }
+    static let every: TimeInterval = 0.1
+    private var key: Key?
+    private var at: TimeInterval = 0
+    private var chosen: [MapMath.Label] = []
+
+    func labels(_ k: Key, moving: Bool, _ choose: () -> [MapMath.Label]) -> [MapMath.Label] {
+        if k == key { return chosen }
+        let now = ProcessInfo.processInfo.systemUptime
+        if moving, let old = key, old.size == k.size, old.home == k.home, old.crowd == k.crowd, now - at < Self.every { return chosen }
+        chosen = choose(); key = k; at = now
+        return chosen
+    }
+
+    private static func font(_ size: CGFloat, bold: Bool, medium: Bool = false) -> CTFont {
+        #if os(macOS)
+        return NSFont.systemFont(ofSize: size, weight: bold ? .semibold : medium ? .medium : .regular)
+        #else
+        return UIFont.systemFont(ofSize: size, weight: bold ? .semibold : medium ? .medium : .regular)
+        #endif
+    }
+    private static func line(_ s: String, _ font: CTFont) -> CTLine {
+        CTLineCreateWithAttributedString(NSAttributedString(string: s, attributes: [
+            .init(kCTFontAttributeName as String): font, .init(kCTForegroundColorFromContextAttributeName as String): true]))
+    }
+
+    /* A text's width at the names' size, kept. */
+    private static var widths: [String: CGFloat] = [:]
+    static func width(_ s: String) -> CGFloat {
+        if let w = widths[s] { return w }
+        let w = CGFloat(CTLineGetTypographicBounds(line(s, font(11, bold: false, medium: true)), nil, nil, nil))
+        widths[s] = w
+        return w
+    }
+
+    private struct Name: Hashable { let name: String; let count: String; let own: Bool; let ui: CGFloat; let density: CGFloat; let dark: Bool }
+    private var tags: [Name: (image: CGImage, size: CGSize)] = [:]
+
+    /* A name with its dot and count, its middle where the label's is. */
+    func tag(_ t: MapMath.Label, own: Bool, ui: CGFloat, density: CGFloat, dark: Bool) -> (image: CGImage, size: CGSize)? {
+        let k = Name(name: t.name, count: t.count, own: own, ui: ui, density: density, dark: dark)
+        if let had = tags[k] { return had }
+        // Some hundreds are every country in one look; counts change all the time.
+        if tags.count > 400 { tags = [:] }
+        let made = Self.draw(t, own: own, ui: ui, density: density, dark: dark)
+        tags[k] = made
+        return made
+    }
+
+    private static func draw(_ t: MapMath.Label, own: Bool, ui: CGFloat, density: CGFloat, dark: Bool) -> (image: CGImage, size: CGSize)? {
+        let name = line(t.name, font(11 * ui, bold: own)), count = t.count.isEmpty ? nil : line(t.count, font(11 * ui, bold: true))
+        func length(_ l: CTLine) -> CGFloat { CGFloat(CTLineGetTypographicBounds(l, nil, nil, nil)) }
+        let nameLen = length(name), countLen = count.map(length) ?? 0
+        // From the middle to the farther end, and room for the halo.
+        let cut = t.cut * ui
+        let reach = count == nil ? nameLen / 2 : max(abs(cut) + nameLen, abs(cut) + 12 * ui + countLen)
+        let w = ((2 * reach + 8 * ui) * density).rounded(.up), h = (22 * ui * density).rounded(.up)
+        guard w > 0, w < 4096, let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let c = CGContext(data: nil, width: Int(w), height: Int(h), bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        c.scaleBy(x: density, y: density)
+        let size = CGSize(width: w / density, height: h / density)
+        let mid = CGPoint(x: size.width / 2, y: size.height / 2)
+        let base = mid.y - 11 * ui * 0.36
+        let sea = Theme.cg(Theme.mapSea, dark: dark), ink = Theme.cg(own ? Theme.text : Theme.secondaryText, dark: dark), green = Theme.cg(Theme.ok, dark: dark)
+        let way: CGFloat = t.rtl ? -1 : 1
+        let nameX = count == nil ? mid.x - nameLen / 2 : t.rtl ? mid.x + cut : mid.x + cut - nameLen
+        let countX = t.rtl ? mid.x + cut - 12 * ui - countLen : mid.x + cut + 12 * ui
+        let r = 2.6 * ui
+        let dot = CGRect(x: mid.x + cut + 7 * way * ui - r, y: mid.y - r, width: 2 * r, height: 2 * r)
+        c.setLineJoin(.round)
+        c.setLineWidth(2.6 * ui)
+        c.setStrokeColor(sea); c.setFillColor(sea)
+        c.setTextDrawingMode(.fillStroke)
+        c.textPosition = CGPoint(x: nameX, y: base); CTLineDraw(name, c)
+        if let count {
+            c.textPosition = CGPoint(x: countX, y: base); CTLineDraw(count, c)
+            c.fillEllipse(in: dot.insetBy(dx: -1.3 * ui, dy: -1.3 * ui))
+        }
+        c.setTextDrawingMode(.fill)
+        c.setFillColor(ink)
+        c.textPosition = CGPoint(x: nameX, y: base); CTLineDraw(name, c)
+        if let count {
+            c.setFillColor(green)
+            c.fillEllipse(in: dot)
+            c.textPosition = CGPoint(x: countX, y: base); CTLineDraw(count, c)
+        }
+        return c.makeImage().map { ($0, size) }
     }
 }
 

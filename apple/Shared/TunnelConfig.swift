@@ -52,7 +52,8 @@ enum TunnelConfig {
     static let tcpBufferSize = 4096
     /* An hour for a quiet TCP connection: chat apps and push notifications
      * keep one open to hear of a new message (TunnelConfig.kt). UDP: the
-     * engine's own two minutes. */
+     * engine's own two minutes, from the first datagram on: hev gives a new
+     * one only ten seconds, too few for a game that loads in silence. */
     static let tcpIdleMs = 3_600_000
     static let udpIdleMs = 120_000
 
@@ -97,6 +98,7 @@ enum TunnelConfig {
           connect-timeout: 10000
           tcp-read-write-timeout: \(tcpIdleMs)
           udp-read-write-timeout: \(udpIdleMs)
+          udp-new-timeout: \(udpIdleMs)
           max-session-count: \(maxSessions)
           log-level: warn
 

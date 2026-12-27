@@ -115,6 +115,8 @@
     <string name="androidWifiSettings">Ajustes de Wi-Fi</string>
     <string name="androidWorkApps">Las apps de tu perfil de trabajo no pasan por Shroudly.</string>
     <string name="appSection">Aplicación</string>
+    <string name="appleUpdateOpen">Actualizar</string>
+    <string name="appleUpdateTitle">Actualiza Shroudly</string>
     <string name="autoRawBlocked">Esta red corta las conexiones de la app {app} y ninguna de las técnicas de Shroudly ha logrado pasar. Usa el ajuste de proxy de la propia app {app} o una VPN.</string>
     <string name="autoRawUnreachable">La app {app} no puede llegar a sus servidores: esta red bloquea sus direcciones y Shroudly no puede sortear eso sin un servidor en otro lugar. Usa el ajuste de proxy de la propia app {app} o una VPN.</string>
     <string name="autoRowDesc">El camino que funciona para cada sitio</string>
@@ -410,16 +412,21 @@
     <string name="totalCount">Total: {count}</string>
     <string name="unknownPlace">Ubicación aún desconocida</string>
     <string name="updAvailable">La versión {version} está disponible</string>
+    <string name="updChecking">Buscando actualizaciones…</string>
     <string name="updDownload">Descargar e instalar</string>
     <string name="updDownloading" formatted="false">Descargando la versión {version}… {percent} %</string>
+    <string name="updError">No se pudieron buscar actualizaciones. Shroudly lo volverá a intentar más tarde.</string>
     <string name="updInstallFailed">No se pudo instalar la actualización. Vuelve a intentarlo o descárgala desde la página de descarga.</string>
     <string name="updLater">Más tarde</string>
+    <string name="updOpenDownload">Abrir la página de descarga</string>
     <string name="updReady">La versión {version} está lista para instalarse</string>
     <string name="updRestartNow">Reiniciar ahora</string>
+    <string name="updTryAgain">Reintentar</string>
+    <string name="updateRequired">Esta versión de Shroudly ya no se puede usar. Para seguir, actualiza a la versión {version}. Tus ajustes se conservan.</string>
     <string name="upload">Subida</string>
     <string name="uptime">Tiempo activo</string>
     <string name="versionLabel">Versión {version}</string>
-    <string name="whatsNewAndroid">En los teléfonos más nuevos (Android 16 y 17) la app se cerraba nada más abrirla. Ahora se abre.\nEstadísticas dice cuántos de los conectados muestra el mapa; el resto tiene una versión anterior o no se conoce su país.\nEl mapa escribe los países en tu idioma y muestra en verde cuántos tienen Shroudly abierto en cada uno ahora mismo: solo números, nada sobre nadie.\nTu punto está ahora en tu propia ciudad, no en el centro del país.\nEl mapa se puede arrastrar y ampliar con los dedos; un doble toque lo devuelve a su sitio.\nEl cristal líquido está hecho de nuevo: el mapa queda bajo cada página, y el menú, las tarjetas y los paneles son láminas de cristal sobre él.\nTabletas: la lista de sitios, el mapa y el menú, uno al lado del otro.</string>
+    <string name="whatsNewAndroid">Corregido: un juego podía quedarse en la pantalla de carga al entrar en una partida.\nCorregido: tras mucho tiempo encendida, la protección podía terminar sola.\nLas actualizaciones, novedades y avisos aparecen ahora en un recuadro en el centro de la pantalla, con los botones siempre a la vista en todos los idiomas.\n«Copiar registros» está ahora arriba en la página Registros y copia todo lo que necesitamos para ayudarte.\nAl mover el mapa solo se dibujan los países visibles: más ligero para teléfonos y televisores modestos.\nUna versión que ya no se puede usar lo dice y queda apagada hasta que se actualiza; tus ajustes se conservan.</string>
     <string name="whatsNewOk">Entendido</string>
     <string name="whatsNewTitle">Novedades de la {version}</string>
     <string name="youAreIn">Estás aquí</string>

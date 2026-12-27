@@ -366,9 +366,13 @@ async function shot(locator, name) {
     { SHROUDLY_E2E_WHATS_NEW: '1', SHROUDLY_SNOWFLAKE_TEST: JSON.stringify({ broker: 'http://127.0.0.1:9/', relay: 'ws://127.0.0.1:9/', relayPattern: '^127.0.0.1', pollMs: 500 }) }));
   try {
     const version = require(path.join(ROOT, 'package.json')).version;
-    await page.locator(`[data-tour="nav-control"][aria-label="${t.navProtection}"]`).click();
     const news = page.locator('[data-testid="whats-new"]');
-    ok(!!(await until(() => news.isVisible(), 10000)), 'after an update: the card says what changed');
+    ok(!!(await until(() => news.isVisible(), 10000)), 'after an update: the box says what changed, over whichever page is open');
+    const inside = await news.evaluate((el) => {
+      const r = el.querySelector('.popup').getBoundingClientRect(); const b = [...el.querySelectorAll('button')].map((x) => x.getBoundingClientRect());
+      return el.getAttribute('role') === 'dialog' && r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && b.length > 0 && b.every((x) => x.bottom <= r.bottom && x.top >= r.top);
+    });
+    ok(inside, 'all of it inside the window, its button in sight');
     const newsText = await news.innerText();
     const lines = t.whatsNewDesktop.split('\n').filter(Boolean);
     ok(newsText.includes(t.whatsNewTitle.replace('{version}', version)) && lines.every((l) => newsText.includes(l.trim())),

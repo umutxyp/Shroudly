@@ -15,6 +15,9 @@ object Protector {
 
     /* False: not started (the VPN is not allowed yet). */
     fun start(ctx: Context): Boolean {
+        // A version that must be updated first (UpdateLock). True: the VPN is
+        // not what is missing, and protection stays wanted for the new one.
+        if (!UpdateLock.mayRun(ctx, Usage.lockdown(ctx))) { UpdateLock.notice(ctx); return true }
         if (AppSettings.proxyOnly(ctx)) {
             ShroudlyProxyService.start(ctx)
             return true

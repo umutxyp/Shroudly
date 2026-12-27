@@ -61,7 +61,7 @@ class RoutesPage(private val a: Activity) {
         val torSites = Conns.torSites(a)
         val ownHost = own?.let { OwnServer.describe(it) }
         val rows = if (on) Conns.rows.filter { !it.blocked && !Conns.isSystem(it.host, ownHost) && (it.down > 0 || it.active > 0) } else emptyList()
-        val learned = Learned(a.getSharedPreferences("engine", Activity.MODE_PRIVATE).getString("learned", null))
+        val learned = Learned(Saver.shared.get(a.getSharedPreferences("engine", Activity.MODE_PRIVATE), "learned"))
         val ms = System.currentTimeMillis()
         fun technique(host: String) = learned.techniqueFor(host, ms)
         val list = rows.filter { it.route in BYPASSED || chosen(torSites, it.host) != null }.take(80)

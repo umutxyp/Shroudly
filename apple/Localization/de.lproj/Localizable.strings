@@ -296,11 +296,13 @@
 "totalCount" = "Gesamt: {count}";
 "unknownPlace" = "Standort noch unbekannt";
 "updLater" = "Später";
+"updOpenDownload" = "Downloadseite öffnen";
+"updateRequired" = "Diese Version von Shroudly kann nicht mehr verwendet werden. Aktualisiere auf Version {version}, um weiterzumachen. Deine Einstellungen bleiben erhalten.";
 "upload" = "Gesendet";
 "uptime" = "Laufzeit";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Statistik sagt, wie viele der Nutzer online auf der Karte sind; die übrigen haben eine ältere Version oder ihr Land ist nicht bekannt.\nDie Karte nennt die Länder in deiner Sprache und zeigt in Grün, bei wie vielen Shroudly dort gerade offen ist: nur Zahlen, nichts über Personen.\nDein Punkt sitzt jetzt auf deiner eigenen Stadt, nicht in der Mitte des Landes.\nDie Karte lässt sich mit den Fingern verschieben und zoomen; ein Doppeltippen setzt sie zurück.\nFlüssiges Glas ist neu gemacht: Die Karte liegt unter jeder Seite, und Menü, Karten und Leisten sind Glasscheiben darüber.\niPad: Websiteliste, Karte und Menü nebeneinander.";
-"whatsNewMac" = "Statistik sagt, wie viele der Nutzer online auf der Karte sind; die übrigen haben eine ältere Version oder ihr Land ist nicht bekannt.\nDie Karte nennt die Länder in deiner Sprache und zeigt in Grün, bei wie vielen Shroudly dort gerade offen ist: nur Zahlen, nichts über Personen.\nDein Punkt sitzt jetzt auf deiner eigenen Stadt, nicht in der Mitte des Landes.\nDie Karte lässt sich mit Maus, Mausrad oder Fingern verschieben und zoomen; ein Doppelklick setzt sie zurück.\nFlüssiges Glas ist neu gemacht: Die Karte liegt unter jeder Seite, und Menü, Karten und Leisten sind Glasscheiben darüber.\nDas Fenster öffnet sich jetzt breit: Websiteliste, Karte und Menü nebeneinander. Es öffnet sich in der zuletzt gewählten Größe.";
+"whatsNewApple" = "Behoben: Ein Spiel konnte beim Beitreten im Ladebildschirm hängen bleiben.\nDer grüne oder gelbe Streifen füllt die Statuskarte oben jetzt bis zum Rand.\nUpdates, Neuerungen und Mitteilungen kommen jetzt als Fenster in der Bildschirmmitte, die Knöpfe sind in jeder Sprache immer zu sehen.\nDie Karte bewegt sich flüssig und braucht viel weniger Prozessorleistung; wenn sich nichts bewegt, fast keine.\n„Protokoll kopieren“ steht jetzt ganz oben auf der Seite Protokoll und kopiert alles, was wir brauchen, um dir zu helfen.\nBehoben: Nach langer Laufzeit konnte der Schutz von selbst enden.\nEine Version, die nicht mehr verwendet werden kann, sagt es und bleibt bis zum Update aus; deine Einstellungen bleiben erhalten.";
+"whatsNewMac" = "";
 "whatsNewOk" = "Verstanden";
 "whatsNewTitle" = "Neu in {version}";
 "youAreIn" = "Du bist hier";

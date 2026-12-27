@@ -119,22 +119,23 @@ class TunnelConfigTest {
         val y = TunnelConfig.yaml(41234)
         assertTrue(y.contains("socks5:\n  port: 41234\n  address: 127.0.0.1\n  udp: 'udp'\n"))
         assertTrue(y.contains("mapdns:\n  address: ${TunnelConfig.DNS_V4}\n  port: 53\n  network: 198.19.0.0\n  netmask: 255.255.192.0\n"))
-        assertTrue(y.contains("tunnel:\n  mtu: 8500\n"))
+        assertTrue(y.contains("tunnel:\n  mtu: 8500\n  offload:\n    jumbo: false\n"))
         assertTrue(y.contains("  max-session-count: 1800\n"))
         // Quiet connections (a chat app waiting for a message, push) are not
         // ended after hev's own 5 minutes.
-        assertTrue(y.contains("  tcp-read-write-timeout: 3600000\n  udp-read-write-timeout: 120000\n"))
+        // Nor is a game that says nothing while it loads, after ten seconds.
+        assertTrue(y.contains("  tcp-read-write-timeout: 3600000\n  udp-read-write-timeout: 120000\n  udp-new-timeout: 120000\n"))
         assertFalse(y.contains("username"))
         assertTrue(TunnelConfig.yaml(1, udp = false).contains("udp: 'tcp'"))
-        // Every line is "key: value" or a section, two spaces deep at most.
-        for (line in y.lines().filter { it.isNotEmpty() }) assertTrue(line, Regex("^( {2})?[a-z0-9-]+:( .+)?$").matches(line))
+        // Every line is "key: value" or a section, four spaces deep at most.
+        for (line in y.lines().filter { it.isNotEmpty() }) assertTrue(line, Regex("^( {2}){0,2}[a-z0-9-]+:( .+)?$").matches(line))
     }
 
     @Test
     fun configCarriesTheSessionPassword() {
         val y = TunnelConfig.yaml(41234, user = "0123456789abcdef", pass = "fedcba9876543210")
         assertTrue(y.contains("  udp: 'udp'\n  username: '0123456789abcdef'\n  password: 'fedcba9876543210'\nmapdns:\n"))
-        for (line in y.lines().filter { it.isNotEmpty() }) assertTrue(line, Regex("^( {2})?[a-z0-9-]+:( .+)?$").matches(line))
+        for (line in y.lines().filter { it.isNotEmpty() }) assertTrue(line, Regex("^( {2}){0,2}[a-z0-9-]+:( .+)?$").matches(line))
     }
 
     @Test(expected = IllegalArgumentException::class)

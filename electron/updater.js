@@ -124,6 +124,7 @@ function mirrorOf(url) {
     `${MIRROR_URL}/`);
 }
 const FIRST_CHECK_MS = 8000;
+const REQUIRED_CHECK_MS = 3000;
 const FIRST_CHECK_SPREAD_MS = 10 * 60 * 1000;
 const CHECK_EVERY_MS = 30 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -430,9 +431,12 @@ function cancelToken() {
  * busy: even then, a Roblox game or Discord goes through Shroudly, or a
  * full-screen game or film is on: that holds it back for WAIT_LIMIT_MS at
  * most. atLaunch: Shroudly has just started and protection has not yet
- * (nothing goes through it to be interrupted). */
-function restartPlan({ busy, waitedMs, away, atLaunch }) {
+ * (nothing goes through it to be interrupted). required: this version is no
+ * longer to be used (the remote settings' updateBelow): the countdown starts
+ * with the user there too, and only a game or a call still holds it back. */
+function restartPlan({ busy, waitedMs, away, atLaunch, required = false }) {
   if (atLaunch) return 'install';
+  if (required) return !busy || waitedMs >= WAIT_LIMIT_MS ? 'countdown' : 'wait';
   if (!away) return 'wait';
   if (!busy || waitedMs >= WAIT_LIMIT_MS) return 'countdown';
   return 'wait';
@@ -511,7 +515,7 @@ class Updater {
     // leaves nothing behind in the user's folder.
     this.canWrite = (d) => { try { fs.accessSync(d, fs.constants.W_OK); return true; } catch { return false; } };
     this.told = {};
-    this.state = { status: 'idle', current: app.getVersion(), version: null, percent: 0, restartAt: null, error: null, permission: null, downloadUrl: null };
+    this.state = { status: 'idle', current: app.getVersion(), version: null, percent: 0, restartAt: null, error: null, permission: null, downloadUrl: null, required: false, needs: null };
     this.timer = null;
     this.restartTimer = null;
     this.installWatch = null;
@@ -539,11 +543,20 @@ class Updater {
    * update (updateBelow, remote-config.js): that one updates as if it were
    * on. Still only the release's own files, checked against the feed. */
   get auto() { return this.store.get('autoUpdate', true) !== false || this._required(); }
-  _required() { try { return !!(this.requiredFn && this.requiredFn()); } catch { return false; } }
+  _required() { return !!this._needs(); }
+  /* The version it needs at least ("2.7.20"), true where only that is known. */
+  _needs() { try { return (this.requiredFn && this.requiredFn()) || null; } catch { return null; } }
+
+  /* The remote settings changed: whether this version must update may have. */
+  requiredChanged() {
+    if (!!this.state.required === this._required()) return;
+    this._set({});
+    if (this._required()) { if (this.state.status === 'ready') { this._stopTimers(); this._armRestart(); } else this.check(false).catch(() => {}); }
+  }
 
   onState(fn) { this.listeners.add(fn); }
   _set(patch) {
-    this.state = { ...this.state, ...patch };
+    this.state = { ...this.state, ...patch, required: this._required(), needs: typeof this._needs() === 'string' ? this._needs() : null };
     // Nothing newer out there (a release that was withdrawn): nothing to wait for.
     if (patch.status === 'up-to-date') { try { this.store.delete(WAIT_KEY); } catch {} }
     for (const fn of [...this.listeners]) { try { fn(this.state); } catch {} }
@@ -552,12 +565,15 @@ class Updater {
   start() {
     if (!app.isPackaged) { this._set({ status: 'unsupported' }); return; }
     this._readFailedNote();
+    // Told so in an earlier run already: the window's box at once.
+    if (this._required()) this._set({});
     if (!this.mac) this._initElectronUpdater();
     this._clearLeftovers();
     // Spread over the first minutes: computers started together (a classroom,
     // an internet cafe, an office after a power cut) do not all ask and
     // download at the same moment.
-    setTimeout(() => this.check(false), FIRST_CHECK_MS + Math.floor(Math.random() * FIRST_CHECK_SPREAD_MS));
+    // A version that can no longer be used looks at once.
+    setTimeout(() => this.check(false), this._required() ? REQUIRED_CHECK_MS : FIRST_CHECK_MS + Math.floor(Math.random() * FIRST_CHECK_SPREAD_MS));
     this.timer = setInterval(() => this.check(false), CHECK_EVERY_MS);
   }
 
@@ -854,7 +870,7 @@ class Updater {
     // user, is not taken away by a network that is down for a moment. The
     // check still runs, for a newer version (one ready is replaced by it).
     const keep = !manual && ['ready', 'available', 'manual', 'no-space'].includes(st) ? { ...this.state } : null;
-    if (!!this.state.required !== this._required()) this._set({ required: this._required() });
+    if (!!this.state.required !== this._required()) this._set({});
     this.quiet = !!keep;
     this.manualCheck = !!manual;
     try {
@@ -1123,13 +1139,14 @@ class Updater {
     // program list is not read every minute of a working day.
     let busy = false;
     this.busyApps = false;
-    if (away) {
+    const required = this._required();
+    if (away || required) {
       try { busy = !!(await this.busy()); } catch {}
       // Said in the log only for Roblox and Discord (its line names them).
       this.busyApps = busy;
       if (!busy) { try { busy = !!(await this.fullScreen()); } catch {} }
     }
-    return restartPlan({ busy, waitedMs, away, atLaunch: false });
+    return restartPlan({ busy, waitedMs, away, atLaunch: false, required });
   }
 
   _stopTimers() {
@@ -1149,7 +1166,7 @@ class Updater {
     this.waitTimer = null;
     if (!this._mayInstall() || this.restartTimer) return;
     // "Later": not before the time it asked for.
-    const held = this.heldUntil - Date.now();
+    const held = this._required() ? 0 : this.heldUntil - Date.now();
     if (held > 0) { this._later(() => this._armRestart(), held); return; }
     const plan = await this._plan();
     if (!this._mayInstall() || this.restartTimer || this.waitTimer) return;
@@ -1241,6 +1258,7 @@ class Updater {
    * next quit or start, or once LATER_MS have passed while nobody is at the
    * computer. */
   postpone() {
+    if (this._required()) return;   // no "Later" for this one
     this._stopTimers();
     this.heldUntil = Date.now() + LATER_MS;
     this._set({ restartAt: null });

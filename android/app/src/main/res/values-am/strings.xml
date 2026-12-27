@@ -115,6 +115,8 @@
     <string name="androidWifiSettings">የWi-Fi ቅንብሮች</string>
     <string name="androidWorkApps">በሥራ መገለጫዎ ውስጥ ያሉ መተግበሪያዎች በShroudly በኩል አያልፉም።</string>
     <string name="appSection">መተግበሪያ</string>
+    <string name="appleUpdateOpen">አዘምን</string>
+    <string name="appleUpdateTitle">Shroudlyን ያዘምኑ</string>
     <string name="autoRawBlocked">ይህ አውታረ መረብ የ{app} መተግበሪያን ግንኙነቶች ያስቆማል፣ ከShroudly ዘዴዎችም አንዱም አላለፈም። በ{app} መተግበሪያ ውስጥ ያለውን የፕሮክሲ ቅንብር ወይም VPN ይጠቀሙ።</string>
     <string name="autoRawUnreachable">የ{app} መተግበሪያ ወደ አገልጋዮቹ መድረስ አይችልም፤ ይህ አውታረ መረብ አድራሻዎቻቸውን ያግዳል፣ Shroudly ደግሞ ሌላ ቦታ ያለ አገልጋይ ከሌለው ይህን ማለፍ አይችልም። በ{app} መተግበሪያ ውስጥ ያለውን የፕሮክሲ ቅንብር ወይም VPN ይጠቀሙ።</string>
     <string name="autoRowDesc">ለእያንዳንዱ ጣቢያ የሚሠራው መንገድ</string>
@@ -410,16 +412,21 @@
     <string name="totalCount">ጠቅላላ: {count}</string>
     <string name="unknownPlace">አካባቢው ገና አልታወቀም</string>
     <string name="updAvailable">ስሪት {version} ይገኛል</string>
+    <string name="updChecking">ዝማኔዎችን በመፈተሽ ላይ…</string>
     <string name="updDownload">አውርደው ይጫኑ</string>
     <string name="updDownloading" formatted="false">ስሪት {version} በማውረድ ላይ… {percent}%</string>
+    <string name="updError">ዝማኔዎችን መፈተሽ አልተቻለም። Shroudly በኋላ እንደገና ይሞክራል።</string>
     <string name="updInstallFailed">ዝማኔው ሊጫን አልቻለም። እንደገና ይሞክሩ፣ ወይም ከማውረጃ ገጹ ያግኙት።</string>
     <string name="updLater">በኋላ</string>
+    <string name="updOpenDownload">የማውረጃ ገጹን ይክፈቱ</string>
     <string name="updReady">ስሪት {version} ለመጫን ዝግጁ ነው</string>
     <string name="updRestartNow">አሁን ዳግም ያስጀምሩ</string>
+    <string name="updTryAgain">እንደገና ይሞክሩ</string>
+    <string name="updateRequired">ይህ የShroudly ስሪት ከእንግዲህ መጠቀም አይቻልም። ለመቀጠል ወደ ስሪት {version} ያዘምኑ። ቅንብሮችዎ እንዳሉ ይቆያሉ።</string>
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">በአዳዲስ ስልኮች (Android 16 እና 17) ላይ መተግበሪያው እንደተከፈተ ወዲያውኑ ይዘጋ ነበር። አሁን ይከፈታል።\nስታቲስቲክስ በመስመር ላይ ካሉት ስንቱ በካርታው ላይ እንደሚታዩ ይናገራል፤ ሌሎቹ የቆየ ስሪት አላቸው ወይም አገራቸው አይታወቅም።\nካርታው የአገሮችን ስም በቋንቋህ ይጽፋል፣ በእያንዳንዱ አገር አሁን Shroudly የከፈቱትን ቁጥርም በአረንጓዴ ያሳያል፦ ቁጥሮች ብቻ፣ ስለ ማንም ምንም የለም።\nነጥብህ አሁን በራስህ ከተማ ላይ ነው፣ በአገሩ መሃል አይደለም።\nካርታውን በጣቶች መጎተትና ማጉላት ይቻላል፤ ሁለቴ ሲነካ ወደ ቦታው ይመለሳል።\nፈሳሽ መስታወት እንደ አዲስ ተሠርቷል፦ ካርታው በእያንዳንዱ ገጽ ሥር ነው፣ ምናሌው፣ ካርዶቹና ፓነሎቹ በላዩ ያሉ የመስታወት ንጣፎች ናቸው።\nታብሌቶች፦ የጣቢያዎች ዝርዝር፣ ካርታው እና ምናሌው ጎን ለጎን።</string>
+    <string name="whatsNewAndroid">ተስተካክሏል፦ ጨዋታ ሲቀላቀሉ በመጫኛ ማያ ገጽ ላይ ሊቆይ ይችል ነበር።\nተስተካክሏል፦ ለረጅም ጊዜ በርቶ ከቆየ በኋላ ጥበቃው በራሱ ሊቋረጥ ይችል ነበር።\nዝማኔዎች፣ አዲስ ነገሮችና ማስታወቂያዎች አሁን በማያው መሃል ባለ ሳጥን ይመጣሉ፤ አዝራሮቹ በሁሉም ቋንቋ ሁልጊዜ ይታያሉ።\n“መዝገቡን ይቅዱ” አሁን በመዝገብ ገጹ አናት ላይ ነው፤ እርስዎን ለመርዳት የሚያስፈልገንን ሁሉ ይቀዳል።\nካርታው ሲንቀሳቀስ የሚታዩት አገሮች ብቻ ይሳላሉ፤ ለደካማ ስልኮችና ቲቪዎች ቀላል ነው።\nከእንግዲህ መጠቀም የማይቻል ስሪት ይህን ይናገራል፣ እስኪዘምንም ድረስ ጠፍቶ ይቆያል፤ ቅንብሮችዎ ይጠበቃሉ።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
     <string name="youAreIn">እዚህ ነዎት</string>

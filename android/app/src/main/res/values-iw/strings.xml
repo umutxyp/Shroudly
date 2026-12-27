@@ -115,6 +115,8 @@
     <string name="androidWifiSettings">הגדרות Wi-Fi</string>
     <string name="androidWorkApps">אפליקציות בפרופיל העבודה שלך לא עוברות דרך Shroudly.</string>
     <string name="appSection">אפליקציה</string>
+    <string name="appleUpdateOpen">עדכון</string>
+    <string name="appleUpdateTitle">עדכנו את Shroudly</string>
     <string name="autoRawBlocked">הרשת הזו עוצרת את החיבורים של אפליקציית {app}, ואף אחת מהשיטות של Shroudly לא הצליח לעבור. יש להשתמש בהגדרת ה-Proxy המובנית ב-{app} או ב-VPN.</string>
     <string name="autoRawUnreachable">אפליקציית {app} לא מצליחה להגיע לשרתים שלה: הרשת הזו חוסמת את הכתובות שלהם, ו-Shroudly לא יכול לעקוף את זה בלי שרת במקום אחר. יש להשתמש בהגדרת ה-Proxy המובנית ב-{app} או ב-VPN.</string>
     <string name="autoRowDesc">הדרך שעובדת, לכל אתר</string>
@@ -410,16 +412,21 @@
     <string name="totalCount">סה״כ: {count}</string>
     <string name="unknownPlace">המיקום עוד לא ידוע</string>
     <string name="updAvailable">גרסה {version} זמינה</string>
+    <string name="updChecking">בודק אם יש עדכונים…</string>
     <string name="updDownload">להוריד ולהתקין</string>
     <string name="updDownloading" formatted="false">מוריד את גרסה {version}… {percent}%</string>
+    <string name="updError">לא ניתן היה לבדוק אם יש עדכונים. Shroudly ינסה שוב מאוחר יותר.</string>
     <string name="updInstallFailed">לא ניתן היה להתקין את העדכון. אפשר לנסות שוב, או להוריד אותו מדף ההורדה.</string>
     <string name="updLater">אחר כך</string>
+    <string name="updOpenDownload">לפתוח את דף ההורדה</string>
     <string name="updReady">גרסה {version} מוכנה להתקנה</string>
     <string name="updRestartNow">להפעיל מחדש עכשיו</string>
+    <string name="updTryAgain">לנסות שוב</string>
+    <string name="updateRequired">אי אפשר להשתמש יותר בגרסה הזאת של Shroudly. כדי להמשיך, יש לעדכן לגרסה {version}. ההגדרות שלך נשארות כמו שהן.</string>
     <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
-    <string name="whatsNewAndroid">בטלפונים חדשים (Android 16 ו-17) האפליקציה נסגרה מיד עם פתיחתה. עכשיו היא נפתחת.\nנתונים: כמה מהמחוברים כעת מופיעים על המפה; לשאר יש גרסה ישנה יותר, או שהמדינה שלהם אינה ידועה.\nהמפה כותבת את שמות המדינות בשפה שלך ומראה בירוק אצל כמה Shroudly פתוח עכשיו בכל מדינה: רק מספרים, שום דבר על אף אחד.\nהנקודה שלך נמצאת עכשיו בעיר שלך, לא באמצע המדינה.\nאפשר לגרור את המפה ולהתקרב באצבעות; הקשה כפולה מחזירה אותה למקום.\nאפקט הזכוכית נבנה מחדש: המפה מתחת לכל עמוד, והתפריט, הכרטיסים והלוחות הם לוחות זכוכית מעליה.\nטאבלטים: רשימת האתרים, המפה והתפריט זה לצד זה.</string>
+    <string name="whatsNewAndroid">תוקן: משחק היה עלול להיתקע במסך הטעינה בזמן הכניסה אליו.\nתוקן: אחרי זמן רב של פעולה ההגנה הייתה עלולה להיפסק מעצמה.\nעדכונים, חידושים והודעות מופיעים עכשיו בתיבה באמצע המסך, והכפתורים תמיד גלויים בכל שפה.\n„להעתיק יומנים” נמצא עכשיו בראש דף היומנים, ומעתיק את כל מה שצריך כדי שנוכל לעזור.\nבזמן הזזת המפה מצוירות רק המדינות שרואים: קל יותר לטלפונים ולטלוויזיות חלשים.\nגרסה שאי אפשר להשתמש בה יותר אומרת זאת ונשארת כבויה עד לעדכון; ההגדרות שלך נשמרות.</string>
     <string name="whatsNewOk">הבנתי</string>
     <string name="whatsNewTitle">מה חדש בגרסה {version}</string>
     <string name="youAreIn">אתה כאן</string>

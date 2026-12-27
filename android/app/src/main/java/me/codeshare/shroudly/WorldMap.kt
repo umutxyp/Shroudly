@@ -14,7 +14,9 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.os.SystemClock
 import android.util.AttributeSet
+import android.view.Choreographer
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
@@ -46,13 +48,18 @@ import kotlin.math.sqrt
  * country for those whose city is not known.
  *
  * Drawn only when something in it changes: the ring going out from the dot
- * is a small view of its own over it.
+ * is a small view of its own over it. While it is moved each frame draws only
+ * the countries in view and the names are chosen anew ten times a second; a
+ * phone or TV whose graphics cannot keep up with that (slow) has the picture
+ * it drew last moved along, and drawn anew every CARRY_MS.
  */
 class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(context, attrs) {
     enum class Tone { ON, WARN, OFF }
 
     /* wide: each country's largest piece of land, its width and height. */
     class Data(val w: Float, val h: Float, val places: Map<String, FloatArray>, val shapes: List<Pair<String, Path>>, val wide: Map<String, FloatArray>) {
+        /* What of the plane each shape covers: out of view, it is not drawn. */
+        val boxes: List<RectF> = shapes.map { (_, p) -> RectF().also { p.computeBounds(it, true) } }
         private val lands = HashMap<String, Path?>()
         /* A country's borders as one path. */
         fun land(cc: String): Path? = lands.getOrPut(cc) {
@@ -71,6 +78,8 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
 
     companion object {
         @Volatile private var data: Data? = null
+        private const val CARRY_MS = 50L
+        private const val NAMES_MS = 100L
         private const val NORTH = 85.0
         private const val SOUTH = -60.0
         private fun merc(lat: Double) = kotlin.math.ln(kotlin.math.tan(Math.PI / 4 + lat * Math.PI / 360))
@@ -230,6 +239,31 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
     // again once it rests.
     private var moving = false
     private val settle = Runnable { moving = false; changed() }
+    // The view as it was last drawn, and when; how the frames come meanwhile.
+    private val drawn = RectF()
+    private var drawnAt = 0L
+    private var copiedAt = 0L
+    private var slow = false
+    private var frameAt = 0L
+    private var frames = 0
+    private var late = 0
+    private val pace = object : Choreographer.FrameCallback {
+        override fun doFrame(at: Long) {
+            if (!moving || slow) { frameAt = 0L; return }
+            if (frameAt != 0L) {
+                frames++
+                if (at - frameAt > 1.6e9 / (display?.refreshRate ?: 60f).coerceAtLeast(30f)) late++
+                if (frames >= 24) { slow = MapMath.slow(late, frames); frames = 0; late = 0 }
+            }
+            frameAt = at
+            Choreographer.getInstance().postFrameCallback(this)
+        }
+    }
+    private val again = Runnable { if (moving) changed() }
+    private fun moves() {
+        if (!moving && !slow) { frameAt = 0L; frames = 0; late = 0; Choreographer.getInstance().removeFrameCallback(pace); Choreographer.getInstance().postFrameCallback(pace) }
+        moving = true
+    }
     private fun rest() { removeCallbacks(settle); postDelayed(settle, 90) }
 
     private val look = ViewTreeObserver.OnGlobalLayoutListener { if (around()) changed() }
@@ -249,6 +283,7 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
         // Kept as a texture: the ring and what moves over the map do not
         // draw all the countries again.
         land.setLayerType(LAYER_TYPE_HARDWARE, null)
+        land.pivotX = 0f; land.pivotY = 0f
         val side = (44 * d).toInt()
         addView(ring, LayoutParams(side, side))
         addView(dot, LayoutParams(side, side))
@@ -267,6 +302,7 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
         this.place = p
         this.to = far
         this.tone = tone
+        land.labels = null
         changed()
         syncPulse()
     }
@@ -281,6 +317,7 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
         spotTop = max(1, spots.maxOfOrNull { it.n } ?: 1)
         tints = MapMath.tints(crowd)
         land.heatKey = null
+        land.labels = null
         changed()
     }
 
@@ -306,8 +343,17 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
             dot.set(r, mark)
             ring.set(r, mark)
         }
-        version++
-        land.invalidate()
+        val now = SystemClock.uptimeMillis()
+        // The glass over it is blurred: it follows a moving map less often.
+        val copied = !moving || now - copiedAt >= CARRY_MS
+        if (copied) { version++; copiedAt = now }
+        val carried = if (slow && moving && now - drawnAt < CARRY_MS) MapMath.carry(drawn.left, drawn.top, drawn.width(), b.left, b.top, b.width(), width.toFloat()) else null
+        land.scaleX = carried?.get(0) ?: 1f; land.scaleY = land.scaleX
+        land.translationX = carried?.get(1) ?: 0f; land.translationY = carried?.get(2) ?: 0f
+        if (carried == null) land.invalidate()
+        // A finger that stops without lifting: what was put off is done.
+        removeCallbacks(again)
+        if (carried != null || !copied) postDelayed(again, CARRY_MS)
     }
 
     /* The city's own place; without one no dot (the country is lit), but for
@@ -348,7 +394,7 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
     private fun moveBy(dx: Float, dy: Float) {
         val b = box ?: return
         val u = b.width() / max(1, width)
-        moving = true
+        moves()
         moveX += dx * u; moveY += dy * u
         changed()
     }
@@ -356,7 +402,7 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
     private fun zoomBy(f: Float, fx: Float, fy: Float) {
         val b = box ?: return
         val u = b.width() / max(1, width)
-        moving = true
+        moves()
         // The point under the fingers stays under them, at the last zoom too.
         val px = b.left + fx * u; val py = b.top + fy * u
         val cx = baseX + moveX; val cy = baseY + moveY
@@ -426,7 +472,9 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
     override fun onAttachedToWindow() { super.onAttachedToWindow(); viewTreeObserver.addOnGlobalLayoutListener(look); syncPulse() }
     override fun onDetachedFromWindow() {
         viewTreeObserver.removeOnGlobalLayoutListener(look)
-        removeCallbacks(settle); removeCallbacks(glide)
+        removeCallbacks(settle); removeCallbacks(glide); removeCallbacks(again)
+        Choreographer.getInstance().removeFrameCallback(pace)
+        moving = false
         pulser?.cancel(); pulser = null
         super.onDetachedFromWindow()
     }
@@ -436,7 +484,7 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
     /* The map as it is now, for the glass over it (Glass.kt). */
     fun render(c: Canvas) {
         c.drawColor(context.getColor(R.color.map_sea))
-        land.paint(c)
+        land.paint(c, names = false)
     }
 
     /* Everything but the dot. */
@@ -456,9 +504,12 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
         private val widths = HashMap<String, Float>()
         private val digits = java.text.NumberFormat.getIntegerInstance(locale)
 
-        override fun onDraw(canvas: Canvas) = paint(canvas)
+        override fun onDraw(canvas: Canvas) {
+            box?.let { drawn.set(it); drawnAt = SystemClock.uptimeMillis() }
+            paint(canvas)
+        }
 
-        fun paint(canvas: Canvas) {
+        fun paint(canvas: Canvas, names: Boolean = true) {
             val m = map ?: return
             val b = box ?: return
             val s = this@WorldMap.width / b.width()
@@ -471,7 +522,11 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
             val lit = context.getColor(when (tone) { Tone.ON -> R.color.map_home_on; Tone.WARN -> R.color.map_home_warn; Tone.OFF -> R.color.map_home_off })
             val grey = context.getColor(R.color.map_land)
             val tint = context.getColor(R.color.map_lit) and 0x00FFFFFF
-            for ((cc, p) in m.shapes) {
+            val room = 2 * px
+            for (i in m.shapes.indices) {
+                val at = m.boxes[i]
+                if (at.right < b.left - room || at.left > b.right + room || at.bottom < b.top - room || at.top > b.bottom + room) continue
+                val (cc, p) = m.shapes[i]
                 fill.color = if (cc == home) lit else grey
                 canvas.drawPath(p, fill)
                 val t = if (cc == home) null else tints[cc]
@@ -498,25 +553,35 @@ class WorldMap(context: Context, attrs: AttributeSet? = null) : FrameLayout(cont
                 canvas.drawCircle(far[0], far[1], 5f * px, line)
             }
             canvas.restore()
-            write(canvas, m, b, s)
+            if (names) write(canvas, m, b, s)
+        }
+
+        /* Which names, and where: kept for a moment while it moves (they
+         * move with it), chosen anew otherwise. */
+        var labels: List<MapMath.Label>? = null
+        private var labelsAt = 0L
+        private fun names(m: Data, b: RectF, dp: Float): List<MapMath.Label> {
+            val now = SystemClock.uptimeMillis()
+            labels?.let { if (moving && now - labelsAt < NAMES_MS) return it }
+            labelsAt = now
+            val ox = b.left * dp; val oy = b.top * dp
+            return MapMath.labels(
+                m.places, m.wide, dp, floatArrayOf(b.left, b.top, b.right, b.bottom), home,
+                covered.map { floatArrayOf(it[0] + ox, it[1] + oy, it[2] + ox, it[3] + oy) }, crowd?.countries ?: emptyMap(),
+                { cc -> names.getOrPut(cc) { Country.name(cc, locale) } }, { n -> digits.format(n) },
+                { t -> widths.getOrPut(t) { text.typeface = strong; text.measureText(t) / d } }, dotAt(m),
+            ).also { labels = it }
         }
 
         /* The names, and how many are open there in green. */
         private fun write(canvas: Canvas, m: Data, b: RectF, s: Float) {
-            val dp = s / d
-            val ox = b.left * dp; val oy = b.top * dp
-            val labels = MapMath.labels(
-                m.places, m.wide, dp, floatArrayOf(b.left, b.top, b.right, b.bottom), home,
-                covered.map { floatArrayOf(it[0] + ox, it[1] + oy, it[2] + ox, it[3] + oy) }, crowd?.countries ?: emptyMap(),
-                { cc -> names.getOrPut(cc) { Country.name(cc, locale) } }, { n -> digits.format(n) },
-                { t -> widths.getOrPut(t) { text.measureText(t) / d } }, dotAt(m),
-            )
+            val labels = names(m, b, s / d)
             val dim = context.getColor(R.color.text_dim); val bright = context.getColor(R.color.text); val ok = context.getColor(R.color.ok)
             for (l in labels) {
                 val x = (l.x - b.left) * s; val y = (l.y - b.top) * s
                 val base = y - (text.ascent() + text.descent()) / 2
                 fun put(t: String, at: Float, align: Paint.Align, color: Int, face: Typeface) {
-                    for (p in listOf(halo, text)) { p.textAlign = align; p.typeface = face }
+                    halo.textAlign = align; halo.typeface = face; text.textAlign = align; text.typeface = face
                     text.color = color
                     canvas.drawText(t, at, base, halo)
                     canvas.drawText(t, at, base, text)

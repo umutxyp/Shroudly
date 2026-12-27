@@ -115,6 +115,8 @@
     <string name="androidWifiSettings">Réglages Wi-Fi</string>
     <string name="androidWorkApps">Les applis de votre profil professionnel ne passent pas par Shroudly.</string>
     <string name="appSection">Application</string>
+    <string name="appleUpdateOpen">Mettre à jour</string>
+    <string name="appleUpdateTitle">Mettre à jour Shroudly</string>
     <string name="autoRawBlocked">Ce réseau interrompt les connexions de l’application {app}, et aucune des techniques de Shroudly n’est passée. Utilisez le réglage proxy intégré à {app} ou un VPN.</string>
     <string name="autoRawUnreachable">L’application {app} ne parvient pas à joindre ses serveurs : ce réseau bloque leurs adresses, et Shroudly ne peut pas contourner cela sans un serveur situé ailleurs. Utilisez le réglage proxy intégré à {app} ou un VPN.</string>
     <string name="autoRowDesc">Le chemin qui marche, pour chaque site</string>
@@ -410,16 +412,21 @@
     <string name="totalCount">Total : {count}</string>
     <string name="unknownPlace">Emplacement encore inconnu</string>
     <string name="updAvailable">La version {version} est disponible</string>
+    <string name="updChecking">Recherche de mises à jour…</string>
     <string name="updDownload">Télécharger et installer</string>
     <string name="updDownloading" formatted="false">Téléchargement de la version {version}… {percent} %</string>
+    <string name="updError">Impossible de rechercher des mises à jour. Shroudly réessaiera plus tard.</string>
     <string name="updInstallFailed">La mise à jour n’a pas pu être installée. Réessayez, ou téléchargez-la depuis la page de téléchargement.</string>
     <string name="updLater">Plus tard</string>
+    <string name="updOpenDownload">Ouvrir la page de téléchargement</string>
     <string name="updReady">La version {version} est prête à être installée</string>
     <string name="updRestartNow">Redémarrer maintenant</string>
+    <string name="updTryAgain">Réessayer</string>
+    <string name="updateRequired">Cette version de Shroudly ne peut plus être utilisée. Pour continuer, passe à la version {version}. Tes réglages restent les mêmes.</string>
     <string name="upload">Envoi</string>
     <string name="uptime">Durée d’activité</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Sur les téléphones récents (Android 16 et 17), l\'application se fermait dès l\'ouverture. Elle s\'ouvre désormais.\nStatistiques indique combien de personnes en ligne la carte montre ; les autres ont une version plus ancienne, ou leur pays n\'est pas connu.\nLa carte nomme les pays dans votre langue et montre en vert combien ont Shroudly ouvert dans chacun en ce moment : seulement des nombres, rien sur personne.\nVotre point est maintenant sur votre propre ville, plus au milieu du pays.\nLa carte se déplace et se zoome au doigt ; un double appui la remet en place.\nLe verre liquide est refait : la carte est sous chaque page, et le menu, les cartes et les panneaux sont des plaques de verre posées dessus.\nTablettes : la liste des sites, la carte et le menu côte à côte.</string>
+    <string name="whatsNewAndroid">Corrigé : un jeu pouvait rester bloqué sur l\'écran de chargement en rejoignant une partie.\nCorrigé : après une longue durée d\'activité, la protection pouvait s\'arrêter d\'elle-même.\nMises à jour, nouveautés et annonces s\'affichent maintenant dans un cadre au milieu de l\'écran, avec les boutons toujours visibles dans chaque langue.\n« Copier le journal » est maintenant en haut de la page Journal et copie tout ce qu\'il nous faut pour t\'aider.\nQuand la carte bouge, seuls les pays visibles sont dessinés : plus léger pour les téléphones et téléviseurs modestes.\nUne version qui ne peut plus être utilisée le dit et reste arrêtée jusqu\'à la mise à jour ; tes réglages sont conservés.</string>
     <string name="whatsNewOk">Compris</string>
     <string name="whatsNewTitle">Nouveautés de la {version}</string>
     <string name="youAreIn">Vous êtes ici</string>

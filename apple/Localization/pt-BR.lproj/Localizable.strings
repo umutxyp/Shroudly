@@ -296,11 +296,13 @@
 "totalCount" = "Total: {count}";
 "unknownPlace" = "Local ainda desconhecido";
 "updLater" = "Mais tarde";
+"updOpenDownload" = "Abrir a página de download";
+"updateRequired" = "Esta versão do Shroudly já não pode ser usada. Para continuar, atualize para a versão {version}. As suas definições mantêm-se.";
 "upload" = "Enviado";
 "uptime" = "Tempo ativo";
 "versionLabel" = "Versão {version}";
-"whatsNewApple" = "Estatísticas diz quantos dos que estão online o mapa mostra; os demais têm uma versão mais antiga ou o país deles não é conhecido.\nO mapa escreve os países no seu idioma e mostra em verde quantos têm o Shroudly aberto em cada um agora: só números, nada sobre ninguém.\nSeu ponto agora fica na sua própria cidade, não no meio do país.\nO mapa pode ser arrastado e ampliado com os dedos; um toque duplo o coloca de volta.\nO vidro líquido foi refeito: o mapa fica sob cada página, e o menu, os cartões e os painéis são placas de vidro sobre ele.\niPad: a lista de sites, o mapa e o menu lado a lado.";
-"whatsNewMac" = "Estatísticas diz quantos dos que estão online o mapa mostra; os demais têm uma versão mais antiga ou o país deles não é conhecido.\nO mapa escreve os países no seu idioma e mostra em verde quantos têm o Shroudly aberto em cada um agora: só números, nada sobre ninguém.\nSeu ponto agora fica na sua própria cidade, não no meio do país.\nO mapa pode ser arrastado e ampliado com o mouse, a roda ou os dedos; um clique duplo o coloca de volta.\nO vidro líquido foi refeito: o mapa fica sob cada página, e o menu, os cartões e os painéis são placas de vidro sobre ele.\nA janela agora abre larga: a lista de sites, o mapa e o menu lado a lado. Ela abre no último tamanho que você deu.";
+"whatsNewApple" = "Corrigido: um jogo podia ficar na tela de carregamento ao entrar numa partida.\nA faixa verde ou amarela preenche agora o topo do cartão de estado até às margens.\nAtualizações, novidades e avisos aparecem agora numa caixa no meio do ecrã, com os botões sempre à vista em todos os idiomas.\nO mapa move-se com fluidez e exige muito menos do processador; quando nada se move, quase nada.\n“Copiar registros” está agora no topo da página Registros e copia tudo o que precisamos para ajudar.\nCorrigido: depois de muito tempo ligada, a proteção podia terminar sozinha.\nUma versão que já não pode ser usada avisa e fica desligada até ser atualizada; as suas definições mantêm-se.";
+"whatsNewMac" = "";
 "whatsNewOk" = "Entendi";
 "whatsNewTitle" = "Novidades da {version}";
 "youAreIn" = "Você está aqui";

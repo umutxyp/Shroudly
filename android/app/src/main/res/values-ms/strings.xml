@@ -115,6 +115,8 @@
     <string name="androidWifiSettings">Tetapan Wi-Fi</string>
     <string name="androidWorkApps">Aplikasi dalam profil kerja anda tidak melalui Shroudly.</string>
     <string name="appSection">Aplikasi</string>
+    <string name="appleUpdateOpen">Kemas kini</string>
+    <string name="appleUpdateTitle">Kemas kini Shroudly</string>
     <string name="autoRawBlocked">Rangkaian ini menghentikan sambungan {app}, dan tiada satu pun teknik Shroudly yang berjaya menembusinya. Gunakan tetapan proksi {app} sendiri atau VPN.</string>
     <string name="autoRawUnreachable">{app} tidak dapat mencapai pelayannya: rangkaian ini menyekat alamat pelayan tersebut, dan Shroudly tidak dapat memintasnya tanpa pelayan di tempat lain. Gunakan tetapan proksi {app} sendiri atau VPN.</string>
     <string name="autoRowDesc">Laluan yang berfungsi untuk setiap tapak</string>
@@ -410,16 +412,21 @@
     <string name="totalCount">Jumlah: {count}</string>
     <string name="unknownPlace">Lokasi belum diketahui</string>
     <string name="updAvailable">Versi {version} tersedia</string>
+    <string name="updChecking">Menyemak kemas kini…</string>
     <string name="updDownload">Muat turun dan pasang</string>
     <string name="updDownloading" formatted="false">Memuat turun versi {version}… {percent}%</string>
+    <string name="updError">Tidak dapat menyemak kemas kini. Shroudly akan mencuba lagi kemudian.</string>
     <string name="updInstallFailed">Kemas kini tidak dapat dipasang. Cuba lagi, atau dapatkannya dari halaman muat turun.</string>
     <string name="updLater">Kemudian</string>
+    <string name="updOpenDownload">Buka halaman muat turun</string>
     <string name="updReady">Versi {version} sedia untuk dipasang</string>
     <string name="updRestartNow">Mula semula kini</string>
+    <string name="updTryAgain">Cuba lagi</string>
+    <string name="updateRequired">Versi Shroudly ini tidak boleh digunakan lagi. Untuk meneruskan, kemas kini kepada versi {version}. Tetapan anda kekal seperti sedia ada.</string>
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Pada telefon yang lebih baharu (Android 16 dan 17) aplikasi tertutup sebaik sahaja dibuka. Kini ia boleh dibuka.\nStatistik memberitahu berapa ramai yang dalam talian ditunjukkan pada peta; selebihnya menggunakan versi lama, atau negara mereka tidak diketahui.\nPeta menulis nama negara dalam bahasa anda dan menunjukkan dengan warna hijau berapa ramai yang membuka Shroudly di setiap negara sekarang: hanya nombor, tiada apa-apa tentang sesiapa.\nTitik anda kini berada di bandar anda sendiri, bukan di tengah negara.\nPeta boleh diseret dan dizum dengan jari; ketik dua kali mengembalikannya.\nKaca cecair dibuat semula: peta berada di bawah setiap halaman, dan menu, kad serta panel ialah kepingan kaca di atasnya.\nTablet: senarai laman, peta dan menu sebelah-menyebelah.</string>
+    <string name="whatsNewAndroid">Dibaiki: permainan boleh tersekat pada skrin pemuatan semasa menyertai.\nDibaiki: selepas lama dihidupkan, perlindungan boleh tamat sendiri.\nKemas kini, perkara baharu dan pengumuman kini muncul dalam kotak di tengah skrin, dengan butang sentiasa kelihatan dalam setiap bahasa.\n“Salin log” kini berada di bahagian atas halaman Log dan menyalin semua yang kami perlukan untuk membantu anda.\nSemasa peta bergerak, hanya negara yang kelihatan dilukis: lebih ringan untuk telefon dan TV yang lemah.\nVersi yang tidak boleh digunakan lagi memberitahu dan kekal mati sehingga dikemas kini; tetapan anda disimpan.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
     <string name="youAreIn">Anda di sini</string>

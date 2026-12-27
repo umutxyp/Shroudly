@@ -63,7 +63,7 @@ class ShroudlyProxyService : Service() {
     }
 
     // Starts, stops and restarts one at a time, in order.
-    private val work = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "proxy-service").apply { isDaemon = true } }
+    private val work = ServiceWork.make("proxy-service")
     private var engine: Engine? = null
     private var doh: DohForwarder? = null
     // "Your own server" for this session (OwnServer).
@@ -178,6 +178,13 @@ class ShroudlyProxyService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        // A version that must be updated first (UpdateLock).
+        if (!active && !UpdateLock.mayRun(this)) {
+            UpdateLock.notice(this)
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+            return START_NOT_STICKY
+        }
         work.execute { startAll() }
         return START_STICKY
     }
@@ -203,8 +210,8 @@ class ShroudlyProxyService : Service() {
             EngineNative.loadError?.let { throw IllegalStateException("the engine library could not be loaded: $it") }
             if (Engine.busy) throw IllegalStateException("an earlier engine run has not stopped")
             val prefs = getSharedPreferences("engine", Context.MODE_PRIVATE)
-            learned = Learned(prefs.getString("learned", null))
-            learnedRaw = Learned(prefs.getString("learnedRaw", null), ShroudlyVpnService.LEARNED_RAW_MAX)
+            learned = Learned(Saver.shared.get(prefs, "learned"))
+            learnedRaw = Learned(Saver.shared.get(prefs, "learnedRaw"), ShroudlyVpnService.LEARNED_RAW_MAX)
             synchronized(told) { told.clear() }
             workedToday = false
             val d = DohForwarder(::log, prefs.getString("dohRoute", null), awake = { screenOn() }) { id -> prefs.edit().putString("dohRoute", id).apply() }
@@ -289,7 +296,7 @@ class ShroudlyProxyService : Service() {
                 // What worked on sites before, as the VPN mode restores it.
                 val now = System.currentTimeMillis()
                 // What a server cannot take first: a technique of that kind is then not restored for it.
-                val cmds = Avoids.commands(getSharedPreferences("engine", Context.MODE_PRIVATE).getString(Avoids.KEY, null), now) +
+                val cmds = Avoids.commands(Saver.shared.get(getSharedPreferences("engine", Context.MODE_PRIVATE), Avoids.KEY), now) +
                     synchronized(learnedRaw) { learnedRaw.commands(now) } + synchronized(learned) { learned.commands(now) }
                 if (cmds.isNotEmpty()) {
                     engine?.send(cmds.joinToString("\n"))
@@ -309,14 +316,14 @@ class ShroudlyProxyService : Service() {
             is EngineEvent.Refused -> if (ev.host.isNotEmpty()) {
                 val now = System.currentTimeMillis()
                 val prefs = getSharedPreferences("engine", Context.MODE_PRIVATE)
-                if (ev.next.isNotEmpty()) synchronized(learned) { learned.remember(ev.host, ev.next, now); prefs.edit().putString("learned", learned.encode()).apply() }
-                if (ev.avoid > 0) prefs.edit().putString(Avoids.KEY, Avoids.remember(prefs.getString(Avoids.KEY, null), ev.host, ev.avoid, now)).apply()
+                if (ev.next.isNotEmpty()) synchronized(learned) { learned.remember(ev.host, ev.next, now); Saver.shared.put(prefs, "learned", learned.encode()) }
+                if (ev.avoid > 0) Saver.shared.put(prefs, Avoids.KEY, Avoids.remember(Saver.shared.get(prefs, Avoids.KEY), ev.host, ev.avoid, now))
                 ShroudlyVpnService.logSite("${ev.host}: the app refused the certificate the server sent after ${ev.strategy}; the next connection uses ${ev.next.ifEmpty { "no technique" }} instead")
             }
             // Its age starts over (Learned.remember checks the names); nothing for the log.
             is EngineEvent.Kept -> if (ev.host.isNotEmpty() && !ev.strategy.startsWith("raw-")) synchronized(learned) {
                 learned.remember(ev.host, ev.strategy, System.currentTimeMillis())
-                getSharedPreferences("engine", Context.MODE_PRIVATE).edit().putString("learned", learned.encode()).apply()
+                Saver.shared.put(getSharedPreferences("engine", Context.MODE_PRIVATE), "learned", learned.encode())
             }
             is EngineEvent.UdpFull -> log(ev.line)
             is EngineEvent.FallbackSkip -> if (ev.host.isNotEmpty()) ShroudlyVpnService.logSite(ev.line)
@@ -372,7 +379,7 @@ class ShroudlyProxyService : Service() {
                 val store = if (raw) learnedRaw else learned
                 synchronized(store) {
                     store.remember(ev.host, ev.strategy, System.currentTimeMillis())
-                    getSharedPreferences("engine", Context.MODE_PRIVATE).edit().putString(if (raw) "learnedRaw" else "learned", store.encode()).apply()
+                    Saver.shared.put(getSharedPreferences("engine", Context.MODE_PRIVATE), if (raw) "learnedRaw" else "learned", store.encode())
                 }
                 if (first) ShroudlyVpnService.logSite("${ev.host}: blocked here, opened with ${ev.strategy} (${ev.attempts} tries, ${ev.family}${ev.took})")
             }
@@ -398,12 +405,18 @@ class ShroudlyProxyService : Service() {
     private fun screenOn(): Boolean =
         try { getSystemService(android.os.PowerManager::class.java)?.isInteractive != false } catch (_: Exception) { true }
 
+    private var lockLookAt = 0L
+
     private fun tick() {
         if (!active) return
         // Now and then: Google Play's flag and the suggestion's notice
         // (StoreCards), and the APK's update looked for (ApkUpdates).
         val up = SystemClock.uptimeMillis()
         if (storeLookAt == 0L || up - storeLookAt >= StoreCards.LOOK_EVERY_MS) { storeLookAt = up; StoreCards.look(this, port, null); ApkUpdates.look(this, port, null) }
+        if (up - lockLookAt >= UpdateLock.LOOK_MS) {
+            lockLookAt = up
+            if (!UpdateLock.mayRun(this)) { stopAll(byUser = true, wantedAgain = true); UpdateLock.notice(this); return }
+        }
         val e = engine ?: return
         if (!e.running) { engineGone(e, "is no longer running"); return }
         val now = SystemClock.uptimeMillis()
@@ -462,14 +475,15 @@ class ShroudlyProxyService : Service() {
         }
     }
 
-    private fun stopAll(byUser: Boolean, why: String? = null) {
+    private fun stopAll(byUser: Boolean, why: String? = null, wantedAgain: Boolean = false) {
         // Not running (a failed start already said so): nothing of the VPN's is touched.
         if (!active) { stopSelf(); return }
         val was = port
         Protection.set(Protection.State.STOPPING)
         // A stop always ends (StopDeadline).
         StopDeadline.arm { log(it) }
-        if (byUser) KeepOn.stoppedByUser(this) else KeepOn.endedByItself(this)
+        if (wantedAgain) Unit   // UpdateLock: the new version starts with it
+        else if (byUser) KeepOn.stoppedByUser(this) else KeepOn.endedByItself(this)
         OnlineCount.stop(leave = byUser, port = port, auth = null)
         // How many went through, as Protection off says it: a report can
         // tell an app that never came (a VPN app not pointed at Shroudly)
@@ -553,6 +567,7 @@ class ShroudlyProxyService : Service() {
         // What went through, for a report sent after this stop (Conns.lastSession).
         engine?.let { e -> Conns.keepLastSession({ e.send("CONNS") }) }
         SiteHistory.save(this)
+        Saver.shared.write()
         active = false
         // Kept a few minutes: a quick Stop and Start goes on with it.
         torRoute.linger()
@@ -747,8 +762,7 @@ class ShroudlyProxyService : Service() {
         if (active || engine != null) {
             try { work.execute { OnlineCount.stop(leave = false); cleanup() } } catch (_: RejectedExecutionException) {}
         }
-        work.shutdown()
-        try { work.awaitTermination(8, TimeUnit.SECONDS) } catch (_: InterruptedException) {}
+        if (!ServiceWork.end(work)) log("The service ended before everything had stopped; the rest stops by itself")
         // Ended by Android while on (not through a stop): back once a network is there.
         if (Protection.proxyOnly && (Protection.state == Protection.State.ON || Protection.state == Protection.State.STARTING)) {
             KeepOn.networkGone(this)

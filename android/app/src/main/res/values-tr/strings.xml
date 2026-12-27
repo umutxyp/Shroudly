@@ -115,6 +115,8 @@
     <string name="androidWifiSettings">Wi-Fi ayarları</string>
     <string name="androidWorkApps">İş profilindeki uygulamalar Shroudly\'den geçmez.</string>
     <string name="appSection">Uygulama</string>
+    <string name="appleUpdateOpen">Güncelle</string>
+    <string name="appleUpdateTitle">Shroudly\'yi güncelle</string>
     <string name="autoRawBlocked">Bu ağ {app} bağlantılarını durduruyor ve Shroudly\'nin tekniklerinden hiçbiri geçemedi. {app} uygulamasının kendi proxy ayarını ya da bir VPN kullan.</string>
     <string name="autoRawUnreachable">{app} sunucularına ulaşamıyor: bu ağ o adresleri engelliyor ve Shroudly başka bir yerde sunucu olmadan bunu aşamaz. {app} uygulamasının kendi proxy ayarını ya da bir VPN kullan.</string>
     <string name="autoRowDesc">Her site için işe yarayan yol</string>
@@ -410,16 +412,21 @@
     <string name="totalCount">Toplam: {count}</string>
     <string name="unknownPlace">Konum henüz bilinmiyor</string>
     <string name="updAvailable">Sürüm {version} kullanılabilir</string>
+    <string name="updChecking">Güncellemeler denetleniyor…</string>
     <string name="updDownload">İndir ve kur</string>
     <string name="updDownloading" formatted="false">Sürüm {version} indiriliyor… %{percent}</string>
+    <string name="updError">Güncellemeler denetlenemedi. Shroudly daha sonra yeniden deneyecek.</string>
     <string name="updInstallFailed">Güncelleme kurulamadı. Yeniden dene veya indirme sayfasından al.</string>
     <string name="updLater">Sonra</string>
+    <string name="updOpenDownload">İndirme sayfasını aç</string>
     <string name="updReady">Sürüm {version} kurulmaya hazır</string>
     <string name="updRestartNow">Şimdi yeniden başlat</string>
+    <string name="updTryAgain">Yeniden dene</string>
+    <string name="updateRequired">Shroudly\'nin bu sürümü artık kullanılamıyor. Devam etmek için {version} sürümüne güncelle. Ayarların olduğu gibi kalır.</string>
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Yeni telefonlarda (Android 16 ve 17) uygulama açılır açılmaz kapanıyordu. Artık açılıyor.\nİstatistikler sayfası çevrimiçi olanların kaçının haritada göründüğünü söylüyor; geri kalanı eski bir sürüm kullanıyor ya da ülkesi bilinmiyor.\nHarita ülke adlarını senin dilinde yazıyor ve her ülkede şu anda kaç kişide Shroudly\'nin açık olduğunu yeşille gösteriyor: yalnızca sayılar, kimse hakkında bilgi yok.\nKonum noktan artık ülkenin ortasında değil, kendi şehrinde.\nHarita parmakla kaydırılıp yakınlaştırılabiliyor; çift dokununca eski yerine döner.\nSıvı cam baştan yapıldı: harita her sayfanın altında duruyor; menü, kartlar ve paneller onun üstünde cam levhalar.\nTabletler: site listesi, harita ve menü yan yana.</string>
+    <string name="whatsNewAndroid">Düzeltildi: bir oyun, oyuna girerken yükleme ekranında kalabiliyordu.\nDüzeltildi: uzun süre açık kalınca koruma kendiliğinden sonlanabiliyordu.\nGüncellemeler, yenilikler ve duyurular artık ekranın ortasında bir kutuda geliyor; düğmeler her dilde hep görünüyor.\n“Kayıtları kopyala” artık Kayıtlar sayfasının en üstünde ve sana yardım etmemiz için gereken her şeyi kopyalıyor.\nHarita kayarken yalnızca görünen ülkeler çiziliyor: zayıf telefon ve TV\'lerde daha hafif.\nArtık kullanılamayan bir sürüm bunu söylüyor ve güncellenene kadar kapalı kalıyor; ayarların korunuyor.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
     <string name="youAreIn">Buradasın</string>

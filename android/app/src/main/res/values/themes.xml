@@ -38,6 +38,16 @@
         <item name="android:textColorSecondary">@color/text_dim</item>
     </style>
 
+    <!-- The box in the middle of the screen (Popup.kt), which draws itself. -->
+    <style name="Theme.Shroudly.Popup" parent="Theme.Shroudly.Dialog">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowMinWidthMajor">0dp</item>
+        <item name="android:windowMinWidthMinor">0dp</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.62</item>
+    </style>
+
     <!-- A small heading over a group, like the desktop's section titles. -->
     <!-- A page's own title (the B design's 32px bold, as on the desktop). -->
     <style name="PageTitle">

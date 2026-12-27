@@ -34,10 +34,14 @@
  *                once in the window (every system): plain text only, never
  *                markup; a link only to NOTICE_HOSTS over https; closed, an
  *                id never comes back. Aimed with a rule's "when".
- *   updateBelow  "x.y.z"   a desktop copy older than this downloads and
- *                installs the update even with automatic updates off: still
- *                only the release's own signed files, checked against the
- *                update feed's SHA-512 (updater.js). Nothing else is run.
+ *   updateBelow  "x.y.z"   a copy older than this can no longer be used
+ *                until it is updated, on every system (since 2.7.20):
+ *                update-lock.js, android/.../UpdateLock.kt, apple/Shared/
+ *                UpdateLock.swift. On the desktop it downloads and installs
+ *                the update even with automatic updates off (since 2.7.0):
+ *                still only the release's own signed files, checked against
+ *                the update feed's SHA-512 (updater.js). On a phone the store
+ *                (or the APK's own check) brings it. Nothing else is run.
  */
 
 const crypto = require('crypto');

@@ -296,11 +296,13 @@
 "totalCount" = "Total: {count}";
 "unknownPlace" = "Lokasi belum diketahui";
 "updLater" = "Nanti";
+"updOpenDownload" = "Buka halaman unduhan";
+"updateRequired" = "Versi Shroudly ini tidak bisa digunakan lagi. Untuk melanjutkan, perbarui ke versi {version}. Pengaturanmu tetap seperti semula.";
 "upload" = "Unggah";
 "uptime" = "Waktu aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Statistik menyebutkan berapa dari yang online tampil di peta; sisanya memakai versi lama, atau negaranya tidak diketahui.\nPeta menuliskan nama negara dalam bahasamu dan menunjukkan dengan warna hijau berapa yang sedang membuka Shroudly di tiap negara: hanya angka, tidak ada apa pun tentang siapa pun.\nTitikmu sekarang ada di kotamu sendiri, bukan di tengah negara.\nPeta bisa digeser dan diperbesar dengan jari; ketuk dua kali mengembalikannya.\nKaca cair dibuat ulang: peta ada di bawah setiap halaman, dan menu, kartu, serta panel adalah lembaran kaca di atasnya.\niPad: daftar situs, peta, dan menu berdampingan.";
-"whatsNewMac" = "Statistik menyebutkan berapa dari yang online tampil di peta; sisanya memakai versi lama, atau negaranya tidak diketahui.\nPeta menuliskan nama negara dalam bahasamu dan menunjukkan dengan warna hijau berapa yang sedang membuka Shroudly di tiap negara: hanya angka, tidak ada apa pun tentang siapa pun.\nTitikmu sekarang ada di kotamu sendiri, bukan di tengah negara.\nPeta bisa digeser dan diperbesar dengan mouse, roda, atau jari; klik dua kali mengembalikannya.\nKaca cair dibuat ulang: peta ada di bawah setiap halaman, dan menu, kartu, serta panel adalah lembaran kaca di atasnya.\nJendela kini terbuka lebar: daftar situs, peta, dan menu berdampingan. Jendela terbuka dengan ukuran terakhir yang Anda berikan.";
+"whatsNewApple" = "Diperbaiki: game bisa tertahan di layar pemuatan saat bergabung.\nPita hijau atau kuning kini mengisi bagian atas kartu status sampai ke tepinya.\nPembaruan, hal baru, dan pengumuman kini muncul dalam kotak di tengah layar, dengan tombol yang selalu terlihat dalam setiap bahasa.\nPeta bergerak mulus dan jauh lebih sedikit membebani prosesor; saat tidak ada yang bergerak, hampir tidak sama sekali.\n“Salin log” kini ada di bagian atas halaman Log dan menyalin semua yang kami perlukan untuk membantumu.\nDiperbaiki: setelah lama menyala, perlindungan bisa berhenti sendiri.\nVersi yang tidak bisa digunakan lagi memberi tahu dan tetap mati sampai diperbarui; pengaturanmu disimpan.";
+"whatsNewMac" = "";
 "whatsNewOk" = "Mengerti";
 "whatsNewTitle" = "Yang baru di {version}";
 "youAreIn" = "Anda di sini";

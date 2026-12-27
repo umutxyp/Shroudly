@@ -115,6 +115,8 @@
     <string name="androidWifiSettings">Wi-Fi жөндөөлөрү</string>
     <string name="androidWorkApps">Жумуш профилиңиздеги колдонмолор Shroudly аркылуу өтпөйт.</string>
     <string name="appSection">Колдонмо</string>
+    <string name="appleUpdateOpen">Жаңыртуу</string>
+    <string name="appleUpdateTitle">Shroudly\'ни жаңыртыңыз</string>
     <string name="autoRawBlocked">Бул тармак {app} колдонмосунун туташууларын үзөт, ал эми Shroudly колдонгон ыкмалардын бири да өткөн жок. {app} колдонмосунун өз прокси жөндөөсүн же VPN колдонуңуз.</string>
     <string name="autoRawUnreachable">{app} колдонмосу өз серверлерине туташа албайт: бул тармак алардын даректерин бөгөттөйт, ал эми башка жердеги серверсиз Shroudly муну айланып өтө албайт. {app} колдонмосунун өз прокси жөндөөсүн же VPN колдонуңуз.</string>
     <string name="autoRowDesc">Ар бир сайт үчүн иштеген жол</string>
@@ -410,16 +412,21 @@
     <string name="totalCount">Бардыгы: {count}</string>
     <string name="unknownPlace">Жайгашкан жери азырынча белгисиз</string>
     <string name="updAvailable">{version} версиясы жеткиликтүү</string>
+    <string name="updChecking">Жаңыртуулар текшерилүүдө…</string>
     <string name="updDownload">Жүктөп алып орнотуу</string>
     <string name="updDownloading" formatted="false">{version} версиясы жүктөлүүдө… {percent}%</string>
+    <string name="updError">Жаңыртууларды текшерүү мүмкүн болгон жок. Shroudly кийинчерээк кайра аракет кылат.</string>
     <string name="updInstallFailed">Жаңыртууну орнотуу мүмкүн болгон жок. Кайра аракет кылыңыз же аны жүктөө барагынан алыңыз.</string>
     <string name="updLater">Кийинчерээк</string>
+    <string name="updOpenDownload">Жүктөө барагын ачуу</string>
     <string name="updReady">{version} версиясы орнотууга даяр</string>
     <string name="updRestartNow">Азыр кайра иштетүү</string>
+    <string name="updTryAgain">Кайра аракет кылуу</string>
+    <string name="updateRequired">Shroudly\'нин бул версиясын мындан ары колдонууга болбойт. Улантуу үчүн {version} версиясына жаңыртыңыз. Жөндөөлөрүңүз ошол бойдон калат.</string>
     <string name="upload">Жөнөтүү</string>
     <string name="uptime">Иштөө убактысы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="whatsNewAndroid">Жаңы телефондордо (Android 16 жана 17) колдонмо ачылары менен жабылып калчу. Эми ачылат.\nСтатистика онлайн болгондордун канчасы картада көрүнөрүн айтат; калгандарында эски версия же өлкөсү белгисиз.\nКарта өлкөлөрдүн атын сиздин тилде жазат жана ар бир өлкөдө азыр канча адамда Shroudly ачык экенин жашыл менен көрсөтөт: сандар гана, эч ким жөнүндө маалымат жок.\nЧекитиңиз эми өлкөнүн ортосунда эмес, өз шаарыңызда.\nКартаны манжа менен жылдырып, жакындатса болот; эки жолу тийсе, ордуна кайтат.\nСуюк айнек кайра жасалды: карта ар бир барактын астында, ал эми меню, карталар жана панелдер анын үстүндөгү айнек тактайлар.\nПланшеттер: сайттардын тизмеси, карта жана меню жанаша турат.</string>
+    <string name="whatsNewAndroid">Оңдолду: оюнга киргенде оюн жүктөө экранында туруп калышы мүмкүн эле.\nОңдолду: көпкө күйгүзүлүп тургандан кийин коргоо өзүнөн өзү бүтүп калышы мүмкүн эле.\nЖаңыртуулар, жаңылыктар жана кулактандыруулар эми экрандын ортосундагы терезеде чыгат; баскычтар ар бир тилде дайыма көрүнүп турат.\n«Журналды көчүрүү» эми Журнал барагынын эң үстүндө жана сизге жардам берүү үчүн керектүүнүн баарын көчүрөт.\nКарта жылганда көрүнгөн өлкөлөр гана тартылат: алсыз телефондор менен телевизорлорго жеңил.\nМындан ары колдонууга болбогон версия муну айтат жана жаңыртылганга чейин өчүк турат; жөндөөлөрүңүз сакталат.</string>
     <string name="whatsNewOk">Түшүнүктүү</string>
     <string name="whatsNewTitle">{version} версиясындагы жаңылыктар</string>
     <string name="youAreIn">Сиз ушул жердесиз</string>

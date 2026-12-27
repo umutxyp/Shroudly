@@ -115,6 +115,8 @@
     <string name="androidWifiSettings">Wi-Fi sazlamalary</string>
     <string name="androidWorkApps">Iş profiliňizdäki programmalar Shroudly arkaly geçmeýär.</string>
     <string name="appSection">Programma</string>
+    <string name="appleUpdateOpen">Täzele</string>
+    <string name="appleUpdateTitle">Shroudly-ni täzeläň</string>
     <string name="autoRawBlocked">Bu tor {app} programmasynyň birikmelerini togtadýar we Shroudly-niň usullarynyň hiç biri geçip bilmedi. {app} programmasynyň öz proksi sazlamasyny ýa-da VPN ulanyň.</string>
     <string name="autoRawUnreachable">{app} programmasy öz serwerlerine ýetip bilmeýär: bu tor olaryň salgylaryny petikleýär, Shroudly bolsa başga ýerdäki serwersiz muny aýlanyp geçip bilmeýär. {app} programmasynyň öz proksi sazlamasyny ýa-da VPN ulanyň.</string>
     <string name="autoRowDesc">Her sahypa üçin işleýän ýol</string>
@@ -410,16 +412,21 @@
     <string name="totalCount">Jemi: {count}</string>
     <string name="unknownPlace">Ýerleşýän ýeri entek belli däl</string>
     <string name="updAvailable">{version} wersiýasy elýeterli</string>
+    <string name="updChecking">Täzelenmeler barlanýar…</string>
     <string name="updDownload">Ýükläp alyň we gurnaň</string>
     <string name="updDownloading" formatted="false">{version} wersiýasy ýüklenýär… {percent}%</string>
+    <string name="updError">Täzelenmeleri barlap bolmady. Shroudly soňra ýene synanyşar.</string>
     <string name="updInstallFailed">Täzelenmäni gurnap bolmady. Ýene synanyşyň ýa-da ony ýükleme sahypasyndan alyň.</string>
     <string name="updLater">Soňra</string>
+    <string name="updOpenDownload">Ýükleme sahypasyny açyň</string>
     <string name="updReady">{version} wersiýasy gurnamaga taýýar</string>
     <string name="updRestartNow">Häzir täzeden açyň</string>
+    <string name="updTryAgain">Gaýtadan synanyşmak</string>
+    <string name="updateRequired">Shroudly-niň bu wersiýasyny indi ulanyp bolmaýar. Dowam etmek üçin {version} wersiýasyna täzeläň. Sazlamalaryňyz öňküsi ýaly galýar.</string>
     <string name="upload">Iberiş</string>
     <string name="uptime">Işlän wagty</string>
     <string name="versionLabel">Wersiýa {version}</string>
-    <string name="whatsNewAndroid">Täze telefonlarda (Android 16 we 17) programma açylan badyna ýapylýardy. Indi açylýar.\nStatistika onlaýn bolanlaryň näçesiniň kartada görünýändigini aýdýar; galanlarynda has köne wersiýa bar ýa-da ýurdy belli däl.\nKarta ýurtlaryň adyny siziň diliňizde ýazýar we her ýurtda häzir näçe adamda Shroudly-niň açykdygyny ýaşyl bilen görkezýär: diňe sanlar, hiç kim barada maglumat ýok.\nNokadyňyz indi ýurduň ortasynda däl-de, öz şäheriňizde.\nKartany barmak bilen süýşürip we ýakynlaşdyryp bolýar; iki gezek degilse, ýerine gaýdýar.\nSuwuk aýna täzeden ýasaldy: karta her sahypanyň aşagynda, menýu, kartlar we paneller bolsa onuň üstündäki aýna böleklerdir.\nPlanşetler: saýtlaryň sanawy, karta we menýu ýanaşyk.</string>
+    <string name="whatsNewAndroid">Düzedildi: oýna goşulanda oýun ýüklenýän ekranda galyp bilýärdi.\nDüzedildi: uzak wagt açyk durandan soň gorag öz-özünden gutaryp bilýärdi.\nTäzelenmeler, täzelikler we bildirişler indi ekranyň ortasynda gutuda çykýar; düwmeler her dilde hemişe görünýär.\n“Ýazgylary göçüriň” indi Ýazgylar sahypasynyň iň ýokarsynda we size kömek etmek üçin gerek zatlaryň hemmesini göçürýär.\nKarta süýşende diňe görünýän ýurtlar çyzylýar: gowşak telefonlar we telewizorlar üçin ýeňil.\nIndi ulanyp bolmaýan wersiýa muny aýdýar we täzelenýänçä öçük durýar; sazlamalaryňyz saklanýar.</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
     <string name="youAreIn">Siz şu ýerde</string>

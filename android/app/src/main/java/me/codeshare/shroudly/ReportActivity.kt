@@ -164,7 +164,7 @@ class ReportActivity : Activity() {
             override fun afterTextChanged(s: Editable?) { refresh() }
         })
 
-        val scroll = ScrollView(this).apply { id = View.generateViewId(); addView(root, WideColumn.params(this@ReportActivity)); setBackgroundColor(Glass.page(this@ReportActivity)); defaultFocusHighlightEnabled = false }
+        val scroll = ScrollView(this).apply { ownId(); addView(root, WideColumn.params(this@ReportActivity)); setBackgroundColor(Glass.page(this@ReportActivity)); defaultFocusHighlightEnabled = false }
         setContentView(scroll)
         Glass.page(this, scroll)
         Tv.rings(window)

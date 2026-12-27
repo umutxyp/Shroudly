@@ -143,9 +143,9 @@ export default function RoutesPanel({ dpiStatus, onOpenSettings }) {
           const chosen = torChosen(data.torSites, r.host);
           return (
             <div key={r.host} className="routes-grid" data-route-row={r.host}>
-              <span className="flex min-w-0 items-center gap-2.5"><SiteBadge host={r.host} /><span className="truncate" dir="ltr" title={r.host}>{r.host}</span></span>
-              <span className="flex min-w-0 items-center gap-2"><span aria-hidden className="h-[7px] w-[7px] shrink-0 rounded-full" style={{ background: routeTone(r) }} /><span className="truncate">{routeText(t, r)}</span></span>
-              <span className="num truncate" style={{ color: 'var(--text-faint)' }}>{r.active > 0 ? t('siteOpenNow') : agoMs(r.ago, language)}</span>
+              <span className="flex min-w-0 items-center gap-2.5"><SiteBadge host={r.host} /><span className="min-w-0 leading-snug wrap-anywhere" dir="ltr">{r.host}</span></span>
+              <span className="flex min-w-0 items-center gap-2"><span aria-hidden className="h-[7px] w-[7px] shrink-0 rounded-full" style={{ background: routeTone(r) }} /><span className="min-w-0 leading-snug wrap-anywhere">{routeText(t, r)}</span></span>
+              <span className="num leading-snug wrap-anywhere" style={{ color: 'var(--text-faint)' }}>{r.active > 0 ? t('siteOpenNow') : agoMs(r.ago, language)}</span>
               <span className="flex justify-end">
                 {chosen
                   ? <button type="button" className="btn btn-ghost rounded-[7px] px-2.5 py-1 text-[12px] font-semibold" style={{ color: 'var(--accent)' }} onClick={() => setTor(chosen, false)}>{t('connsTorBack')}</button>

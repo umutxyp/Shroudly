@@ -136,7 +136,8 @@ hand on a device once the account is approved (APP_STORE.md, step 6).
   14, then 28, 56, 112... days pass first.
 - **Notice.** Before protection is first turned on, a screen says what the
   VPN configuration is for and that nothing is collected (guideline 5.4).
-- **Logs.** "Share logs" sends, only when the user shares it, the version,
+- **Logs.** "Copy logs" and "Share logs" (at the top of the Logs page; Share
+  in About too) give, only when the user presses one, the version,
   the system and device model, the settings, the last 300 lines of the app's
   and the tunnel's logs, and, while protection is on, the site lines the
   tunnel keeps in memory only.

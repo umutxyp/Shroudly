@@ -120,7 +120,6 @@ open class MainActivity : Activity() {
     private lateinit var helpCard: View
     private var helpDue = false
     // What changed in this version, shown once after an update (WhatsNew).
-    private var whatsNewOpen = false
     private lateinit var storeCard: View
     // The store card on screen (StoreCards.RATE), or null; what it goes by,
     // as of onStart; and when the window came (uptime): the other cards
@@ -302,12 +301,7 @@ open class MainActivity : Activity() {
         findViewById<View>(R.id.shareApp).apply { visibility = if (apk) View.VISIBLE else View.GONE; setOnClickListener { ApkShare.share(this@MainActivity) } }
         findViewById<View>(R.id.shareAppDivider).visibility = if (apk) View.VISIBLE else View.GONE
         // Settings: its tab at the bottom, and the row under About.
-        findViewById<View>(R.id.logsCopy).setOnClickListener {
-            val cm = getSystemService(android.content.ClipboardManager::class.java)
-            cm?.setPrimaryClip(android.content.ClipData.newPlainText("Shroudly", AppLog.snapshot(sites = true).joinToString("\n")))
-            (it as TextView).setText(R.string.logsCopied)
-        }
-        findViewById<View>(R.id.logsShare).setOnClickListener { shareLogs() }
+        logsButtons()
         noticeOpen.setOnClickListener {
             if (noticeShown == R.string.androidBatterySettings) openBatterySettings() else openNotificationSettings()
         }
@@ -475,9 +469,6 @@ open class MainActivity : Activity() {
         findViewById<View>(R.id.supportDivider).visibility = if (offered) View.VISIBLE else View.GONE
         supportDue = try { Support.cardDue(this) } catch (_: Exception) { false }
         helpDue = try { HelpNudge.due(this) } catch (_: Exception) { false }
-        val news = try { WhatsNew.pending(this) } catch (_: Exception) { null }
-        if (news != null) showWhatsNew(news)
-        else showRemoteNotice()
         // The APK from GitHub links its releases and looks for a newer one
         // there; a copy Google Play updates links the source code instead and
         // asks GitHub nothing (InstallSource).
@@ -489,12 +480,20 @@ open class MainActivity : Activity() {
         if (github) {
             showUpdate(UpdateCheck.remembered(this))
             if (updateAsked) { updateAsked = false; updateApk() }
-            if (UpdateCheck.due(this)) checkForUpdate()
+            if (UpdateCheck.due(this) || (UpdateLock.locked(this) != null && updateVersion == null)) checkForUpdate()
         } else {
             // Google Play's own offer, if any, comes in onResume (PlayUpdates).
             showUpdate(null)
         }
+        UpdateLock.clear(this)
+        started = true
+        popups(asked = true)
     }
+
+    // Between onStart and onStop: only then may the box come up.
+    private var started = false
+    // GitHub is being asked for a newer version.
+    @Volatile private var checking = false
 
     override fun onResume() {
         super.onResume()
@@ -518,7 +517,13 @@ open class MainActivity : Activity() {
         super.onPause()
     }
 
+    override fun onDestroy() {
+        closePopup()
+        super.onDestroy()
+    }
+
     override fun onStop() {
+        started = false
         StartCrash.opened(this)
         // Shown once in this run of the app; it does not come back with the window.
         if (storeShown != null) hideStoreCard()
@@ -655,37 +660,90 @@ open class MainActivity : Activity() {
         }
     }
 
-    /* A note from Shroudly's makers (RemoteConfig.notice: signed, plain text,
-     * a link only to Shroudly's own pages or its store listings), until it is
-     * closed. Not over "What's new"; it comes at the next opening then. */
-    private var remoteNoticeOpen = false
-    private fun showRemoteNotice() {
-        if (remoteNoticeOpen || whatsNewOpen) return
-        val n = try { RemoteConfig.notice(this) } catch (_: Exception) { null } ?: return
-        try {
-            val b = AlertDialog.Builder(this)
-                .setMessage(n.text)
-                .setNegativeButton(R.string.noticeClose) { _, _ -> RemoteConfig.closeNotice(this, n.id) }
-                .setOnDismissListener { remoteNoticeOpen = false }
-            if (n.link != null) b.setPositiveButton(R.string.noticeOpen) { _, _ -> RemoteConfig.closeNotice(this, n.id); open(n.link) }
-            b.show()
-            remoteNoticeOpen = true
-        } catch (_: Exception) {}
+    /* What is said in the box in the middle of the screen (Popup), one at a
+     * time, the first that has something to say, as on the desktop
+     * (components/Popups.js):
+     *   - an update that is required (UpdateLock), which nothing goes past,
+     *     or a newer APK, with a "Later" for a day (Google Play asks for its
+     *     own updates itself, PlayUpdates);
+     *   - a note from Shroudly's makers (RemoteConfig.notice: signed, plain
+     *     text, a link only to Shroudly's own pages or its store listings),
+     *     until it is closed;
+     *   - after an update, once, what changed (WhatsNew).
+     * asked: the window has just opened; otherwise only the update's box is
+     * looked at, so that nothing comes up over what the user is doing. */
+    private var popup: Popup? = null
+    private var playCard: PlayUpdatePolicy.Card? = null
+    private var lockLookAt = 0L
+    private fun popups(asked: Boolean) {
+        if (isFinishing || isDestroyed || !started) return
+        lockLookAt = SystemClock.uptimeMillis()
+        val needs = UpdateLock.locked(this)
+        if (needs != null) { box("lock", required(needs)); return }
+        // It is not required any more, or its update was taken up.
+        if (popup?.key == "lock") closePopup()
+        val v = updateVersion
+        if (v != null && ApkUpdates.available(this) && ApkUpdates.now?.version != v && !boxHeld(v)) {
+            if (popup == null && asked) box("update", Popup.Content(R.drawable.ic_download, getString(R.string.appleUpdateTitle), text(R.string.updAvailable, "version" to v),
+                actions = listOf(Popup.Action(getString(R.string.updDownload), true) { holdBox(v); closePopup(); updateApk() }, Popup.Action(getString(R.string.updLater)) { holdBox(v); closePopup() }),
+                close = { holdBox(v); popup = null }))
+            if (popup != null) return
+        }
+        if (!asked || popup != null) return
+        val n = try { RemoteConfig.notice(this) } catch (_: Exception) { null }
+        if (n != null) {
+            val done = { RemoteConfig.closeNotice(this, n.id); closePopup() }
+            val close = Popup.Action(getString(R.string.noticeClose), n.link == null) { done() }
+            box("note", Popup.Content(R.drawable.ic_info, getString(R.string.app_name), n.text,
+                actions = if (n.link == null) listOf(close) else listOf(Popup.Action(getString(R.string.noticeOpen), true) { done(); open(n.link) }, close),
+                close = { RemoteConfig.closeNotice(this, n.id); popup = null }))
+            return
+        }
+        val news = try { WhatsNew.pending(this) } catch (_: Exception) { null } ?: return
+        box("news", Popup.Content(R.drawable.ic_star, text(R.string.whatsNewTitle, "version" to news), WhatsNew.lines(getString(R.string.whatsNewAndroid)),
+            actions = listOf(Popup.Action(getString(R.string.whatsNewOk), true) { WhatsNew.seen(this); closePopup() }),
+            close = { WhatsNew.seen(this); popup = null }))
     }
 
-    /* After an update, once: what changed, in the user's language. */
-    private fun showWhatsNew(version: String) {
-        if (whatsNewOpen) return
-        try {
-            AlertDialog.Builder(this)
-                .setTitle(text(R.string.whatsNewTitle, "version" to version))
-                .setMessage(WhatsNew.lines(getString(R.string.whatsNewAndroid)))
-                .setPositiveButton(R.string.whatsNewOk, null)
-                .setOnDismissListener { whatsNewOpen = false; WhatsNew.seen(this) }
-                .show()
-            whatsNewOpen = true
-        } catch (_: Exception) {}
+    /* The update nothing goes past, as it stands. */
+    private fun required(needs: String): Popup.Content {
+        val card = playCard; val now = ApkUpdates.now
+        val v = updateVersion ?: card?.version ?: needs
+        val play = InstallSource.playUpdates(this)
+        val listing = Popup.Action(getString(R.string.updOpenDownload)) { UpdateLock.pressed(this, needs); if (play) Stores.openPlay(this) else open(updateUrl ?: UpdateCheck.RELEASES_URL) }
+        fun go(label: Int, run: () -> Unit) = Popup.Action(getString(label), true) { UpdateLock.pressed(this, needs); run() }
+        fun say(text: CharSequence, detail: CharSequence? = null, percent: Int? = null, vararg actions: Popup.Action) =
+            Popup.Content(R.drawable.ic_download, getString(R.string.appleUpdateTitle), text, text(R.string.updateRequired, "version" to v), detail, percent, actions.toList())
+        if (play) return when (card?.stage) {
+            PlayUpdatePolicy.Stage.DOWNLOADING -> say(text(R.string.updDownloading, "version" to v, "percent" to card.percent), percent = card.percent)
+            PlayUpdatePolicy.Stage.READY -> say(text(R.string.updReady, "version" to v), actions = arrayOf(go(R.string.updRestartNow) { PlayUpdates.install(this) }))
+            else -> say(text(R.string.updAvailable, "version" to v), actions = arrayOf(go(R.string.appleUpdateOpen) { PlayUpdates.offer(this) { Stores.openPlay(this) } }, listing))
+        }
+        return when {
+            now?.stage == ApkUpdates.Stage.DOWNLOADING -> say(text(R.string.updDownloading, "version" to v, "percent" to now.percent), percent = now.percent)
+            now?.stage == ApkUpdates.Stage.FAILED -> say(getString(now.failed), actions = arrayOf(go(R.string.updTryAgain) { updateApk(again = true) }, listing))
+            now?.stage == ApkUpdates.Stage.WAITING -> say(text(R.string.updReady, "version" to v), actions = arrayOf(go(R.string.updDownload) { updateApk(again = true) }))
+            updateVersion != null -> say(text(R.string.updAvailable, "version" to v), actions = arrayOf(go(R.string.updDownload) { updateApk() }, listing))
+            checking -> say(getString(R.string.updChecking), percent = -1)
+            else -> say(getString(R.string.updError), actions = arrayOf(go(R.string.updTryAgain) { checkForUpdate() }, listing))
+        }
     }
+
+    private fun box(key: String, c: Popup.Content) {
+        try {
+            val p = popup?.takeIf { it.key == key && it.open } ?: Popup(this, key).also { popup?.dismiss(); popup = it }
+            p.show(c)
+        } catch (e: Exception) { popup = null; ShroudlyVpnService.log("The box could not be shown: ${e.message}") }
+    }
+    private fun closePopup() { val p = popup; popup = null; p?.dismiss() }
+
+    /* "Later": this version is not said in the box again for a day (its card
+     * in the window stays). */
+    private fun boxHeld(v: String): Boolean {
+        val (of, at) = (getSharedPreferences("update", MODE_PRIVATE).getString("boxLater", "") ?: "").split('|').let { it[0] to (it.getOrNull(1)?.toLongOrNull() ?: 0L) }
+        return of == v && System.currentTimeMillis() - at in 0 until 24L * 60 * 60 * 1000
+    }
+    private fun holdBox(v: String) = getSharedPreferences("update", MODE_PRIVATE).edit().putString("boxLater", "$v|${System.currentTimeMillis()}").apply()
 
     /* "Help people in censored countries": the apps made for it (HelpOthers). */
     private fun showHelpOthers() {
@@ -838,6 +896,8 @@ open class MainActivity : Activity() {
         helpCard.visibility = if (helpDue && working && storeShown == null && listOf(notice, update, support).none { it.visibility == View.VISIBLE }) View.VISIBLE else View.GONE
         showStoreCard(on && !proxyIdle && Protection.troubleRes == 0)
         if (update.visibility == View.VISIBLE && updateVersion != null && ApkUpdates.now != null) showApkUpdate()
+        // The update nothing goes past: as it stands now, or just asked for.
+        if (popup?.key == "lock" || SystemClock.uptimeMillis() - lockLookAt >= UpdateLock.LOOK_MS) popups(asked = false)
 
         // Set only when it changes: status and detail are live regions, and
         // TalkBack reads every change out.
@@ -1386,6 +1446,8 @@ open class MainActivity : Activity() {
     /* ── about and updates ─────────────────────────────────────────────── */
 
     private fun checkForUpdate() {
+        if (checking) return
+        checking = true
         val port = Protection.socksPort
         val auth = Protection.socksAuth
         Thread({
@@ -1393,9 +1455,12 @@ open class MainActivity : Activity() {
                 UpdateCheck.check(applicationContext, port, auth)
             } catch (e: Exception) {
                 ShroudlyVpnService.log("Update check failed: ${e.message}")
+                checking = false
+                main.post { popups(asked = false) }
                 return@Thread
             }
-            main.post { showUpdate(offer) }
+            checking = false
+            main.post { if (!isDestroyed) { showUpdate(offer); popups(asked = true) } }
         }, "update-check").apply { isDaemon = true }.start()
     }
 
@@ -1414,10 +1479,11 @@ open class MainActivity : Activity() {
 
     /* The APK from GitHub: downloaded and installed here (ApkUpdates), or
      * where this build cannot, its page opened. */
-    private fun updateApk() {
+    private fun updateApk(again: Boolean = false) {
         val url = updateUrl ?: return
         val version = updateVersion ?: return
-        if (ApkUpdates.available(this) && ApkUpdates.now?.let { it.version == version && it.stage == ApkUpdates.Stage.FAILED } != true) {
+        if (again && ApkUpdates.available(this)) ApkUpdates.start(this, version, url)
+        else if (ApkUpdates.available(this) && ApkUpdates.now?.let { it.version == version && it.stage == ApkUpdates.Stage.FAILED } != true) {
             ApkUpdates.start(this, version, url)
         } else {
             open(if (ApkUpdates.now?.stage == ApkUpdates.Stage.FAILED) UpdateCheck.RELEASES_URL else url)
@@ -1444,6 +1510,8 @@ open class MainActivity : Activity() {
 
     /* A copy Google Play updates: the APK's card, with Play behind its button. */
     private fun showPlayUpdate(card: PlayUpdatePolicy.Card?) {
+        playCard = card
+        popups(asked = false)
         if (card == null) { update.visibility = View.GONE; return }
         val button = findViewById<Button>(R.id.updateOpen)
         when (card.stage) {
@@ -1667,7 +1735,6 @@ open class MainActivity : Activity() {
         findViewById<ScrollView>(R.id.root).scrollTo(0, 0)
         if (t == Chrome.Tab.ROUTES) routesPage.render()
         if (t == Chrome.Tab.LOGS) {
-            findViewById<TextView>(R.id.logsCopy).setText(R.string.copyLogs)
             renderLogs()
         }
     }
@@ -1677,6 +1744,32 @@ open class MainActivity : Activity() {
         val lines = AppLog.snapshot(sites = true).takeLast(400)
         logsPage.set(lines)
         findViewById<TextView>(R.id.logsCount).show(text(R.string.logEntries, "count" to lines.size))
+    }
+
+    /* Copy and Share, at the top of the Logs page. Both give the same text:
+     * which phone, which version, how things stand, then the log. */
+    private fun logsButtons() {
+        val row = ButtonRow(this)
+        val copy = row.label(R.drawable.ic_copy, R.string.copyLogs)
+        val done = row.label(R.drawable.ic_check, R.string.logsCopied)
+        lateinit var b: Button
+        val back = Runnable { b.text = copy }
+        b = row.add(copy, true) {
+            val text = try { Diagnostics.report(this) } catch (e: Exception) { "Shroudly ${BuildConfig.VERSION_NAME}: no report ($e)" }
+            try {
+                getSystemService(android.content.ClipboardManager::class.java)
+                    ?.setPrimaryClip(android.content.ClipData.newPlainText("Shroudly", Diagnostics.toSend(text)))
+                b.text = done
+                main.removeCallbacks(back)
+                main.postDelayed(back, 2500)
+            } catch (e: Exception) { ShroudlyVpnService.log("The log could not be copied: ${e.message}") }
+        }
+        // As wide as the longer of its two words: nothing moves as it changes.
+        val any = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        b.minWidth = listOf(done, copy).maxOf { b.text = it; b.measure(any, any); b.measuredWidth }
+        b.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        row.add(row.label(R.drawable.ic_share_accent, R.string.androidShareLogs), false) { shareLogs() }
+        findViewById<android.view.ViewGroup>(R.id.logsTop).addView(row)
     }
 
     private fun shareLogs() {
@@ -1698,7 +1791,7 @@ open class MainActivity : Activity() {
         val send = Intent(Intent.ACTION_SEND)
             .setType("text/plain")
             .putExtra(Intent.EXTRA_SUBJECT, "Shroudly ${BuildConfig.VERSION_NAME} log")
-            .putExtra(Intent.EXTRA_TEXT, text)
+            .putExtra(Intent.EXTRA_TEXT, Diagnostics.toSend(text))
         try {
             startActivity(Intent.createChooser(send, getString(R.string.androidShareLogs)))
         } catch (_: ActivityNotFoundException) {

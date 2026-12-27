@@ -75,6 +75,42 @@ enum StoreUpdateCheck {
         try? await StoreFlagCache.download(StoreUpdate.lookupURL(country: await storeCountry()), 8)
     }
 
+    /* The version this copy must be updated to before it can be used again
+     * (the remote settings' updateBelow, UpdateLock), or nil; left for the
+     * tunnel and the widgets too. */
+    static func required(now: Date = Date()) async -> String? {
+        let d = AppGroup.defaults
+        guard let v = UpdateLock.needs(mine: UpdateLock.mine, below: RemoteConfig.updateBelow(RemoteConfig.settings())) else {
+            UpdateLock.set(nil)
+            return nil
+        }
+        var store: String?
+        if source == .appStore {
+            // Only what this user's own store said: another country's proves nothing.
+            guard await storeCountry() != nil else { return UpdateLock.locked() }
+            let has = UpdateLock.canGet(v, source: .appStore, store: d.string(forKey: Key.version))
+            if StoreUpdate.due(d.object(forKey: Key.checkedAt) as? Date, now: now, every: has ? StoreUpdate.checkEvery : 60),
+               let data = await lookup() {
+                d.set(now, forKey: Key.checkedAt)
+                d.set(StoreUpdate.version(inLookup: data), forKey: Key.version)
+            }
+            store = d.string(forKey: Key.version)
+        }
+        let locked = UpdateLock.canGet(v, source: source, store: store)
+        if locked { d.set(tr("updateRequired", ["version": v]), forKey: UpdateLock.Key.text) }
+        UpdateLock.set(locked ? v : nil)
+        return locked ? v : nil
+    }
+
+    /* Where the update is: the App Store, TestFlight's own app, or GitHub. */
+    static var updatePage: URL {
+        switch source {
+        case .appStore: return StoreUpdate.pageURL
+        case .testing: return URL(string: "itms-beta://beta.itunes.apple.com/v1/app/6830329471")!
+        case .other: return Ids.releasesURL.appendingPathComponent("latest")
+        }
+    }
+
     static func next(now: Date = Date()) async -> Ask? {
         #if os(tvOS)
         return nil

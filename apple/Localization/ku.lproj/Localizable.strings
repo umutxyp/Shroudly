@@ -296,11 +296,13 @@
 "totalCount" = "Bi giştî: {count}";
 "unknownPlace" = "Cih hîn nayê zanîn";
 "updLater" = "Paşê";
+"updOpenDownload" = "Rûpela daxistinê veke";
+"updateRequired" = "Ev guhertoya Shroudly êdî nayê bikaranîn. Ji bo berdewamiyê, nûve bike bo guhertoya {version}. Mîhengên te wek xwe dimînin.";
 "upload" = "Barkirin";
 "uptime" = "Dema xebatê";
 "versionLabel" = "Guherto {version}";
-"whatsNewApple" = "Amar dibêje çend ji yên serhêl li ser nexşeyê xuya dibin; yên din guhertoyeke kevntir bi kar tînin an welatê wan nayê zanîn.\nNexşe navên welatan bi zimanê te dinivîse û bi kesk nîşan dide ku niha li her welatî Shroudly li cem çend kesan vekirî ye: tenê hejmar, tiştek li ser kesî tune.\nXala te niha li ser bajarê te ye, ne di nîvê welêt de.\nNexşe bi tiliyan tê kişandin û nêzîkkirin; du caran lê bixe, ew vedigere cihê xwe.\nCama herikbar ji nû ve hat çêkirin: nexşe di bin her rûpelê de ye, menû, kart û panel jî li ser wê camên zelal in.\niPad: lîsteya malperan, nexşe û menu li kêleka hev.";
-"whatsNewMac" = "Amar dibêje çend ji yên serhêl li ser nexşeyê xuya dibin; yên din guhertoyeke kevntir bi kar tînin an welatê wan nayê zanîn.\nNexşe navên welatan bi zimanê te dinivîse û bi kesk nîşan dide ku niha li her welatî Shroudly li cem çend kesan vekirî ye: tenê hejmar, tiştek li ser kesî tune.\nXala te niha li ser bajarê te ye, ne di nîvê welêt de.\nNexşe bi mişk, teker an tiliyan tê kişandin û nêzîkkirin; du caran bitikîne, ew vedigere cihê xwe.\nCama herikbar ji nû ve hat çêkirin: nexşe di bin her rûpelê de ye, menû, kart û panel jî li ser wê camên zelal in.\nPencere niha fireh vedibe: lîsteya malperan, nexşe û menu li kêleka hev. Ew bi mezinahiya dawî ya ku te dayê vedibe.";
+"whatsNewApple" = "Hat sererastkirin: lîstikek di dema tevlîbûnê de dikaribû li ser dîmendera barkirinê bimîne.\nŞerîta kesk an zer êdî serê karta rewşê heta kêlekan dadigire.\nNûvekirin, tiştên nû û daxuyanî êdî di qutiyekê de li nîvê ekranê tên; bişkok di her zimanî de her tim xuya ne.\nNexşe bi nermî diherike û pir kêmtir prosesorê diwestîne; gava tiştek nelive, hema hema qet.\n“Tomaran kopî bike” êdî li serê rûpela Tomar e û her tiştê ku ji bo alîkariya te hewce ye kopî dike.\nHat sererastkirin: piştî demeke dirêj vekirî, parastin dikaribû ji xwe biqede.\nGuhertoya ku êdî nayê bikaranîn vê dibêje û heta nûvekirinê girtî dimîne; mîhengên te tên parastin.";
+"whatsNewMac" = "";
 "whatsNewOk" = "Baş e";
 "whatsNewTitle" = "Tiştên nû di {version} de";
 "youAreIn" = "Tu li vir î";

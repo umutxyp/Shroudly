@@ -131,6 +131,27 @@ object Diagnostics {
         return "on; ${if (approved) "allowed by the user" else "not allowed yet (asked when a site needs it)"}; now $now; $carried connections carried"
     }
 
+    /* What the clipboard and another app are handed at once. Mail apps cut
+     * what is pasted at 65,536 letters, as WhatsApp does: a log sent to us in
+     * December 2026 ended a month before the trouble it was sent for. Android
+     * itself gives all of an app's calls 1 MB together, at two bytes a
+     * letter, and a longer text closed the app ("Failure from system", Play's
+     * reports). */
+    const val SEND_MAX = 60_000
+    private const val LOG_HEAD = "\nLog, last "
+
+    /* Too long: what stands above the log (which phone, how things stand), or
+     * the beginning of a text without one, and the newest lines, cut at whole
+     * lines, with what is left out said between them. */
+    fun toSend(text: String, max: Int = SEND_MAX): String {
+        if (text.length <= max) return text
+        val log = text.indexOf(LOG_HEAD).let { if (it < 0) -1 else text.indexOf('\n', it + LOG_HEAD.length) }
+        val head = if (log in 1..max / 4) text.substring(0, log) else text.take(max / 10).substringBeforeLast('\n')
+        val tail = text.takeLast(max - head.length).substringAfter('\n')
+        val left = text.substring(head.length, text.length - tail.length).count { it == '\n' } - 1
+        return "$head\n... $left older lines left out ...\n$tail"
+    }
+
     /* sites: false leaves the lines about sites out (Share logs' "Without
      * site names"). */
     fun report(ctx: Context, sites: Boolean = true): String {
@@ -153,7 +174,7 @@ object Diagnostics {
             Protection.alwaysOn, Protection.lockdown, Protection.ipv6, Protection.troubleRes == R.string.androidLockdownOffline)).append('\n')
         sb.append("Now: ").append(SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z", Locale.ROOT).format(Date())).append('\n')
         val lines = AppLog.snapshot(sites)
-        sb.append('\n').append("Log, last ").append(lines.size)
+        sb.append(LOG_HEAD).append(lines.size)
             .append(if (sites) " lines (with the names of sites Shroudly handled):\n" else " lines (the lines about sites left out):\n")
         for (l in lines) sb.append(l).append('\n')
         StartCrash.text(ctx)?.let { sb.append("\nThe app's last crash:\n").append(it).append('\n') }

@@ -115,6 +115,8 @@
     <string name="androidWifiSettings">‏Wi-Fi ترتیبات</string>
     <string name="androidWorkApps">آپ کی ورک پروفائل کی ایپس Shroudly سے نہیں گزرتیں۔</string>
     <string name="appSection">ایپلیکیشن</string>
+    <string name="appleUpdateOpen">اپ ڈیٹ کریں</string>
+    <string name="appleUpdateTitle">‏Shroudly اپ ڈیٹ کریں</string>
     <string name="autoRawBlocked">یہ نیٹ ورک {app} ایپ کے کنکشنز روک دیتا ہے، اور Shroudly کی کوئی بھی تکنیک کامیاب نہیں ہوئی۔ {app} ایپ کی اپنی پراکسی ترتیب یا کوئی VPN استعمال کریں۔</string>
     <string name="autoRawUnreachable">‏{app} ایپ اپنے سرورز تک نہیں پہنچ سکتی: یہ نیٹ ورک ان کے پتے بلاک کرتا ہے، اور Shroudly کسی دوسری جگہ کے سرور کے بغیر اس رکاوٹ کو پار نہیں کر سکتا۔ {app} ایپ کی اپنی پراکسی ترتیب یا کوئی VPN استعمال کریں۔</string>
     <string name="autoRowDesc">وہ راستہ جو ہر سائٹ کے لیے کام کرے</string>
@@ -410,16 +412,21 @@
     <string name="totalCount">کل: {count}</string>
     <string name="unknownPlace">مقام ابھی معلوم نہیں</string>
     <string name="updAvailable">ورژن {version} دستیاب ہے</string>
+    <string name="updChecking">اپ ڈیٹس چیک کی جا رہی ہیں…</string>
     <string name="updDownload">ڈاؤن لوڈ اور انسٹال کریں</string>
     <string name="updDownloading" formatted="false">ورژن {version} ڈاؤن لوڈ ہو رہا ہے… {percent}%</string>
+    <string name="updError">اپ ڈیٹس چیک نہیں ہو سکیں۔ Shroudly بعد میں دوبارہ کوشش کرے گا۔</string>
     <string name="updInstallFailed">اپ ڈیٹ انسٹال نہیں ہو سکی۔ دوبارہ کوشش کریں، یا اسے ڈاؤن لوڈ صفحے سے حاصل کریں۔</string>
     <string name="updLater">بعد میں</string>
+    <string name="updOpenDownload">ڈاؤن لوڈ صفحہ کھولیں</string>
     <string name="updReady">ورژن {version} انسٹال ہونے کے لیے تیار ہے</string>
     <string name="updRestartNow">ابھی دوبارہ شروع کریں</string>
+    <string name="updTryAgain">دوبارہ کوشش کریں</string>
+    <string name="updateRequired">‏Shroudly کا یہ ورژن اب استعمال نہیں ہو سکتا۔ جاری رکھنے کے لیے ورژن {version} پر اپ ڈیٹ کریں۔ آپ کی ترتیبات ویسی ہی رہیں گی۔</string>
     <string name="upload">اپ لوڈ</string>
     <string name="uptime">چلنے کا دورانیہ</string>
     <string name="versionLabel">ورژن {version}</string>
-    <string name="whatsNewAndroid">نئے فونز (Android 16 اور 17) پر ایپ کھلتے ہی بند ہو جاتی تھی۔ اب کھلتی ہے۔\nشماریات بتاتا ہے کہ آن لائن لوگوں میں سے کتنے نقشے پر ہیں؛ باقی کے پاس پرانا ورژن ہے یا ان کا ملک معلوم نہیں۔\nنقشہ ملکوں کے نام آپ کی زبان میں لکھتا ہے اور سبز رنگ میں دکھاتا ہے کہ اس وقت ہر ملک میں کتنوں کے پاس Shroudly کھلا ہے: صرف اعداد، کسی کے بارے میں کچھ نہیں۔\nآپ کا نقطہ اب ملک کے بیچ میں نہیں، آپ کے اپنے شہر پر ہے۔\nنقشے کو انگلیوں سے کھسکایا اور بڑا کیا جا سکتا ہے؛ ڈبل ٹیپ اسے واپس اپنی جگہ لے آتا ہے۔\nلیکوئڈ گلاس نئے سرے سے بنایا گیا: نقشہ ہر صفحے کے نیچے ہے، اور مینو، کارڈ اور پینل اس کے اوپر شیشے کی تختیاں ہیں۔\nٹیبلیٹ: سائٹس کی فہرست، نقشہ اور مینو ساتھ ساتھ۔</string>
+    <string name="whatsNewAndroid">درست کیا گیا: کوئی گیم شامل ہوتے وقت لوڈنگ اسکرین پر رک سکتی تھی۔\nدرست کیا گیا: دیر تک آن رہنے کے بعد تحفظ خود بخود ختم ہو سکتا تھا۔\nاپ ڈیٹس، نئی باتیں اور اعلانات اب اسکرین کے بیچ ایک خانے میں آتے ہیں، اور بٹن ہر زبان میں ہمیشہ نظر آتے ہیں۔\n”لاگز کاپی کریں“ اب لاگز کے صفحے پر سب سے اوپر ہے، اور آپ کی مدد کے لیے درکار سب کچھ کاپی کرتا ہے۔\nنقشہ ہلاتے وقت صرف نظر آنے والے ممالک بنائے جاتے ہیں: کمزور فونز اور ٹی وی کے لیے ہلکا۔\nجو ورژن اب استعمال نہیں ہو سکتا وہ یہ بتاتا ہے اور اپ ڈیٹ ہونے تک بند رہتا ہے؛ آپ کی ترتیبات محفوظ رہتی ہیں۔</string>
     <string name="whatsNewOk">سمجھ گیا</string>
     <string name="whatsNewTitle">‏{version} میں نیا کیا ہے</string>
     <string name="youAreIn">آپ یہاں ہیں</string>

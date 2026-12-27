@@ -65,7 +65,11 @@ object TunnelConfig {
     // longer than any of their keepalives; a connection whose server is gone
     // is still ended by the engine's TCP keepalive. UDP: the engine's own
     // two minutes (UDP_IDLE_MS in core/src/engine.c), not hev's one, so a
-    // quiet call or QUIC connection keeps its port.
+    // quiet call or QUIC connection keeps its port. The same from its first
+    // datagram on: hev (since 2.21) gives a new one only ten seconds, and a
+    // game that shook hands and then loads in silence came back from another
+    // port, which its server does not know (Roblox: joining a game hung on
+    // the loading screen). tests/tunnel/quiet-udp.py.
     const val TCP_IDLE_MS = 3_600_000
     const val UDP_IDLE_MS = 120_000
 
@@ -88,11 +92,18 @@ object TunnelConfig {
         require((user == null) == (pass == null)) { "both or neither of user and password" }
         for (s in listOfNotNull(user, pass)) require(SocksAuth.isToken(s)) { "bad credential" }
         val auth = if (user != null) "|  username: '$user'\n|  password: '$pass'\n" else ""
+        // jumbo (hev's default since 2.21): TCP packets of up to 64 KB written to
+        // the VPN whatever its MTU. The phone's own apps take them; they fit
+        // nowhere when the VPN's traffic goes on to another interface: a
+        // Chromebook's browser, a hotspot on systems that let its guests use
+        // the VPN. The other offloads need a descriptor Android does not give.
         // mapdns answers A queries with a stand-in address for any name, real
         // or not, and every other type with an empty answer: by design, see above.
         return """
             |tunnel:
             |  mtu: $MTU
+            |  offload:
+            |    jumbo: false
             |socks5:
             |  port: $socksPort
             |  address: 127.0.0.1
@@ -108,6 +119,7 @@ object TunnelConfig {
             |  connect-timeout: 10000
             |  tcp-read-write-timeout: $TCP_IDLE_MS
             |  udp-read-write-timeout: $UDP_IDLE_MS
+            |  udp-new-timeout: $UDP_IDLE_MS
             |  max-session-count: $maxSessions
             |  log-level: warn
             |""".trimMargin()

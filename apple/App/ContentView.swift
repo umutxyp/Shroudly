@@ -19,13 +19,8 @@ struct ContentView: View {
     @Environment(\.openURL) private var openURL
     // The card asking whether the user would like to help (HelpNudge).
     @State private var helpDue = false
-    // What changed in this version, once after an update (WhatsNew).
-    @State private var newsVersion: String?
-    @State private var showNews = false
-    // A note from Shroudly's makers (RemoteConfig.notice), until closed.
-    @State private var remoteNotice: RemoteConfig.Notice?
-    // The App Store's required update, or the App Store offered (StoreUpdateCheck).
-    @State private var storeAsk: StoreUpdateCheck.Ask?
+    // What is said in the box over the screen, one at a time (Popup).
+    @State private var says: Says?
     // The engine's counters, asked every two seconds while on and in front.
     @State private var stats: EngineStats?
     /* Where Shroudly is open now (the map's heat), every 15 s while seen. */
@@ -57,6 +52,15 @@ struct ContentView: View {
 
     var body: some View {
         layout
+        // Apple TV's remote reaches only the box while one is open.
+        .disabled(TVOnly.on && says != nil)
+        .accessibilityHidden(says != nil)
+        .overlay {
+            if let says {
+                box(says).id(says).transition(.opacity)
+            }
+        }
+        .animation(.easeOut(duration: 0.18), value: says)
         #if os(macOS)
         // As the desktop's window: any size, the wide design from 980.
         .frame(minWidth: 460, maxWidth: .infinity)
@@ -109,18 +113,18 @@ struct ContentView: View {
             await RatingPrompt.maybeAsk(controller: controller, active: scenePhase == .active) { requestReview() }
             #endif
         }
-        // Each time the app comes to the front: the help card's turn, and,
-        // after an update, what changed.
+        // Each time the app comes to the front: the help card's turn, and
+        // what is to be said in the box.
         .task(id: scenePhase == .active) {
+            // Helping censored people runs while the app is in front, and not
+            // in a version that must be updated first.
             #if os(iOS)
-            // Helping censored people runs while the app is in front.
-            Snowflake.shared.sync(active: scenePhase == .active)
+            Snowflake.shared.sync(active: scenePhase == .active && UpdateLock.locked() == nil)
             #elseif os(macOS)
-            Snowflake.shared.sync(active: true)
+            Snowflake.shared.sync(active: UpdateLock.locked() == nil)
             #endif
             guard scenePhase == .active else { return }
             helpDue = HelpNudge.due()
-            let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
             #if DEBUG
             #if os(tvOS)
             switch UserDefaults.standard.string(forKey: "ShroudlyTab") {
@@ -146,53 +150,107 @@ struct ContentView: View {
             #endif
             switch UserDefaults.standard.string(forKey: "ShroudlyScreen") {
             case "help": helpDue = true
-            case "whatsnew": newsVersion = version; showNews = true; return
+            case "whatsnew": says = .news(UpdateLock.mine); return
+            case "required": says = .required(UpdateLock.mine); return
+            case "update": says = .update(UpdateLock.mine); return
+            case "move": says = .move; return
+            case "note": says = .note(.init(id: "test", text: tr("appleNoticeBody"), link: Ids.repoURL)); return
             case "on", "off", "warn-national", "warn-server", "exit": return
             default: break
             }
             #endif
-            if !version.isEmpty, let v = WhatsNew.pending(current: version, usedBefore: noticeSeen, notes: WhatsNew.forThisSystem()) {
-                newsVersion = v
-                showNews = true
-                return
+            await decide()
+            // What the remote settings say may change while the app is open.
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 60 * 1_000_000_000)
+                guard !Task.isCancelled else { return }
+                await look()
             }
-            // Not over the first run's notice nor What's new.
-            guard noticeSeen, !showNotice else { return }
-            if let n = RemoteConfig.notice() { remoteNotice = n; return }
-            if let ask = await StoreUpdateCheck.next(), scenePhase == .active, !showNews { storeAsk = ask }
-        }
-        .alert(storeAskTitle, isPresented: Binding(get: { storeAsk != nil }, set: { if !$0 { storeAsk = nil } }), presenting: storeAsk) { ask in
-            switch ask {
-            case .update:
-                Button(tr("appleUpdateOpen")) { openURL(StoreUpdate.pageURL) }
-                Button(tr("updLater"), role: .cancel) {}
-            case .move:
-                Button(tr("masOpen")) { StoreUpdateCheck.moveTapped(); openURL(StoreUpdate.pageURL) }
-                Button(tr("supportBannerLater"), role: .cancel) {}
-            }
-        } message: { ask in
-            switch ask {
-            case .update(let v): Text(tr("appleUpdateBody", ["version": v]))
-            case .move: Text(tr("appleMoveBody"))
-            }
-        }
-        .alert(Text(verbatim: "Shroudly"), isPresented: Binding(get: { remoteNotice != nil }, set: { if !$0 { remoteNotice = nil } }), presenting: remoteNotice) { n in
-            if let link = n.link {
-                Button(tr("noticeOpen")) { RemoteConfig.closeNotice(n.id); openURL(link) }
-            }
-            Button(tr("noticeClose"), role: .cancel) { RemoteConfig.closeNotice(n.id) }
-        } message: { n in
-            Text(verbatim: n.text)
-        }
-        .alert(tr("whatsNewTitle", ["version": newsVersion ?? ""]), isPresented: $showNews) {
-            Button(tr("whatsNewOk")) { WhatsNew.seen() }
-        } message: {
-            Text(WhatsNew.lines(WhatsNew.forThisSystem()))
         }
     }
 
-    private var storeAskTitle: String {
-        storeAsk == .move ? tr("appleMoveTitle") : tr("appleUpdateTitle")
+    // MARK: the box
+
+    /* What the box says: the first of these that has something to say, on
+     * every system (components/Popups.js, MainActivity.popups). */
+    enum Says: Hashable {
+        /* A version that must be updated first: nothing goes past it. */
+        case required(String)
+        case update(String)
+        case move
+        case note(RemoteConfig.Notice)
+        case news(String)
+    }
+
+    /* When the app comes to the front. */
+    private func decide() async {
+        if await look() { return }
+        // Not over the first run's notice.
+        if says == nil, !showNotice, let v = WhatsNew.pending(current: UpdateLock.mine, usedBefore: noticeSeen, notes: WhatsNew.forThisSystem()), !UpdateLock.mine.isEmpty {
+            says = .news(v)
+            return
+        }
+        guard says == nil, noticeSeen, !showNotice, let ask = await StoreUpdateCheck.next() else { return }
+        guard scenePhase == .active, says == nil else { return }
+        switch ask {
+        case .update(let v): says = .update(v)
+        case .move: says = .move
+        }
+    }
+
+    /* The two that come with the remote settings; true when one is shown. */
+    @discardableResult private func look() async -> Bool {
+        if let v = await StoreUpdateCheck.required() {
+            if says != .required(v) { says = .required(v) }
+            return true
+        }
+        // It may be used after all.
+        if case .required = says { says = nil }
+        guard says == nil, noticeSeen, !showNotice, let n = RemoteConfig.notice() else { return false }
+        says = .note(n)
+        return true
+    }
+
+    private func box(_ s: Says) -> Popup {
+        func done(_ also: @escaping () -> Void = {}) -> () -> Void { { also(); says = nil } }
+        switch s {
+        case .required(let v):
+            let page = StoreUpdateCheck.updatePage
+            return Popup(symbol: "arrow.down.circle", title: tr("appleUpdateTitle"), text: tr("updateRequired", ["version": v]),
+                         actions: [.init(label: StoreUpdateCheck.source == .other ? tr("updOpenDownload") : tr("appleUpdateOpen"), primary: true) {
+                             Task { await controller.updatePressed() }
+                             openURL(page) { ok in
+                                 // No TestFlight app here: its page says how.
+                                 if !ok, page.scheme != "https" { openURL(URL(string: "https://testflight.apple.com")!) }
+                             }
+                         }])
+        case .update(let v):
+            return Popup(symbol: "arrow.down.circle", title: tr("appleUpdateTitle"), text: tr("appleUpdateBody", ["version": v]),
+                         actions: [.init(label: tr("appleUpdateOpen"), primary: true, run: done { openURL(StoreUpdate.pageURL) }),
+                                   .init(label: tr("updLater"), run: done())], close: done())
+        case .move:
+            return Popup(symbol: "arrow.down.app", title: tr("appleMoveTitle"), text: tr("appleMoveBody"),
+                         actions: [.init(label: tr("masOpen"), primary: true, run: done { StoreUpdateCheck.moveTapped(); openURL(StoreUpdate.pageURL) }),
+                                   .init(label: tr("supportBannerLater"), run: done())], close: done())
+        case .note(let n):
+            let shut = done { RemoteConfig.closeNotice(n.id) }
+            var actions: [Popup.Action] = []
+            if let link = n.link { actions.append(.init(label: tr("noticeOpen"), primary: true) { shut(); openURL(link) }) }
+            actions.append(.init(label: tr("noticeClose"), primary: n.link == nil, run: shut))
+            return Popup(symbol: "info.circle", title: "Shroudly", text: n.text, actions: actions, close: shut)
+        case .news(let v):
+            let shut = done { WhatsNew.seen() }
+            return Popup(symbol: "sparkles", title: tr("whatsNewTitle", ["version": v]), text: WhatsNew.lines(WhatsNew.forThisSystem()),
+                         actions: [.init(label: tr("whatsNewOk"), primary: true, run: shut)], close: shut)
+        }
+    }
+
+    private enum TVOnly {
+        #if os(tvOS)
+        static let on = true
+        #else
+        static let on = false
+        #endif
     }
 
     /* The Mac's small window: tighter spacing (Orb.size too). */
@@ -769,6 +827,12 @@ struct ContentView: View {
     private var statusCard: some View {
         let band: Color = mapTone == .on ? Theme.ok : mapTone == .warn || phase == .off ? Theme.warn : Theme.secondaryText
         let line = controller.notice ?? homeLine
+        let numbers = phase == .on && !hasCard && controller.notice == nil
+        // The band has the card's own corners, as its shape: cut with the
+        // card's (clipShape) it was rounded at its lower corners too, and
+        // did not reach the card's sides there.
+        let low: CGFloat = line.isEmpty && !controller.vpnNotAllowed && !numbers ? 14 : 0
+        let top = UnevenRoundedRectangle(topLeadingRadius: 14, bottomLeadingRadius: low, bottomTrailingRadius: low, topTrailingRadius: 14, style: .continuous)
         return VStack(spacing: 0) {
             HStack(spacing: 8) {
                 if phase == .on || phase == .off {
@@ -784,7 +848,7 @@ struct ContentView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, Theme.isTV ? 22 : 12)
             .padding(.horizontal, 14)
-            .background(phase == .starting || phase == .stopping ? Color.clear : band.opacity(0.12))
+            .background(phase == .starting || phase == .stopping ? Color.clear : band.opacity(0.12), in: top)
             if !line.isEmpty {
                 Text(line)
                     .font(.system(size: Theme.isTV ? 24 : 13.5))
@@ -801,11 +865,10 @@ struct ContentView: View {
                     .font(.callout.weight(.semibold))
                     .padding(.bottom, 10)
             }
-            if phase == .on, !hasCard, controller.notice == nil {
+            if numbers {
                 tiles.overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .panel(14)
         .accessibilityElement(children: .combine)
     }
@@ -1145,10 +1208,13 @@ private struct TorAskCard: View {
 #if !os(tvOS)
 
 /* The desktop's Logs tab (components/LogsPanel.js): the app's and the
- * tunnel's last lines, newest last, with the desktop's filters (the level
- * read from the words, as these lines carry none), the count, Copy, and
- * Save to a file. */
+ * tunnel's last lines, newest first, with the desktop's filters (the level
+ * read from the words, as these lines carry none) and the count. At the top,
+ * where a user who is asked for it finds it: Copy, and Share (on the Mac
+ * Save to a file). All give the same text (Diagnostics): which device, which
+ * version, how things stand, then the log, whatever is filtered. */
 struct LogsView: View {
+    @EnvironmentObject private var controller: TunnelController
     enum Level: String, CaseIterable { case all, info, success, warning, error
         var title: String {
             switch self {
@@ -1233,8 +1299,12 @@ struct LogsView: View {
     @State private var filter: Filter = .all
     @State private var query = ""
     @State private var copied = false
+    #if os(macOS)
     @State private var saving = false
     @State private var saved: Bool?
+    #else
+    @State private var full = ""
+    #endif
 
     private var entries: [Entry] { lines.reversed().enumerated().map { Entry($0.offset, $0.element) } }
 
@@ -1251,6 +1321,10 @@ struct LogsView: View {
                 .font(.system(size: 30, weight: .bold))
                 .foregroundStyle(Theme.text)
                 .accessibilityAddTraits(.isHeader)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { send(oneLine: true) }
+                VStack(spacing: 10) { send(oneLine: false) }
+            }
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Theme.faintText)
                 TextField(tr("logsSearch"), text: $query)
@@ -1299,24 +1373,29 @@ struct LogsView: View {
                 }
                 .scrollIndicators(.never)
             }
-            HStack(spacing: 8) {
-                Text(tr("logEntries", ["count": String(shown.count)]))
-                    .font(.system(size: 12.5))
-                    .foregroundStyle(Theme.faintText)
-                Spacer(minLength: 6)
-                small(copied ? tr("logsCopied") : tr("copyLogs"), icon: copied ? "checkmark" : "doc.on.doc") {
-                    copy(shown.reversed().map(\.raw).joined(separator: "\n"))
-                    copied = true
-                }
-                small(saved == true ? tr("logsSaved") : saved == false ? tr("logsSaveFailed") : tr("saveLogs"), icon: "square.and.arrow.down") {
-                    saving = true
-                }
-            }
+            Text(tr("logEntries", ["count": String(shown.count)]))
+                .font(.system(size: 12.5))
+                .foregroundStyle(Theme.faintText)
         }
         .padding(16)
+        #if os(macOS)
         .fileExporter(isPresented: $saving, document: LogFile(text: Diagnostics.text(sites: [])), contentType: .plainText,
                       defaultFilename: "shroudly-log.txt") { result in
             if case .success = result { saved = true } else { saved = false }
+        }
+        #else
+        // What Share hands on, made anew now and then while the page is open.
+        .task {
+            while !Task.isCancelled {
+                full = await Diagnostics.text(sites: controller.siteLog(), room: Diagnostics.sendRoom)
+                try? await Task.sleep(nanoseconds: 20_000_000_000)
+            }
+        }
+        #endif
+        .task(id: copied) {
+            guard copied else { return }
+            try? await Task.sleep(nanoseconds: 2_500_000_000)
+            if !Task.isCancelled { copied = false }
         }
         .task {
             while !Task.isCancelled {
@@ -1356,18 +1435,48 @@ struct LogsView: View {
         .textSelection(.enabled)
     }
 
-    private func small(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label(title, systemImage: icon)
-                .font(.system(size: 12.5, weight: .medium))
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .foregroundStyle(Theme.secondaryText)
-                .padding(.horizontal, 11)
-                .padding(.vertical, 7)
-                .panel(Theme.radiusSmall)
+    @ViewBuilder private func send(oneLine: Bool) -> some View {
+        Button {
+            Task {
+                copy(await Diagnostics.text(sites: controller.siteLog(), room: Diagnostics.sendRoom))
+                copied = true
+            }
+        } label: {
+            // As wide as the longer of its two words: nothing moves as it changes.
+            ZStack {
+                words(tr("copyLogs"), "doc.on.doc", oneLine).opacity(copied ? 0 : 1).accessibilityHidden(copied)
+                words(tr("logsCopied"), "checkmark", oneLine).opacity(copied ? 1 : 0).accessibilityHidden(!copied)
+            }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PowerButtonStyle(filled: true))
+        #if os(macOS)
+        Button { saving = true } label: {
+            words(saved == true ? tr("logsSaved") : saved == false ? tr("logsSaveFailed") : tr("saveLogs"), "square.and.arrow.down", oneLine)
+        }
+        .buttonStyle(PowerButtonStyle(filled: false))
+        #else
+        ShareLink(item: full.isEmpty ? Diagnostics.header() : full) {
+            words(tr("androidShareLogs"), "square.and.arrow.up", oneLine)
+        }
+        .buttonStyle(PowerButtonStyle(filled: false))
+        #endif
+    }
+
+    private func words(_ title: String, _ icon: String, _ oneLine: Bool) -> some View {
+        Label(title, systemImage: icon)
+            .font(.system(size: 14, weight: .semibold))
+            .multilineTextAlignment(.center)
+            .lineLimit(oneLine ? 1 : nil)
+            .fixedSize(horizontal: oneLine, vertical: true)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            #if os(iOS)
+            .frame(minHeight: 44)
+            #else
+            .frame(minHeight: 34)
+            #endif
+            .contentShape(Rectangle())
     }
 
     private func copy(_ s: String) {

@@ -215,8 +215,8 @@ function Connections({ active }) {
           <div key={r.host} className="flex min-w-0 items-center gap-2 py-2">
             <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: r.blocked ? 'var(--warn)' : r.active > 0 ? 'var(--ok)' : 'var(--line)' }} />
             <div className="min-w-0 flex-1">
-              <div className="flex min-w-0 items-center gap-1.5">
-                <span className="truncate text-[12.5px] font-medium" dir="ltr" style={{ color: 'var(--text)' }} title={r.host}>{r.host}</span>
+              <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                <span className="max-w-full leading-snug wrap-anywhere text-[12.5px] font-medium" dir="ltr" style={{ color: 'var(--text)' }} title={r.host}>{r.host}</span>
                 {r.system && badge(t('connsSystem'), 'var(--accent)')}
                 {route(r) && badge(route(r), 'var(--text-dim)')}
                 {(viaTor(r.host) || viaApp(r.host)) && r.route !== 'tor' && badge(t('connsTorChosen'), 'var(--accent)')}

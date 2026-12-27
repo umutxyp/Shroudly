@@ -13,6 +13,8 @@ struct StartProtection: AppIntent {
     static var openAppWhenRun = false
 
     func perform() async throws -> some IntentResult {
+        // A version that must be updated first is not started (UpdateLock).
+        if !UpdateLock.mayRun(), let v = UpdateLock.locked() { throw UpdateLock.Needed(version: v) }
         let m = try await ProtectionSwitch.manager()
         // "Keep protection on", as the app's own start sets it.
         if SettingsStore().load().keepOn && !m.isOnDemandEnabled {
@@ -39,6 +41,7 @@ struct StopProtection: AppIntent {
             m.isOnDemandEnabled = false
             try await m.saveToPreferences()
         }
+        UpdateLock.wanted = false
         m.connection.stopVPNTunnel()
         return .result()
     }

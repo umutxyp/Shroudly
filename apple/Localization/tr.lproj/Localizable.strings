@@ -296,11 +296,13 @@
 "totalCount" = "Toplam: {count}";
 "unknownPlace" = "Konum henüz bilinmiyor";
 "updLater" = "Sonra";
+"updOpenDownload" = "İndirme sayfasını aç";
+"updateRequired" = "Shroudly'nin bu sürümü artık kullanılamıyor. Devam etmek için {version} sürümüne güncelle. Ayarların olduğu gibi kalır.";
 "upload" = "Yükleme";
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
-"whatsNewApple" = "İstatistikler sayfası çevrimiçi olanların kaçının haritada göründüğünü söylüyor; geri kalanı eski bir sürüm kullanıyor ya da ülkesi bilinmiyor.\nHarita ülke adlarını senin dilinde yazıyor ve her ülkede şu anda kaç kişide Shroudly'nin açık olduğunu yeşille gösteriyor: yalnızca sayılar, kimse hakkında bilgi yok.\nKonum noktan artık ülkenin ortasında değil, kendi şehrinde.\nHarita parmakla kaydırılıp yakınlaştırılabiliyor; çift dokununca eski yerine döner.\nSıvı cam baştan yapıldı: harita her sayfanın altında duruyor; menü, kartlar ve paneller onun üstünde cam levhalar.\niPad: site listesi, harita ve menü yan yana.";
-"whatsNewMac" = "İstatistikler sayfası çevrimiçi olanların kaçının haritada göründüğünü söylüyor; geri kalanı eski bir sürüm kullanıyor ya da ülkesi bilinmiyor.\nHarita ülke adlarını senin dilinde yazıyor ve her ülkede şu anda kaç kişide Shroudly'nin açık olduğunu yeşille gösteriyor: yalnızca sayılar, kimse hakkında bilgi yok.\nKonum noktan artık ülkenin ortasında değil, kendi şehrinde.\nHarita fareyle, tekerlekle ya da parmakla kaydırılıp yakınlaştırılabiliyor; çift tıklayınca eski yerine döner.\nSıvı cam baştan yapıldı: harita her sayfanın altında duruyor; menü, kartlar ve paneller onun üstünde cam levhalar.\nPencere artık geniş açılıyor: site listesi, harita ve menü yan yana. En son verdiğin boyutta açılır.";
+"whatsNewApple" = "Düzeltildi: bir oyun, oyuna girerken yükleme ekranında kalabiliyordu.\nYeşil ya da sarı şerit artık durum kartının üstünü kenarlarına kadar dolduruyor.\nGüncellemeler, yenilikler ve duyurular artık ekranın ortasında bir kutuda geliyor; düğmeler her dilde hep görünüyor.\nHarita akıcı kayıyor ve işlemciyi çok daha az yoruyor; hiçbir şey hareket etmezken neredeyse hiç.\n“Kayıtları kopyala” artık Kayıtlar sayfasının en üstünde ve sana yardım etmemiz için gereken her şeyi kopyalıyor.\nDüzeltildi: uzun süre açık kalınca koruma kendiliğinden sonlanabiliyordu.\nArtık kullanılamayan bir sürüm bunu söylüyor ve güncellenene kadar kapalı kalıyor; ayarların korunuyor.";
+"whatsNewMac" = "";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";
 "youAreIn" = "Buradasın";

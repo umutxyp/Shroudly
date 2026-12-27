@@ -128,7 +128,7 @@ struct AboutView: View {
         }
         .formStyle(.grouped)
         .listBackgroundHidden()
-        .task { logs = await Diagnostics.text(sites: controller.siteLog()) }
+        .task { logs = await Diagnostics.text(sites: controller.siteLog(), room: Diagnostics.sendRoom) }
         #if !os(tvOS)
         .onAppear { snowflake.sync(active: snowflakeOn) }
         #endif

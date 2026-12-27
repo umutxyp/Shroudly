@@ -115,6 +115,8 @@
     <string name="androidWifiSettings">Wi-Fi सेटिंग</string>
     <string name="androidWorkApps">आपकी वर्क प्रोफ़ाइल के ऐप्स Shroudly से होकर नहीं जाते।</string>
     <string name="appSection">ऐप्लिकेशन</string>
+    <string name="appleUpdateOpen">अपडेट करें</string>
+    <string name="appleUpdateTitle">Shroudly अपडेट करें</string>
     <string name="autoRawBlocked">यह नेटवर्क {app} के कनेक्शन रोक देता है, और Shroudly की कोई भी तकनीक पार नहीं हो पाई। {app} की अपनी प्रॉक्सी सेटिंग या कोई VPN इस्तेमाल करें।</string>
     <string name="autoRawUnreachable">{app} अपने सर्वर तक नहीं पहुँच पा रहा: यह नेटवर्क उनके पते ब्लॉक करता है, और कहीं और मौजूद सर्वर के बिना Shroudly इसे पार नहीं कर सकता। {app} की अपनी प्रॉक्सी सेटिंग या कोई VPN इस्तेमाल करें।</string>
     <string name="autoRowDesc">हर साइट के लिए काम करने वाला रास्ता</string>
@@ -410,16 +412,21 @@
     <string name="totalCount">कुल: {count}</string>
     <string name="unknownPlace">स्थान अभी पता नहीं</string>
     <string name="updAvailable">संस्करण {version} उपलब्ध है</string>
+    <string name="updChecking">अपडेट जाँचे जा रहे हैं…</string>
     <string name="updDownload">डाउनलोड करें और इंस्टॉल करें</string>
     <string name="updDownloading" formatted="false">संस्करण {version} डाउनलोड हो रहा है… {percent}%</string>
+    <string name="updError">अपडेट नहीं जाँचे जा सके। Shroudly बाद में फिर कोशिश करेगा।</string>
     <string name="updInstallFailed">अपडेट इंस्टॉल नहीं हो सका। फिर कोशिश करें, या इसे डाउनलोड पेज से लें।</string>
     <string name="updLater">बाद में</string>
+    <string name="updOpenDownload">डाउनलोड पेज खोलें</string>
     <string name="updReady">संस्करण {version} इंस्टॉल होने के लिए तैयार है</string>
     <string name="updRestartNow">अभी फिर से शुरू करें</string>
+    <string name="updTryAgain">फिर से कोशिश करें</string>
+    <string name="updateRequired">Shroudly का यह संस्करण अब इस्तेमाल नहीं किया जा सकता। जारी रखने के लिए संस्करण {version} पर अपडेट करें। आपकी सेटिंग वैसी ही रहेंगी।</string>
     <string name="upload">अपलोड</string>
     <string name="uptime">सक्रिय समय</string>
     <string name="versionLabel">संस्करण {version}</string>
-    <string name="whatsNewAndroid">नए फ़ोन (Android 16 और 17) पर ऐप खुलते ही बंद हो जाता था। अब खुलता है।\nआँकड़े बताता है कि ऑनलाइन लोगों में से कितने नक्शे पर हैं; बाकी के पास पुराना संस्करण है या उनका देश पता नहीं है।\nनक्शा देशों के नाम आपकी भाषा में लिखता है और हरे रंग में दिखाता है कि अभी हर देश में कितनों के पास Shroudly खुला है: सिर्फ़ संख्याएँ, किसी के बारे में कुछ नहीं।\nआपका बिंदु अब देश के बीच में नहीं, आपके अपने शहर पर है।\nनक्शे को उँगलियों से खिसकाया और ज़ूम किया जा सकता है; डबल टैप उसे वापस जगह पर ले आता है।\nलिक्विड ग्लास नए सिरे से बना है: नक्शा हर पेज के नीचे है, और मेन्यू, कार्ड व पैनल उसके ऊपर काँच की परतें हैं।\nटैबलेट: साइटों की सूची, नक्शा और मेन्यू साथ-साथ।</string>
+    <string name="whatsNewAndroid">ठीक किया गया: गेम में शामिल होते समय वह लोडिंग स्क्रीन पर अटक सकता था।\nठीक किया गया: लंबे समय तक चालू रहने के बाद सुरक्षा अपने आप बंद हो सकती थी।\nअपडेट, नई बातें और घोषणाएँ अब स्क्रीन के बीच एक बॉक्स में आती हैं; बटन हर भाषा में हमेशा दिखते हैं।\n“लॉग कॉपी करें” अब लॉग पेज पर सबसे ऊपर है और आपकी मदद के लिए ज़रूरी सब कुछ कॉपी करता है।\nनक्शा चलते समय सिर्फ़ दिखने वाले देश बनाए जाते हैं: कमज़ोर फ़ोन और टीवी के लिए हल्का।\nजो संस्करण अब इस्तेमाल नहीं हो सकता, वह यह बताता है और अपडेट होने तक बंद रहता है; आपकी सेटिंग सुरक्षित रहती हैं।</string>
     <string name="whatsNewOk">समझ गया</string>
     <string name="whatsNewTitle">{version} में नया क्या है</string>
     <string name="youAreIn">आप यहाँ हैं</string>

@@ -115,6 +115,8 @@
     <string name="androidWifiSettings">Wi-Fi 設定</string>
     <string name="androidWorkApps">仕事用プロファイルのアプリは Shroudly を通りません。</string>
     <string name="appSection">アプリケーション</string>
+    <string name="appleUpdateOpen">アップデート</string>
+    <string name="appleUpdateTitle">Shroudly をアップデート</string>
     <string name="autoRawBlocked">このネットワークが {app} の接続を止めており、Shroudly のどの手法でも通れませんでした。{app} 自体のプロキシ設定か VPN を使ってください。</string>
     <string name="autoRawUnreachable">{app} がサーバーに接続できません。このネットワークがサーバーのアドレスをブロックしており、別の場所にあるサーバーなしでは Shroudly でも回避できません。{app} 自体のプロキシ設定か VPN を使ってください。</string>
     <string name="autoRowDesc">サイトごとに通る方法</string>
@@ -410,16 +412,21 @@
     <string name="totalCount">合計：{count}</string>
     <string name="unknownPlace">場所はまだ分かりません</string>
     <string name="updAvailable">バージョン {version} が利用可能です</string>
+    <string name="updChecking">アップデートを確認しています…</string>
     <string name="updDownload">ダウンロードしてインストール</string>
     <string name="updDownloading" formatted="false">バージョン {version} をダウンロード中… {percent}%</string>
+    <string name="updError">アップデートを確認できませんでした。後でもう一度試します。</string>
     <string name="updInstallFailed">アップデートをインストールできませんでした。もう一度試すか、ダウンロードページから入手してください。</string>
     <string name="updLater">後で</string>
+    <string name="updOpenDownload">ダウンロードページを開く</string>
     <string name="updReady">バージョン {version} をインストールする準備ができました</string>
     <string name="updRestartNow">今すぐ再起動</string>
+    <string name="updTryAgain">もう一度試す</string>
+    <string name="updateRequired">このバージョンの Shroudly は使えなくなりました。続けるにはバージョン {version} に更新してください。設定はそのまま残ります。</string>
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">新しい端末（Android 16 と 17）で、開いた直後にアプリが閉じていました。今は開きます。\n統計に、オンラインの人のうち何人が地図に表示されているかが出ます。残りの人は古いバージョンを使っているか、国がわかりません。\n地図に国名をあなたの言語で表示し、今それぞれの国で Shroudly を開いている数を緑で示します。数だけで、個人に関する情報はありません。\nあなたの点は、国の中央ではなく自分の都市に表示されます。\n地図は指で動かしたり拡大したりできます。ダブルタップで元に戻ります。\nリキッドグラスを作り直しました。どのページの下にも地図があり、メニュー、カード、パネルはその上のガラス板です。\nタブレット：サイト一覧、地図、メニューが横に並びます。</string>
+    <string name="whatsNewAndroid">修正: ゲームへの参加時に、読み込み画面のまま進まないことがありました。\n修正: 長時間オンのままにすると、保護がひとりでに終わることがありました。\n更新、新機能、お知らせが画面中央のボックスに表示されるようになりました。ボタンはどの言語でも常に見えます。\n「ログをコピー」がログのページの一番上に移り、サポートに必要な情報をすべてコピーします。\n地図を動かす間は、見えている国だけを描きます。性能の低いスマートフォンやテレビでも軽くなりました。\n使えなくなったバージョンはその旨を表示し、更新するまでオフのままになります。設定は残ります。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
     <string name="youAreIn">現在地</string>

@@ -84,6 +84,7 @@ contextBridge.exposeInMainWorld('electron', {
   onNotice: (cb) => { const h = (e, n) => cb(n); ipcRenderer.on('notice', h); return () => ipcRenderer.removeListener('notice', h); },
   installUpdate: () => ipcRenderer.invoke('update:install'),
   postponeUpdate: () => ipcRenderer.invoke('update:postpone'),
+  updatePage: () => ipcRenderer.invoke('update:page'),
   onUpdateState: (cb) => ipcRenderer.on('update:state', (e, s) => cb(s)),
   removeUpdateListener: () => ipcRenderer.removeAllListeners('update:state'),
 

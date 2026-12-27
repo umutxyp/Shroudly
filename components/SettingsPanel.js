@@ -1077,11 +1077,11 @@ export default function SettingsPanel({ active = false, version = '', initialTab
           look for first, the connection's details, a server and sharing,
           and the app itself; the B design's underlined row, kept in sight
           while a long tab scrolls under it. */}
-      <div ref={tabsRef} role="tablist" aria-label={t('navSettings')} className="b-tabs sticky top-0 z-10 flex gap-x-5 overflow-x-auto">
+      <div ref={tabsRef} role="tablist" aria-label={t('navSettings')} className="b-tabs sticky top-0 z-10 flex items-end gap-x-4 sm:gap-x-5">
         {SETTINGS_TABS.map(({ id, key, Icon }) => (
           <button key={id} type="button" role="tab" id={`${tabsId}-${id}`} aria-selected={tab === id}
                   aria-controls={`${tabsId}-panel`} data-settings-tab={id} onClick={() => setTab(id)}
-                  className="b-tab shrink-0 whitespace-nowrap text-[13px] font-semibold leading-tight">
+                  className="b-tab text-[13px] font-semibold leading-tight">
             <span className="b-tab-icon" aria-hidden><Icon className="h-[17px] w-[17px]" /></span>
             {t(key)}
           </button>

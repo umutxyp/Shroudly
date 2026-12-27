@@ -123,4 +123,18 @@ object MapMath {
         val e = kotlin.math.exp(-4.5)
         max(0.0, 0.5 * ((kotlin.math.exp(-4.5 * r * r) - e) / (1 - e)) + 0.5 * kotlin.math.exp(-26 * r * r)).toFloat()
     }
+
+    /* Whether the frames of a map being moved come too late too often: a
+     * quarter of them. */
+    fun slow(late: Int, frames: Int): Boolean = frames > 0 && late * 4 >= frames
+
+    /* How a picture of one part of the plane (left, top, its width) is laid
+     * to stand for another on a view this wide: its scale and its shift from
+     * the view's corner; null when that would be too coarse. */
+    fun carry(left: Float, top: Float, w: Float, toLeft: Float, toTop: Float, toW: Float, view: Float): FloatArray? {
+        if (w <= 0f || toW <= 0f) return null
+        val k = w / toW
+        if (k < 0.7f || k > 1.4f) return null
+        return floatArrayOf(k, (left - toLeft) * view / toW, (top - toTop) * view / toW)
+    }
 }

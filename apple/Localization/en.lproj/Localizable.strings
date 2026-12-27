@@ -296,11 +296,13 @@
 "totalCount" = "Total: {count}";
 "unknownPlace" = "Location not known yet";
 "updLater" = "Later";
+"updOpenDownload" = "Open download page";
+"updateRequired" = "This version of Shroudly can no longer be used. To go on, update to version {version}. Your settings stay as they are.";
 "upload" = "Upload";
 "uptime" = "Uptime";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Stats says how many of those online the map shows; the rest have an older version, or their country isn't known.\nThe map names the countries in your language and shows, in green, how many have Shroudly open in each right now: only numbers, nothing about anyone.\nYour dot is on your own city now, not in the middle of the country.\nThe map can be dragged and zoomed with your fingers; a double tap puts it back.\nLiquid glass is made anew: the map lies under every page, and the menu, cards and panels are panes of glass over it.\niPad: the site list, the map and the menu side by side.";
-"whatsNewMac" = "Stats says how many of those online the map shows; the rest have an older version, or their country isn't known.\nThe map names the countries in your language and shows, in green, how many have Shroudly open in each right now: only numbers, nothing about anyone.\nYour dot is on your own city now, not in the middle of the country.\nThe map can be dragged and zoomed with the mouse, the wheel or your fingers; a double click puts it back.\nLiquid glass is made anew: the map lies under every page, and the menu, cards and panels are panes of glass over it.\nThe window opens wide now: the site list, the map and the menu side by side. It opens at the size you last gave it.";
+"whatsNewApple" = "Fixed: a game could stay on its loading screen while joining.\nThe green or amber band now fills the top of the status card to its edges.\nUpdates, what's new and announcements now come as a box in the middle of the screen, with the buttons always in sight in every language.\nThe map moves smoothly and asks far less of the processor; while nothing moves, almost nothing.\n“Copy logs” is at the top of the Logs page now, and copies all we need to help you.\nFixed: after a long time on, protection could end by itself.\nA version that can no longer be used says so and stays off until it is updated; your settings are kept.";
+"whatsNewMac" = "";
 "whatsNewOk" = "Got it";
 "whatsNewTitle" = "What's new in {version}";
 "youAreIn" = "You are here";

@@ -296,11 +296,13 @@
 "totalCount" = "Jami: {count}";
 "unknownPlace" = "Joylashuv hali nomaʼlum";
 "updLater" = "Keyinroq";
+"updOpenDownload" = "Yuklab olish sahifasini ochish";
+"updateRequired" = "Shroudly’ning bu versiyasidan endi foydalanib bo‘lmaydi. Davom etish uchun {version} versiyasiga yangilang. Sozlamalaringiz o‘zgarmaydi.";
 "upload" = "Yuklash";
 "uptime" = "Ish vaqti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Statistika onlayn bo‘lganlarning nechtasi xaritada ko‘rinishini aytadi; qolganlarida eskiroq versiya yoki mamlakati noma’lum.\nXarita mamlakatlar nomini sizning tilingizda yozadi va har birida hozir nechta odamda Shroudly ochiqligini yashil rangda ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.\nNuqtangiz endi mamlakat o‘rtasida emas, o‘z shahringizda.\nXaritani barmoq bilan surish va yaqinlashtirish mumkin; ikki marta tegilsa, joyiga qaytadi.\nSuyuq shisha qaytadan yasaldi: xarita har bir sahifa ostida turadi, menyu, kartalar va panellar esa uning ustidagi shisha plitalardir.\niPad: saytlar ro‘yxati, xarita va menyu yonma-yon.";
-"whatsNewMac" = "Statistika onlayn bo‘lganlarning nechtasi xaritada ko‘rinishini aytadi; qolganlarida eskiroq versiya yoki mamlakati noma’lum.\nXarita mamlakatlar nomini sizning tilingizda yozadi va har birida hozir nechta odamda Shroudly ochiqligini yashil rangda ko‘rsatadi: faqat sonlar, hech kim haqida ma’lumot yo‘q.\nNuqtangiz endi mamlakat o‘rtasida emas, o‘z shahringizda.\nXaritani sichqoncha, g‘ildirak yoki barmoq bilan surish va yaqinlashtirish mumkin; ikki marta bosilsa, joyiga qaytadi.\nSuyuq shisha qaytadan yasaldi: xarita har bir sahifa ostida turadi, menyu, kartalar va panellar esa uning ustidagi shisha plitalardir.\nOyna endi keng ochiladi: saytlar ro‘yxati, xarita va menyu yonma-yon. U oxirgi berilgan o‘lchamda ochiladi.";
+"whatsNewApple" = "Tuzatildi: o‘yinga kirishda o‘yin yuklash ekranida qolib ketishi mumkin edi.\nYashil yoki sariq chiziq endi holat kartasining yuqorisini chetlarigacha to‘ldiradi.\nYangilanishlar, yangiliklar va e’lonlar endi ekran o‘rtasidagi oynada chiqadi; tugmalar har bir tilda doim ko‘rinib turadi.\nXarita ravon suriladi va protsessorni ancha kam yuklaydi; hech narsa harakatlanmasa, deyarli yuklamaydi.\n“Jurnalni nusxalash” endi Jurnal sahifasining eng yuqorisida va sizga yordam berish uchun kerak hamma narsani nusxalaydi.\nTuzatildi: uzoq vaqt yoqilgan holda himoya o‘z-o‘zidan tugab qolishi mumkin edi.\nEndi foydalanib bo‘lmaydigan versiya buni aytadi va yangilanmaguncha o‘chiq turadi; sozlamalaringiz saqlanadi.";
+"whatsNewMac" = "";
 "whatsNewOk" = "Tushunarli";
 "whatsNewTitle" = "{version} versiyasida yangiliklar";
 "youAreIn" = "Siz shu yerdasiz";

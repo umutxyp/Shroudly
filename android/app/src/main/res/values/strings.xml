@@ -115,6 +115,8 @@
     <string name="androidWifiSettings">Wi-Fi settings</string>
     <string name="androidWorkApps">Apps in your work profile do not go through Shroudly.</string>
     <string name="appSection">Application</string>
+    <string name="appleUpdateOpen">Update</string>
+    <string name="appleUpdateTitle">Update Shroudly</string>
     <string name="autoRawBlocked">This network stops {app}\'s connections, and none of Shroudly\'s techniques got through. Use {app}\'s own proxy setting or a VPN.</string>
     <string name="autoRawUnreachable">{app} cannot reach its servers: this network blocks their addresses, and Shroudly cannot get around that without a server elsewhere. Use {app}\'s own proxy setting or a VPN.</string>
     <string name="autoRowDesc">The way that works, for each site</string>
@@ -410,16 +412,21 @@
     <string name="totalCount">Total: {count}</string>
     <string name="unknownPlace">Location not known yet</string>
     <string name="updAvailable">Version {version} is available</string>
+    <string name="updChecking">Checking for updates…</string>
     <string name="updDownload">Download and install</string>
     <string name="updDownloading" formatted="false">Downloading version {version}… {percent}%</string>
+    <string name="updError">Couldn’t check for updates. Shroudly will try again later.</string>
     <string name="updInstallFailed">The update could not be installed. Try again, or get it from the download page.</string>
     <string name="updLater">Later</string>
+    <string name="updOpenDownload">Open download page</string>
     <string name="updReady">Version {version} is ready to install</string>
     <string name="updRestartNow">Restart now</string>
+    <string name="updTryAgain">Try again</string>
+    <string name="updateRequired">This version of Shroudly can no longer be used. To go on, update to version {version}. Your settings stay as they are.</string>
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">On newer phones (Android 16 and 17) the app closed as soon as it was opened. It opens now.\nStats says how many of those online the map shows; the rest have an older version, or their country isn\'t known.\nThe map names the countries in your language and shows, in green, how many have Shroudly open in each right now: only numbers, nothing about anyone.\nYour dot is on your own city now, not in the middle of the country.\nThe map can be dragged and zoomed with your fingers; a double tap puts it back.\nLiquid glass is made anew: the map lies under every page, and the menu, cards and panels are panes of glass over it.\nTablets: the site list, the map and the menu side by side.</string>
+    <string name="whatsNewAndroid">Fixed: a game could stay on its loading screen while joining.\nFixed: after a long time on, protection could end by itself.\nUpdates, what\'s new and announcements now come as a box in the middle of the screen, with the buttons always in sight in every language.\n“Copy logs” is at the top of the Logs page now, and copies all we need to help you.\nWhile the map moves, only the countries in view are drawn: lighter for weaker phones and TVs.\nA version that can no longer be used says so and stays off until it is updated; your settings are kept.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
     <string name="youAreIn">You are here</string>

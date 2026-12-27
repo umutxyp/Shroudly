@@ -86,7 +86,7 @@ class FollowActivity : Activity() {
         group(root, getString(R.string.followDeveloper), DEVELOPER, tv)
         group(root, getString(R.string.followCodeshare), CODESHARE, tv)
         val scroll = ScrollView(this).apply {
-            id = View.generateViewId()
+            ownId()
             addView(root, android.widget.FrameLayout.LayoutParams(android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.WRAP_CONTENT, android.view.Gravity.CENTER_HORIZONTAL))
             setBackgroundColor(Glass.page(this@FollowActivity))
             defaultFocusHighlightEnabled = false

@@ -115,6 +115,8 @@
     <string name="androidWifiSettings">Wi-Fi 设置</string>
     <string name="androidWorkApps">工作资料中的应用不经过 Shroudly。</string>
     <string name="appSection">应用程序</string>
+    <string name="appleUpdateOpen">更新</string>
+    <string name="appleUpdateTitle">更新 Shroudly</string>
     <string name="autoRawBlocked">此网络阻断了 {app} 的连接，Shroudly 的所有技术都未能突破。请使用 {app} 自带的代理设置或 VPN。</string>
     <string name="autoRawUnreachable">{app} 无法连接到其服务器：此网络封锁了这些服务器的地址，而没有位于别处的服务器，Shroudly 无法绕过这一点。请使用 {app} 自带的代理设置或 VPN。</string>
     <string name="autoRowDesc">对每个网站都有效的方式</string>
@@ -410,16 +412,21 @@
     <string name="totalCount">总计：{count}</string>
     <string name="unknownPlace">位置尚不清楚</string>
     <string name="updAvailable">版本 {version} 现已可用</string>
+    <string name="updChecking">正在检查更新…</string>
     <string name="updDownload">下载并安装</string>
     <string name="updDownloading" formatted="false">正在下载版本 {version}… {percent}%</string>
+    <string name="updError">无法检查更新。Shroudly 稍后会重试。</string>
     <string name="updInstallFailed">更新未能安装。请重试，或从下载页面获取。</string>
     <string name="updLater">稍后</string>
+    <string name="updOpenDownload">打开下载页面</string>
     <string name="updReady">版本 {version} 已可安装</string>
     <string name="updRestartNow">立即重启</string>
+    <string name="updTryAgain">重试</string>
+    <string name="updateRequired">此版本的 Shroudly 已无法继续使用。请更新到 {version} 版后继续。你的设置会保留不变。</string>
     <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">在较新的手机（Android 16 和 17）上，应用一打开就会关闭。现在可以正常打开了。\n统计会说明在线的人中有多少显示在地图上；其余的人使用较旧版本，或所在国家未知。\n地图用你的语言标出国名，并以绿色显示此刻每个国家有多少人打开着 Shroudly：只有数字，不含任何人的信息。\n你的圆点现在位于你所在的城市，而不是国家的中央。\n可以用手指拖动和缩放地图；双击即可复位。\n液态玻璃重新打造：每个页面下方都是地图，菜单、卡片和面板是浮在其上的玻璃板。\n平板电脑：网站列表、地图和菜单并排显示。</string>
+    <string name="whatsNewAndroid">已修复：加入游戏时，游戏可能会停在加载画面。\n已修复：长时间开启后，保护可能会自行结束。\n更新、新功能和公告现在以方框显示在屏幕中央，按钮在任何语言下都始终可见。\n“复制日志”现在位于日志页面顶部，会复制我们帮助你所需的全部信息。\n移动地图时只绘制看得见的国家：对性能较弱的手机和电视更轻。\n已无法继续使用的版本会告诉你，并在更新前保持关闭；你的设置会保留。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
     <string name="youAreIn">你在这里</string>

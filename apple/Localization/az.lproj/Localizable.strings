@@ -296,11 +296,13 @@
 "totalCount" = "Cəmi: {count}";
 "unknownPlace" = "Məkan hələ bilinmir";
 "updLater" = "Sonra";
+"updOpenDownload" = "Endirmə səhifəsini aç";
+"updateRequired" = "Shroudly-nin bu versiyası artıq istifadə oluna bilmir. Davam etmək üçün {version} versiyasına yenilə. Ayarların olduğu kimi qalır.";
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Statistika onlayn olanlardan neçəsinin xəritədə göründüyünü deyir; qalanları köhnə versiyadan istifadə edir və ya ölkəsi məlum deyil.\nXəritə ölkələrin adını sənin dilində yazır və hər ölkədə hazırda neçə nəfərdə Shroudly-nin açıq olduğunu yaşılla göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.\nNöqtən artıq ölkənin ortasında deyil, öz şəhərindədir.\nXəritəni barmaqla sürüşdürüb yaxınlaşdırmaq olar; iki dəfə toxunanda yerinə qayıdır.\nMaye şüşə yenidən hazırlandı: xəritə hər səhifənin altındadır, menyu, kartlar və panellər onun üstündəki şüşə lövhələrdir.\niPad: sayt siyahısı, xəritə və menyu yan-yana.";
-"whatsNewMac" = "Statistika onlayn olanlardan neçəsinin xəritədə göründüyünü deyir; qalanları köhnə versiyadan istifadə edir və ya ölkəsi məlum deyil.\nXəritə ölkələrin adını sənin dilində yazır və hər ölkədə hazırda neçə nəfərdə Shroudly-nin açıq olduğunu yaşılla göstərir: yalnız rəqəmlər, heç kim haqqında məlumat yoxdur.\nNöqtən artıq ölkənin ortasında deyil, öz şəhərindədir.\nXəritəni siçan, təkər və ya barmaqla sürüşdürüb yaxınlaşdırmaq olar; iki dəfə klikləyəndə yerinə qayıdır.\nMaye şüşə yenidən hazırlandı: xəritə hər səhifənin altındadır, menyu, kartlar və panellər onun üstündəki şüşə lövhələrdir.\nPəncərə indi geniş açılır: sayt siyahısı, xəritə və menyu yan-yana. O, son verdiyiniz ölçüdə açılır.";
+"whatsNewApple" = "Düzəldildi: oyuna qoşularkən oyun yükləmə ekranında qala bilirdi.\nYaşıl və ya sarı zolaq indi vəziyyət kartının üstünü kənarlarına qədər doldurur.\nYeniləmələr, yeniliklər və elanlar indi ekranın ortasında qutuda gəlir; düymələr hər dildə həmişə görünür.\nXəritə axıcı hərəkət edir və prosessoru xeyli az yükləyir; heç nə hərəkət etməyəndə demək olar ki, heç.\n“Qeydləri köçür” indi Qeydlər səhifəsinin ən üstündədir və sənə kömək üçün lazım olan hər şeyi köçürür.\nDüzəldildi: uzun müddət açıq qalanda qoruma öz-özünə bitə bilirdi.\nArtıq istifadə oluna bilməyən versiya bunu deyir və yenilənənə qədər bağlı qalır; ayarların saxlanılır.";
+"whatsNewMac" = "";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";
 "youAreIn" = "Buradasınız";

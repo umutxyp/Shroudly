@@ -141,7 +141,7 @@ class PlayUpdatePolicyTest {
         val apk = callsOf("src/apk/kotlin/me/codeshare/shroudly/PlayUpdates.kt")
         assertEquals(setOf(
             "resume(activity: Activity, mayAsk: () -> Boolean, show: (Card?) -> Unit)",
-            "pause()", "offer(activity: Activity)", "install(activity: Activity)",
+            "pause()", "offer(activity: Activity, otherwise: () -> Unit = {})", "install(activity: Activity)",
         ), apk)
         assertEquals(apk, callsOf("src/play/kotlin/me/codeshare/shroudly/PlayUpdates.kt"))
     }

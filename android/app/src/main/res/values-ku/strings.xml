@@ -115,6 +115,8 @@
     <string name="androidWifiSettings">Mîhengên Wi-Fi</string>
     <string name="androidWorkApps">Sepanên di profîla te ya karê de di Shroudly re derbas nabin.</string>
     <string name="appSection">Sepan</string>
+    <string name="appleUpdateOpen">Nû bike</string>
+    <string name="appleUpdateTitle">Shroudly nû bike</string>
     <string name="autoRawBlocked">Ev tor girêdanên sepana {app} radiwestîne, û ti teknîkeke Shroudly nikarîbû derbas bibe. Mîhenga proksiyê ya sepana {app} bi xwe an VPN-ekê bi kar bîne.</string>
     <string name="autoRawUnreachable">Sepana {app} nikare bigihîje rajekarên xwe: ev tor navnîşanên wan asteng dike, û Shroudly bêyî rajekarekî li cihekî din nikare vê derbas bike. Mîhenga proksiyê ya sepana {app} bi xwe an VPN-ekê bi kar bîne.</string>
     <string name="autoRowDesc">Riya ku ji bo her malperê dixebite</string>
@@ -410,16 +412,21 @@
     <string name="totalCount">Bi giştî: {count}</string>
     <string name="unknownPlace">Cih hîn nayê zanîn</string>
     <string name="updAvailable">Guhertoya {version} heye</string>
+    <string name="updChecking">Li nûvekirinan tê gerîn…</string>
     <string name="updDownload">Daxe û saz bike</string>
     <string name="updDownloading" formatted="false">Guhertoya {version} tê daxistin… %{percent}</string>
+    <string name="updError">Li nûvekirinan nehat gerîn. Shroudly dê paşê dîsa biceribîne.</string>
     <string name="updInstallFailed">Nûvekirin nehat sazkirin. Dîsa biceribîne, an ji rûpela daxistinê bistîne.</string>
     <string name="updLater">Paşê</string>
+    <string name="updOpenDownload">Rûpela daxistinê veke</string>
     <string name="updReady">Guhertoya {version} ji bo sazkirinê amade ye</string>
     <string name="updRestartNow">Niha ji nû ve veke</string>
+    <string name="updTryAgain">Dîsa biceribîne</string>
+    <string name="updateRequired">Ev guhertoya Shroudly êdî nayê bikaranîn. Ji bo berdewamiyê, nûve bike bo guhertoya {version}. Mîhengên te wek xwe dimînin.</string>
     <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
-    <string name="whatsNewAndroid">Di telefonên nû de (Android 16 û 17) sepan gava vedibû di cih de digirt. Niha vedibe.\nAmar dibêje çend ji yên serhêl li ser nexşeyê xuya dibin; yên din guhertoyeke kevntir bi kar tînin an welatê wan nayê zanîn.\nNexşe navên welatan bi zimanê te dinivîse û bi kesk nîşan dide ku niha li her welatî Shroudly li cem çend kesan vekirî ye: tenê hejmar, tiştek li ser kesî tune.\nXala te niha li ser bajarê te ye, ne di nîvê welêt de.\nNexşe bi tiliyan tê kişandin û nêzîkkirin; du caran lê bixe, ew vedigere cihê xwe.\nCama herikbar ji nû ve hat çêkirin: nexşe di bin her rûpelê de ye, menû, kart û panel jî li ser wê camên zelal in.\nTablet: lîsteya malperan, nexşe û menu li kêleka hev.</string>
+    <string name="whatsNewAndroid">Hat sererastkirin: lîstikek di dema tevlîbûnê de dikaribû li ser dîmendera barkirinê bimîne.\nHat sererastkirin: piştî demeke dirêj vekirî, parastin dikaribû ji xwe biqede.\nNûvekirin, tiştên nû û daxuyanî êdî di qutiyekê de li nîvê ekranê tên; bişkok di her zimanî de her tim xuya ne.\n“Tomaran kopî bike” êdî li serê rûpela Tomar e û her tiştê ku ji bo alîkariya te hewce ye kopî dike.\nDema nexşe diherike, tenê welatên xuya tên xêzkirin: ji bo telefon û TV yên qels siviktir e.\nGuhertoya ku êdî nayê bikaranîn vê dibêje û heta nûvekirinê girtî dimîne; mîhengên te tên parastin.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
     <string name="youAreIn">Tu li vir î</string>

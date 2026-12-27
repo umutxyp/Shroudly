@@ -296,11 +296,13 @@
 "totalCount" = "Tổng: {count}";
 "unknownPlace" = "Chưa rõ vị trí";
 "updLater" = "Để sau";
+"updOpenDownload" = "Mở trang tải xuống";
+"updateRequired" = "Không thể dùng phiên bản Shroudly này nữa. Để tiếp tục, hãy cập nhật lên phiên bản {version}. Cài đặt của bạn vẫn giữ nguyên.";
 "upload" = "Tải lên";
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
-"whatsNewApple" = "Thống kê cho biết bao nhiêu người đang trực tuyến hiện trên bản đồ; số còn lại dùng phiên bản cũ hơn hoặc chưa rõ quốc gia.\nBản đồ ghi tên các nước bằng ngôn ngữ của bạn và cho thấy bằng màu xanh lá có bao nhiêu người đang mở Shroudly ở mỗi nước: chỉ có con số, không có gì về bất kỳ ai.\nChấm của bạn giờ nằm ở chính thành phố của bạn, không phải giữa đất nước.\nCó thể kéo và phóng to bản đồ bằng ngón tay; chạm đúp để đưa về chỗ cũ.\nHiệu ứng kính được làm lại: bản đồ nằm dưới mọi trang, còn menu, thẻ và bảng là những tấm kính phía trên.\niPad: danh sách trang, bản đồ và menu cạnh nhau.";
-"whatsNewMac" = "Thống kê cho biết bao nhiêu người đang trực tuyến hiện trên bản đồ; số còn lại dùng phiên bản cũ hơn hoặc chưa rõ quốc gia.\nBản đồ ghi tên các nước bằng ngôn ngữ của bạn và cho thấy bằng màu xanh lá có bao nhiêu người đang mở Shroudly ở mỗi nước: chỉ có con số, không có gì về bất kỳ ai.\nChấm của bạn giờ nằm ở chính thành phố của bạn, không phải giữa đất nước.\nCó thể kéo và phóng to bản đồ bằng chuột, con lăn hoặc ngón tay; nhấp đúp để đưa về chỗ cũ.\nHiệu ứng kính được làm lại: bản đồ nằm dưới mọi trang, còn menu, thẻ và bảng là những tấm kính phía trên.\nCửa sổ giờ mở rộng: danh sách trang, bản đồ và menu cạnh nhau. Cửa sổ mở theo kích thước bạn đặt lần cuối.";
+"whatsNewApple" = "Đã sửa: trò chơi có thể kẹt ở màn hình tải khi vào trận.\nDải xanh hoặc vàng giờ lấp đầy phần trên của thẻ trạng thái đến tận mép.\nBản cập nhật, điểm mới và thông báo giờ hiện trong một hộp ở giữa màn hình, các nút luôn nhìn thấy trong mọi ngôn ngữ.\nBản đồ di chuyển mượt và tốn ít bộ xử lý hơn nhiều; khi không có gì chuyển động thì gần như không tốn.\n“Sao chép nhật ký” giờ nằm ở đầu trang Nhật ký và sao chép mọi thứ chúng tôi cần để giúp bạn.\nĐã sửa: sau thời gian dài bật, bảo vệ có thể tự kết thúc.\nPhiên bản không còn dùng được sẽ báo và tắt cho đến khi được cập nhật; cài đặt của bạn được giữ nguyên.";
+"whatsNewMac" = "";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";
 "youAreIn" = "Bạn ở đây";

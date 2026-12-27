@@ -59,7 +59,7 @@ export default function SitesPanel({ active, data }) {
         <span className="auto-icon"><ZapIcon className="h-4 w-4" /></span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[13.5px] font-semibold">{t('autoRowTitle')}</span>
-          <span className="truncate text-[12px]" style={{ color: 'var(--text-dim)' }}>{t('autoRowDesc')}</span>
+          <span className="text-[12px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>{t('autoRowDesc')}</span>
         </span>
         <CheckIcon className="h-4 w-4" style={{ color: 'var(--ok)' }} />
       </div>
@@ -70,7 +70,7 @@ export default function SitesPanel({ active, data }) {
             <SiteBadge host={r.host} />
             <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
               <span className="truncate text-[13.5px] font-medium" dir="ltr" title={r.host}>{r.host}</span>
-              <span className="truncate text-[12px]" style={{ color: routeTone(r) }}>
+              <span className="text-[12px] leading-snug wrap-anywhere" style={{ color: routeTone(r) }}>
                 {routeText(t, r)} · <span style={{ color: 'var(--text-faint)' }}>{r.active > 0 ? t('siteOpenNow') : agoMs(r.ago, language)}</span>
               </span>
             </span>

@@ -46,13 +46,21 @@ export function useCountdown(until) {
   return until ? Math.max(0, Math.ceil((until - now) / 1000)) : null;
 }
 
+/* A press on one of updateView's buttons. */
+export function updatePress(id) {
+  ({ install: updateActions.install, postpone: updateActions.postpone, download: updateActions.download, move: updateActions.moveToApplications })[id]?.();
+}
+
 const api = () => (typeof window !== 'undefined' ? window.electron : null);
 export const updateActions = {
   check: () => api()?.checkForUpdates?.(),
   download: () => api()?.downloadUpdate?.(),
   install: () => api()?.installUpdate?.(),
   postpone: () => api()?.postponeUpdate?.(),
+  // The download page is about to be opened: a version that must be updated
+  // turns protection on for it (electron/update-lock.js).
+  page: () => { Promise.resolve(api()?.updatePage?.()).catch(() => {}); },
   moveToApplications: () => api()?.moveToApplications?.(),
 };
 
-export const RELEASES_URL = 'https://github.com/umutxyp/Shroudly/releases/latest';
+export { RELEASES_URL } from './releases';

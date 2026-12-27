@@ -12,7 +12,8 @@
  * this machine gets nothing through it and nothing back from it. Fragments,
  * malformed headers and datagrams to loopback or unspecified addresses are
  * dropped; closing the control connection ends the association, as do two
- * minutes without a datagram, or 15 s for one that only ever carried DNS
+ * minutes without a datagram (30 s for one that nothing ever came back to),
+ * or 15 s for one that only ever carried DNS
  * (port 53): every app socket is a flow of its own, and lookups would hold
  * hundreds of them for nothing. At most 1024 at once (256 in a 32-bit
  * build); one more is refused and the log is told ("udp_full"). Plain DNS
@@ -518,8 +519,9 @@ const LAN6 = (ifaces.find((i) => (i.family === 'IPv6' || i.family === 6) && !/^f
     console.log('  --  no public DNS reachable from here (offline?): the real DNS check is skipped');
   }
 
-  // ── one that only carried DNS ends after about 15 s of quiet; one that
-  // carried anything else is kept (two minutes)
+  // ── one that only carried DNS ends after about 15 s of quiet, one that
+  // nothing came back to after 30; one that was answered is kept (two
+  // minutes): a game that says nothing while it loads keeps its port
   {
     const dq = await associate(P);
     const cq = await client();
@@ -528,15 +530,24 @@ const LAN6 = (ifaces.find((i) => (i.family === 'IPv6' || i.family === 6) && !/^f
     const ka = await associate(P);
     const ck = await client();
     const rk = await roundTrip(ck, ka.port, LAN4, e4.port, Buffer.from('kept'));
-    let dqClosed = 0; let kaClosed = 0;
+    const un = await associate(P);
+    const cu = await client();
+    cu.s.send(Buffer.concat([header('192.0.2.1', 40000), Buffer.from('anyone?')]), un.port, '127.0.0.1');
+    let dqClosed = 0; let kaClosed = 0; let unClosed = 0;
     const t0 = Date.now();
+    un.ctl.on('close', () => { unClosed = Date.now() - t0; });
     dq.ctl.on('close', () => { dqClosed = Date.now() - t0; });
     ka.ctl.on('close', () => { kaClosed = Date.now() - t0; });
     for (let w = 0; w < 20000 && !dqClosed; w += 250) await sleep(250);
     t.ok(r && dnsAnswers(r.data, q.id) === 1 && dqClosed >= 13000 && dqClosed <= 18000,
       `an association that only carried DNS ended after ${dqClosed} ms of quiet`);
+    for (let w = 0; w < 20000 && !unClosed; w += 250) await sleep(250);
+    t.ok(unClosed >= 28000 && unClosed <= 33000, `one that nothing came back to ended after ${unClosed} ms of quiet`);
     t.ok(rk && rk.data.toString() === 'kept' && !kaClosed, 'one that carried a game\'s datagrams is still there');
-    ka.ctl.destroy(); cq.close(); ck.close();
+    // The same port to the far side as before: its server still knows it.
+    const again = await roundTrip(ck, ka.port, LAN4, e4.port, Buffer.from('loaded'));
+    t.ok(again && again.data.toString() === 'loaded', 'and still carries them after the quiet');
+    ka.ctl.destroy(); cq.close(); ck.close(); cu.close();
   }
 
   // ── QUIC and IPv6 turned off by the user (#59): datagrams to port 443,

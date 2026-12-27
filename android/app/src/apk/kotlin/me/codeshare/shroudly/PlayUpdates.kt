@@ -12,6 +12,6 @@ import android.app.Activity
 object PlayUpdates {
     fun resume(activity: Activity, mayAsk: () -> Boolean, show: (PlayUpdatePolicy.Card?) -> Unit) {}
     fun pause() {}
-    fun offer(activity: Activity) {}
+    fun offer(activity: Activity, otherwise: () -> Unit = {}) {}
     fun install(activity: Activity) {}
 }

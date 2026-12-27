@@ -107,6 +107,8 @@ const sandbox = () => fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-updtest-')
   t.ok(P({ busy: true, waitedMs: 0, away: true }) === 'wait' && P({ busy: true, waitedMs: L - 1, away: true }) === 'wait'
     && P({ busy: true, waitedMs: L, away: true }) === 'countdown', 'a game, Discord or a full-screen film while nobody is there: it waits, for the limit at most');
   t.ok(P({ atLaunch: true, waitedMs: 0 }) === 'install', 'at launch, before protection: at once');
+  t.ok(P({ required: true, busy: false, waitedMs: 0, away: false }) === 'countdown' && P({ required: true, busy: true, waitedMs: L - 1, away: false }) === 'wait'
+    && P({ required: true, busy: true, waitedMs: L, away: false }) === 'countdown', 'a version no longer to be used: the countdown with someone there too; only a game or a call holds it back, for the limit at most');
 
   // ── someone working all day ──
   {
@@ -908,6 +910,16 @@ const sandbox = () => fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-updtest-')
     t.ok(a.u.auto && must.calls.some((c) => c.startsWith('download')) && a.u.state.status === 'ready' && a.u.state.required === true,
       `a copy the remote settings say must update downloads by itself with automatic updates off (${must.calls.join()}; ${a.u.state.status})`);
     t.ok(!b.u.auto && !need.calls.some((c) => c.startsWith('download')) && b.u.state.status === 'available', `…one that need not waits for the user (${need.calls.join()}; ${b.u.state.status})`);
+    {
+      // Ready, required, someone at the computer: it counts down, and "Later" does nothing.
+      const { u, seen } = ready({ busy: false, away: false });
+      u.requiredFn = () => '2.5.6';
+      await u._armRestart();
+      const at = u.state.restartAt;
+      u.postpone();
+      t.ok(u.restartTimer && at > Date.now() && u.state.restartAt === at && u.state.needs === '2.5.6' && seen.installed === 0, '…ready: the countdown starts with someone there, and cannot be put off');
+      stop(u);
+    }
     const c = euUpdater(fakeEu({}), { store: { autoUpdate: false }, required: () => { throw new Error('x'); } });
     t.ok(c.u.auto === false, '…and a remote rule that cannot be read changes nothing');
   }

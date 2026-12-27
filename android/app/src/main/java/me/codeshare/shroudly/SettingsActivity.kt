@@ -89,7 +89,7 @@ class SettingsActivity : Activity() {
      * (lint's 80-view limit), and moved with the switch into its card. */
     private val ownBridgesRow by lazy {
         TextView(this, null, 0, R.style.AboutRowText).apply {
-            id = View.generateViewId()
+            ownId()
             setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.row_link, 0, 0, 0)
             setOnClickListener { editOwnBridges() }
         }
@@ -105,7 +105,7 @@ class SettingsActivity : Activity() {
      * count and when it was renewed; a tap shows them with Update. */
     private val bridgeStoreRow by lazy {
         TextView(this, null, 0, R.style.AboutRowText).apply {
-            id = View.generateViewId()
+            ownId()
             setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.row_link, 0, 0, 0)
             setOnClickListener { bridgeStoreDialog() }
         }
@@ -198,7 +198,7 @@ class SettingsActivity : Activity() {
         for ((i, s) in AppSettings.STRATEGIES.withIndex()) {
             val label = getString(labelOf(s.id))
             group.addView(RadioButton(this).apply {
-                id = View.generateViewId()
+                ownId()
                 tag = s.id
                 // The label; under Auto, with the section's explanations, what
                 // it does and when another one is for (never the engine's own
@@ -720,7 +720,7 @@ class SettingsActivity : Activity() {
         val pad = (8 * resources.displayMetrics.density).toInt()
         val options = mutableListOf<Pair<RadioButton, () -> CharSequence>>()
         fun option(on: Boolean, label: Int, desc: String) = RadioButton(this).apply {
-            id = View.generateViewId()
+            ownId()
             tag = on
             options += this to { titled(getString(label), ifOpen(R.id.modeTitle, desc)) }
             text = options.last().second()
@@ -1150,7 +1150,7 @@ class SettingsActivity : Activity() {
             textSize = 12.5f
         }
         fun option(id: String, label: String) = RadioButton(this).apply {
-            this.id = View.generateViewId()
+            ownId()
             tag = id
             text = label
             textSize = 15f
@@ -1426,8 +1426,8 @@ class SettingsActivity : Activity() {
         // Which way the list works.
         val ways = RadioGroup(this).apply {
             orientation = RadioGroup.VERTICAL
-            val skipWay = RadioButton(context).apply { id = View.generateViewId(); text = getString(R.string.androidAppsModeSkip); textSize = 15f }
-            val onlyWay = RadioButton(context).apply { id = View.generateViewId(); text = getString(R.string.androidAppsModeOnly); textSize = 15f }
+            val skipWay = RadioButton(context).apply { ownId(); text = getString(R.string.androidAppsModeSkip); textSize = 15f }
+            val onlyWay = RadioButton(context).apply { ownId(); text = getString(R.string.androidAppsModeOnly); textSize = 15f }
             addView(skipWay); addView(onlyWay)
             check(if (only) onlyWay.id else skipWay.id)
             setOnCheckedChangeListener { _, checked ->
@@ -1533,7 +1533,7 @@ class SettingsActivity : Activity() {
         // Its explanation behind the title's (i), as every other section's
         // (issue #47: the long text under it made the page cluttered again).
         val sitesTitle = TextView(this, null, 0, R.style.SectionTitle_Explained).apply {
-            id = View.generateViewId()
+            ownId()
             setText(R.string.siteListLabel)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) isAccessibilityHeading = true
         }

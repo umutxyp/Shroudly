@@ -3274,7 +3274,11 @@ static void report_gave_up(const ladder_st *st, int local_fails, int fam) {
  * phone, and then a game, a call or a page's QUIC got no answer at all. An
  * association that only ever carried DNS (port 53) ends after
  * UDP_DNS_IDLE_MS instead: an app's lookup is answered within a second, and
- * its next one opens another. */
+ * its next one opens another. One that nothing ever came back to ends after
+ * UDP_NEW_IDLE_MS, as at a home router: no far side knows its port, and an
+ * app trying QUIC on a network that lets none through opens one after
+ * another (an iPhone holds 160 connections in all, TunnelConfig.swift). Once
+ * answered, a game may load in silence for two minutes and keep its port. */
 #ifndef UDP_ASSOC_MAX           /* a build may set a lower one, as for MAX_CONNS */
 #if UINTPTR_MAX > 0xffffffffu
 #define UDP_ASSOC_MAX    1024
@@ -3284,6 +3288,7 @@ static void report_gave_up(const ladder_st *st, int local_fails, int fam) {
 #endif
 #define UDP_IDLE_MS      120000
 #define UDP_DNS_IDLE_MS  15000
+#define UDP_NEW_IDLE_MS  30000   /* nothing has come back yet */
 #define UDP_MAX_PAYLOAD  65507   /* the most an IPv4 datagram can carry */
 #define UDP_DRAIN        64      /* datagrams read from one socket per wake-up */
 #define UDP_SOCK_BUF     (256 * 1024)
@@ -3420,6 +3425,7 @@ typedef struct {
   uint8_t *buf;
   uint64_t last;                         /* last datagram either way */
   int other;                             /* a datagram went to a port other than 53 */
+  int answered;                          /* one came back from the far side */
   /* Where its datagrams went (not DNS), for the Connections list: the name
    * or address, the address replies come from, its row (conns). */
   struct { char host[256]; uint16_t port; struct sockaddr_storage sa; int slot; } flow[UDP_FLOWS];
@@ -3875,6 +3881,7 @@ static void udp_up_to_client(udp_assoc *u) {
     udp_up_note(1);
     if (sendto(u->relay, (const char *)u->buf, n, 0, (struct sockaddr *)&u->client, sizeof(u->client)) < 0) continue;
     u->last = now_ms();
+    u->answered = 1;
     atomic_fetch_add(&g_stats.bytes_down, (uint64_t)plen);
     udp_flow_up_back(u, &src, plen);
   }
@@ -3991,6 +3998,7 @@ static void udp_to_client(udp_assoc *u, sock_t s) {
     if (sendto(u->relay, (const char *)data - hl, hl + n, 0,
                (struct sockaddr *)&u->client, sizeof(u->client)) < 0) continue;
     u->last = now_ms();
+    u->answered = 1;
     atomic_fetch_add(&g_stats.bytes_down, (uint64_t)n);
     udp_flow_back(u, &from, (size_t)n);
   }
@@ -4083,7 +4091,8 @@ static void udp_associate(sock_t client, const socks_req *rq) {
       int k = (int)recv(u.up_ctl, tmp, sizeof(tmp), 0);
       if (k == 0 || (k < 0 && sock_errno() != SE_INTR && sock_errno() != SE_WOULDBLOCK)) udp_up_close(&u);
     }
-    if (age_ms(now_ms(), u.last) >= (u.other ? UDP_IDLE_MS : UDP_DNS_IDLE_MS)) break;
+    /* The gate's flows have a limit of their own (udpgate.c). */
+    if (age_ms(now_ms(), u.last) >= (!u.other ? UDP_DNS_IDLE_MS : u.answered || u.gate ? UDP_IDLE_MS : UDP_NEW_IDLE_MS)) break;
   }
 
 out:
