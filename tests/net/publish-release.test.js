@@ -12,6 +12,9 @@ const { spawnSync } = require('child_process');
 const { ROOT, suite } = require('./helpers');
 
 const t = suite('publish-release');
+// The script asks git for the commit; the release job always has it, a bare
+// container (CI's distributions) may not.
+if (spawnSync('git', ['--version']).error) { console.log('publish-release: skipped (no git here)'); process.exit(0); }
 const SRC = fs.readFileSync(path.join(ROOT, 'scripts', 'publish-release.js'), 'utf8');
 
 /* The played GitHub. `plan` names what goes wrong; the waits are cut to

@@ -1428,7 +1428,8 @@ class Updater {
  * or deletes in the user's folder, it does as the user. The zip's checksum is
  * looked at once more, here: at a quit there was no time for it before. The
  * tools are passed in for the tests. */
-function macSwapScript({ ditto = '/usr/bin/ditto', codesign = '/usr/bin/codesign', xattr = '/usr/bin/xattr', open = '/usr/bin/open' } = {}) {
+function macSwapScript({ ditto = '/usr/bin/ditto', codesign = '/usr/bin/codesign', xattr = '/usr/bin/xattr', open = '/usr/bin/open',
+  shasum = '/usr/bin/shasum', rootHome = '/private/var/root' } = {}) {
   return `#!/bin/sh
 # Wait for Shroudly to exit, then replace the app bundle with the verified update.
 PID="$1"; ZIP="$2"; DIR="$3"; APP="$4"; REOPEN="$5"; NOTE="$6"; VERSION="$7"; OWNER="$8"; SHA="$9"
@@ -1445,12 +1446,12 @@ fail() {
 }
 while kill -0 "$PID" 2>/dev/null; do sleep 0.3; done
 if [ "$(id -u)" = 0 ]; then
-  OWN=$(/usr/bin/mktemp -d /private/var/root/shroudly-update.XXXXXXXX) || { OWN=""; fail unpack; }
+  OWN=$(/usr/bin/mktemp -d ${rootHome}/shroudly-update.XXXXXXXX) || { OWN=""; fail unpack; }
   cp "$ZIP" "$OWN/update.zip" || fail unpack
   ZIP="$OWN/update.zip"; X="$OWN/x"
 fi
 if [ -n "$SHA" ]; then
-  GOT=$(/usr/bin/shasum -a 512 "$ZIP" 2>/dev/null | cut -c1-128)
+  GOT=$(${shasum} -a 512 "$ZIP" 2>/dev/null | cut -c1-128)
   [ -n "$GOT" ] || GOT=$(/usr/bin/openssl dgst -sha512 -r "$ZIP" 2>/dev/null | cut -c1-128)
   if [ ! -f "$ZIP" ]; then fail unpack; fi
   if [ -n "$GOT" ] && [ "$GOT" != "$SHA" ]; then fail damaged; fi

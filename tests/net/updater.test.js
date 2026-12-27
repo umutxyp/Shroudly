@@ -1171,6 +1171,10 @@ const sandbox = () => fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-updtest-')
       ditto: tool('ditto', 'tar -xf "$3" -C "$4"'),
       xattr: tool('xattr', 'exit 0'),
       open: tool('open', `echo "$@" >> "${opened}"`),
+      // Not every Linux has shasum; and in a container this runs as root,
+      // whose folder is a Mac's only there.
+      shasum: tool('shasum', `exec "${process.execPath}" -e 'const b = require("fs").readFileSync(process.argv[1]); console.log(require("crypto").createHash("sha512").update(b).digest("hex") + "  -")' "$3"`),
+      rootHome: dir,
     };
     const goodSign = tool('codesign-ok', 'exit 0');
     const badSign = tool('codesign-bad', 'exit 1');
