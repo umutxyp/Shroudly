@@ -1429,7 +1429,7 @@ class Updater {
  * looked at once more, here: at a quit there was no time for it before. The
  * tools are passed in for the tests. */
 function macSwapScript({ ditto = '/usr/bin/ditto', codesign = '/usr/bin/codesign', xattr = '/usr/bin/xattr', open = '/usr/bin/open',
-  shasum = '/usr/bin/shasum', rootHome = '/private/var/root' } = {}) {
+  shasum = '/usr/bin/shasum', openssl = '/usr/bin/openssl', rootHome = '/private/var/root' } = {}) {
   return `#!/bin/sh
 # Wait for Shroudly to exit, then replace the app bundle with the verified update.
 PID="$1"; ZIP="$2"; DIR="$3"; APP="$4"; REOPEN="$5"; NOTE="$6"; VERSION="$7"; OWNER="$8"; SHA="$9"
@@ -1452,9 +1452,10 @@ if [ "$(id -u)" = 0 ]; then
 fi
 if [ -n "$SHA" ]; then
   GOT=$(${shasum} -a 512 "$ZIP" 2>/dev/null | cut -c1-128)
-  [ -n "$GOT" ] || GOT=$(/usr/bin/openssl dgst -sha512 -r "$ZIP" 2>/dev/null | cut -c1-128)
+  [ -n "$GOT" ] || GOT=$(${openssl} dgst -sha512 -r "$ZIP" 2>/dev/null | cut -c1-128)
   if [ ! -f "$ZIP" ]; then fail unpack; fi
-  if [ -n "$GOT" ] && [ "$GOT" != "$SHA" ]; then fail damaged; fi
+  # Nothing here could work it out: not put in place unchecked.
+  [ "$GOT" = "$SHA" ] || fail damaged
 fi
 rm -rf "$X"; mkdir -p "$X" || fail unpack
 ${ditto} -x -k "$ZIP" "$X" || fail unpack

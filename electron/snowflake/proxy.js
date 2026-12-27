@@ -119,6 +119,8 @@
     let channel = null;
     let ws = null;
     const c2r = []; const r2c = [];
+    const waits = { c2r: 0, r2c: 0 };          // bytes in each
+    const sizeOf = (d) => (d && (d.byteLength || d.length || d.size)) || 0;
     let staleTimer = null; let flushTimer = null;
 
     const close = () => {
@@ -134,8 +136,8 @@
     const refreshStale = () => { clearTimeout(staleTimer); staleTimer = setTimeout(close, STALE_MS); };
     const flush = () => {
       if (pair.closed) return;
-      while (c2r.length && ws && ws.readyState === WebSocket.OPEN && ws.bufferedAmount < MAX_BUFFER) ws.send(c2r.shift());
-      while (r2c.length && channel && channel.readyState === 'open' && channel.bufferedAmount < MAX_BUFFER) channel.send(r2c.shift());
+      while (c2r.length && ws && ws.readyState === WebSocket.OPEN && ws.bufferedAmount < MAX_BUFFER) { const d = c2r.shift(); waits.c2r -= sizeOf(d); ws.send(d); }
+      while (r2c.length && channel && channel.readyState === 'open' && channel.bufferedAmount < MAX_BUFFER) { const d = r2c.shift(); waits.r2c -= sizeOf(d); channel.send(d); }
       clearTimeout(flushTimer);
       if (c2r.length || r2c.length) {
         // Data waiting to go out: since when (see adjust).
@@ -144,6 +146,17 @@
       } else {
         pair.backlogSince = 0;
       }
+    };
+
+    // One side sends and the other does not take it: as much again as the
+    // browser holds may wait here, then the pair is let go (the person's
+    // Snowflake goes on with another proxy) instead of filling the memory.
+    const take = (way, queue, d) => {
+      if (pair.closed) return;
+      queue.push(d);
+      waits[way] += sizeOf(d);
+      flush();
+      if (waits[way] > MAX_BUFFER) close();
     };
 
     pc.ondatachannel = ({ channel: ch }) => {
@@ -161,7 +174,7 @@
         report();
       };
       ch.onclose = close;
-      ch.onmessage = (m) => { c2r.push(m.data); flush(); refreshStale(); };
+      ch.onmessage = (m) => { refreshStale(); take('c2r', c2r, m.data); };
     };
 
     // Tor's relay, at once, as Tor's proxy does.
@@ -172,7 +185,7 @@
     ws.binaryType = 'arraybuffer';
     const relayTimer = setTimeout(() => { if (!ws || ws.readyState !== WebSocket.OPEN) close(); }, RELAY_MS);
     ws.onopen = () => { clearTimeout(relayTimer); flush(); };
-    ws.onmessage = (e) => { r2c.push(e.data); flush(); };
+    ws.onmessage = (e) => take('r2c', r2c, e.data);
     ws.onclose = close;
     ws.onerror = close;
 

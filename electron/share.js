@@ -123,14 +123,19 @@ class Share {
    * its network. Through the engine while protection is on. */
   async dial(host, port) {
     if (net.isIP(host) ? UPnP.privateAddress(host) : localName(host)) throw new Error('a local address');
+    // The engine looks the name up itself, over encrypted DNS, and is told
+    // whose request it is: it then connects to no address of this computer
+    // or its network. Not looked up here first: the network's DNS would be
+    // shown the name, it lies about blocked sites (a private address in
+    // Iran), and it may say something else a moment later.
+    const sp = this.socksPort();
+    if (sp) return this.connectVia(sp, host, port, { publicOnly: true });
     let addrs = null;
     if (!net.isIP(host)) {
       addrs = await this.lookup(host);
+      if (!addrs.length) throw new Error('a name with no address');
       if (addrs.some((a) => UPnP.privateAddress(a))) throw new Error('a name for a local address');
     }
-    const sp = this.socksPort();
-    if (sp) return this.connectVia(sp, host, port);
-    if (addrs && !addrs.length) throw new Error('a name with no address');
     return directConnect(host, port, addrs);
   }
 

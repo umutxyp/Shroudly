@@ -77,7 +77,14 @@ function noteRefused(e) {
   try { log('warning', `Windows does not let Shroudly start reg.exe (${e.code}); Shroudly reads and writes these settings itself`); } catch {}
 }
 
+/* The engine writes no .reg file: said at once, and by a code of its own,
+ * so that nobody takes it for reg.exe's "there is no such key" (exit 1). */
+function noExport(args) {
+  if (args[0] === 'export') throw Object.assign(new Error('the engine does not export registry keys; query them'), { code: 'ENOTSUP' });
+}
+
 function viaEngineSync(args, timeout) {
+  noExport(args);
   const core = engine();
   if (!core) throw refused;
   const run = hooks && hooks.execFileSync ? hooks.execFileSync : execFileSync;
@@ -138,6 +145,7 @@ async function run(args, { timeout = 8000, cmd = 'reg.exe' } = {}) {
       else throw e;
     }
   }
+  noExport(args);
   const core = engine();
   if (!core) throw refused || Object.assign(new Error('reg.exe did not answer in time'), { code: 'ETIMEDOUT' });
   if (args[0] === 'import') return importFile(core, args[1], timeout);

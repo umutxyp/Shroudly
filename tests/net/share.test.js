@@ -54,6 +54,8 @@ async function through(link, host, port) {
   const store = { get: (k) => mem[k], set: (k, v) => { mem[k] = v; } };
   const logs = [];
   const dialed = [];
+  const told = [];
+  const lookedUp = [];
   const upnpCalls = [];
   const share = new Share({
     store,
@@ -62,9 +64,9 @@ async function through(link, host, port) {
     bindHost: '127.0.0.1',
     lan: () => ['192.168.1.5'],
     own: () => ownAddrs,
-    lookup: async (h) => (h === 'evil.example' ? ['93.184.216.34', '192.168.1.1'] : ['93.184.216.34']),
+    lookup: async (h) => { lookedUp.push(h); return (h === 'evil.example' ? ['93.184.216.34', '192.168.1.1'] : ['93.184.216.34']); },
     // The engine stands in: every site is the local one.
-    connectVia: (sp, host, port) => { dialed.push(`${sp} ${host}:${port}`); return new Promise((res, rej) => { const s = net.connect(web.address().port, '127.0.0.1', () => res(s)); s.once('error', rej); }); },
+    connectVia: (sp, host, port, o) => { if (host === 'evil.example') return Promise.reject(new Error('the engine refused it')); dialed.push(`${sp} ${host}:${port}`); told.push(!!(o && o.publicOnly)); return new Promise((res, rej) => { const s = net.connect(web.address().port, '127.0.0.1', () => res(s)); s.once('error', rej); }); },
     upnp: {
       map: async ({ port }) => { upnpCalls.push(`map ${port}`); return { ok: true, port, external: '5.6.7.8', reachable: true, svc: {} }; },
       unmap: async (m) => { upnpCalls.push(`unmap ${m && m.port}`); },
@@ -99,6 +101,14 @@ async function through(link, host, port) {
   const r = [];
   for (const target of ['127.0.0.1', '192.168.1.1', '10.0.0.1', 'router.local', 'localhost', 'evil.example', '::1', '0:0:0:0:0:0:0:1', '::ffff:127.0.0.1']) r.push(await through(local, target, 80));
   t.ok(r.every((x) => !/200 OK/.test(x)) && dialed.length === before, 'a private address, a local name, or a name that leads to one: refused, never dialed');
+  t.ok(told.length === 1 && told.every(Boolean) && lookedUp.length === 0, 'the engine is told it is someone else\'s request, and the network\'s DNS is not shown the name');
+  // Protection off: the name is looked up here, and only those addresses used.
+  {
+    const off = new Share({ store: { get: () => null, set: () => {} }, lookup: async (h) => (h === 'evil.example' ? ['93.184.216.34', '192.168.1.1'] : []) });
+    const why = [];
+    for (const h of ['evil.example', 'nobody.example']) { try { await off.dial(h, 80); why.push('reached'); } catch (e) { why.push(e.message); } }
+    t.ok(why.join() === 'a name for a local address,a name with no address', `protection off: a name that leads here, or nowhere, is refused before anything is connected (${why.join('; ')})`);
+  }
   t.ok(localName('printer') && localName('nas.lan') && localName('x.home.arpa') && !localName('example.com'), 'local names told from sites');
 
   // A new link: the old one stops working.

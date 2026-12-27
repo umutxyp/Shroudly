@@ -375,7 +375,9 @@ EOF
       chmod 755 /opt/etc/ndm/netfilter.d/90-shroudly-router.sh
     else
       touch /jffs/scripts/firewall-start; chmod 755 /jffs/scripts/firewall-start
-      head -1 /jffs/scripts/firewall-start | grep -q '^#!' || sed -i '1i #!/bin/sh' /jffs/scripts/firewall-start
+      # (sed puts no line before the first of an empty file.)
+      if [ ! -s /jffs/scripts/firewall-start ]; then echo '#!/bin/sh' > /jffs/scripts/firewall-start
+      elif ! head -1 /jffs/scripts/firewall-start | grep -q '^#!'; then sed -i '1i #!/bin/sh' /jffs/scripts/firewall-start; fi
       grep -q shroudly-router /jffs/scripts/firewall-start || \
         printf 'iptables -t mangle -S 2>/dev/null | grep -q NFQUEUE || /opt/etc/init.d/S99shroudly-router restart # shroudly-router\n' >> /jffs/scripts/firewall-start
       [ "$(nvram get jffs2_scripts 2>/dev/null)" = 1 ] || { nvram set jffs2_scripts=1; nvram commit; }

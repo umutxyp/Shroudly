@@ -77,7 +77,9 @@ function socksAddress(host) {
   return Buffer.concat([Buffer.from([3, h.length]), h]);
 }
 
-function socksConnect(socksPort, host, port) {
+/* publicOnly: asked for someone else (share.js): the engine connects to no
+ * address of this computer or its network (engine.c, SOCKS_PUBLIC). */
+function socksConnect(socksPort, host, port, { publicOnly = false } = {}) {
   return new Promise((resolve, reject) => {
     const s = net.connect({ host: '127.0.0.1', port: socksPort });
     const fail = (e) => { s.destroy(); reject(e); };
@@ -94,7 +96,7 @@ function socksConnect(socksPort, host, port) {
         if (buf[0] !== 5 || buf[1] !== 0) return fail(new Error('SOCKS auth refused'));
         buf = buf.subarray(2);
         stage = 1;
-        s.write(Buffer.concat([Buffer.from([5, 1, 0]), socksAddress(host), Buffer.from([port >> 8, port & 255])]));
+        s.write(Buffer.concat([Buffer.from([5, 1, publicOnly ? 0x50 : 0]), socksAddress(host), Buffer.from([port >> 8, port & 255])]));
       }
       if (stage === 1) {
         if (buf.length < 5) return;
