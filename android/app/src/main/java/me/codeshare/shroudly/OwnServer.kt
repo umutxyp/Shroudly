@@ -84,7 +84,7 @@ object OwnServer {
                 val i = info.indexOf(':')
                 user = decode(if (i < 0) info else info.substring(0, i)) ?: return Parsed(null, "format")
                 pass = if (i < 0) "" else decode(info.substring(i + 1)) ?: return Parsed(null, "format")
-                if (user.isEmpty() || user.any { it == ':' || it == '@' || it == '\r' || it == '\n' } || user.length > 255 || pass.length > 255 || pass.any { it == '\r' || it == '\n' }) {
+                if (user.isEmpty() || user.any { it == ':' || it == '@' || it == '\r' || it == '\n' } || user.toByteArray().size > 255 || pass.toByteArray().size > 255 || pass.any { it == '\r' || it == '\n' }) {
                     return Parsed(null, "user")
                 }
             }

@@ -190,6 +190,17 @@ final class CustomDnsClient: @unchecked Sendable {
             stream = try await EngineHTTPS.open(addr, port: spec.port, via: nil, timeout: t, name: name ?? addr, tls: kind != "tcp")
         }
         defer { stream.close() }
+        // Out of time (query): the connection closes at once, or the query
+        // would wait for a server that keeps sending something else.
+        return try await withTaskCancellationHandler {
+            try Task.checkCancellation()   // it was, while the connection opened
+            return try await talk(msg, stream, kind)
+        } onCancel: { stream.close() }
+    }
+
+    /* One question and its answer on an open connection. */
+    private func talk(_ msg: [UInt8], _ stream: EngineHTTPS.Stream, _ kind: String) async throws -> [UInt8] {
+        let t = CustomDns.timeout
         if kind == "doh" {
             let h = spec.host.contains(":") ? "[\(spec.host)]" : spec.host
             let head = "POST \(spec.path) HTTP/1.1\r\nHost: \(h)\r\nContent-Type: application/dns-message\r\n" +
@@ -209,6 +220,7 @@ final class CustomDnsClient: @unchecked Sendable {
         // DoT and TCP: two bytes of length before each message.
         try await stream.write(Data([UInt8(msg.count >> 8), UInt8(msg.count & 0xff)] + msg), timeout: t)
         var got = [UInt8]()
+        var others = 0
         while true {
             let (d, eof) = try await stream.read(max: 16_384, timeout: t)
             if let d { got += d }
@@ -219,6 +231,8 @@ final class CustomDnsClient: @unchecked Sendable {
                 let body = Array(got[2..<(2 + n)])
                 got.removeFirst(2 + n)
                 if let a = Dns.matchAnswer(query: msg, answer: body) { return a }
+                others += 1
+                guard others < 8 else { throw URLError(.badServerResponse) }
             }
             if eof { throw URLError(.networkConnectionLost) }
         }

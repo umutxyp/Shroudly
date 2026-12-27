@@ -27,10 +27,10 @@ use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpListener, TcpStream};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::{channel, Sender};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 pub struct Bridge {
     out: Mutex<Option<TcpStream>>,
@@ -139,31 +139,33 @@ impl Bridge {
         let l = TcpListener::bind(("127.0.0.1", 0))?;
         let port = l.local_addr()?.port();
         let me = self.clone();
+        // One connection, the first one with the key; anything else is
+        // dropped. Nobody else on this computer learns the key. Each is
+        // listened to in a thread of its own, for KEY_WAIT in all: one that
+        // says nothing, or a byte now and then, holds up nobody but itself.
+        let (found, first) = channel::<(TcpStream, BufReader<TcpStream>)>();
+        let done = Arc::new(AtomicBool::new(false));
+        let taken = done.clone();
         std::thread::spawn(move || {
-            // One connection, the first one with the key; anything else is
-            // dropped. Nobody else on this computer learns the key.
-            let stream = loop {
+            let waiting = Arc::new(AtomicUsize::new(0));
+            loop {
                 let (s, peer) = match l.accept() { Ok(x) => x, Err(_) => return };
-                if !peer.ip().is_loopback() { continue; }
-                let _ = s.set_read_timeout(Some(Duration::from_secs(10)));
-                let mut first = String::new();
-                let mut r = BufReader::new(match s.try_clone() { Ok(c) => c, Err(_) => continue });
-                // The key's line and no more: whoever connects is a stranger yet.
-                if r.by_ref().take(KEY_LINE_MAX).read_line(&mut first).is_err() { continue; }
-                let ok = serde_json::from_str::<Value>(&first).ok()
-                    .and_then(|v| v.get("key").and_then(|k| k.as_str()).map(|k| constant_eq(k, &key)))
-                    .unwrap_or(false);
-                if !ok { continue; }
-                // Both handles: on Windows the clone is a socket of its own
-                // (WSADuplicateSocket) and keeps its own read timeout, so the
-                // reader would give up after 10 quiet seconds. Node writes
-                // nothing more on this line, so quiet is normal.
-                let _ = s.set_read_timeout(None);
-                let _ = r.get_ref().set_read_timeout(None);
-                break (s, r);
-            };
-            drop(l);
-            let (s, mut r) = stream;
+                if taken.load(Ordering::SeqCst) { return; }
+                if !peer.ip().is_loopback() || waiting.load(Ordering::SeqCst) >= STRANGERS_MAX { continue; }
+                waiting.fetch_add(1, Ordering::SeqCst);
+                let (key, found, waiting) = (key.clone(), found.clone(), waiting.clone());
+                std::thread::spawn(move || {
+                    if let Some(r) = has_key(&s, &key, KEY_WAIT) { let _ = found.send((s, r)); }
+                    waiting.fetch_sub(1, Ordering::SeqCst);
+                });
+            }
+        });
+        std::thread::spawn(move || {
+            let (s, mut r) = match first.recv() { Ok(x) => x, Err(_) => return };
+            drop(first);
+            // No more of them: the listener is woken to see that, and goes.
+            done.store(true, Ordering::SeqCst);
+            let _ = TcpStream::connect(("127.0.0.1", port));
             let _ = s.set_nodelay(true);
             {
                 let mut g = me.out.lock().unwrap();
@@ -255,6 +257,45 @@ impl Bridge {
 
 /// The first line, {"key":"<64 letters>"}, has room and to spare in this.
 const KEY_LINE_MAX: u64 = 1024;
+/// How long a connection has to give it, from the first byte to the last.
+const KEY_WAIT: Duration = Duration::from_secs(10);
+/// How many are listened to at once before they have.
+const STRANGERS_MAX: usize = 200;
+
+/// The connection's reader once its first line has the key; None otherwise.
+/// The key's line and no more is read: whoever connects is a stranger yet.
+fn has_key(s: &TcpStream, key: &str, wait: Duration) -> Option<BufReader<TcpStream>> {
+    let until = Instant::now() + wait;
+    let mut r = BufReader::new(s.try_clone().ok()?);
+    let mut line: Vec<u8> = Vec::new();
+    loop {
+        let left = until.checked_duration_since(Instant::now()).filter(|d| !d.is_zero())?;
+        r.get_ref().set_read_timeout(Some(left)).ok()?;
+        let (n, whole) = match r.fill_buf() {
+            Ok([]) => return None,
+            Ok(b) => {
+                let end = b.iter().position(|c| *c == b'\n');
+                let n = end.map_or(b.len(), |i| i + 1);
+                line.extend_from_slice(&b[..n]);
+                (n, end.is_some())
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(_) => return None,
+        };
+        r.consume(n);
+        if line.len() as u64 > KEY_LINE_MAX { return None; }
+        if whole { break; }
+    }
+    let v = serde_json::from_slice::<Value>(&line).ok()?;
+    if !constant_eq(v.get("key")?.as_str()?, key) { return None; }
+    // Both handles: on Windows the clone is a socket of its own
+    // (WSADuplicateSocket) and keeps its own read timeout, so the reader would
+    // give up after some quiet seconds. Node writes nothing more on this line,
+    // so quiet is normal.
+    let _ = s.set_read_timeout(None);
+    let _ = r.get_ref().set_read_timeout(None);
+    Some(r)
+}
 
 type Opener = Box<dyn FnOnce() -> std::io::Result<File> + Send>;
 
@@ -316,24 +357,32 @@ impl Drop for OwnerOnly {
 fn platform_pipes() -> std::io::Result<(String, String, Opener, Opener)> {
     use std::os::windows::ffi::OsStrExt;
     use std::os::windows::io::FromRawHandle;
-    use windows_sys::Win32::Foundation::{GetLastError, ERROR_PIPE_CONNECTED, INVALID_HANDLE_VALUE};
+    use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, ERROR_PIPE_CONNECTED, INVALID_HANDLE_VALUE};
     use windows_sys::Win32::Storage::FileSystem::{FILE_FLAG_FIRST_PIPE_INSTANCE, PIPE_ACCESS_INBOUND, PIPE_ACCESS_OUTBOUND};
     use windows_sys::Win32::System::Pipes::{ConnectNamedPipe, CreateNamedPipeW, PIPE_READMODE_BYTE, PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_WAIT};
     let id = &new_key()[..24];
     let req = format!(r"\\.\pipe\shroudly-{id}-requests");
     let ans = format!(r"\\.\pipe\shroudly-{id}-answers");
-    let owner = OwnerOnly::new();
+    // Not known who may open them: no pipes, rather than ones anybody may.
+    let owner = OwnerOnly::new().ok_or_else(std::io::Error::last_os_error)?;
     let make = |name: &str, access: u32| -> std::io::Result<isize> {
         let w: Vec<u16> = std::ffi::OsStr::new(name).encode_wide().chain(Some(0)).collect();
         // SAFETY: a valid wide string; one instance, local clients only.
         let h = unsafe {
-            CreateNamedPipeW(w.as_ptr(), access | FILE_FLAG_FIRST_PIPE_INSTANCE, PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS, 1, 65536, 65536, 0, owner.as_ref().map_or(std::ptr::null(), |o| &o.0 as *const _))
+            CreateNamedPipeW(w.as_ptr(), access | FILE_FLAG_FIRST_PIPE_INSTANCE, PIPE_TYPE_BYTE | PIPE_READMODE_BYTE | PIPE_WAIT | PIPE_REJECT_REMOTE_CLIENTS, 1, 65536, 65536, 0, &owner.0)
         };
         if h == INVALID_HANDLE_VALUE { return Err(std::io::Error::last_os_error()); }
         Ok(h as isize)
     };
     let hr = make(&req, PIPE_ACCESS_INBOUND)?;
-    let ha = make(&ans, PIPE_ACCESS_OUTBOUND)?;
+    let ha = match make(&ans, PIPE_ACCESS_OUTBOUND) {
+        Ok(h) => h,
+        Err(e) => {
+            // SAFETY: the pipe just made, which nobody has yet.
+            unsafe { CloseHandle(hr as _); }
+            return Err(e);
+        }
+    };
     let connect = |h: isize| -> std::io::Result<File> {
         // SAFETY: our own pipe handle; waits for the client.
         let ok = unsafe { ConnectNamedPipe(h as _, std::ptr::null_mut()) };
@@ -355,4 +404,62 @@ pub fn new_key() -> String {
     let mut b = [0u8; 32];
     getrandom::getrandom(&mut b).expect("random");
     b.iter().map(|x| format!("{x:02x}")).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Strangers that say nothing, one that sends a byte now and then, and
+    /// one with the wrong key are all connected first; the right one is
+    /// taken at once, and after it nobody.
+    #[test]
+    fn strangers_hold_up_nobody() {
+        let b = Bridge::new();
+        let key = new_key();
+        let (tx, rx) = channel();
+        let (port, _pipes) = b.listen(key.clone(), move |v| { let _ = tx.send(v); }, || {}).unwrap();
+        let at = ("127.0.0.1", port);
+        let quiet: Vec<TcpStream> = (0..20).map(|_| TcpStream::connect(at).unwrap()).collect();
+        let mut drip = TcpStream::connect(at).unwrap();
+        drip.write_all(b"{").unwrap();
+        let mut wrong = TcpStream::connect(at).unwrap();
+        writeln!(wrong, "{{\"key\":\"{}\"}}", new_key()).unwrap();
+        std::thread::sleep(Duration::from_millis(200));
+        let t0 = Instant::now();
+        let mut node = TcpStream::connect(at).unwrap();
+        writeln!(node, "{{\"key\":\"{key}\"}}").unwrap();
+        writeln!(node, "{{\"op\":\"x\"}}").unwrap();
+        assert_eq!(rx.recv_timeout(Duration::from_secs(5)).unwrap()["op"], "x");
+        assert!(t0.elapsed() < Duration::from_secs(3));
+        let mut end = [0u8; 1];
+        assert!(matches!(wrong.read(&mut end), Ok(0) | Err(_)));
+        std::thread::sleep(Duration::from_millis(200));
+        assert!(TcpStream::connect(at).is_err());
+        drop(quiet);
+    }
+
+    #[test]
+    fn the_key_has_a_time_and_a_size() {
+        let l = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let at = l.local_addr().unwrap();
+        // A byte every 50 ms: each comes in time, the line does not.
+        let mut c = TcpStream::connect(at).unwrap();
+        let (s, _) = l.accept().unwrap();
+        std::thread::spawn(move || { while c.write_all(b" ").is_ok() { std::thread::sleep(Duration::from_millis(50)); } });
+        let t0 = Instant::now();
+        assert!(has_key(&s, "k", Duration::from_millis(400)).is_none());
+        assert!(t0.elapsed() < Duration::from_secs(2));
+        let mut c = TcpStream::connect(at).unwrap();
+        let (s, _) = l.accept().unwrap();
+        c.write_all(&vec![b' '; 4000]).unwrap();
+        assert!(has_key(&s, "k", Duration::from_secs(5)).is_none());
+        // What comes with the key's line is kept for the reader.
+        let mut c = TcpStream::connect(at).unwrap();
+        let (s, _) = l.accept().unwrap();
+        c.write_all(b"{\"key\":\"k\"}\nnext\n").unwrap();
+        let mut line = String::new();
+        has_key(&s, "k", Duration::from_secs(5)).unwrap().read_line(&mut line).unwrap();
+        assert_eq!(line, "next\n");
+    }
 }

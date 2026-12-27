@@ -118,6 +118,7 @@ final class Pinger {
         // Through the engine only, never straight out (OnlineCount.swift).
         let stream = try await EngineHTTPS.open(OnlineCount.host, via: p, timeout: t)
         defer { stream.close() }
+        stream.end(after: t * 2)
         try await stream.write(OnlineCount.request(path, body: body, version: version, acceptLanguage: acceptLanguage), timeout: t)
         var got = [UInt8]()
         while true {

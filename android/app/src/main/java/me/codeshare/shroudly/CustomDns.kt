@@ -13,6 +13,8 @@ import java.net.Socket
 import java.net.SocketTimeoutException
 import java.net.URI
 import java.util.concurrent.ConcurrentLinkedDeque
+import java.util.concurrent.ScheduledThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SNIHostName
 import javax.net.ssl.SSLSocket
@@ -48,6 +50,23 @@ data class DnsSpec(val kind: String, val host: String, val port: Int, val path: 
 /* socks5://[user:pass@]host:port or http://[user:pass@]host:port. */
 data class DnsProxy(val type: String, val host: String, val port: Int, val user: String = "", val pass: String = "")
 
+/*
+ * A time for all of an exchange on a connection. A socket's own timeout is
+ * for each read alone: a server that sends a byte now and then, or answers to
+ * other questions without end, held the lookup, and its thread, for as long
+ * as it liked. Closed at the end of its time, whatever it waits for then
+ * throws.
+ */
+object Within {
+    private val closer = ScheduledThreadPoolExecutor(1) { r -> Thread(r, "dns-deadline").apply { isDaemon = true } }
+        .apply { removeOnCancelPolicy = true; setKeepAliveTime(30, TimeUnit.SECONDS); allowCoreThreadTimeOut(true) }
+
+    fun <T> ms(ms: Long, end: () -> Unit, f: () -> T): T {
+        val t = closer.schedule({ try { end() } catch (_: Exception) {} }, ms, TimeUnit.MILLISECONDS)
+        try { return f() } finally { t.cancel(false) }
+    }
+}
+
 class CustomDns(
     val spec: DnsSpec,
     private val socksPort: () -> Int,
@@ -67,6 +86,11 @@ class CustomDns(
         // Plain DNS over UDP: sent again this long after, once, as any
         // resolver's client does, so a lost packet costs a moment.
         const val UDP_RESEND_MS = 800
+        // All of connecting, and all of one question on a connection.
+        const val OPEN_MS = 8000L
+        const val EXCHANGE_MS = 5000L
+        // Answers to earlier questions that may come first on a connection.
+        private const val STALE_MAX = 8
         private const val KEEP = 4
         private val HOST = Regex("^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)*[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$", RegexOption.IGNORE_CASE)
         private val V4 = Regex("^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$")
@@ -190,7 +214,7 @@ class CustomDns(
         }
     }
 
-    private class Conn(val sock: Socket, val input: InputStream, val output: OutputStream)
+    private class Conn(val sock: Socket, val input: InputStream, val output: OutputStream, val raw: Socket = sock)
 
     @Volatile private var ip: String? = if (isIp(spec.host)) spec.host else null
     @Volatile private var ipAt = 0L
@@ -232,7 +256,7 @@ class CustomDns(
         val addr = if (via != null || carried) spec.host.removePrefix("[").removeSuffix("]") else address()
         val engine = if (spec.kind == "tcp") 0 else socksPort()
         val raw = Socket(Proxy.NO_PROXY)
-        try {
+        return Within.ms(OPEN_MS, { raw.close() }) { try {
             if (carried) {
                 raw.connect(InetSocketAddress(InetAddress.getByName("127.0.0.1"), carriedPort), TIMEOUT_MS)
                 raw.soTimeout = TIMEOUT_MS * 2
@@ -253,18 +277,18 @@ class CustomDns(
                 raw.soTimeout = TIMEOUT_MS
             }
             // Plain DNS through the engine: over TCP, which it carries.
-            if (spec.kind == "tcp" || spec.kind == "udp") return Conn(raw, raw.getInputStream().buffered(), raw.getOutputStream())
+            if (spec.kind == "tcp" || spec.kind == "udp") return@ms Conn(raw, raw.getInputStream().buffered(), raw.getOutputStream())
             val ssl = (SSLSocketFactory.getDefault() as SSLSocketFactory).createSocket(raw, name ?: addr, spec.port, true) as SSLSocket
             if (name != null) ssl.sslParameters = ssl.sslParameters.apply { serverNames = listOf(SNIHostName(name)) }
             ssl.soTimeout = TIMEOUT_MS
             ssl.startHandshake()
             val who = name ?: addr
             if (!verifier.verify(who, ssl.session)) throw IOException("certificate does not belong to $who")
-            return Conn(ssl, ssl.inputStream.buffered(), ssl.outputStream)
+            Conn(ssl, ssl.inputStream.buffered(), ssl.outputStream, raw)
         } catch (e: Exception) {
             try { raw.close() } catch (_: IOException) {}
             throw e
-        }
+        } }
     }
 
     private fun close(c: Conn) { try { c.sock.close() } catch (_: IOException) {} }
@@ -292,12 +316,13 @@ class CustomDns(
         c.output.flush()
         val input = DataInputStream(c.input)
         // An answer to an earlier question that timed out may come first.
-        while (true) {
+        repeat(STALE_MAX) {
             val len = input.readUnsignedShort()
             val body = ByteArray(len)
             input.readFully(body)
             Dns.matchAnswer(msg, body)?.let { return it to true }
         }
+        throw IOException("no answer to the query among $STALE_MAX")
     }
 
     private fun udp(msg: ByteArray): ByteArray {
@@ -344,7 +369,7 @@ class CustomDns(
 
     private fun once(c: Conn, msg: ByteArray): ByteArray {
         try {
-            val (a, keep) = exchange(c, msg)
+            val (a, keep) = Within.ms(EXCHANGE_MS, { c.raw.close() }) { exchange(c, msg) }
             if (keep && !closed && idle.size < KEEP) idle.addFirst(c) else close(c)
             return a
         } catch (e: Exception) {

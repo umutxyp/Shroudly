@@ -105,6 +105,13 @@ enum EngineHTTPS {
             }
         }
 
+        /* All of what follows on this stream, in this time: each read has its
+         * own, which a server that sends a byte now and then never runs out
+         * of. At its end the connection closes, and whoever waits is told. */
+        func end(after t: TimeInterval) {
+            queue.asyncAfter(deadline: .now() + t) { [weak connection] in connection?.cancel() }
+        }
+
         func close() { connection.cancel() }
     }
 

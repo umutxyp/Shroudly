@@ -62,7 +62,7 @@ function parseLink(input) {
         user = decodeURIComponent(i < 0 ? m[2] : m[2].slice(0, i));
         pass = i < 0 ? '' : decodeURIComponent(m[2].slice(i + 1));
       } catch { return { ok: false, error: 'format' }; }
-      if (!user || /[:@\r\n]/.test(user) || user.length > 255 || pass.length > 255 || /[\r\n]/.test(pass)) return { ok: false, error: 'user' };
+      if (!user || /[:@\r\n]/.test(user) || Buffer.byteLength(user) > 255 || Buffer.byteLength(pass) > 255 || /[\r\n]/.test(pass)) return { ok: false, error: 'user' };
     }
     return { ok: true, kind: /^http$/i.test(m[1]) ? 'http' : 'socks5', ...hp, user, pass };
   }

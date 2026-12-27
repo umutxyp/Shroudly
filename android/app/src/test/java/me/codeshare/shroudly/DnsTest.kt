@@ -136,4 +136,18 @@ class DnsTest {
     fun refusesShortBodies() {
         Http1.read(ByteArrayInputStream("HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\nabc".toByteArray()))
     }
+
+    /* An answer whose headers never end is not read on. */
+    @Test
+    fun headersHaveAnEnd() {
+        val many = "HTTP/1.1 200 OK\r\n" + (1..5000).joinToString("") { "X-$it: y\r\n" } + "Content-Length: 0\r\n\r\n"
+        val large = "HTTP/1.1 200 OK\r\n" + (1..20).joinToString("") { "X-$it: ${"y".repeat(8000)}\r\n" } + "\r\n"
+        for (t in listOf(many, large)) {
+            var said: Exception? = null
+            try { Http1.read(t.byteInputStream()) } catch (e: java.io.IOException) { said = e }
+            org.junit.Assert.assertTrue("$said", said?.message == "too many headers")
+        }
+        val usual = "HTTP/1.1 200 OK\r\n" + (1..60).joinToString("") { "X-$it: y\r\n" } + "Content-Length: 2\r\n\r\nok"
+        org.junit.Assert.assertEquals("ok", String(Http1.read(usual.byteInputStream()).body))
+    }
 }

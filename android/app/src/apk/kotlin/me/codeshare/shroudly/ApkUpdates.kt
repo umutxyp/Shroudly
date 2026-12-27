@@ -315,7 +315,7 @@ object ApkUpdates {
         try {
             ShroudlyVpnService.channels(ctx)
             val open = PendingIntent.getActivity(ctx, NOTICE_ID,
-                Intent(ctx, HomeActivity::class.java).putExtra(MainActivity.EXTRA_UPDATE, true)
+                Asked.window(ctx).putExtra(MainActivity.EXTRA_UPDATE, true)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             // The quiet channel (protection's own: low, no sound, no heads-up).

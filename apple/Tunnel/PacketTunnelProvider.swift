@@ -55,12 +55,12 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     private var torAskRank = -1
     private lazy var torRoute: TorRoute = {
         let t = TorRoute(log: { [weak self] in self?.log($0) })
-        t.usedCount = { [weak self] in ((self?.engine?.lastStats?["fallback"]) as? NSNumber)?.int64Value ?? 0 }
-        t.countryBridges = { [weak self] in await TorRoute.fetchCountry(via: self?.enginePath) }
+        t.usedCount = { [weak self] in ((self?.now.engine?.lastStats?["fallback"]) as? NSNumber)?.int64Value ?? 0 }
+        t.countryBridges = { [weak self] in await TorRoute.fetchCountry(via: self?.now.path) }
         // Webtunnel bridges' names over encrypted DNS, never the network's
         // (TorRoute.pinWebtunnel): the same forwarder the engine asks.
         t.resolve = { [weak self] name in
-            guard let d = self?.doh else { return [] }
+            guard let d = self?.now.doh else { return [] }
             return Dns.addressesV4(await d.resolve(Dns.query(name, type: 1, id: UInt16.random(in: 1...0xfffe))))
         }
         // What the user sends through Tor (sites, apps) and opened while it
@@ -79,12 +79,26 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     private let siteLock = NSLock()
     private var sites: [String] = []
 
+    /* The engine, the forwarder and the way in, for whoever asks from
+     * another thread than the queue's (TorRoute, the pings' tasks): the
+     * variables below are the queue's alone, and one of those reading them
+     * while a restart changes them could crash the tunnel. Not asked of the
+     * queue itself (queue.sync): the queue waits for TorRoute's in places. */
+    private struct Now { var engine: Engine?; var doh: DohForwarder?; var path: EngineHTTPS.Path? }
+    private let nowLock = NSLock()
+    private var nowSeen = Now()
+    private var now: Now { nowLock.lock(); defer { nowLock.unlock() }; return nowSeen }
+    private func tellNow() {
+        let n = Now(engine: engine, doh: doh, path: enginePath)
+        nowLock.lock(); nowSeen = n; nowLock.unlock()
+    }
+
     private var settings = AppSettings()
-    private var doh: DohForwarder?
-    private var engine: Engine?
+    private var doh: DohForwarder? { didSet { tellNow() } }
+    private var engine: Engine? { didSet { tellNow() } }
     private var hev: Hev?
-    private var auth: SocksAuth?
-    private var port = 0
+    private var auth: SocksAuth? { didSet { tellNow() } }
+    private var port = 0 { didSet { tellNow() } }
     private var dohPort = 0
     private var v6 = false
     /* The network underneath now (its interface's name), as the path monitor last said. */
@@ -98,7 +112,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     private var watch: DispatchSourceTimer?
     private var paths: NWPathMonitor?
     private var pathChange: DispatchWorkItem?
-    private var stopping = false
+    private var stopping = false { didSet { tellNow() } }
     // A version that must be updated first (UpdateLock), with "keep protection
     // on": the tunnel up with nothing in it, looked at again each minute.
     private var idleWatch: DispatchSourceTimer?
@@ -114,7 +128,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     // The live count (Pinger.swift): pings while on and counted.
     private lazy var pinger = Pinger(queue: queue,
                                      version: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0",
-                                     path: { [weak self] in self?.enginePath })
+                                     path: { [weak self] in self?.now.path })
 
     // MARK: start and stop
 
@@ -517,7 +531,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             // VLESS or Trojan: the tunnel's own client, which says why the
             // server could not be used (not there, its certificate, its answer).
             let a = SocksAuth.random()
-            let c = VlessClient(link: v, auth: a, onError: { [weak self] why in self?.ownServerDownCode(why == "tls" ? "cert" : why) })
+            let c = VlessClient(link: v, auth: a, onError: { [weak self] why in self?.queue.async { self?.ownServerDownCode(why == "tls" ? "cert" : why) } })
             let p = try c.start()
             vlessClient = c
             upstreamLine = OwnServer.engineLine(link, localPort: p, auth: a)
