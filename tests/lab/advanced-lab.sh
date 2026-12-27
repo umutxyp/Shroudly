@@ -57,6 +57,15 @@
 #     with the server's address not left out, the engine's own datagrams to
 #     it are taken by the gate and dropped, never carried round again (the
 #     app's engine names the relay: upstream_relay);
+#   - a plain web server (198.51.100.2, port 80) behind a box that lets a
+#     request through only when its first packet holds the whole Host line
+#     (a cache that cannot put parts together): without the engine it loads,
+#     and with it too, the request going out milder each time it is not
+#     answered; and one that answers "400" to a decoyed request (198.51.100.3)
+#     gets no decoy the next time (issue #183);
+#   - a connection tlsrec grew, with packets lost both ways (the router drops
+#     some at random), the client finishing first and the server answering
+#     after that: every byte arrives, both ways (tests/lab/lab-half.js);
 #   - when the engine stops, none of its firewall rules are left.
 #
 #   sudo env "PATH=$PATH" bash tests/lab/advanced-lab.sh <shroudly-core-adv>
@@ -66,7 +75,7 @@ ENGINE="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="$(mktemp -d)"
 SRV_PID=""; SRV2_PID=""; SRV3_PID=""; UDP_PID=""; UDP2_PID=""; ENG_PID=""; DNS_PID=""; FWD_PID=""; DPI_PID=""
-ECHO_PID=""; OWN_PID=""; MAIN_PID=""; PX_PID=""
+ECHO_PID=""; OWN_PID=""; MAIN_PID=""; PX_PID=""; HALF_PID=""
 FAILS=0
 PUB=198.51.100.2   # the server as seen on the internet
 PRIV=10.77.3.2     # the same server on a private (local network) address
@@ -75,6 +84,7 @@ VOICE=198.51.100.4 # a voice / STUN server, UDP only: no TCP goes there, so the
                    # decoys keep the fixed TTL and reach it, in the order sent
 NETDNS=198.51.100.5 # the network's DNS, which forges every answer
 OWN=198.51.100.6   # the user's own server (SOCKS5 with UDP), past the filter
+HALF=198.51.100.7  # a server that answers once the client has finished
 ECHO_PORT=50010    # a call service's port on $VOICE the network drops datagrams to
 MAIN_PORT=11990    # the app's own engine (the proxy), which knows the server
 FORGED=198.51.100.66
@@ -98,6 +108,7 @@ cleanup() {
   [ -n "$OWN_PID" ] && kill "$OWN_PID" 2>/dev/null
   [ -n "$MAIN_PID" ] && kill "$MAIN_PID" 2>/dev/null
   [ -n "$PX_PID" ] && kill "$PX_PID" 2>/dev/null
+  [ -n "$HALF_PID" ] && kill "$HALF_PID" 2>/dev/null
   ip netns del shlab-r 2>/dev/null; ip netns del shlab-s 2>/dev/null; ip link del shlab-c 2>/dev/null
   rm -rf "$WORK"
 }
@@ -121,6 +132,7 @@ ip -n shlab-s addr add $ALERT/24 dev shlab-s0
 ip -n shlab-s addr add $VOICE/24 dev shlab-s0
 ip -n shlab-s addr add $NETDNS/24 dev shlab-s0
 ip -n shlab-s addr add $OWN/24 dev shlab-s0
+ip -n shlab-s addr add $HALF/24 dev shlab-s0
 ip -n shlab-s link set lo up
 ip -n shlab-s route add default via 198.51.100.1
 ip route add 198.51.100.0/24 via 10.77.1.2
@@ -553,6 +565,63 @@ if [ "${gc:-0}" -le 20 ]; then ok "UDP gate, server not left out: the gate carri
 exec 7>&-
 kill "$MAIN_PID" 2>/dev/null; wait "$MAIN_PID" 2>/dev/null; MAIN_PID=""
 kill "$OWN_PID" "$ECHO_PID" 2>/dev/null; OWN_PID=""; ECHO_PID=""
+
+# ── 12. plain web servers the usual way does not suit (issue #183) ──────────
+# The whole Host line in one packet, or the packet goes nowhere: what a cache
+# that cannot put parts together comes to.
+WEB=(-p tcp -d $PUB --dport 80 -m length --length 61: -m string --algo bm ! --string "Host: www.cdn.lab" -j DROP)
+if ip netns exec shlab-r iptables -A FORWARD "${WEB[@]}"; then
+  AT=$PUB
+  LABEL="whole requests only, no engine: the name loads"; expect_load www.cdn.lab http
+  start_engine on
+  LABEL="whole requests only: the name loads with the engine too"; expect_load www.cdn.lab http
+  LABEL="whole requests only: and again";                          expect_load www.cdn.lab http
+  stop_engine
+  milder=$(stat_of http_milder)
+  if [ "${milder:-0}" -ge 2 ]; then ok "the request went out milder each time (http_milder $milder)"; else bad "http_milder is ${milder:-none}"; fi
+  ip netns exec shlab-r iptables -D FORWARD "${WEB[@]}"
+else
+  ok "whole requests only: skipped, the router has no such match here"
+fi
+# "400" to a request that carried a decoy.
+if ip netns exec shlab-r iptables -t mangle -A PREROUTING -d $ALERT -p tcp --dport 80 -m ttl --ttl-lt 16; then
+  web_decoys() { ip netns exec shlab-r iptables-save -c -t mangle | grep -F -- "-d $ALERT/32 " | grep -F -- "--dport 80 " | sed -n 's/^\[\([0-9][0-9]*\):.*/\1/p' | head -1; }
+  start_engine on
+  AT=$ALERT
+  w0=$(web_decoys)
+  LABEL="400 server: the first request is refused"; expect_fail www.allowed.lab http 3000
+  w1=$(web_decoys)
+  if [ "$w1" -gt "$w0" ]; then ok "the first request carried a decoy ($w0 -> $w1)"; else bad "no decoy on the first request ($w0 -> $w1)"; fi
+  LABEL="400 server: the next one too"; expect_fail www.allowed.lab http 3000
+  w2=$(web_decoys)
+  if [ "$w2" -eq "$w1" ]; then ok "the next request to that server carried no decoy ($w1 -> $w2)"; else bad "the next request still carried a decoy ($w1 -> $w2)"; fi
+  AT=$PUB
+  LABEL="400 server: another one loads as before"; expect_load www.allowed.lab http
+  stop_engine
+  hurt=$(stat_of decoy_hurt)
+  if [ "${hurt:-0}" -ge 1 ]; then ok "decoy_hurt is $hurt"; else bad "decoy_hurt is ${hurt:-none}"; fi
+else
+  ok "400 server: skipped, the router cannot count decoys (no ttl match)"
+fi
+
+# ── 13. a grown connection, packets lost, closed one side at a time (#183) ──
+ip netns exec shlab-s node "$HERE/lab-half.js" serve $HALF > "$WORK/half.log" 2>&1 &
+HALF_PID=$!
+for _ in $(seq 50); do grep -q "lab half" "$WORK/half.log" 2>/dev/null && break; sleep 0.1; done
+LOSSY=0
+if ip netns exec shlab-r iptables -A FORWARD -p tcp -d $HALF -m length --length 200: -m statistic --mode random --probability 0.02 -j DROP \
+  && ip netns exec shlab-r iptables -A FORWARD -p tcp -s $HALF -m length --length 200: -m statistic --mode random --probability 0.02 -j DROP; then LOSSY=1; fi
+half() { node "$HERE/lab-half.js" ask $HALF www.allowed.lab 40000; }
+if out=$(half); then ok "no engine, 2% lost: $out"; else bad "no engine, 2% lost: $out"; fi
+start_engine on --tlsrec 1
+for i in 1 2 3; do
+  if out=$(half); then ok "tlsrec, packets lost (lossy $LOSSY), run $i: $out"; else bad "tlsrec, packets lost (lossy $LOSSY), run $i: $out"; fi
+done
+stop_engine
+ok "at stop: $(grep '"type":"raw_stats"' "$WORK/status.log" | tail -1)"
+two=$(grep -c 'right, records 2' "$WORK/half.log")
+if [ "$two" -ge 3 ]; then ok "those connections had grown (the ClientHello came in two records, $two times)"; else bad "only $two of them had grown: $(tail -4 "$WORK/half.log")"; fi
+kill "$HALF_PID" 2>/dev/null; HALF_PID=""
 
 # ── 8. nothing left behind ──────────────────────────────────────────────────
 left=$( (iptables -t mangle -S 2>/dev/null; nft list ruleset 2>/dev/null) | grep -c -E 'NFQUEUE|queue num|shroudly' )

@@ -8,7 +8,9 @@
  * With "alert", only port 443, answering whatever the client sends first with
  * a plaintext TLS handshake_failure alert and closing, the way a server does
  * when a decoy got into the stream ahead of the real ClientHello.
- *   node tests/lab/lab-server.js <address> alert */
+ *   node tests/lab/lab-server.js <address> alert
+ * and port 80 answering every request with "400 Bad Request", the way a
+ * plain web server does that could not read what the decoy left of it. */
 
 const tls = require('tls');
 const net = require('net');
@@ -39,6 +41,10 @@ if (mode === 'alert') {
     sock.on('error', () => {});
     sock.once('data', () => sock.end(alert));
   }).listen(443, addr, () => console.log(`lab server on ${addr}:443 (TLS alert)`));
+  net.createServer((sock) => {
+    sock.on('error', () => {});
+    sock.once('data', () => sock.end('HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\nConnection: close\r\n\r\n'));
+  }).listen(80, addr);
   return;
 }
 
