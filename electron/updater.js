@@ -185,6 +185,7 @@ const UPDATE_FAILED_ARG = '--update-failed';
  * (scripts/installer.nsh). */
 const INSTALL_STEPS = {
   unpack: 'the download could not be unpacked',
+  damaged: 'the download is not the file the update names',
   signature: 'its signature did not check out',
   replace: 'the app could not be replaced',
   permission: 'administrator permission was not given',
@@ -1379,7 +1380,7 @@ class Updater {
 
   /* The swap script and what it is given (see macSwapScript). */
   _macSwapArgs(relaunch) {
-    const { zip, dir, version } = this.macDownload;
+    const { zip, dir, version, sha512 } = this.macDownload;
     const script = path.join(dir, 'install.sh');
     fs.writeFileSync(script, macSwapScript());
     let uid = '';
@@ -1387,7 +1388,8 @@ class Updater {
     // The program to wait for: the Tauri build's shell (whose pid it gives
     // the Node part), which holds the one-copy lock until it is gone.
     const pid = Number(process.env.SHROUDLY_SHELL_PID) || process.pid;
-    return [script, String(pid), zip, dir, this._macBundle(), relaunch ? '1' : '0', path.join(this.dir, 'failed'), version, uid];
+    return [script, String(pid), zip, dir, this._macBundle(), relaunch ? '1' : '0', path.join(this.dir, 'failed'), version, uid,
+      sha512 ? Buffer.from(sha512, 'base64').toString('hex') : ''];
   }
 
   _macSwapOnExit(relaunch = true) {
@@ -1398,10 +1400,13 @@ class Updater {
   /* The same script, run as root once an administrator's password is given
    * (one macOS dialog, saying what it is for). It waits in the background
    * for Shroudly to quit; osascript returns as soon as it is on its way, and
-   * fails when the password is refused or the dialog dismissed. */
+   * fails when the password is refused or the dialog dismissed. The script's
+   * own text is what root is given, not the file with it: that one is in the
+   * user's folder, where any of the user's programs could write another. */
   async _macSwapAsAdmin() {
     const q = (a) => `'${String(a).replace(/'/g, "'\\''")}'`;
-    const shell = `/bin/sh ${this._macSwapArgs(true).map(q).join(' ')} </dev/null >/dev/null 2>&1 &`;
+    const [, ...args] = this._macSwapArgs(true);
+    const shell = `/bin/sh -c ${[macSwapScript(), 'shroudly-update', ...args].map(q).join(' ')} </dev/null >/dev/null 2>&1 &`;
     const SystemProxy = require('./system-proxy');
     await this.osascript(['-e', SystemProxy._appleScriptAdmin(shell, true, this.adminPrompt(this.state.version))]);
   }
@@ -1410,30 +1415,46 @@ class Updater {
 /* The script that swaps the app bundle once Shroudly has quit:
  *   $1 Shroudly's pid  $2 the zip  $3 its folder  $4 the .app  $5 1: open it afterwards
  *   $6 where to note a failure  $7 the version  $8 the user's uid
+ *   $9 the zip's SHA-512, in hex (none: not looked at)
  * Whatever fails, the app that was there stays, and is opened again when the
  * update was to open it: before, a zip that would not unpack or a signature
  * that did not check out ended the script with Shroudly closed for good, and
  * protection off. The failure is noted for the next start (_readFailedNote).
  * The app is opened in the background (open -g), never over a full-screen
  * game or film, and as the user even when the script runs as root (the
- * administrator's install, _macSwapAsAdmin). The tools are passed in for the
- * tests. */
+ * administrator's install, _macSwapAsAdmin). As root it works in a folder of
+ * root's own, on a copy of the zip: what is checked there is what is put in
+ * place, whatever is done to the user's folder meanwhile; and what it writes
+ * or deletes in the user's folder, it does as the user. The zip's checksum is
+ * looked at once more, here: at a quit there was no time for it before. The
+ * tools are passed in for the tests. */
 function macSwapScript({ ditto = '/usr/bin/ditto', codesign = '/usr/bin/codesign', xattr = '/usr/bin/xattr', open = '/usr/bin/open' } = {}) {
   return `#!/bin/sh
 # Wait for Shroudly to exit, then replace the app bundle with the verified update.
-PID="$1"; ZIP="$2"; DIR="$3"; APP="$4"; REOPEN="$5"; NOTE="$6"; VERSION="$7"; OWNER="$8"
-X="$DIR/x"
+PID="$1"; ZIP="$2"; DIR="$3"; APP="$4"; REOPEN="$5"; NOTE="$6"; VERSION="$7"; OWNER="$8"; SHA="$9"
+X="$DIR/x"; OWN=""
 as_user() {
   if [ -n "$OWNER" ] && [ "$(id -u)" = 0 ] && [ "$OWNER" != 0 ]; then /bin/launchctl asuser "$OWNER" /usr/bin/sudo -u "#$OWNER" "$@"; else "$@"; fi
 }
 fail() {
-  echo "$VERSION $1" > "$NOTE"
-  [ -n "$OWNER" ] && chown "$OWNER" "$NOTE" 2>/dev/null
-  rm -rf "$DIR"
+  as_user /bin/sh -c 'echo "$1" > "$2"' sh "$VERSION $1" "$NOTE"
+  [ -n "$OWN" ] && rm -rf "$OWN"
+  as_user rm -rf "$DIR"
   [ "$REOPEN" = 1 ] && as_user ${open} -g "$APP" --args ${UPDATE_FAILED_ARG}
   exit 1
 }
 while kill -0 "$PID" 2>/dev/null; do sleep 0.3; done
+if [ "$(id -u)" = 0 ]; then
+  OWN=$(/usr/bin/mktemp -d /private/var/root/shroudly-update.XXXXXXXX) || { OWN=""; fail unpack; }
+  cp "$ZIP" "$OWN/update.zip" || fail unpack
+  ZIP="$OWN/update.zip"; X="$OWN/x"
+fi
+if [ -n "$SHA" ]; then
+  GOT=$(/usr/bin/shasum -a 512 "$ZIP" 2>/dev/null | cut -c1-128)
+  [ -n "$GOT" ] || GOT=$(/usr/bin/openssl dgst -sha512 -r "$ZIP" 2>/dev/null | cut -c1-128)
+  if [ ! -f "$ZIP" ]; then fail unpack; fi
+  if [ -n "$GOT" ] && [ "$GOT" != "$SHA" ]; then fail damaged; fi
+fi
 rm -rf "$X"; mkdir -p "$X" || fail unpack
 ${ditto} -x -k "$ZIP" "$X" || fail unpack
 NEW=$(ls -d "$X"/*.app 2>/dev/null | head -n 1)
@@ -1444,8 +1465,9 @@ mv "$APP" "$APP.old" || fail replace
 if ! mv "$NEW" "$APP"; then mv "$APP.old" "$APP"; fail replace; fi
 rm -rf "$APP.old"
 ${xattr} -dr com.apple.quarantine "$APP" 2>/dev/null
+[ -n "$OWN" ] && rm -rf "$OWN"
 [ "$REOPEN" = 1 ] && as_user ${open} -g "$APP" --args --updated
-rm -rf "$DIR"
+as_user rm -rf "$DIR"
 `;
 }
 

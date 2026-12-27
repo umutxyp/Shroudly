@@ -125,6 +125,30 @@ check_app "$APP" "swapped app"
 codesign --verify --deep --strict "$APP" || fail "the swapped app's signature"
 ok "the updater's swap script put the Tauri build in the old app's place"
 
+# The same with an administrator's rights, as an app in a folder the user
+# cannot write to is updated (updater.js _macSwapAsAdmin: the script given as a
+# text, run as root). It works in root's own folder and leaves nothing there.
+if sudo -n true 2>/dev/null; then
+  mkdir -p "$T/admin/Applications" "$T/admin/dl"; ditto -x -k "$T/dl/old.zip" "$T/admin/Applications"
+  cp "$ZIP" "$T/admin/dl/update.zip"; ADMIN="$T/admin/Applications/Shroudly.app"
+  SWAP="$(node -e '
+const Module = require("module"); const load = Module._load;
+Module._load = function (r, ...a) { return r === "electron" ? { app: { getVersion: () => "0.0.0", getPath: () => "/tmp", on() {}, once() {} } } : load.call(this, r, ...a); };
+process.stdout.write(require(process.argv[1]).macSwapScript());
+' "$ROOT/electron/updater.js")"
+  SUM="$(shasum -a 512 "$ZIP" | cut -c1-128)"
+  sudo -n /bin/sh -c "$SWAP" shroudly-update 999999 "$T/admin/dl/update.zip" "$T/admin/dl" "$ADMIN" 0 "$T/admin/failed" "new" "$(id -u)" "$SUM" || fail "the swap script as root failed: $(cat "$T/admin/failed" 2>/dev/null)"
+  [ ! -e "$T/admin/failed" ] && [ ! -e "$T/admin/dl" ] && [ ! -e "$ADMIN.old" ] || fail "the swap script as root left something behind"
+  [ -z "$(sudo -n find /private/var/root -maxdepth 1 -name 'shroudly-update.*' 2>/dev/null)" ] || fail "the swap script as root left its folder"
+  codesign --verify --deep --strict "$ADMIN" || fail "the app swapped as root: its signature"
+  # Another file than the one named: the app stays, and the user's note says so.
+  mkdir -p "$T/admin/dl"; cp "$ZIP" "$T/admin/dl/update.zip"; echo x >> "$T/admin/dl/update.zip"
+  sudo -n /bin/sh -c "$SWAP" shroudly-update 999999 "$T/admin/dl/update.zip" "$T/admin/dl" "$ADMIN" 0 "$T/admin/failed" "new" "$(id -u)" "$SUM" && fail "a changed zip was installed as root"
+  [ "$(cat "$T/admin/failed")" = "new damaged" ] && [ -O "$T/admin/failed" ] && codesign --verify --deep --strict "$ADMIN" || fail "a changed zip as root: $(cat "$T/admin/failed" 2>/dev/null)"
+  sudo -n rm -rf "$T/admin"
+  ok "the same as root: in a folder of root's own, and a changed zip is not installed"
+fi
+
 # It starts, on this processor, as a computer starts it.
 SHROUDLY_TAURI_BIN="$APP/Contents/MacOS/Shroudly" node "$ROOT/tests/e2e/tauri.test.js" || {
   echo "--- the swapped app as it is now ---"
