@@ -177,6 +177,13 @@ function myIp() {
   return '127.0.0.1';
 }
 
+/* A text (or null) as it is written into a program: JSON, without the few
+ * characters that are plain in JSON and mean something in code. */
+function asCode(x) {
+  return JSON.stringify(x === undefined ? null : x)
+    .replace(/[<>\u0000-\u001f\u007f\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+}
+
 const pacCache = new Map();   // url → { at, fn }
 async function pacFunction(url, fetchDirect) {
   const c = pacCache.get(url);
@@ -195,15 +202,14 @@ async function pacFunction(url, fetchDirect) {
     try { v = vm.runInContext(code, ctx, { timeout: 1000 }); } catch { throw new Error('the proxy file (PAC) could not be run'); }
     return typeof v === 'string' ? v : '';
   };
-  run(`${PAC_LIB}${PAC_HOST}__ip = ${JSON.stringify(myIp())};`);
+  run(`${PAC_LIB}${PAC_HOST}__ip = ${asCode(myIp())};`);
   run(text);
   const resolved = new Map();
   const fn = async (u, host) => {
     if (!netmod.isIP(host) && !resolved.has(host)) {
       resolved.set(host, await new Promise((r) => dns.lookup(host, { family: 4 }, (e, a) => r(e ? null : a))));
     }
-    const s = (x) => JSON.stringify(x === undefined ? null : x);
-    return run(`__ip = ${s(myIp())}; __dns[${s(String(host))}] = ${s(resolved.get(host))}; (function (r) { return typeof r === 'string' ? r : ''; })(FindProxyForURL(${s(String(u))}, ${s(String(host))}))`).slice(0, 4096) || 'DIRECT';
+    return run(`__ip = ${asCode(myIp())}; __dns[${asCode(String(host))}] = ${asCode(resolved.get(host))}; (function (r) { return typeof r === 'string' ? r : ''; })(FindProxyForURL(${asCode(String(u))}, ${asCode(String(host))}))`).slice(0, 4096) || 'DIRECT';
   };
   pacCache.set(url, { at: Date.now(), fn });
   return fn;

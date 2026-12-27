@@ -83,7 +83,7 @@ const reach = async (P, host, port, o) => {
     const raw = await H.socks(P, '127.0.0.1', sp);
     const hello = await new Promise((resolve) => {
       const keep = net.createServer((c) => { c.once('data', (d) => { resolve(d); c.destroy(); }); c.on('error', () => {}); });
-      keep.listen(0, '127.0.0.1', () => { tls.connect({ port: keep.address().port, host: '127.0.0.1', servername: 'abcdefgh.example', rejectUnauthorized: false }).on('error', () => {}); });
+      keep.listen(0, '127.0.0.1', () => { tls.connect({ port: keep.address().port, host: '127.0.0.1', servername: 'abcdefgh.example' }).on('error', () => {}); });
       setTimeout(() => keep.close(), 1000);
     });
     const at = hello.indexOf('abcdefgh.example');

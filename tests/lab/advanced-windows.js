@@ -528,10 +528,13 @@ async function loadAll(label) {
       const t0 = Date.now();
       dnsNode.lookup(name, { family: 4 }, (e, a) => {
         if (e) { res({ why: e.code }); return; }
-        const s = require('tls').connect({ host: a, port: 443, servername: name, rejectUnauthorized: false });
+        const s = require('tls').connect({ host: a, port: 443, servername: name });
         const end = (o) => { s.destroy(); res(o); };
         s.on('secureConnect', () => end({ ok: true, ms: Date.now() - t0 }));
-        s.on('error', (x) => end({ why: x.code || x.message }));
+        // Its certificate came and is of an authority Node does not know
+        // (Windows Update's is Microsoft's own): it answered, which is all
+        // that is asked here.
+        s.on('error', (x) => end(/CERT|UNABLE_TO_/.test(x.code || '') ? { ok: true, ms: Date.now() - t0 } : { why: x.code || x.message }));
         s.setTimeout(6000, () => end({ why: 'no answer in 6 s' }));
       });
     });
