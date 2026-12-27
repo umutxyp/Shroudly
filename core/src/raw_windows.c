@@ -553,7 +553,7 @@ static void *grow_loop(void *arg) {
     p_Send(h, pkt, len, &s, &addr);
   }
   free(pkt);
-  p_Close(h);
+  if (p_Shutdown) p_Close(h);   /* without it, grow_drop_locked closed it already */
   InterlockedDecrement(&g_grow_threads);
   return NULL;
 }
@@ -690,7 +690,8 @@ static void grow_down(void) {
  * choice, left as they are). With tlsrec, not on a connection whose record
  * already grew (a resend of its first segment): the stronger way would leave
  * it out of step with the translation table; it is grown the same way again. */
-static int strong_fits(const proto_info *pi, int dport, const uint8_t *pkt, int ihl) {
+static int strong_fits(const proto_info *pi, int dport, const uint8_t *pkt, int len, int ihl) {
+  if (len > TCPDPI_WIRE_MAX) return 0;   /* larger than a packet: handle_big */
   if (pi->kind != PROTO_TLS || dport != 443 || g_cfg.desync_mode != RAW_DESYNC_FAKE) return 0;
   if (!g_cfg.tlsrec) return 1;
   const uint8_t *tcp = pkt + ihl;
@@ -1505,9 +1506,16 @@ int raw_windows_start(const raw_config *cfg) {
     /* The client giving up on a handshake whose ClientHello carried a decoy:
      * noted, and the packet goes on. Before a grown connection's numbers are
      * shifted: this goes by the client's own. */
-    if (plen > 0 && pkt[ihl + 2] == (443 >> 8) && pkt[ihl + 3] == (443 & 0xff))
+    if (plen > 0 && pkt[ihl + 2] == (443 >> 8) && pkt[ihl + 3] == (443 & 0xff)) {
       rawscope_decoy_hurt_out(pkt + 16, 4, 443, (uint16_t)((pkt[ihl] << 8) | pkt[ihl + 1]),
                               rd32be(pkt + ihl + 4), pkt + poff, plen, now_ms());
+      /* The rest of a ClientHello, sent again unanswered (rawscope.h). */
+      if (g_cfg.tlsrec == 1) {
+        AcquireSRWLockExclusive(&g_xl_lock);
+        rawscope_rec_sent(pkt + 16, 4, (uint16_t)((pkt[ihl] << 8) | pkt[ihl + 1]), rd32be(pkt + ihl + 4), rd32be(pkt + ihl + 8), now_ms());
+        ReleaseSRWLockExclusive(&g_xl_lock);
+      }
+    }
 
     /* tlsrec: shift a later outbound segment's sequence for a connection whose
      * ClientHello record we grew (the ClientHello itself has no entry yet, so it
@@ -1557,7 +1565,7 @@ int raw_windows_start(const raw_config *cfg) {
         /* A name this network stops in one record goes in two first: the
          * stronger way is one record too. */
         int way = dport == 443 ? rec_way(pkt, ihl, poff, plen, &pi, now) : RAWSCOPE_REC_WHOLE;
-        if (way != RAWSCOPE_REC_STOPPED && strong_fits(&pi, dport, pkt, ihl) &&
+        if (way != RAWSCOPE_REC_STOPPED && strong_fits(&pi, dport, pkt, (int)len, ihl) &&
             rawscope_escalate_first(pkt + 16, 4, dport, sport, seq, decoy, now))
           handled = send_strong(pkt, (int)len, ihl, tcphl, poff, &pi, &addr);
         if (!handled) handled = handle_outbound(pkt, (int)len, ihl, tcphl, poff, &pi, decoy, way, &addr);

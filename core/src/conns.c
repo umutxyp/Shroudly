@@ -18,7 +18,7 @@ typedef struct {
 } host_row;
 
 static host_row g_h[CONNS_HOSTS];
-static struct { int used; int h; sock_t a, b; } g_act[CONNS_ACTIVE];
+static struct { int used; atomic_int h; sock_t a, b; } g_act[CONNS_ACTIVE];
 
 /* What conns_begin hands out is the slot and the start it belongs to: in an
  * app that starts the engine again in the same process, a connection of the
@@ -60,6 +60,15 @@ static void lower(char *out, size_t cap, const char *in) {
   if (i > 0 && out[i - 1] == '.') out[i - 1] = 0;
 }
 
+/* An empty row. The counters one by one: conns_bytes adds to them without
+ * the lock. */
+static void row_clear(host_row *r) {
+  memset(r->host, 0, sizeof(r->host));
+  r->active = r->route = 0;
+  r->conns = r->blocked = 0;
+  atomic_store(&r->up, 0); atomic_store(&r->down, 0); atomic_store(&r->last, 0);
+}
+
 /* The row for host, made if missing (the longest idle row with nothing open
  * makes room). Under the lock. */
 static int row_for(const char *host) {
@@ -71,7 +80,7 @@ static int row_for(const char *host) {
   }
   int r = empty >= 0 ? empty : idle;
   if (r < 0) return -1;
-  memset(&g_h[r], 0, sizeof(g_h[r]));
+  row_clear(&g_h[r]);
   snprintf(g_h[r].host, sizeof(g_h[r].host), "%s", host);
   return r;
 }
@@ -93,12 +102,12 @@ int conns_begin(const char *host) {
 }
 
 void conns_name(int id, const char *host) {
-  int slot = slot_of(id);
-  if (slot < 0 || !host || !host[0]) return;
+  if (id < 0 || !host || !host[0]) return;
   char h[256];
   lower(h, sizeof(h), host);
   mutex_lock(&g_mx);
-  if (g_act[slot].used && strcmp(g_h[g_act[slot].h].host, h) != 0) {
+  int slot = slot_of(id);   /* under the lock: a new start (conns_forget) cannot come in between */
+  if (slot >= 0 && g_act[slot].used && strcmp(g_h[g_act[slot].h].host, h) != 0) {
     int old = g_act[slot].h;
     int r = row_for(h);
     if (r >= 0) {
@@ -115,18 +124,18 @@ void conns_name(int id, const char *host) {
 }
 
 void conns_route(int id, int route) {
-  int slot = slot_of(id);
-  if (slot < 0) return;
+  if (id < 0) return;
   mutex_lock(&g_mx);
-  if (g_act[slot].used) g_h[g_act[slot].h].route = route;
+  int slot = slot_of(id);
+  if (slot >= 0 && g_act[slot].used) g_h[g_act[slot].h].route = route;
   mutex_unlock(&g_mx);
 }
 
 void conns_sockets(int id, sock_t a, sock_t b) {
-  int slot = slot_of(id);
-  if (slot < 0) return;
+  if (id < 0) return;
   mutex_lock(&g_mx);
-  if (g_act[slot].used) { g_act[slot].a = a; g_act[slot].b = b; }
+  int slot = slot_of(id);
+  if (slot >= 0 && g_act[slot].used) { g_act[slot].a = a; g_act[slot].b = b; }
   mutex_unlock(&g_mx);
 }
 
@@ -143,10 +152,10 @@ void conns_bytes(int id, uint64_t up, uint64_t down) {
 }
 
 void conns_end(int id) {
-  int slot = slot_of(id);
-  if (slot < 0) return;
+  if (id < 0) return;
   mutex_lock(&g_mx);
-  if (g_act[slot].used) {
+  int slot = slot_of(id);
+  if (slot >= 0 && g_act[slot].used) {
     host_row *row = &g_h[g_act[slot].h];
     if (row->active > 0) row->active--;
     row->last = now_ms();
@@ -378,7 +387,7 @@ int conns_tor(const char *host) {
 int conns_tor_add(const char *host) {
   while (host && *host == ' ') host++;
   if (host && strchr(host, '/')) {
-    unsigned char net[16];
+    unsigned char net[16] = { 0 };
     int fam = 0, bits = 0;
     if (range_of(host, net, &fam, &bits) != 0) return -1;
     if (!atomic_load(&g_ready)) conns_init();
@@ -531,7 +540,7 @@ void conns_emit(void) {
     h[o] = 0;
     int blocked = 0;
     for (int i = 0; i < g_nblock && !blocked; i++) if (under(r->host, g_block[i])) blocked = 1;
-    int tor = list_has(g_tor, g_ntor, r->host);
+    int tor = list_has(g_tor, g_ntor, r->host) || ranges_have(r->host);
     engine_printf("{\"type\":\"conn\",\"host\":\"%s\",\"active\":%d,\"conns\":%llu,\"up\":%llu,\"down\":%llu,"
                   "\"route\":\"%s\",\"blocked\":%d,\"refused\":%llu,\"ago\":%llu,\"tor\":%d}\n",
                   h, r->active, (unsigned long long)r->conns, (unsigned long long)atomic_load(&r->up),
@@ -556,8 +565,9 @@ void conns_emit(void) {
 void conns_forget(void) {
   if (!atomic_load(&g_ready)) return;
   mutex_lock(&g_mx);
-  memset(g_h, 0, sizeof(g_h));
-  memset(g_act, 0, sizeof(g_act));
+  /* One field at a time: conns_bytes adds to these without the lock. */
+  for (int i = 0; i < CONNS_HOSTS; i++) row_clear(&g_h[i]);
+  for (int i = 0; i < CONNS_ACTIVE; i++) { g_act[i].used = 0; atomic_store(&g_act[i].h, 0); }
   memset(g_ads, 0, sizeof(g_ads));
   atomic_store(&g_run_no, (atomic_load(&g_run_no) + 1) % CONNS_RUNS);
   for (int i = 0; i < CONNS_ACTIVE; i++) g_act[i].a = g_act[i].b = SOCK_INVALID;

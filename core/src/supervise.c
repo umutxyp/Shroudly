@@ -96,6 +96,9 @@ static int parent_alive(long pid) {
   CloseHandle(h);
   return r == WAIT_TIMEOUT;
 #else
+  /* 0 and -1 are groups of processes to kill(), and always "alive": a number
+   * too large for a process id must not become one of them. */
+  if (pid <= 0 || (long)(pid_t)pid != pid || (pid_t)pid <= 0) return 0;
   return kill((pid_t)pid, 0) == 0 || errno == EPERM;
 #endif
 }

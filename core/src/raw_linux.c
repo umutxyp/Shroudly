@@ -868,7 +868,8 @@ static int decoy_ttl_for(uint32_t daddr) {
  * choice, left as they are). With tlsrec, not on a connection whose record
  * already grew (a resend of its first segment): the stronger way would leave
  * it out of step with the translation table; it is grown the same way again. */
-static int strong_fits(const proto_info *pi, int dport, const struct iphdr *ip, const struct tcphdr *tcp) {
+static int strong_fits(const proto_info *pi, int dport, const struct iphdr *ip, const struct tcphdr *tcp, int plen) {
+  if (ip->ihl * 4 + tcp->doff * 4 + plen > TCPDPI_WIRE_MAX) return 0;   /* larger than a packet */
   if (pi->kind != PROTO_TLS || dport != 443 || g_cfg.desync_mode != RAW_DESYNC_FAKE) return 0;
   return !g_cfg.tlsrec || !tcpdpi_xlate_has(ip->saddr, ip->daddr, tcp->source, tcp->dest);
 }
@@ -1284,9 +1285,13 @@ static uint32_t judge(const nfq_packet *q) {
     /* The client giving up on a handshake whose ClientHello carried a decoy:
      * noted, and the packet goes on. Before a grown connection's numbers are
      * shifted: this goes by the client's own. */
-    if (dport == 443 && len > iphl + tcphl)
+    if (dport == 443 && len > iphl + tcphl) {
       rawscope_decoy_hurt_out((const uint8_t *)&ip->daddr, 4, (uint16_t)dport, (uint16_t)sport,
                               ntohl(tcp->seq), pkt + iphl + tcphl, len - iphl - tcphl, now_ms());
+      /* The rest of a ClientHello, sent again unanswered (rawscope.h). */
+      if (g_cfg.tlsrec == 1)
+        rawscope_rec_sent((const uint8_t *)&ip->daddr, 4, (uint16_t)sport, ntohl(tcp->seq), ntohl(tcp->ack_seq), now_ms());
+    }
 
     /* tlsrec: a later outbound segment on a connection whose ClientHello record
      * we grew sits five behind what the server expects; shift its sequence (and
@@ -1344,7 +1349,7 @@ static uint32_t judge(const nfq_packet *q) {
     /* A name this network stops in one record goes in two first: the stronger
      * way is one record too. */
     int way = dport == 443 ? rec_way(ip, tcp, pkt + poff, plen, &pi, now) : RAWSCOPE_REC_WHOLE;
-    if (way != RAWSCOPE_REC_STOPPED && strong_fits(&pi, dport, ip, tcp) &&
+    if (way != RAWSCOPE_REC_STOPPED && strong_fits(&pi, dport, ip, tcp, plen) &&
         rawscope_escalate_first((const uint8_t *)&ip->daddr, 4, (uint16_t)dport, (uint16_t)sport,
                                 seq, decoy, now) &&
         send_strong(ip, tcp, pkt + poff, plen, &pi))

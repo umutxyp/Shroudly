@@ -734,6 +734,31 @@ static void test_record(void) {
   CHECK(WAY(a, 42010, 50, "silent.example", T + 900) == RAWSCOPE_REC_WHOLE);
   CHECK(WAY(a, 42012, 70, "silent.example", T + 1000) == RAWSCOPE_REC_STOPPED);
 
+  /* A ClientHello of two segments, the first of which gets through (a filter
+   * that puts the stream together stops the one that completes the record):
+   * the second one, three times with nothing said, is the same word. */
+  CHECK(WAY(a, 42020, 100, "reasm.example", T) == RAWSCOPE_REC_WHOLE);
+  rawscope_rec_sent(a, 4, 42020, 100, 5100, T);            /* its first segment: not counted here */
+  rawscope_rec_sent(a, 4, 42020, 100 + 1448, 5100, T);
+  rawscope_rec_sent(a, 4, 42020, 100 + 1448, 5100, T + 210);
+  CHECK(WAY(a, 42021, 200, "reasm.example", T + 300) == RAWSCOPE_REC_WHOLE);
+  rawscope_rec_sent(b, 4, 42020, 100 + 1448, 5100, T + 400);   /* another server, another port */
+  rawscope_rec_sent(a, 4, 42029, 100 + 1448, 5100, T + 400);
+  CHECK(WAY(a, 42022, 300, "reasm.example", T + 500) == RAWSCOPE_REC_WHOLE);
+  rawscope_rec_sent(a, 4, 42020, 100 + 1448, 5100, T + 640);
+  CHECK(WAY(a, 42023, 400, "reasm.example", T + 700) == RAWSCOPE_REC_STOPPED);
+  /* ... one that two records do not get past the filter either: one again,
+   * and the stronger way is open to it. */
+  rawscope_rec_cut(a, 4, 42023, 1, T + 700);
+  for (int i = 0; i < 3; i++) rawscope_rec_sent(a, 4, 42023, 400 + 1448, 5400, T + 710 + (uint64_t)i * 300);
+  CHECK(WAY(a, 42024, 500, "reasm.example", T + 1700) == RAWSCOPE_REC_WHOLE);
+  /* Different segments, or the same one after the server spoke, say nothing. */
+  CHECK(WAY(a, 42030, 100, "busy.example", T) == RAWSCOPE_REC_WHOLE);
+  for (int i = 0; i < 9; i++) rawscope_rec_sent(a, 4, 42030, 100 + 1000 * (uint32_t)(i + 1), 5100, T + (uint64_t)i);
+  CHECK(WAY(a, 42031, 100, "busy.example", T + 10) == RAWSCOPE_REC_WHOLE);
+  for (int i = 0; i < 5; i++) rawscope_rec_sent(a, 4, 42031, 700, 5100 + 1400, T + 300 * (uint64_t)(i + 1));
+  CHECK(WAY(a, 42032, 100, "busy.example", T + 2000) == RAWSCOPE_REC_WHOLE);
+
   /* Two records the server answers: kept, for 12 hours after the last time. */
   rawscope_rec_cut(a, 4, 42012, 1, T + 1000);
   rawscope_rec_back(a, 4, 42012, 70 + 517, NULL, 0, 0, T + 1040);

@@ -244,8 +244,11 @@ int  rawscope_escalate_lines(const char *buf, int len);
  *   - one of the services networks block (families.h), from its first
  *     connection on;
  *   - a name this network was seen to stop: a reset before any answer
- *     (rawscope_rec_reset), or the same ClientHello sent three times
- *     unanswered. Its next connections go in two records, before the
+ *     (rawscope_rec_reset), or the same part of a ClientHello sent three
+ *     times unanswered. Not only its first segment: a browser's takes two,
+ *     and a filter that puts the stream back together lets the first one
+ *     through (the server acknowledges it) and stops the one that completes
+ *     the name's record. Its next connections go in two records, before the
  *     stronger way is tried.
  * Any other name keeps its one record, with the decoy and the TCP cut as
  * ever. A name whose two records come to nothing (an alert to a hello
@@ -278,6 +281,11 @@ int  rawscope_rec_listed(const char *name);
  * got no answer is noticed, and this one's own third send. */
 int  rawscope_rec_way(const uint8_t *raddr, int alen, uint16_t lport, uint32_t seq, uint32_t ack,
                       uint32_t end, const char *name, uint64_t now_ms);
+/* Any segment with data the client sends to port 443, with its own numbers
+ * (before any shift): the later parts of a ClientHello, sent again and again
+ * while the server has said nothing (ack is still the one the first part
+ * went out with), are the word on it as the first part is. */
+void rawscope_rec_sent(const uint8_t *raddr, int alen, uint16_t lport, uint32_t seq, uint32_t ack, uint64_t now_ms);
 /* That ClientHello's record went in two (decoy: a decoy went ahead of it). */
 void rawscope_rec_cut(const uint8_t *raddr, int alen, uint16_t lport, int decoy, uint64_t now_ms);
 /* It was sent again, in two as before. */

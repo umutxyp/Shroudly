@@ -494,6 +494,8 @@ typedef struct {
   int sent;          /* how many times it went out */
   int cut, decoy;    /* in two records; a decoy ahead */
   int acked;         /* the server has all of it */
+  uint32_t late;     /* the segment after the first that went out last ... */
+  int lates;         /* ... and how many times it has */
 } rec_flow;
 static rec_name g_rec[RAWSCOPE_REC_CAP];
 static rec_flow g_recf[RAWSCOPE_REC_FLOWS];
@@ -618,6 +620,20 @@ int rawscope_rec_way(const uint8_t *raddr, int alen, uint16_t lport, uint32_t se
   const rec_name *e = rec_find(key, now_ms);
   if (e) return e->stopped ? RAWSCOPE_REC_STOPPED : e->split ? RAWSCOPE_REC_LISTED : RAWSCOPE_REC_WHOLE;
   return rawscope_rec_listed(name) ? RAWSCOPE_REC_LISTED : RAWSCOPE_REC_WHOLE;
+}
+
+void rawscope_rec_sent(const uint8_t *raddr, int alen, uint16_t lport, uint32_t seq, uint32_t ack, uint64_t now_ms) {
+  rec_flow *f = recf_find(raddr, alen, lport, now_ms);
+  if (!f || seq == f->seq) return;       /* the first segment: rawscope_rec_way, _again */
+  if (ack != f->ack) {
+    /* The server has said something: over for a whole one; how two records
+     * went is told by what it said (rawscope_rec_back). */
+    if (!f->cut) f->used = 0;
+    return;
+  }
+  f->t = now_ms;
+  if (!f->lates || f->late != seq) { f->late = seq; f->lates = 1; return; }
+  if (++f->lates == 3) { if (f->cut) rec_refused(f->key, now_ms); else rec_needed(f->key, now_ms); }
 }
 
 void rawscope_rec_cut(const uint8_t *raddr, int alen, uint16_t lport, int decoy, uint64_t now_ms) {

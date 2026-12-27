@@ -273,7 +273,7 @@ int engine_main(int argc, char **argv, FILE *in, FILE *out, int embedded) {
 #if defined(SHROUDLY_RAW)
     else if (!strcmp(argv[i], "--drop-rst") && i+1<argc) g_drop_rst = atoi(argv[++i]) ? 1 : 0;
     else if (!strcmp(argv[i], "--autottl") && i+1<argc) g_autottl = atoi(argv[++i]) ? 1 : 0;
-    else if (!strcmp(argv[i], "--seqovl") && i+1<argc) g_seqovl = atoi(argv[++i]);
+    else if (!strcmp(argv[i], "--seqovl") && i+1<argc) { int v = atoi(argv[++i]); g_seqovl = v < 0 ? 0 : v > 1460 ? 1460 : v; }
     else if (!strcmp(argv[i], "--split") && i+1<argc) g_split = parse_split_mode(argv[++i]);
     else if (!strcmp(argv[i], "--desync-mode") && i+1<argc) g_desync_mode = parse_desync_mode(argv[++i]);
     else if (!strcmp(argv[i], "--seqovl-pattern") && i+1<argc) g_seqovl_pat = (int)strtol(argv[++i], NULL, 16) & 0xff;
