@@ -2636,6 +2636,9 @@ static void relay(sock_t a, sock_t b, cut_watch *cw) {
     ok_put(cw->host);
     if (cw->has_peer4) { front_put(cw->host, cw->peer4); kin_put(cw->host, cw->peer4); }
   }
+  /* The caller closes the server's side next, and its number may be another
+   * connection's a moment later: nothing may be shut by it from here on. */
+  conns_sockets(t_conn, a, SOCK_INVALID);
   free(buf);
 }
 
@@ -6153,11 +6156,16 @@ static int via_fallback(sock_t client, socks_req *rq, const char *again) {
  * Now a request without a body keeps its server connection: the engine reads
  * each answer to its end (Content-Length, chunks, or nothing at all for HEAD,
  * 204 and 304) and hands the client's next request for the same site to the
- * same connection, with the technique the first one went out with. Anything
- * it cannot follow like that (a request with a body, one for another site,
- * the server closing in between) is handed back to the engine as a new
- * connection of its own (http_ka_handoff), so nothing changes for it. */
+ * same connection, with the technique the first one went out with. A request
+ * it cannot follow like that (one with a body, one for another site) is left
+ * unread, and the client's connection starts over with it (handle), the old
+ * server connection closed: a browser that keeps one connection to its proxy
+ * for every plain site it visits goes on like that for hours. Up to 2.7.20
+ * each such change opened a connection of the engine to itself, inside the
+ * one before, all kept open to the end. That way (http_ka_handoff) is left
+ * for what was read already: the server closing as a request went out. */
 #define KA_IDLE_MS   120000   /* the client's next request, at most this long */
+#define KA_HEAD_MS   3000     /* ... and the rest of its head, once it began */
 #define KA_REPLY_MS  300000   /* a server that says nothing for this long is gone */
 
 /* watch: the other side, which leaving ends the wait (a download the user
@@ -6328,9 +6336,29 @@ static int ka_reply(kbuf *S, sock_t client, int head_req) {
   }
 }
 
-/* A request this connection cannot carry: the engine takes it as a new
- * connection of its own, through its own port, and this one only passes the
- * bytes on from here. */
+/* The client's next request, looked at but left where it is: its head's
+ * length, 0 when the client left or sent nothing, -1 when no whole head came
+ * (some systems show only the first piece of what is there): b then holds the
+ * *got bytes there were. */
+static int ka_peek_head(sock_t c, uint8_t *b, int cap, int *got) {
+  *got = 0;
+  if (sock_wait_readable(c, KA_IDLE_MS) != 1) return 0;
+  uint64_t t0 = now_ms();
+  for (;;) {
+    int n = recv(c, (char *)b, cap, MSG_PEEK);
+    if (n <= 0) return 0;
+    *got = n;
+    kbuf k = { c, b, n, 0, cap, SOCK_INVALID };
+    int hl = kb_head_len(&k);
+    if (hl) return hl;
+    if (n >= cap || age_ms(now_ms(), t0) > KA_HEAD_MS) return -1;
+    sleep_ms(10);
+  }
+}
+
+/* A request this connection cannot carry, its bytes read already: the engine
+ * takes it as a new connection of its own, through its own port, and this one
+ * only passes the bytes on from here. */
 static void http_ka_handoff(sock_t client, const uint8_t *a, int an, const uint8_t *b, int bn) {
   struct sockaddr_in sa; socklen_t sl = sizeof(sa);
   memset(&sa, 0, sizeof(sa));
@@ -6347,13 +6375,15 @@ static void http_ka_handoff(sock_t client, const uint8_t *a, int an, const uint8
 /* After the first answer (whose start, rlen bytes, is in rbuf): the client's
  * next requests on the same connection (see "plain http:// requests on one
  * server connection"). first is the request that went out, for whether it
- * was a HEAD. */
-static void http_keepalive(sock_t client, sock_t up, int fam, int cand, const uint8_t *first, int flen,
-                           uint8_t *rbuf, int rlen, const char *host, uint16_t port) {
+ * was a HEAD. 1: the client's next request waits unread, for a connection of
+ * its own; 0: this one is over. */
+static int http_keepalive(sock_t client, sock_t up, int fam, int cand, const uint8_t *first, int flen,
+                          uint8_t *rbuf, int rlen, const char *host, uint16_t port) {
   kbuf S = { up, (uint8_t *)malloc(RELAY_BUF), 0, 0, RELAY_BUF, client };
-  kbuf C = { client, (uint8_t *)malloc(HTTP_HEAD_MAX + 1), 0, 0, HTTP_HEAD_MAX, SOCK_INVALID };
+  uint8_t *C = (uint8_t *)malloc(HTTP_HEAD_MAX + 1);
   char *out = (char *)malloc(HTTP_HEAD_MAX + 512);
-  if (!S.b || !C.b || !out) goto end;
+  int next = 0;
+  if (!S.b || !C || !out) goto end;
   if (rlen > 0) { memcpy(S.b, rbuf, (size_t)rlen); S.len = rlen; }
   int head_req = flen >= 5 && memcmp(first, "HEAD ", 5) == 0;
   conns_sockets(t_conn, client, up);
@@ -6367,11 +6397,13 @@ static void http_keepalive(sock_t client, sock_t up, int fam, int cand, const ui
     }
     if (r != 0) break;
     /* The client's next request. */
-    int hl;
-    while ((hl = kb_head_len(&C)) == 0) {
-      if (C.len - C.off >= C.cap || kb_fill(&C, KA_IDLE_MS) != 1) goto end;
+    int got = 0, hl = ka_peek_head(client, C, HTTP_HEAD_MAX, &got);
+    if (hl == 0) goto end;
+    if (hl < 0) {
+      if (recv_exact(client, C, got) == 0) http_ka_handoff(client, C, got, NULL, 0);
+      goto end;
     }
-    const char *raw = (const char *)C.b + C.off;
+    const char *raw = (const char *)C;
     char h2[sizeof(((socks_req *)0)->host)];
     uint16_t p2 = 0;
     int ka2 = 0;
@@ -6389,36 +6421,36 @@ static void http_keepalive(sock_t client, sock_t up, int fam, int cand, const ui
       proto_inspect((const uint8_t *)out, (size_t)len, &pi);
       if (attempt_send(up, fam, (uint8_t *)out, HTTP_HEAD_MAX + 512, len, &pi, cand) == 0) {
         conns_bytes(t_conn, (uint64_t)len, 0);
-        int hr = len >= 5 && memcmp(out, "HEAD ", 5) == 0;
-        /* Kept until the answer starts, for a server that closed meanwhile. */
-        uint8_t *keep = (uint8_t *)malloc((size_t)hl);
-        if (keep) memcpy(keep, raw, (size_t)hl);
-        C.off += hl;
-        int kl = hl;
-        head_req = hr;
+        head_req = len >= 5 && memcmp(out, "HEAD ", 5) == 0;
+        /* Taken in now, so that the client leaving is seen while the server
+         * thinks; kept in C until the answer starts. */
+        if (recv_exact(client, C, hl) != 0) goto end;
         /* The answer's first bytes, or the server gone: then the request
          * goes the other way, as nothing of it was answered. */
         if (S.off == S.len) {
           int fr = kb_fill(&S, KA_REPLY_MS);
           if (fr != 1) {
-            if (fr == 0 && keep) http_ka_handoff(client, keep, kl, C.b + C.off, C.len - C.off);
-            free(keep);
+            if (fr == 0) { conns_sockets(t_conn, client, SOCK_INVALID); http_ka_handoff(client, C, hl, NULL, 0); }
             goto end;
           }
         }
-        free(keep);
         continue;
       }
     }
-    /* Another site, a body, or not sent: the engine takes it from here. */
-    http_ka_handoff(client, C.b + C.off, C.len - C.off, NULL, 0);
+    /* Another site, a body, or not sent: a connection of its own from here. */
+    next = 1;
     goto end;
   }
 end:
-  free(S.b); free(C.b); free(out);
+  conns_sockets(t_conn, client, SOCK_INVALID);
+  free(S.b); free(C); free(out);
+  return next;
 }
 
-static void handle(sock_t client) {
+/* One request's way (a tunnel's whole life, or a plain http:// proxy
+ * connection as long as it stays with one site). 1: the client's connection
+ * goes on with another request, unread; 0: it is closed. */
+static int handle_one(sock_t client) {
   atomic_fetch_add(&g_stats.conns_total, 1);
   atomic_fetch_add(&g_stats.conns_active, 1);
 
@@ -6433,6 +6465,7 @@ static void handle(sock_t client) {
   int kin = 0;  /* ... at another server of the name's site (see "a site's other servers") */
   int cdn_near = 0; /* ... to a CDN's copy it gives (see "a CDN's nearest copy"); not "near": a macro on Windows */
   dial_info di;
+  int next = 0;
   uint64_t waiting = 0;   /* the first payload went out and is still unanswered */
 
   sock_set_timeouts(client, 30000);
@@ -6826,7 +6859,9 @@ static void handle(sock_t client) {
           cur.s = up; up = SOCK_INVALID;   /* owned by the ladder from here on */
         } else {
           /* Anything the client sent meanwhile belongs in the replay. */
-          while (flen < RELAY_BUF && sock_wait_readable(client, 0) == 1) {
+          /* (A plain request without a body is whole: what follows it is the
+           * next one, for http_keepalive, not a part of this.) */
+          while (!(rq.ver == 2 && rq.ka) && flen < RELAY_BUF && sock_wait_readable(client, 0) == 1) {
             int n = recv(client, (char *)first + flen, RELAY_BUF - flen, 0);
             if (n <= 0) break;
             flen += n;
@@ -7132,7 +7167,7 @@ static void handle(sock_t client) {
   /* How it went out, for the Connections list (Tor is said where it is used). */
   if (used_cand != ATT_PLAIN && used_cand >= 0) conns_route(t_conn, CONN_TECHNIQUE);
   if (rq.ver == 2 && rq.ka && !(watch_tls && cut_key[0]) && raw_done) {
-    http_keepalive(client, up, fam, used_cand, first, flen, rbuf, rlen, rq.host, rq.port);
+    next = http_keepalive(client, up, fam, used_cand, first, flen, rbuf, rlen, rq.host, rq.port);
     goto done;
   }
   if (rlen > 0) {
@@ -7189,7 +7224,13 @@ done:
   if (up != SOCK_INVALID) sock_close(up);
   free(first); free(work); free(rbuf); free(rq.head);
   atomic_fetch_sub(&g_stats.conns_active, 1);
+  if (next && g_running) return 1;
   sock_close_graceful(client);
+  return 0;
+}
+
+static void handle(sock_t client) {
+  while (handle_one(client)) {}
 }
 
 /* The connection's socket travels as the thread's argument itself: nothing

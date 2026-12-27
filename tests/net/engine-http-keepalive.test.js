@@ -113,6 +113,20 @@ async function run(flags) {
   t.ok(back.status === 200 && back.body === 'A GET /back', `... and the first site after it${tag}`);
   const other2 = await req(P, agent, bp, '/b2');
   t.ok(other2.body === 'B GET /b2', `... and the other again${tag}`);
+  // Forty changes later it is still one connection in the engine, not one
+  // inside the other (up to 2.7.20 each change opened one more, to itself).
+  const n0 = a.conns + b.conns, hop = new Set();
+  let hops = 0;
+  for (let i = 0; i < 40; i++) {
+    const [p, n] = i % 2 ? [bp, 'B'] : [ap, 'A'];
+    const r = await req(P, agent, p, `/hop${i}`);
+    hop.add(r.sock);
+    if (r.body === `${n} GET /hop${i}`) hops++;
+  }
+  const mid = await eng.stats();
+  t.ok(hops === 40 && hop.size === 1, `forty changes between two sites on one connection: every answer the right one (${hops}, ${hop.size} connection)${tag}`);
+  t.ok(mid && mid.conns_active <= 2, `... and nothing piles up in the engine (${mid && mid.conns_active} open)${tag}`);
+  t.ok(a.conns + b.conns - n0 === 40, `... each on a server connection of its own (${a.conns + b.conns - n0})${tag}`);
   agent.destroy();
 
   // 4. the server closes between requests
