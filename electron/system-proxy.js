@@ -475,13 +475,17 @@ class SystemProxy {
    * https://) the engine is therefore offered as an HTTP proxy only: it takes
    * CONNECT on its port, which every client on Windows understands (browsers,
    * WinINET, Java, .NET, Qt) and which carries the name, so it is resolved by
-   * Shroudly's DNS. Plain http:// keeps the SOCKS entries, as before: an HTTP
-   * proxy there would be handed whole requests, which the engine does not
-   * serve. */
+   * Shroudly's DNS. Plain http:// the same: since 2.6.45 the engine serves
+   * whole requests too (engine.c, "plain http:// through the HTTP proxy
+   * port"). Until 2.7.20 it kept the SOCKS entries here, so that WinHTTP
+   * programs went around Shroudly for it, and WinINET ones took SOCKS4, which
+   * carries no name: they asked the network's own DNS (issue #183). Any other
+   * scheme keeps them: an HTTP proxy would be asked for it in a way the engine
+   * does not serve (ftp://). */
   pacRoute(port) {
     const proxy = this.pacProxy(port);
     if (this.platform !== 'win32') return `"${proxy}"`;
-    return `(url.substring(0, 6).toLowerCase() === "https:" ? "PROXY 127.0.0.1:${port}" : "${proxy}")`;
+    return `(/^https?:/i.test(url) ? "PROXY 127.0.0.1:${port}" : "${proxy}")`;
   }
 
   pacBody(port) {
