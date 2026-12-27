@@ -272,6 +272,12 @@ async function robloxInstaller(proxy, socksPort) {
   {
     const inst = RobloxApp.parseInstallerPids(`${tasklist}\r\n"RobloxStudioInstaller.exe","6300","Console","1","20,000 K"`);
     t.ok(JSON.stringify(inst) === '{"player":[6100],"studio":[6300]}', "Windows: the player's and Studio's installers, each by its own name");
+    // As browsers and the website name them (#184), and names that only look alike.
+    const row = (n, pid) => `"${n}","${pid}","Console","1","20,000 K"`;
+    const more = RobloxApp.parseInstallerPids([row('RobloxPlayerInstaller (1).exe', 1), row('RobloxPlayerInstaller-7E5P8QVX8P.exe', 2), row('RobloxPlayerInstaller - Kopya.exe', 3),
+      row('robloxplayerinstaller(12).EXE', 4), row('RobloxStudioInstaller (2).exe', 5), row('RobloxPlayerInstallerHelper.exe', 6), row('RobloxPlayerInstaller2.exe', 7),
+      row('RobloxPlayerLauncher.exe', 8), row('My RobloxPlayerInstaller.exe', 9), row('RobloxPlayerBeta.exe', 10)].join('\r\n'), 1);
+    t.ok(JSON.stringify(more) === '{"player":[1,2,3,4],"studio":[5]}', `Windows: an installer downloaded twice, or with the website's mark, is an installer too (${JSON.stringify(more)})`);
   }
   {
     // Only this user's session: another user's Roblox on the same PC (fast
@@ -333,6 +339,11 @@ async function robloxInstaller(proxy, socksPort) {
     t.ok(!(await RobloxApp.sameFile(own, h)), '…a file changed since is not started');
     t.ok(await RobloxApp.signedInstaller(own, 'player', { cache, signature: sig(signed.replace('Valid', 'HashMismatch')) }) === null && asked === 2, 'a changed file is checked again, whatever its name, and refused if its signature does not hold');
     t.ok(await RobloxApp.signedInstaller(own, 'player', { signature: sig('Valid|CN=Someone Else, O=Someone Else|') }) === null, 'nor one signed by anyone else');
+    const again = path.join(dir, 'RobloxPlayerInstaller (1).exe');
+    fs.writeFileSync(again, 'MZ installer bytes, downloaded twice');
+    t.ok(/^[0-9a-f]{64}$/.test(await RobloxApp.signedInstaller(again, 'player', { signature: sig(signed) }) || '')
+      && await RobloxApp.signedInstaller(again, 'player', { signature: sig('NotSigned||') }) === null,
+    'a second download ("(1)") signed by Roblox is started again too; without the signature it is not');
     const other = path.join(dir, 'Setup.exe');
     fs.writeFileSync(other, 'MZ');
     t.ok(await RobloxApp.signedInstaller(other, 'player', { signature: sig(signed) }) === null && await RobloxApp.signedInstaller(own, 'studio', { signature: sig(signed) }) === null,
