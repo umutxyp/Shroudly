@@ -1005,7 +1005,7 @@
   "helpNudgeThanks": "Rahmat: hozir yordam beryapsiz. Oʻchirish uchun: {path}.",
   "whatsNewTitle": "{version} versiyasida yangiliklar",
   "whatsNewOk": "Tushunarli",
-  "whatsNewDesktop": "Windows, Kengaytirilgan rejim: ilovalar Microsoft va Xbox kirishiga, Outlook, Windows Update va ayrim banklarga yana yetib boradi. Ularning serverlari Shroudly birinchi xabarni yuborgan usulni rad etardi.\nYaxshiroq himoyalangan: tarmoq tarqatadigan proksi sozlama fayllari (PAC), ulashgan ulanishingiz va bir necha foydalanuvchili Windows kompyuteridagi Tor.",
+  "whatsNewDesktop": "Oʻyinlar va ilovalar: DNS server manzili sifatida oʻz kompyuteringizni (127.0.0.1) koʻrsatsa ham, Roblox va boshqa dasturlar endi ulanadi.\nWindows, Kengaytirilgan rejim: ilovalar Microsoft va Xbox kirishiga, Outlook, Windows Update va ayrim banklarga yana yetib boradi. Ularning serverlari Shroudly birinchi xabarni yuborgan usulni rad etardi.",
   "whatsNewTauri": "",
   "whatsNewAndroid": "Oʻyinlar va ovozli qoʻngʻiroqlar: tarmoq ilovaning serveriga yuborgan birinchi xabarini jimgina tashlab yuborsa, Shroudly endi keyingisini boshqa yoʻl bilan yuboradi. Ishlayotgan ulanishlar oʻzgarmaydi.\nSiz tanlagan DNS server: javob oʻrtasida toʻxtab qolsa, Shroudly kutmaydi va oʻz serverlaridan soʻraydi.",
   "whatsNewApple": "Oʻyinlar va ovozli qoʻngʻiroqlar: tarmoq ilovaning serveriga yuborgan birinchi xabarini jimgina tashlab yuborsa, Shroudly endi keyingisini boshqa yoʻl bilan yuboradi. Ishlayotgan ulanishlar oʻzgarmaydi.\nSiz tanlagan DNS server: javob oʻrtasida toʻxtab qolsa, Shroudly kutmaydi va oʻz serverlaridan soʻraydi.",

@@ -1005,7 +1005,7 @@
   "helpNudgeThanks": "Təşəkkürlər: indi kömək edirsiniz. Söndürmək üçün: {path}.",
   "whatsNewTitle": "{version} versiyasında yeniliklər",
   "whatsNewOk": "Aydındır",
-  "whatsNewDesktop": "Windows, Təkmil rejim: tətbiqlər Microsoft və Xbox girişinə, Outlook-a, Windows Update-ə və bəzi banklara yenidən çatır. Onların serverləri Shroudly-nin ilk mesajı göndərmə üsulunu rədd edirdi.\nDaha yaxşı qorunur: şəbəkənin payladığı proksi ayar faylları (PAC), paylaşdığın bağlantı və bir neçə istifadəçili Windows kompüterlərində Tor.",
+  "whatsNewDesktop": "Oyunlar və tətbiqlər: DNS serverin ünvanı kimi öz kompüterinizi (127.0.0.1) göstərsə belə, Roblox və digər proqramlar indi qoşulur.\nWindows, Təkmil rejim: tətbiqlər Microsoft və Xbox girişinə, Outlook-a, Windows Update-ə və bəzi banklara yenidən çatır. Onların serverləri Shroudly-nin ilk mesajı göndərmə üsulunu rədd edirdi.",
   "whatsNewTauri": "",
   "whatsNewAndroid": "Oyunlar və səsli zənglər: Şəbəkə tətbiqin serverinə göndərdiyi ilk mesajı səssizcə atırsa, Shroudly indi növbətini başqa yolla göndərir. Onsuz da işləyən bağlantılar olduğu kimi qalır.\nSeçdiyin DNS serveri: cavabın ortasında dayansa, Shroudly artıq gözləmir və öz serverlərindən soruşur.",
   "whatsNewApple": "Oyunlar və səsli zənglər: Şəbəkə tətbiqin serverinə göndərdiyi ilk mesajı səssizcə atırsa, Shroudly indi növbətini başqa yolla göndərir. Onsuz da işləyən bağlantılar olduğu kimi qalır.\nSeçdiyin DNS serveri: cavabın ortasında dayansa, Shroudly artıq gözləmir və öz serverlərindən soruşur.",

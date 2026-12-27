@@ -1005,7 +1005,7 @@
   "helpNudgeThanks": "Terima kasih: anda sedang membantu. Untuk mematikannya: {path}.",
   "whatsNewTitle": "Apa yang baharu dalam {version}",
   "whatsNewOk": "Faham",
-  "whatsNewDesktop": "Windows, Mod Lanjutan: aplikasi kembali sampai ke log masuk Microsoft dan Xbox, Outlook, Windows Update dan beberapa bank. Pelayan mereka menolak cara Shroudly menghantar mesej pertama.\nLebih terlindung: fail tetapan proksi (PAC) yang diedarkan rangkaian, sambungan yang anda kongsi, dan Tor pada komputer Windows dengan beberapa pengguna.",
+  "whatsNewDesktop": "Permainan dan aplikasi: Roblox dan program lain kini bersambung walaupun DNS memberikan komputer anda sendiri (127.0.0.1) sebagai alamat pelayan mereka.\nWindows, Mod Lanjutan: aplikasi kembali sampai ke log masuk Microsoft dan Xbox, Outlook, Windows Update dan beberapa bank. Pelayan mereka menolak cara Shroudly menghantar mesej pertama.",
   "whatsNewTauri": "",
   "whatsNewAndroid": "Permainan dan panggilan suara: apabila rangkaian membuang secara senyap mesej pertama aplikasi kepada pelayannya, Shroudly kini menghantar yang seterusnya dengan cara lain. Sambungan yang sudah berfungsi kekal sama.\nPelayan DNS pilihan anda: jika terhenti di tengah jawapan, Shroudly tidak menunggu lagi dan bertanya kepada pelayannya sendiri.",
   "whatsNewApple": "Permainan dan panggilan suara: apabila rangkaian membuang secara senyap mesej pertama aplikasi kepada pelayannya, Shroudly kini menghantar yang seterusnya dengan cara lain. Sambungan yang sudah berfungsi kekal sama.\nPelayan DNS pilihan anda: jika terhenti di tengah jawapan, Shroudly tidak menunggu lagi dan bertanya kepada pelayannya sendiri.",
