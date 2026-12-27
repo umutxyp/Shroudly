@@ -1,6 +1,7 @@
 /* Connections, by name (conns.h, issue #74). */
 #include "conns.h"
 #include "engine.h"
+#include "families.h"
 
 #include <ctype.h>
 #include <stdatomic.h>
@@ -433,6 +434,24 @@ void conns_tor_clear(void (*each)(const char *)) {
   if (each) for (int i = 0; i < n; i++) each(was[i]);
 }
 
+/* A service is listed whole: roblox.com typed alone means its games' files
+ * (rbxcdn.com), its sign-in and its captcha too, or the app opens and no game
+ * does. As on the desktop, whose list has every service's names. */
+static int family_has(const char *const *names, const char *host) {
+  for (; *names; names++) if (under(host, *names)) return 1;
+  return 0;
+}
+
+/* Under the lock. */
+static int only_by_family(const char *host) {
+  int captcha = family_has(FAMILY_CAPTCHA, host);
+  for (int f = 0; f < FAMILIES_N; f++) {
+    if (!(captcha && FAMILIES[f].captcha) && !family_has(FAMILIES[f].names, host)) continue;
+    for (int i = 0; i < g_nonly; i++) if (family_has(FAMILIES[f].names, g_only[i])) return 1;
+  }
+  return 0;
+}
+
 int conns_only_add(const char *host) { return list_add(g_only, &g_nonly, host); }
 int conns_only_del(const char *host) { return list_del(g_only, &g_nonly, host); }
 
@@ -450,8 +469,8 @@ void conns_only_mode(int on) {
   mutex_unlock(&g_mx);
 }
 
-/* 1 when only listed names are worked on and this one is not among them:
- * it goes out as it is, untouched. The mode with nothing listed changes
+/* 1 when only listed names are worked on and this one is not among them, nor
+ * another name of a service that is: it goes out as it is, untouched. The mode with nothing listed changes
  * nothing: every name is worked on, as without it (an Iran report: the
  * switch turned on, no site added, and nothing opened any more). */
 int conns_only_skip(const char *host) {
@@ -459,7 +478,7 @@ int conns_only_skip(const char *host) {
   char h[256];
   lower(h, sizeof(h), host);
   mutex_lock(&g_mx);
-  int skip = g_only_mode && g_nonly > 0 && !list_has(g_only, g_nonly, h);
+  int skip = g_only_mode && g_nonly > 0 && !list_has(g_only, g_nonly, h) && !only_by_family(h);
   mutex_unlock(&g_mx);
   return skip;
 }

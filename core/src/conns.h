@@ -23,7 +23,8 @@
  * same for a range of addresses (an app that connects to its servers by
  * address, as Telegram does: the app picked in "Apps through Tor"). UNTOR
  * lifts one, TOR-CLEAR all. ONLY <name> (with ONLY-MODE 1) makes Shroudly work on the listed
- * names alone: every other one goes out as it is, untouched, with the
+ * names alone, a service listed by one of its names being listed whole
+ * (families.h): every other one goes out as it is, untouched, with the
  * network's DNS. ONLY-CLEAR empties the list, ONLY-MODE 0 ends the mode.
  */
 #ifndef SHROUDLY_CONNS_H

@@ -235,6 +235,8 @@ function pacEval(body) {
     const ex = Families.expand(['www.roblox.com', 'example.org']);
     t.ok(ex[0] === 'www.roblox.com' && ex[1] === 'example.org' && ['rbxcdn.com', 'rbxinfra.net', 'arkoselabs.com', 'funcaptcha.com'].every((d) => ex.includes(d)) && !ex.includes('discord.com'),
       'a custom list with roblox gets its CDN, sign-in and captcha too, and nothing else');
+    const Gen = require(path.join(ROOT, 'scripts', 'gen-families.js'));
+    t.ok(fs.readFileSync(Gen.OUT, 'utf8').replace(/\r\n/g, '\n') === Gen.header(), "core/src/families.h (the phones' own list) is written from the same file: node scripts/gen-families.js");
     t.ok(JSON.stringify(Families.expand(['example.org'])) === '["example.org"]' && Families.expand([]).length === 0, 'a list naming no family is left as it is');
   }
 console.log(`sitelist: ${t.count} passed`);

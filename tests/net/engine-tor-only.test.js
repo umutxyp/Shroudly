@@ -56,7 +56,11 @@ const site = (status) => tls.createServer(H.testServerOptions(), (s) => {
   const port = here.address().port;
 
   const dns = await H.dnsStub({ 'geo.example': { AAAA: ['::1'] }, 'api.geo.example': { AAAA: ['::1'] },
-    'listed.example': { AAAA: ['::1'] }, 'unlisted.example': { AAAA: ['::1'] } });
+    'listed.example': { AAAA: ['::1'] }, 'unlisted.example': { AAAA: ['::1'] },
+    'shroudly-test.roblox.com': { AAAA: ['::1'] },
+    'shroudly-test.rbxcdn.com': { AAAA: ['::1'] },
+    'shroudly-test.arkoselabs.com': { AAAA: ['::1'] },
+    'shroudly-test.discord.gg': { AAAA: ['::1'] } });
   const base = ['--auto', '--doh', '--doh-port', String(dns.port), '--ipv6'];
 
   {
@@ -144,6 +148,20 @@ const site = (status) => tls.createServer(H.testServerOptions(), (s) => {
     await H.sleep(200);
     t.ok(await get(P, 'listed.example', port) === 'HTTP/1.1 403 Forbidden', 'ONLY: a listed name is still worked on (our resolver)');
     t.ok(await get(P, 'unlisted.example', port) === 'refused', 'ONLY: another name goes out as it is, with the network\'s DNS, which does not know it');
+    /* A service listed by one of its names is listed whole: with roblox.com
+     * alone, Roblox's home opened on a phone and no game did (its files come
+     * from rbxcdn.com). */
+    t.ok(await get(P, 'shroudly-test.rbxcdn.com', port) === 'refused', 'ONLY: a service nobody listed goes out as it is');
+    eng.proc.stdin.write('ONLY www.roblox.com\n');
+    await H.sleep(200);
+    const whole = [];
+    for (const h of ['shroudly-test.roblox.com', 'shroudly-test.rbxcdn.com', 'shroudly-test.arkoselabs.com']) whole.push(await get(P, h, port));
+    t.ok(whole.every((x) => x === 'HTTP/1.1 403 Forbidden'), `ONLY: one name of a service listed, its files, sign-in and captcha are worked on too (${whole})`);
+    t.ok(await get(P, 'shroudly-test.discord.gg', port) === 'refused' && await get(P, 'unlisted.example', port) === 'refused',
+      'ONLY: and nothing of another service');
+    eng.proc.stdin.write('UNONLY www.roblox.com\n');
+    await H.sleep(200);
+    t.ok(await get(P, 'shroudly-test.rbxcdn.com', port) === 'refused', 'UNONLY: taken off the list, the whole service goes');
     eng.proc.stdin.write('ONLY-MODE 0\n');
     await H.sleep(200);
     t.ok(await get(P, 'unlisted.example', port) === 'HTTP/1.1 403 Forbidden', 'ONLY-MODE 0: every name worked on again');
