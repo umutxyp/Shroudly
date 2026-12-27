@@ -551,6 +551,11 @@ final class VlessTests: XCTestCase {
         guard getnameinfo(first.pointee.ai_addr, first.pointee.ai_addrlen, &name, socklen_t(name.count), nil, 0, NI_NUMERICHOST) == 0 else { throw XCTSkip("no address") }
         let ip = String(cString: name)
         XCTAssertNotNil(Vless.ipv4Bytes(ip), ip)
+        // A network whose DNS answers with its own router (a sign-in page): not the site.
+        let b = ip.split(separator: ".").compactMap { Int($0) }
+        if b.count == 4, b[0] == 10 || b[0] == 127 || (b[0] == 192 && b[1] == 168) || (b[0] == 172 && (16...31).contains(b[1])) || (b[0] == 100 && (64...127).contains(b[1])) {
+            throw XCTSkip("example.com is answered by this network itself (\(ip))")
+        }
         // With the name in sni: the certificate is good (the answer is then the site's own "no").
         try real(ip, sni: "example.com", "protocol")
         // Without it the certificate is not one for the bare address.
