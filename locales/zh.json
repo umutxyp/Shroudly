@@ -1005,7 +1005,7 @@
   "helpNudgeThanks": "谢谢：你现在正在帮助别人。关闭方法：{path}。",
   "whatsNewTitle": "{version} 的新内容",
   "whatsNewOk": "知道了",
-  "whatsNewDesktop": "Windows 高级模式：应用又能连上 Microsoft 和 Xbox 登录、Outlook、Windows 更新和部分银行。此前这些服务器拒绝了 Shroudly 发送第一条消息的方式。\n防护更好：网络下发的代理设置文件 (PAC)、您共享的连接，以及多用户 Windows 电脑上的 Tor。",
+  "whatsNewDesktop": "游戏和应用：即使 DNS 把您自己的电脑（127.0.0.1）当作服务器地址返回，Roblox 和其他程序现在也能连接。\nWindows 高级模式：应用又能连上 Microsoft 和 Xbox 登录、Outlook、Windows 更新和部分银行。此前这些服务器拒绝了 Shroudly 发送第一条消息的方式。",
   "whatsNewTauri": "",
   "whatsNewAndroid": "游戏和语音通话：当网络悄悄丢弃应用发给其服务器的第一条消息时，Shroudly 现在会换一种方式发送下一条。原本就能用的连接保持不变。\n您选择的DNS 服务器：如果它答到一半停住，Shroudly 不再等待，改问自己的服务器。",
   "whatsNewApple": "游戏和语音通话：当网络悄悄丢弃应用发给其服务器的第一条消息时，Shroudly 现在会换一种方式发送下一条。原本就能用的连接保持不变。\n您选择的DNS 服务器：如果它答到一半停住，Shroudly 不再等待，改问自己的服务器。",

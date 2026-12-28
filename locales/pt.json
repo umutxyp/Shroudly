@@ -1005,7 +1005,7 @@
   "helpNudgeThanks": "Obrigado: você já está ajudando. Para desativar: {path}.",
   "whatsNewTitle": "Novidades da {version}",
   "whatsNewOk": "Entendi",
-  "whatsNewDesktop": "Windows, Modo Avançado: os apps voltam a acessar o login da Microsoft e do Xbox, o Outlook, o Windows Update e alguns bancos. Os servidores deles recusavam o jeito como o Shroudly enviava a primeira mensagem.\nMais protegidos: os arquivos de configuração de proxy (PAC) que uma rede distribui, sua conexão compartilhada e o Tor em computadores Windows com vários usuários.",
+  "whatsNewDesktop": "Jogos e apps: o Roblox e outros programas agora se conectam mesmo quando o DNS dá o seu próprio computador (127.0.0.1) como endereço do servidor deles.\nWindows, Modo Avançado: os apps voltam a acessar o login da Microsoft e do Xbox, o Outlook, o Windows Update e alguns bancos. Os servidores deles recusavam o jeito como o Shroudly enviava a primeira mensagem.",
   "whatsNewTauri": "",
   "whatsNewAndroid": "Jogos e chamadas de voz: quando uma rede descarta em silêncio a primeira mensagem de um app ao servidor, o Shroudly agora envia a próxima de outra forma. Conexões que já funcionam ficam como estão.\nServidor DNS que você escolheu: se ele travar no meio de uma resposta, o Shroudly para de esperar e pergunta aos próprios servidores.",
   "whatsNewApple": "Jogos e chamadas de voz: quando uma rede descarta em silêncio a primeira mensagem de um app ao servidor, o Shroudly agora envia a próxima de outra forma. Conexões que já funcionam ficam como estão.\nServidor DNS que você escolheu: se ele travar no meio de uma resposta, o Shroudly para de esperar e pergunta aos próprios servidores.",

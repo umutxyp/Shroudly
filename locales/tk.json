@@ -1005,7 +1005,7 @@
   "helpNudgeThanks": "Sag boluň: häzir kömek edýärsiňiz. Öçürmek üçin: {path}.",
   "whatsNewTitle": "{version} wersiýasynda täzelikler",
   "whatsNewOk": "Düşnükli",
-  "whatsNewDesktop": "Windows, Giňişleýin tertip: programmalar Microsoft we Xbox girişine, Outlook, Windows Update we käbir banklara ýene ýetýär. Olaryň serwerleri Shroudly-niň ilkinji habary iberiş usulyny kabul etmeýärdi.\nHas gowy goralýar: toruň paýlaýan proksi sazlama faýllary (PAC), paýlaşan birikmäňiz we birnäçe ulanyjyly Windows kompýuterindäki Tor.",
+  "whatsNewDesktop": "Oýunlar we programmalar: DNS serweriň salgysy hökmünde öz kompýuteriňizi (127.0.0.1) görkezse-de, Roblox we beýleki programmalar indi birikýär.\nWindows, Giňişleýin tertip: programmalar Microsoft we Xbox girişine, Outlook, Windows Update we käbir banklara ýene ýetýär. Olaryň serwerleri Shroudly-niň ilkinji habary iberiş usulyny kabul etmeýärdi.",
   "whatsNewTauri": "",
   "whatsNewAndroid": "Oýunlar we sesli jaňlar: tor programmanyň serwerine iberen ilkinji habaryny sessiz taşlasa, Shroudly indi indikisini başga ýol bilen iberýär. Eýýäm işleýän birikmeler şol durşuna galýar.\nSaýlan DNS serweri: jogabyň ortasynda duran bolsa, Shroudly indi garaşmaýar we öz serwerlerinden soraýar.",
   "whatsNewApple": "Oýunlar we sesli jaňlar: tor programmanyň serwerine iberen ilkinji habaryny sessiz taşlasa, Shroudly indi indikisini başga ýol bilen iberýär. Eýýäm işleýän birikmeler şol durşuna galýar.\nSaýlan DNS serweri: jogabyň ortasynda duran bolsa, Shroudly indi garaşmaýar we öz serwerlerinden soraýar.",

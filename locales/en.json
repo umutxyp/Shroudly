@@ -1005,7 +1005,7 @@
   "helpNudgeThanks": "Thank you: you are helping now. To turn it off: {path}.",
   "whatsNewTitle": "What's new in {version}",
   "whatsNewOk": "Got it",
-  "whatsNewDesktop": "Windows, Advanced mode: apps reach Microsoft and Xbox sign-in, Outlook, Windows Update and some banks again. Their servers had refused the way Shroudly sent the first message.\nBetter guarded: the proxy settings files (PAC) a network hands out, your shared connection, and Tor on a Windows computer with several users.",
+  "whatsNewDesktop": "Games and apps: Roblox and other programs now connect even when DNS gives your own computer (127.0.0.1) as the address of their server.\nWindows, Advanced mode: apps reach Microsoft and Xbox sign-in, Outlook, Windows Update and some banks again. Their servers had refused the way Shroudly sent the first message.",
   "whatsNewTauri": "",
   "whatsNewAndroid": "Games and voice calls: when a network silently drops the first message an app sends to its server, Shroudly now sends the next one another way. Connections that already work stay as they are.\nDNS server you chose: if it stalls halfway through an answer, Shroudly stops waiting and asks its own servers instead.",
   "whatsNewApple": "Games and voice calls: when a network silently drops the first message an app sends to its server, Shroudly now sends the next one another way. Connections that already work stay as they are.\nDNS server you chose: if it stalls halfway through an answer, Shroudly stops waiting and asks its own servers instead.",

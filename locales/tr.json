@@ -1005,7 +1005,7 @@
   "helpNudgeThanks": "Teşekkürler: şu an yardım ediyorsun. Kapatmak için: {path}.",
   "whatsNewTitle": "{version} sürümünde yenilikler",
   "whatsNewOk": "Tamam",
-  "whatsNewDesktop": "Windows, Gelişmiş mod: Uygulamalar Microsoft ve Xbox girişine, Outlook'a, Windows Update'e ve bazı bankalara yeniden ulaşıyor. Bu sunucular Shroudly'nin ilk mesajı gönderme biçimini reddediyordu.\nDaha iyi korunuyor: ağın dağıttığı proxy ayar dosyaları (PAC), paylaştığın bağlantı ve birden çok kullanıcılı Windows bilgisayarlarda Tor.",
+  "whatsNewDesktop": "Oyunlar ve uygulamalar: DNS, sunucunun adresi olarak kendi bilgisayarını (127.0.0.1) gösterse bile Roblox ve diğer programlar artık bağlanıyor.\nWindows, Gelişmiş mod: Uygulamalar Microsoft ve Xbox girişine, Outlook'a, Windows Update'e ve bazı bankalara yeniden ulaşıyor. Bu sunucular Shroudly'nin ilk mesajı gönderme biçimini reddediyordu.",
   "whatsNewTauri": "",
   "whatsNewAndroid": "Oyunlar ve sesli aramalar: Ağ, uygulamanın sunucusuna gönderdiği ilk mesajı sessizce düşürürse Shroudly artık sonrakini başka bir yoldan gönderiyor. Zaten çalışan bağlantılar olduğu gibi kalıyor.\nSeçtiğin DNS sunucusu: Yanıtın ortasında takılırsa Shroudly artık beklemeyi bırakıp kendi sunucularına soruyor.",
   "whatsNewApple": "Oyunlar ve sesli aramalar: Ağ, uygulamanın sunucusuna gönderdiği ilk mesajı sessizce düşürürse Shroudly artık sonrakini başka bir yoldan gönderiyor. Zaten çalışan bağlantılar olduğu gibi kalıyor.\nSeçtiğin DNS sunucusu: Yanıtın ortasında takılırsa Shroudly artık beklemeyi bırakıp kendi sunucularına soruyor.",

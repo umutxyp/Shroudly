@@ -1005,7 +1005,7 @@
   "helpNudgeThanks": "Spas: tu niha alîkariyê dikî. Ji bo girtinê: {path}.",
   "whatsNewTitle": "Tiştên nû di {version} de",
   "whatsNewOk": "Baş e",
-  "whatsNewDesktop": "Windows, Moda pêşketî: sepan dîsa digihîjin têketina Microsoft û Xbox, Outlook, Windows Update û hin bankeyan. Pêşkêşkarên wan awayê ku Shroudly peyama yekem dişand red dikirin.\nBaştir parastî: pelên mîhengên proxy (PAC) ku tor dide, girêdana ku te parve kiriye, û Tor li ser komputera Windows a bi çend bikarhêneran.",
+  "whatsNewDesktop": "Lîstik û sepan: Roblox û bernameyên din niha girê didin heta dema ku DNS komputera te bi xwe (127.0.0.1) wekî navnîşana pêşkêşkara wan dide jî.\nWindows, Moda pêşketî: sepan dîsa digihîjin têketina Microsoft û Xbox, Outlook, Windows Update û hin bankeyan. Pêşkêşkarên wan awayê ku Shroudly peyama yekem dişand red dikirin.",
   "whatsNewTauri": "",
   "whatsNewAndroid": "Lîstik û bangên dengî: dema tor peyama yekem a sepanê ji pêşkêşkara wê re bêdeng davêje, Shroudly niha ya din bi rêyeke din dişîne. Girêdanên ku jixwe dixebitin wekî xwe dimînin.\nPêşkêşkara DNS ku te hilbijartiye: heke di nîvê bersivê de bisekine, Shroudly êdî li bendê namîne û ji pêşkêşkarên xwe dipirse.",
   "whatsNewApple": "Lîstik û bangên dengî: dema tor peyama yekem a sepanê ji pêşkêşkara wê re bêdeng davêje, Shroudly niha ya din bi rêyeke din dişîne. Girêdanên ku jixwe dixebitin wekî xwe dimînin.\nPêşkêşkara DNS ku te hilbijartiye: heke di nîvê bersivê de bisekine, Shroudly êdî li bendê namîne û ji pêşkêşkarên xwe dipirse.",

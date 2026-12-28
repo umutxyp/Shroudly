@@ -1005,7 +1005,7 @@
   "helpNudgeThanks": "Cảm ơn bạn: bạn đang giúp đỡ. Để tắt: {path}.",
   "whatsNewTitle": "Có gì mới trong {version}",
   "whatsNewOk": "Đã hiểu",
-  "whatsNewDesktop": "Windows, Chế độ nâng cao: ứng dụng lại vào được trang đăng nhập Microsoft và Xbox, Outlook, Windows Update và một số ngân hàng. Máy chủ của họ đã từ chối cách Shroudly gửi tin đầu tiên.\nĐược bảo vệ tốt hơn: tệp cài đặt proxy (PAC) do mạng cấp, kết nối bạn chia sẻ, và Tor trên máy tính Windows có nhiều người dùng.",
+  "whatsNewDesktop": "Trò chơi và ứng dụng: Roblox và các chương trình khác nay vẫn kết nối được khi DNS đưa ra chính máy tính của bạn (127.0.0.1) làm địa chỉ máy chủ của chúng.\nWindows, Chế độ nâng cao: ứng dụng lại vào được trang đăng nhập Microsoft và Xbox, Outlook, Windows Update và một số ngân hàng. Máy chủ của họ đã từ chối cách Shroudly gửi tin đầu tiên.",
   "whatsNewTauri": "",
   "whatsNewAndroid": "Trò chơi và cuộc gọi thoại: khi mạng âm thầm bỏ tin đầu tiên ứng dụng gửi đến máy chủ, Shroudly nay gửi tin tiếp theo bằng cách khác. Những kết nối vốn đã hoạt động vẫn giữ nguyên.\nMáy chủ DNS bạn chọn: nếu nó dừng giữa chừng khi trả lời, Shroudly thôi chờ và hỏi máy chủ của chính mình.",
   "whatsNewApple": "Trò chơi và cuộc gọi thoại: khi mạng âm thầm bỏ tin đầu tiên ứng dụng gửi đến máy chủ, Shroudly nay gửi tin tiếp theo bằng cách khác. Những kết nối vốn đã hoạt động vẫn giữ nguyên.\nMáy chủ DNS bạn chọn: nếu nó dừng giữa chừng khi trả lời, Shroudly thôi chờ và hỏi máy chủ của chính mình.",
