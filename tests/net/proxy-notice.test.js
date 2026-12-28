@@ -147,10 +147,16 @@ const statusHandler = main.slice(main.indexOf("ipcMain.handle('dpi:status'"), ma
 t.ok(/notRouting: notRouting\(\)/.test(statusHandler) && /proxy: engine \? engine\.proxyStatus/.test(statusHandler)
   && /function notRouting\(\) \{ return !!\(engine && engine\.isActive\(\) && !engine\.routing\(\)\); \}/.test(main),
 'the window is told when browsers are not going through Shroudly, and why');
-t.ok(/if \(!routed\) \{? ?notify\('Shroudly', tr\(\)\.notifyStartedNotRouted\)/.test(main) && !/tr\(\)\.trayStarted/.test(main) && /notRouting\(\) \? s\.notWorkingYet : s\.trayActive/.test(main),
+t.ok(/if \(!routed\) \{? ?notify\('Shroudly', tr\(\)\.notifyStartedNotRouted\)/.test(main) && !/tr\(\)\.trayStarted/.test(main) && /notRouting\(\) \? s\.notWorkingYet : proxyOnly\(\) \? .+ : s\.trayActive/.test(main),
   'the tray says "not working yet" too, and a start is notified only when browsers do not go through it yet (no "Protection is on" at every start)');
 for (const a of Object.values(PROXY_ACTIONS)) used.push(a.label);
 used.push('notWorkingYet', 'notifyStartedNotRouted', 'bannerMore');
+
+// Proxy only (#191): nothing to fix, and no banner of its own; only macOS
+// settings still waiting for the administrator are told there too.
+const only = { ok: true, code: 'proxy_only', port: 10808 };
+t.ok(SystemProxy.routes(only) && show(only, { active: true }) === null
+  && show(only, { active: true, recovery: { declined: true } }).action === 'recover', 'proxy only: no banner, unless settings of before still have to be put back');
 
 const missing = [...new Set(used)].filter((k) => !(k in en));
 t.ok(!missing.length, missing.length ? `keys missing in English: ${missing.join(', ')}` : `every key it names is in English (${new Set(used).size})`);

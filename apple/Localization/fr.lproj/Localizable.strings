@@ -306,7 +306,7 @@
 "upload" = "Envoi";
 "uptime" = "Durée d’activité";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Les sites connus s’affichent désormais avec leur vrai logo au lieu d’une lettre : dans la liste des sites, les journaux et la page pour nous suivre.\nLes interrupteurs rapides de l’écran Protection disent maintenant ce qu’ils font quand vous les activez ou les désactivez.";
+"whatsNewApple" = "Le verre liquide est désormais l'apparence de départ pour tous. Vous préférez l'aspect simple ? Désactivez-le dans les réglages, il le reste.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Compris";
 "whatsNewTitle" = "Nouveautés de la {version}";

@@ -434,7 +434,7 @@
     <string name="upload">Tải lên</string>
     <string name="uptime">Thời gian chạy</string>
     <string name="versionLabel">Phiên bản {version}</string>
-    <string name="whatsNewAndroid">Giờ đây mọi ứng dụng trên thiết bị của bạn đều có thể luôn đi qua Tor (Android 10 trở lên): chọn trong “Ứng dụng luôn đi qua Tor” (Cài đặt).\nCác trang quen thuộc giờ hiện bằng logo thật thay vì một chữ cái: trong danh sách trang, trong nhật ký và ở trang theo dõi chúng tôi.\nCác nút bật nhanh trên màn hình Bảo vệ giờ cho biết chúng làm gì khi bạn bật hoặc tắt.</string>
+    <string name="whatsNewAndroid">Hiệu ứng kính nay là giao diện ban đầu cho mọi người. Thích kiểu đơn giản hơn? Tắt trong Cài đặt, nó sẽ giữ nguyên.</string>
     <string name="whatsNewOk">Đã hiểu</string>
     <string name="whatsNewTitle">Có gì mới trong {version}</string>
     <string name="youAreIn">Bạn ở đây</string>

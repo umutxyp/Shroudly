@@ -36,7 +36,7 @@ import java.util.WeakHashMap
 
 /*
  * Liquid glass, chosen under Settings → Appearance as on the desktop
- * ("surface": solid or glass; app/globals.css) and the Apple apps: the world
+ * ("look": glass or solid; app/globals.css) and the Apple apps: the world
  * map lies under the whole window, and the cards, the tab bar and the panels
  * are panes of glass floating over it. A pane shows what is under it blurred
  * (Android 12 and later; before that a nearly solid one), a light film over
@@ -45,10 +45,12 @@ import java.util.WeakHashMap
  */
 object Glass {
     private const val PREFS = "settings"
-    private const val KEY = "surface"
+    /* On for everyone since 2.7.24, once for whoever updates too, whatever they
+     * had: hence a key of its own. Turned off after that, it stays off. */
+    private const val KEY = "look"
 
     fun on(ctx: Context): Boolean =
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "solid") == "glass"
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "glass") != "solid"
 
     fun set(ctx: Context, on: Boolean) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY, if (on) "glass" else "solid").apply()

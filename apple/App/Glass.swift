@@ -6,8 +6,11 @@ import SwiftUI
  * 26: Liquid Glass; before them a frosted material with a fine light rim).
  * Off: the solid cards as before. */
 enum Glass {
-    static let key = "surface"
-    static var on: Bool { UserDefaults.standard.string(forKey: key) == "glass" }
+    /* On for everyone since 2.7.24, once for whoever updates too, whatever
+     * they had: hence a key of its own. Turned off after that, it stays off. */
+    static let key = "look"
+    static let first = "glass"
+    static var on: Bool { (UserDefaults.standard.string(forKey: key) ?? first) == "glass" }
     /* Room around the panes that float at the window's sides, and the menu's
      * width with it: what a page keeps free of them. */
     static let gap: CGFloat = 12
@@ -15,7 +18,7 @@ enum Glass {
 }
 
 private struct Panel<S: InsettableShape>: ViewModifier {
-    @AppStorage(Glass.key) private var surface = "solid"
+    @AppStorage(Glass.key) private var surface = Glass.first
     let shape: S
     let fill: Color
     /* The solid card's line (glass has its own edge). */
@@ -56,7 +59,7 @@ extension View {
 /* What lies under a page: the theme's background, or with glass the still
  * map. */
 struct PageBack: View {
-    @AppStorage(Glass.key) private var surface = "solid"
+    @AppStorage(Glass.key) private var surface = Glass.first
 
     var body: some View {
         Group {
@@ -93,7 +96,7 @@ extension View {
     func glassRows() -> some View { modifier(Rows()) }
 }
 private struct Rows: ViewModifier {
-    @AppStorage(Glass.key) private var surface = "solid"
+    @AppStorage(Glass.key) private var surface = Glass.first
     func body(content: Content) -> some View {
         #if os(iOS)
         if surface == "glass" {
@@ -110,7 +113,7 @@ private struct Rows: ViewModifier {
 
 /* The switch under Appearance. */
 struct GlassToggle: View {
-    @AppStorage(Glass.key) private var surface = "solid"
+    @AppStorage(Glass.key) private var surface = Glass.first
 
     var body: some View {
         Toggle(isOn: Binding(get: { surface == "glass" }, set: { surface = $0 ? "glass" : "solid" })) {

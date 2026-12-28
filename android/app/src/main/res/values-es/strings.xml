@@ -434,7 +434,7 @@
     <string name="upload">Subida</string>
     <string name="uptime">Tiempo activo</string>
     <string name="versionLabel">Versión {version}</string>
-    <string name="whatsNewAndroid">Cualquier app de tu dispositivo puede ir ahora siempre por Tor (Android 10 o posterior): elígela en «Apps siempre por Tor» (Ajustes).\nLos sitios conocidos se muestran ahora con su logotipo real en vez de una letra: en la lista de sitios, en los registros y en la página para seguirnos.\nLos interruptores rápidos de la pantalla Protección ahora dicen qué hacen al activarlos o desactivarlos.</string>
+    <string name="whatsNewAndroid">El cristal líquido es ahora el aspecto inicial para todos. ¿Prefieres el sencillo? Desactívalo en Ajustes y así se queda.</string>
     <string name="whatsNewOk">Entendido</string>
     <string name="whatsNewTitle">Novedades de la {version}</string>
     <string name="youAreIn">Estás aquí</string>

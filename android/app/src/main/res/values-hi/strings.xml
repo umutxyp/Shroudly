@@ -434,7 +434,7 @@
     <string name="upload">अपलोड</string>
     <string name="uptime">सक्रिय समय</string>
     <string name="versionLabel">संस्करण {version}</string>
-    <string name="whatsNewAndroid">अब आपके डिवाइस का कोई भी ऐप हमेशा Tor से जा सकता है (Android 10 या नया): उसे “हमेशा Tor से जाने वाले ऐप” में चुनें (सेटिंग्स)।\nजानी-मानी साइटें अब अक्षर की जगह अपने असली लोगो के साथ दिखती हैं: साइटों की सूची में, लॉग में और फ़ॉलो पेज पर।\nसुरक्षा स्क्रीन के त्वरित स्विच अब चालू या बंद करने पर बताते हैं कि वे क्या करते हैं।</string>
+    <string name="whatsNewAndroid">लिक्विड ग्लास अब सबके लिए शुरुआती रूप है। सादा पसंद है? सेटिंग्स में बंद करें, बंद ही रहेगा।</string>
     <string name="whatsNewOk">समझ गया</string>
     <string name="whatsNewTitle">{version} में नया क्या है</string>
     <string name="youAreIn">आप यहाँ हैं</string>

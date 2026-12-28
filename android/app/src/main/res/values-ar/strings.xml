@@ -434,7 +434,7 @@
     <string name="upload">الرفع</string>
     <string name="uptime">مدة التشغيل</string>
     <string name="versionLabel">الإصدار {version}</string>
-    <string name="whatsNewAndroid">يمكن الآن لأي تطبيق على جهازك أن يمر دائمًا عبر Tor (أندرويد 10 أو أحدث): اختره في «تطبيقات تمر دائمًا عبر Tor» (الإعدادات).\nتظهر المواقع المعروفة الآن بشعارها الحقيقي بدلًا من حرف: في قائمة المواقع وفي السجلات وفي صفحة المتابعة.\nالمفاتيح السريعة في شاشة الحماية تقول الآن ما الذي تفعله عند تشغيلها أو إيقافها.</string>
+    <string name="whatsNewAndroid">الزجاج السائل هو الآن المظهر الذي يبدأ به الجميع. تفضّل المظهر البسيط؟ أوقفه من الإعدادات ويبقى متوقفًا.</string>
     <string name="whatsNewOk">حسنًا</string>
     <string name="whatsNewTitle">الجديد في {version}</string>
     <string name="youAreIn">أنت هنا</string>

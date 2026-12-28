@@ -434,7 +434,7 @@
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Cihazındaki herhangi bir uygulama artık her zaman Tor\'dan gidebilir (Android 10 ve üstü): “Her zaman Tor\'dan giden uygulamalar” altında seç (Ayarlar).\nBilinen siteler artık site listesinde, kayıtlarda ve Takip et sayfasında harf yerine gerçek logolarıyla gösteriliyor.\nKoruma ekranındaki hızlı anahtarlar artık açıp kapattığında ne yaptıklarını söylüyor.</string>
+    <string name="whatsNewAndroid">Sıvı cam artık herkesin ilk gördüğü görünüm. Sade hâlini mi seviyorsun? Ayarlar\'dan kapat, kapalı kalır.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
     <string name="youAreIn">Buradasın</string>

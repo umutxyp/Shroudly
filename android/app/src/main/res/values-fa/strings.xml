@@ -434,7 +434,7 @@
     <string name="upload">آپلود</string>
     <string name="uptime">مدت فعالیت</string>
     <string name="versionLabel">نسخهٔ {version}</string>
-    <string name="whatsNewAndroid">حالا هر برنامهٔ دستگاه شما می‌تواند همیشه از Tor برود (اندروید ۱۰ یا جدیدتر): آن را در «برنامه‌هایی که همیشه از Tor می‌روند» انتخاب کنید (تنظیمات).\nسایت‌های شناخته‌شده حالا به‌جای یک حرف با لوگوی واقعی خود نشان داده می‌شوند: در فهرست سایت‌ها، گزارش‌ها و صفحهٔ دنبال کردن.\nکلیدهای سریع در صفحهٔ محافظت حالا هنگام روشن یا خاموش کردن می‌گویند چه کاری انجام می‌دهند.</string>
+    <string name="whatsNewAndroid">شیشهٔ مایع اکنون ظاهر آغازین برای همه است. ساده را بیشتر می‌پسندید؟ در تنظیمات خاموشش کنید، خاموش می‌ماند.</string>
     <string name="whatsNewOk">متوجه شدم</string>
     <string name="whatsNewTitle">تازه‌های نسخهٔ {version}</string>
     <string name="youAreIn">شما اینجا هستید</string>

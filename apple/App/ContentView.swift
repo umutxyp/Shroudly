@@ -32,7 +32,7 @@ struct ContentView: View {
     @State private var meter = Meter()
     #endif
     // Solid cards, or panes of glass over the map (Glass.swift).
-    @AppStorage(Glass.key) private var surface = "solid"
+    @AppStorage(Glass.key) private var surface = Glass.first
     #if !os(tvOS)
     // The tab shown (the desktop app's six, at the bottom).
     @State private var tab: MainTab = .protection

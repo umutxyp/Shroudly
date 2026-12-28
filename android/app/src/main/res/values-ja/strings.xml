@@ -434,7 +434,7 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">お使いの端末のどのアプリでも、常に Tor を通せるようになりました（Android 10 以降）。「常に Tor を通すアプリ」で選んでください（設定）。\nよく知られたサイトは、サイト一覧、ログ、フォローのページで、文字の代わりに本物のロゴで表示されるようになりました。\n保護画面のクイックスイッチは、オンやオフにしたときに何をするものかを伝えるようになりました。</string>
+    <string name="whatsNewAndroid">リキッドグラスが全員の最初の外観になりました。シンプルな方がよければ設定でオフに。オフのままになります。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
     <string name="youAreIn">現在地</string>

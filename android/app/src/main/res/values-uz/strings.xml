@@ -434,7 +434,7 @@
     <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Qurilmangizdagi istalgan ilova endi doim Tor orqali o\'ta oladi (Android 10 va yangiroq): uni “Doim Tor orqali o\'tadigan ilovalar” bo\'limida tanlang (Sozlamalar).\nMashhur saytlar endi harf oʻrniga oʻz logotipi bilan koʻrsatiladi: saytlar roʻyxatida, jurnalda va kuzatish sahifasida.\n“Himoya” ekranidagi tezkor kalitlar endi yoqqaningizda yoki oʻchirganingizda nima qilishini aytadi.</string>
+    <string name="whatsNewAndroid">Suyuq shisha endi hammada boshlangʻich koʻrinish. Oddiysi yoqadimi? Sozlamalardan oʻchiring, shunday qoladi.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
     <string name="youAreIn">Siz shu yerdasiz</string>

@@ -434,7 +434,7 @@
     <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">现在可以让您设备上的任何应用始终通过 Tor（Android 10 或更新版本）：在“始终通过 Tor 的应用”中选择（设置）。\n常见网站现在显示真正的标志，而不是一个字母：在网站列表、日志和关注页面中都是如此。\n保护页面上的快捷开关现在会在您开启或关闭时说明它们的作用。</string>
+    <string name="whatsNewAndroid">液态玻璃现在是所有人的初始外观。更喜欢简洁样式？在设置中关闭即可，并会保持关闭。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
     <string name="youAreIn">你在这里</string>

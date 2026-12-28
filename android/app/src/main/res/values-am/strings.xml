@@ -434,7 +434,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">አሁን በመሣሪያዎ ላይ ያለ ማንኛውም መተግበሪያ ሁልጊዜ በTor ማለፍ ይችላል (Android 10 ወይም ከዚያ በላይ)፤ በ“ሁልጊዜ በTor የሚያልፉ መተግበሪያዎች” ስር ይምረጡት (ቅንብሮች)።\nየታወቁ ድረ-ገጾች አሁን በፊደል ፋንታ በእውነተኛ አርማቸው ይታያሉ፦ በድረ-ገጾች ዝርዝር፣ በምዝግብ ማስታወሻዎች እና በመከተያ ገጹ ላይ።\nበጥበቃ ገጹ ላይ ያሉት ፈጣን ማብሪያዎች አሁን ሲያበሯቸው ወይም ሲያጠፏቸው ምን እንደሚሠሩ ይናገራሉ።</string>
+    <string name="whatsNewAndroid">ፈሳሽ መስታወት አሁን ለሁሉም የመጀመሪያው መልክ ነው። ቀላሉን ይመርጣሉ? በቅንብሮች ያጥፉት፤ እንደጠፋ ይቆያል።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
     <string name="youAreIn">እዚህ ነዎት</string>

@@ -434,7 +434,7 @@
     <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
-    <string name="whatsNewAndroid">כל אפליקציה במכשיר שלכם יכולה עכשיו לעבור תמיד דרך Tor (אנדרואיד 10 ומעלה): בחרו אותה תחת \"אפליקציות שתמיד עוברות דרך Tor\" (הגדרות).\nאתרים מוכרים מוצגים עכשיו עם הלוגו האמיתי שלהם במקום אות: ברשימת האתרים, ביומן ובעמוד המעקב.\nהמתגים המהירים במסך ההגנה אומרים עכשיו מה הם עושים כשמפעילים או מכבים אותם.</string>
+    <string name="whatsNewAndroid">אפקט הזכוכית הוא עכשיו המראה ההתחלתי לכולם. מעדיפים את הפשוט? כבו בהגדרות, והוא יישאר כבוי.</string>
     <string name="whatsNewOk">הבנתי</string>
     <string name="whatsNewTitle">מה חדש בגרסה {version}</string>
     <string name="youAreIn">אתה כאן</string>

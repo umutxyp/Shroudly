@@ -758,7 +758,16 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
   * { scrollbar-color: var(--text-faint) transparent; }
   input.field, textarea.field { background: var(--surface-2); }
   .tour-dim { background: rgba(8, 11, 18, 0.78); }
-  :root[data-surface="glass"] { --surface-pop: #121a2c; }
+  /* That build draws on the processor, where a blur under every pane is
+     slow: nearly solid panes there, the same shapes and edges. */
+  :root[data-surface="glass"] {
+    --surface-pop: #121a2c; --glass-filter: none;
+    --glass-fill: linear-gradient(160deg, rgba(34, 44, 68, 0.95) 0%, rgba(20, 28, 48, 0.95) 100%);
+  }
+  :root[data-theme="light"][data-surface="glass"] {
+    --surface-pop: #ffffff; --glass-filter: none;
+    --glass-fill: linear-gradient(160deg, rgba(255, 255, 255, 0.97) 0%, rgba(250, 252, 255, 0.94) 100%);
+  }
   :root[data-theme="light"] .tour-dim { background: rgba(243, 246, 251, 0.8); }
   :root[data-surface="glass"] .btn-primary {
     background: linear-gradient(180deg, var(--accent-solid-hover), var(--accent-solid));
@@ -994,6 +1003,7 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .pm-state[data-look='warn'], .pm-state[data-look='off'] { background: var(--warn-soft); }
 .pm-tiles { display: flex; gap: 8px; padding: 12px 8px; border-top: 1px solid var(--line); }
 .pm-detail { padding: 10px 14px 12px; border-top: 1px solid var(--line); text-align: center; display: flex; flex-direction: column; gap: 6px; }
+.pp-detail [data-proxy-only], .pm-detail [data-proxy-only] { align-items: center; }
 .pm-notices { display: flex; flex-direction: column; gap: 10px; }
 .pm-card { margin-top: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
 .chip-modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
@@ -1062,7 +1072,7 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 @media (min-width: 900px) {
   .settings-page { display: grid; grid-template-columns: 210px minmax(0, 1fr); column-gap: 28px; align-items: start; }
   .settings-page > .b-title { grid-column: 1 / -1; }
-  .settings-page > .b-tabs { grid-column: 1; flex-direction: column; gap: 2px; border-bottom: 0; position: sticky; top: 12px; overflow: visible; }
+  .settings-page > .b-tabs { grid-column: 1; flex-direction: column; align-items: stretch; gap: 2px; border-bottom: 0; position: sticky; top: 12px; overflow: visible; }
   .settings-page > .b-tabs .b-tab { padding: 9px 12px; border-radius: 8px; white-space: normal; text-align: start; display: flex; align-items: center; gap: 10px; }
   .settings-page > .b-tabs .b-tab:hover { background: var(--surface-hover); }
   .settings-page > .b-tabs .b-tab[aria-selected='true'] { background: var(--surface-hover); }

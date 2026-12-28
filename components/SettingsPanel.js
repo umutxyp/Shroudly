@@ -5,12 +5,13 @@ import { useLanguage } from '../contexts/LanguageContext';
 import { exitWithPlace } from './exitPlace';
 import { fmtInt } from './fmt';
 import { agoText, dateText } from './intl';
-import { ACCENTS, THEMES, LOGO_ACCENT, LOGO_GROUPS, LOGO_IDS, applyAppearance, chooseLogo, logoSrc, readAppearance, readLogoAccent, setLogoAccent, useLogo } from './Appearance';
+import { ACCENTS, DEFAULT_LOOK, THEMES, LOGO_ACCENT, LOGO_GROUPS, LOGO_IDS, applyAppearance, chooseLogo, logoSrc, readAppearance, readLogoAccent, setLogoAccent, useLogo } from './Appearance';
 import {
   AlertTriangleIcon, CheckCircleIcon, CheckIcon, InfoIcon, ShieldAlertIcon,
   FlagIcon, SpinnerIcon, XCircleIcon, ZapIcon, SlidersIcon, RouteIcon, ServerIcon, EyeIcon,
 } from './icons';
 import Select from './Select';
+import ProxyAddress from './ProxyAddress';
 import ReportDialog from './ReportDialog';
 import useReportOffered from './useReportOffered';
 import { NOT_FROM } from './helpNudge';
@@ -774,6 +775,43 @@ function DataFolder({ t }) {
   );
 }
 
+const routeOf = (v) => (v === 'listed' || v === 'proxy' ? v : 'all');
+
+/* Under "Proxy only": the address the programs are set to, and its port,
+ * which can be changed (another program may want the usual one). Shroudly
+ * moves to a free port by itself when the one here is taken: the field
+ * follows it. */
+function ProxyOnlySetup({ t, active, port, onPort, onMoved }) {
+  const [proxy, setProxy] = useState(null);
+  const [text, setText] = useState(String(port));
+  const id = useId();
+  useEffect(() => { setText(String(port)); }, [port]);
+  useEffect(() => {
+    const took = (st) => { setProxy(st); if (st && st.code === 'proxy_only' && st.port) onMoved(st.port); };
+    window.electron?.proxyStatus?.().then(took).catch(() => {});
+    const off = window.electron?.onProxyStatus?.(took);
+    return () => { if (typeof off === 'function') off(); };
+  }, []);
+  const done = async () => {
+    const v = Number(text);
+    if (v === port) { setText(String(port)); return; }
+    if (!Number.isInteger(v) || v < 1024 || v > 65535 || !(await onPort(v))) setText(String(port));
+  };
+  const now = active && proxy && proxy.code === 'proxy_only' ? proxy : { port };
+  return (
+    <div className="mt-3 flex flex-col gap-3">
+      <ProxyAddress proxy={now} t={t} />
+      <div className="flex items-center gap-3">
+        <label htmlFor={id} className="text-[13px] font-medium">{t('proxyPort')}</label>
+        <input id={id} data-proxy-port className="field mono w-28 rounded-[var(--radius-sm)] border px-2.5 py-1.5 text-[13px] outline-none"
+               style={{ color: 'var(--text)' }} dir="ltr" inputMode="numeric" maxLength={5} value={text}
+               onChange={(e) => setText(e.target.value.replace(/\D/g, ''))}
+               onBlur={done} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+      </div>
+    </div>
+  );
+}
+
 export default function SettingsPanel({ active = false, version = '', initialTab = 'general' }) {
   const { language, setLanguage, t, availableLanguages, locale, isRTL } = useLanguage();
   const strategyLabelId = useId();
@@ -810,7 +848,7 @@ export default function SettingsPanel({ active = false, version = '', initialTab
   const [siteText, setSiteText] = useState(null);   // textarea draft (null until loaded)
   const [badEntries, setBadEntries] = useState([]); // lines dropped as unusable
   const [allowText, setAllowText] = useState(null);  // ad blocking exceptions draft
-  const [look, setLook] = useState({ accent: 'sky', surface: 'solid' });
+  const [look, setLook] = useState(DEFAULT_LOOK);
 
   const [logoAccent, setLogoAccentOn] = useState(false);
   useEffect(() => { setLook(readAppearance()); setLogoAccentOn(readLogoAccent()); }, []);
@@ -1412,16 +1450,22 @@ export default function SettingsPanel({ active = false, version = '', initialTab
         {/* Routing: which sites go through Shroudly */}
         <Section title={t('routing')}>
           <Select
-            value={settings.routeMode === 'listed' ? 'listed' : 'all'}
+            value={routeOf(settings.routeMode)}
             options={[
               { value: 'listed', label: t('routeListed') },
               { value: 'all', label: t('routeAll') },
+              { value: 'proxy', label: t('routeProxy') },
             ]}
             onChange={(v) => save('routeMode', v)}
           />
           <p className="mt-2 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>
-            {settings.routeMode === 'listed' ? t('routeListedDesc') : t('routeAllDesc')}
+            {t({ listed: 'routeListedDesc', all: 'routeAllDesc', proxy: 'routeProxyDesc' }[routeOf(settings.routeMode)])}
           </p>
+          {settings.routeMode === 'proxy' && (
+            <ProxyOnlySetup t={t} active={active} port={Number(settings.listenPort) || 10808}
+                            onPort={(v) => save('listenPort', v)}
+                            onMoved={(v) => setSettings((p) => ({ ...p, listenPort: v }))} />
+          )}
 
           {settings.routeMode === 'listed' && (
             <div className="mt-3">
@@ -1595,7 +1639,7 @@ export default function SettingsPanel({ active = false, version = '', initialTab
                       // The colours and Liquid glass live in the window, not in
                       // the settings file: back to a new install's too.
                       setLogoAccent(false); setLogoAccentOn(false);
-                      setAppearance({ accent: 'sky', surface: 'solid', theme: 'system' });
+                      setAppearance(DEFAULT_LOOK);
                       chooseLogo('classic', false);
                       window.electron?.resetSettings?.();
                     }}

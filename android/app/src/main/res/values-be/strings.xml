@@ -434,7 +434,7 @@
     <string name="upload">Запампоўка</string>
     <string name="uptime">Час працы</string>
     <string name="versionLabel">Версія {version}</string>
-    <string name="whatsNewAndroid">Любую праграму на прыладзе цяпер можна заўсёды пускаць праз Tor (Android 10 і навей): абярыце яе ў раздзеле «Праграмы заўсёды праз Tor» (Налады).\nВядомыя сайты цяпер паказаны са сваім сапраўдным лагатыпам замест літары: у спісе сайтаў, у журнале і на старонцы падпісак.\nХуткія пераключальнікі на экране «Абарона» цяпер кажуць, што яны робяць, калі вы іх уключаеце ці выключаеце.</string>
+    <string name="whatsNewAndroid">«Вадкае шкло» цяпер уключана ва ўсіх ад пачатку. Больш падабаецца просты выгляд? Выключыце ў наладах, і ён застанецца.</string>
     <string name="whatsNewOk">Зразумела</string>
     <string name="whatsNewTitle">Што новага ў {version}</string>
     <string name="youAreIn">Вы тут</string>
