@@ -434,7 +434,7 @@
     <string name="upload">Envoi</string>
     <string name="uptime">Durée d’activité</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">N’importe quelle app de votre appareil peut désormais toujours passer par Tor (Android 10 ou plus récent) : choisissez-la sous « Apps toujours par Tor » (Réglages).\nLes sites connus s’affichent désormais avec leur vrai logo au lieu d’une lettre : dans la liste des sites, les journaux et la page pour nous suivre.\nLes interrupteurs rapides de l’écran Protection disent maintenant ce qu’ils font quand vous les activez ou les désactivez.</string>
+    <string name="whatsNewAndroid">Le verre liquide est désormais l\'apparence de départ pour tous. Vous préférez l\'aspect simple ? Désactivez-le dans les réglages, il le reste.</string>
     <string name="whatsNewOk">Compris</string>
     <string name="whatsNewTitle">Nouveautés de la {version}</string>
     <string name="youAreIn">Vous êtes ici</string>

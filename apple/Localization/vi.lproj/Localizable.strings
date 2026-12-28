@@ -306,7 +306,7 @@
 "upload" = "Tải lên";
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
-"whatsNewApple" = "Các trang quen thuộc giờ hiện bằng logo thật thay vì một chữ cái: trong danh sách trang, trong nhật ký và ở trang theo dõi chúng tôi.\nCác nút bật nhanh trên màn hình Bảo vệ giờ cho biết chúng làm gì khi bạn bật hoặc tắt.";
+"whatsNewApple" = "Hiệu ứng kính nay là giao diện ban đầu cho mọi người. Thích kiểu đơn giản hơn? Tắt trong Cài đặt, nó sẽ giữ nguyên.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";

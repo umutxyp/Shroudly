@@ -306,7 +306,7 @@
 "upload" = "Gesendet";
 "uptime" = "Laufzeit";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Bekannte Seiten erscheinen jetzt mit ihrem echten Logo statt eines Buchstabens: in der Seitenliste, in den Protokollen und auf der Seite „Folgen“.\nDie Schnellschalter auf der Seite „Schutz“ sagen jetzt, was sie tun, wenn du sie ein- oder ausschaltest.";
+"whatsNewApple" = "Flüssiges Glas ist jetzt für alle das Standard-Aussehen. Lieber schlicht? In den Einstellungen ausschalten, dann bleibt es aus.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Verstanden";
 "whatsNewTitle" = "Neu in {version}";

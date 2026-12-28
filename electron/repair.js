@@ -22,7 +22,7 @@
  * switches do it first (Discord's settings, HTTPS_PROXY, the links,
  * the Store apps' exemptions, Advanced mode put back), the autopilot
  * forgets what the user turned off by hand, and the app starts again. What
- * Shroudly keeps for itself (its ports, whether protection was on, which
+ * Shroudly keeps for itself (its other ports, whether protection was on, which
  * exemptions are its own) is not a setting and stays.
  */
 
@@ -32,7 +32,7 @@ const { execFile } = require('child_process');
 /* The settings a new install does not have, or has at their default. */
 const RESET_KEYS = [
   // Settings
-  'autoMode', 'strategy', 'strategyId', 'dnsProtection', 'customDns', 'routeMode', 'siteList',
+  'autoMode', 'strategy', 'strategyId', 'dnsProtection', 'customDns', 'routeMode', 'proxyOnlyPaused', 'listenPort', 'siteList',
   'adBlock', 'adBlockAllow', 'autoStart', 'minimizeToTray', 'showTrayIcon', 'showNotifications', 'askByItself',
   'shareOnlineCount', 'autoUpdate', 'fakeTtl', 'advancedQuicBlock', 'advancedUdpFake', 'advancedTlsRec', 'advancedAtLaunch', 'advancedAtLaunchByHand', 'preferIpv6',
   'userBlocked',

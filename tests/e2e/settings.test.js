@@ -296,7 +296,14 @@ async function shot(locator, name) {
     await page.screenshot({ path: path.join(SHOTS, `settings-tabs-narrow-${tag}.png`) });
     await shot(share, 'share-on-narrow');
     await shot(own, 'own-server-narrow');
-    await page.evaluate(() => { localStorage.setItem('shroudly_accent', 'emerald'); localStorage.setItem('shroudly_surface', 'glass'); });
+    // Glass is what everyone starts with; turned off, it stays off.
+    const glass = () => page.evaluate(() => document.documentElement.getAttribute('data-surface') === 'glass');
+    ok(await glass(), 'the glass look is on without a choice');
+    await page.evaluate(() => window.electron.setUiPref('shroudly_look', 'solid'));
+    await page.evaluate(() => { localStorage.setItem('shroudly_look', 'solid'); });
+    await page.reload(); await page.waitForLoadState('domcontentloaded'); await sleep(1500);
+    ok(!(await glass()), 'turned off: still off after the window opens again');
+    await page.evaluate(() => { window.electron.setUiPref('shroudly_look', 'glass'); localStorage.setItem('shroudly_accent', 'emerald'); localStorage.setItem('shroudly_look', 'glass'); });
     await page.reload();
     await openMore(page, t);
     await shot(section(page, t.share), 'share-on-glass');
@@ -356,6 +363,43 @@ async function shot(locator, name) {
       ok(!!(await until(() => page.evaluate(() => window.electron.getDPIStatus().then((x) => !x.active)), 20000)), 'protection off again, the system proxy put back');
       await app.evaluate(() => global.shroudlyE2E.store.delete('ownServer'));
       deadSrv.close();
+
+      // Proxy only (#191), chosen as a person would: the system proxy put
+      // back while protection stays on, its address in the window, a new
+      // port, and back to every site.
+      const proxyCode = () => page.evaluate(() => window.electron.getDPIStatus().then((x) => (x.active && x.proxy ? x.proxy.code : null)));
+      const applied = () => app.evaluate(() => !!global.shroudlyE2E.engine.proxy.applied);
+      await page.evaluate(() => window.electron.startDPI());
+      const usual = await until(proxyCode, 20000);
+      const wasApplied = await applied();
+      await openTab(page, t, 'connection', t.routing);
+      const routing = section(page, t.routing);
+      await routing.getByRole('combobox').or(routing.locator('button[aria-haspopup]')).first().click();
+      await page.getByRole('option', { name: t.routeProxy, exact: true }).click();
+      ok(!!(await until(async () => (await proxyCode()) === 'proxy_only', 20000)) && !(await applied()),
+        `proxy only chosen with protection on (${usual}, set: ${wasApplied}): the system proxy put back, protection still on`);
+      const at = await app.evaluate(() => global.shroudlyE2E.engine.port);
+      ok(!!(await until(() => routing.getByText(t.proxyOnlyOn.replace('{port}', at)).isVisible(), 5000)), `its address said under the choice (127.0.0.1:${at})`);
+      await routing.getByRole('button', { name: t.copyAddress, exact: true }).click();
+      ok(!!(await until(async () => (await app.evaluate(({ clipboard }) => clipboard.readText())) === `127.0.0.1:${at}`, 5000)), 'and copied');
+      await shot(routing, 'proxy-only');
+      const newPort = await new Promise((r) => { const s = net.createServer().listen(0, '127.0.0.1', () => { const n = s.address().port; s.close(() => r(n)); }); });
+      await routing.locator('[data-proxy-port]').fill(String(newPort));
+      await routing.locator('[data-proxy-port]').press('Enter');
+      ok(!!(await until(() => app.evaluate((_, n) => global.shroudlyE2E.engine.isActive() && global.shroudlyE2E.engine.port === n, newPort), 20000)), `another port typed: moved there (${newPort})`);
+      await routing.locator('[data-proxy-port]').fill('80');
+      await routing.locator('[data-proxy-port]').press('Enter');
+      ok(!!(await until(async () => (await routing.locator('[data-proxy-port]').inputValue()) === String(newPort), 5000)), 'a port that cannot be used: put back');
+      await page.locator(`[data-tour="nav-control"][aria-label="${t.navProtection}"]`).click();
+      ok(!!(await until(() => page.locator('[data-proxy-only]').first().isVisible(), 10000)) && !(await page.getByText(t.protected, { exact: true }).first().isVisible().catch(() => false)),
+        'the main window says "Proxy only" with the address, not "Protected"');
+      await page.screenshot({ path: path.join(SHOTS, `proxy-only-home-${tag}.png`) });
+      await openTab(page, t, 'connection', t.routing);
+      await routing.getByRole('combobox').or(routing.locator('button[aria-haspopup]')).first().click();
+      await page.getByRole('option', { name: t.routeAll, exact: true }).click();
+      ok(!!(await until(async () => (await proxyCode()) === usual, 20000)) && (await applied()) === wasApplied, 'every site again: set as before');
+      await page.evaluate(() => window.electron.stopDPI());
+      await until(() => page.evaluate(() => window.electron.getDPIStatus().then((x) => !x.active)), 20000);
     }
   } finally {
     await Promise.race([app.close().catch(() => {}), sleep(30000)]);

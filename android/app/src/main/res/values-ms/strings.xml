@@ -434,7 +434,7 @@
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Mana-mana aplikasi pada peranti anda kini boleh sentiasa melalui Tor (Android 10 atau lebih baharu): pilih di bawah “Aplikasi sentiasa melalui Tor” (Tetapan).\nLaman yang dikenali kini dipaparkan dengan logo sebenar, bukan huruf: dalam senarai laman, dalam log dan di halaman untuk mengikuti kami.\nSuis pantas pada skrin Perlindungan kini memberitahu fungsinya apabila anda menghidupkan atau mematikannya.</string>
+    <string name="whatsNewAndroid">Kaca cecair kini rupa permulaan untuk semua. Lebih suka yang ringkas? Matikan dalam Tetapan, dan ia kekal mati.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
     <string name="youAreIn">Anda di sini</string>

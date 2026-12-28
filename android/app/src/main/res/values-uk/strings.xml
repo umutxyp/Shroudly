@@ -434,7 +434,7 @@
     <string name="upload">Вивантаження</string>
     <string name="uptime">Час роботи</string>
     <string name="versionLabel">Версія {version}</string>
-    <string name="whatsNewAndroid">Будь-який застосунок на пристрої тепер можна завжди пускати через Tor (Android 10 і новіше): виберіть його в розділі «Застосунки завжди через Tor» (Параметри).\nВідомі сайти тепер показано зі справжнім логотипом замість літери: у списку сайтів, у журналі та на сторінці підписок.\nШвидкі перемикачі на екрані «Захист» тепер кажуть, що вони роблять, коли ви їх вмикаєте чи вимикаєте.</string>
+    <string name="whatsNewAndroid">«Рідке скло» тепер увімкнене в усіх від початку. Більше подобається простий вигляд? Вимкніть у параметрах, і він залишиться.</string>
     <string name="whatsNewOk">Зрозуміло</string>
     <string name="whatsNewTitle">Що нового у {version}</string>
     <string name="youAreIn">Ви тут</string>

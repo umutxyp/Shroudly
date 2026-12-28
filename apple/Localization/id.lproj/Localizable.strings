@@ -306,7 +306,7 @@
 "upload" = "Unggah";
 "uptime" = "Waktu aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Situs yang dikenal kini tampil dengan logo aslinya, bukan huruf: di daftar situs, di log, dan di halaman untuk mengikuti kami.\nSakelar cepat di layar Perlindungan kini memberi tahu apa fungsinya saat Anda menyalakan atau mematikannya.";
+"whatsNewApple" = "Kaca cair kini menjadi tampilan awal untuk semua. Lebih suka yang polos? Matikan di Pengaturan, dan tetap mati.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Mengerti";
 "whatsNewTitle" = "Yang baru di {version}";

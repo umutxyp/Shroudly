@@ -434,7 +434,7 @@
     <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
-    <string name="whatsNewAndroid">Niha her sepana li ser amûra te dikare her tim bi Tor biçe (Android 10 an nûtir): wê di bin “Sepanên ku her tim bi Tor diçin” de hilbijêre (Mîheng).\nMalperên naskirî niha li şûna tîpekê bi logoya xwe ya rastîn tên nîşandan: di lîsteya malperan, qeydan û rûpela şopandinê de.\nBişkokên bilez ên li ser dîmendera Parastinê niha dema tu wan vedikî an digirî dibêjin ku çi dikin.</string>
+    <string name="whatsNewAndroid">Cama herikbar êdî ji bo herkesî dîtina destpêkê ye. Ya sade xweştir e? Di Mîhengan de bigire, girtî dimîne.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
     <string name="youAreIn">Tu li vir î</string>

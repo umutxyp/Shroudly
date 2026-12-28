@@ -434,7 +434,7 @@
     <string name="upload">อัปโหลด</string>
     <string name="uptime">เวลาทำงาน</string>
     <string name="versionLabel">เวอร์ชัน {version}</string>
-    <string name="whatsNewAndroid">ตอนนี้แอปใดก็ได้ในอุปกรณ์ของคุณสามารถผ่าน Tor ได้เสมอ (Android 10 ขึ้นไป) เลือกได้ที่ “แอปที่ผ่าน Tor เสมอ” (การตั้งค่า)\nเว็บไซต์ที่รู้จักกันดีแสดงด้วยโลโก้จริงแทนตัวอักษรแล้ว ทั้งในรายการเว็บไซต์ ในบันทึก และในหน้าติดตามเรา\nสวิตช์ด่วนบนหน้าจอการป้องกันจะบอกแล้วว่าทำอะไรเมื่อคุณเปิดหรือปิด</string>
+    <string name="whatsNewAndroid">เอฟเฟกต์กระจกเป็นรูปลักษณ์เริ่มต้นของทุกคนแล้ว ชอบแบบเรียบกว่าไหม ปิดได้ในการตั้งค่า แล้วจะปิดอยู่อย่างนั้น</string>
     <string name="whatsNewOk">เข้าใจแล้ว</string>
     <string name="whatsNewTitle">มีอะไรใหม่ใน {version}</string>
     <string name="youAreIn">คุณอยู่ที่นี่</string>

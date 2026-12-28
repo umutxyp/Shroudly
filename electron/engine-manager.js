@@ -386,7 +386,7 @@ class EngineManager {
       // (or it came back). One that kept taking it is named when it can be
       // (fight), and the window says that Shroudly stopped setting it back.
       onOwnership: (owned, info = {}) => {
-        if (!this.proxyStatus) return;
+        if (!this.proxyStatus || this.proxyStatus.code === 'proxy_only') return;
         const base = this.proxyStatus.replacedFrom || this.proxyStatus;
         const fight = info.gaveUp ? { by: info.by || [] } : null;
         this._setProxyStatus(owned ? base : { ...base, ok: false, code: 'replaced', lost: info.lost, fight, replacedFrom: base });
@@ -506,7 +506,8 @@ class EngineManager {
       // what gives every lookup our encrypted DNS. It costs nothing, because the
       // engine leaves a connection completely untouched unless it is refused:
       // ordinary browsing is relayed as-is, at the same speed as no proxy.
-      routeMode: s.routeMode === 'listed' ? 'listed' : 'all',
+      // 'proxy': nothing on the computer is pointed at Shroudly (_route).
+      routeMode: s.routeMode === 'listed' || s.routeMode === 'proxy' ? s.routeMode : 'all',
       // The user's own sites are routed with the automatic list, never
       // instead of it: until 2.6.78 one edit of the box froze the list at
       // the built-in 84 names, and a site blocked since (LinkedIn on one
@@ -819,6 +820,7 @@ class EngineManager {
     if (port !== saved) {
       this.log('warning', `Port ${saved} is in use by another program; Shroudly is using ${port} instead.`);
       this.store.set('listenPort', port);
+      this.portTaken = this.portTaken || saved;
     }
     this.port = port;
     this.configuredPort = port;
@@ -1138,6 +1140,7 @@ class EngineManager {
       this._crashRestart = false;
       for (let i = 0; i < 12 && !(await portFree(cfg.port)); i++) await new Promise((r) => setTimeout(r, 250));
     }
+    this.portTaken = null;   // the port wanted, when another program had it
     cfg.port = await this._claimPort(cfg.port);
     this.stats = this._empty();
     this.bypassed.clear();
@@ -1187,7 +1190,7 @@ class EngineManager {
     try {
       // When an engine restart kept the system setting (see _onClose), this
       // only points the PAC at the new port.
-      status = await this.proxy.apply(this.port, cfg.routeMode, cfg.siteList);
+      status = await this._route(cfg);
     } catch (e) {
       this.log('error', `Could not set system proxy: ${e.message}`);
       await this._cleanup();
@@ -1315,7 +1318,7 @@ class EngineManager {
    * administrator): a restart would not help there. */
   _staleProgramsOf(names) {
     const st = this.proxyStatus;
-    if (!names || !names.length || !st || !(st.ok || st.code === 'partial_env')) return [];
+    if (!names || !names.length || !st || st.code === 'proxy_only' || !(st.ok || st.code === 'partial_env')) return [];
     return diagnostics.restartHelps(names, st.system);
   }
 
@@ -2428,7 +2431,7 @@ class EngineManager {
    * where that would ask for the password again). */
   _keepsProxy({ adminOnly = false } = {}) {
     const st = this.proxyStatus;
-    if (!st || !this.proxy.applied || typeof this.proxy.updatePort !== 'function') return false;
+    if (!st || st.code === 'proxy_only' || !this.proxy.applied || typeof this.proxy.updatePort !== 'function') return false;
     if (adminOnly) return !!st.admin;
     return !!(st.ok || st.admin || st.partial || st.code === 'partial_env' || st.code === 'replaced');
   }
@@ -2455,6 +2458,21 @@ class EngineManager {
     if (!this._live()) return { success: true, status: null };
     const cfg = this._settings();
     const st = this.proxyStatus;
+    if (cfg.routeMode === 'proxy') {
+      // Chosen in the window by the user: on macOS the way back may ask for
+      // the administrator's password the setting was made with.
+      try {
+        const status = await this._route(cfg, { interactive: true });
+        if (!this._live()) return { success: true, status: null };
+        this._setProxyStatus(status);
+        this._refreshRecovery();
+        this.log('success', `Proxy only: nothing on this computer is changed; programs set to 127.0.0.1:${this.port} go through Shroudly`);
+        return { success: true, status };
+      } catch (e) {
+        this.log('error', `Could not update proxy routing: ${e.message}`);
+        return { success: false, status: this.proxyStatus };
+      }
+    }
     // Taking the proxy back from another program needs the administrator's
     // password on a macOS Standard account, so it is done only when the user
     // asked for it (the "Set Shroudly again" button), never from a background
@@ -2489,7 +2507,7 @@ class EngineManager {
         if (!this._live()) return { success: true, status: null };
       }
       await this.proxy.restore();                       // back to the user's own settings
-      let status = this._live() ? await this.proxy.apply(this.port, cfg.routeMode, cfg.siteList) : null;
+      let status = this._live() ? await this._route(cfg) : null;
       if (status && replaced && st.admin && status.code === 'needs_admin' && this.proxy.applyAsAdmin && this._live()) {
         status = await this.proxy.applyAsAdmin();
       }
@@ -2503,6 +2521,24 @@ class EngineManager {
       this.log('error', `Could not update proxy routing: ${e.message}`);
       return { success: false, status: this.proxyStatus };
     }
+  }
+
+  /* Settings → Connection, "Proxy only" (issue #191): the engine runs, on
+   * 127.0.0.1 (SOCKS5 and HTTP on one port), and nothing on the computer is
+   * pointed at it: no system proxy, no PAC, nothing for the next login. For
+   * someone who runs a VPN or another proxy program and points only what
+   * they choose at Shroudly. `taken`: the port their programs may still be
+   * set to, when another program had it at this start. */
+  proxyOnly() { return this._settings().routeMode === 'proxy'; }
+
+  /* The system pointed at the engine, or left alone (proxy only). An engine
+   * restart keeps the system setting (_keepsProxy), so one still there from
+   * before the mode was chosen is put back here. */
+  async _route(cfg, { interactive = false } = {}) {
+    if (cfg.routeMode !== 'proxy') return this.proxy.apply(this.port, cfg.routeMode, cfg.siteList);
+    if (this.proxy.applied) await this.proxy.restore({ interactive });
+    this._clearProxyEnv();
+    return { ok: true, code: 'proxy_only', port: this.port, taken: this.portTaken || null };
   }
 
   /* Protection is on, and no stop is on its way. */
@@ -2544,7 +2580,7 @@ class EngineManager {
    * button in the window; resolves to the new status (code 'ok', 'cancelled'
    * or 'needs_admin'). */
   async applyProxyAsAdmin() {
-    if (!this._live() || !this.proxy.applyAsAdmin) return { ok: false, code: 'not_active' };
+    if (!this._live() || !this.proxy.applyAsAdmin || this.proxyOnly()) return { ok: false, code: 'not_active' };
     const status = await this.proxy.applyAsAdmin();
     // Protection was stopped (and maybe started again) while the dialog was
     // open: that answer belongs to no session that is still running.

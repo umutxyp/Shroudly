@@ -96,7 +96,12 @@ export function useLogo() {
 }
 
 const ACCENT_KEY = 'shroudly_accent';
-const SURFACE_KEY = 'shroudly_surface';
+/* Liquid glass is the look everyone starts with since 2.7.24, and everyone
+ * who updates gets it once, whatever they had: hence a key of its own.
+ * Before, 'shroudly_surface' was written at every start, so a "solid" there
+ * said nothing about a choice. Turned off after that, it stays off. */
+const SURFACE_KEY = 'shroudly_look';
+export const DEFAULT_LOOK = { accent: 'sky', surface: 'glass', theme: 'system' };
 const THEME_KEY = 'shroudly_theme';
 /* Light or dark: the system's (the default), or one of them always. */
 export const THEMES = ['system', 'light', 'dark'];
@@ -117,16 +122,14 @@ export function themeIsDark(theme) {
 }
 
 export function readAppearance() {
-  let accent = 'sky';
-  let surface = 'solid';
-  let theme = 'system';
+  let { accent, surface, theme } = DEFAULT_LOOK;
   try {
     accent = localStorage.getItem(ACCENT_KEY) || 'sky';
-    surface = localStorage.getItem(SURFACE_KEY) || 'solid';
+    surface = localStorage.getItem(SURFACE_KEY) || 'glass';
     theme = localStorage.getItem(THEME_KEY) || 'system';
   } catch {}
   if (!ACCENTS.some((a) => a.id === accent)) accent = 'sky';
-  if (surface !== 'glass') surface = 'solid';
+  if (surface !== 'solid') surface = 'glass';
   if (!THEMES.includes(theme)) theme = 'system';
   return { accent, surface, theme };
 }
@@ -143,11 +146,11 @@ export function applyAppearance({ accent, surface, theme = 'system' }) {
   // The default needs no attribute at all, so the base tokens apply untouched.
   if (shown && shown !== 'sky') el.setAttribute('data-accent', shown);
   else el.removeAttribute('data-accent');
-  if (surface === 'glass') el.setAttribute('data-surface', 'glass');
+  if (surface !== 'solid') el.setAttribute('data-surface', 'glass');
   else el.removeAttribute('data-surface');
   try {
     setUiPref(ACCENT_KEY, accent || 'sky');
-    setUiPref(SURFACE_KEY, surface || 'solid');
+    setUiPref(SURFACE_KEY, surface === 'solid' ? 'solid' : 'glass');
     setUiPref(THEME_KEY, theme);
   } catch {}
 

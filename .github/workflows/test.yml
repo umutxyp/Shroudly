@@ -257,7 +257,7 @@ jobs:
           SHROUDLY_ENGINE="$RUNNER_TEMP/core-asan" node tests/net/run.js \
             engine-cut engine-dial engine-family engine-hostile engine-late-reset engine-outage engine-refused \
             engine-resume engine-search engine-silent engine-site engine-slowpath engine-socks4 engine-http-blockpage engine-upstream \
-            discord doh watchdog
+            engine-app-tor discord doh watchdog
 
   # The names the repository's rules require (test (ubuntu-latest) and the
   # others): green once every part of every system passed.

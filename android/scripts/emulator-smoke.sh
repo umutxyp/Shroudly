@@ -1121,22 +1121,22 @@ if [ -n "$RELEASE" ]; then
     sh_ "am force-stop $PKG" >/dev/null
   done
   sh_ "cmd uimode night no" >/dev/null 2>&1 || true
-  # The glass look too (Settings has it; set here in the app's own file, as
-  # root: these images allow it).
+  # The solid look too (glass is what a new install has; set here in the
+  # app's own file, as root: these images allow it).
   prefs="/data/data/$PKG/shared_prefs/settings.xml"
   adb_ root >/dev/null 2>&1 || true; sleep 3; adb_ wait-for-device
   if [ "$(sh_ "id -u")" = 0 ] && grep -q '</map>' <<<"$(sh_ "cat $prefs")"; then
     # Written back into the same file: it stays the app's own.
-    sh_ "am force-stop $PKG; sed '/name=\"surface\"/d; s#</map>#<string name=\"surface\">glass</string></map>#' $prefs > /data/local/tmp/s.xml; cat /data/local/tmp/s.xml > $prefs; rm /data/local/tmp/s.xml" >/dev/null
-    grep -q '"surface">glass' <<<"$(sh_ "cat $prefs")" || fail "the glass look could not be set: $(sh_ "cat $prefs" | head -5)"
+    sh_ "am force-stop $PKG; sed '/name=\"look\"/d; s#</map>#<string name=\"look\">solid</string></map>#' $prefs > /data/local/tmp/s.xml; cat /data/local/tmp/s.xml > $prefs; rm /data/local/tmp/s.xml" >/dev/null
+    grep -q '"look">solid' <<<"$(sh_ "cat $prefs")" || fail "the solid look could not be set: $(sh_ "cat $prefs" | head -5)"
     for t in PROTECTION ROUTES STATS LOGS ABOUT; do
       sh_ "am start -W -f 0x34000000 -n $PKG/.MainActivity --es me.codeshare.shroudly.TAB $t" >/dev/null; sleep 2
-      ! crashed || { adb_ logcat -b crash -d | tail -40; fail "the release APK crashed on its $t page in the glass look"; }
-      [ -n "$(sh_ "pidof $PKG")" ] || fail "the release APK is not running after opening its $t page in the glass look"
+      ! crashed || { adb_ logcat -b crash -d | tail -40; fail "the release APK crashed on its $t page in the solid look"; }
+      [ -n "$(sh_ "pidof $PKG")" ] || fail "the release APK is not running after opening its $t page in the solid look"
     done
-    say "the release APK in the glass look: every page opens"
+    say "the release APK in the solid look: every page opens"
   else
-    say "the release APK in the glass look: not tried (this image gives no root, or no settings file yet)"
+    say "the release APK in the solid look: not tried (this image gives no root, or no settings file yet)"
   fi
   rm -f "$OUT/release-test.apk"
   say "the release APK opens and stays up on every page, light and dark"

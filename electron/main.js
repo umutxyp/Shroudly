@@ -50,6 +50,7 @@ const Autopilot = require('./autopilot');
 const ReportSettings = require('./report-settings');
 const AroundWatch = require('./around-watch');
 const Repair = require('./repair');
+const ProxyOnly = require('./proxy-only');
 const StoreApps = require('./store-apps');
 const BlockCheck = require('./blockcheck');
 const Diagnostics = require('./diagnostics');
@@ -496,7 +497,7 @@ function reportState() {
     os: `${{ win32: 'Windows', darwin: 'macOS', linux: 'Linux' }[process.platform] || process.platform} ${(() => { try { return process.getSystemVersion(); } catch { return os.release(); } })()}`,
     arch: process.arch,
     protection: engine && engine.isActive() ? 'on' : engine && engine.coming ? 'starting' : 'off',
-    routeMode: store.get('routeMode') === 'listed' ? 'listed' : 'all',
+    routeMode: ['listed', 'proxy'].includes(store.get('routeMode')) ? store.get('routeMode') : 'all',
     advanced: { on: !!(advanced && advanced.active), available: !!(advanced && advanced.available()) },
     discordMode: store.get('discordMode') === true,
     appsMode: store.get('appMode') === true,
@@ -649,6 +650,10 @@ function systemLanguages() {
 function tr() {
   return i18n.strings(i18n.resolveLanguage(store.get('language'), systemLanguages()));
 }
+
+/* Settings → Connection, "Proxy only": Shroudly runs as a proxy on this
+ * computer and changes nothing on it by itself (proxy-only.js). */
+function proxyOnly() { return store.get('routeMode') === 'proxy'; }
 
 /* Protection is on, but browsers and most programs are not going through it:
  * the system proxy could not be set, waits for an administrator's password,
@@ -919,7 +924,7 @@ function rebuildTrayMenu(active = trayActive) {
   trayActive = active;
   if (!tray) return;
   const s = tr();
-  const state = active ? (notRouting() ? s.notWorkingYet : s.trayActive) : engineBlocked() ? s.traySecurityBlocked : s.trayInactive;
+  const state = active ? (notRouting() ? s.notWorkingYet : proxyOnly() ? `${s.routeProxy} (127.0.0.1:${engine.port})` : s.trayActive) : engineBlocked() ? s.traySecurityBlocked : s.trayInactive;
   trayLocked = !!(updateLock && updateLock.locked());
   const menu = Menu.buildFromTemplate(trayLocked ? [
     // A version that must be updated: nothing else to do here.
@@ -1396,7 +1401,7 @@ function protectionWanted() { return SettingsFile.protectionWanted(store); }
  * the window on screen and protection staying off, never from the tray
  * alone; once the user dismissed it, only the window's button asks. */
 function askProxyRecovery() {
-  if (!engine || engine.isActive() || protectionWanted()) return;
+  if (!engine || (!proxyOnly() && (engine.isActive() || protectionWanted()))) return;
   const windowShown = windowAlive() && mainWindow.isVisible() && !mainWindow.isMinimized();
   engine.recoverProxyAsAdmin({ windowShown }).catch(() => {});
 }
@@ -1902,7 +1907,7 @@ app.whenReady().then(async () => {
       // Nothing else left (Advanced mode on, or not to be had) and the last
       // way out turned off: the Tor question again, now and then, instead of
       // "keeps trying" (askTorAgain).
-      const nothingElse = !asked && (!(advanced && advanced.available()) || (advanced && advanced.active));
+      const nothingElse = !asked && (proxyOnly() || !(advanced && advanced.available()) || (advanced && advanced.active));
       if (nothingElse && askTorAgain(host)) return;
       // The question resting: said in the window that Tor, turned off in
       // Settings, is what opens it, not that Shroudly "keeps trying".
@@ -1915,7 +1920,7 @@ app.whenReady().then(async () => {
       // Without Advanced mode on this computer (macOS, or Windows and Linux
       // where it cannot run), it is not offered either.
       const advOn = !!(advanced && advanced.active);
-      const advCan = !!(advanced && advanced.available());
+      const advCan = !proxyOnly() && !!(advanced && advanced.available());
       const body = advOn ? tr().notifySiteBlockedBodyAdvancedOn : advCan ? tr().notifySiteBlockedBody : tr().notifySiteBlockedBodyNoAdvanced;
       notifyAuto(body.replace('{host}', host), tr().notifySiteBlockedTitle);
       // Waits in the window for the next time it is opened (a click on the
@@ -1967,6 +1972,9 @@ app.whenReady().then(async () => {
   discordRelay.waitForEngine = waitForEngine;
   discordRelay.engineDue = engineComing;
   discordRelay.logGate = logGate;
+  // Proxy only left on or off with the settings file changed under Shroudly:
+  // the modes follow it before any of them comes up (proxy-only.js).
+  ProxyOnly.atStart(store);
   if (store.get('discordMode') === true) applyDiscordMode(true, { interactive: false }).catch(() => {});
 
   // Like the relay: through the engine while protection is on, direct while
@@ -2599,6 +2607,33 @@ function scheduleProxyReapply() {
     if (!engine || !engine.isActive()) return;
     engine.reapplyProxy().catch((err) => addLog('error', `Could not update proxy routing: ${err.message}`));
   }, 700);
+}
+
+/* Proxy only chosen or left: the modes that change other programs or the
+ * system's connections (Discord, Games and apps, Advanced mode) go off with
+ * it and come back after it, one change at a time (proxy-only.js). */
+const proxyOnlyModes = new ProxyOnly({
+  store,
+  wanted: proxyOnly,
+  modes: {
+    discordMode: { off: () => applyDiscordMode(false, { interactive: false }), on: () => applyDiscordMode(true) },
+    appMode: { off: () => applyAppMode(false), on: () => (appModeSupported() ? applyAppMode(true) : null) },
+  },
+  advanced: {
+    on: () => !!(advanced && (advanced.active || advanced.standby)),
+    off: async () => { advancedProtection.offByHand(); await advanced.stop(); advancedState(false); },
+    // As with the user's own Start: one permission prompt, never beside a
+    // game's anti-cheat; with protection off, at the next Start.
+    back: () => { advancedProtection.resume = true; if (engine && engine.isActive()) advancedProtection.started().catch(() => {}); },
+  },
+  log: addLog,
+});
+function followProxyOnly() {
+  proxyOnlyModes.follow().then((changed) => {
+    if (changed) toWindow('dpi:status-changed', !!(engine && engine.isActive()));
+    rebuildTrayMenu();
+    if (!proxyOnly() && engine && engine.isActive() && autopilot) setTimeout(() => { autopilot.survey().catch(() => {}); }, 2000);
+  }).catch((e) => addLog('warning', `Proxy only: ${e.message}`));
 }
 
 /* Is IPv6 actually usable here? A global address alone isn't enough (some
@@ -3370,7 +3405,7 @@ const firefoxDue = BrowserCheck.firefoxLookout();
 let browserBusy = false;
 async function watchBrowsers() {
   if (browserBusy) return;
-  if (!engine || !engine.isActive() || store.get('routeMode') === 'listed') { firefoxDue.reset(); return; }
+  if (!engine || !engine.isActive() || store.get('routeMode') === 'listed' || proxyOnly()) { firefoxDue.reset(); return; }
   // Browsers that cannot follow Shroudly's proxy here (the administrator's
   // setting for all users): not theirs to change, and the window says so.
   if (engine.proxyStatus && engine.proxyStatus.code === 'machine_policy') { browserAroundSeen.clear(); return; }
@@ -3472,7 +3507,7 @@ async function watchDiscord() {
   // it was open already.
   const since = DiscordApp.watchSince({ needsRestart: discordState.needsRestart, changedAt: discordState.changedAt, startCheckAt: discordStartCheckAt, now: Date.now() });
   if (since === null) { discordStartCheckAt = 0; return; }
-  if (discordBusy || store.get('discordMode') !== true) return;
+  if (discordBusy || store.get('discordMode') !== true || proxyOnly()) return;
   if (!engine || !engine.isActive() || !autopilot || !autopilot.isBlocked('discord')) return;
   // The system proxy not pointing at Shroudly (another program took it over,
   // or it still needs an administrator): no program's connections reach
@@ -3589,7 +3624,7 @@ async function handleDiscordDeadProxy(v, dead) {
 async function checkDiscordProxies() {
   // Whether the network blocks Discord or not: sent to a proxy that is gone,
   // it reaches nothing anywhere.
-  if (discordBusy || !engine || !engine.isActive()) return;
+  if (discordBusy || !engine || !engine.isActive() || proxyOnly()) return;
   if (engine.proxyStatus && engine.proxyStatus.ok === false) return;
   const ports = [engine.port, discordRelay && discordRelay.port].filter(Boolean);
   discordBusy = true;
@@ -3815,7 +3850,8 @@ function createAutopilot() {
     tell: autoTell,
     // Windows: a standard account is not asked for Advanced mode by itself.
     canConsent: process.platform === 'win32' ? () => (storeApps ? storeApps.canConsent() : null) : null,
-    protectionOn: () => !!(engine && engine.isActive()),
+    // Proxy only: nothing on this computer is changed by itself.
+    protectionOn: () => !!(engine && engine.isActive()) && !proxyOnly(),
     check: checkBlocked,
     services: [
       {
@@ -4001,7 +4037,7 @@ async function checkServiceReach(host) {
 function createAroundWatch() {
   aroundWatch = new AroundWatch({
     wanted: () => !!(engine && engine.isActive() && advanced && advanced.available() && !advanced.active && !advanced._starting
-      && autopilot && autopilot.advancedPending() && store.get('routeMode') !== 'listed' && !wake.recent(2 * 60 * 1000)),
+      && autopilot && autopilot.advancedPending() && store.get('routeMode') !== 'listed' && !proxyOnly() && !wake.recent(2 * 60 * 1000)),
     connections: (want) => ProcNet.outbound(want),
     dnsCache: () => ProcNet.dnsCache(),
     check: checkBlocked,
@@ -4039,7 +4075,7 @@ function createStoreApps() {
     store,
     log: addLog,
     tell: autoTell,
-    protectionOn: () => !!(engine && engine.isActive()),
+    protectionOn: () => !!(engine && engine.isActive()) && !proxyOnly(),
     // Advanced mode's permission prompt on screen: never a second one beside it.
     busy: () => !!(advanced && advanced._starting),
     fullScreen: () => userBusy.fullScreen(),
@@ -4208,6 +4244,12 @@ ipcMain.handle('settings:set', (e, key, value) => {
     if (engine && engine.tor) engine.tor.ownChanged();
     return { success: true, lines, dropped };
   }
+  // The port programs are set to by hand (proxy only).
+  if (key === 'listenPort') {
+    const port = Number(value);
+    if (!Number.isInteger(port) || port < 1024 || port > 65535) return { success: false, error: 'port' };
+    value = port;
+  }
   // No list of one's own: follow the automatic list again.
   if (key === 'siteList' && !Array.isArray(value)) store.delete('siteList');
   else store.set(key, value);
@@ -4217,6 +4259,7 @@ ipcMain.handle('settings:set', (e, key, value) => {
   if (key === 'torLastResort') { store.set('torApproved', value === true); if (value === false) store.set('torAskRest', Date.now()); torAsk = null; }
   if (ENGINE_SETTINGS.has(key)) scheduleEngineRestart();
   if (PROXY_SETTINGS.has(key)) { routing = null; scheduleProxyReapply(); scheduleSiteListCheck(5000); }
+  if (key === 'routeMode') followProxyOnly();
   if (key === 'adBlock' || key === 'adBlockAllow') {
     if (engine && engine.isActive()) engine.adblockApply();
     ensureAdblock().catch(() => {});

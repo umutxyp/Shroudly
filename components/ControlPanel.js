@@ -15,6 +15,7 @@ import useReportOffered from './useReportOffered';
 import Toast from './Toast';
 import ClampedText from './ClampedText';
 import { proxyNotice, PROXY_ACTIONS } from './proxyNotice';
+import ProxyAddress from './ProxyAddress';
 import { OWN_SERVER_WHY } from './ownServerText';
 import { bytesIn } from './StatsPanel';
 
@@ -49,6 +50,9 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
   // (issue #66), so no site has to be opened to check.
   const ownServerExit = active && !notRouting && !offline && !ownServerDown && dpiStatus.ownServerExit ? dpiStatus.ownServerExit : null;
   const ownProxy = offline && !!dpiStatus.ownProxy;
+  // Proxy only (Settings → Connection): only programs set to Shroudly's
+  // address go through it, so never "Protected", but where it is.
+  const proxyOnly = active && !!dpiStatus.proxy && dpiStatus.proxy.code === 'proxy_only';
   // The last way out (tor-route.js) at work: a line of its own under the
   // status, while it connects, carries sites, or could not get through.
   const lastResort = active && !notRouting && !offline && !ownServerDown && dpiStatus.lastResort ? dpiStatus.lastResort : null;
@@ -196,7 +200,7 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
   const wide = useWide();
   const { data } = useConnections(active && wide);
 
-  const stateTitle = notRouting ? t('notWorkingYet') : ownServerDown ? t('ownServerDown') : ownProxy ? t('ownProxyTitle') : nationalOnly ? t('nationalOnlyTitle') : offline ? t('noInternet') : active ? t('protected') : starting ? t('starting') : t('notProtected');
+  const stateTitle = notRouting ? t('notWorkingYet') : ownServerDown ? t('ownServerDown') : ownProxy ? t('ownProxyTitle') : nationalOnly ? t('nationalOnlyTitle') : offline ? t('noInternet') : proxyOnly ? t('routeProxy') : active ? t('protected') : starting ? t('starting') : t('notProtected');
   const stateColor = warned || offline ? 'var(--warn)' : active ? 'var(--ok)' : starting ? 'var(--text-dim)' : 'var(--warn)';
   const StateIcon = active && !warned && !offline ? ShieldCheckIcon : ShieldIcon;
 
@@ -235,7 +239,7 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
     <p className="m-0 text-[13px] leading-snug wrap-anywhere" style={{ color: !active && dpiStatus.blocked ? 'var(--warn)' : 'var(--text-dim)' }}>
       {ownProxy ? t('ownProxyBody') : offline ? t('noInternetBody') : dpiStatus.blocked ? t('securityStatus') : t('dpiBypassStopped')}
     </p>
-  ) : null;
+  ) : proxyOnly ? <ProxyAddress proxy={dpiStatus.proxy} t={t} /> : null;
 
   const lastResortLine = lastResort && (
     <p className="m-0 text-[12px] leading-snug wrap-anywhere" style={{ color: lastResort.state === 'failed' ? 'var(--warn)' : 'var(--text-faint)' }}>
@@ -368,7 +372,7 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
             {working && (
               <div className="pp-strip" data-home-tiles>
                 <div className="pp-cell" data-tile="state">
-                  <span className="pp-cell-v flex items-center gap-1.5" style={{ color: 'var(--ok)' }}><ShieldCheckIcon className="h-4 w-4" />{t('protected')}</span>
+                  <span className="pp-cell-v flex items-center gap-1.5" style={{ color: 'var(--ok)' }}><ShieldCheckIcon className="h-4 w-4" />{proxyOnly ? t('routeProxy') : t('protected')}</span>
                   <span className="pp-cell-k num">{duration((dpiStatus.stats && dpiStatus.stats.uptime) || 0, language)}</span>
                 </div>
                 <div className="pp-cell" data-tile="opened">
@@ -420,7 +424,7 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
               <div className="pm-detail">{detail}{lastResortLine}</div>
             ) : null}
             {exitLine}
-            {working && lastResortLine && <div className="pm-detail">{lastResortLine}</div>}
+            {working && (proxyOnly || lastResortLine) && <div className="pm-detail">{proxyOnly ? detail : null}{lastResortLine}</div>}
           </div>
           <div className="pm-notices empty:hidden">{notices}</div>
           <QuickModes modes={dpiStatus.modes} active={dpiStatus.active} onChanged={onStatusChange} onMessage={onMessage} variant="chips" />

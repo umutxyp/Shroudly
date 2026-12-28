@@ -306,7 +306,7 @@
 "upload" = "Subida";
 "uptime" = "Tiempo activo";
 "versionLabel" = "Versión {version}";
-"whatsNewApple" = "Los sitios conocidos se muestran ahora con su logotipo real en vez de una letra: en la lista de sitios, en los registros y en la página para seguirnos.\nLos interruptores rápidos de la pantalla Protección ahora dicen qué hacen al activarlos o desactivarlos.";
+"whatsNewApple" = "El cristal líquido es ahora el aspecto inicial para todos. ¿Prefieres el sencillo? Desactívalo en Ajustes y así se queda.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Entendido";
 "whatsNewTitle" = "Novedades de la {version}";

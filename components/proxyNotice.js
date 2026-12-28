@@ -27,7 +27,8 @@
 /* advanced: { on, available } of Advanced mode, for a proxy this computer's
  * administrator set for all its users. */
 export function proxyNotice(proxy, { active = false, recovery = null, advanced = null } = {}) {
-  if (!active && recovery && recovery.declined) {
+  // Proxy only never sets the system proxy, so what waits is still to do.
+  if ((!active || (proxy && proxy.code === 'proxy_only')) && recovery && recovery.declined) {
     return { id: 'proxy:recover', icon: 'alert', title: 'proxyRecoverTitle', body: 'proxyRecoverBody', action: 'recover' };
   }
   if (!active || !proxy || proxy.ok) return null;

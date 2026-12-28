@@ -434,7 +434,7 @@
     <string name="upload">Iberiş</string>
     <string name="uptime">Işlän wagty</string>
     <string name="versionLabel">Wersiýa {version}</string>
-    <string name="whatsNewAndroid">Enjamyňyzdaky islendik programma indi hemişe Tor arkaly gidip biler (Android 10 we täzesi): ony «Hemişe Tor arkaly gidýän programmalar» bölüminde saýlaň (Sazlamalar).\nBelli saýtlar indi harpyň ýerine öz logotipi bilen görkezilýär: saýtlaryň sanawynda, ýazgylarda we yzarlamak sahypasynda.\n«Gorag» ekranyndaky çalt açarlar indi açanyňyzda ýa-da ýapanyňyzda näme edýändigini aýdýar.</string>
+    <string name="whatsNewAndroid">Suwuk aýna indi hemmelerde başlangyç görnüş. Ýönekeýini halaýarsyňyzmy? Sazlamalardan öçüriň, şeýle galar.</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
     <string name="youAreIn">Siz şu ýerde</string>

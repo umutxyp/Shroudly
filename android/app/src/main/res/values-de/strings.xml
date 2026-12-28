@@ -434,7 +434,7 @@
     <string name="upload">Gesendet</string>
     <string name="uptime">Laufzeit</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Jede App auf deinem Gerät kann jetzt immer über Tor laufen (ab Android 10): Wähle sie unter „Apps immer über Tor“ aus (Einstellungen).\nBekannte Seiten erscheinen jetzt mit ihrem echten Logo statt eines Buchstabens: in der Seitenliste, in den Protokollen und auf der Seite „Folgen“.\nDie Schnellschalter auf der Seite „Schutz“ sagen jetzt, was sie tun, wenn du sie ein- oder ausschaltest.</string>
+    <string name="whatsNewAndroid">Flüssiges Glas ist jetzt für alle das Standard-Aussehen. Lieber schlicht? In den Einstellungen ausschalten, dann bleibt es aus.</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
     <string name="youAreIn">Du bist hier</string>

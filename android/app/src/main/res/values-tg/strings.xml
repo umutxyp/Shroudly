@@ -434,7 +434,7 @@
     <string name="upload">Ирсол</string>
     <string name="uptime">Вақти кор</string>
     <string name="versionLabel">Версияи {version}</string>
-    <string name="whatsNewAndroid">Акнун ҳар барномаи дастгоҳи шумо метавонад ҳамеша тавассути Tor равад (Android 10 ва навтар): онро дар қисми «Барномаҳое, ки ҳамеша тавассути Tor мераванд» интихоб кунед (Танзимот).\nСайтҳои маъруф акнун ба ҷойи ҳарф бо логотипи худ нишон дода мешаванд: дар рӯйхати сайтҳо, дар сабтҳо ва дар саҳифаи обуна.\nКалидҳои зуд дар экрани «Ҳимоя» акнун ҳангоми фаъол ё хомӯш кардан мегӯянд, ки чӣ кор мекунанд.</string>
+    <string name="whatsNewAndroid">«Шишаи моеъ» акнун намуди аввалаи ҳама аст. Намуди сода маъқул аст? Дар танзимот хомӯш кунед, ҳамон тавр мемонад.</string>
     <string name="whatsNewOk">Фаҳмо</string>
     <string name="whatsNewTitle">Навигариҳои {version}</string>
     <string name="youAreIn">Шумо дар ин ҷоед</string>

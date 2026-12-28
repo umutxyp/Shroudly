@@ -12,8 +12,9 @@
 
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
-import { ShieldAlertIcon, RefreshIcon, CloseIcon, InfoIcon, CopyIcon, CheckIcon } from './icons';
+import { ShieldAlertIcon, RefreshIcon, CloseIcon, InfoIcon } from './icons';
 import { proxyNotice, chromiumNote, PROXY_ACTIONS } from './proxyNotice';
+import { CopyButton } from './ProxyAddress';
 import ClampedText from './ClampedText';
 import { abroadHint } from './ownServerText';
 import { setUiPref } from './uiPrefs';
@@ -71,30 +72,6 @@ function SecurityNotice({ info, t, onClose, closeLabel }) {
         </Actions>
       )}
     </Banner>
-  );
-}
-
-/* Copies a short text (a folder, an address) when pressed, and says so for
- * a moment. */
-function CopyButton({ text, label, doneLabel, tone = 'btn-ghost' }) {
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return undefined;
-    const id = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(id);
-  }, [copied]);
-  const copy = async () => {
-    let ok = false;
-    try { ok = !!(await window.electron?.copyText?.(text)); } catch {}
-    if (!ok) { try { await navigator.clipboard.writeText(text); ok = true; } catch {} }
-    if (ok) setCopied(true);
-  };
-  return (
-    <button type="button" onClick={copy}
-            className={`btn ${tone} inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold`}>
-      {copied ? <CheckIcon className="h-3.5 w-3.5" /> : <CopyIcon className="h-3.5 w-3.5" />}
-      <span>{copied ? doneLabel : label}</span>
-    </button>
   );
 }
 
@@ -423,7 +400,8 @@ export default function BlockedNotice({ onNavigate, active = false, proxyInPanel
   /* Another VPN or bypass tool steering the same connections: the most
    * common reason nothing works, and the user rarely suspects it. */
   const conflicts = advice?.conflicts || [];
-  if (conflicts.length && !hidden.conflict) {
+  // Proxy only is for running beside another VPN: nothing to warn about.
+  if (conflicts.length && !hidden.conflict && !(proxy && proxy.code === 'proxy_only')) {
     const tools = conflicts.join(', ');
     return <Banner Icon={ShieldAlertIcon} title={t('conflictTitle', { tools })} body={t('conflictBody', { tools })}
                    onClose={() => hide('conflict')} closeLabel={closeLabel} />;

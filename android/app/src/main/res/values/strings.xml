@@ -434,7 +434,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Any app on your device can now always go through Tor (Android 10 or newer): choose it under “Apps always through Tor” (Settings).\nWell-known sites are now shown with their real logo instead of a letter, in the list of sites, the logs and on the Follow page.\nThe quick switches on the Protection screen now say what they do when you turn them on or off.</string>
+    <string name="whatsNewAndroid">Liquid glass is now the look everyone starts with. Prefer the plain one? Turn it off in Settings; it stays off.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
     <string name="youAreIn">You are here</string>

@@ -78,7 +78,7 @@ function memStore(init = {}) {
     });
     t.ok(order.join() === 'modes(true,true),relaunch', `the modes turned off first, then the app restarts (${order.join(', ')})`);
     const left = [...store.m.keys()].sort().join(',');
-    t.ok(left === 'language,listenPort,pacPort,protectionOn,storeAppsOurs', `every setting gone; the language and what Shroudly keeps for itself stay (${left})`);
+    t.ok(left === 'language,pacPort,protectionOn,storeAppsOurs', `every setting gone; the language and what Shroudly keeps for itself stay (${left})`);
     t.ok(logs[0].startsWith('Reset all settings (Settings):'), 'said in the log');
 
     const s2 = memStore({ adBlock: true });
