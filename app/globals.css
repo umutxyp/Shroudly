@@ -917,6 +917,8 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .rail-modes { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .rail-mode[aria-checked='true'] { color: var(--text); }
 .mode-dot { position: absolute; top: -3px; inset-inline-end: -5px; width: 9px; height: 9px; border-radius: 9999px; background: var(--ok); border: 2px solid var(--surface); }
+/* How a site went, on its logo (the logs, the connections). */
+.state-dot { position: absolute; bottom: -2px; inset-inline-end: -2px; width: 9px; height: 9px; border-radius: 9999px; border: 2px solid var(--surface); }
 @media (max-height: 700px) {
   .rail-btn { min-height: 46px; padding: 4px 2px; gap: 2px; }
   .rail-label { font-size: 10.5px; }
@@ -948,6 +950,9 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .site-row:hover { background: var(--surface-hover); }
 .site-badge { flex: none; width: 30px; height: 30px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line);
   color: var(--text-dim); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+/* A site's own icon, in the text's colour (siteIcons.js). */
+.site-icon { width: 17px; height: 17px; background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
 
 .pp-main { position: relative; flex: 1; min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 14px;
   padding: 22px 20px 18px; background: var(--map-sea); }

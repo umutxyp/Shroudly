@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vimeo. Written by scripts/gen-brands.js from components/brands.json. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/text"
+        android:pathData="M23.98 6.42C23.87 8.75 22.24 11.96 19.08 16.03 15.81 20.27 13.06 22.4 10.79 22.4 9.38 22.4 8.21 21.1 7.24 18.51L5.32 11.4C4.6 8.82 3.83 7.52 3.01 7.52 2.83 7.52 2.2 7.9 1.13 8.65L0 7.2C1.17 6.16 2.34 5.12 3.5 4.07 5.08 2.7 6.27 1.98 7.05 1.91 8.92 1.73 10.07 3.01 10.5 5.75 10.97 8.7 11.29 10.54 11.47 11.26 12.01 13.71 12.6 14.93 13.25 14.93 13.75 14.93 14.5 14.13 15.51 12.54 16.52 10.96 17.05 9.75 17.13 8.92 17.27 7.55 16.73 6.86 15.51 6.86 14.94 6.86 14.34 6.98 13.73 7.25 14.92 3.38 17.17 1.49 20.5 1.61 22.97 1.67 24.12 3.27 23.99 6.41Z" />
+</vector>

@@ -49,6 +49,8 @@ struct ContentView: View {
     @AppStorage(AdBlock.Key.on, store: AppGroup.defaults) private var adBlock = false
     // Drawn again after a switch kept outside @AppStorage (the Mac's Tor).
     @State private var chipTick = 0
+    // What the switch just pressed did (ModeNotice).
+    @State private var modeSaid: ModeNotice.Said?
 
     var body: some View {
         layout
@@ -61,6 +63,12 @@ struct ContentView: View {
             }
         }
         .animation(.easeOut(duration: 0.18), value: says)
+        #if !os(tvOS)
+        .overlay(alignment: .top) {
+            if let s = modeSaid { ModeNotice(said: s) { modeSaid = nil } }
+        }
+        .animation(.easeOut(duration: 0.18), value: modeSaid)
+        #endif
         #if os(macOS)
         // As the desktop's window: any size, the wide design from 980.
         .frame(minWidth: 460, maxWidth: .infinity)
@@ -347,6 +355,7 @@ struct ContentView: View {
         var m = [SideRail.Mode(id: "ads", title: tr("modeAds"), symbol: "shield.slash", on: adBlock) {
             adBlock.toggle()
             controller.adblockChanged()
+            modeSaid = .init(tr(adBlock ? "modeOnAds" : "modeOffAds"), on: adBlock, waits: controller.phase != .on)
         }]
         #if os(macOS)
         m.append(SideRail.Mode(id: "tor", title: tr("sitesTor"), symbol: "globe", on: torLastResort) { setTorLastResort(!torLastResort) })
@@ -697,6 +706,7 @@ struct ContentView: View {
             Chip(title: tr("modeAds"), symbol: "shield.slash", on: adBlock) {
                 adBlock.toggle()
                 controller.adblockChanged()
+                modeSaid = .init(tr(adBlock ? "modeOnAds" : "modeOffAds"), on: adBlock, waits: controller.phase != .on)
             }
             #if os(macOS)
             Chip(title: tr("sitesTor"), symbol: "globe", on: torLastResort) { setTorLastResort(!torLastResort) }
@@ -719,6 +729,7 @@ struct ContentView: View {
         store.save(new)
         chipTick += 1
         Task { await controller.settingsChanged(from: old, to: new) }
+        modeSaid = .init(tr(on ? "modeOnTor" : "modeOffTor"), on: on, waits: controller.phase != .on)
     }
     #endif
 
@@ -1293,6 +1304,7 @@ struct LogsView: View {
         }
 
         var warn: Bool { level == .warning || level == .error }
+        var logo: String? { Brands.named(raw) }
     }
 
     @State private var lines: [String] = []
@@ -1406,12 +1418,24 @@ struct LogsView: View {
     }
 
     private func card(_ e: Entry) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: e.opened ? "checkmark" : e.warn ? "exclamationmark.triangle" : "info")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(e.opened ? Theme.accent : e.warn ? Theme.warn : Theme.secondaryText)
-                .frame(width: 28, height: 28)
-                .background(Circle().fill(Theme.cardRaised))
+        let tone = e.opened ? Theme.accent : e.warn ? Theme.warn : Theme.secondaryText
+        return HStack(spacing: 12) {
+            // The site's own logo, how it went as a dot on it; the sign alone for a line about no known site.
+            Group {
+                if let logo = e.logo {
+                    Image(logo).resizable().scaledToFit().frame(width: 15, height: 15).foregroundStyle(Theme.text)
+                } else {
+                    Image(systemName: e.opened ? "checkmark" : e.warn ? "exclamationmark.triangle" : "info")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(tone)
+                }
+            }
+            .frame(width: 28, height: 28)
+            .background(Circle().fill(Theme.cardRaised))
+            .overlay(alignment: .bottomTrailing) {
+                if e.logo != nil, e.opened || e.warn { Circle().fill(tone).frame(width: 7, height: 7) }
+            }
+            .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(e.title)
                     .font(.system(size: 13.5, weight: .semibold))

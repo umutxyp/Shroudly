@@ -230,6 +230,11 @@
     <string name="mapAria">Xarita: siz {country} hududidasiz</string>
     <string name="mapAriaWorld">Dunyo xaritasi</string>
     <string name="modeAds">Reklama</string>
+    <string name="modeOffAds">Reklamani bloklash oʻchirildi</string>
+    <string name="modeOffTor">Tor oʻchirildi</string>
+    <string name="modeOnAds">Reklamani bloklash yoqildi\nReklama va kuzatuvchilar faqat brauzerda emas, barcha ilovalarda bloklanadi.</string>
+    <string name="modeOnTor">Tor yoqildi\nFaqat boshqa hech qanday yoʻl bilan ochilmaydigan saytlar uchun ishlatiladi. U boshqa yoʻllardan sekinroq.</string>
+    <string name="modeWaits">Himoyani yoqqaningizda ishlay boshlaydi.</string>
     <string name="nationalOnlyBody">Dunyoning qolgan qismi bilan aloqa uzilgan; mamlakat ichidagi saytlar hali ochilmoqda. Buni hech bir ilova yoki VPN chetlab oʻta olmaydi. Aloqa qaytganda Shroudly oʻzi davom etadi.</string>
     <string name="nationalOnlyHelp">Yana nima yordam berishi mumkin</string>
     <string name="nationalOnlyTitle">Faqat shu mamlakat tarmogʻi ishlayapti</string>
@@ -390,6 +395,9 @@
     <string name="themeDark">Tungi</string>
     <string name="themeLight">Yorugʻ</string>
     <string name="themeSystem">Tizimdagidek</string>
+    <string name="torAnyApp">Bu qurilmadagi istalgan boshqa ilova</string>
+    <string name="torAnyAppNone">Tanlanmagan</string>
+    <string name="torAnyAppNote">Tor ishga tushguncha ilova odatdagi yo\'ldan o\'tadi. Qo\'ng\'iroqlari va o\'yinlari doim shunday o\'tadi.</string>
     <string name="torAskCard">Bu tarmoqda hech bir usul {host} saytini ocha olmadi. Shroudly uni Tor tarmog\'i orqali ochishi mumkin: ancha sekin (sahifalar va videolar sekin yuklanadi), ba\'zi saytlar captcha so\'raydi. Javobingiz saqlanadi; uni Sozlamalarda o\'zgartirishingiz mumkin.</string>
     <string name="torAskNo">Yo\'q</string>
     <string name="torAskNotice">Bu tarmoqda hech bir usul {host} saytini ocha olmadi. Shroudly uni so\'nggi chorasi — Tor tarmog\'i orqali ochishi mumkin, lekin ancha sekinroq. Ruxsat berish yoki rad etish uchun Shroudly\'ni oching.</string>
@@ -426,7 +434,7 @@
     <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Oʻyinlar va ovozli qoʻngʻiroqlar: tarmoq ilovaning serveriga yuborgan birinchi xabarini jimgina tashlab yuborsa, Shroudly endi keyingisini boshqa yoʻl bilan yuboradi. Ishlayotgan ulanishlar oʻzgarmaydi.\nSiz tanlagan DNS server: javob oʻrtasida toʻxtab qolsa, Shroudly kutmaydi va oʻz serverlaridan soʻraydi.</string>
+    <string name="whatsNewAndroid">Qurilmangizdagi istalgan ilova endi doim Tor orqali o\'ta oladi (Android 10 va yangiroq): uni “Doim Tor orqali o\'tadigan ilovalar” bo\'limida tanlang (Sozlamalar).\nMashhur saytlar endi harf oʻrniga oʻz logotipi bilan koʻrsatiladi: saytlar roʻyxatida, jurnalda va kuzatish sahifasida.\n“Himoya” ekranidagi tezkor kalitlar endi yoqqaningizda yoki oʻchirganingizda nima qilishini aytadi.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
     <string name="youAreIn">Siz shu yerdasiz</string>

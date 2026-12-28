@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kick. Written by scripts/gen-brands.js from components/brands.json. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/text"
+        android:pathData="M1.33 0H9.33V5.33H12V2.67H14.67V0H22.67V8H20V10.67H17.33V13.33H20V16H22.67V24H14.67V21.33H12V18.67H9.33V24H1.33Z" />
+</vector>

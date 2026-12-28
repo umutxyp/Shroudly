@@ -826,7 +826,7 @@ directly. That list maintains itself:
 - **Share my connection** — off until you turn it on: people you give its link to use your connection through Shroudly, from Shroudly's *Your own server* or any Shadowsocks app, on the same network or (where the router opens a port by UPnP) over the internet. They reach only sites, never your computer or home network; nothing is recorded of what they open. Desktop.
 - **Help people in censored countries** — off until you turn it on: on a computer, a Snowflake proxy for the Tor network, so people where Tor is blocked reach it through your connection (strangers using Tor: what they open stays encrypted, they cannot reach your computer or network, and nothing is recorded); on Android while protection is on and the phone charges on Wi-Fi, and on iPhone, iPad and the Mac while the app is open or running, the same proxy inside Shroudly (or the apps made for it, Psiphon's Conduit and Orbot's Kindness Mode). Now and then, while protection works, the main window asks whether you would like to; each "Not now" doubles the wait, from a week, and it is never asked where Tor itself is blocked. A server can help too ([details](#on-a-server)).
 - **Decoys a whitelist lets through** — where a shutdown lets only a list of allowed sites through, Shroudly's decoys carry the names of large sites of your own country, so the real connection behind them gets through ([what it cannot fix](#what-shroudly-cannot-fix)).
-- **Tor, only as the very last way, and only if you say yes** — a site that every technique failed to open can go through the Tor network (via Snowflake). Tor is much slower, so Shroudly asks first: a notification (a message on the screen on Android TV) and a card in the app with **Use Tor** and **No**, never a window of its own; the answer is kept and Settings changes it. Once allowed, a site reaches Tor in about 18 seconds instead of 45, and its other names (images, API) sooner still ([#77](https://github.com/umutxyp/Shroudly/issues/77)). Shroudly tells you when a site opened only through Tor, in words for the device (slower; videos on a TV may load slowly); when Advanced mode comes on, those sites try it first. Where Snowflake and Tor's usual bridges are blocked, bridges you have (from bridges.torproject.org, the Telegram bot @GetBridgesBot or a friend) can be pasted under *Your own bridges*, and Tor tries them first; *Apps always through Tor* sends a chosen app through Tor as a whole (desktop and Android).
+- **Tor, only as the very last way, and only if you say yes** — a site that every technique failed to open can go through the Tor network (via Snowflake). Tor is much slower, so Shroudly asks first: a notification (a message on the screen on Android TV) and a card in the app with **Use Tor** and **No**, never a window of its own; the answer is kept and Settings changes it. Once allowed, a site reaches Tor in about 18 seconds instead of 45, and its other names (images, API) sooner still ([#77](https://github.com/umutxyp/Shroudly/issues/77)). Shroudly tells you when a site opened only through Tor, in words for the device (slower; videos on a TV may load slowly); when Advanced mode comes on, those sites try it first. Where Snowflake and Tor's usual bridges are blocked, bridges you have (from bridges.torproject.org, the Telegram bot @GetBridgesBot or a friend) can be pasted under *Your own bridges*, and Tor tries them first; *Apps always through Tor* sends a chosen app through Tor as a whole: well-known ones by their sites, and from 2.7.23 any app or program on the device (Android 10 or newer, Windows, macOS and Linux; not on iPhone, iPad, Apple TV or the Mac App Store app, where the system does not say whose connection it is). Calls and games of a chosen app keep going the usual way, since Tor carries no UDP.
 - **Oblivious DNS (ODoH)** — as your DNS server on the desktop: each question goes encrypted through a relay, so no single server knows both who you are and what you look up.
 - **On a router** — one line on OpenWrt, Keenetic, ASUS Merlin or a Linux gateway such as a Raspberry Pi, and every device on the network gets past the blocks with nothing installed on it ([details](#on-a-router)).
 - **Says what is in the way on phones** — a DNS profile or app (AdGuard, NextDNS, 1.1.1.1, Android's Private DNS) that answers apps' lookups before Shroudly is noticed and named, with where to turn it off; right after a start it reminds that an app already open may need to be reopened once.
@@ -1272,6 +1272,13 @@ Shroudly does not collect personal data; the only personal data that ever reache
   through Games and apps mode: one request for its front page, through the
   protected connection and the way an ordinary browser makes it, to see
   whether the site turns you away itself.
+- **A site's own icon** (from 2.7.23): while a site whose logo the app does
+  not carry is open and its name is on the screen, the app asks that site for
+  its icon, as a browser does for the tab: `/favicon.ico`, else its front
+  page and the icon named there. Through the protected connection, only names
+  that are open at that moment, without cookies or a referrer, and no icon
+  service or anyone else is asked. The icons are kept in memory while the app
+  is open and never written to the device.
 - **Whether Shroudly is on Google Play** (GitHub, Android only): at most
   twice a day (through the protected connection while protection is on,
   directly otherwise), the app downloads
@@ -1350,7 +1357,10 @@ Shroudly does not collect personal data; the only personal data that ever reache
   on your network, or a site or app you chose to send through Tor: Shroudly
   starts the Tor Project's own Tor, which reaches the Tor network through
   Snowflake, through Tor's bridges or through bridges you pasted under
-  *Your own bridges*. As always with Tor, the site sees a Tor exit's address,
+  *Your own bridges*. For an app you chose (from 2.7.23, not on Apple's
+  stores), the system is asked on the device which app a connection belongs
+  to, only while an app is chosen or that list is on the screen; the answer
+  is neither kept nor sent. As always with Tor, the site sees a Tor exit's address,
   never yours, and no single Tor relay knows both who you are and what you
   open. The bridges the Tor Project gives out for your country are asked of
   `shroudly.codeshare.me/v1/bridges`, through the protected connection: the
@@ -1428,7 +1438,8 @@ and only with *Block ads and trackers* on; Tor's Snowflake servers as above,
 only with *Help through this device* on (Settings), and only while protection
 is on and the phone is charging on Wi-Fi; the Tor network as above, only
 once you allowed it (Tor is part of the app, so nothing is downloaded for it;
-the Lite APK has no Tor); and, to find what opens a blocked
+the Lite APK has no Tor); a site you have open, for its icon, as above; and,
+to find what opens a blocked
 site, that same site (a few TLS handshakes, nothing about you). What worked for which
 site is kept in the app's private storage on the phone for 30 days at most,
 is never backed up or copied to another device, and is deleted with the app.
@@ -1448,7 +1459,7 @@ Settings, while protection is on; the ad list
 about once a week through the engine, only with *Block ads and trackers* on;
 Tor's Snowflake servers as above, only with *Help through this device* on
 (About), and only while the app is open on iPhone and iPad or running on a
-Mac; to find what opens a blocked site, that same site (a few TLS
+Mac; a site you have open, for its icon, as above; to find what opens a blocked site, that same site (a few TLS
 handshakes, nothing about you); while the app is open and protection is on,
 an HTTPS request to 1.1.1.1, 8.8.8.8 and 9.9.9.9 at most once a minute, and
 only when none answers, the same sites inside the country as above;

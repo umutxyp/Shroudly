@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { AlertTriangleIcon as AlertIcon, CheckIcon, ClockIcon, CopyIcon, DownloadIcon, LogsIcon, SearchIcon, XCircleIcon } from './icons';
+import { BrandIcon, brandIn } from './brands';
 import { logEntry } from './logText';
 import { plainLocale } from './intl';
 import ReportDialog from './ReportDialog';
@@ -72,7 +73,7 @@ export default function LogsPanel() {
     catch { return new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); }
   }, [locale]);
 
-  const entries = useMemo(() => logs.map((log, i) => ({ log, i, ...logEntry(log.message, t, language) })), [logs, t, language]);
+  const entries = useMemo(() => logs.map((log, i) => ({ log, i, brand: brandIn(log.message), ...logEntry(log.message, t, language) })), [logs, t, language]);
   const warnings = entries.filter((e) => e.log.level === 'warning' || e.log.level === 'error').length;
   const needle = q.trim().toLocaleLowerCase(locale);
   const shown = entries.filter((e) => (filter === 'all' || (filter === 'warn' ? e.log.level === 'warning' || e.log.level === 'error' : e.opened || e.log.level === 'success'))
@@ -132,8 +133,11 @@ export default function LogsPanel() {
           const time = Number.isNaN(d.getTime()) ? '' : timeFmt.format(d);
           return (
             <div key={`${e.log.timestamp || ''}-${e.i}`} className="flex items-start gap-3 px-4 py-3" style={k ? { borderTop: '1px solid var(--line)' } : undefined}>
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full" style={{ background: 'var(--surface-2)' }}>
-                <look.Icon className="h-[15px] w-[15px]" style={{ color: look.color }} />
+              {/* The site's own logo, how it went as a dot on it; the sign alone for a line about no known site. */}
+              <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full" style={{ background: 'var(--surface-2)' }}>
+                {e.brand ? <BrandIcon name={e.brand} className="h-[15px] w-[15px]" style={{ color: 'var(--text)' }} />
+                  : <look.Icon className="h-[15px] w-[15px]" style={{ color: look.color }} />}
+                {e.brand && look !== LOOK.info && <span aria-hidden className="state-dot" style={{ background: look.color }} />}
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-[3px]">
                 <span className="select-text text-[14px] font-semibold leading-snug wrap-anywhere" dir="auto">{e.title}</span>

@@ -1,6 +1,7 @@
 package me.codeshare.shroudly
 
 import android.content.Context
+import android.content.SharedPreferences
 import java.io.File
 import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledFuture
@@ -168,17 +169,27 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
 
         /* Off until the user allows it (owner, 2026-11-23): with nothing
          * set, it is on only where Tor was allowed before (torApproved). */
-        fun enabled(ctx: Context) = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).let { it.getBoolean("torLastResort", it.getBoolean("torApproved", false)) }
+        fun enabled(ctx: Context) = enabled(ctx.getSharedPreferences("settings", Context.MODE_PRIVATE))
+        internal fun enabled(p: SharedPreferences) = p.getBoolean("torLastResort", p.getBoolean("torApproved", false))
         /* Turned on by hand in Settings: the user's yes to it too (issue
          * #77); off, it asks again once turned on. */
-        fun setEnabled(ctx: Context, on: Boolean) =
-            ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).edit().putBoolean("torLastResort", on).putBoolean("torApproved", on).apply()
+        fun setEnabled(ctx: Context, on: Boolean) = setEnabled(ctx.getSharedPreferences("settings", Context.MODE_PRIVATE), on)
+        internal fun setEnabled(p: SharedPreferences, on: Boolean) = p.edit().putBoolean("torLastResort", on).putBoolean("torApproved", on).apply()
 
         /* The user said yes to Tor (TorAsk's card, or the toggle by hand):
          * until then a site that needs it asks instead of starting it. */
         fun approved(ctx: Context) = ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("torApproved", false)
-        fun setApproved(ctx: Context, yes: Boolean) =
-            ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).edit().putBoolean("torApproved", yes).apply()
+        /* The user's yes (the card's, or a site or an app sent through Tor by
+         * hand): allowed and turned on. True where it was off, so the engine
+         * has to start again with it. Looked at before the yes is kept: with
+         * the setting never touched, allowed alone already reads as on, and
+         * the engine went on without Tor until protection was started again. */
+        fun allow(ctx: Context): Boolean = allow(ctx.getSharedPreferences("settings", Context.MODE_PRIVATE))
+        internal fun allow(p: SharedPreferences): Boolean {
+            val wasOff = !enabled(p)
+            setEnabled(p, true)
+            return wasOff
+        }
 
         /* Tor is in this copy of the app (not in the lite APK). */
         fun bundled(ctx: Context): Boolean {
@@ -344,7 +355,7 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
                     // What the user sends through Tor and opened while it
                     // started: connected again, through it (a browser keeps a
                     // connection made the usual way for minutes).
-                    if (Conns.torEntries(ctx).isNotEmpty()) Protector.tell(ctx, ShroudlyVpnService.ACTION_CONNS, Conns.TOR_AGAIN)
+                    if (Conns.torAgain(ctx).isNotEmpty()) Protector.tell(ctx, ShroudlyVpnService.ACTION_CONNS, Conns.TOR_AGAIN)
                 }
                 onChange()
             }

@@ -38,6 +38,7 @@ class ConnectionsActivity : Activity() {
     private lateinit var torTyped: Button
     private lateinit var torDesc: TextView
     private lateinit var appsBox: LinearLayout
+    private lateinit var otherApps: LinearLayout
     private val appSwitches = HashMap<String, Switch>()
     private var settingApps = false
     private lateinit var search: EditText
@@ -91,6 +92,18 @@ class ConnectionsActivity : Activity() {
             appSwitches[a.id] = sw
             appsBox.addView(sw, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
+        // Any other app of this device, whatever it opens (AppPicker.tor).
+        otherApps = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            isFocusable = true
+            isClickable = true
+            setBackgroundResource(TypedValue().also { theme.resolveAttribute(android.R.attr.selectableItemBackground, it, true) }.resourceId)
+            setPadding(0, dp(10f), 0, dp(6f))
+            addView(label(15f, R.color.text, true).apply { setText(R.string.torAnyApp); setTextColor(Accent.color(this@ConnectionsActivity, R.attr.accentLight)) })
+            addView(label(12f, R.color.text_dim).apply { setPadding(0, dp(2f), 0, 0) })
+            setOnClickListener { AppPicker.tor(this@ConnectionsActivity) { render() } }
+        }
+        appsBox.addView(otherApps, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         val sites = card(root)
         search = EditText(this).apply {
             setHint(R.string.connsSearch)
@@ -199,6 +212,8 @@ class ConnectionsActivity : Activity() {
         if (canTor) torTyped.text = text(R.string.connsTorName, "host" to typed!!)
         torDesc.visibility = if (torOk()) View.VISIBLE else View.GONE
         appsBox.visibility = if (torOk()) View.VISIBLE else View.GONE
+        otherApps.visibility = if (Conns.anyAppPossible(this)) View.VISIBLE else View.GONE
+        (otherApps.getChildAt(1) as TextView).text = AppPicker.torSummary(this)
         val picked = Conns.torApps(this)
         settingApps = true
         for ((id, sw) in appSwitches) if (sw.isChecked != (id in picked)) sw.isChecked = id in picked
@@ -231,6 +246,7 @@ class ConnectionsActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(10f), 0, dp(10f))
         }
+        r.addView(siteBadge(this, a.host, R.color.line), LinearLayout.LayoutParams(dp(30f), dp(30f)).apply { marginEnd = dp(12f) })
         val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         texts.addView(label(15f, R.color.text).apply { text = a.host; textDirection = View.TEXT_DIRECTION_LTR; isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.MIDDLE })
         val sub = text(R.string.connsAdStopped, "count" to a.count)
@@ -270,6 +286,7 @@ class ConnectionsActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(10f), 0, dp(10f))
         }
+        r.addView(siteBadge(this, host, R.color.line), LinearLayout.LayoutParams(dp(30f), dp(30f)).apply { marginEnd = dp(12f) })
         val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         texts.addView(label(15f, R.color.text).apply { text = host; textDirection = View.TEXT_DIRECTION_LTR; isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.MIDDLE })
         texts.addView(label(12f, if (blocked) R.color.warn else R.color.text_faint).apply { text = sub })

@@ -131,6 +131,11 @@
 "mapAriaWorld" = "Peta dunia";
 "masOpen" = "Buka App Store";
 "modeAds" = "Iklan";
+"modeOffAds" = "Penyekatan iklan dimatikan";
+"modeOffTor" = "Tor dimatikan";
+"modeOnAds" = "Penyekatan iklan dihidupkan\nIklan dan penjejak disekat dalam semua aplikasi, bukan dalam pelayar sahaja.";
+"modeOnTor" = "Tor dihidupkan\nDigunakan hanya untuk laman yang tidak dapat dibuka dengan cara lain. Ia lebih perlahan daripada cara lain.";
+"modeWaits" = "Ia mula berfungsi apabila perlindungan dimulakan.";
 "nationalOnlyBody" = "Sambungan ke seluruh dunia terputus; laman dalam negara masih terbuka. Tiada aplikasi atau VPN yang dapat melepasinya. Shroudly akan meneruskan sendiri apabila sambungan kembali.";
 "nationalOnlyHelp" = "Apa yang masih boleh membantu";
 "nationalOnlyTitle" = "Hanya rangkaian negara ini yang berfungsi";
@@ -301,7 +306,7 @@
 "upload" = "Muat naik";
 "uptime" = "Masa aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Permainan dan panggilan suara: apabila rangkaian membuang secara senyap mesej pertama aplikasi kepada pelayannya, Shroudly kini menghantar yang seterusnya dengan cara lain. Sambungan yang sudah berfungsi kekal sama.\nPelayan DNS pilihan anda: jika terhenti di tengah jawapan, Shroudly tidak menunggu lagi dan bertanya kepada pelayannya sendiri.";
+"whatsNewApple" = "Laman yang dikenali kini dipaparkan dengan logo sebenar, bukan huruf: dalam senarai laman, dalam log dan di halaman untuk mengikuti kami.\nSuis pantas pada skrin Perlindungan kini memberitahu fungsinya apabila anda menghidupkan atau mematikannya.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Faham";
 "whatsNewTitle" = "Apa yang baharu dalam {version}";

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tumblr. Written by scripts/gen-brands.js from components/brands.json. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/text"
+        android:pathData="M14.56 24C9.47 24 7.53 20.24 7.53 17.59V9.75H5.12V6.65C8.75 5.33 9.63 2.05 9.83 0.18 9.84 0.05 9.94 0 10 0H13.52V6.11H18.32V9.75H13.5V17.22C13.51 18.22 13.87 19.59 15.7 19.59H15.79C16.43 19.57 17.28 19.38 17.73 19.17L18.89 22.59C18.45 23.23 16.49 23.97 14.73 24H14.55L14.56 24Z" />
+</vector>

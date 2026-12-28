@@ -18,7 +18,7 @@ typedef struct {
 } host_row;
 
 static host_row g_h[CONNS_HOSTS];
-static struct { int used; atomic_int h; sock_t a, b; } g_act[CONNS_ACTIVE];
+static struct { int used; atomic_int h; sock_t a, b; app_flow from; int app; } g_act[CONNS_ACTIVE];
 
 /* What conns_begin hands out is the slot and the start it belongs to: in an
  * app that starts the engine again in the same process, a connection of the
@@ -95,6 +95,7 @@ int conns_begin(const char *host) {
   int r = slot >= 0 ? row_for(h) : -1;
   if (r < 0) { mutex_unlock(&g_mx); return -1; }
   g_act[slot].used = 1; g_act[slot].h = r; g_act[slot].a = g_act[slot].b = SOCK_INVALID;
+  memset(&g_act[slot].from, 0, sizeof(g_act[slot].from)); g_act[slot].app = 0;
   g_h[r].active++; g_h[r].conns++; g_h[r].last = now_ms();
   int id = slot + CONNS_ACTIVE * atomic_load(&g_run_no);
   mutex_unlock(&g_mx);
@@ -503,6 +504,69 @@ typedef struct { int i; uint64_t last; } row_at;
 static int by_last(const void *a, const void *b) {
   uint64_t x = ((const row_at *)a)->last, y = ((const row_at *)b)->last;
   return x < y ? 1 : x > y ? -1 : 0;
+}
+
+/* The open connections whose program can be asked for, copied out: the
+ * system is asked without the lock. at[i] is where each one is. */
+static int flows(app_flow **f, int **at, int **app) {
+  int n = 0;
+  *f = (app_flow *)malloc(CONNS_ACTIVE * sizeof(app_flow));
+  *at = (int *)malloc(CONNS_ACTIVE * sizeof(int));
+  *app = (int *)malloc(CONNS_ACTIVE * sizeof(int));
+  if (!*f || !*at || !*app) return 0;
+  mutex_lock(&g_mx);
+  for (int i = 0; i < CONNS_ACTIVE; i++)
+    if (g_act[i].used && g_act[i].from.set) { (*f)[n] = g_act[i].from; (*app)[n] = g_act[i].app; (*at)[n++] = i; }
+  mutex_unlock(&g_mx);
+  return n;
+}
+
+static int same_flow(const app_flow *a, const app_flow *b) {
+  return a->set == b->set && a->proto == b->proto && a->sport == b->sport && a->dport == b->dport &&
+         !memcmp(a->src, b->src, 16) && !memcmp(a->dst, b->dst, 16);
+}
+
+void conns_from(int id, sock_t client, const app_flow *f) {
+  if (id < 0 || !f->set) return;
+  mutex_lock(&g_mx);
+  int slot = slot_of(id);
+  if (slot >= 0 && g_act[slot].used) { g_act[slot].from = *f; g_act[slot].a = client; }
+  mutex_unlock(&g_mx);
+}
+
+int conns_app_end(const char *key) {
+  if (!atomic_load(&g_ready)) return 0;
+  app_flow *f; int *at, *app, ended = 0;
+  int n = flows(&f, &at, &app);
+  uint8_t *mine = (uint8_t *)calloc((size_t)n + 1, 1);
+  if (mine && n) {
+    appof_whose(f, n, key, mine);
+    mutex_lock(&g_mx);
+    for (int i = 0; i < n; i++) {
+      int k = at[i];
+      /* Still the same one: another may have its place by now. */
+      if (!mine[i] || !g_act[k].used || !same_flow(&g_act[k].from, &f[i])) continue;
+      if (g_act[k].a != SOCK_INVALID) shutdown(g_act[k].a, SHUT_RDWR_C);
+      if (g_act[k].b != SOCK_INVALID) shutdown(g_act[k].b, SHUT_RDWR_C);
+      ended++;
+    }
+    mutex_unlock(&g_mx);
+  }
+  free(mine); free(f); free(at); free(app);
+  return ended;
+}
+
+void conns_apps_emit(void) {
+  if (!atomic_load(&g_ready)) { engine_printf("{\"type\":\"apps_end\",\"n\":0}\n"); return; }
+  app_flow *f; int *at, *app;
+  int n = flows(&f, &at, &app);
+  if (f && at && app) {
+    appof_emit(f, app, n);
+    mutex_lock(&g_mx);
+    for (int i = 0; i < n; i++) if (g_act[at[i]].used && same_flow(&g_act[at[i]].from, &f[i])) g_act[at[i]].app = app[i];
+    mutex_unlock(&g_mx);
+  } else engine_printf("{\"type\":\"apps_end\",\"n\":0}\n");
+  free(f); free(at); free(app);
 }
 
 void conns_ad(const char *host) {

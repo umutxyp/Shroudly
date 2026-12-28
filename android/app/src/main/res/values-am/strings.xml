@@ -230,6 +230,11 @@
     <string name="mapAria">ካርታ፦ እርስዎ በ{country} ነዎት</string>
     <string name="mapAriaWorld">የዓለም ካርታ</string>
     <string name="modeAds">ማስታወቂያዎች</string>
+    <string name="modeOffAds">ማስታወቂያ ማገድ ጠፍቷል</string>
+    <string name="modeOffTor">Tor ጠፍቷል</string>
+    <string name="modeOnAds">ማስታወቂያ ማገድ በርቷል\nማስታወቂያዎችና መከታተያዎች በአሳሽ ብቻ ሳይሆን በሁሉም መተግበሪያዎች ይታገዳሉ።</string>
+    <string name="modeOnTor">Tor በርቷል\nበሌላ በማንኛውም መንገድ ለማይከፈቱ ድረ-ገጾች ብቻ ይጠቅማል። ከሌሎቹ መንገዶች ይልቅ ቀርፋፋ ነው።</string>
+    <string name="modeWaits">ጥበቃ ሲጀምሩ መሥራት ይጀምራል።</string>
     <string name="nationalOnlyBody">ከቀረው ዓለም ጋር ያለው ግንኙነት ተቋርጧል፤ በአገር ውስጥ ያሉ ጣቢያዎች አሁንም ይከፈታሉ። ይህን ማንኛውም መተግበሪያ ወይም VPN ሊያልፈው አይችልም። ግንኙነቱ ሲመለስ Shroudly በራሱ ይቀጥላል።</string>
     <string name="nationalOnlyHelp">አሁንም ምን ሊረዳ ይችላል</string>
     <string name="nationalOnlyTitle">የዚህ አገር አውታረ መረብ ብቻ ነው የሚሠራው</string>
@@ -390,6 +395,9 @@
     <string name="themeDark">ጨለማ</string>
     <string name="themeLight">ብሩህ</string>
     <string name="themeSystem">እንደ ሥርዓቱ</string>
+    <string name="torAnyApp">በዚህ መሣሪያ ላይ ያለ ሌላ ማንኛውም መተግበሪያ</string>
+    <string name="torAnyAppNone">ምንም አልተመረጠም</string>
+    <string name="torAnyAppNote">Tor እየጀመረ ሳለ መተግበሪያው በተለመደው መንገድ ያልፋል። ጥሪዎቹና ጨዋታዎቹ ሁልጊዜ እንዲሁ ያልፋሉ።</string>
     <string name="torAskCard">በዚህ አውታረ መረብ ላይ ምንም ዘዴ {host}ን አልከፈተም። Shroudly በTor አውታረ መረብ በኩል ሊከፍተው ይችላል፦ በጣም ዝግ ያለ ነው (ገጾችና ቪዲዮዎች በዝግታ ይጫናሉ)፣ አንዳንድ ጣቢያዎችም captcha ይጠይቃሉ። መልስዎ ይቀመጣል፤ በቅንብሮች ውስጥ መቀየር ይችላሉ።</string>
     <string name="torAskNo">አይ</string>
     <string name="torAskNotice">በዚህ አውታረ መረብ ላይ ምንም ዘዴ {host}ን አልከፈተም። Shroudly የመጨረሻ አማራጩ በሆነው በTor አውታረ መረብ በኩል ሊከፍተው ይችላል፣ ግን በጣም በዝግታ። ለመፍቀድ ወይም ለመከልከል Shroudlyን ይክፈቱ።</string>
@@ -426,7 +434,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">ጨዋታዎችና የድምፅ ጥሪዎች፦ አውታረ መረቡ መተግበሪያው ለአገልጋዩ የሚልከውን የመጀመሪያ መልእክት በዝምታ ሲጥል፣ Shroudly አሁን ቀጣዩን በሌላ መንገድ ይልካል። አስቀድመው የሚሠሩ ግንኙነቶች እንዳሉ ይቆያሉ።\nየመረጡት የDNS አገልጋይ፦ በመልሱ መሃል ከቆመ Shroudly መጠበቁን ትቶ የራሱን አገልጋዮች ይጠይቃል።</string>
+    <string name="whatsNewAndroid">አሁን በመሣሪያዎ ላይ ያለ ማንኛውም መተግበሪያ ሁልጊዜ በTor ማለፍ ይችላል (Android 10 ወይም ከዚያ በላይ)፤ በ“ሁልጊዜ በTor የሚያልፉ መተግበሪያዎች” ስር ይምረጡት (ቅንብሮች)።\nየታወቁ ድረ-ገጾች አሁን በፊደል ፋንታ በእውነተኛ አርማቸው ይታያሉ፦ በድረ-ገጾች ዝርዝር፣ በምዝግብ ማስታወሻዎች እና በመከተያ ገጹ ላይ።\nበጥበቃ ገጹ ላይ ያሉት ፈጣን ማብሪያዎች አሁን ሲያበሯቸው ወይም ሲያጠፏቸው ምን እንደሚሠሩ ይናገራሉ።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
     <string name="youAreIn">እዚህ ነዎት</string>

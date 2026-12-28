@@ -131,6 +131,11 @@
 "mapAriaWorld" = "Weltkarte";
 "masOpen" = "App Store öffnen";
 "modeAds" = "Werbung";
+"modeOffAds" = "Werbeblocker ist aus";
+"modeOffTor" = "Tor ist aus";
+"modeOnAds" = "Werbeblocker ist an\nWerbung und Tracker werden in jeder App blockiert, nicht nur im Browser.";
+"modeOnTor" = "Tor ist an\nWird nur für Seiten genutzt, die sich sonst auf keinem Weg öffnen lassen. Es ist langsamer als die anderen Wege.";
+"modeWaits" = "Das wirkt, sobald du den Schutz startest.";
 "nationalOnlyBody" = "Die Verbindung zum Rest der Welt ist gekappt; Seiten im eigenen Land öffnen sich noch. Keine App und kein VPN kommt daran vorbei. Shroudly macht von selbst weiter, sobald sie wieder da ist.";
 "nationalOnlyHelp" = "Was noch helfen kann";
 "nationalOnlyTitle" = "Nur das Netz dieses Landes funktioniert";
@@ -301,7 +306,7 @@
 "upload" = "Gesendet";
 "uptime" = "Laufzeit";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Spiele und Sprachanrufe: Verwirft ein Netz still die erste Nachricht einer App an ihren Server, schickt Shroudly die nächste jetzt auf anderem Weg. Verbindungen, die schon gehen, bleiben, wie sie sind.\nSelbst gewählter DNS-Server: Bleibt er mitten in einer Antwort stehen, wartet Shroudly nicht weiter und fragt die eigenen Server.";
+"whatsNewApple" = "Bekannte Seiten erscheinen jetzt mit ihrem echten Logo statt eines Buchstabens: in der Seitenliste, in den Protokollen und auf der Seite „Folgen“.\nDie Schnellschalter auf der Seite „Schutz“ sagen jetzt, was sie tun, wenn du sie ein- oder ausschaltest.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Verstanden";
 "whatsNewTitle" = "Neu in {version}";

@@ -20,8 +20,7 @@ const tls = require('tls');
 const netmod = require('net');
 const dns = require('dns');
 const os = require('os');
-const vm = require('vm');
-const { execFile } = require('child_process');
+const { execFile, spawn } = require('child_process');
 const { EventEmitter } = require('events');
 const { Readable } = require('stream');
 const { URL } = require('url');
@@ -184,32 +183,87 @@ function asCode(x) {
     .replace(/[<>\u0000-\u001f\u007f\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
 }
 
+/* A PAC file is a program from somewhere else, and node:vm is no wall: one
+ * thing of Node's own that gets in there leads back out to all of Node. Twice
+ * a way was found (#183: import<!-- with a line end after it; a rejected
+ * promise that the log then looked at), so it no longer runs in Shroudly at
+ * all. Each question is asked in a process of its own that has nothing: Node's
+ * permission model gives it no files, no programs to start, no native code;
+ * before the file is read its environment is emptied (Windows puts the user's
+ * name and folders into every new process) and everything that is not
+ * JavaScript's own (process, require, fetch) is taken out of its world.
+ * There the file runs in a context as before, a second at most, and what
+ * comes back is text. The word "import" is written with an escape: the same
+ * in a name or a text, and never the keyword.
+ * (This function is not called here: its text is what that process runs.) */
+function pacRoom(job) {
+  const { runInContext, createContext } = require('vm');
+  const { exit, stdout } = process;
+  const write = stdout.write.bind(stdout);
+  const ctx = createContext(Object.create(null), { codeGeneration: { strings: false, wasm: false }, microtaskMode: 'afterEvaluate' });
+  for (const k of Object.keys(process.env)) delete process.env[k];
+  const own = new Set(runInContext('Object.getOwnPropertyNames(globalThis)', ctx));
+  for (const k of Reflect.ownKeys(globalThis)) if (!own.has(k)) { try { delete globalThis[k]; } catch {} }
+  let v;
+  try { for (const code of job) v = runInContext(code, ctx, { timeout: 1000 }); } catch { exit(3); }
+  if (typeof v !== 'string') v = '';
+  write(`=${v.slice(0, 4096)}`, () => exit(0));
+}
+
+/* The permission model's name: Node 20 (a distribution's own; the app carries
+ * Node 22) knows it as experimental. A Node with neither refuses to start, and
+ * the file is not run. */
+const PAC_LOCK = process.allowedNodeEnvironmentFlags.has('--permission') ? '--permission' : '--experimental-permission';
+const PAC_WAIT_MS = 6000;   // for the process as a whole, on a slow computer
+function pacAsk(job, room = pacRoom) {
+  return new Promise((resolve, reject) => {
+    const env = {};
+    for (const k of ['SystemRoot', 'LD_LIBRARY_PATH']) if (process.env[k]) env[k] = process.env[k];
+    let out = ''; let timer = null; let child = null;
+    const done = (ok) => {
+      clearTimeout(timer);
+      try { child.kill('SIGKILL'); } catch {}
+      if (ok && out[0] === '=') resolve(out.slice(1)); else reject(new Error('the proxy file (PAC) could not be run'));
+    };
+    try {
+      child = spawn(process.execPath, [PAC_LOCK, '--disable-proto=delete', '--unhandled-rejections=none', '--max-old-space-size=64', '-'],
+        { env, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
+    } catch { done(false); return; }
+    timer = setTimeout(() => done(false), PAC_WAIT_MS);
+    child.on('error', () => done(false));
+    child.stdin.on('error', () => {});
+    child.stdout.setEncoding('utf8');
+    child.stdout.on('data', (d) => { out += d; if (out.length > 5000) done(false); });
+    child.on('close', (code) => done(code === 0));
+    child.stdin.end(`'use strict';(${room})(${asCode(job)});`);
+  });
+}
+
+const PAC_KEEP_MS = 5 * 60 * 1000;
 const pacCache = new Map();   // url → { at, fn }
 async function pacFunction(url, fetchDirect) {
   const c = pacCache.get(url);
-  if (c && Date.now() - c.at < 5 * 60 * 1000) return c.fn;
-  const text = String(await fetchDirect(url));
-  // A PAC file is a program from somewhere else, and node:vm alone is no
-  // wall: anything of Node's own that gets in there (a function, an object,
-  // an error one of them threw) leads back out to all of Node. So nothing
-  // does: a world with a global of its own, no eval, no import (its error is
-  // Node's); what the file may know goes in as text, and what comes out is
-  // looked at only once it is known to be text.
-  if (/\bimport\s*[(./]/.test(text)) throw new Error('the proxy file (PAC) is not one Shroudly runs');
-  const ctx = vm.createContext(Object.create(null), { codeGeneration: { strings: false, wasm: false }, microtaskMode: 'afterEvaluate' });
-  const run = (code) => {
-    let v;
-    try { v = vm.runInContext(code, ctx, { timeout: 1000 }); } catch { throw new Error('the proxy file (PAC) could not be run'); }
-    return typeof v === 'string' ? v : '';
-  };
-  run(`${PAC_LIB}${PAC_HOST}__ip = ${asCode(myIp())};`);
-  run(text);
+  if (c && Date.now() - c.at < PAC_KEEP_MS) return c.fn;
+  const text = String(await fetchDirect(url)).replace(/import/g, '\\u0069mport');
   const resolved = new Map();
+  const answers = new Map();   // what was asked → its answer, on its way or here
   const fn = async (u, host) => {
     if (!netmod.isIP(host) && !resolved.has(host)) {
       resolved.set(host, await new Promise((r) => dns.lookup(host, { family: 4 }, (e, a) => r(e ? null : a))));
     }
-    return run(`__ip = ${asCode(myIp())}; __dns[${asCode(String(host))}] = ${asCode(resolved.get(host))}; (function (r) { return typeof r === 'string' ? r : ''; })(FindProxyForURL(${asCode(String(u))}, ${asCode(String(host))}))`).slice(0, 4096) || 'DIRECT';
+    const mine = myIp();
+    const key = `${mine} ${host} ${u}`;
+    if (!answers.has(key)) {
+      if (answers.size >= 200) answers.clear();
+      const a = pacAsk([
+        `${PAC_LIB}${PAC_HOST}__ip = ${asCode(mine)}; __dns[${asCode(String(host))}] = ${asCode(resolved.get(host))};`,
+        text,
+        `(function (r) { return typeof r === 'string' ? r : ''; })(FindProxyForURL(${asCode(String(u))}, ${asCode(String(host))}))`,
+      ]);
+      answers.set(key, a);
+      a.catch(() => { if (answers.get(key) === a) answers.delete(key); });
+    }
+    return (await answers.get(key)) || 'DIRECT';
   };
   pacCache.set(url, { at: Date.now(), fn });
   return fn;
@@ -560,4 +614,4 @@ function isOnline() {
 
 const net = { request, fetch, isOnline, get online() { return isOnline(); }, ClientRequest, IncomingMessage };
 
-module.exports = { net, session, Session, _test: { rulesFor, bypassed, parseScutil, parseWinReg, pacResult, pacFunction } };
+module.exports = { net, session, Session, _test: { rulesFor, bypassed, parseScutil, parseWinReg, pacResult, pacFunction, pacAsk, pacRoom } };

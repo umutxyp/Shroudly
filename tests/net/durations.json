@@ -16,6 +16,7 @@
 "discord-log.test.js": 0,
 "discord.test.js": 3,
 "doh.test.js": 57,
+"engine-app-tor.test.js": 12,
 "engine-auth.test.js": 1,
 "engine-conns.test.js": 1,
 "engine-cut.test.js": 76,

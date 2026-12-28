@@ -230,6 +230,11 @@
     <string name="mapAria">Mapa: você está em {country}</string>
     <string name="mapAriaWorld">Mapa-múndi</string>
     <string name="modeAds">Anúncios</string>
+    <string name="modeOffAds">Bloqueio de anúncios desativado</string>
+    <string name="modeOffTor">Tor desativado</string>
+    <string name="modeOnAds">Bloqueio de anúncios ativado\nAnúncios e rastreadores são bloqueados em todos os apps, não só no navegador.</string>
+    <string name="modeOnTor">Tor ativado\nUsado só para sites que nenhum outro caminho abre. É mais lento que os outros.</string>
+    <string name="modeWaits">Começa a funcionar quando você iniciar a proteção.</string>
     <string name="nationalOnlyBody">A conexão com o resto do mundo está cortada; os sites do país ainda abrem. Nenhum app nem VPN passa por isso. O Shroudly continua sozinho quando ela voltar.</string>
     <string name="nationalOnlyHelp">O que ainda pode ajudar</string>
     <string name="nationalOnlyTitle">Só a rede deste país funciona</string>
@@ -390,6 +395,9 @@
     <string name="themeDark">Escuro</string>
     <string name="themeLight">Claro</string>
     <string name="themeSystem">Sistema</string>
+    <string name="torAnyApp">Qualquer outro app deste aparelho</string>
+    <string name="torAnyAppNone">Nenhum escolhido</string>
+    <string name="torAnyAppNote">Enquanto o Tor inicia, o app segue pelo caminho normal. As chamadas e os jogos dele, sempre.</string>
     <string name="torAskCard">Nenhuma técnica abriu {host} nesta rede. O Shroudly pode abri-lo pela rede Tor: bem mais lento (páginas e vídeos carregam devagar), e alguns sites pedem um captcha. Sua resposta fica guardada; você pode mudá-la nos Ajustes.</string>
     <string name="torAskNo">Não</string>
     <string name="torAskNotice">Nenhuma técnica abriu {host} nesta rede. O Shroudly pode abri-lo pela rede Tor, seu último recurso, mas bem mais devagar. Abra o Shroudly para permitir ou recusar.</string>
@@ -426,7 +434,7 @@
     <string name="upload">Enviado</string>
     <string name="uptime">Tempo ativo</string>
     <string name="versionLabel">Versão {version}</string>
-    <string name="whatsNewAndroid">Jogos e chamadas de voz: quando uma rede descarta em silêncio a primeira mensagem de um app ao servidor, o Shroudly agora envia a próxima de outra forma. Conexões que já funcionam ficam como estão.\nServidor DNS que você escolheu: se ele travar no meio de uma resposta, o Shroudly para de esperar e pergunta aos próprios servidores.</string>
+    <string name="whatsNewAndroid">Qualquer app do seu aparelho agora pode ir sempre pelo Tor (Android 10 ou mais recente): escolha em “Apps sempre pelo Tor” (Ajustes).\nOs sites conhecidos agora aparecem com o logotipo verdadeiro em vez de uma letra: na lista de sites, nos registros e na página para nos seguir.\nOs botões rápidos da tela Proteção agora dizem o que fazem quando você os liga ou desliga.</string>
     <string name="whatsNewOk">Entendi</string>
     <string name="whatsNewTitle">Novidades da {version}</string>
     <string name="youAreIn">Você está aqui</string>

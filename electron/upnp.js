@@ -33,17 +33,18 @@ for (const [a, n] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127
 // Kept apart from the IPv4 list: a BlockList matches IPv4 addresses
 // against IPv4-mapped IPv6 rules too.
 const PRIVATE6 = new net.BlockList();
-for (const [a, n] of [['::', 127], ['fc00::', 7], ['fe80::', 10], ['ff00::', 8]]) PRIVATE6.addSubnet(a, n, 'ipv6');
+for (const [a, n] of [['::', 96], ['64:ff9b:1::', 48], ['fc00::', 7], ['fe80::', 10], ['ff00::', 8]]) PRIVATE6.addSubnet(a, n, 'ipv6');
 
-/* The IPv4 address inside an IPv4-mapped IPv6 one (::ffff:a.b.c.d) or one
- * behind a NAT64 gateway (64:ff9b::a.b.c.d), or null. */
+/* The IPv4 address inside an IPv4-mapped IPv6 one (::ffff:a.b.c.d), one
+ * behind a NAT64 gateway (64:ff9b::a.b.c.d) or a 6to4 one (2002:a.b.c.d::),
+ * or null. (The engine keeps the same list: engine.c, dst_public.) */
 function mappedV4(ip) {
   let h;
   try { h = new URL(`http://[${ip}]/`).hostname.slice(1, -1).toLowerCase(); } catch { return null; }
-  const m = /^(?:::ffff|64:ff9b:):([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(h);
+  const m = /^(?:::ffff|64:ff9b:):([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(h) || /^2002:([0-9a-f]{0,4}):([0-9a-f]{0,4})(?::|$)/.exec(h);
   if (!m) return null;
-  const a = parseInt(m[1], 16);
-  const b = parseInt(m[2], 16);
+  const a = parseInt(m[1] || '0', 16);   // ("2002::": zeros left out)
+  const b = parseInt(m[2] || '0', 16);
   return `${a >> 8}.${a & 255}.${b >> 8}.${b & 255}`;
 }
 

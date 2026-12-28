@@ -253,20 +253,7 @@ class RoutesPage(private val a: Activity) {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(8f), 0, dp(8f))
         }
-        val name = r.host.removePrefix("www.")
-        row.addView(TextView(a).apply {
-            text = (name.firstOrNull() ?: '?').uppercaseChar().toString()
-            textSize = 13f
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setTextColor(a.getColor(R.color.text_dim))
-            gravity = Gravity.CENTER
-            background = GradientDrawable().apply {
-                cornerRadius = 8 * d
-                setColor(Accent.color(a, R.attr.raisedFill))
-                setStroke(dp(1f), a.getColor(R.color.line_strong))
-            }
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LinearLayout.LayoutParams(dp(30f), dp(30f)))
+        row.addView(siteBadge(a, r.host, R.color.line_strong), LinearLayout.LayoutParams(dp(30f), dp(30f)))
         val tone = when (r.route) {
             "tor" -> a.getColor(R.color.warn)
             "server" -> Accent.color(a, R.attr.accentLight)

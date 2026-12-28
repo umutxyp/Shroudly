@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Patreon. Written by scripts/gen-brands.js from components/brands.json. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/text"
+        android:pathData="M22.96 7.21C22.95 4.15 20.57 1.63 17.77 0.73 14.29-0.4 9.7-0.23 6.38 1.33 2.36 3.23 1.09 7.39 1.05 11.54 1.01 14.95 1.35 23.94 6.42 24 10.18 24.05 10.74 19.2 12.48 16.86 13.72 15.2 15.32 14.73 17.28 14.24 20.66 13.41 22.96 10.74 22.96 7.21Z" />
+</vector>

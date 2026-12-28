@@ -66,7 +66,7 @@ object QuickModes {
         if (TorRoute.bundled(ctx)) Mode("tor", R.string.sitesTor, R.drawable.ic_globe, TorRoute.enabled(ctx)) else null,
     )
 
-    fun flip(ctx: Context, m: Mode) {
+    fun flip(ctx: Activity, m: Mode) {
         if (m.id == "ads") {
             AdBlock.setEnabled(ctx, !m.on)
             Protector.tell(ctx, ShroudlyVpnService.ACTION_ADBLOCK)
@@ -75,6 +75,7 @@ object QuickModes {
             if (m.on) TorAsk.rest(ctx)
             Protector.tell(ctx, ShroudlyVpnService.ACTION_SETTINGS, "torLastResort")
         }
+        ModeNotice.show(ctx, m.id, !m.on)
     }
 
     /* A switch to TalkBack: its name, on or off. */
@@ -325,15 +326,7 @@ class SitesPanel(private val a: Activity) : LinearLayout(a) {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(10f), dp(8f), dp(10f), dp(8f))
         }
-        row.addView(TextView(a).apply {
-            text = (r.host.removePrefix("www.").firstOrNull() ?: '?').uppercaseChar().toString()
-            textSize = 13f
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setTextColor(a.getColor(R.color.text_dim))
-            gravity = Gravity.CENTER
-            background = GradientDrawable().apply { cornerRadius = 8 * d; setColor(Accent.color(a, R.attr.raisedFill)); setStroke(dp(1f), a.getColor(R.color.line)) }
-            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, LayoutParams(dp(30f), dp(30f)))
+        row.addView(siteBadge(a, r.host, R.color.line), LayoutParams(dp(30f), dp(30f)))
         val (way, tone) = when (r.route) {
             "tor" -> a.getString(R.string.routeTor) to a.getColor(R.color.warn)
             "server" -> a.getString(R.string.routeOwnServer) to Accent.color(a, R.attr.accentLight)

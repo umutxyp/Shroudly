@@ -131,6 +131,11 @@
 "mapAriaWorld" = "Dünya haritası";
 "masOpen" = "App Store'u aç";
 "modeAds" = "Reklamlar";
+"modeOffAds" = "Reklam engelleme kapandı";
+"modeOffTor" = "Tor kapandı";
+"modeOnAds" = "Reklam engelleme açıldı\nReklamlar ve izleyiciler yalnızca tarayıcıda değil, her uygulamada engellenir.";
+"modeOnTor" = "Tor açıldı\nYalnızca başka hiçbir yolla açılmayan sitelerde kullanılır. Diğer yollardan yavaştır.";
+"modeWaits" = "Korumayı başlatınca çalışmaya başlar.";
 "nationalOnlyBody" = "Dünyanın geri kalanıyla bağlantı kesik; ülke içindeki siteler hâlâ açılıyor. Hiçbir uygulama ya da VPN bunu aşamaz. Bağlantı geri geldiğinde Shroudly kendiliğinden devam eder.";
 "nationalOnlyHelp" = "Yine de işe yarayabilecekler";
 "nationalOnlyTitle" = "Sadece ülkenin kendi ağı çalışıyor";
@@ -301,7 +306,7 @@
 "upload" = "Yükleme";
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
-"whatsNewApple" = "Oyunlar ve sesli aramalar: Ağ, uygulamanın sunucusuna gönderdiği ilk mesajı sessizce düşürürse Shroudly artık sonrakini başka bir yoldan gönderiyor. Zaten çalışan bağlantılar olduğu gibi kalıyor.\nSeçtiğin DNS sunucusu: Yanıtın ortasında takılırsa Shroudly artık beklemeyi bırakıp kendi sunucularına soruyor.";
+"whatsNewApple" = "Bilinen siteler artık site listesinde, kayıtlarda ve Takip et sayfasında harf yerine gerçek logolarıyla gösteriliyor.\nKoruma ekranındaki hızlı anahtarlar artık açıp kapattığında ne yaptıklarını söylüyor.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Netflix. Written by scripts/gen-brands.js from components/brands.json. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/text"
+        android:pathData="M5.4 0L13.75 23.6C16.09 23.66 18.6 24 18.6 24L10.11 0H5.4ZM13.89 0V9.17L18.6 22.5V0H13.89ZM5.4 1.5V24C7.27 23.77 8.21 23.69 10.11 23.6V14.83L5.4 1.5Z" />
+</vector>

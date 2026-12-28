@@ -230,6 +230,11 @@
     <string name="mapAria">نقشہ: آپ {country} میں ہیں</string>
     <string name="mapAriaWorld">دنیا کا نقشہ</string>
     <string name="modeAds">اشتہارات</string>
+    <string name="modeOffAds">اشتہارات روکنا بند ہو گیا</string>
+    <string name="modeOffTor">‏Tor بند ہو گیا</string>
+    <string name="modeOnAds">اشتہارات روکنا آن ہو گیا\nاشتہارات اور ٹریکرز صرف براؤزر میں نہیں بلکہ ہر ایپ میں روکے جاتے ہیں۔</string>
+    <string name="modeOnTor">‏Tor آن ہو گیا\nصرف ان سائٹس کے لیے استعمال ہوتا ہے جو کسی اور طریقے سے نہیں کھلتیں۔ یہ دوسرے طریقوں سے سست ہے۔</string>
+    <string name="modeWaits">تحفظ شروع کرنے پر کام کرنے لگے گا۔</string>
     <string name="nationalOnlyBody">باقی دنیا سے رابطہ کٹا ہوا ہے؛ ملک کے اندر کی سائٹس اب بھی کھلتی ہیں۔ کوئی ایپ یا VPN اس سے آگے نہیں جا سکتا۔ رابطہ واپس آنے پر Shroudly خود جاری رکھے گا۔</string>
     <string name="nationalOnlyHelp">اب بھی کیا مدد کر سکتا ہے</string>
     <string name="nationalOnlyTitle">صرف اس ملک کا نیٹ ورک چل رہا ہے</string>
@@ -390,6 +395,9 @@
     <string name="themeDark">گہری</string>
     <string name="themeLight">ہلکی</string>
     <string name="themeSystem">سسٹم کے مطابق</string>
+    <string name="torAnyApp">اس ڈیوائس کی کوئی بھی دوسری ایپ</string>
+    <string name="torAnyAppNone">کوئی منتخب نہیں</string>
+    <string name="torAnyAppNote">‏Tor شروع ہونے تک ایپ معمول کے راستے سے جاتی ہے۔ اس کی کالز اور گیمز ہمیشہ اسی طرح جاتی ہیں۔</string>
     <string name="torAskCard">اس نیٹ ورک پر کسی بھی تکنیک نے {host} نہیں کھولا۔ Shroudly اسے Tor نیٹ ورک کے ذریعے کھول سکتا ہے: بہت آہستہ (صفحات اور ویڈیوز آہستہ لوڈ ہوتے ہیں)، اور کچھ سائٹس captcha مانگتی ہیں۔ آپ کا جواب محفوظ رہتا ہے؛ آپ اسے ترتیبات میں بدل سکتے ہیں۔</string>
     <string name="torAskNo">نہیں</string>
     <string name="torAskNotice">اس نیٹ ورک پر کسی بھی تکنیک نے {host} نہیں کھولا۔ Shroudly اسے Tor نیٹ ورک کے ذریعے کھول سکتا ہے، جو اس کا آخری راستہ ہے، مگر بہت آہستہ۔ اجازت دینے یا انکار کرنے کے لیے Shroudly کھولیں۔</string>
@@ -426,7 +434,7 @@
     <string name="upload">اپ لوڈ</string>
     <string name="uptime">چلنے کا دورانیہ</string>
     <string name="versionLabel">ورژن {version}</string>
-    <string name="whatsNewAndroid">گیمز اور وائس کالز: جب نیٹ ورک کسی ایپ کا اپنے سرور کو بھیجا پہلا پیغام خاموشی سے گرا دے تو Shroudly اب اگلا پیغام دوسرے طریقے سے بھیجتا ہے۔ جو کنکشن پہلے سے چل رہے ہیں وہ ویسے ہی رہتے ہیں۔\nآپ کا چنا ہوا DNS سرور: اگر وہ جواب کے بیچ میں رک جائے تو Shroudly انتظار چھوڑ کر اپنے سرورز سے پوچھتا ہے۔</string>
+    <string name="whatsNewAndroid">اب آپ کی ڈیوائس کی کوئی بھی ایپ ہمیشہ Tor سے جا سکتی ہے (Android 10 یا نیا): اسے “ایپس جو ہمیشہ Tor سے جائیں” میں منتخب کریں (ترتیبات)۔\nجانی پہچانی سائٹس اب حرف کے بجائے اپنے اصل لوگو کے ساتھ دکھائی دیتی ہیں: سائٹس کی فہرست، لاگز اور فالو کے صفحے پر۔\nتحفظ کی اسکرین کے فوری سوئچ اب آن یا آف کرنے پر بتاتے ہیں کہ وہ کیا کرتے ہیں۔</string>
     <string name="whatsNewOk">سمجھ گیا</string>
     <string name="whatsNewTitle">‏{version} میں نیا کیا ہے</string>
     <string name="youAreIn">آپ یہاں ہیں</string>

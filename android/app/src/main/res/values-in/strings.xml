@@ -230,6 +230,11 @@
     <string name="mapAria">Peta: Anda di {country}</string>
     <string name="mapAriaWorld">Peta dunia</string>
     <string name="modeAds">Iklan</string>
+    <string name="modeOffAds">Pemblokiran iklan nonaktif</string>
+    <string name="modeOffTor">Tor nonaktif</string>
+    <string name="modeOnAds">Pemblokiran iklan aktif\nIklan dan pelacak diblokir di semua aplikasi, bukan hanya di browser.</string>
+    <string name="modeOnTor">Tor aktif\nHanya dipakai untuk situs yang tidak bisa dibuka dengan cara lain. Lebih lambat dari cara lainnya.</string>
+    <string name="modeWaits">Mulai bekerja saat perlindungan dimulai.</string>
     <string name="nationalOnlyBody">Koneksi ke seluruh dunia terputus; situs di dalam negeri masih terbuka. Tidak ada aplikasi atau VPN yang bisa melewatinya. Shroudly melanjutkan sendiri saat koneksi kembali.</string>
     <string name="nationalOnlyHelp">Yang masih bisa membantu</string>
     <string name="nationalOnlyTitle">Hanya jaringan negara ini yang berfungsi</string>
@@ -390,6 +395,9 @@
     <string name="themeDark">Gelap</string>
     <string name="themeLight">Terang</string>
     <string name="themeSystem">Ikuti sistem</string>
+    <string name="torAnyApp">Aplikasi lain di perangkat ini</string>
+    <string name="torAnyAppNone">Belum ada yang dipilih</string>
+    <string name="torAnyAppNote">Selama Tor sedang mulai, aplikasi lewat jalur biasa. Panggilan dan gimnya selalu begitu.</string>
     <string name="torAskCard">Tidak ada teknik yang membuka {host} di jaringan ini. Shroudly bisa membukanya lewat jaringan Tor: jauh lebih lambat (halaman dan video dimuat pelan), dan beberapa situs meminta captcha. Jawabanmu disimpan; kamu bisa mengubahnya di Pengaturan.</string>
     <string name="torAskNo">Tidak</string>
     <string name="torAskNotice">Tidak ada teknik yang membuka {host} di jaringan ini. Shroudly bisa membukanya lewat jaringan Tor, jalan terakhirnya, tetapi jauh lebih lambat. Buka Shroudly untuk mengizinkan atau menolak.</string>
@@ -426,7 +434,7 @@
     <string name="upload">Unggah</string>
     <string name="uptime">Waktu aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Game dan panggilan suara: saat jaringan diam-diam membuang pesan pertama aplikasi ke servernya, Shroudly kini mengirim pesan berikutnya dengan cara lain. Koneksi yang sudah berjalan tetap seperti semula.\nServer DNS pilihan Anda: jika terhenti di tengah jawaban, Shroudly tidak menunggu lagi dan bertanya ke servernya sendiri.</string>
+    <string name="whatsNewAndroid">Aplikasi apa pun di perangkat Anda kini bisa selalu lewat Tor (Android 10 atau lebih baru): pilih di “Aplikasi selalu lewat Tor” (Pengaturan).\nSitus yang dikenal kini tampil dengan logo aslinya, bukan huruf: di daftar situs, di log, dan di halaman untuk mengikuti kami.\nSakelar cepat di layar Perlindungan kini memberi tahu apa fungsinya saat Anda menyalakan atau mematikannya.</string>
     <string name="whatsNewOk">Mengerti</string>
     <string name="whatsNewTitle">Yang baru di {version}</string>
     <string name="youAreIn">Anda di sini</string>

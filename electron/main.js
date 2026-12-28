@@ -67,6 +67,7 @@ const Report = require('./report');
 const i18n = require('./main-i18n');
 const Families = require('./families');
 const ServiceCheck = require('./service-check');
+const { SiteIcons } = require('./site-icons');
 const { restoreProxy } = require('./restore-proxy');
 const { HomeLoc } = require('./home-loc');
 const SystemProxy = require('./system-proxy');
@@ -523,7 +524,8 @@ function saveLogs() {
   const r = saveReport(text, dirs);
   if (!r.ok) { addLog('error', `Logs could not be saved: ${r.error}`); return { ok: false }; }
   // Shown in the file manager (on Linux never as a program of ours: reveal.js).
-  reveal(r.file).catch(() => {});
+  // After the answer: a file manager slow to open does not hold up "Saved".
+  setImmediate(() => reveal(r.file).catch(() => {}));
   return { ok: true, file: r.file, name: path.basename(r.file), folder: path.dirname(r.file) };
 }
 
@@ -4309,6 +4311,19 @@ ipcMain.handle('conns:list', async () => {
     ads: adsShown(),
   };
 });
+/* The icons of sites with no logo of their own here (site-icons.js), for the
+ * names the window shows; only what is open right now is asked for. */
+let siteIcons = null;
+ipcMain.handle('icons:get', async (_e, hosts) => {
+  if (!Array.isArray(hosts) || !engine || !engine.isActive()) return {};
+  siteIcons = siteIcons || new SiteIcons({
+    getSocksPort: () => (engine && engine.isActive() && !app.isQuitting ? engine.port : null),
+    connect: DiscordRelay.socksConnect,
+  });
+  const rows = await engine.connsList();
+  const open = rows.filter((r) => r.active > 0 && Number(r.down) > 0 && !r.blocked && !SystemHosts.isSystemHost(r.host)).map((r) => r.host);
+  return siteIcons.get(hosts.slice(0, 80).map(String), open);
+});
 function adsShown() {
   if (!engine || store.get('adBlock') !== true) return [];
   const allow = Array.isArray(store.get('adBlockAllow')) ? store.get('adBlockAllow') : [];
@@ -4360,6 +4375,16 @@ ipcMain.handle('conns:block', (e, host, on) => {
   return engine.setBlocked(host, on === true);
 });
 
+/* Something sent through Tor by the user's own choice is the consent to it. */
+function consentToTor(what) {
+  if (!store.get('torApproved', false)) {
+    store.set('torApproved', true);
+    addLog('info', `The last way out: allowed by the user (sending ${String(what)} through Tor); Tor starts when it is needed`);
+  }
+  if (store.get('torLastResort', false) === false) { store.set('torLastResort', true); scheduleEngineRestart(); }
+  else if (engine.isActive() && engine.tor) engine.tor.need();
+}
+
 /* "Send through Tor" in the Connections list: choosing it is the user's
  * consent to Tor, so the last way out is turned on (the engine starts again
  * with it) and allowed; Tor itself starts when the site is next opened. */
@@ -4367,14 +4392,7 @@ ipcMain.handle('conns:tor', (e, host, on) => {
   if (!engine) return { ok: false };
   if (on === true && torUnsupported()) return { ok: false, why: 'unsupported' };
   const r = engine.setTorSite(host, on === true);
-  if (r.ok && on === true) {
-    if (!store.get('torApproved', false)) {
-      store.set('torApproved', true);
-      addLog('info', `The last way out: allowed by the user (sending ${String(host)} through Tor); Tor starts when it is needed`);
-    }
-    if (store.get('torLastResort', false) === false) { store.set('torLastResort', true); scheduleEngineRestart(); }
-    else if (engine.isActive() && engine.tor) engine.tor.need();
-  }
+  if (r.ok && on === true) consentToTor(host);
   return r;
 });
 
@@ -4384,14 +4402,24 @@ ipcMain.handle('conns:torApp', (e, id, on) => {
   if (!engine) return { ok: false };
   if (on === true && torUnsupported()) return { ok: false, why: 'unsupported' };
   const r = engine.setTorApp(String(id || ''), on === true);
-  if (r.ok && on === true) {
-    if (!store.get('torApproved', false)) {
-      store.set('torApproved', true);
-      addLog('info', `The last way out: allowed by the user (sending ${String(id)} through Tor); Tor starts when it is needed`);
-    }
-    if (store.get('torLastResort', false) === false) { store.set('torLastResort', true); scheduleEngineRestart(); }
-    else if (engine.isActive() && engine.tor) engine.tor.need();
-  }
+  if (r.ok && on === true) consentToTor(id);
+  return r;
+});
+
+/* Any program of this computer, sent through Tor whole: the ones seen going
+ * through Shroudly, and those picked. With "listed sites only" the rest of a
+ * program's sites never come here, so none is offered then. */
+ipcMain.handle('conns:programs', async () => {
+  const torOk = !torUnsupported() && !store.get('ownServer');
+  if (!engine || !torOk) return { ok: false, programs: [] };
+  if (store.get('routeMode') === 'listed' && !engine.torPrograms().length) return { ok: false, programs: [] };
+  return { ok: true, programs: await engine.programsList() };
+});
+ipcMain.handle('conns:torProgram', (e, key, name, on) => {
+  if (!engine) return { ok: false };
+  if (on === true && torUnsupported()) return { ok: false, why: 'unsupported' };
+  const r = engine.setTorProgram(key, name, on === true);
+  if (r.ok && on === true) consentToTor(name || key);
   return r;
 });
 

@@ -140,11 +140,16 @@ class LogsPage(private val a: Activity, private val box: LinearLayout) {
             val icon = FrameLayout(a).apply {
                 background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Accent.color(a, R.attr.raisedFill)) }
             }
+            // The site's own logo, how it went as a dot on it; the sign alone for a line about no known site.
+            val logo = Brands.named(e.raw)
             icon.addView(ImageView(a).apply {
-                setImageResource(if (e.opened) R.drawable.ic_check else R.drawable.ic_info)
-                imageTintList = android.content.res.ColorStateList.valueOf(tint)
+                setImageResource(if (logo != 0) logo else if (e.opened) R.drawable.ic_check else R.drawable.ic_info)
+                if (logo == 0) imageTintList = android.content.res.ColorStateList.valueOf(tint)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }, FrameLayout.LayoutParams(dp(15f), dp(15f), Gravity.CENTER))
+            if (logo != 0 && (e.opened || e.warn)) icon.addView(View(a).apply {
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(tint) }
+            }, FrameLayout.LayoutParams(dp(7f), dp(7f), Gravity.BOTTOM or Gravity.END))
             card.addView(icon, LinearLayout.LayoutParams(dp(28f), dp(28f)))
             val texts = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
             texts.addView(TextView(a).apply {

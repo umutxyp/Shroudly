@@ -423,7 +423,7 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
             {working && lastResortLine && <div className="pm-detail">{lastResortLine}</div>}
           </div>
           <div className="pm-notices empty:hidden">{notices}</div>
-          <QuickModes modes={dpiStatus.modes} onChanged={onStatusChange} onMessage={onMessage} variant="chips" />
+          <QuickModes modes={dpiStatus.modes} active={dpiStatus.active} onChanged={onStatusChange} onMessage={onMessage} variant="chips" />
           <div className="pm-card b-card">
             <span className="text-[12px]" style={{ color: 'var(--text-faint)' }}>{active ? t('sitesOpenFrom') : t('youAreIn')}</span>
             <div className="flex min-w-0 items-center gap-3">

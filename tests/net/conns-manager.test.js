@@ -56,6 +56,40 @@ const store = { get: (k, d) => (k in mem ? mem[k] : d), set: (k, v) => { mem[k] 
   em._applyTorSites();
   t.ok(sent[0] === 'TOR-CLEAR' && sent.includes('TOR geo.example'), 'after a start the Tor sites are given to the engine again');
 
+  // Any program of this computer, whole (core/src/appof.h): the ones seen,
+  // Shroudly's own left out, the ones picked kept with the name they had.
+  em.active = true;
+  const seen = async (list) => {
+    const w = em.programsList();
+    t.ok(sent.at(-1) === 'APPS', 'APPS asked of the engine');
+    for (const x of list) em._onLine(JSON.stringify({ type: 'app', tor: 0, ...x }));
+    em._onLine(JSON.stringify({ type: 'apps_end', n: list.length }));
+    return w;
+  };
+  let progs = await seen([{ key: 'zed.exe', name: 'Zed', open: 1 }, { key: 'chrome.exe', name: 'Google Chrome', open: 4 },
+    { key: 'shroudly.exe', name: 'Shroudly', open: 2 }, { key: 'tor.exe', name: 'tor', open: 1 }, { key: '', name: 'x', open: 1 }]);
+  t.ok(progs.map((x) => x.key).join() === 'chrome.exe,zed.exe' && progs[0].name === 'Google Chrome' && progs[0].open === 4 && !progs[0].tor,
+    `the programs seen, by name, without Shroudly's own (${JSON.stringify(progs)})`);
+  r = em.setTorProgram('zed.exe', 'Zed', true);
+  t.ok(r.ok && sent.at(-1) === 'APP-TOR zed.exe' && mem.torPrograms[0].key === 'zed.exe' && mem.torPrograms[0].name === 'Zed', 'a program picked is kept, with its name, and sent at once');
+  t.ok(!em.setTorProgram('bad\nSTOP', 'x', true).ok && !em.setTorProgram('', '', true).ok && !em.setTorProgram('shroudly-core.exe', '', true).ok && !em.setTorProgram(null, null, true).ok,
+    'what is not a program\'s name, and Shroudly\'s own, are refused');
+  progs = await seen([{ key: 'chrome.exe', name: 'Google Chrome', open: 0 }]);
+  t.ok(progs.map((x) => `${x.key}:${x.tor}`).join() === 'zed.exe:true,chrome.exe:false' && progs[0].name === 'Zed', 'the picked one comes first, also when it has not been seen yet');
+  sent.length = 0;
+  em._applyTorPrograms();
+  t.ok(sent.join() === 'APP-TOR-CLEAR,APP-TOR zed.exe', 'after a start the picked programs are given to the engine again');
+  sent.length = 0;
+  em.torReady();
+  t.ok(sent.includes('APP-TOR zed.exe'), 'and when Tor has become ready, so that they connect again through it');
+  r = em.setTorProgram('zed.exe', 'Zed', false);
+  t.ok(r.ok && sent.at(-1) === 'APP-UNTOR zed.exe' && mem.torPrograms.length === 0, 'back the usual way: dropped and sent');
+  mem.torPrograms = [{ key: 'a' }, { key: 'a', name: 'twice' }, null, 'x', { key: 5 }];
+  t.ok(em.torPrograms().length === 1 && em.torPrograms()[0].name === 'a', 'what was kept wrongly is left out');
+  delete mem.torPrograms;
+  t.ok((await em.programsList(200)).length === 0, 'an engine that does not answer: what was picked, in time');
+  em.active = false;
+
   // Apps always through Tor (a user in Iran asked for Instagram always
   // through Tor): a whole app picked at once, its names and, for one that
   // connects by address (Telegram), its ranges.

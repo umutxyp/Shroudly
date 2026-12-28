@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LinkedIn. Written by scripts/gen-brands.js from components/brands.json. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/text"
+        android:pathData="M20.45 20.45H16.89V14.88C16.89 13.56 16.87 11.85 15.04 11.85 13.19 11.85 12.91 13.29 12.91 14.79V20.45H9.35V9H12.77V10.56H12.81C13.29 9.66 14.45 8.71 16.18 8.71 19.78 8.71 20.45 11.08 20.45 14.17V20.45ZM5.34 7.43C4.19 7.43 3.27 6.51 3.27 5.37 3.27 4.23 4.19 3.31 5.34 3.31 6.48 3.31 7.4 4.23 7.4 5.37 7.4 6.51 6.48 7.43 5.34 7.43ZM7.12 20.45H3.56V9H7.12V20.45ZM22.23 0H1.77C0.79 0 0 0.77 0 1.73V22.27C0 23.23 0.79 24 1.77 24H22.22C23.2 24 24 23.23 24 22.27V1.73C24 0.77 23.2 0 22.22 0H22.23Z" />
+</vector>

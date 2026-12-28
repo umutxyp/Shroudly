@@ -12,6 +12,8 @@
 #   - Private DNS set to a name (strict, dns.google; Android 9+): names
 #     resolve, and still do after the tunnel has been restarted;
 #   - the network changes (Wi-Fi off and on, airplane mode on and off);
+#   - (Android 10+) an app picked for "Apps always through Tor" goes to
+#     Tor's port, other apps do not;
 #   - Shroudly is updated while on (installed over itself, as Google Play
 #     and a new APK do): protection comes back by itself;
 #   - (with root, google_apis images) the app's own network is cut, as a
@@ -667,6 +669,64 @@ say "Doze for 60 s and back: protection stayed on, nothing restarted, works afte
 ctl report
 wait_for 20 has_log "report: Protection: on for [0-9]* min; always-on VPN no, lockdown no; IPv6 " || fail "Share logs' report does not say how protection runs"
 say "Share logs: $(applog | grep -m1 'report: Protection:' | sed 's/.*report: //')"
+
+# ── any app always through Tor (Settings, Connections) ───────────────────
+# Android 10 and later tell a VPN whose connection each one is. The shell's
+# app (uid 2000) is picked on an install where Tor was never touched: the
+# engine starts again with the last way out, and the shell's connections go
+# to Tor's port, where a stand-in for Tor (it speaks SOCKS5 and answers with
+# a status of its own, 299) shows it, while another app's (uid 1000, with
+# root) go the usual way; taken back, so do the shell's.
+if [ "${SDK:-0}" -ge 29 ]; then
+  T=/data/local/tmp
+  cat > "$OUT/tor-stand-in.sh" <<'EOF'
+dd bs=1 count=3 >/dev/null 2>&1
+printf '\005\000'
+dd bs=1 count=18 2>/dev/null | od -An -c | tr -d ' \n' >> /data/local/tmp/tor-asked.txt
+echo >> /data/local/tmp/tor-asked.txt
+printf '\005\000\000\001\000\000\000\000\000\000'
+read line
+printf 'HTTP/1.1 299 Tor stand-in\r\nContent-Length: 0\r\nConnection: close\r\n\r\n'
+sleep 1
+EOF
+  cat > "$OUT/get.sh" <<EOF
+(printf 'GET / HTTP/1.1\r\nHost: example.com\r\nUser-Agent: shroudly-smoke\r\nConnection: close\r\n\r\n'; sleep 6) | timeout 20 $NC $QUIT -w 15 example.com 80 | head -1
+EOF
+  adb_ push "$OUT/tor-stand-in.sh" "$T/tor-stand-in.sh" >/dev/null && adb_ push "$OUT/get.sh" "$T/get.sh" >/dev/null || fail "could not put the Tor stand-in on the device"
+  sh_ "chmod 644 $T/get.sh $T/tor-stand-in.sh; rm -f $T/tor-asked.txt" >/dev/null
+  # The request as an app's user id: with root any, else the shell's own.
+  get_as() { if [ "$(sh_ id -u)" = 0 ]; then sh_ "su $1 sh $T/get.sh"; else sh_ "sh $T/get.sh"; fi; }
+  via_tor() { grep -q '^HTTP/1.1 299' <<<"$(get_as 2000)"; }
+  usual_way() { local a; a="$(get_as 2000)"; grep -q '^HTTP/1' <<<"$a" && ! grep -q ' 299 ' <<<"$a"; }
+  clear_log
+  wait_for 60 usual_way || fail "before the pick: the shell's request did not go the usual way ($(get_as 2000))"
+  sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd tor-app --es pkg com.android.shell" >/dev/null
+  wait_for 60 has_log "Engine back on 127.0.0.1" || fail "an app picked for Tor, the last way out never touched before: the engine was not started again with it"
+  torport="$(adb_ shell run-as "$PKG" cat files/tor-route.txt | tr -d '\r' | sed -n 's/.*127\.0\.0\.1:\([0-9]*\).*/\1/p')"
+  [ -n "$torport" ] || fail "no Tor port in files/tor-route.txt"
+  adb_ shell "toybox nc -s 127.0.0.1 -p $torport -L sh $T/tor-stand-in.sh" > "$OUT/tor-stand-in.txt" 2>&1 &
+  standin=$!
+  wait_for 90 via_tor || fail "an app picked for Tor did not go to Tor's port ($(get_as 2000)); the stand-in: $(tr '\n' ' ' < "$OUT/tor-stand-in.txt") $(sh_ "cat $T/tor-asked.txt" | tr '\n' ' ')"
+  grep -q 'example.com' <<<"$(sh_ "cat $T/tor-asked.txt")" || fail "Tor was not asked for the site by its name ($(sh_ "cat $T/tor-asked.txt" | tr '\n' ' '))"
+  others="not looked at (no root)"
+  if [ "$(sh_ "su 1000 id -u")" = 1000 ]; then
+    others="$(get_as 1000)"
+    grep -q '^HTTP/1' <<<"$others" || fail "beside an app picked for Tor, another app's request failed ($others)"
+    ! grep -q ' 299 ' <<<"$others" || fail "another app's request went through Tor as well"
+  fi
+  say "an app picked for Tor: the shell's request went to Tor's port and asked for example.com by name; another app's: $others"
+  sh_ "am start -f 0x18000000 -n $PKG/.DebugControlActivity --es cmd tor-app --es pkg ''" >/dev/null
+  wait_for 60 usual_way || fail "taken back, the app still goes to Tor's port ($(get_as 2000))"
+  kill "$standin" 2>/dev/null || true
+  sh_ "pkill -f tor-stand-in.sh; rm -f $T/get.sh $T/tor-stand-in.sh $T/tor-asked.txt" >/dev/null
+  clear_log
+  ctl tor-off
+  wait_for 60 has_log "Engine back on 127.0.0.1" || fail "the last way out turned off: the engine did not come back"
+  wait_for 60 net_up || fail "no internet through the VPN after the last way out was turned off"
+  say "taken back: the usual way again; the last way out off again"
+else
+  say "Android $SDK does not tell a VPN whose connection it is: any app through Tor is not offered (from Android 10)"
+fi
 
 # ── updated while on ─────────────────────────────────────────────────────
 # Installing an update (Google Play's, or a new APK over the running copy)

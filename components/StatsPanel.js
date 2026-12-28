@@ -6,6 +6,7 @@ import {
   ArrowDownIcon, ArrowUpIcon, ClockIcon, DatabaseIcon, InfoIcon, LinkIcon, SearchIcon, ShieldCheckIcon, UsersIcon,
 } from './icons';
 import { number } from './intl';
+import { SiteBadge } from './SitesPanel';
 
 const HISTORY = 40;
 
@@ -146,6 +147,31 @@ function Connections({ active }) {
       if (r && r.ok) setData((d) => ({ ...d, torApps: r.torApps, torAppNames: r.torAppNames }));
     } catch {}
   };
+  // Any program of this computer, whatever it opens: the ones seen going
+  // through Shroudly since it was turned on, and those picked.
+  const [progs, setProgs] = useState({ ok: false, programs: [] });
+  useEffect(() => {
+    const e = typeof window !== 'undefined' ? window.electron : null;
+    if (!e?.getPrograms) return undefined;
+    let alive = true;
+    const load = () => { if (document.visibilityState === 'visible') e.getPrograms().then((d) => { if (alive && d) setProgs(d); }).catch(() => {}); };
+    load();
+    const timer = setInterval(load, 3000);
+    return () => { alive = false; clearInterval(timer); };
+  }, [active]);
+  const torProgram = async (p, on) => {
+    try {
+      const r = await window.electron.setTorProgram(p.key, p.name, on);
+      if (r && r.ok) setProgs((d) => ({ ...d, programs: d.programs.map((x) => (x.key === p.key ? { ...x, tor: on } : x)) }));
+    } catch {}
+  };
+  const pill = (key, label, on, press) => (
+    <button key={key} type="button" aria-pressed={on} onClick={press}
+            className="max-w-full truncate rounded-full px-2.5 py-1 text-[11.5px] font-semibold"
+            style={on ? { background: 'var(--accent-solid)', color: 'var(--on-accent)' } : { background: 'var(--surface)', color: 'var(--text-dim)', border: '1px solid var(--line)' }}>
+      {label}
+    </button>
+  );
   // A name the ad list stopped, let through (Settings → Sites never to block).
   const allowAd = async (host) => {
     try {
@@ -170,6 +196,8 @@ function Connections({ active }) {
   const badge = (text, color) => (
     <span className="shrink-0 rounded-full px-1.5 py-[1px] text-[10.5px] font-semibold" style={{ background: 'var(--surface-2)', color }}>{text}</span>
   );
+  // The service's logo or its first letter, its state as a dot on it.
+  const badged = (host, color) => <span className="relative me-1 flex shrink-0"><SiteBadge host={host} />{color && <span aria-hidden className="state-dot" style={{ background: color }} />}</span>;
   const btn = 'btn btn-ghost shrink-0 rounded-[7px] px-2.5 py-1 text-[11.5px] font-semibold';
   return (
     <div className="b-card flex flex-col gap-2.5 p-4">
@@ -183,17 +211,19 @@ function Connections({ active }) {
           <p className="text-[12px] font-semibold" style={{ color: 'var(--text)' }}>{t('connsTorApps')}</p>
           <p className="mt-0.5 text-[11px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('connsTorAppsDesc')}</p>
           <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={t('connsTorApps')}>
-            {data.torAppList.map((a) => {
-              const on = torApps.includes(a.id);
-              return (
-                <button key={a.id} type="button" aria-pressed={on} onClick={() => torApp(a.id, !on)}
-                        className="rounded-full px-2.5 py-1 text-[11.5px] font-semibold"
-                        style={on ? { background: 'var(--accent-solid)', color: 'var(--on-accent)' } : { background: 'var(--surface)', color: 'var(--text-dim)', border: '1px solid var(--line)' }}>
-                  {a.name}
-                </button>
-              );
-            })}
+            {data.torAppList.map((a) => pill(a.id, a.name, torApps.includes(a.id), () => torApp(a.id, !torApps.includes(a.id))))}
           </div>
+          {progs.ok && (
+            <div className="mt-3">
+              <p className="text-[12px] font-semibold" style={{ color: 'var(--text)' }}>{t('torPrograms')}</p>
+              <p className="mt-0.5 text-[11px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('torAnyAppNote')}{progs.programs.length ? '' : ` ${t('torProgramsNone')}`}</p>
+              {progs.programs.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={t('torPrograms')}>
+                  {progs.programs.map((p) => pill(p.key, p.name, p.tor, () => torProgram(p, !p.tor)))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
       <label className="flex items-center gap-2 rounded-[8px] px-2.5 py-1.5" style={{ background: 'var(--surface-2)', border: '1px solid var(--line)' }}>
@@ -213,7 +243,7 @@ function Connections({ active }) {
       <div className="flex flex-col divide-y" style={{ borderColor: 'var(--line)' }}>
         {rows.map((r) => (
           <div key={r.host} className="flex min-w-0 items-center gap-2 py-2">
-            <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: r.blocked ? 'var(--warn)' : r.active > 0 ? 'var(--ok)' : 'var(--line)' }} />
+            {badged(r.host, r.blocked ? 'var(--warn)' : r.active > 0 ? 'var(--ok)' : null)}
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
                 <span className="max-w-full leading-snug wrap-anywhere text-[12.5px] font-medium" dir="ltr" style={{ color: 'var(--text)' }} title={r.host}>{r.host}</span>
@@ -240,7 +270,7 @@ function Connections({ active }) {
         ))}
         {torOnly.map((h) => (
           <div key={`t-${h}`} className="flex min-w-0 items-center gap-2 py-2">
-            <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: 'var(--accent)' }} />
+            {badged(h, 'var(--accent)')}
             <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium" dir="ltr" style={{ color: 'var(--text)' }}>{h}</span>
             <span className="text-[11px]" style={{ color: 'var(--accent)' }}>{t('connsTorChosen')}</span>
             <button type="button" onClick={() => torSite(h, false)} className={btn}>{t('connsTorBack')}</button>
@@ -254,7 +284,7 @@ function Connections({ active }) {
         )}
         {ads.map((a) => (
           <div key={`a-${a.host}`} className="flex min-w-0 items-center gap-2 py-2">
-            <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: 'var(--line)' }} />
+            {badged(a.host, null)}
             <div className="min-w-0 flex-1">
               <span className="block truncate text-[12.5px] font-medium" dir="ltr" style={{ color: 'var(--text)' }} title={a.host}>{a.host}</span>
               <span className="text-[11px]" style={{ color: 'var(--text-faint)' }}>{t('connsAdStopped', { count: a.count })}</span>
@@ -264,7 +294,7 @@ function Connections({ active }) {
         ))}
         {blockedOnly.map((h) => (
           <div key={`b-${h}`} className="flex min-w-0 items-center gap-2 py-2">
-            <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: 'var(--warn)' }} />
+            {badged(h, 'var(--warn)')}
             <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium" dir="ltr" style={{ color: 'var(--text)' }}>{h}</span>
             <span className="text-[11px]" style={{ color: 'var(--warn)' }}>{t('connsBlocked')}</span>
             <button type="button" onClick={() => block(h, false)} className={btn}>{t('connsAllow')}</button>

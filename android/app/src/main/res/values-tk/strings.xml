@@ -230,6 +230,11 @@
     <string name="mapAria">Karta: siz {country} ýurdundasyňyz</string>
     <string name="mapAriaWorld">Dünýä kartasy</string>
     <string name="modeAds">Mahabat</string>
+    <string name="modeOffAds">Mahabat bloklamak ýapyldy</string>
+    <string name="modeOffTor">Tor ýapyldy</string>
+    <string name="modeOnAds">Mahabat bloklamak açyldy\nMahabatlar we yzarlaýjylar diňe brauzerde däl, ähli programmalarda bloklanýar.</string>
+    <string name="modeOnTor">Tor açyldy\nDiňe başga hiç bir ýol bilen açylmaýan saýtlar üçin ulanylýar. Ol beýleki ýollardan haýal.</string>
+    <string name="modeWaits">Goragy işledeniňizde işläp başlar.</string>
     <string name="nationalOnlyBody">Dünýäniň galan bölegi bilen baglanyşyk kesildi; ýurduň içindäki saýtlar entek açylýar. Muny hiç bir programma ýa-da VPN aýlanyp geçip bilmez. Baglanyşyk gaýdyp gelende Shroudly özi dowam edýär.</string>
     <string name="nationalOnlyHelp">Ýene näme kömek edip biler</string>
     <string name="nationalOnlyTitle">Diňe şu ýurduň tory işleýär</string>
@@ -390,6 +395,9 @@
     <string name="themeDark">Garaňky</string>
     <string name="themeLight">Açyk</string>
     <string name="themeSystem">Ulgamdaky ýaly</string>
+    <string name="torAnyApp">Bu enjamdaky islendik başga programma</string>
+    <string name="torAnyAppNone">Saýlanmady</string>
+    <string name="torAnyAppNote">Tor işe başlaýança programma adaty ýoldan gidýär. Jaňlary we oýunlary hemişe şeýle gidýär.</string>
     <string name="torAskCard">Bu ulgamda hiç bir usul {host} saýtyny açmady. Shroudly ony Tor ulgamy arkaly açyp biler: has haýal (sahypalar we wideolar haýal ýüklenýär), käbir saýtlar captcha soraýar. Jogabyňyz ýatda saklanýar; ony Sazlamalarda üýtgedip bilersiňiz.</string>
     <string name="torAskNo">Ýok</string>
     <string name="torAskNotice">Bu ulgamda hiç bir usul {host} saýtyny açmady. Shroudly ony iň soňky ýoly bolan Tor ulgamy arkaly açyp biler, ýöne has haýal. Rugsat bermek ýa-da ret etmek üçin Shroudly-ni açyň.</string>
@@ -426,7 +434,7 @@
     <string name="upload">Iberiş</string>
     <string name="uptime">Işlän wagty</string>
     <string name="versionLabel">Wersiýa {version}</string>
-    <string name="whatsNewAndroid">Oýunlar we sesli jaňlar: tor programmanyň serwerine iberen ilkinji habaryny sessiz taşlasa, Shroudly indi indikisini başga ýol bilen iberýär. Eýýäm işleýän birikmeler şol durşuna galýar.\nSaýlan DNS serweri: jogabyň ortasynda duran bolsa, Shroudly indi garaşmaýar we öz serwerlerinden soraýar.</string>
+    <string name="whatsNewAndroid">Enjamyňyzdaky islendik programma indi hemişe Tor arkaly gidip biler (Android 10 we täzesi): ony «Hemişe Tor arkaly gidýän programmalar» bölüminde saýlaň (Sazlamalar).\nBelli saýtlar indi harpyň ýerine öz logotipi bilen görkezilýär: saýtlaryň sanawynda, ýazgylarda we yzarlamak sahypasynda.\n«Gorag» ekranyndaky çalt açarlar indi açanyňyzda ýa-da ýapanyňyzda näme edýändigini aýdýar.</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
     <string name="youAreIn">Siz şu ýerde</string>

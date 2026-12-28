@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
-import { AdsOffIcon, CpuIcon, GamepadIcon, MessageIcon, SpinnerIcon } from './icons';
+import { BrandIcon } from './brands';
+import { AdsOffIcon, CpuIcon, GamepadIcon, SpinnerIcon } from './icons';
 import { advErrorMessage } from './SettingsPanel';
 
 /* The quick switches beside the pages (the rail on a wide window, a row on
@@ -10,10 +11,17 @@ import { advErrorMessage } from './SettingsPanel';
  * Advanced mode and the Discord app, each only where this computer has it
  * (main.js modesShown). A press does what its switch in Settings does. */
 
-const ICONS = { ads: AdsOffIcon, apps: GamepadIcon, advanced: CpuIcon, discord: MessageIcon };
+const DiscordIcon = (p) => <BrandIcon name="Discord" {...p} />;   // its own logo
+const ICONS = { ads: AdsOffIcon, apps: GamepadIcon, advanced: CpuIcon, discord: DiscordIcon };
+/* Said when one is pressed: that it is on and, under it, what it does; or that
+ * it is off. */
+const SAID = {
+  ads: ['modeOnAds', 'modeOffAds'], apps: ['modeOnGames', 'modeOffGames'],
+  advanced: ['modeOnAdvanced', 'modeOffAdvanced'], discord: ['modeOnDiscord', 'modeOffDiscord'],
+};
 const NAMES = { ads: 'modeAds', apps: 'modeGames', advanced: 'modeAdvanced', discord: 'modeDiscord' };
 
-export default function QuickModes({ modes, onChanged, onMessage, variant = 'rail' }) {
+export default function QuickModes({ modes, active = false, onChanged, onMessage, variant = 'rail' }) {
   const { t } = useLanguage();
   const [busy, setBusy] = useState(null);
   const list = (Array.isArray(modes) ? modes : []).filter((m) => ICONS[m.id]);
@@ -24,15 +32,23 @@ export default function QuickModes({ modes, onChanged, onMessage, variant = 'rai
     if (!e || busy) return;
     setBusy(m.id);
     const on = !m.on;
+    let r = null;
     try {
-      if (m.id === 'ads') await e.setSetting('adBlock', on);
-      else if (m.id === 'apps') await e.appsSet(on);
-      else if (m.id === 'discord') await e.discordSet(on);
+      if (m.id === 'ads') r = await e.setSetting('adBlock', on);
+      else if (m.id === 'apps') r = await e.appsSet(on);
+      else if (m.id === 'discord') r = await e.discordSet(on);
       else if (m.id === 'advanced') {
         if (on) {
-          const r = await e.startAdvanced();
+          r = await e.startAdvanced();
           if (!r?.success && onMessage) onMessage(advErrorMessage(r, t));
-        } else await e.stopAdvanced();
+        } else r = await e.stopAdvanced();
+      }
+      // Only what has happened: a switch that could not be turned says why in its own notice.
+      if (r?.success !== false && !(m.id === 'advanced' && on && !r?.success) && onMessage) {
+        const [title, what] = t(SAID[m.id][on ? 0 : 1]).split('\n');
+        // Ads and programs go through Shroudly only while protection is on.
+        const note = [what, on && !active && m.id !== 'advanced' && t('modeWaits')].filter(Boolean).join(' ');
+        onMessage({ text: title, note, tone: on ? 'success' : 'info' });
       }
     } catch (err) {
       if (m.id === 'advanced' && onMessage) onMessage(advErrorMessage({ error: err?.message }, t));

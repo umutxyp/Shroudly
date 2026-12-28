@@ -230,6 +230,11 @@
     <string name="mapAria">Karte: Du bist in {country}</string>
     <string name="mapAriaWorld">Weltkarte</string>
     <string name="modeAds">Werbung</string>
+    <string name="modeOffAds">Werbeblocker ist aus</string>
+    <string name="modeOffTor">Tor ist aus</string>
+    <string name="modeOnAds">Werbeblocker ist an\nWerbung und Tracker werden in jeder App blockiert, nicht nur im Browser.</string>
+    <string name="modeOnTor">Tor ist an\nWird nur für Seiten genutzt, die sich sonst auf keinem Weg öffnen lassen. Es ist langsamer als die anderen Wege.</string>
+    <string name="modeWaits">Das wirkt, sobald du den Schutz startest.</string>
     <string name="nationalOnlyBody">Die Verbindung zum Rest der Welt ist gekappt; Seiten im eigenen Land öffnen sich noch. Keine App und kein VPN kommt daran vorbei. Shroudly macht von selbst weiter, sobald sie wieder da ist.</string>
     <string name="nationalOnlyHelp">Was noch helfen kann</string>
     <string name="nationalOnlyTitle">Nur das Netz dieses Landes funktioniert</string>
@@ -390,6 +395,9 @@
     <string name="themeDark">Dunkel</string>
     <string name="themeLight">Hell</string>
     <string name="themeSystem">Systemstandard</string>
+    <string name="torAnyApp">Jede andere App auf diesem Gerät</string>
+    <string name="torAnyAppNone">Keine ausgewählt</string>
+    <string name="torAnyAppNote">Solange Tor startet, nimmt die App den üblichen Weg. Ihre Anrufe und Spiele immer.</string>
     <string name="torAskCard">Keine Technik hat {host} in diesem Netz geöffnet. Shroudly kann die Seite über das Tor-Netzwerk öffnen: deutlich langsamer (Seiten und Videos laden langsam), und manche Seiten verlangen ein Captcha. Deine Antwort wird gespeichert; du kannst sie in den Einstellungen ändern.</string>
     <string name="torAskNo">Nein</string>
     <string name="torAskNotice">Keine Technik hat {host} in diesem Netz geöffnet. Shroudly kann die Seite über das Tor-Netzwerk öffnen, seinen letzten Ausweg, aber deutlich langsamer. Öffne Shroudly, um es zu erlauben oder abzulehnen.</string>
@@ -426,7 +434,7 @@
     <string name="upload">Gesendet</string>
     <string name="uptime">Laufzeit</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Spiele und Sprachanrufe: Verwirft ein Netz still die erste Nachricht einer App an ihren Server, schickt Shroudly die nächste jetzt auf anderem Weg. Verbindungen, die schon gehen, bleiben, wie sie sind.\nSelbst gewählter DNS-Server: Bleibt er mitten in einer Antwort stehen, wartet Shroudly nicht weiter und fragt die eigenen Server.</string>
+    <string name="whatsNewAndroid">Jede App auf deinem Gerät kann jetzt immer über Tor laufen (ab Android 10): Wähle sie unter „Apps immer über Tor“ aus (Einstellungen).\nBekannte Seiten erscheinen jetzt mit ihrem echten Logo statt eines Buchstabens: in der Seitenliste, in den Protokollen und auf der Seite „Folgen“.\nDie Schnellschalter auf der Seite „Schutz“ sagen jetzt, was sie tun, wenn du sie ein- oder ausschaltest.</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
     <string name="youAreIn">Du bist hier</string>

@@ -7,6 +7,7 @@
 #include "fake.h"
 #include "socksudp.h"
 #include "adblock.h"
+#include "appof.h"
 #include "conns.h"
 #include "udpdpi.h"
 #include <ctype.h>
@@ -1332,6 +1333,8 @@ typedef struct {
    * people a connection is shared with, electron/share.js), who are never to
    * reach this computer or its network: see t_public. */
   int      public_only;
+  /* Whose connection it is, when whoever passes it on said so (appof.h). */
+  app_flow from;
 } socks_req;
 #define SOCKS_PUBLIC 0x50
 
@@ -1998,6 +2001,12 @@ static int socks_accept(sock_t c, socks_req *rq) {
   int auth = g_cfg.auth_user[0] != 0;
   if (sock_wait_readable(c, 5000) != 1) return -1;
   if (recv_exact(c, b, 2) != 0) return -1;
+  /* The tunnel, or the desktop's own proxy, says whose connection it passes
+   * on (appof.h); the protocol itself follows. */
+  if (b[0] == APP_NOTE_0 && b[1] == APP_NOTE_1) {
+    if (recv_exact(c, b, APP_NOTE_LEN - 2) != 0 || appof_note(b, &rq->from) != 0) return -1;
+    if (recv_exact(c, b, 2) != 0) return -1;
+  }
   if (b[0] == 'C' && b[1] == 'O') {
     if (auth && !g_cfg.http_open) {
       static const char no[] = "HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n";
@@ -2284,6 +2293,7 @@ static int resolve_family(const char *host, uint16_t port, int want6, dial_addr 
  * looking the name up itself: its server may say one thing to the app and
  * another here, a moment later. */
 static _Thread_local int t_public;
+static int dst_public(const struct sockaddr_storage *ss);
 
 static sock_t dial(const char *host, uint16_t port, int prefer6, int use_doh,
                    int budget_ms, int *out_family, dial_info *di) {
@@ -2392,10 +2402,8 @@ static sock_t dial(const char *host, uint16_t port, int prefer6, int use_doh,
       dial_addr *d = &ad[k][nxt[k]++];
       turn = !k;
       tries++;
-      if (udp_dst_forbidden(&d->sa) || udp_dst_private(&d->sa)) {
-        di->local++;
-        if (t_public) { winner_drop(host, &d->sa); failed = 1; next_at = t; continue; }
-      }
+      if (udp_dst_forbidden(&d->sa) || udp_dst_private(&d->sa)) di->local++;
+      if (t_public && !dst_public(&d->sa)) { winner_drop(host, &d->sa); failed = 1; next_at = t; continue; }
       if (!first_try) first_try = d;
       if (!di->first4 && d->sa.ss_family == AF_INET)
         di->first4 = ntohl(((const struct sockaddr_in *)&d->sa)->sin_addr.s_addr);
@@ -2614,6 +2622,8 @@ static void report_cut_addr(const cut_watch *cw) {
 /* Bidirectional relay until either side closes. a = client, b = server. */
 /* This thread's connection in the list by name (conns.h), or -1. */
 static _Thread_local int t_conn = -1;
+/* Whose it is (appof.h): as noted before it, or its own two ends. */
+static _Thread_local app_flow t_from;
 
 static void relay(sock_t a, sock_t b, cut_watch *cw) {
   uint8_t *buf = (uint8_t *)malloc(RELAY_BUF);
@@ -3516,6 +3526,12 @@ typedef struct {
    * Initial refused, the rest dropped), 2 not QUIC (a call's or a game's
    * own datagrams on 443: sent like any other). */
   int quic443;
+  /* A program the user sends through Tor (appof.h), which carries no
+   * datagrams: its QUIC is refused, so that it uses TCP; a call's or a
+   * game's go as ever. As of which change of the list that was looked at. */
+  app_flow from;
+  int app_tor, quic_seen;
+  unsigned app_gen;
   /* Through the user's own server (udp_up_ready): the association's control
    * connection there, a socket connected to the relay it named, and when
    * one was last asked for (0: never). */
@@ -3548,6 +3564,31 @@ static int udp_dst_private(const struct sockaddr_storage *ss) {
     return udp_v4_private(((uint32_t)a[12] << 24) | ((uint32_t)a[13] << 16) |
                           ((uint32_t)a[14] << 8) | a[15]);
   return (a[0] & 0xfe) == 0xfc || (a[0] == 0xfe && (a[1] & 0xc0) == 0x80);
+}
+
+/* An address on the internet, the only kind connected to for someone else
+ * (t_public): none of the above, no multicast or reserved one (224/3), no
+ * range kept for protocols and tests (192.0.0/24, 198.18/15); and not one of
+ * those inside an IPv6 address that leads to it (mapped, NAT64, 6to4). The
+ * same list as electron/upnp.js, privateAddress(). */
+static int v4_public(uint32_t a) {
+  return !udp_v4_forbidden(a) && !udp_v4_private(a) && (a >> 29) != 7 &&
+         (a >> 8) != 0xc00000 && (a >> 17) != (0xc6120000u >> 17);
+}
+static int dst_public(const struct sockaddr_storage *ss) {
+  if (ss->ss_family == AF_INET)
+    return v4_public(ntohl(((const struct sockaddr_in *)ss)->sin_addr.s_addr));
+  if (udp_dst_forbidden(ss) || udp_dst_private(ss)) return 0;
+  const uint8_t *a = (const uint8_t *)&((const struct sockaddr_in6 *)ss)->sin6_addr;
+  static const uint8_t zero[12] = { 0 }, mapped[12] = { 0,0,0,0, 0,0,0,0, 0,0,0xff,0xff };
+  static const uint8_t nat64[12] = { 0,0x64,0xff,0x9b, 0,0,0,0, 0,0,0,0 };
+  if (a[0] == 0xff || memcmp(a, zero, 12) == 0) return 0;         /* multicast; ::a.b.c.d, used by nobody */
+  if (memcmp(a, mapped, 12) == 0 || memcmp(a, nat64, 12) == 0)
+    return v4_public(((uint32_t)a[12] << 24) | ((uint32_t)a[13] << 16) | ((uint32_t)a[14] << 8) | a[15]);
+  if (memcmp(a, nat64, 4) == 0) return 0;                          /* 64:ff9b:1::/48, a network's own NAT64 */
+  if (a[0] == 0x20 && a[1] == 0x02)                                /* 2002:a.b.c.d:: */
+    return v4_public(((uint32_t)a[2] << 24) | ((uint32_t)a[3] << 16) | ((uint32_t)a[4] << 8) | a[5]);
+  return 1;
 }
 
 /* Is q (n bytes) a well-formed standard query: QR clear, opcode 0 (QUERY),
@@ -4099,6 +4140,21 @@ static void udp_up_to_client(udp_assoc *u) {
 }
 
 /* Datagrams from the client: each one, unwrapped, goes to its destination. */
+/* 1 while the program behind it is one the user sends through Tor. Asked
+ * again only after a change: QUIC it had open by then is let go too, and
+ * taken as before once it is off the list. */
+static int udp_app_tor(udp_assoc *u) {
+  unsigned gen = appof_gen();
+  if (u->app_gen != gen) {
+    int was = u->app_tor;
+    u->app_gen = gen;
+    u->app_tor = g_cfg.fallback_kind && !g_cfg.upstream_kind && appof_tor(&u->from);
+    if (u->app_tor && !was && u->quic_seen) u->quic443 = 1;
+    else if (was && !u->app_tor) u->quic443 = 0;
+  }
+  return u->app_tor;
+}
+
 static void udp_from_client(udp_assoc *u) {
   for (int i = 0; i < UDP_DRAIN; i++) {
     struct sockaddr_storage from; socklen_t fl = sizeof(from);
@@ -4143,13 +4199,13 @@ static void udp_from_client(udp_assoc *u) {
      * Every datagram to 443 dropped had cut what uses UDP 443 for itself
      * (calls' relays among them: SR-F040, WhatsApp calls stuck on
      * "connecting"). */
-    if ((g_cfg.drop_quic || g_cfg.upstream_kind) && d.port == 443) {
+    if (d.port == 443 && (g_cfg.drop_quic || g_cfg.upstream_kind || udp_app_tor(u))) {
       int long_hdr = plen >= 5 && (payload[0] & 0xc0) == 0xc0 &&
                      (payload[1] | payload[2] | payload[3] | payload[4]) != 0;
       if (u->quic443 != 2 && long_hdr) { u->quic443 = 1; udp_quic_refused(u, &d, u->buf, payload, plen); continue; }
       if (u->quic443 == 1) continue;
       u->quic443 = 2;
-    }
+    } else if (d.port == 443 && plen >= 5 && (payload[0] & 0xc0) == 0xc0) u->quic_seen = 1;
     /* With the user's own server taking datagrams too (udp_up_ready), every
      * one but DNS (the encrypted forwarder's) and the local network's goes
      * through it, as it came, header and all: calls and games leave from
@@ -4242,6 +4298,8 @@ static void udp_associate(sock_t client, const socks_req *rq) {
   memset(&u, 0, sizeof(u));
   u.relay = u.out4 = u.out6 = u.dns = u.up_ctl = u.up_udp = SOCK_INVALID;
   u.gate = rq->gate;
+  u.from = t_from;
+  u.app_gen = appof_gen() - 1;   /* not looked at yet */
   socklen_t pl = sizeof(u.peer);
   if (getpeername(client, (struct sockaddr *)&u.peer, &pl) != 0 || !is_loopback4(&u.peer)) {
     socks5_reply(client, 0x02);   /* not allowed: datagrams are for this machine only */
@@ -4542,9 +4600,22 @@ static int peer_port(sock_t c) {
   struct sockaddr_storage ss;
   socklen_t l = sizeof(ss);
   if (getpeername(c, (struct sockaddr *)&ss, &l) != 0) return 0;
-  if (ss.ss_family == AF_INET) return ntohs(((struct sockaddr_in *)&ss)->sin_port);
-  if (ss.ss_family == AF_INET6) return ntohs(((struct sockaddr_in6 *)&ss)->sin6_port);
-  return 0;
+  return sa_port(&ss);
+}
+
+/* A program of this computer connected to us itself: its two ends, for who
+ * it is (appof.h). Nothing for a client from elsewhere (a router's). */
+static void client_flow(sock_t c, app_flow *f) {
+  struct sockaddr_storage p, m;
+  socklen_t pl = sizeof(p), ml = sizeof(m);
+  memset(f, 0, sizeof(*f));
+  if (getpeername(c, (struct sockaddr *)&p, &pl) != 0 || getsockname(c, (struct sockaddr *)&m, &ml) != 0) return;
+  if (!is_loopback4(&p) || p.ss_family != AF_INET || m.ss_family != AF_INET) return;
+  f->proto = 6; f->fam = 4;
+  f->sport = (uint16_t)sa_port(&p); f->dport = (uint16_t)sa_port(&m);
+  memcpy(f->src, &((struct sockaddr_in *)&p)->sin_addr, 4);
+  memcpy(f->dst, &((struct sockaddr_in *)&m)->sin_addr, 4);
+  f->set = f->sport != 0;
 }
 
 #define RAW_FAIL_REFUSED 0
@@ -5937,8 +6008,25 @@ static int upstream_carries(const char *host) {
   return !doh_local_name(host);
 }
 
+/* Where a connection asked for by someone else (public_only) goes through
+ * the user's own server: to an address on the internet, looked up here and
+ * handed over as that address. By name, the server would look it up itself,
+ * and a name that leads to 127.0.0.1 (127.0.0.1.nip.io) was a way to what
+ * runs on the server, or on its network. 0, or -1: nowhere. */
+static int public_target(const char *host, uint16_t port, char *at, size_t cap) {
+  struct sockaddr_storage ss; socklen_t sl = 0;
+  memset(&ss, 0, sizeof(ss));
+  struct sockaddr_in *a4 = (struct sockaddr_in *)&ss; struct sockaddr_in6 *a6 = (struct sockaddr_in6 *)&ss;
+  if (inet_pton(AF_INET, host, &a4->sin_addr) == 1) ss.ss_family = AF_INET;
+  else if (inet_pton(AF_INET6, host, &a6->sin6_addr) == 1) ss.ss_family = AF_INET6;
+  else if (udp_resolve(host, port, &ss, &sl) != 0) return -1;
+  if (!dst_public(&ss)) return -1;
+  return inet_ntop(ss.ss_family, ss.ss_family == AF_INET ? (void *)&a4->sin_addr : (void *)&a6->sin6_addr, at, (socklen_t)cap) ? 0 : -1;
+}
+
 static void via_upstream(sock_t client, socks_req *rq, uint8_t *first) {
   const char *target = rq->host;
+  char at[INET6_ADDRSTRLEN];
   conns_route(t_conn, CONN_SERVER);
   proto_info pi;
   int flen = -1;
@@ -5950,6 +6038,10 @@ static void via_upstream(sock_t client, socks_req *rq, uint8_t *first) {
     flen = first_payload(client, SOCK_INVALID, rq, first, RELAY_BUF);
     if (flen > 0) proto_inspect(first, (size_t)flen, &pi);
     if (pi.host[0]) target = pi.host;
+  }
+  if (rq->public_only) {
+    if (public_target(target, rq->port, at, sizeof(at)) != 0) { if (!rq->blockpage) socks_reply(client, rq, 0); return; }
+    target = at;
   }
   sock_t up = upstream_open(target, rq->port);
   if (up == SOCK_INVALID) { if (!rq->blockpage) socks_reply(client, rq, 0); return; }
@@ -6303,7 +6395,7 @@ static void fallback_tell(const char *host) {
  * been said to the client, and the usual way is still open. A name it had
  * not been carrying is said (fallback_tell). again: NULL, or the name to
  * connect to when looking whether it is reachable again. */
-static int via_fallback(sock_t client, socks_req *rq, const char *again) {
+static int via_fallback_for(sock_t client, socks_req *rq, const char *again, int app) {
   /* The last way out has not reached this name lately: the usual way at
    * once, instead of waiting out its 45 s again (fbmiss). */
   if (fbmiss_skip(rq->host)) return -1;
@@ -6329,7 +6421,9 @@ static int via_fallback(sock_t client, socks_req *rq, const char *again) {
   fbmiss_clear(rq->host);
   if (socks_reply(client, rq, 1) != 0) { sock_close(up); return 0; }
   if (rq->head && rq->head_len > 0 && sock_send_all(up, (const uint8_t *)rq->head, (size_t)rq->head_len, 0) != 0) { sock_close(up); return 0; }
-  if (fb_put(rq->host)) fallback_tell(rq->host);
+  /* A program's own choice says nothing about the name: every other program
+   * goes on reaching it the usual way. */
+  if (!app && fb_put(rq->host)) fallback_tell(rq->host);
   /* Taken because no address of it could be reached: looked at again later
    * (bg_search), since a network that was down for a moment looks the same. */
   if (again) bg_search(rq->host, rq->host, again, rq->port, g_cfg.use_doh, NULL, 0, 0, 0);
@@ -6338,6 +6432,19 @@ static int via_fallback(sock_t client, socks_req *rq, const char *again) {
   relay(client, up, NULL);
   sock_close(up);
   return 0;
+}
+
+static int via_fallback(sock_t client, socks_req *rq, const char *again) {
+  return via_fallback_for(client, rq, again, 0);
+}
+
+/* A program the user sends through Tor (appof.h), whatever it asks for: 0
+ * when the last way out carried it. Not ready, that is said (proxy_report),
+ * and the usual way goes on meanwhile, as for a name. */
+static int app_via_tor(sock_t client, socks_req *rq) {
+  if (!appof_tor_any() || !g_cfg.fallback_kind || g_cfg.upstream_kind || !rq->host[0] || !upstream_carries(rq->host)) return -1;
+  if (!appof_tor(&t_from)) return -1;
+  return via_fallback_for(client, rq, NULL, 1);
 }
 
 /* ── plain http:// requests on one server connection ─────────────────────
@@ -6581,8 +6688,11 @@ static void http_ka_handoff(sock_t client, const uint8_t *a, int an, const uint8
   if (sa.sin_addr.s_addr == htonl(INADDR_ANY)) sa.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
   sock_t lb = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
   if (lb == SOCK_INVALID) return;
+  /* Whose it is goes with it: the connection is ours from here on. */
+  uint8_t note[APP_NOTE_LEN];
+  int nn = appof_note_put(note, &t_from);
   if (sock_connect_timeout(lb, (struct sockaddr *)&sa, (int)sizeof(sa), 3000) == 0 &&
-      sock_send_all(lb, a, (size_t)an, 0) == 0 && (bn <= 0 || sock_send_all(lb, b, (size_t)bn, 0) == 0))
+      (nn == 0 || sock_send_all(lb, note, (size_t)nn, 0) == 0) && sock_send_all(lb, a, (size_t)an, 0) == 0 && (bn <= 0 || sock_send_all(lb, b, (size_t)bn, 0) == 0))
     relay(client, lb, NULL);
   sock_close(lb);
 }
@@ -6692,9 +6802,14 @@ static int handle_one(sock_t client) {
   if (socks_accept(client, &rq) != 0) goto done;
   if (rq.public_only && rq.cmd != 0x01) goto done;   /* only connections are shared */
   t_public = rq.public_only;
+  /* A client's next request on its connection (http_keepalive) is still the
+   * same program's. */
+  if (rq.from.set) t_from = rq.from;
+  else if (!t_from.set && !rq.public_only && !rq.gate) client_flow(client, &t_from);
   if (rq.cmd == 0x03) { udp_associate(client, &rq); goto done; }
   /* Listed by name from here on (conns.h). */
   t_conn = conns_begin(rq.host);
+  conns_from(t_conn, client, &t_from);
   /* A stand-in address that outlived its mapping: the name the app means is
    * in what it sends first (standin_name), and it goes on by that name. */
   if (host_in_fake_net(rq.host) && !standin_name(client, &rq)) goto done;
@@ -6710,6 +6825,9 @@ static int handle_one(sock_t client) {
   if (!ip_literal(rq.host) && adblock_blocked(rq.host)) { adblock_refuse(client, &rq, first, -1, rq.host); goto done; }
   /* A name the user blocked in the Connections list. */
   if (!ip_literal(rq.host) && conns_blocked(rq.host)) { user_refuse(client, &rq, first, -1); goto done; }
+
+  /* A program the user sends through Tor, all of it. */
+  if (!rq.blockpage && app_via_tor(client, &rq) == 0) goto done;
 
   /* Only listed names are worked on, and this is not one: out as it is. */
   if (!rq.blockpage && conns_only_skip(rq.host)) { via_plain(client, &rq); goto done; }
@@ -6743,6 +6861,13 @@ static int handle_one(sock_t client) {
     if (pi0.host[0] && adblock_blocked(pi0.host)) { adblock_refuse(client, &rq, first, flen, pi0.host); goto done; }
     if (pi0.host[0]) conns_name(t_conn, pi0.host);
     if (pi0.host[0] && conns_blocked(pi0.host)) { user_refuse(client, &rq, first, flen); goto done; }
+    if (pi0.host[0] && strlen(pi0.host) < sizeof(rq.host)) {
+      /* By the name it meant, with what it sent already. */
+      socks_req tr = rq;
+      snprintf(tr.host, sizeof(tr.host), "%s", pi0.host);
+      tr.answered = 1; tr.head = (char *)first; tr.head_len = flen;
+      if (app_via_tor(client, &tr) == 0) goto done;
+    }
     if (pi0.host[0] && !doh_local_name(pi0.host)) {
       up = dial(pi0.host, rq.port, g_cfg.prefer_ipv6, 1, 0, &fam, &di);
       if (up != SOCK_INVALID) { snprintf(dial_host, sizeof(dial_host), "%s", pi0.host); dial_doh = 1; }
@@ -7641,6 +7766,7 @@ static void engine_forget(void) {
    * after every start. */
   conns_forget();
   conns_block_clear();
+  appof_forget();
   atomic_store(&g_fb_ok_at, 0);
   mutex_lock(&g_win_mx);
   memset(g_win, 0, sizeof(g_win));

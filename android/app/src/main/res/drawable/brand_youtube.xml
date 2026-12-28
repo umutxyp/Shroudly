@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YouTube. Written by scripts/gen-brands.js from components/brands.json. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/text"
+        android:pathData="M23.5 6.19C23.22 5.15 22.41 4.33 21.38 4.05 19.5 3.54 12 3.54 12 3.54 12 3.54 4.5 3.54 2.62 4.05 1.59 4.33 0.78 5.15 0.5 6.19 0 8.07 0 12 0 12 0 12 0 15.93 0.5 17.81 0.78 18.85 1.59 19.67 2.62 19.95 4.49 20.45 12 20.45 12 20.45 12 20.45 19.5 20.45 21.38 19.95 22.41 19.67 23.22 18.85 23.5 17.81 24 15.93 24 12 24 12 24 12 24 8.07 23.5 6.19ZM9.54 15.57V8.43L15.82 12 9.54 15.57Z" />
+</vector>

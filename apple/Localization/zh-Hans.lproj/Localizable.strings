@@ -131,6 +131,11 @@
 "mapAriaWorld" = "世界地图";
 "masOpen" = "打开 App Store";
 "modeAds" = "广告";
+"modeOffAds" = "广告拦截已关闭";
+"modeOffTor" = "Tor 已关闭";
+"modeOnAds" = "广告拦截已开启\n不仅在浏览器中，所有应用里的广告和跟踪器都会被拦截。";
+"modeOnTor" = "Tor 已开启\n仅用于其他任何方式都打不开的网站，速度比其他方式慢。";
+"modeWaits" = "启动保护后开始生效。";
 "nationalOnlyBody" = "与世界其他地区的连接已被切断；国内网站仍可打开。任何应用或 VPN 都无法绕过。连接恢复后，Shroudly 会自动继续。";
 "nationalOnlyHelp" = "还有什么能帮上忙";
 "nationalOnlyTitle" = "只有本国网络可用";
@@ -301,7 +306,7 @@
 "upload" = "上传";
 "uptime" = "运行时长";
 "versionLabel" = "版本 {version}";
-"whatsNewApple" = "游戏和语音通话：当网络悄悄丢弃应用发给其服务器的第一条消息时，Shroudly 现在会换一种方式发送下一条。原本就能用的连接保持不变。\n您选择的DNS 服务器：如果它答到一半停住，Shroudly 不再等待，改问自己的服务器。";
+"whatsNewApple" = "常见网站现在显示真正的标志，而不是一个字母：在网站列表、日志和关注页面中都是如此。\n保护页面上的快捷开关现在会在您开启或关闭时说明它们的作用。";
 "whatsNewMac" = "";
 "whatsNewOk" = "知道了";
 "whatsNewTitle" = "{version} 的新内容";

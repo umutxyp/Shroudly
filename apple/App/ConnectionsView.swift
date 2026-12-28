@@ -52,6 +52,7 @@ struct ConnectionsView: View {
 
     private func row(_ host: String, _ sub: String, _ isBlocked: Bool) -> some View {
         HStack(spacing: 10) {
+            SiteBadge(host: host, line: Theme.line)
             VStack(alignment: .leading, spacing: 2) {
                 Text(host).lineLimit(1).truncationMode(.middle)
                 Text(sub).font(.caption).foregroundStyle(isBlocked ? Theme.warn : Theme.secondaryText)

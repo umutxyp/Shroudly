@@ -34,6 +34,7 @@ contextBridge.exposeInMainWorld('electron', {
   repairApp: () => ipcRenderer.invoke('app:repair'),
   // The Connections list (issue #74).
   getConnections: () => ipcRenderer.invoke('conns:list'),
+  getSiteIcons: (hosts) => ipcRenderer.invoke('icons:get', hosts),
   getStatsHistory: (span) => ipcRenderer.invoke('stats:history', span),
   welcomeNetwork: () => ipcRenderer.invoke('welcome:network'),
   allowAdName: (host) => ipcRenderer.invoke('adblock:allow', host),
@@ -48,6 +49,8 @@ contextBridge.exposeInMainWorld('electron', {
   setBlocked: (host, on) => ipcRenderer.invoke('conns:block', host, on),
   setTorSite: (host, on) => ipcRenderer.invoke('conns:tor', host, on),
   setTorApp: (id, on) => ipcRenderer.invoke('conns:torApp', id, on),
+  getPrograms: () => ipcRenderer.invoke('conns:programs'),
+  setTorProgram: (key, name, on) => ipcRenderer.invoke('conns:torProgram', key, name, on),
   // Where Shroudly keeps its data (data-dir.js, issue #72).
   getDataDir: () => ipcRenderer.invoke('datadir:get'),
   pickDataDir: () => ipcRenderer.invoke('datadir:pick'),

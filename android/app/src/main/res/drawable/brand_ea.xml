@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- EA. Written by scripts/gen-brands.js from components/brands.json. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/text"
+        android:pathData="M16.64 6.16L10.71 15.54H4.24L5.75 13.24H9.77L11.25 10.9H2.26L0.79 13.24H2.95L0 17.84H12.07L16.63 10.58 18.29 13.24H16.89L15.41 15.54H19.76L21.23 17.84H24ZM5.17 6.27L3.7 8.6 13.22 8.57 14.69 6.27Z" />
+</vector>
