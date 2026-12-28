@@ -81,7 +81,7 @@ const isPng = (d) => /^data:image\/png;base64,/.test(d || '');
   t.ok(asked.some((a) => a.host === 'cdn.example.net' && a.url === '/64.png?a=1&b=2') && isPng(got['page.example.com']), 'else the best one the page names, from a name that is open too');
   t.ok(!asked.some((a) => a.url === '/late.png' || a.url === '/a.css'), 'only what the head names as an icon');
   t.ok(isPng(got['moved.example.com']), 'a redirect to a name that is open');
-  t.ok(!dialled.includes('never-opened.example.org') && !got['elsewhere.example.com'], 'a name nobody opened is never asked, by redirect or by link');
+  t.ok(dialled.every((h) => h !== 'never-opened.example.org') && !got['elsewhere.example.com'], 'a name nobody opened is never asked, by redirect or by link');
   t.ok(!got['plainhttp.example.com'] && !got['round.example.com'] && asked.filter((a) => a.host === 'round.example.com' && a.url === '/favicon.ico').length === 3, 'no plain HTTP; a redirect in circles ends');
   t.ok(!got['huge.example.com'] && !got['words.example.com'], 'too large, or not a picture: none');
   t.ok(flags.length > 8 && flags.every(Boolean), 'the engine is told: internet addresses only, port 443');
