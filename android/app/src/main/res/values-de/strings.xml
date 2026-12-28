@@ -395,6 +395,9 @@
     <string name="themeDark">Dunkel</string>
     <string name="themeLight">Hell</string>
     <string name="themeSystem">Systemstandard</string>
+    <string name="torAnyApp">Jede andere App auf diesem Gerät</string>
+    <string name="torAnyAppNone">Keine ausgewählt</string>
+    <string name="torAnyAppNote">Solange Tor startet, nimmt die App den üblichen Weg. Ihre Anrufe und Spiele immer.</string>
     <string name="torAskCard">Keine Technik hat {host} in diesem Netz geöffnet. Shroudly kann die Seite über das Tor-Netzwerk öffnen: deutlich langsamer (Seiten und Videos laden langsam), und manche Seiten verlangen ein Captcha. Deine Antwort wird gespeichert; du kannst sie in den Einstellungen ändern.</string>
     <string name="torAskNo">Nein</string>
     <string name="torAskNotice">Keine Technik hat {host} in diesem Netz geöffnet. Shroudly kann die Seite über das Tor-Netzwerk öffnen, seinen letzten Ausweg, aber deutlich langsamer. Öffne Shroudly, um es zu erlauben oder abzulehnen.</string>
@@ -431,7 +434,7 @@
     <string name="upload">Gesendet</string>
     <string name="uptime">Laufzeit</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Bekannte Seiten erscheinen jetzt mit ihrem echten Logo statt eines Buchstabens: in der Seitenliste, in den Protokollen und auf der Seite „Folgen“.\nDie Schnellschalter auf der Seite „Schutz“ sagen jetzt, was sie tun, wenn du sie ein- oder ausschaltest.</string>
+    <string name="whatsNewAndroid">Jede App auf deinem Gerät kann jetzt immer über Tor laufen (ab Android 10): Wähle sie unter „Apps immer über Tor“ aus (Einstellungen).\nBekannte Seiten erscheinen jetzt mit ihrem echten Logo statt eines Buchstabens: in der Seitenliste, in den Protokollen und auf der Seite „Folgen“.\nDie Schnellschalter auf der Seite „Schutz“ sagen jetzt, was sie tun, wenn du sie ein- oder ausschaltest.</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
     <string name="youAreIn">Du bist hier</string>

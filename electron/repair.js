@@ -38,7 +38,7 @@ const RESET_KEYS = [
   'userBlocked',
   // Server and sharing, and Tor
   'ownServer', 'ownServers', 'shareOn', 'share', 'snowflakeOn', 'snowflakeNat',
-  'torLastResort', 'torApproved', 'torAskRest', 'torApps', 'torSites', 'torOwnBridges',
+  'torLastResort', 'torApproved', 'torAskRest', 'torApps', 'torPrograms', 'torSites', 'torOwnBridges',
   // what the autopilot respects: a switch turned off by hand, a prompt declined
   'discordModeOffAt', 'appModeOffAt', 'advancedModeOffAt', 'advancedDeclinedAt', 'storeAppsModeOffAt',
   'storeAppsDeclinedAt', 'discordOfferDeclinedAt', 'appOfferDeclinedAt',

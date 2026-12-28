@@ -395,6 +395,9 @@
     <string name="themeDark">Торик</string>
     <string name="themeLight">Равшан</string>
     <string name="themeSystem">Мисли система</string>
+    <string name="torAnyApp">Ҳар барномаи дигар дар ин дастгоҳ</string>
+    <string name="torAnyAppNone">Интихоб нашудааст</string>
+    <string name="torAnyAppNote">То оғоз шудани Tor барнома бо роҳи одатӣ меравад. Зангҳо ва бозиҳояш ҳамеша чунин мераванд.</string>
     <string name="torAskCard">Дар ин шабака ягон усул {host}-ро накушод. Shroudly метавонад онро тавассути шабакаи Tor кушояд: хеле сусттар (саҳифаҳо ва видеоҳо суст бор мешаванд) ва баъзе сомонаҳо captcha мепурсанд. Ҷавоби шумо нигоҳ дошта мешавад; онро дар Танзимот иваз карда метавонед.</string>
     <string name="torAskNo">Не</string>
     <string name="torAskNotice">Дар ин шабака ягон усул {host}-ро накушод. Shroudly метавонад онро тавассути шабакаи Tor, роҳи охирини худ, кушояд, вале хеле сусттар. Барои иҷозат додан ё рад кардан Shroudly-ро кушоед.</string>
@@ -431,7 +434,7 @@
     <string name="upload">Ирсол</string>
     <string name="uptime">Вақти кор</string>
     <string name="versionLabel">Версияи {version}</string>
-    <string name="whatsNewAndroid">Сайтҳои маъруф акнун ба ҷойи ҳарф бо логотипи худ нишон дода мешаванд: дар рӯйхати сайтҳо, дар сабтҳо ва дар саҳифаи обуна.\nКалидҳои зуд дар экрани «Ҳимоя» акнун ҳангоми фаъол ё хомӯш кардан мегӯянд, ки чӣ кор мекунанд.</string>
+    <string name="whatsNewAndroid">Акнун ҳар барномаи дастгоҳи шумо метавонад ҳамеша тавассути Tor равад (Android 10 ва навтар): онро дар қисми «Барномаҳое, ки ҳамеша тавассути Tor мераванд» интихоб кунед (Танзимот).\nСайтҳои маъруф акнун ба ҷойи ҳарф бо логотипи худ нишон дода мешаванд: дар рӯйхати сайтҳо, дар сабтҳо ва дар саҳифаи обуна.\nКалидҳои зуд дар экрани «Ҳимоя» акнун ҳангоми фаъол ё хомӯш кардан мегӯянд, ки чӣ кор мекунанд.</string>
     <string name="whatsNewOk">Фаҳмо</string>
     <string name="whatsNewTitle">Навигариҳои {version}</string>
     <string name="youAreIn">Шумо дар ин ҷоед</string>

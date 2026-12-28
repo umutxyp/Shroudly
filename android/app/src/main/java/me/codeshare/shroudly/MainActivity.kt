@@ -315,14 +315,10 @@ open class MainActivity : Activity() {
         // A site needs Tor (TorAsk, issue #77): yes starts it and is kept; no
         // turns the last way out off (Settings turns it on again).
         findViewById<View>(R.id.torAskYes).setOnClickListener {
-            TorRoute.setApproved(this, true)
             TorAsk.clear(this)
             // Asked again with the last way out off (TorAsk.askAgain): on,
             // and the engine started again with it.
-            if (!TorRoute.enabled(this)) {
-                TorRoute.setEnabled(this, true)
-                Protector.tell(this, ShroudlyVpnService.ACTION_SETTINGS, "torLastResort")
-            } else Protector.tell(this, ShroudlyVpnService.ACTION_SETTINGS, "torYes")
+            Protector.tell(this, ShroudlyVpnService.ACTION_SETTINGS, if (TorRoute.allow(this)) "torLastResort" else "torYes")
             render()
         }
         findViewById<View>(R.id.torAskNo).setOnClickListener {

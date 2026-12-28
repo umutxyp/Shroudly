@@ -30,6 +30,7 @@
 #ifndef SHROUDLY_CONNS_H
 #define SHROUDLY_CONNS_H
 
+#include "appof.h"
 #include <stdint.h>
 #include "platform.h"
 
@@ -76,6 +77,15 @@ int  conns_only_add(const char *host);
 int  conns_only_del(const char *host);
 void conns_only_clear(void);
 void conns_only_mode(int on);
+
+/* Whose connection id is (appof.h), with the client's socket: a program sent
+ * through Tor, or no longer, has the ones it has open ended, and its next
+ * ones go the way it goes now. */
+void conns_from(int id, sock_t client, const app_flow *f);
+/* Ends the open connections of the program key; how many. */
+int  conns_app_end(const char *key);
+/* The programs seen (APPS): appof_emit with the open connections. */
+void conns_apps_emit(void);
 
 /* The list as JSON lines: {"type":"conn",...} per name, most recent first,
  * then {"type":"conns_end","n":N}. */

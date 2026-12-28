@@ -395,6 +395,9 @@
     <string name="themeDark">Күңгірт</string>
     <string name="themeLight">Ашық</string>
     <string name="themeSystem">Жүйедегідей</string>
+    <string name="torAnyApp">Осы құрылғыдағы кез келген басқа қолданба</string>
+    <string name="torAnyAppNone">Таңдалмаған</string>
+    <string name="torAnyAppNote">Tor іске қосылып жатқанда қолданба әдеттегі жолмен өтеді. Қоңыраулары мен ойындары әрқашан солай өтеді.</string>
     <string name="torAskCard">Бұл желіде ешбір тәсіл {host} сайтын ашпады. Shroudly оны Tor желісі арқылы аша алады: әлдеқайда баяу (беттер мен бейнелер баяу жүктеледі), ал кейбір сайттар captcha сұрайды. Жауабыңыз сақталады; оны Баптауларда өзгертуге болады.</string>
     <string name="torAskNo">Жоқ</string>
     <string name="torAskNotice">Бұл желіде ешбір тәсіл {host} сайтын ашпады. Shroudly оны соңғы амалы — Tor желісі арқылы аша алады, бірақ әлдеқайда баяу. Рұқсат беру немесе бас тарту үшін Shroudly-ді ашыңыз.</string>
@@ -431,7 +434,7 @@
     <string name="upload">Жүктеп салу</string>
     <string name="uptime">Жұмыс уақыты</string>
     <string name="versionLabel">Нұсқа {version}</string>
-    <string name="whatsNewAndroid">Белгілі сайттар енді әріптің орнына өз логотипімен көрсетіледі: сайттар тізімінде, журналда және жазылу бетінде.\n«Қорғаныс» экранындағы жылдам қосқыштар енді қосқанда немесе өшіргенде не істейтінін айтады.</string>
+    <string name="whatsNewAndroid">Құрылғыңыздағы кез келген қолданба енді әрдайым Tor арқылы өте алады (Android 10 және жаңарақ): оны «Әрдайым Tor арқылы өтетін қолданбалар» бөлімінен таңдаңыз (Баптаулар).\nБелгілі сайттар енді әріптің орнына өз логотипімен көрсетіледі: сайттар тізімінде, журналда және жазылу бетінде.\n«Қорғаныс» экранындағы жылдам қосқыштар енді қосқанда немесе өшіргенде не істейтінін айтады.</string>
     <string name="whatsNewOk">Түсінікті</string>
     <string name="whatsNewTitle">{version} нұсқасындағы жаңалықтар</string>
     <string name="youAreIn">Сіз осындасыз</string>

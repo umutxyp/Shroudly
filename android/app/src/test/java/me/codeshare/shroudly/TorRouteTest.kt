@@ -1,8 +1,11 @@
 package me.codeshare.shroudly
 
+import android.content.SharedPreferences
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.lang.reflect.Proxy
 
 /* The Tor configuration, as the desktop's (tests/net/tor-route.test.js). */
 class TorRouteTest {
@@ -25,6 +28,36 @@ class TorRouteTest {
         assertTrue(rc.indexOf("Bridge webtunnel") < rc.indexOf("Bridge obfs4 198.51.100.7"))
         assertTrue(rc.indexOf("Bridge obfs4 198.51.100.7") < rc.indexOf("Bridge obfs4 203.0.113.1"))
         assertTrue(TorRoute.mergeBridges(null, emptyMap()).isEmpty())
+    }
+
+    private fun prefs(kept: HashMap<String, Boolean>) = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(SharedPreferences::class.java)) { _, m, a ->
+        when (m.name) {
+            "getBoolean" -> kept[a[0]] ?: a[1]
+            "edit" -> Proxy.newProxyInstance(javaClass.classLoader, arrayOf(SharedPreferences.Editor::class.java)) { e, em, ea ->
+                when (em.name) {
+                    "putBoolean" -> { kept[ea[0] as String] = ea[1] as Boolean; e }
+                    "apply" -> null
+                    else -> throw UnsupportedOperationException(em.name)
+                }
+            }
+            else -> throw UnsupportedOperationException(m.name)
+        }
+    } as SharedPreferences
+
+    /* The first yes to Tor on a new install (nothing set yet) has the engine
+     * started again with it: it was read as on already, and a site or an app
+     * sent through Tor went on the usual way until the next start. */
+    @Test
+    fun theFirstYesSaysTheEngineHasToStartAgain() {
+        for (before in listOf(emptyMap(), mapOf("torLastResort" to false), mapOf("torLastResort" to false, "torApproved" to true))) {
+            val kept = HashMap(before)
+            assertTrue("$before", TorRoute.allow(prefs(kept)))
+            assertEquals(mapOf("torLastResort" to true, "torApproved" to true), kept.toMap())
+            assertFalse("$before, a second yes", TorRoute.allow(prefs(kept)))
+        }
+        // On already (allowed before the setting was there; or on, not yet allowed): nothing to start again.
+        for (before in listOf(mapOf("torApproved" to true), mapOf("torLastResort" to true)))
+            assertFalse("$before", TorRoute.allow(prefs(HashMap(before))))
     }
 }
 

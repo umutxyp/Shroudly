@@ -395,6 +395,9 @@
     <string name="themeDark">Tungi</string>
     <string name="themeLight">Yorugʻ</string>
     <string name="themeSystem">Tizimdagidek</string>
+    <string name="torAnyApp">Bu qurilmadagi istalgan boshqa ilova</string>
+    <string name="torAnyAppNone">Tanlanmagan</string>
+    <string name="torAnyAppNote">Tor ishga tushguncha ilova odatdagi yo\'ldan o\'tadi. Qo\'ng\'iroqlari va o\'yinlari doim shunday o\'tadi.</string>
     <string name="torAskCard">Bu tarmoqda hech bir usul {host} saytini ocha olmadi. Shroudly uni Tor tarmog\'i orqali ochishi mumkin: ancha sekin (sahifalar va videolar sekin yuklanadi), ba\'zi saytlar captcha so\'raydi. Javobingiz saqlanadi; uni Sozlamalarda o\'zgartirishingiz mumkin.</string>
     <string name="torAskNo">Yo\'q</string>
     <string name="torAskNotice">Bu tarmoqda hech bir usul {host} saytini ocha olmadi. Shroudly uni so\'nggi chorasi — Tor tarmog\'i orqali ochishi mumkin, lekin ancha sekinroq. Ruxsat berish yoki rad etish uchun Shroudly\'ni oching.</string>
@@ -431,7 +434,7 @@
     <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Mashhur saytlar endi harf oʻrniga oʻz logotipi bilan koʻrsatiladi: saytlar roʻyxatida, jurnalda va kuzatish sahifasida.\n“Himoya” ekranidagi tezkor kalitlar endi yoqqaningizda yoki oʻchirganingizda nima qilishini aytadi.</string>
+    <string name="whatsNewAndroid">Qurilmangizdagi istalgan ilova endi doim Tor orqali o\'ta oladi (Android 10 va yangiroq): uni “Doim Tor orqali o\'tadigan ilovalar” bo\'limida tanlang (Sozlamalar).\nMashhur saytlar endi harf oʻrniga oʻz logotipi bilan koʻrsatiladi: saytlar roʻyxatida, jurnalda va kuzatish sahifasida.\n“Himoya” ekranidagi tezkor kalitlar endi yoqqaningizda yoki oʻchirganingizda nima qilishini aytadi.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
     <string name="youAreIn">Siz shu yerdasiz</string>

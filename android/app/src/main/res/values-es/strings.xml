@@ -395,6 +395,9 @@
     <string name="themeDark">Oscuro</string>
     <string name="themeLight">Claro</string>
     <string name="themeSystem">Sistema</string>
+    <string name="torAnyApp">Cualquier otra app de este dispositivo</string>
+    <string name="torAnyAppNone">Ninguna elegida</string>
+    <string name="torAnyAppNote">Mientras Tor arranca, la app va por el camino habitual. Sus llamadas y juegos, siempre.</string>
     <string name="torAskCard">Ninguna técnica abrió {host} en esta red. Shroudly puede abrirlo a través de la red Tor: mucho más lento (las páginas y los vídeos cargan despacio) y algunos sitios piden un captcha. Tu respuesta se guarda; puedes cambiarla en Ajustes.</string>
     <string name="torAskNo">No</string>
     <string name="torAskNotice">Ninguna técnica abrió {host} en esta red. Shroudly puede abrirlo a través de la red Tor, su último recurso, pero mucho más despacio. Abre Shroudly para permitirlo o rechazarlo.</string>
@@ -431,7 +434,7 @@
     <string name="upload">Subida</string>
     <string name="uptime">Tiempo activo</string>
     <string name="versionLabel">Versión {version}</string>
-    <string name="whatsNewAndroid">Los sitios conocidos se muestran ahora con su logotipo real en vez de una letra: en la lista de sitios, en los registros y en la página para seguirnos.\nLos interruptores rápidos de la pantalla Protección ahora dicen qué hacen al activarlos o desactivarlos.</string>
+    <string name="whatsNewAndroid">Cualquier app de tu dispositivo puede ir ahora siempre por Tor (Android 10 o posterior): elígela en «Apps siempre por Tor» (Ajustes).\nLos sitios conocidos se muestran ahora con su logotipo real en vez de una letra: en la lista de sitios, en los registros y en la página para seguirnos.\nLos interruptores rápidos de la pantalla Protección ahora dicen qué hacen al activarlos o desactivarlos.</string>
     <string name="whatsNewOk">Entendido</string>
     <string name="whatsNewTitle">Novedades de la {version}</string>
     <string name="youAreIn">Estás aquí</string>

@@ -147,6 +147,31 @@ function Connections({ active }) {
       if (r && r.ok) setData((d) => ({ ...d, torApps: r.torApps, torAppNames: r.torAppNames }));
     } catch {}
   };
+  // Any program of this computer, whatever it opens: the ones seen going
+  // through Shroudly since it was turned on, and those picked.
+  const [progs, setProgs] = useState({ ok: false, programs: [] });
+  useEffect(() => {
+    const e = typeof window !== 'undefined' ? window.electron : null;
+    if (!e?.getPrograms) return undefined;
+    let alive = true;
+    const load = () => { if (document.visibilityState === 'visible') e.getPrograms().then((d) => { if (alive && d) setProgs(d); }).catch(() => {}); };
+    load();
+    const timer = setInterval(load, 3000);
+    return () => { alive = false; clearInterval(timer); };
+  }, [active]);
+  const torProgram = async (p, on) => {
+    try {
+      const r = await window.electron.setTorProgram(p.key, p.name, on);
+      if (r && r.ok) setProgs((d) => ({ ...d, programs: d.programs.map((x) => (x.key === p.key ? { ...x, tor: on } : x)) }));
+    } catch {}
+  };
+  const pill = (key, label, on, press) => (
+    <button key={key} type="button" aria-pressed={on} onClick={press}
+            className="max-w-full truncate rounded-full px-2.5 py-1 text-[11.5px] font-semibold"
+            style={on ? { background: 'var(--accent-solid)', color: 'var(--on-accent)' } : { background: 'var(--surface)', color: 'var(--text-dim)', border: '1px solid var(--line)' }}>
+      {label}
+    </button>
+  );
   // A name the ad list stopped, let through (Settings → Sites never to block).
   const allowAd = async (host) => {
     try {
@@ -186,17 +211,19 @@ function Connections({ active }) {
           <p className="text-[12px] font-semibold" style={{ color: 'var(--text)' }}>{t('connsTorApps')}</p>
           <p className="mt-0.5 text-[11px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('connsTorAppsDesc')}</p>
           <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={t('connsTorApps')}>
-            {data.torAppList.map((a) => {
-              const on = torApps.includes(a.id);
-              return (
-                <button key={a.id} type="button" aria-pressed={on} onClick={() => torApp(a.id, !on)}
-                        className="rounded-full px-2.5 py-1 text-[11.5px] font-semibold"
-                        style={on ? { background: 'var(--accent-solid)', color: 'var(--on-accent)' } : { background: 'var(--surface)', color: 'var(--text-dim)', border: '1px solid var(--line)' }}>
-                  {a.name}
-                </button>
-              );
-            })}
+            {data.torAppList.map((a) => pill(a.id, a.name, torApps.includes(a.id), () => torApp(a.id, !torApps.includes(a.id))))}
           </div>
+          {progs.ok && (
+            <div className="mt-3">
+              <p className="text-[12px] font-semibold" style={{ color: 'var(--text)' }}>{t('torPrograms')}</p>
+              <p className="mt-0.5 text-[11px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('torAnyAppNote')}{progs.programs.length ? '' : ` ${t('torProgramsNone')}`}</p>
+              {progs.programs.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={t('torPrograms')}>
+                  {progs.programs.map((p) => pill(p.key, p.name, p.tor, () => torProgram(p, !p.tor)))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
       <label className="flex items-center gap-2 rounded-[8px] px-2.5 py-1.5" style={{ background: 'var(--surface-2)', border: '1px solid var(--line)' }}>

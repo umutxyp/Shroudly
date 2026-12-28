@@ -395,6 +395,9 @@
     <string name="themeDark">深色</string>
     <string name="themeLight">浅色</string>
     <string name="themeSystem">跟随系统</string>
+    <string name="torAnyApp">此设备上的任何其他应用</string>
+    <string name="torAnyAppNone">未选择</string>
+    <string name="torAnyAppNote">Tor 启动期间，应用走平常的线路；它的通话和游戏始终如此。</string>
     <string name="torAskCard">在此网络上，没有任何技术能打开 {host}。Shroudly 可以通过 Tor 网络打开它：慢很多（网页和视频加载缓慢），部分网站会要求验证码。你的回答会被记住；可在设置中更改。</string>
     <string name="torAskNo">不</string>
     <string name="torAskNotice">在此网络上，没有任何技术能打开 {host}。Shroudly 可以通过 Tor 网络（它的最后手段）打开它，但会慢很多。打开 Shroudly 以允许或拒绝。</string>
@@ -431,7 +434,7 @@
     <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">常见网站现在显示真正的标志，而不是一个字母：在网站列表、日志和关注页面中都是如此。\n保护页面上的快捷开关现在会在您开启或关闭时说明它们的作用。</string>
+    <string name="whatsNewAndroid">现在可以让您设备上的任何应用始终通过 Tor（Android 10 或更新版本）：在“始终通过 Tor 的应用”中选择（设置）。\n常见网站现在显示真正的标志，而不是一个字母：在网站列表、日志和关注页面中都是如此。\n保护页面上的快捷开关现在会在您开启或关闭时说明它们的作用。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
     <string name="youAreIn">你在这里</string>

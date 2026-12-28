@@ -43,5 +43,12 @@ object EngineNative {
      * as udpIn. */
     @JvmStatic private external fun connsIn(): Long
 
+    /* Whose connection the engine means (AppOwners): questions taken from
+     * now on or no longer; the next one, as the tunnel's note (its number,
+     * -1 once they are closed); its answer. */
+    @JvmStatic external fun ownersOpen(on: Boolean)
+    @JvmStatic external fun ownerAsked(note: ByteArray): Int
+    @JvmStatic external fun ownerIs(question: Int, uid: Int)
+
     fun connsInOrNone(): Long = try { connsIn() } catch (_: Throwable) { -1L }
 }

@@ -395,6 +395,9 @@
     <string name="themeDark">Gelap</string>
     <string name="themeLight">Terang</string>
     <string name="themeSystem">Ikuti sistem</string>
+    <string name="torAnyApp">Aplikasi lain di perangkat ini</string>
+    <string name="torAnyAppNone">Belum ada yang dipilih</string>
+    <string name="torAnyAppNote">Selama Tor sedang mulai, aplikasi lewat jalur biasa. Panggilan dan gimnya selalu begitu.</string>
     <string name="torAskCard">Tidak ada teknik yang membuka {host} di jaringan ini. Shroudly bisa membukanya lewat jaringan Tor: jauh lebih lambat (halaman dan video dimuat pelan), dan beberapa situs meminta captcha. Jawabanmu disimpan; kamu bisa mengubahnya di Pengaturan.</string>
     <string name="torAskNo">Tidak</string>
     <string name="torAskNotice">Tidak ada teknik yang membuka {host} di jaringan ini. Shroudly bisa membukanya lewat jaringan Tor, jalan terakhirnya, tetapi jauh lebih lambat. Buka Shroudly untuk mengizinkan atau menolak.</string>
@@ -431,7 +434,7 @@
     <string name="upload">Unggah</string>
     <string name="uptime">Waktu aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Situs yang dikenal kini tampil dengan logo aslinya, bukan huruf: di daftar situs, di log, dan di halaman untuk mengikuti kami.\nSakelar cepat di layar Perlindungan kini memberi tahu apa fungsinya saat Anda menyalakan atau mematikannya.</string>
+    <string name="whatsNewAndroid">Aplikasi apa pun di perangkat Anda kini bisa selalu lewat Tor (Android 10 atau lebih baru): pilih di “Aplikasi selalu lewat Tor” (Pengaturan).\nSitus yang dikenal kini tampil dengan logo aslinya, bukan huruf: di daftar situs, di log, dan di halaman untuk mengikuti kami.\nSakelar cepat di layar Perlindungan kini memberi tahu apa fungsinya saat Anda menyalakan atau mematikannya.</string>
     <string name="whatsNewOk">Mengerti</string>
     <string name="whatsNewTitle">Yang baru di {version}</string>
     <string name="youAreIn">Anda di sini</string>

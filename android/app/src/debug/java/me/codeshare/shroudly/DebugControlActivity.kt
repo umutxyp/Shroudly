@@ -16,6 +16,8 @@ import android.os.Bundle
  * "report" writes the head of what "Share logs" sends to logcat.
  * "adblock-on" / "adblock-off" set "Block ads and trackers".
  * "exclude" (extra "pkg", empty for none) sets "Apps that skip Shroudly".
+ * "tor-app" (extra "pkg", empty for none) sets "Apps always through Tor"
+ * to that app; "tor-off" turns the last way out off again.
  * "dns" (extras "kind" and "server"; no kind: automatic; "strict": "true"
  * for "Only this server") sets "DNS server".
  * "surface" (extra "kind": "glass" or "solid") sets "Liquid glass".
@@ -44,6 +46,12 @@ class DebugControlActivity : Activity() {
                 val pkg = intent.getStringExtra("pkg")
                 AppSettings.setExcluded(this, if (pkg.isNullOrEmpty()) emptySet() else setOf(pkg))
                 startService(Intent(this, ShroudlyVpnService::class.java).setAction(ShroudlyVpnService.ACTION_SETTINGS).putExtra("what", "apps"))
+            }
+            // Any app always through Tor, as Settings sets it: one package, or none.
+            "tor-app" -> Conns.setTorPackages(this, setOfNotNull(intent.getStringExtra("pkg")?.takeIf { it.isNotEmpty() }))
+            "tor-off" -> {
+                TorRoute.setEnabled(this, false)
+                Protector.tell(this, ShroudlyVpnService.ACTION_SETTINGS, "torLastResort")
             }
             // "DNS server", as Settings sets it.
             "dns" -> {

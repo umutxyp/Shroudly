@@ -107,10 +107,16 @@ const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
       `Android ${svc}: asks unless allowed, starts Tor on yes, asks again after a new start`);
   }
   const ma = read(...dir, 'MainActivity.kt');
-  t.ok(/R\.id\.torAskYes[\s\S]{0,200}TorRoute\.setApproved\(this, true\)[\s\S]{0,600}"torYes"/.test(ma) && /R\.id\.torAskNo[\s\S]{0,200}TorRoute\.setEnabled\(this, false\)/.test(ma)
+  t.ok(/R\.id\.torAskYes[\s\S]{0,400}if \(TorRoute\.allow\(this\)\) "torLastResort" else "torYes"/.test(ma) && /R\.id\.torAskNo[\s\S]{0,200}TorRoute\.setEnabled\(this, false\)/.test(ma)
     && /android:id="@\+id\/torAskCard"/.test(read('android', 'app', 'src', 'main', 'res', 'layout', 'activity_main.xml')),
     'Android: the main screen\'s card answers it');
   t.ok(/putBoolean\("torLastResort", on\)\.putBoolean\("torApproved", on\)/.test(read(...dir, 'TorRoute.kt')), 'Android: Settings\' switch is the user\'s yes');
+
+  // With nothing set yet, being allowed alone reads as on: whether the
+  // engine has to start again with Tor is looked at before the yes is kept.
+  t.ok(/consentToTor\(ctx: Context\) \{\s+if \(TorRoute\.allow\(ctx\)\)/.test(read(...dir, 'Conns.kt')) && !/setApproved/.test(ma), 'Android: the first yes starts the engine again with Tor');
+  const yes = read('apple', 'App', 'TunnelController.swift').split('AppGroup.defaults.set(true, forKey: "torApproved")');
+  t.ok(yes.length === 3 && yes.slice(0, 2).every((before) => before.lastIndexOf('let old = store.load()') > before.lastIndexOf('func ')), 'Apple: the same, for the card and for a site');
 
   // A "no" is kept, but not for ever: a site no technique opens, with the
   // last way out off, asks again after a day (an Iranian report: X and
@@ -130,7 +136,7 @@ const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
     'desktop: yes turns the last way out on again; no, or off in Settings, rests a day');
   t.ok(/askTorAgain\(host\)\) return;/.test(main.slice(main.indexOf('onSiteBlocked: (host) =>'))), 'desktop: a site no technique opens asks it');
   t.ok(/fun restOver\(restAt: Long, now: Long\)/.test(ta) && /REST_MS = 24 \* 60 \* 60 \* 1000L/.test(ta) && /LiteOffer\.lite/.test(read(...dir, 'ShroudlyVpnService.kt')) && /TorAsk\.askAgain\(this, ev\.host\)/.test(read(...dir, 'ShroudlyVpnService.kt')) && /TorAsk\.askAgain\(this, ev\.host\)/.test(read(...dir, 'ShroudlyProxyService.kt'))
-    && /if \(!TorRoute\.enabled\(this\)\) \{\s*TorRoute\.setEnabled\(this, true\)/.test(ma) && /TorAsk\.rest\(this\)/.test(ma) && /if \(!on\) TorAsk\.rest\(this@SettingsActivity\)/.test(read(...dir, 'SettingsActivity.kt')),
+    && /val wasOff = !enabled\(p\)\s*setEnabled\(p, true\)/.test(read(...dir, 'TorRoute.kt')) && /TorAsk\.rest\(this\)/.test(ma) && /if \(!on\) TorAsk\.rest\(this@SettingsActivity\)/.test(read(...dir, 'SettingsActivity.kt')),
     'Android: the same, asked again after a day; yes turns it on again');
 
   const tp = read('apple', 'Tunnel', 'PacketTunnelProvider.swift');

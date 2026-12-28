@@ -395,6 +395,9 @@
     <string name="themeDark">Tarî</string>
     <string name="themeLight">Ronî</string>
     <string name="themeSystem">Wek pergalê</string>
+    <string name="torAnyApp">Her sepana din a li ser vê amûrê</string>
+    <string name="torAnyAppNone">Tiştek nehatiye hilbijartin</string>
+    <string name="torAnyAppNote">Heta ku Tor dest pê dike, sepan bi riya asayî diçe. Bang û lîstikên wê her tim wisa diçin.</string>
     <string name="torAskCard">Li ser vê torê tu teknîkê {host} venekir. Shroudly dikare wê bi rêya tora Tor veke: pir hêdîtir (rûpel û vîdyo hêdî bar dibin), û hin malper captcha dixwazin. Bersiva te tê parastin; tu dikarî di Mîhengan de biguherînî.</string>
     <string name="torAskNo">Na</string>
     <string name="torAskNotice">Li ser vê torê tu teknîkê {host} venekir. Shroudly dikare wê bi rêya tora Tor, çareya xwe ya dawî, veke, lê pir hêdîtir. Ji bo destûrê an redkirinê Shroudly veke.</string>
@@ -431,7 +434,7 @@
     <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
-    <string name="whatsNewAndroid">Malperên naskirî niha li şûna tîpekê bi logoya xwe ya rastîn tên nîşandan: di lîsteya malperan, qeydan û rûpela şopandinê de.\nBişkokên bilez ên li ser dîmendera Parastinê niha dema tu wan vedikî an digirî dibêjin ku çi dikin.</string>
+    <string name="whatsNewAndroid">Niha her sepana li ser amûra te dikare her tim bi Tor biçe (Android 10 an nûtir): wê di bin “Sepanên ku her tim bi Tor diçin” de hilbijêre (Mîheng).\nMalperên naskirî niha li şûna tîpekê bi logoya xwe ya rastîn tên nîşandan: di lîsteya malperan, qeydan û rûpela şopandinê de.\nBişkokên bilez ên li ser dîmendera Parastinê niha dema tu wan vedikî an digirî dibêjin ku çi dikin.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
     <string name="youAreIn">Tu li vir î</string>

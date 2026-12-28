@@ -395,6 +395,9 @@
     <string name="themeDark">มืด</string>
     <string name="themeLight">สว่าง</string>
     <string name="themeSystem">ตามระบบ</string>
+    <string name="torAnyApp">แอปอื่นใดก็ได้ในอุปกรณ์นี้</string>
+    <string name="torAnyAppNone">ยังไม่ได้เลือก</string>
+    <string name="torAnyAppNote">ขณะที่ Tor กำลังเริ่มทำงาน แอปจะใช้เส้นทางปกติ ส่วนการโทรและเกมของแอปจะใช้เส้นทางปกติเสมอ</string>
     <string name="torAskCard">ไม่มีวิธีใดเปิด {host} ได้บนเครือข่ายนี้ Shroudly เปิดได้ผ่านเครือข่าย Tor: ช้ากว่ามาก (หน้าเว็บและวิดีโอโหลดช้า) และบางเว็บไซต์ขอ captcha ระบบจะจำคำตอบของคุณไว้ เปลี่ยนได้ในการตั้งค่า</string>
     <string name="torAskNo">ไม่</string>
     <string name="torAskNotice">ไม่มีวิธีใดเปิด {host} ได้บนเครือข่ายนี้ Shroudly เปิดได้ผ่านเครือข่าย Tor ซึ่งเป็นทางสุดท้าย แต่ช้ากว่ามาก เปิด Shroudly เพื่ออนุญาตหรือปฏิเสธ</string>
@@ -431,7 +434,7 @@
     <string name="upload">อัปโหลด</string>
     <string name="uptime">เวลาทำงาน</string>
     <string name="versionLabel">เวอร์ชัน {version}</string>
-    <string name="whatsNewAndroid">เว็บไซต์ที่รู้จักกันดีแสดงด้วยโลโก้จริงแทนตัวอักษรแล้ว ทั้งในรายการเว็บไซต์ ในบันทึก และในหน้าติดตามเรา\nสวิตช์ด่วนบนหน้าจอการป้องกันจะบอกแล้วว่าทำอะไรเมื่อคุณเปิดหรือปิด</string>
+    <string name="whatsNewAndroid">ตอนนี้แอปใดก็ได้ในอุปกรณ์ของคุณสามารถผ่าน Tor ได้เสมอ (Android 10 ขึ้นไป) เลือกได้ที่ “แอปที่ผ่าน Tor เสมอ” (การตั้งค่า)\nเว็บไซต์ที่รู้จักกันดีแสดงด้วยโลโก้จริงแทนตัวอักษรแล้ว ทั้งในรายการเว็บไซต์ ในบันทึก และในหน้าติดตามเรา\nสวิตช์ด่วนบนหน้าจอการป้องกันจะบอกแล้วว่าทำอะไรเมื่อคุณเปิดหรือปิด</string>
     <string name="whatsNewOk">เข้าใจแล้ว</string>
     <string name="whatsNewTitle">มีอะไรใหม่ใน {version}</string>
     <string name="youAreIn">คุณอยู่ที่นี่</string>

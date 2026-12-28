@@ -395,6 +395,9 @@
     <string name="themeDark">כהה</string>
     <string name="themeLight">בהיר</string>
     <string name="themeSystem">לפי המערכת</string>
+    <string name="torAnyApp">כל אפליקציה אחרת במכשיר הזה</string>
+    <string name="torAnyAppNone">לא נבחרה אף אחת</string>
+    <string name="torAnyAppNote">בזמן ש-Tor מופעל, האפליקציה עוברת בדרך הרגילה. השיחות והמשחקים שלה תמיד עוברים כך.</string>
     <string name="torAskCard">אף שיטה לא פתחה את {host} ברשת הזו. Shroudly יכול לפתוח אותו דרך רשת Tor: איטי הרבה יותר (דפים וסרטונים נטענים לאט), ויש אתרים שמבקשים captcha. התשובה שלכם נשמרת; אפשר לשנות אותה בהגדרות.</string>
     <string name="torAskNo">לא</string>
     <string name="torAskNotice">אף שיטה לא פתחה את {host} ברשת הזו. Shroudly יכול לפתוח אותו דרך רשת Tor, המוצא האחרון שלו, אבל לאט הרבה יותר. פתחו את Shroudly כדי לאשר או לסרב.</string>
@@ -431,7 +434,7 @@
     <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
-    <string name="whatsNewAndroid">אתרים מוכרים מוצגים עכשיו עם הלוגו האמיתי שלהם במקום אות: ברשימת האתרים, ביומן ובעמוד המעקב.\nהמתגים המהירים במסך ההגנה אומרים עכשיו מה הם עושים כשמפעילים או מכבים אותם.</string>
+    <string name="whatsNewAndroid">כל אפליקציה במכשיר שלכם יכולה עכשיו לעבור תמיד דרך Tor (אנדרואיד 10 ומעלה): בחרו אותה תחת \"אפליקציות שתמיד עוברות דרך Tor\" (הגדרות).\nאתרים מוכרים מוצגים עכשיו עם הלוגו האמיתי שלהם במקום אות: ברשימת האתרים, ביומן ובעמוד המעקב.\nהמתגים המהירים במסך ההגנה אומרים עכשיו מה הם עושים כשמפעילים או מכבים אותם.</string>
     <string name="whatsNewOk">הבנתי</string>
     <string name="whatsNewTitle">מה חדש בגרסה {version}</string>
     <string name="youAreIn">אתה כאן</string>

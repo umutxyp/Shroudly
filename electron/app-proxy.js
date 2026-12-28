@@ -389,9 +389,11 @@ class AppProxy {
     return due ? 'later' : 'direct';
   }
 
-  /* A connection to host:port the way route() says: { up, via }. Throws with
+  /* A connection to host:port the way route() says: { up, via }, for the
+   * program at the other end of client (said to the engine: a program the
+   * user sends through Tor goes there from here too). Throws with
    * .status (the answer for the program) when there is none. */
-  async _open(host, port) {
+  async _open(host, port, client) {
     let via;
     try {
       // As in the Discord relay: protection on its way up is waited for, so
@@ -406,7 +408,7 @@ class AppProxy {
         via = 'engine';
       }
       const socksPort = via === 'engine' ? this.getSocksPort() : null;
-      const up = socksPort ? await socksConnect(socksPort, host, port) : await this.direct(host, port);
+      const up = socksPort ? await socksConnect(socksPort, host, port, { from: client }) : await this.direct(host, port);
       return { up, via: socksPort ? 'engine' : 'direct' };
     } catch (e) {
       if (e && e.status) throw e;
@@ -434,7 +436,7 @@ class AppProxy {
     client.once('close', () => { this.open--; });
 
     let up; let via;
-    try { ({ up, via } = await this._open(t.host, t.port)); } catch (e) {
+    try { ({ up, via } = await this._open(t.host, t.port, client)); } catch (e) {
       if (!client.destroyed) client.end(e.status === 403 ? 'HTTP/1.1 403 Forbidden\r\n\r\n' : 'HTTP/1.1 502 Bad Gateway\r\n\r\n');
       return;
     }
@@ -483,7 +485,7 @@ class AppProxy {
 
     let up; let via;
     try {
-      ({ up, via } = await this._open(t.host, t.port));
+      ({ up, via } = await this._open(t.host, t.port, req.socket));
       this._track(up);
       up = await secure(up, t.host, this.tlsOptions);
     } catch (e) {

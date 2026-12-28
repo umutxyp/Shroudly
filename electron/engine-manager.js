@@ -233,6 +233,18 @@ const { coreBinaryPath } = require('./core-path');
 /* The same "the network's own DNS" line (netdns) at most once in this long. */
 const NETDNS_AGAIN_MS = 10 * 60 * 1000;
 
+/* Programs sent through Tor whole (setTorProgram). As many as the engine
+ * keeps; its own helpers and Tor itself are not programs to pick. */
+const TOR_PROGRAMS_MAX = 64;
+const PROGRAMS_OWN = /^(shroudly.*|tor|lyrebird|snowflake-(proxy|client))(\.exe)?$/;
+function programKey(k) {
+  const v = typeof k === 'string' ? k.trim() : '';
+  // eslint-disable-next-line no-control-regex
+  return v && Buffer.byteLength(v) < 200 && !/[\u0000-\u001f\u007f]/.test(v) ? v : '';
+}
+// eslint-disable-next-line no-control-regex
+function programName(n) { return typeof n === 'string' ? n.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 100) : ''; }
+
 class EngineManager {
   constructor(store, hooks = {}) {
     this.store = store;
@@ -1447,6 +1459,8 @@ class EngineManager {
         // The names the user blocked in the Connections list (issue #74).
         this._applyBlocks();
         this._applyTorSites();
+        this._command(`APP-SELF ${process.pid}`);
+        this._applyTorPrograms();
         // Advanced mode beside it (setAdvanced): told again to a new engine.
         if (this._advancedOn) this._command('ADVANCED 1');
         // A new engine asks the server about datagrams afresh; Advanced
@@ -1716,6 +1730,17 @@ class EngineManager {
         this._connsRows = null;
         break;
       case 'block':
+        break;
+      // The programs seen (APPS, core/src/appof.h).
+      case 'app':
+        if (this._progs && this._progs.rows.length < 500) this._progs.rows.push(msg);
+        break;
+      case 'apps_end': {
+        const w = this._progs; this._progs = null;
+        if (w) w.done(w.rows);
+        break;
+      }
+      case 'app_tor':
         break;
       // The programs and TCP connections (PROCS, TCP; core/src/winprocs.h).
       case 'proc':
@@ -2047,8 +2072,69 @@ class EngineManager {
    * it are given again, which ends their open connections (made the usual
    * way while Tor was starting), so the apps connect again through Tor. */
   torReady() {
-    if (!this._torEntries().length) return;
-    this._applyTorSites();
+    if (this._torEntries().length) this._applyTorSites();
+    this._applyTorPrograms();
+  }
+
+  /* Any program of this computer sent through Tor whole, whatever it opens
+   * (Settings key torPrograms; core/src/appof.h): [{ key, name }], the key
+   * being what the engine knows it by (its file's name), the name what the
+   * user saw. */
+  torPrograms() {
+    const kept = this.store.get('torPrograms', []);
+    const seen = new Set();
+    return (Array.isArray(kept) ? kept : []).map((p) => {
+      const key = programKey(p && p.key);
+      return key && !seen.has(key) && seen.add(key) ? { key, name: programName(p.name) || key } : null;
+    }).filter(Boolean).slice(0, TOR_PROGRAMS_MAX);
+  }
+
+  _applyTorPrograms() {
+    const list = this.torPrograms();
+    if (!list.length) return;
+    this._command('APP-TOR-CLEAR');
+    for (const p of list) this._command(`APP-TOR ${p.key}`);
+    this.log('info', `Connections: ${list.map((p) => p.name).join(', ')} always through Tor`);
+  }
+
+  /* The programs seen going through Shroudly since it was turned on, with
+   * the ones picked (APPS): picked ones first, then by name. */
+  programsList(timeoutMs = 1500) {
+    if (this._progWait) return this._progWait;
+    const merge = (rows) => {
+      const all = new Map(this.torPrograms().map((p) => [p.key, { ...p, open: 0, tor: true }]));
+      for (const r of rows) {
+        const key = programKey(r.key);
+        if (!key || PROGRAMS_OWN.test(key)) continue;
+        const had = all.get(key);
+        all.set(key, { key, name: had ? had.name : programName(r.name) || key, open: Number(r.open) || 0, tor: !!had });
+      }
+      return [...all.values()].sort((a, b) => (b.tor - a.tor) || a.name.localeCompare(b.name));
+    };
+    if (!this.proc || !this.proc.stdin.writable || !this.active) return Promise.resolve(merge([]));
+    this._progWait = new Promise((resolve) => {
+      const timer = setTimeout(() => { this._progs = null; resolve(merge([])); }, timeoutMs);
+      this._progs = { rows: [], done: (rows) => { clearTimeout(timer); resolve(merge(rows)); } };
+      if (!this._command('APPS')) { clearTimeout(timer); this._progs = null; resolve(merge([])); }
+    }).finally(() => { this._progWait = null; });
+    return this._progWait;
+  }
+
+  /* One picked, or put back: kept, and into the running engine at once (what
+   * it has open ends, so it connects again the way it now goes). */
+  setTorProgram(key, name, on) {
+    const k = programKey(key);
+    if (!k || PROGRAMS_OWN.test(k)) return { ok: false };
+    const now = this.torPrograms().filter((p) => p.key !== k);
+    const label = programName(name) || k;
+    if (on) {
+      if (now.length >= TOR_PROGRAMS_MAX) return { ok: false };
+      now.push({ key: k, name: label });
+    }
+    this.store.set('torPrograms', now);
+    this._command(`${on ? 'APP-TOR' : 'APP-UNTOR'} ${k}`);
+    this.log('info', on ? `Connections: ${label} goes through Tor (the last way out) from now on, all of it` : `Connections: ${label} goes the usual way again`);
+    return { ok: true, torPrograms: now };
   }
 
   /* Every name and range the engine sends through Tor by the user's

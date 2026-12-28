@@ -485,6 +485,14 @@ int engine_main(int argc, char **argv, FILE *in, FILE *out, int embedded) {
       if (ended >= 0) engine_printf("{\"type\":\"tor_site\",\"ok\":1,\"ended\":%d}\n", ended);
     }
     else if (!strncmp(line, "UNTOR ", 6)) { conns_tor_del(line + 6); engine_fallback_drop(line + 6); }
+    /* A program sent through Tor whole, or no longer (appof.h). */
+    else if (!strcmp(line, "APPS")) conns_apps_emit();
+    else if (!strcmp(line, "APP-TOR-CLEAR")) appof_tor_clear();
+    else if (!strncmp(line, "APP-SELF ", 9)) appof_self(atol(line + 9));
+    else if (!strncmp(line, "APP-TOR ", 8)) {
+      if (appof_tor_add(line + 8) >= 0) engine_printf("{\"type\":\"app_tor\",\"ok\":1,\"ended\":%d}\n", conns_app_end(line + 8));
+    }
+    else if (!strncmp(line, "APP-UNTOR ", 10)) { if (appof_tor_del(line + 10) == 1) conns_app_end(line + 10); }
     else if (!strcmp(line, "ONLY-CLEAR")) conns_only_clear();
     else if (!strncmp(line, "ONLY-MODE ", 10)) conns_only_mode(line[10] == '1');
     else if (!strncmp(line, "ONLY ", 5)) conns_only_add(line + 5);

@@ -33,6 +33,7 @@ object Conns {
     private const val KEY = "userBlocked"
     private const val KEY_TOR = "torSites"
     private const val KEY_TOR_APPS = "torApps"
+    private const val KEY_TOR_PACKAGES = "torPackages"
     private const val KEY_ONLY_MODE = "onlySitesMode"
     private const val KEY_ONLY = "onlySites"
 
@@ -91,12 +92,75 @@ object Conns {
      * last way out is turned on and allowed, the engine started again with
      * it if it was off. */
     private fun consentToTor(ctx: Context) {
-        TorRoute.setApproved(ctx, true)
-        if (!TorRoute.enabled(ctx)) {
-            TorRoute.setEnabled(ctx, true)
-            Protector.tell(ctx, ShroudlyVpnService.ACTION_SETTINGS, "torLastResort")
-        }
+        if (TorRoute.allow(ctx)) Protector.tell(ctx, ShroudlyVpnService.ACTION_SETTINGS, "torLastResort")
     }
+
+    /* ... and any other app of this device, whatever it opens (AppOwners):
+     * package names, kept here; the engine knows an app by its user id. */
+    fun torPackages(ctx: Context): Set<String> =
+        ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).getStringSet(KEY_TOR_PACKAGES, emptySet())?.toSet() ?: emptySet()
+
+    /* From Android 10, in VPN mode, where Tor may be used at all: with your
+     * own server everything goes through that. */
+    fun anyAppPossible(ctx: Context): Boolean =
+        AppOwners.possible() && TorRoute.bundled(ctx) && !AppSettings.proxyOnly(ctx) && AppSettings.ownServer(ctx) == null
+
+    private fun uids(ctx: Context, packages: Set<String>): Set<Int> = packages.mapNotNull { pkg ->
+        try { ctx.packageManager.getApplicationInfo(pkg, 0).uid } catch (_: android.content.pm.PackageManager.NameNotFoundException) { null }
+    }.toSet()
+
+    /* What the engine is told when the apps picked go from `before` to
+     * `after`, by user id (two apps can share one). Pure, for the tests. */
+    fun ownerCommands(before: Set<Int>, after: Set<Int>): List<String> =
+        (before - after).sorted().map { "APP-UNTOR $it" } + (after - before).sorted().map { "APP-TOR $it" }
+
+    /* Kept, and the running engine told what changed. An app picked goes
+     * through Shroudly too, if it was left out of it. */
+    fun setTorPackages(ctx: Context, packages: Set<String>) {
+        val after = packages - ctx.packageName
+        val before = torPackages(ctx)
+        if (after == before) return
+        ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).edit().putStringSet(KEY_TOR_PACKAGES, after).apply()
+        AppLog.add(if (after.isEmpty()) "Connections: no app of this device is sent through Tor any more" else "Connections: ${after.size} app${if (after.size == 1) "" else "s"} of this device always through Tor")
+        if (letIn(ctx, after)) Protector.tell(ctx, ShroudlyVpnService.ACTION_SETTINGS, "apps")
+        for (c in ownerCommands(uids(ctx, before), uids(ctx, after))) Protector.tell(ctx, ShroudlyVpnService.ACTION_CONNS, c)
+        if ((after - before).isNotEmpty()) consentToTor(ctx)
+    }
+
+    /* The lists of Settings, Apps (only these; all but these) with the apps
+     * picked for Tor let into Shroudly. With "only these" and none chosen,
+     * every app goes through already. Pure, for the tests. */
+    fun letIn(only: Boolean, included: Set<String>, excluded: Set<String>, picked: Set<String>): Pair<Set<String>, Set<String>> = when {
+        !only -> included to excluded - picked
+        included.isEmpty() -> included to excluded
+        else -> included + picked to excluded
+    }
+
+    /* The other way round: which of the apps picked for Tor still go through
+     * Shroudly after a change in Settings. Pure, for the tests. */
+    fun stillIn(only: Boolean, included: Set<String>, excluded: Set<String>, picked: Set<String>): Set<String> = when {
+        !only -> picked - excluded
+        included.isEmpty() -> picked
+        else -> picked intersect included
+    }
+
+    private fun letIn(ctx: Context, picked: Set<String>): Boolean {
+        val included = AppSettings.included(ctx); val excluded = AppSettings.excluded(ctx)
+        val (inNow, outNow) = letIn(AppSettings.appsOnly(ctx), included, excluded, picked)
+        if (inNow != included) AppSettings.setIncluded(ctx, inNow)
+        if (outNow != excluded) AppSettings.setExcluded(ctx, outNow)
+        return inNow != included || outNow != excluded
+    }
+
+    /* An app just left out of Shroudly is no longer one for Tor. */
+    fun leftOut(ctx: Context) =
+        setTorPackages(ctx, stillIn(AppSettings.appsOnly(ctx), AppSettings.included(ctx), AppSettings.excluded(ctx), torPackages(ctx)))
+
+    private fun packageCommands(ctx: Context): List<String> =
+        if (!anyAppPossible(ctx)) emptyList() else uids(ctx, torPackages(ctx)).sorted().map { "APP-TOR $it" }
+
+    /* Everything sent through Tor, given again (TOR_AGAIN). */
+    fun torAgain(ctx: Context): List<String> = torEntries(ctx).map { "TOR $it" } + packageCommands(ctx)
 
     /* "Apps always through Tor" (TorAppsList, from electron/tor-apps.js): the
      * ids picked, known ones only. */
@@ -171,6 +235,7 @@ object Conns {
         val t = torEntries(ctx)
         return (if (b.isEmpty()) emptyList() else listOf("BLOCK-CLEAR") + b.sorted().map { "BLOCK $it" }) +
             (if (t.isEmpty()) emptyList() else listOf("TOR-CLEAR") + t.sorted().map { "TOR $it" }) +
+            packageCommands(ctx) +
             (if (onlyMode(ctx)) onlyCommands(ctx) else emptyList())
     }
 
@@ -180,6 +245,7 @@ object Conns {
         blocked(ctx).size.takeIf { it > 0 }?.let { parts += "$it name${if (it == 1) "" else "s"} you blocked are refused" }
         torSites(ctx).size.takeIf { it > 0 }?.let { parts += "$it site${if (it == 1) "" else "s"} you send through Tor go there first" }
         torApps(ctx).takeIf { it.isNotEmpty() }?.let { ids -> parts += TorAppsList.apps.filter { it.id in ids }.joinToString(", ") { it.name } + " always through Tor" }
+        if (anyAppPossible(ctx)) torPackages(ctx).size.takeIf { it > 0 }?.let { parts += "$it app${if (it == 1) "" else "s"} of this device always through Tor" }
         if (onlyMode(ctx) && onlySites(ctx).isNotEmpty()) parts += "only the ${onlySites(ctx).size} listed sites are worked on, the rest go out as they are"
         return "Connections: " + parts.joinToString("; ")
     }
@@ -190,7 +256,7 @@ object Conns {
 
     /* A command the Connections list or Settings may send to the engine. */
     // TOR and UNTOR take a range too (an app picked that connects by address).
-    val COMMAND = Regex("^(CONNS|ONLY-CLEAR|ONLY-MODE [01]|(BLOCK|UNBLOCK|TOR|UNTOR|ONLY) [a-z0-9._:-]{1,253}|(TOR|UNTOR) [0-9a-f.:]{2,45}/[0-9]{1,3})$")
+    val COMMAND = Regex("^(CONNS|ONLY-CLEAR|ONLY-MODE [01]|(BLOCK|UNBLOCK|TOR|UNTOR|ONLY) [a-z0-9._:-]{1,253}|(TOR|UNTOR) [0-9a-f.:]{2,45}/[0-9]{1,3}|(APP-TOR|APP-UNTOR) [0-9]{1,10})$")
 
     /* A new list came (counted, so a wait can tell). */
     @Volatile var rowsGen = 0L

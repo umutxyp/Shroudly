@@ -137,6 +137,20 @@
 
             <View style="@style/Divider" />
 
+            <!-- Any app of this device sent through Tor whole (AppPicker.tor):
+                 Android 10 and later, VPN mode. -->
+            <TextView
+                android:id="@+id/torApps"
+                style="@style/AboutRowText"
+                android:drawableStart="@drawable/row_waypoints"
+                android:text="@string/connsTorApps"
+                android:visibility="gone" />
+
+            <View
+                android:id="@+id/torAppsDivider"
+                style="@style/Divider"
+                android:visibility="gone" />
+
             <!-- The Quick Settings tile: added from here (Android 13 and
                  later ask the user), or how to add it by hand before. -->
             <TextView

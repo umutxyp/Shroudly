@@ -395,6 +395,9 @@
     <string name="themeDark">Тёмная</string>
     <string name="themeLight">Светлая</string>
     <string name="themeSystem">Как в системе</string>
+    <string name="torAnyApp">Любое другое приложение на устройстве</string>
+    <string name="torAnyAppNone">Не выбрано</string>
+    <string name="torAnyAppNote">Пока Tor запускается, приложение идёт обычным путём. Его звонки и игры — всегда.</string>
     <string name="torAskCard">Ни один способ не открыл {host} в этой сети. Shroudly может открыть его через сеть Tor: гораздо медленнее (страницы и видео грузятся медленно), а некоторые сайты просят пройти капчу. Ваш ответ запоминается; его можно изменить в Настройках.</string>
     <string name="torAskNo">Нет</string>
     <string name="torAskNotice">Ни один способ не открыл {host} в этой сети. Shroudly может открыть его через сеть Tor, свой последний выход, но гораздо медленнее. Откройте Shroudly, чтобы разрешить или отказаться.</string>
@@ -431,7 +434,7 @@
     <string name="upload">Выгрузка</string>
     <string name="uptime">Время работы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="whatsNewAndroid">Известные сайты теперь показаны с настоящим логотипом вместо буквы: в списке сайтов, в журнале и на странице подписок.\nБыстрые переключатели на экране «Защита» теперь говорят, что они делают, когда вы их включаете или выключаете.</string>
+    <string name="whatsNewAndroid">Любое приложение на устройстве теперь можно всегда пускать через Tor (Android 10 и новее): выберите его в разделе «Приложения всегда через Tor» (Настройки).\nИзвестные сайты теперь показаны с настоящим логотипом вместо буквы: в списке сайтов, в журнале и на странице подписок.\nБыстрые переключатели на экране «Защита» теперь говорят, что они делают, когда вы их включаете или выключаете.</string>
     <string name="whatsNewOk">Понятно</string>
     <string name="whatsNewTitle">Что нового в {version}</string>
     <string name="youAreIn">Вы здесь</string>

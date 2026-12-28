@@ -244,7 +244,8 @@ class SettingsActivity : Activity() {
         showNetwork()
         redraw[R.id.networkTitle] = { showNetwork() }
 
-        findViewById<TextView>(R.id.excludedApps).setOnClickListener { pickApps() }
+        findViewById<TextView>(R.id.excludedApps).setOnClickListener { AppPicker.load(this) { appsDialog(it) } }
+        findViewById<TextView>(R.id.torApps).setOnClickListener { AppPicker.tor(this) { showExcluded() } }
 
         findViewById<Switch>(R.id.startAtBoot).apply {
             isChecked = AppSettings.startAtBoot(this@SettingsActivity)
@@ -848,6 +849,11 @@ class SettingsActivity : Activity() {
     /* The row says how many apps skip Shroudly, or (#60) how many are the
      * only ones that go through it; with none of those, that every app does. */
     private fun showExcluded() {
+        // The apps sent through Tor whole, right under them.
+        val tor = Conns.anyAppPossible(this)
+        findViewById<View>(R.id.torApps).visibility = if (tor) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.torAppsDivider).visibility = if (tor) View.VISIBLE else View.GONE
+        if (tor) findViewById<TextView>(R.id.torApps).text = titled(getString(R.string.connsTorApps), AppPicker.torSummary(this))
         val row = findViewById<TextView>(R.id.excludedApps)
         // Proxy only has no VPN to leave apps out of: each app's own proxy
         // setting decides. Shown, but not to be changed there.
@@ -1323,100 +1329,15 @@ class SettingsActivity : Activity() {
         Protector.tell(this, ShroudlyVpnService.ACTION_SETTINGS, what)
     }
 
-    private class App(val pkg: String, val label: String, val icon: Drawable?)
-
-    /* The apps that can be opened (their launcher entries), by name, with a
-     * search field; the ones checked skip Shroudly, or (#60) are the only ones
-     * that go through it. Each way keeps its own list. */
-    @android.annotation.SuppressLint("SetTextI18n")
-    /* The apps' names and icons are read off the main thread: with a few
-     * hundred apps that took seconds, and up to 2.6.93 the tap on the row was
-     * answered with "Shroudly isn't responding" (an ANR in Android vitals). */
-    private var loadingApps = false
-
-    private fun pickApps() {
-        if (loadingApps) return
-        loadingApps = true
-        Thread({
-            val all = try { installedApps() } catch (_: Exception) { emptyList() }
-            runOnUiThread {
-                loadingApps = false
-                if (!isFinishing && !isDestroyed) appsDialog(all)
-            }
-        }, "pick-apps").apply { isDaemon = true }.start()
-    }
-
-    private fun installedApps(): List<App> {
-        val pm = packageManager
-        // A TV's apps are in its own launcher (LEANBACK_LAUNCHER); some have no other entry.
-        val infos = listOf(Intent.CATEGORY_LAUNCHER, Intent.CATEGORY_LEANBACK_LAUNCHER).flatMap { category ->
-            val launcher = Intent(Intent.ACTION_MAIN).addCategory(category)
-            if (Build.VERSION.SDK_INT >= 33) pm.queryIntentActivities(launcher, PackageManager.ResolveInfoFlags.of(0))
-            else @Suppress("DEPRECATION") pm.queryIntentActivities(launcher, 0)
-        }
-        return infos.map { it.activityInfo.packageName }.distinct().filter { it != packageName }.map { pkg ->
-            val ai = try { pm.getApplicationInfo(pkg, 0) } catch (_: PackageManager.NameNotFoundException) { null }
-            App(pkg, ai?.let { pm.getApplicationLabel(it).toString() } ?: pkg, ai?.let { pm.getApplicationIcon(it) })
-        }.sortedBy { it.label.lowercase() }
-    }
-
-    private fun appsDialog(all: List<App>) {
+    /* The apps that can be opened, by name, with a search field; the ones
+     * checked skip Shroudly, or (#60) are the only ones that go through it.
+     * Each way keeps its own list. */
+    private fun appsDialog(all: List<AppPicker.App>) {
         var only = AppSettings.appsOnly(this)
         val skip = AppSettings.excluded(this).toMutableSet()
         val through = AppSettings.included(this).toMutableSet()
         fun chosen() = if (only) through else skip
-        var shown = all
-
-        val density = resources.displayMetrics.density
-        val iconSize = (32 * density).toInt()
-        val adapter = object : BaseAdapter() {
-            override fun getCount() = shown.size
-            override fun getItem(position: Int) = shown[position]
-            override fun getItemId(position: Int) = position.toLong()
-            override fun getView(position: Int, convertView: View?, parent: ViewGroup?): View {
-                val row = (convertView as? LinearLayout) ?: LinearLayout(this@SettingsActivity).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = android.view.Gravity.CENTER_VERTICAL
-                    val pad = (10 * density).toInt()
-                    setPadding(pad, pad / 2, pad, pad / 2)
-                    addView(ImageView(context).apply { layoutParams = LinearLayout.LayoutParams(iconSize, iconSize); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO })
-                    addView(TextView(context).apply {
-                        layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = (12 * density).toInt() }
-                        textSize = 15f
-                        setTextColor(getColor(R.color.text))
-                        textAlignment = View.TEXT_ALIGNMENT_VIEW_START
-                    })
-                    addView(CheckBox(context).apply { isClickable = false; isFocusable = false })
-                }
-                val app = shown[position]
-                (row.getChildAt(0) as ImageView).setImageDrawable(app.icon)
-                (row.getChildAt(1) as TextView).text = app.label
-                (row.getChildAt(2) as CheckBox).isChecked = app.pkg in chosen()
-                row.contentDescription = app.label
-                return row
-            }
-        }
-        val list = ListView(this)
-        list.setOnItemClickListener { _, view, position, _ ->
-            // The radios and the description above the apps are the list's header.
-            val app = shown.getOrNull(position - list.headerViewsCount) ?: return@setOnItemClickListener
-            if (!chosen().remove(app.pkg)) chosen().add(app.pkg)
-            ((view as LinearLayout).getChildAt(2) as CheckBox).isChecked = app.pkg in chosen()
-        }
-        val search = EditText(this).apply {
-            hint = getString(R.string.searchApps)
-            setSingleLine()
-            addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-                override fun afterTextChanged(s: Editable?) {
-                    val q = s?.toString()?.trim()?.lowercase().orEmpty()
-                    shown = if (q.isEmpty()) all else all.filter { q in it.label.lowercase() || q in it.pkg.lowercase() }
-                    adapter.notifyDataSetChanged()
-                }
-            })
-        }
-        val pad = (16 * density).toInt()
+        lateinit var picker: AppPicker.Picker
         val desc = TextView(this).apply {
             setTextColor(getColor(R.color.text_dim))
             textSize = 13f
@@ -1433,7 +1354,7 @@ class SettingsActivity : Activity() {
             setOnCheckedChangeListener { _, checked ->
                 only = checked == onlyWay.id
                 describe()
-                adapter.notifyDataSetChanged()
+                picker.refresh()
             }
         }
         // The search stays at the top; the radios and the description scroll
@@ -1441,26 +1362,21 @@ class SettingsActivity : Activity() {
         // Up to 2.6.44 they sat above a list of half the screen's height, and
         // with large text, a small phone or the phone held sideways no app
         // was left to tick.
-        list.addHeaderView(LinearLayout(this).apply {
+        val head = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(ways)
             addView(desc)
-        }, null, false)
-        list.adapter = adapter
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(pad, pad / 2, pad, 0)
-            addView(search)
-            addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         }
+        picker = AppPicker.Picker(this, all, head) { chosen() }
         AlertDialog.Builder(this)
             .setTitle(R.string.androidAppsSection)
-            .setView(box)
+            .setView(picker.view)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 if (only != AppSettings.appsOnly(this) || skip != AppSettings.excluded(this) || through != AppSettings.included(this)) {
                     AppSettings.setAppsOnly(this, only)
                     AppSettings.setExcluded(this, skip)
                     AppSettings.setIncluded(this, through)
+                    Conns.leftOut(this)
                     showExcluded()
                     tell("apps")
                 }

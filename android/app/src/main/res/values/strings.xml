@@ -395,6 +395,9 @@
     <string name="themeDark">Dark</string>
     <string name="themeLight">Light</string>
     <string name="themeSystem">System</string>
+    <string name="torAnyApp">Any other app on this device</string>
+    <string name="torAnyAppNone">None chosen</string>
+    <string name="torAnyAppNote">While Tor is starting, the app goes the usual way. Its calls and games always do.</string>
     <string name="torAskCard">No technique opened {host} on this network. Shroudly can open it through the Tor network: much slower (pages and videos load slowly), and some sites ask for a captcha. Your answer is kept; you can change it in Settings.</string>
     <string name="torAskNo">No</string>
     <string name="torAskNotice">No technique opened {host} on this network. Shroudly can open it through the Tor network, its last way out, but much more slowly. Open Shroudly to allow it or say no.</string>
@@ -431,7 +434,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Well-known sites are now shown with their real logo instead of a letter, in the list of sites, the logs and on the Follow page.\nThe quick switches on the Protection screen now say what they do when you turn them on or off.</string>
+    <string name="whatsNewAndroid">Any app on your device can now always go through Tor (Android 10 or newer): choose it under “Apps always through Tor” (Settings).\nWell-known sites are now shown with their real logo instead of a letter, in the list of sites, the logs and on the Follow page.\nThe quick switches on the Protection screen now say what they do when you turn them on or off.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
     <string name="youAreIn">You are here</string>

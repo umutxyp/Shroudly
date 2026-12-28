@@ -395,6 +395,9 @@
     <string name="themeDark">تیره</string>
     <string name="themeLight">روشن</string>
     <string name="themeSystem">مطابق سیستم</string>
+    <string name="torAnyApp">هر برنامهٔ دیگر روی این دستگاه</string>
+    <string name="torAnyAppNone">چیزی انتخاب نشده</string>
+    <string name="torAnyAppNote">تا وقتی Tor در حال راه‌اندازی است، برنامه از مسیر معمول می‌رود. تماس‌ها و بازی‌هایش همیشه همین‌طورند.</string>
     <string name="torAskCard">هیچ روشی {host} را در این شبکه باز نکرد. Shroudly می‌تواند آن را از طریق شبکه Tor باز کند: بسیار کندتر (صفحه‌ها و ویدیوها کند بارگذاری می‌شوند) و برخی سایت‌ها captcha می‌خواهند. پاسخ شما نگه داشته می‌شود؛ می‌توانید آن را در تنظیمات تغییر دهید.</string>
     <string name="torAskNo">نه</string>
     <string name="torAskNotice">هیچ روشی {host} را در این شبکه باز نکرد. Shroudly می‌تواند آن را از طریق شبکه Tor، آخرین راه چاره‌اش، باز کند، اما بسیار کندتر. برای اجازه دادن یا رد کردن، Shroudly را باز کنید.</string>
@@ -431,7 +434,7 @@
     <string name="upload">آپلود</string>
     <string name="uptime">مدت فعالیت</string>
     <string name="versionLabel">نسخهٔ {version}</string>
-    <string name="whatsNewAndroid">سایت‌های شناخته‌شده حالا به‌جای یک حرف با لوگوی واقعی خود نشان داده می‌شوند: در فهرست سایت‌ها، گزارش‌ها و صفحهٔ دنبال کردن.\nکلیدهای سریع در صفحهٔ محافظت حالا هنگام روشن یا خاموش کردن می‌گویند چه کاری انجام می‌دهند.</string>
+    <string name="whatsNewAndroid">حالا هر برنامهٔ دستگاه شما می‌تواند همیشه از Tor برود (اندروید ۱۰ یا جدیدتر): آن را در «برنامه‌هایی که همیشه از Tor می‌روند» انتخاب کنید (تنظیمات).\nسایت‌های شناخته‌شده حالا به‌جای یک حرف با لوگوی واقعی خود نشان داده می‌شوند: در فهرست سایت‌ها، گزارش‌ها و صفحهٔ دنبال کردن.\nکلیدهای سریع در صفحهٔ محافظت حالا هنگام روشن یا خاموش کردن می‌گویند چه کاری انجام می‌دهند.</string>
     <string name="whatsNewOk">متوجه شدم</string>
     <string name="whatsNewTitle">تازه‌های نسخهٔ {version}</string>
     <string name="youAreIn">شما اینجا هستید</string>

@@ -395,6 +395,9 @@
     <string name="themeDark">Gelap</string>
     <string name="themeLight">Cerah</string>
     <string name="themeSystem">Ikut sistem</string>
+    <string name="torAnyApp">Mana-mana aplikasi lain pada peranti ini</string>
+    <string name="torAnyAppNone">Tiada yang dipilih</string>
+    <string name="torAnyAppNote">Semasa Tor sedang bermula, aplikasi melalui jalan biasa. Panggilan dan permainannya sentiasa begitu.</string>
     <string name="torAskCard">Tiada teknik yang membuka {host} di rangkaian ini. Shroudly boleh membukanya melalui rangkaian Tor: jauh lebih perlahan (halaman dan video dimuatkan dengan perlahan), dan sesetengah laman meminta captcha. Jawapan anda disimpan; anda boleh mengubahnya dalam Tetapan.</string>
     <string name="torAskNo">Tidak</string>
     <string name="torAskNotice">Tiada teknik yang membuka {host} di rangkaian ini. Shroudly boleh membukanya melalui rangkaian Tor, jalan terakhirnya, tetapi jauh lebih perlahan. Buka Shroudly untuk membenarkan atau menolak.</string>
@@ -431,7 +434,7 @@
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Laman yang dikenali kini dipaparkan dengan logo sebenar, bukan huruf: dalam senarai laman, dalam log dan di halaman untuk mengikuti kami.\nSuis pantas pada skrin Perlindungan kini memberitahu fungsinya apabila anda menghidupkan atau mematikannya.</string>
+    <string name="whatsNewAndroid">Mana-mana aplikasi pada peranti anda kini boleh sentiasa melalui Tor (Android 10 atau lebih baharu): pilih di bawah “Aplikasi sentiasa melalui Tor” (Tetapan).\nLaman yang dikenali kini dipaparkan dengan logo sebenar, bukan huruf: dalam senarai laman, dalam log dan di halaman untuk mengikuti kami.\nSuis pantas pada skrin Perlindungan kini memberitahu fungsinya apabila anda menghidupkan atau mematikannya.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
     <string name="youAreIn">Anda di sini</string>
