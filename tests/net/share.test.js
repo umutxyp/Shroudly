@@ -214,7 +214,9 @@ async function through(link, host, port) {
   const none = await UPnP.map({ port: 1, location: 'http://127.0.0.1:1/x.xml' });
   t.ok(!none.ok && typeof none.why === 'string', `UPnP: no router: said why (${none.why})`);
   t.ok(UPnP.privateAddress('192.168.0.1') && UPnP.privateAddress('100.64.0.1') && UPnP.privateAddress('fd00::1') && UPnP.privateAddress('0:0:0:0:0:0:0:1')
-    && UPnP.privateAddress('::ffff:10.0.0.1') && !UPnP.privateAddress('5.6.7.8') && !UPnP.privateAddress('2001:4860::8888'),
+    && UPnP.privateAddress('::ffff:10.0.0.1') && !UPnP.privateAddress('5.6.7.8') && !UPnP.privateAddress('2001:4860::8888')
+    && ['64:ff9b::7f00:1', '64:ff9b:1::1', '2002:7f00:1::', '2002:a00:1::1', '2002::1', '::7f00:1', 'ff02::1', '239.1.2.3', '240.0.0.1'].every((a) => UPnP.privateAddress(a))
+    && ['64:ff9b::808:808', '2002:808:808::1', '::ffff:8.8.8.8'].every((a) => !UPnP.privateAddress(a)),
     'private addresses told from the internet\'s');
   // Whoever answers the search on the network names the addresses that are asked.
   const D = UPnP.deviceUrl;

@@ -2284,6 +2284,7 @@ static int resolve_family(const char *host, uint16_t port, int want6, dial_addr 
  * looking the name up itself: its server may say one thing to the app and
  * another here, a moment later. */
 static _Thread_local int t_public;
+static int dst_public(const struct sockaddr_storage *ss);
 
 static sock_t dial(const char *host, uint16_t port, int prefer6, int use_doh,
                    int budget_ms, int *out_family, dial_info *di) {
@@ -2392,10 +2393,8 @@ static sock_t dial(const char *host, uint16_t port, int prefer6, int use_doh,
       dial_addr *d = &ad[k][nxt[k]++];
       turn = !k;
       tries++;
-      if (udp_dst_forbidden(&d->sa) || udp_dst_private(&d->sa)) {
-        di->local++;
-        if (t_public) { winner_drop(host, &d->sa); failed = 1; next_at = t; continue; }
-      }
+      if (udp_dst_forbidden(&d->sa) || udp_dst_private(&d->sa)) di->local++;
+      if (t_public && !dst_public(&d->sa)) { winner_drop(host, &d->sa); failed = 1; next_at = t; continue; }
       if (!first_try) first_try = d;
       if (!di->first4 && d->sa.ss_family == AF_INET)
         di->first4 = ntohl(((const struct sockaddr_in *)&d->sa)->sin_addr.s_addr);
@@ -3548,6 +3547,31 @@ static int udp_dst_private(const struct sockaddr_storage *ss) {
     return udp_v4_private(((uint32_t)a[12] << 24) | ((uint32_t)a[13] << 16) |
                           ((uint32_t)a[14] << 8) | a[15]);
   return (a[0] & 0xfe) == 0xfc || (a[0] == 0xfe && (a[1] & 0xc0) == 0x80);
+}
+
+/* An address on the internet, the only kind connected to for someone else
+ * (t_public): none of the above, no multicast or reserved one (224/3), no
+ * range kept for protocols and tests (192.0.0/24, 198.18/15); and not one of
+ * those inside an IPv6 address that leads to it (mapped, NAT64, 6to4). The
+ * same list as electron/upnp.js, privateAddress(). */
+static int v4_public(uint32_t a) {
+  return !udp_v4_forbidden(a) && !udp_v4_private(a) && (a >> 29) != 7 &&
+         (a >> 8) != 0xc00000 && (a >> 17) != (0xc6120000u >> 17);
+}
+static int dst_public(const struct sockaddr_storage *ss) {
+  if (ss->ss_family == AF_INET)
+    return v4_public(ntohl(((const struct sockaddr_in *)ss)->sin_addr.s_addr));
+  if (udp_dst_forbidden(ss) || udp_dst_private(ss)) return 0;
+  const uint8_t *a = (const uint8_t *)&((const struct sockaddr_in6 *)ss)->sin6_addr;
+  static const uint8_t zero[12] = { 0 }, mapped[12] = { 0,0,0,0, 0,0,0,0, 0,0,0xff,0xff };
+  static const uint8_t nat64[12] = { 0,0x64,0xff,0x9b, 0,0,0,0, 0,0,0,0 };
+  if (a[0] == 0xff || memcmp(a, zero, 12) == 0) return 0;         /* multicast; ::a.b.c.d, used by nobody */
+  if (memcmp(a, mapped, 12) == 0 || memcmp(a, nat64, 12) == 0)
+    return v4_public(((uint32_t)a[12] << 24) | ((uint32_t)a[13] << 16) | ((uint32_t)a[14] << 8) | a[15]);
+  if (memcmp(a, nat64, 4) == 0) return 0;                          /* 64:ff9b:1::/48, a network's own NAT64 */
+  if (a[0] == 0x20 && a[1] == 0x02)                                /* 2002:a.b.c.d:: */
+    return v4_public(((uint32_t)a[2] << 24) | ((uint32_t)a[3] << 16) | ((uint32_t)a[4] << 8) | a[5]);
+  return 1;
 }
 
 /* Is q (n bytes) a well-formed standard query: QR clear, opcode 0 (QUERY),
@@ -5937,8 +5961,25 @@ static int upstream_carries(const char *host) {
   return !doh_local_name(host);
 }
 
+/* Where a connection asked for by someone else (public_only) goes through
+ * the user's own server: to an address on the internet, looked up here and
+ * handed over as that address. By name, the server would look it up itself,
+ * and a name that leads to 127.0.0.1 (127.0.0.1.nip.io) was a way to what
+ * runs on the server, or on its network. 0, or -1: nowhere. */
+static int public_target(const char *host, uint16_t port, char *at, size_t cap) {
+  struct sockaddr_storage ss; socklen_t sl = 0;
+  memset(&ss, 0, sizeof(ss));
+  struct sockaddr_in *a4 = (struct sockaddr_in *)&ss; struct sockaddr_in6 *a6 = (struct sockaddr_in6 *)&ss;
+  if (inet_pton(AF_INET, host, &a4->sin_addr) == 1) ss.ss_family = AF_INET;
+  else if (inet_pton(AF_INET6, host, &a6->sin6_addr) == 1) ss.ss_family = AF_INET6;
+  else if (udp_resolve(host, port, &ss, &sl) != 0) return -1;
+  if (!dst_public(&ss)) return -1;
+  return inet_ntop(ss.ss_family, ss.ss_family == AF_INET ? (void *)&a4->sin_addr : (void *)&a6->sin6_addr, at, (socklen_t)cap) ? 0 : -1;
+}
+
 static void via_upstream(sock_t client, socks_req *rq, uint8_t *first) {
   const char *target = rq->host;
+  char at[INET6_ADDRSTRLEN];
   conns_route(t_conn, CONN_SERVER);
   proto_info pi;
   int flen = -1;
@@ -5950,6 +5991,10 @@ static void via_upstream(sock_t client, socks_req *rq, uint8_t *first) {
     flen = first_payload(client, SOCK_INVALID, rq, first, RELAY_BUF);
     if (flen > 0) proto_inspect(first, (size_t)flen, &pi);
     if (pi.host[0]) target = pi.host;
+  }
+  if (rq->public_only) {
+    if (public_target(target, rq->port, at, sizeof(at)) != 0) { if (!rq->blockpage) socks_reply(client, rq, 0); return; }
+    target = at;
   }
   sock_t up = upstream_open(target, rq->port);
   if (up == SOCK_INVALID) { if (!rq->blockpage) socks_reply(client, rq, 0); return; }

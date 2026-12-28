@@ -57,17 +57,31 @@ const reach = async (P, host, port, o) => {
     const proxy = net.createServer((c) => {
       let st = 0; c.on('error', () => {});
       c.on('data', (d) => {
-        if (st === 0) { c.write(Buffer.from([5, 0])); st = 1; } else if (st === 1) { asked.push(d.subarray(5, 5 + d[4]).toString()); c.write(Buffer.from([5, 0, 0, 1, 0, 0, 0, 0, 0, 0])); st = 2; } else c.end('far');
+        if (st === 0) { c.write(Buffer.from([5, 0])); st = 1; } else if (st === 1) { asked.push(d[3] === 3 ? d.subarray(5, 5 + d[4]).toString() : d[3] === 1 ? [...d.subarray(4, 8)].join('.') : d.subarray(4, 20).toString('hex')); c.write(Buffer.from([5, 0, 0, 1, 0, 0, 0, 0, 0, 0])); st = 2; } else c.end('far');
       });
     });
     const pp = await listen(proxy);
     const P = await H.freePort();
     const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-up-')), 'up');
     fs.writeFileSync(file, `socks5://127.0.0.1:${pp}\n`, { mode: 0o600 });
-    const eng = await H.startEngine(P, ['--upstream-file', file]);
+    const stub = await H.dnsStub({ 'site.example': { A: ['93.184.216.34'] }, 'here.example': { A: ['127.0.0.1'] }, 'lan.example': { A: ['10.0.0.5'] },
+      'nat64.example': { AAAA: ['64:ff9b::7f00:1'] }, 'many.example': { A: ['239.1.2.3'] } });
+    const eng = await H.startEngine(P, ['--upstream-file', file, '--doh', '--doh-port', String(stub.port), '--dns-strict']);
     const got = await reach(P, 'site.example', 80, { publicOnly: true });
-    t.ok(got === 'far' && asked.join() === 'site.example', `through the user's own server on this computer: as before (${got})`);
-    eng.stop(); proxy.close(); fs.rmSync(path.dirname(file), { recursive: true, force: true });
+    t.ok(got === 'far' && asked.join() === '93.184.216.34', `through the user's own server on this computer: to the address looked up here, so the server cannot take the name for another (${got}, asked for ${asked})`);
+    asked.length = 0;
+    t.ok(await reach(P, 'here.example', 80) === 'far' && asked.join() === 'here.example', "... and this computer's own requests by name, as before");
+    // What is on the server itself, or on its network, is not shared either.
+    asked.length = 0;
+    const no = ['here.example', 'lan.example', 'nat64.example', 'many.example', 'nowhere.example', '127.0.0.1', '10.0.0.5', '100.64.0.1', '192.0.0.8', '198.18.0.1', '224.0.0.1', '255.255.255.255',
+      '::1', '::ffff:127.0.0.1', '::7f00:1', '64:ff9b::7f00:1', '64:ff9b::a00:5', '64:ff9b:1::1', '2002:7f00:1::', 'fd00::1', 'fe80::1', 'ff02::1'];
+    const back = await Promise.all(no.map((h) => reach(P, h, 80, { publicOnly: true })));
+    const through = no.filter((h, i) => back[i] === 'far');
+    t.ok(through.length === 0 && asked.length === 0, `asked for someone else, nothing of the server's own or its network's: ${no.length} names and addresses, none handed over${asked.length ? ` (${asked})` : ''}`);
+    asked.length = 0;
+    const yes = []; for (const h of ['8.8.8.8', '2606:4700::1111', '64:ff9b::808:808']) yes.push(await reach(P, h, 80, { publicOnly: true }));
+    t.ok(yes.every((x) => x === 'far') && asked.length === 3, `... and every address on the internet as before (${asked})`);
+    eng.stop(); proxy.close(); stub.close(); fs.rmSync(path.dirname(file), { recursive: true, force: true });
   }
 
   // Names that are none.
