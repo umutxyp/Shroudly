@@ -34,6 +34,7 @@ contextBridge.exposeInMainWorld('electron', {
   repairApp: () => ipcRenderer.invoke('app:repair'),
   // The Connections list (issue #74).
   getConnections: () => ipcRenderer.invoke('conns:list'),
+  getSiteIcons: (hosts) => ipcRenderer.invoke('icons:get', hosts),
   getStatsHistory: (span) => ipcRenderer.invoke('stats:history', span),
   welcomeNetwork: () => ipcRenderer.invoke('welcome:network'),
   allowAdName: (host) => ipcRenderer.invoke('adblock:allow', host),

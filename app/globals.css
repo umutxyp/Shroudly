@@ -950,6 +950,9 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .site-row:hover { background: var(--surface-hover); }
 .site-badge { flex: none; width: 30px; height: 30px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line);
   color: var(--text-dim); font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+/* A site's own icon, in the text's colour (siteIcons.js). */
+.site-icon { width: 17px; height: 17px; background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
 
 .pp-main { position: relative; flex: 1; min-width: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 14px;
   padding: 22px 20px 18px; background: var(--map-sea); }

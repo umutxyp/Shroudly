@@ -67,6 +67,7 @@ const Report = require('./report');
 const i18n = require('./main-i18n');
 const Families = require('./families');
 const ServiceCheck = require('./service-check');
+const { SiteIcons } = require('./site-icons');
 const { restoreProxy } = require('./restore-proxy');
 const { HomeLoc } = require('./home-loc');
 const SystemProxy = require('./system-proxy');
@@ -4308,6 +4309,19 @@ ipcMain.handle('conns:list', async () => {
     // (a link shortener's, SR-G563), and nothing said so until 2.6.78.
     ads: adsShown(),
   };
+});
+/* The icons of sites with no logo of their own here (site-icons.js), for the
+ * names the window shows; only what is open right now is asked for. */
+let siteIcons = null;
+ipcMain.handle('icons:get', async (_e, hosts) => {
+  if (!Array.isArray(hosts) || !engine || !engine.isActive()) return {};
+  siteIcons = siteIcons || new SiteIcons({
+    getSocksPort: () => (engine && engine.isActive() && !app.isQuitting ? engine.port : null),
+    connect: DiscordRelay.socksConnect,
+  });
+  const rows = await engine.connsList();
+  const open = rows.filter((r) => r.active > 0 && Number(r.down) > 0 && !r.blocked && !SystemHosts.isSystemHost(r.host)).map((r) => r.host);
+  return siteIcons.get(hosts.slice(0, 80).map(String), open);
 });
 function adsShown() {
   if (!engine || store.get('adBlock') !== true) return [];
