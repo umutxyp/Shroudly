@@ -145,6 +145,7 @@ struct FollowView: View {
         let handle: String
         let url: String
         var id: String { url }
+        var logo: String { Brands.image(name) }
     }
 
     static let codeshare: [Account] = [
@@ -218,6 +219,10 @@ struct FollowView: View {
                 if let u = URL(string: a.url) {
                     Link(destination: u) {
                         HStack(alignment: .top) {
+                            Image(a.logo).resizable().scaledToFit().frame(width: 20, height: 20)
+                                .foregroundStyle(Theme.text)
+                                .frame(maxHeight: .infinity)
+                                .accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(a.name).font(.system(size: 13.5, weight: .medium)).foregroundStyle(Theme.text)
                                 Text(a.handle).font(.system(size: 12)).foregroundStyle(Theme.faintText)
@@ -246,11 +251,10 @@ struct FollowView: View {
         ForEach(list) { a in
             if let u = URL(string: a.url) {
                 WebLink(url: u) {
-                    VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 14) {
+                        Image(a.logo).resizable().scaledToFit().frame(width: 34, height: 34)
+                            .accessibilityHidden(true)
                         Text(a.name)
-                        #if !os(tvOS)
-                        Text(a.handle).font(.caption).foregroundStyle(Theme.secondaryText)
-                        #endif
                     }
                 }
             }

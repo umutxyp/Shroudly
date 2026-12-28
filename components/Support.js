@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { HeartIcon } from './icons';
+import { BrandIcon } from './brands';
 import { PAYPAL_QR, PAYPAL_URL, canPayFrom } from './donate';
 import { setUiPref } from './uiPrefs';
 
@@ -56,7 +57,7 @@ export function SupportSection({ focus = 0 }) {
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
         <a href={PAYPAL_URL} target="_blank" rel="noreferrer"
            className="btn btn-primary inline-flex items-center gap-2 rounded-[8px] px-4 py-2 text-[13px] font-semibold">
-          <HeartIcon className="h-4 w-4" />{t('supportPaypal')}
+          <BrandIcon name="PayPal" className="h-4 w-4" />{t('supportPaypal')}
         </a>
         <div className="flex min-w-0 items-center gap-2.5">
           <img src={PAYPAL_QR} alt="" draggable={false} width={72} height={72}

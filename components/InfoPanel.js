@@ -8,6 +8,7 @@ import {
 import { SupportSection } from './Support';
 import { updateActions, useUpdate } from './useUpdate';
 import FOLLOW from './follow.json';
+import { BrandIcon } from './brands';
 
 const REPO_URL = 'https://github.com/umutxyp/Shroudly';
 
@@ -39,9 +40,10 @@ function FollowGroup({ title, links }) {
         {links.map((l) => (
           <a key={l.url} href={l.url} target="_blank" rel="noreferrer"
              className="row-hover flex min-w-0 items-center gap-2 rounded-[8px] border px-2.5 py-1.5"
-             style={{ borderColor: 'var(--line)' }}>
+             style={{ borderColor: 'var(--line)', color: 'var(--text)' }}>
+            <BrandIcon name={l.name} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[12.5px] font-medium" style={{ color: 'var(--text)' }}>{l.name}</span>
+              <span className="block truncate text-[12.5px] font-medium">{l.name}</span>
               <span className="block truncate text-[11.5px]" dir="ltr" style={{ color: 'var(--text-faint)' }}>{l.handle}</span>
             </span>
             <ExternalLinkIcon className="h-3.5 w-3.5 shrink-0 rtl:-scale-x-100" style={{ color: 'var(--text-faint)' }} />

@@ -917,6 +917,8 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .rail-modes { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .rail-mode[aria-checked='true'] { color: var(--text); }
 .mode-dot { position: absolute; top: -3px; inset-inline-end: -5px; width: 9px; height: 9px; border-radius: 9999px; background: var(--ok); border: 2px solid var(--surface); }
+/* How a site went, on its logo (the logs, the connections). */
+.state-dot { position: absolute; bottom: -2px; inset-inline-end: -2px; width: 9px; height: 9px; border-radius: 9999px; border: 2px solid var(--surface); }
 @media (max-height: 700px) {
   .rail-btn { min-height: 46px; padding: 4px 2px; gap: 2px; }
   .rail-label { font-size: 10.5px; }

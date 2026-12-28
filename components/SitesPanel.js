@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
+import { BrandIcon, brandOf } from './brands';
 import { CheckIcon, SearchIcon, ZapIcon } from './icons';
 import { agoMs, fmtInt } from './fmt';
 import { bypassed, sitesOf } from './useConnections';
@@ -23,7 +24,10 @@ export function routeTone(r) {
   return r.route === 'tor' ? 'var(--warn)' : r.route === 'server' ? 'var(--accent)' : r.route === 'technique' ? 'var(--ok)' : 'var(--text-faint)';
 }
 
+/* The service's own logo, or the name's first letter. */
 export function SiteBadge({ host }) {
+  const brand = brandOf(host);
+  if (brand) return <span aria-hidden className="site-badge" style={{ color: 'var(--text)' }}><BrandIcon name={brand} className="h-[17px] w-[17px]" /></span>;
   const name = String(host || '').replace(/^www\./, '');
   return <span aria-hidden className="site-badge">{(name[0] || '?').toUpperCase()}</span>;
 }

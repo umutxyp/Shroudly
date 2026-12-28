@@ -12,6 +12,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -125,7 +126,7 @@ class FollowActivity : Activity() {
                 root.addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8f) })
             }
             val row = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
+                orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
                 isFocusable = true
@@ -134,8 +135,14 @@ class FollowActivity : Activity() {
                 contentDescription = "${l.name} ${l.handle}"
                 setOnClickListener { open(l) }
             }
-            row.addView(label(14f, R.color.text).apply { text = l.name; maxLines = 1 })
-            row.addView(label(12f, R.color.text_faint).apply {
+            row.addView(ImageView(this).apply {
+                setImageResource(Brands.icon(l.name))
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }, LinearLayout.LayoutParams(dp(22f), dp(22f)).apply { marginEnd = dp(10f) })
+            val words = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            row.addView(words, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            words.addView(label(14f, R.color.text).apply { text = l.name; maxLines = 1 })
+            words.addView(label(12f, R.color.text_faint).apply {
                 text = if (tv) l.url.removePrefix("https://") else l.handle
                 textDirection = View.TEXT_DIRECTION_LTR
                 maxLines = 1

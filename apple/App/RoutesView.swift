@@ -126,15 +126,8 @@ struct RoutesView: View {
         let tone: Color = r.route == "tor" ? Theme.warn : r.route == "server" ? Theme.accent : r.route == "technique" ? Theme.ok : Theme.faintText
         let way: String = r.route == "tor" ? tr("routeTor") : r.route == "server" ? tr("routeOwnServer")
             : r.route == "technique" ? tr("routeTechnique") : r.route == "udp" ? "UDP" : tr("routeNotBlocked")
-        let name = r.host.hasPrefix("www.") ? String(r.host.dropFirst(4)) : r.host
         return HStack(spacing: 12) {
-            Text(String(name.first ?? "?").uppercased())
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Theme.secondaryText)
-                .frame(width: 30, height: 30)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Theme.cardRaised))
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.lineStrong, lineWidth: 1))
-                .accessibilityHidden(true)
+            SiteBadge(host: r.host, line: Theme.lineStrong)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: r.host)
                     .font(.system(size: Theme.isTV ? 24 : 14.5))

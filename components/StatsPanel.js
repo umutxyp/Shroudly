@@ -6,6 +6,7 @@ import {
   ArrowDownIcon, ArrowUpIcon, ClockIcon, DatabaseIcon, InfoIcon, LinkIcon, SearchIcon, ShieldCheckIcon, UsersIcon,
 } from './icons';
 import { number } from './intl';
+import { SiteBadge } from './SitesPanel';
 
 const HISTORY = 40;
 
@@ -170,6 +171,8 @@ function Connections({ active }) {
   const badge = (text, color) => (
     <span className="shrink-0 rounded-full px-1.5 py-[1px] text-[10.5px] font-semibold" style={{ background: 'var(--surface-2)', color }}>{text}</span>
   );
+  // The service's logo or its first letter, its state as a dot on it.
+  const badged = (host, color) => <span className="relative me-1 flex shrink-0"><SiteBadge host={host} />{color && <span aria-hidden className="state-dot" style={{ background: color }} />}</span>;
   const btn = 'btn btn-ghost shrink-0 rounded-[7px] px-2.5 py-1 text-[11.5px] font-semibold';
   return (
     <div className="b-card flex flex-col gap-2.5 p-4">
@@ -213,7 +216,7 @@ function Connections({ active }) {
       <div className="flex flex-col divide-y" style={{ borderColor: 'var(--line)' }}>
         {rows.map((r) => (
           <div key={r.host} className="flex min-w-0 items-center gap-2 py-2">
-            <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: r.blocked ? 'var(--warn)' : r.active > 0 ? 'var(--ok)' : 'var(--line)' }} />
+            {badged(r.host, r.blocked ? 'var(--warn)' : r.active > 0 ? 'var(--ok)' : null)}
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5">
                 <span className="max-w-full leading-snug wrap-anywhere text-[12.5px] font-medium" dir="ltr" style={{ color: 'var(--text)' }} title={r.host}>{r.host}</span>
@@ -240,7 +243,7 @@ function Connections({ active }) {
         ))}
         {torOnly.map((h) => (
           <div key={`t-${h}`} className="flex min-w-0 items-center gap-2 py-2">
-            <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: 'var(--accent)' }} />
+            {badged(h, 'var(--accent)')}
             <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium" dir="ltr" style={{ color: 'var(--text)' }}>{h}</span>
             <span className="text-[11px]" style={{ color: 'var(--accent)' }}>{t('connsTorChosen')}</span>
             <button type="button" onClick={() => torSite(h, false)} className={btn}>{t('connsTorBack')}</button>
@@ -254,7 +257,7 @@ function Connections({ active }) {
         )}
         {ads.map((a) => (
           <div key={`a-${a.host}`} className="flex min-w-0 items-center gap-2 py-2">
-            <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: 'var(--line)' }} />
+            {badged(a.host, null)}
             <div className="min-w-0 flex-1">
               <span className="block truncate text-[12.5px] font-medium" dir="ltr" style={{ color: 'var(--text)' }} title={a.host}>{a.host}</span>
               <span className="text-[11px]" style={{ color: 'var(--text-faint)' }}>{t('connsAdStopped', { count: a.count })}</span>
@@ -264,7 +267,7 @@ function Connections({ active }) {
         ))}
         {blockedOnly.map((h) => (
           <div key={`b-${h}`} className="flex min-w-0 items-center gap-2 py-2">
-            <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: 'var(--warn)' }} />
+            {badged(h, 'var(--warn)')}
             <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium" dir="ltr" style={{ color: 'var(--text)' }}>{h}</span>
             <span className="text-[11px]" style={{ color: 'var(--warn)' }}>{t('connsBlocked')}</span>
             <button type="button" onClick={() => block(h, false)} className={btn}>{t('connsAllow')}</button>

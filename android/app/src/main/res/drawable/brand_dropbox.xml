@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dropbox. Written by scripts/gen-brands.js from components/brands.json. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/text"
+        android:pathData="M6 1.81L0 5.63 6 9.45 12 5.63 6 1.81ZM18 1.81L12 5.63 18 9.45 24 5.63 18 1.81ZM0 13.27L6 17.1 12 13.27 6 9.45 0 13.27ZM18 9.45L12 13.27 18 17.1 24 13.27 18 9.45ZM6 18.37L12 22.19 18 18.37 12 14.55 6 18.37Z" />
+</vector>

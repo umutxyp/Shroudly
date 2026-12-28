@@ -1293,6 +1293,7 @@ struct LogsView: View {
         }
 
         var warn: Bool { level == .warning || level == .error }
+        var logo: String? { Brands.named(raw) }
     }
 
     @State private var lines: [String] = []
@@ -1406,12 +1407,24 @@ struct LogsView: View {
     }
 
     private func card(_ e: Entry) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: e.opened ? "checkmark" : e.warn ? "exclamationmark.triangle" : "info")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(e.opened ? Theme.accent : e.warn ? Theme.warn : Theme.secondaryText)
-                .frame(width: 28, height: 28)
-                .background(Circle().fill(Theme.cardRaised))
+        let tone = e.opened ? Theme.accent : e.warn ? Theme.warn : Theme.secondaryText
+        return HStack(spacing: 12) {
+            // The site's own logo, how it went as a dot on it; the sign alone for a line about no known site.
+            Group {
+                if let logo = e.logo {
+                    Image(logo).resizable().scaledToFit().frame(width: 15, height: 15).foregroundStyle(Theme.text)
+                } else {
+                    Image(systemName: e.opened ? "checkmark" : e.warn ? "exclamationmark.triangle" : "info")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(tone)
+                }
+            }
+            .frame(width: 28, height: 28)
+            .background(Circle().fill(Theme.cardRaised))
+            .overlay(alignment: .bottomTrailing) {
+                if e.logo != nil, e.opened || e.warn { Circle().fill(tone).frame(width: 7, height: 7) }
+            }
+            .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(e.title)
                     .font(.system(size: 13.5, weight: .semibold))

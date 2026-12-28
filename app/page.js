@@ -154,7 +154,7 @@ export default function Home() {
       {/* An update, a note, what a new version changed: in a box over the window. */}
       <Popups news={news} />
 
-      {toast && <Toast message={toast.text || toast.message} type={toast.tone === 'danger' ? 'error' : toast.tone || 'warning'} onClose={() => setToast(null)} />}
+      {toast && <Toast message={toast.text || toast.message} note={toast.note} type={{ danger: 'error', warn: 'warning' }[toast.tone] || toast.tone || 'warning'} onClose={() => setToast(null)} />}
 
       {/* The pages on the right on a wide window (names under their icons,
           then the quick switches), a tab bar at the bottom on a narrow one. */}
@@ -204,7 +204,7 @@ export default function Home() {
               );
             })}
             <span aria-hidden className="rail-sep" />
-            <QuickModes modes={dpiStatus.modes} onChanged={refresh} onMessage={setToast} />
+            <QuickModes modes={dpiStatus.modes} active={dpiStatus.active} onChanged={refresh} onMessage={setToast} />
           </nav>
         )}
       </div>

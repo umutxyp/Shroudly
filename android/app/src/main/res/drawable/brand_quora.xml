@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quora. Written by scripts/gen-brands.js from components/brands.json. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/text"
+        android:pathData="M7.38 0.95C12.44-1.15 18.28 0.46 21.55 4.85 24.82 9.24 24.7 15.29 21.25 19.54L23.66 21.96C24.39 22.7 23.87 23.95 22.83 23.95L12.12 23.96C12.02 23.96 11.92 23.96 11.82 23.96H11.8C6.12 23.88 1.28 19.83 0.21 14.25-0.85 8.68 2.14 3.12 7.38 0.95ZM14.7 5.38C12.33 4.36 9.59 4.7 7.54 6.26 5.48 7.83 4.43 10.38 4.77 12.93 5.12 15.49 6.82 17.67 9.21 18.63 12.86 20.1 17.01 18.35 18.52 14.72 20.02 11.09 18.32 6.92 14.7 5.38Z" />
+</vector>

@@ -8,7 +8,7 @@ import {
   ArrowDown, ArrowUp, Bug, ChartColumn, Check, ChevronDown, CircleCheck, CircleX, Clock, Code, Copy, Database,
   Download, ExternalLink, FileText, Globe, HandHeart, Heart, Info, Languages, Link, LoaderCircle, Lock, Minus, Power, RefreshCw,
   Palette, ScrollText, Scissors, Search, Settings, Shield, ShieldAlert, ShieldCheck, Shuffle, Sparkles, Square, Trash2,
-  TriangleAlert, Type, Users, X, Zap, Wifi, Gamepad2, MessageSquare, SlidersVertical, List, Flag, Cable, Smartphone,
+  TriangleAlert, Type, Users, X, Zap, Wifi, Gamepad2, SlidersVertical, List, Flag, Cable, Smartphone,
   ArrowRight, Server, Route, ShieldBan, Cpu, Activity, Eye,
 } from 'lucide-react';
 
@@ -70,7 +70,6 @@ export const WifiIcon = wrap(Wifi);
 export const CableIcon = wrap(Cable);
 export const PhoneIcon = wrap(Smartphone);
 export const GamepadIcon = wrap(Gamepad2);
-export const MessageIcon = wrap(MessageSquare);
 export const SlidersIcon = wrap(SlidersVertical);
 export const ListIcon = wrap(List);
 export const FlagIcon = wrap(Flag);

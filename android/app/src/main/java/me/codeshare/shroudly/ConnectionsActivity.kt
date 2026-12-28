@@ -231,6 +231,7 @@ class ConnectionsActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(10f), 0, dp(10f))
         }
+        r.addView(siteBadge(this, a.host, R.color.line), LinearLayout.LayoutParams(dp(30f), dp(30f)).apply { marginEnd = dp(12f) })
         val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         texts.addView(label(15f, R.color.text).apply { text = a.host; textDirection = View.TEXT_DIRECTION_LTR; isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.MIDDLE })
         val sub = text(R.string.connsAdStopped, "count" to a.count)
@@ -270,6 +271,7 @@ class ConnectionsActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(10f), 0, dp(10f))
         }
+        r.addView(siteBadge(this, host, R.color.line), LinearLayout.LayoutParams(dp(30f), dp(30f)).apply { marginEnd = dp(12f) })
         val texts = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         texts.addView(label(15f, R.color.text).apply { text = host; textDirection = View.TEXT_DIRECTION_LTR; isSingleLine = true; ellipsize = android.text.TextUtils.TruncateAt.MIDDLE })
         texts.addView(label(12f, if (blocked) R.color.warn else R.color.text_faint).apply { text = sub })
