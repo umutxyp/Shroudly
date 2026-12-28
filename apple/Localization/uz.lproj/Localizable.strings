@@ -131,6 +131,11 @@
 "mapAriaWorld" = "Dunyo xaritasi";
 "masOpen" = "App Storeʼni ochish";
 "modeAds" = "Reklama";
+"modeOffAds" = "Reklamani bloklash oʻchirildi";
+"modeOffTor" = "Tor oʻchirildi";
+"modeOnAds" = "Reklamani bloklash yoqildi\nReklama va kuzatuvchilar faqat brauzerda emas, barcha ilovalarda bloklanadi.";
+"modeOnTor" = "Tor yoqildi\nFaqat boshqa hech qanday yoʻl bilan ochilmaydigan saytlar uchun ishlatiladi. U boshqa yoʻllardan sekinroq.";
+"modeWaits" = "Himoyani yoqqaningizda ishlay boshlaydi.";
 "nationalOnlyBody" = "Dunyoning qolgan qismi bilan aloqa uzilgan; mamlakat ichidagi saytlar hali ochilmoqda. Buni hech bir ilova yoki VPN chetlab oʻta olmaydi. Aloqa qaytganda Shroudly oʻzi davom etadi.";
 "nationalOnlyHelp" = "Yana nima yordam berishi mumkin";
 "nationalOnlyTitle" = "Faqat shu mamlakat tarmogʻi ishlayapti";
@@ -301,7 +306,7 @@
 "upload" = "Yuklash";
 "uptime" = "Ish vaqti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Oʻyinlar va ovozli qoʻngʻiroqlar: tarmoq ilovaning serveriga yuborgan birinchi xabarini jimgina tashlab yuborsa, Shroudly endi keyingisini boshqa yoʻl bilan yuboradi. Ishlayotgan ulanishlar oʻzgarmaydi.\nSiz tanlagan DNS server: javob oʻrtasida toʻxtab qolsa, Shroudly kutmaydi va oʻz serverlaridan soʻraydi.";
+"whatsNewApple" = "Mashhur saytlar endi harf oʻrniga oʻz logotipi bilan koʻrsatiladi: saytlar roʻyxatida, jurnalda va kuzatish sahifasida.\n“Himoya” ekranidagi tezkor kalitlar endi yoqqaningizda yoki oʻchirganingizda nima qilishini aytadi.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Tushunarli";
 "whatsNewTitle" = "{version} versiyasida yangiliklar";

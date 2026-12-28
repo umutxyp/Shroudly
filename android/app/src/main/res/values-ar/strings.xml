@@ -230,6 +230,11 @@
     <string name="mapAria">الخريطة: أنت في {country}</string>
     <string name="mapAriaWorld">خريطة العالم</string>
     <string name="modeAds">الإعلانات</string>
+    <string name="modeOffAds">تم إيقاف حظر الإعلانات</string>
+    <string name="modeOffTor">تم إيقاف تور</string>
+    <string name="modeOnAds">تم تشغيل حظر الإعلانات\nتُحظر الإعلانات وأدوات التتبع في كل التطبيقات، لا في المتصفح وحده.</string>
+    <string name="modeOnTor">تم تشغيل تور\nيُستخدم فقط للمواقع التي لا تفتحها أي طريقة أخرى، وهو أبطأ من الطرق الأخرى.</string>
+    <string name="modeWaits">يبدأ العمل عندما تبدأ الحماية.</string>
     <string name="nationalOnlyBody">الاتصال ببقية العالم مقطوع؛ ولا تزال مواقع داخل البلد تفتح. لا يستطيع أي تطبيق أو VPN تجاوز ذلك. سيتابع Shroudly من تلقاء نفسه عند عودته.</string>
     <string name="nationalOnlyHelp">ما الذي قد يساعد بعد</string>
     <string name="nationalOnlyTitle">لا تعمل إلا شبكة هذا البلد</string>
@@ -426,7 +431,7 @@
     <string name="upload">الرفع</string>
     <string name="uptime">مدة التشغيل</string>
     <string name="versionLabel">الإصدار {version}</string>
-    <string name="whatsNewAndroid">الألعاب والمكالمات الصوتية: عندما تُسقط الشبكة بصمت أول رسالة يرسلها التطبيق إلى خادمه، يرسل Shroudly الآن الرسالة التالية بطريقة أخرى. الاتصالات التي تعمل أصلًا تبقى كما هي.\nخادم DNS الذي اخترته: إذا توقف في منتصف الرد، يكف Shroudly عن الانتظار ويسأل خوادمه هو.</string>
+    <string name="whatsNewAndroid">تظهر المواقع المعروفة الآن بشعارها الحقيقي بدلًا من حرف: في قائمة المواقع وفي السجلات وفي صفحة المتابعة.\nالمفاتيح السريعة في شاشة الحماية تقول الآن ما الذي تفعله عند تشغيلها أو إيقافها.</string>
     <string name="whatsNewOk">حسنًا</string>
     <string name="whatsNewTitle">الجديد في {version}</string>
     <string name="youAreIn">أنت هنا</string>

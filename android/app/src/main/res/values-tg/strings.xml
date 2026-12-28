@@ -230,6 +230,11 @@
     <string name="mapAria">Харита: шумо дар {country} ҳастед</string>
     <string name="mapAriaWorld">Харитаи ҷаҳон</string>
     <string name="modeAds">Реклама</string>
+    <string name="modeOffAds">Бастани реклама хомӯш шуд</string>
+    <string name="modeOffTor">Tor хомӯш шуд</string>
+    <string name="modeOnAds">Бастани реклама фаъол шуд\nРеклама ва пайгирҳо на танҳо дар браузер, балки дар ҳамаи барномаҳо баста мешаванд.</string>
+    <string name="modeOnTor">Tor фаъол шуд\nТанҳо барои сайтҳое истифода мешавад, ки бо ягон роҳи дигар кушода намешаванд. Он аз роҳҳои дигар сусттар аст.</string>
+    <string name="modeWaits">Вақте ки ҳимояро оғоз мекунед, ба кор медарояд.</string>
     <string name="nationalOnlyBody">Пайваст бо дигар ҷаҳон бурида шудааст; сайтҳои дохили кишвар ҳоло кушода мешаванд. Ягон барнома ё VPN инро гузашта наметавонад. Вақте пайваст бармегардад, Shroudly худаш идома медиҳад.</string>
     <string name="nationalOnlyHelp">Боз чӣ кӯмак карда метавонад</string>
     <string name="nationalOnlyTitle">Танҳо шабакаи ҳамин кишвар кор мекунад</string>
@@ -426,7 +431,7 @@
     <string name="upload">Ирсол</string>
     <string name="uptime">Вақти кор</string>
     <string name="versionLabel">Версияи {version}</string>
-    <string name="whatsNewAndroid">Бозиҳо ва зангҳои овозӣ: агар шабака паёми аввалини барномаро ба сервераш хомӯшона партояд, Shroudly акнун паёми навбатиро бо роҳи дигар мефиристад. Пайвастҳое, ки кор мекунанд, тағйир намеёбанд.\nСервери DNS-и интихобкардаи шумо: агар дар миёнаи ҷавоб бимонад, Shroudly дигар интизор намешавад ва аз серверҳои худ мепурсад.</string>
+    <string name="whatsNewAndroid">Сайтҳои маъруф акнун ба ҷойи ҳарф бо логотипи худ нишон дода мешаванд: дар рӯйхати сайтҳо, дар сабтҳо ва дар саҳифаи обуна.\nКалидҳои зуд дар экрани «Ҳимоя» акнун ҳангоми фаъол ё хомӯш кардан мегӯянд, ки чӣ кор мекунанд.</string>
     <string name="whatsNewOk">Фаҳмо</string>
     <string name="whatsNewTitle">Навигариҳои {version}</string>
     <string name="youAreIn">Шумо дар ин ҷоед</string>

@@ -230,6 +230,11 @@
     <string name="mapAria">Bản đồ: bạn đang ở {country}</string>
     <string name="mapAriaWorld">Bản đồ thế giới</string>
     <string name="modeAds">Quảng cáo</string>
+    <string name="modeOffAds">Đã tắt chặn quảng cáo</string>
+    <string name="modeOffTor">Đã tắt Tor</string>
+    <string name="modeOnAds">Đã bật chặn quảng cáo\nQuảng cáo và trình theo dõi bị chặn trong mọi ứng dụng, không chỉ trong trình duyệt.</string>
+    <string name="modeOnTor">Đã bật Tor\nChỉ dùng cho những trang không cách nào khác mở được. Chậm hơn các cách khác.</string>
+    <string name="modeWaits">Chế độ này hoạt động khi bạn bật bảo vệ.</string>
     <string name="nationalOnlyBody">Kết nối với phần còn lại của thế giới đã bị cắt; các trang trong nước vẫn mở được. Không ứng dụng hay VPN nào vượt qua được điều này. Shroudly sẽ tự tiếp tục khi kết nối trở lại.</string>
     <string name="nationalOnlyHelp">Điều gì vẫn có thể giúp</string>
     <string name="nationalOnlyTitle">Chỉ mạng trong nước hoạt động</string>
@@ -426,7 +431,7 @@
     <string name="upload">Tải lên</string>
     <string name="uptime">Thời gian chạy</string>
     <string name="versionLabel">Phiên bản {version}</string>
-    <string name="whatsNewAndroid">Trò chơi và cuộc gọi thoại: khi mạng âm thầm bỏ tin đầu tiên ứng dụng gửi đến máy chủ, Shroudly nay gửi tin tiếp theo bằng cách khác. Những kết nối vốn đã hoạt động vẫn giữ nguyên.\nMáy chủ DNS bạn chọn: nếu nó dừng giữa chừng khi trả lời, Shroudly thôi chờ và hỏi máy chủ của chính mình.</string>
+    <string name="whatsNewAndroid">Các trang quen thuộc giờ hiện bằng logo thật thay vì một chữ cái: trong danh sách trang, trong nhật ký và ở trang theo dõi chúng tôi.\nCác nút bật nhanh trên màn hình Bảo vệ giờ cho biết chúng làm gì khi bạn bật hoặc tắt.</string>
     <string name="whatsNewOk">Đã hiểu</string>
     <string name="whatsNewTitle">Có gì mới trong {version}</string>
     <string name="youAreIn">Bạn ở đây</string>

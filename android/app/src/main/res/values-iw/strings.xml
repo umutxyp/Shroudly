@@ -230,6 +230,11 @@
     <string name="mapAria">מפה: אתה ב{country}</string>
     <string name="mapAriaWorld">מפת העולם</string>
     <string name="modeAds">פרסומות</string>
+    <string name="modeOffAds">חסימת הפרסומות כובתה</string>
+    <string name="modeOffTor">‏Tor כובה</string>
+    <string name="modeOnAds">חסימת הפרסומות הופעלה\nפרסומות ומעקב נחסמים בכל האפליקציות, לא רק בדפדפן.</string>
+    <string name="modeOnTor">‏Tor הופעל\nמשמש רק לאתרים ששום דרך אחרת לא פותחת. הוא איטי יותר מהדרכים האחרות.</string>
+    <string name="modeWaits">יתחיל לפעול כשההגנה תופעל.</string>
     <string name="nationalOnlyBody">החיבור לשאר העולם מנותק; אתרים בתוך המדינה עדיין נפתחים. אף אפליקציה או VPN לא יכולים לעקוף את זה. Shroudly ימשיך מעצמו כשהחיבור יחזור.</string>
     <string name="nationalOnlyHelp">מה עוד יכול לעזור</string>
     <string name="nationalOnlyTitle">רק הרשת של המדינה הזו עובדת</string>
@@ -426,7 +431,7 @@
     <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
-    <string name="whatsNewAndroid">משחקים ושיחות קוליות: כשרשת משליכה בשקט את ההודעה הראשונה שאפליקציה שולחת לשרת שלה, Shroudly שולח עכשיו את הבאה בדרך אחרת. חיבורים שכבר עובדים נשארים כמו שהם.\nשרת DNS שבחרת: אם הוא נתקע באמצע תשובה, Shroudly מפסיקה לחכות ושואלת את השרתים שלה.</string>
+    <string name="whatsNewAndroid">אתרים מוכרים מוצגים עכשיו עם הלוגו האמיתי שלהם במקום אות: ברשימת האתרים, ביומן ובעמוד המעקב.\nהמתגים המהירים במסך ההגנה אומרים עכשיו מה הם עושים כשמפעילים או מכבים אותם.</string>
     <string name="whatsNewOk">הבנתי</string>
     <string name="whatsNewTitle">מה חדש בגרסה {version}</string>
     <string name="youAreIn">אתה כאן</string>

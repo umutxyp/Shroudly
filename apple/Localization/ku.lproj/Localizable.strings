@@ -131,6 +131,11 @@
 "mapAriaWorld" = "Nexşeya cîhanê";
 "masOpen" = "App Store veke";
 "modeAds" = "Reklam";
+"modeOffAds" = "Astengkirina reklaman hat girtin";
+"modeOffTor" = "Tor hat girtin";
+"modeOnAds" = "Astengkirina reklaman hat vekirin\nReklam û şopîner ne tenê di gerokê de, di hemû sepanan de tên astengkirin.";
+"modeOnTor" = "Tor hat vekirin\nTenê ji bo malperên ku bi tu rêyeke din venabin tê bikaranîn. Ew ji rêyên din hêdîtir e.";
+"modeWaits" = "Dema tu parastinê dest pê bikî, dixebite.";
 "nationalOnlyBody" = "Girêdana bi cîhana mayî re qut bûye; malperên hundirê welat hîn vedibin. Tu sepan an VPN nikare vê derbas bike. Dema girêdan vegere, Shroudly bi xwe berdewam dike.";
 "nationalOnlyHelp" = "Hîn çi dikare alîkariyê bike";
 "nationalOnlyTitle" = "Tenê tora vî welatî dixebite";
@@ -301,7 +306,7 @@
 "upload" = "Barkirin";
 "uptime" = "Dema xebatê";
 "versionLabel" = "Guherto {version}";
-"whatsNewApple" = "Lîstik û bangên dengî: dema tor peyama yekem a sepanê ji pêşkêşkara wê re bêdeng davêje, Shroudly niha ya din bi rêyeke din dişîne. Girêdanên ku jixwe dixebitin wekî xwe dimînin.\nPêşkêşkara DNS ku te hilbijartiye: heke di nîvê bersivê de bisekine, Shroudly êdî li bendê namîne û ji pêşkêşkarên xwe dipirse.";
+"whatsNewApple" = "Malperên naskirî niha li şûna tîpekê bi logoya xwe ya rastîn tên nîşandan: di lîsteya malperan, qeydan û rûpela şopandinê de.\nBişkokên bilez ên li ser dîmendera Parastinê niha dema tu wan vedikî an digirî dibêjin ku çi dikin.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Baş e";
 "whatsNewTitle" = "Tiştên nû di {version} de";

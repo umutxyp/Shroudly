@@ -5,7 +5,8 @@
  *   - every account of Follow Shroudly and every site named has its logo
  *   - the shapes are ones every platform's reader takes
  *   - whose site a name is: its own names and what is under them, no other
- *   - no picture is ever fetched: it would tell others what is opened */
+ *   - these logos come with the app: none is fetched (a site with no logo
+ *     here gives its own icon, site-icons.test.js) */
 
 const fs = require('fs');
 const path = require('path');
@@ -13,7 +14,8 @@ const { ROOT, suite } = require('./helpers');
 const { stale, BRANDS, SITES } = require('../../scripts/gen-brands');
 
 const t = suite('brands');
-const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
+// Windows checks the files out with its own line ends.
+const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8').replace(/\r\n/g, '\n');
 
 const old = stale();
 t.ok(old.length === 0, `the Android and Apple apps' logos are the ones made from components/brands.json${old.length ? ` (${old.join(', ')}: run node scripts/gen-brands.js)` : ''}`);
@@ -51,5 +53,5 @@ const quick = read('components', 'QuickModes.js');
 t.ok(/<BrandIcon name="Discord"/.test(quick) && /discord: DiscordIcon/.test(quick), 'the Discord switch carries Discord\'s logo');
 t.ok(/brandOf\(host\)/.test(read('components', 'SitesPanel.js')) && /siteBadge\(a, r\.host/.test(read('android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly', 'Wide.kt'))
   && /SiteBadge\(host: r\.host/.test(read('apple', 'App', 'WideHome.swift')) && /SiteBadge\(host: r\.host/.test(read('apple', 'App', 'RoutesView.swift')), 'the sites lists show them on every device');
-t.ok(!/https?:|fetch\(|favicon/.test(js) && !/https?:|URL|Bitmap/.test(read('android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly', 'SiteBadge.kt')) && !/https?:|URL|AsyncImage/.test(read('apple', 'App', 'SiteBadge.swift')), 'no picture is fetched');
+t.ok(!/https?:|fetch\(|favicon/.test(js) && !/https?:|URL|Socket/.test(read('android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly', 'SiteBadge.kt')) && !/https?:|URL|AsyncImage/.test(read('apple', 'App', 'SiteBadge.swift')), 'the logos come with the app, none is fetched');
 console.log(`brands: ${t.count} passed`);

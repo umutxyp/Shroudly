@@ -8,8 +8,8 @@
  *   components/brands.json       each logo's path in a 24 by 24 box, absolute
  *                                and without arcs, which every platform reads
  *   components/brand-sites.json  whose site a name is
- * A site that is not there is shown by its first letter: its own picture is
- * never fetched, which would tell others what is opened.
+ * A site that is not there shows the icon it has itself (electron/
+ * site-icons.js), else its first letter.
  * The desktop reads both as they are (components/brands.js); from them this
  * writes
  *   android/app/src/main/res/drawable/brand_*.xml, Brands.kt

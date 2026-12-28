@@ -131,6 +131,11 @@
 "mapAriaWorld" = "Mapa del mundo";
 "masOpen" = "Abrir la App Store";
 "modeAds" = "Anuncios";
+"modeOffAds" = "Bloqueo de anuncios desactivado";
+"modeOffTor" = "Tor desactivado";
+"modeOnAds" = "Bloqueo de anuncios activado\nLos anuncios y rastreadores se bloquean en todas las apps, no solo en el navegador.";
+"modeOnTor" = "Tor activado\nSe usa solo para los sitios que no se abren de ninguna otra forma. Es más lento que las demás.";
+"modeWaits" = "Empezará a funcionar cuando inicies la protección.";
 "nationalOnlyBody" = "La conexión con el resto del mundo está cortada; los sitios del país todavía abren. Ninguna app ni VPN puede saltarse eso. Shroudly seguirá por sí mismo cuando vuelva.";
 "nationalOnlyHelp" = "Lo que todavía puede ayudar";
 "nationalOnlyTitle" = "Solo funciona la red de este país";
@@ -301,7 +306,7 @@
 "upload" = "Subida";
 "uptime" = "Tiempo activo";
 "versionLabel" = "Versión {version}";
-"whatsNewApple" = "Juegos y llamadas de voz: si una red descarta en silencio el primer mensaje de una app a su servidor, Shroudly ahora envía el siguiente de otra forma. Las conexiones que ya funcionan siguen igual.\nServidor DNS que elegiste: si se queda a medias en una respuesta, Shroudly deja de esperar y pregunta a sus propios servidores.";
+"whatsNewApple" = "Los sitios conocidos se muestran ahora con su logotipo real en vez de una letra: en la lista de sitios, en los registros y en la página para seguirnos.\nLos interruptores rápidos de la pantalla Protección ahora dicen qué hacen al activarlos o desactivarlos.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Entendido";
 "whatsNewTitle" = "Novedades de la {version}";

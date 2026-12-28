@@ -131,6 +131,11 @@
 "mapAriaWorld" = "World map";
 "masOpen" = "Open the App Store";
 "modeAds" = "Ads";
+"modeOffAds" = "Ad blocking is off";
+"modeOffTor" = "Tor is off";
+"modeOnAds" = "Ad blocking is on\nAds and trackers are blocked in every app, not only in the browser.";
+"modeOnTor" = "Tor is on\nUsed only for sites that no other way opens. It is slower than the other ways.";
+"modeWaits" = "It starts working when you start protection.";
 "nationalOnlyBody" = "The connection to the rest of the world is cut; sites inside the country still open. No app or VPN gets past that. Shroudly carries on by itself when it is back.";
 "nationalOnlyHelp" = "What can still help";
 "nationalOnlyTitle" = "Only this country's network works";
@@ -301,7 +306,7 @@
 "upload" = "Upload";
 "uptime" = "Uptime";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Games and voice calls: when a network silently drops the first message an app sends to its server, Shroudly now sends the next one another way. Connections that already work stay as they are.\nDNS server you chose: if it stalls halfway through an answer, Shroudly stops waiting and asks its own servers instead.";
+"whatsNewApple" = "Well-known sites are now shown with their real logo instead of a letter, in the list of sites, the logs and on the Follow page.\nThe quick switches on the Protection screen now say what they do when you turn them on or off.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Got it";
 "whatsNewTitle" = "What's new in {version}";

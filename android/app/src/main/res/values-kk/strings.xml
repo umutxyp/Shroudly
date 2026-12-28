@@ -230,6 +230,11 @@
     <string name="mapAria">Карта: сіз {country} елдесіз</string>
     <string name="mapAriaWorld">Әлем картасы</string>
     <string name="modeAds">Жарнама</string>
+    <string name="modeOffAds">Жарнаманы бұғаттау өшірілді</string>
+    <string name="modeOffTor">Tor өшірілді</string>
+    <string name="modeOnAds">Жарнаманы бұғаттау қосылды\nЖарнама мен трекерлер браузерде ғана емес, барлық қолданбада бұғатталады.</string>
+    <string name="modeOnTor">Tor қосылды\nБасқа ешбір жолмен ашылмайтын сайттар үшін ғана қолданылады. Ол басқа жолдардан баяу.</string>
+    <string name="modeWaits">Қорғанысты қосқанда жұмыс істей бастайды.</string>
     <string name="nationalOnlyBody">Әлемнің қалған бөлігімен байланыс үзілген; ел ішіндегі сайттар әлі ашылады. Мұны ешбір қолданба не VPN айналып өте алмайды. Байланыс қайтқанда Shroudly өздігінен жалғастырады.</string>
     <string name="nationalOnlyHelp">Тағы не көмектесе алады</string>
     <string name="nationalOnlyTitle">Тек осы елдің желісі жұмыс істейді</string>
@@ -426,7 +431,7 @@
     <string name="upload">Жүктеп салу</string>
     <string name="uptime">Жұмыс уақыты</string>
     <string name="versionLabel">Нұсқа {version}</string>
-    <string name="whatsNewAndroid">Ойындар мен дауыстық қоңыраулар: желі қолданбаның серверіне жіберген алғашқы хабарын үнсіз тастаса, Shroudly енді келесісін басқа жолмен жібереді. Жұмыс істеп тұрған қосылымдар сол күйі қалады.\nСіз таңдаған DNS сервері: жауаптың ортасында тоқтап қалса, Shroudly күтпей, өз серверлерінен сұрайды.</string>
+    <string name="whatsNewAndroid">Белгілі сайттар енді әріптің орнына өз логотипімен көрсетіледі: сайттар тізімінде, журналда және жазылу бетінде.\n«Қорғаныс» экранындағы жылдам қосқыштар енді қосқанда немесе өшіргенде не істейтінін айтады.</string>
     <string name="whatsNewOk">Түсінікті</string>
     <string name="whatsNewTitle">{version} нұсқасындағы жаңалықтар</string>
     <string name="youAreIn">Сіз осындасыз</string>

@@ -23,7 +23,10 @@ import NetworkExtension
 final class TunnelController: ObservableObject {
     enum Phase { case off, starting, on, stopping }
 
-    @Published private(set) var phase: Phase = .off
+    @Published private(set) var phase: Phase = .off {
+        // Without the tunnel this app's own requests would go straight out.
+        didSet { if phase != .on { SiteIcons.shared.open([], own: nil) } }
+    }
     @Published private(set) var connectedSince: Date?
     @Published var notice: String?
     // The last way out (Tunnel/TorRoute.swift) while it is not off: its state
@@ -283,7 +286,9 @@ final class TunnelController: ObservableObject {
         }
         guard let data, let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let rows = obj["rows"] as? [[String: Any]] else { return [] }
-        return rows.compactMap(ConnRow.init)
+        let list = rows.compactMap(ConnRow.init)
+        SiteIcons.shared.open(phase == .on ? list : [], own: SettingsStore().load().ownServerLink?.host)
+        return list
     }
 
     /* The blocked names changed (Shared/Conns.swift): the running tunnel

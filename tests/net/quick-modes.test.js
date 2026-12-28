@@ -12,7 +12,8 @@ const path = require('path');
 const { ROOT, suite } = require('./helpers');
 
 const t = suite('quick-modes');
-const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
+// Windows checks the files out with its own line ends.
+const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8').replace(/\r\n/g, '\n');
 const quick = read('components', 'QuickModes.js');
 
 const said = new Function(`return ${quick.match(/const SAID = (\{[\s\S]*?\n\});/)[1]}`)();

@@ -230,6 +230,11 @@
     <string name="mapAria">Peta: anda di {country}</string>
     <string name="mapAriaWorld">Peta dunia</string>
     <string name="modeAds">Iklan</string>
+    <string name="modeOffAds">Penyekatan iklan dimatikan</string>
+    <string name="modeOffTor">Tor dimatikan</string>
+    <string name="modeOnAds">Penyekatan iklan dihidupkan\nIklan dan penjejak disekat dalam semua aplikasi, bukan dalam pelayar sahaja.</string>
+    <string name="modeOnTor">Tor dihidupkan\nDigunakan hanya untuk laman yang tidak dapat dibuka dengan cara lain. Ia lebih perlahan daripada cara lain.</string>
+    <string name="modeWaits">Ia mula berfungsi apabila perlindungan dimulakan.</string>
     <string name="nationalOnlyBody">Sambungan ke seluruh dunia terputus; laman dalam negara masih terbuka. Tiada aplikasi atau VPN yang dapat melepasinya. Shroudly akan meneruskan sendiri apabila sambungan kembali.</string>
     <string name="nationalOnlyHelp">Apa yang masih boleh membantu</string>
     <string name="nationalOnlyTitle">Hanya rangkaian negara ini yang berfungsi</string>
@@ -426,7 +431,7 @@
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Permainan dan panggilan suara: apabila rangkaian membuang secara senyap mesej pertama aplikasi kepada pelayannya, Shroudly kini menghantar yang seterusnya dengan cara lain. Sambungan yang sudah berfungsi kekal sama.\nPelayan DNS pilihan anda: jika terhenti di tengah jawapan, Shroudly tidak menunggu lagi dan bertanya kepada pelayannya sendiri.</string>
+    <string name="whatsNewAndroid">Laman yang dikenali kini dipaparkan dengan logo sebenar, bukan huruf: dalam senarai laman, dalam log dan di halaman untuk mengikuti kami.\nSuis pantas pada skrin Perlindungan kini memberitahu fungsinya apabila anda menghidupkan atau mematikannya.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
     <string name="youAreIn">Anda di sini</string>

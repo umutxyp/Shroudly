@@ -230,6 +230,11 @@
     <string name="mapAria">Мапа: ви в країні {country}</string>
     <string name="mapAriaWorld">Мапа світу</string>
     <string name="modeAds">Реклама</string>
+    <string name="modeOffAds">Блокування реклами вимкнено</string>
+    <string name="modeOffTor">Tor вимкнено</string>
+    <string name="modeOnAds">Блокування реклами ввімкнено\nРеклама й трекери блокуються в усіх застосунках, а не лише в браузері.</string>
+    <string name="modeOnTor">Tor увімкнено\nВикористовується лише для сайтів, які не відкриваються жодним іншим способом. Він повільніший за інші.</string>
+    <string name="modeWaits">Запрацює, коли ви ввімкнете захист.</string>
     <string name="nationalOnlyBody">Зв’язок із рештою світу відрізано; сайти всередині країни ще відкриваються. Жоден застосунок чи VPN цього не обійде. Коли зв’язок повернеться, Shroudly продовжить сам.</string>
     <string name="nationalOnlyHelp">Що ще може допомогти</string>
     <string name="nationalOnlyTitle">Працює лише мережа цієї країни</string>
@@ -426,7 +431,7 @@
     <string name="upload">Вивантаження</string>
     <string name="uptime">Час роботи</string>
     <string name="versionLabel">Версія {version}</string>
-    <string name="whatsNewAndroid">Ігри та голосові дзвінки: якщо мережа мовчки відкидає перше повідомлення застосунку його серверу, Shroudly тепер надсилає наступне іншим способом. З\'єднання, які вже працюють, не змінюються.\nВибраний вами DNS-сервер: якщо він замовк посеред відповіді, Shroudly більше не чекає й питає свої сервери.</string>
+    <string name="whatsNewAndroid">Відомі сайти тепер показано зі справжнім логотипом замість літери: у списку сайтів, у журналі та на сторінці підписок.\nШвидкі перемикачі на екрані «Захист» тепер кажуть, що вони роблять, коли ви їх вмикаєте чи вимикаєте.</string>
     <string name="whatsNewOk">Зрозуміло</string>
     <string name="whatsNewTitle">Що нового у {version}</string>
     <string name="youAreIn">Ви тут</string>

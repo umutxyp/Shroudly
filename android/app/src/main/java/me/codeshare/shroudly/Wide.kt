@@ -66,7 +66,7 @@ object QuickModes {
         if (TorRoute.bundled(ctx)) Mode("tor", R.string.sitesTor, R.drawable.ic_globe, TorRoute.enabled(ctx)) else null,
     )
 
-    fun flip(ctx: Context, m: Mode) {
+    fun flip(ctx: Activity, m: Mode) {
         if (m.id == "ads") {
             AdBlock.setEnabled(ctx, !m.on)
             Protector.tell(ctx, ShroudlyVpnService.ACTION_ADBLOCK)
@@ -75,6 +75,7 @@ object QuickModes {
             if (m.on) TorAsk.rest(ctx)
             Protector.tell(ctx, ShroudlyVpnService.ACTION_SETTINGS, "torLastResort")
         }
+        ModeNotice.show(ctx, m.id, !m.on)
     }
 
     /* A switch to TalkBack: its name, on or off. */

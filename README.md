@@ -1272,6 +1272,13 @@ Shroudly does not collect personal data; the only personal data that ever reache
   through Games and apps mode: one request for its front page, through the
   protected connection and the way an ordinary browser makes it, to see
   whether the site turns you away itself.
+- **A site's own icon** (from 2.7.23): while a site whose logo the app does
+  not carry is open and its name is on the screen, the app asks that site for
+  its icon, as a browser does for the tab: `/favicon.ico`, else its front
+  page and the icon named there. Through the protected connection, only names
+  that are open at that moment, without cookies or a referrer, and no icon
+  service or anyone else is asked. The icons are kept in memory while the app
+  is open and never written to the device.
 - **Whether Shroudly is on Google Play** (GitHub, Android only): at most
   twice a day (through the protected connection while protection is on,
   directly otherwise), the app downloads
@@ -1428,7 +1435,8 @@ and only with *Block ads and trackers* on; Tor's Snowflake servers as above,
 only with *Help through this device* on (Settings), and only while protection
 is on and the phone is charging on Wi-Fi; the Tor network as above, only
 once you allowed it (Tor is part of the app, so nothing is downloaded for it;
-the Lite APK has no Tor); and, to find what opens a blocked
+the Lite APK has no Tor); a site you have open, for its icon, as above; and,
+to find what opens a blocked
 site, that same site (a few TLS handshakes, nothing about you). What worked for which
 site is kept in the app's private storage on the phone for 30 days at most,
 is never backed up or copied to another device, and is deleted with the app.
@@ -1448,7 +1456,7 @@ Settings, while protection is on; the ad list
 about once a week through the engine, only with *Block ads and trackers* on;
 Tor's Snowflake servers as above, only with *Help through this device* on
 (About), and only while the app is open on iPhone and iPad or running on a
-Mac; to find what opens a blocked site, that same site (a few TLS
+Mac; a site you have open, for its icon, as above; to find what opens a blocked site, that same site (a few TLS
 handshakes, nothing about you); while the app is open and protection is on,
 an HTTPS request to 1.1.1.1, 8.8.8.8 and 9.9.9.9 at most once a minute, and
 only when none answers, the same sites inside the country as above;

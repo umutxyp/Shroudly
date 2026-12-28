@@ -230,6 +230,11 @@
     <string name="mapAria">Nexşe: tu li {country} yî</string>
     <string name="mapAriaWorld">Nexşeya cîhanê</string>
     <string name="modeAds">Reklam</string>
+    <string name="modeOffAds">Astengkirina reklaman hat girtin</string>
+    <string name="modeOffTor">Tor hat girtin</string>
+    <string name="modeOnAds">Astengkirina reklaman hat vekirin\nReklam û şopîner ne tenê di gerokê de, di hemû sepanan de tên astengkirin.</string>
+    <string name="modeOnTor">Tor hat vekirin\nTenê ji bo malperên ku bi tu rêyeke din venabin tê bikaranîn. Ew ji rêyên din hêdîtir e.</string>
+    <string name="modeWaits">Dema tu parastinê dest pê bikî, dixebite.</string>
     <string name="nationalOnlyBody">Girêdana bi cîhana mayî re qut bûye; malperên hundirê welat hîn vedibin. Tu sepan an VPN nikare vê derbas bike. Dema girêdan vegere, Shroudly bi xwe berdewam dike.</string>
     <string name="nationalOnlyHelp">Hîn çi dikare alîkariyê bike</string>
     <string name="nationalOnlyTitle">Tenê tora vî welatî dixebite</string>
@@ -426,7 +431,7 @@
     <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
-    <string name="whatsNewAndroid">Lîstik û bangên dengî: dema tor peyama yekem a sepanê ji pêşkêşkara wê re bêdeng davêje, Shroudly niha ya din bi rêyeke din dişîne. Girêdanên ku jixwe dixebitin wekî xwe dimînin.\nPêşkêşkara DNS ku te hilbijartiye: heke di nîvê bersivê de bisekine, Shroudly êdî li bendê namîne û ji pêşkêşkarên xwe dipirse.</string>
+    <string name="whatsNewAndroid">Malperên naskirî niha li şûna tîpekê bi logoya xwe ya rastîn tên nîşandan: di lîsteya malperan, qeydan û rûpela şopandinê de.\nBişkokên bilez ên li ser dîmendera Parastinê niha dema tu wan vedikî an digirî dibêjin ku çi dikin.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
     <string name="youAreIn">Tu li vir î</string>

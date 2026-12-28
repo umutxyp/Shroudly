@@ -171,6 +171,7 @@ async function record(label, pid) {
       const on = await record('5 window open, protection on', pid);
       ok(on.kinds.has('renderer'), 'the window stayed open while in use');
       ok(on.kinds.has('engine'), 'the engine runs');
+      if (!BASELINE) ok(JSON.stringify(await page.evaluate(() => window.electron.getSiteIcons(['never-opened.example.com']))) === '{}', 'a name nobody opened gets no icon');
       ok(![...on.kinds].some((k) => /ProxyResolver/i.test(k)), 'no proxy-resolver process for our own requests');
 
       if (!BASELINE) {

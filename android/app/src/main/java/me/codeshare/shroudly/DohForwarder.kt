@@ -752,13 +752,16 @@ object Socks5 {
         }
     }
 
-    fun connect(s: Socket, host: String, port: Int, auth: SocksAuth? = null) = connectWith(s, host, port, auth?.let { it.user to it.pass })
+    /* publicOnly: the engine refuses addresses that are not on the internet
+     * (core/src/engine.c SOCKS_PUBLIC). */
+    fun connect(s: Socket, host: String, port: Int, auth: SocksAuth? = null, publicOnly: Boolean = false) =
+        connectWith(s, host, port, auth?.let { it.user to it.pass }, publicOnly)
 
-    fun connectWith(s: Socket, host: String, port: Int, cred: Pair<String, String>?) {
+    fun connectWith(s: Socket, host: String, port: Int, cred: Pair<String, String>?, publicOnly: Boolean = false) {
         greetWith(s, cred)
         val out = s.getOutputStream()
         val input = s.getInputStream()
-        out.write(request(host, port))
+        out.write(request(host, port).also { if (publicOnly) it[2] = 0x50 })
         out.flush()
         val head = ByteArray(5)
         readFully(input, head)

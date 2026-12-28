@@ -131,6 +131,11 @@
 "mapAriaWorld" = "Dünya xəritəsi";
 "masOpen" = "App Store-u aç";
 "modeAds" = "Reklamlar";
+"modeOffAds" = "Reklam bloklama bağlandı";
+"modeOffTor" = "Tor bağlandı";
+"modeOnAds" = "Reklam bloklama açıldı\nReklamlar və izləyicilər təkcə brauzerdə yox, bütün tətbiqlərdə bloklanır.";
+"modeOnTor" = "Tor açıldı\nYalnız başqa heç bir yolla açılmayan saytlar üçün istifadə olunur. Digər yollardan yavaşdır.";
+"modeWaits" = "Qorumanı başlatdıqda işləməyə başlayır.";
 "nationalOnlyBody" = "Dünyanın qalan hissəsi ilə bağlantı kəsilib; ölkə daxilindəki saytlar hələ açılır. Heç bir tətbiq və ya VPN bunu keçə bilməz. Bağlantı qayıdanda Shroudly özü davam edir.";
 "nationalOnlyHelp" = "Hələ nə kömək edə bilər";
 "nationalOnlyTitle" = "Yalnız bu ölkənin şəbəkəsi işləyir";
@@ -301,7 +306,7 @@
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Oyunlar və səsli zənglər: Şəbəkə tətbiqin serverinə göndərdiyi ilk mesajı səssizcə atırsa, Shroudly indi növbətini başqa yolla göndərir. Onsuz da işləyən bağlantılar olduğu kimi qalır.\nSeçdiyin DNS serveri: cavabın ortasında dayansa, Shroudly artıq gözləmir və öz serverlərindən soruşur.";
+"whatsNewApple" = "Tanınmış saytlar indi hərf əvəzinə öz loqosu ilə göstərilir: saytlar siyahısında, qeydlərdə və izləmə səhifəsində.\nQoruma ekranındakı sürətli açarlar indi açıb-bağladıqda nə etdiklərini deyir.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";

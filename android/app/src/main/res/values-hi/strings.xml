@@ -230,6 +230,11 @@
     <string name="mapAria">नक्शा: आप {country} में हैं</string>
     <string name="mapAriaWorld">विश्व का नक्शा</string>
     <string name="modeAds">विज्ञापन</string>
+    <string name="modeOffAds">विज्ञापन ब्लॉक करना बंद हुआ</string>
+    <string name="modeOffTor">Tor बंद हुआ</string>
+    <string name="modeOnAds">विज्ञापन ब्लॉक करना चालू हुआ\nविज्ञापन और ट्रैकर सिर्फ़ ब्राउज़र में नहीं, हर ऐप में ब्लॉक होते हैं।</string>
+    <string name="modeOnTor">Tor चालू हुआ\nसिर्फ़ उन साइटों के लिए इस्तेमाल होता है जो किसी और तरीके से नहीं खुलतीं। यह बाकी तरीकों से धीमा है।</string>
+    <string name="modeWaits">सुरक्षा शुरू करने पर यह काम करने लगेगा।</string>
     <string name="nationalOnlyBody">बाकी दुनिया से कनेक्शन कटा हुआ है; देश के अंदर की साइटें अब भी खुलती हैं। कोई ऐप या VPN इसे पार नहीं कर सकता। कनेक्शन लौटने पर Shroudly अपने-आप जारी रखेगा।</string>
     <string name="nationalOnlyHelp">अब भी क्या मदद कर सकता है</string>
     <string name="nationalOnlyTitle">केवल इस देश का नेटवर्क चल रहा है</string>
@@ -426,7 +431,7 @@
     <string name="upload">अपलोड</string>
     <string name="uptime">सक्रिय समय</string>
     <string name="versionLabel">संस्करण {version}</string>
-    <string name="whatsNewAndroid">गेम और वॉइस कॉल: जब नेटवर्क किसी ऐप का अपने सर्वर को भेजा पहला संदेश चुपचाप गिरा दे, तो Shroudly अब अगला संदेश दूसरे तरीके से भेजता है। जो कनेक्शन पहले से चल रहे हैं वे वैसे ही रहते हैं।\nआपका चुना DNS सर्वर: अगर वह जवाब के बीच में अटक जाए, तो Shroudly इंतज़ार छोड़कर अपने सर्वरों से पूछता है।</string>
+    <string name="whatsNewAndroid">जानी-मानी साइटें अब अक्षर की जगह अपने असली लोगो के साथ दिखती हैं: साइटों की सूची में, लॉग में और फ़ॉलो पेज पर।\nसुरक्षा स्क्रीन के त्वरित स्विच अब चालू या बंद करने पर बताते हैं कि वे क्या करते हैं।</string>
     <string name="whatsNewOk">समझ गया</string>
     <string name="whatsNewTitle">{version} में नया क्या है</string>
     <string name="youAreIn">आप यहाँ हैं</string>

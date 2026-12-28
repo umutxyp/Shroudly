@@ -230,6 +230,11 @@
     <string name="mapAria">نقشه: تاسو په {country} کې یاست</string>
     <string name="mapAriaWorld">د نړۍ نقشه</string>
     <string name="modeAds">اعلانونه</string>
+    <string name="modeOffAds">د اعلانونو بندول غیر فعال شول</string>
+    <string name="modeOffTor">تور غیر فعال شو</string>
+    <string name="modeOnAds">د اعلانونو بندول فعال شول\nاعلانونه او تعقیبوونکي یوازې په براوزر کې نه، بلکې په ټولو اپونو کې بندېږي.</string>
+    <string name="modeOnTor">تور فعال شو\nیوازې د هغو سایټونو لپاره کارېږي چې په بله هېڅ لار نه خلاصېږي. دا له نورو لارو ورو دی.</string>
+    <string name="modeWaits">کله چې ساتنه پیل کړئ، کار پیلوي.</string>
     <string name="nationalOnlyBody">د نړۍ له پاتې برخې سره اړیکه پرې ده؛ د هېواد دننه سایټونه لا خلاصېږي. هېڅ اپ یا VPN له دې نه شي تېرېدای. کله چې اړیکه بېرته راشي، Shroudly پخپله دوام ورکوي.</string>
     <string name="nationalOnlyHelp">نور څه مرسته کولی شي</string>
     <string name="nationalOnlyTitle">یوازې د دې هېواد شبکه کار کوي</string>
@@ -426,7 +431,7 @@
     <string name="upload">اپلوډ</string>
     <string name="uptime">د کار موده</string>
     <string name="versionLabel">نسخه {version}</string>
-    <string name="whatsNewAndroid">لوبې او غږیز زنګونه: کله چې شبکه د اپلیکېشن لومړی پیغام خپل سرور ته په چوپتیا وغورځوي، Shroudly اوس بل پیغام په بله لار لېږي. هغه اړیکې چې لا دمخه کار کوي هماغسې پاتې کېږي.\nستاسو غوره کړی DNS سرور: که د ځواب په منځ کې ودرېږي، Shroudly نور انتظار نه کوي او له خپلو سرورونو پوښتي.</string>
+    <string name="whatsNewAndroid">پېژندل شوي سایټونه اوس د توري پر ځای په خپل اصلي لوګو ښودل کېږي: د سایټونو په لېست، لاګونو او د څارلو په پاڼه کې.\nد ساتنې په پرده کې چټک سویچونه اوس د فعالولو یا غیر فعالولو پر مهال وایي چې څه کوي.</string>
     <string name="whatsNewOk">پوه شوم</string>
     <string name="whatsNewTitle">په {version} کې نوي څه</string>
     <string name="youAreIn">تاسو دلته یاست</string>

@@ -230,6 +230,11 @@
     <string name="mapAria">Карта: сиз {country} өлкөсүндөсүз</string>
     <string name="mapAriaWorld">Дүйнө картасы</string>
     <string name="modeAds">Жарнама</string>
+    <string name="modeOffAds">Жарнаманы бөгөттөө өчүрүлдү</string>
+    <string name="modeOffTor">Tor өчүрүлдү</string>
+    <string name="modeOnAds">Жарнаманы бөгөттөө күйгүзүлдү\nЖарнама жана тректерлер браузерде гана эмес, бардык колдонмолордо бөгөттөлөт.</string>
+    <string name="modeOnTor">Tor күйгүзүлдү\nБашка эч бир жол менен ачылбаган сайттар үчүн гана колдонулат. Ал башка жолдордон жайыраак.</string>
+    <string name="modeWaits">Коргоону баштаганда иштей баштайт.</string>
     <string name="nationalOnlyBody">Дүйнөнүн калган бөлүгү менен байланыш үзүлгөн; өлкө ичиндеги сайттар дагы эле ачылат. Муну эч бир колдонмо же VPN айланып өтө албайт. Байланыш кайтканда Shroudly өзү улантат.</string>
     <string name="nationalOnlyHelp">Дагы эмне жардам берет</string>
     <string name="nationalOnlyTitle">Бул өлкөнүн тармагы гана иштейт</string>
@@ -426,7 +431,7 @@
     <string name="upload">Жөнөтүү</string>
     <string name="uptime">Иштөө убактысы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="whatsNewAndroid">Оюндар жана үн чалуулар: тармак колдонмонун серверине жиберген биринчи билдирүүсүн үнсүз таштаса, Shroudly эми кийинкисин башка жол менен жиберет. Иштеп турган туташуулар ошол бойдон калат.\nСиз тандаган DNS сервер: жооптун ортосунда токтоп калса, Shroudly күтпөй, өз серверлеринен сурайт.</string>
+    <string name="whatsNewAndroid">Белгилүү сайттар эми тамганын ордуна өз логотиби менен көрсөтүлөт: сайттардын тизмесинде, журналда жана жазылуу барагында.\n«Коргоо» экранындагы тез которгучтар эми күйгүзгөндө же өчүргөндө эмне кыларын айтат.</string>
     <string name="whatsNewOk">Түшүнүктүү</string>
     <string name="whatsNewTitle">{version} версиясындагы жаңылыктар</string>
     <string name="youAreIn">Сиз ушул жердесиз</string>

@@ -230,6 +230,11 @@
     <string name="mapAria">نقشه: شما در {country} هستید</string>
     <string name="mapAriaWorld">نقشهٔ جهان</string>
     <string name="modeAds">تبلیغات</string>
+    <string name="modeOffAds">مسدودکردن تبلیغات خاموش شد</string>
+    <string name="modeOffTor">تور خاموش شد</string>
+    <string name="modeOnAds">مسدودکردن تبلیغات روشن شد\nتبلیغات و ردیاب‌ها نه فقط در مرورگر، بلکه در همهٔ برنامه‌ها مسدود می‌شوند.</string>
+    <string name="modeOnTor">تور روشن شد\nفقط برای سایت‌هایی به کار می‌رود که با هیچ راه دیگری باز نمی‌شوند. از راه‌های دیگر کندتر است.</string>
+    <string name="modeWaits">با شروع محافظت، کارش را آغاز می‌کند.</string>
     <string name="nationalOnlyBody">ارتباط با بقیهٔ جهان قطع است؛ سایت‌های داخل کشور هنوز باز می‌شوند. هیچ برنامه یا VPNی از این عبور نمی‌کند. وقتی ارتباط برگردد، Shroudly خودش ادامه می‌دهد.</string>
     <string name="nationalOnlyHelp">چه چیزی هنوز کمک می‌کند</string>
     <string name="nationalOnlyTitle">فقط شبکهٔ داخلی این کشور کار می‌کند</string>
@@ -426,7 +431,7 @@
     <string name="upload">آپلود</string>
     <string name="uptime">مدت فعالیت</string>
     <string name="versionLabel">نسخهٔ {version}</string>
-    <string name="whatsNewAndroid">بازی‌ها و تماس‌های صوتی: وقتی شبکه اولین پیام برنامه به سرورش را بی‌صدا دور می‌اندازد، Shroudly حالا پیام بعدی را از راه دیگری می‌فرستد. اتصال‌هایی که از قبل کار می‌کنند همان‌طور می‌مانند.\nسرور DNS انتخابی شما: اگر وسط پاسخ متوقف شود، Shroudly دیگر منتظر نمی‌ماند و از سرورهای خودش می‌پرسد.</string>
+    <string name="whatsNewAndroid">سایت‌های شناخته‌شده حالا به‌جای یک حرف با لوگوی واقعی خود نشان داده می‌شوند: در فهرست سایت‌ها، گزارش‌ها و صفحهٔ دنبال کردن.\nکلیدهای سریع در صفحهٔ محافظت حالا هنگام روشن یا خاموش کردن می‌گویند چه کاری انجام می‌دهند.</string>
     <string name="whatsNewOk">متوجه شدم</string>
     <string name="whatsNewTitle">تازه‌های نسخهٔ {version}</string>
     <string name="youAreIn">شما اینجا هستید</string>

@@ -230,6 +230,11 @@
     <string name="mapAria">Harita: {country} konumundasın</string>
     <string name="mapAriaWorld">Dünya haritası</string>
     <string name="modeAds">Reklamlar</string>
+    <string name="modeOffAds">Reklam engelleme kapandı</string>
+    <string name="modeOffTor">Tor kapandı</string>
+    <string name="modeOnAds">Reklam engelleme açıldı\nReklamlar ve izleyiciler yalnızca tarayıcıda değil, her uygulamada engellenir.</string>
+    <string name="modeOnTor">Tor açıldı\nYalnızca başka hiçbir yolla açılmayan sitelerde kullanılır. Diğer yollardan yavaştır.</string>
+    <string name="modeWaits">Korumayı başlatınca çalışmaya başlar.</string>
     <string name="nationalOnlyBody">Dünyanın geri kalanıyla bağlantı kesik; ülke içindeki siteler hâlâ açılıyor. Hiçbir uygulama ya da VPN bunu aşamaz. Bağlantı geri geldiğinde Shroudly kendiliğinden devam eder.</string>
     <string name="nationalOnlyHelp">Yine de işe yarayabilecekler</string>
     <string name="nationalOnlyTitle">Sadece ülkenin kendi ağı çalışıyor</string>
@@ -426,7 +431,7 @@
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Oyunlar ve sesli aramalar: Ağ, uygulamanın sunucusuna gönderdiği ilk mesajı sessizce düşürürse Shroudly artık sonrakini başka bir yoldan gönderiyor. Zaten çalışan bağlantılar olduğu gibi kalıyor.\nSeçtiğin DNS sunucusu: Yanıtın ortasında takılırsa Shroudly artık beklemeyi bırakıp kendi sunucularına soruyor.</string>
+    <string name="whatsNewAndroid">Bilinen siteler artık site listesinde, kayıtlarda ve Takip et sayfasında harf yerine gerçek logolarıyla gösteriliyor.\nKoruma ekranındaki hızlı anahtarlar artık açıp kapattığında ne yaptıklarını söylüyor.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
     <string name="youAreIn">Buradasın</string>

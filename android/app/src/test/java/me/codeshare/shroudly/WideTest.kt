@@ -45,4 +45,10 @@ class WideTest {
         assertEquals(listOf("x.com"), hosts("tor"))
         assertEquals(listOf("wikipedia.org"), hosts("all", "wiki"))
     }
+
+    @Test fun aSwitchSaysWhatItDid() {
+        assertEquals("Ads are off" to null, ModeNotice.words("Ads are off", null))
+        assertEquals("On" to "What it does.", ModeNotice.words("On\nWhat it does.", null))
+        assertEquals("On" to "What it does. Later.", ModeNotice.words("On\nWhat it does.", "Later."))
+    }
 }
