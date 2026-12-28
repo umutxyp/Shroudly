@@ -524,7 +524,8 @@ function saveLogs() {
   const r = saveReport(text, dirs);
   if (!r.ok) { addLog('error', `Logs could not be saved: ${r.error}`); return { ok: false }; }
   // Shown in the file manager (on Linux never as a program of ours: reveal.js).
-  reveal(r.file).catch(() => {});
+  // After the answer: a file manager slow to open does not hold up "Saved".
+  setImmediate(() => reveal(r.file).catch(() => {}));
   return { ok: true, file: r.file, name: path.basename(r.file), folder: path.dirname(r.file) };
 }
 

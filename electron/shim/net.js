@@ -210,6 +210,10 @@ function pacRoom(job) {
   write(`=${v.slice(0, 4096)}`, () => exit(0));
 }
 
+/* The permission model's name: Node 20 (a distribution's own; the app carries
+ * Node 22) knows it as experimental. A Node with neither refuses to start, and
+ * the file is not run. */
+const PAC_LOCK = process.allowedNodeEnvironmentFlags.has('--permission') ? '--permission' : '--experimental-permission';
 const PAC_WAIT_MS = 6000;   // for the process as a whole, on a slow computer
 function pacAsk(job, room = pacRoom) {
   return new Promise((resolve, reject) => {
@@ -222,7 +226,7 @@ function pacAsk(job, room = pacRoom) {
       if (ok && out[0] === '=') resolve(out.slice(1)); else reject(new Error('the proxy file (PAC) could not be run'));
     };
     try {
-      child = spawn(process.execPath, ['--permission', '--disable-proto=delete', '--unhandled-rejections=none', '--max-old-space-size=64', '-'],
+      child = spawn(process.execPath, [PAC_LOCK, '--disable-proto=delete', '--unhandled-rejections=none', '--max-old-space-size=64', '-'],
         { env, stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true });
     } catch { done(false); return; }
     timer = setTimeout(() => done(false), PAC_WAIT_MS);
