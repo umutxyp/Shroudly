@@ -90,7 +90,7 @@ const load = (text) => pacFunction(`http://pac.test/${++n}`, async () => text);
   const named = await load('/* import this */ var important = "import.example.com"; function FindProxyForURL(u, h) { return dnsDomainIs(h, "import.example.com") && h === important && /^import/.test(h) ? "PROXY 10.1.1.1:3128" : "DIRECT"; }');
   t.ok(await named('http://import.example.com/', 'import.example.com') === 'PROXY 10.1.1.1:3128' && await named('http://export.example.com/', 'export.example.com') === 'DIRECT', 'a file with "import" in a name, a comment or a pattern works as written');
   // Where it runs: nothing of Node's is there, and nothing may be touched.
-  const room = String(pacRoom).replace('const own =', "const may = ['fs.read', 'fs.write', 'child', 'worker'].filter((x) => process.permission.has(x)); const envs = Object.keys(process.env).filter((k) => !/^(SystemRoot|LD_LIBRARY_PATH|__CF)/i.test(k)); const own =")
+  const room = String(pacRoom).replace('const own =', "const may = ['fs.read', 'fs.write', 'child', 'worker'].filter((x) => process.permission.has(x)); const envs = Object.keys(process.env); const own =")
     .replace('let v;', "let v; job = [JSON.stringify(JSON.stringify([may, envs, Function('return [typeof process, typeof require, typeof module, typeof fetch, typeof WebSocket, typeof Buffer].join()')()]))];");
   const [may, envs, has] = JSON.parse(await pacAsk(['1'], room));
   t.ok(may.length === 0 && envs.length === 0 && has === Array(6).fill('undefined').join(), `the process it runs in may touch no file and start nothing, and holds nothing of Node's (${[...may, ...envs].join() || 'no rights, no environment'}; ${has})`);

@@ -189,8 +189,9 @@ function asCode(x) {
  * promise that the log then looked at), so it no longer runs in Shroudly at
  * all. Each question is asked in a process of its own that has nothing: Node's
  * permission model gives it no files, no programs to start, no native code;
- * its environment is empty; and before the file is read, everything that is
- * not JavaScript's own (process, require, fetch) is taken out of its world.
+ * before the file is read its environment is emptied (Windows puts the user's
+ * name and folders into every new process) and everything that is not
+ * JavaScript's own (process, require, fetch) is taken out of its world.
  * There the file runs in a context as before, a second at most, and what
  * comes back is text. The word "import" is written with an escape: the same
  * in a name or a text, and never the keyword.
@@ -200,6 +201,7 @@ function pacRoom(job) {
   const { exit, stdout } = process;
   const write = stdout.write.bind(stdout);
   const ctx = createContext(Object.create(null), { codeGeneration: { strings: false, wasm: false }, microtaskMode: 'afterEvaluate' });
+  for (const k of Object.keys(process.env)) delete process.env[k];
   const own = new Set(runInContext('Object.getOwnPropertyNames(globalThis)', ctx));
   for (const k of Reflect.ownKeys(globalThis)) if (!own.has(k)) { try { delete globalThis[k]; } catch {} }
   let v;
