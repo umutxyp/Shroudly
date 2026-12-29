@@ -434,7 +434,7 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">保護：ダウンロードとアップロードの速度をリアルタイムで表示。\nTor：試せるブリッジが増えました。自動で更新される2つのリストから取得します。\nリキッドグラスが全員の最初の外観になりました。シンプルな方がよければ設定でオフに。オフのままになります。</string>
+    <string name="whatsNewAndroid">保護：ダウンロードとアップロードの速度をリアルタイムで表示。\nTor：試せるブリッジが増えました。自動で更新される3つのリストから取得します。\nリキッドグラスが全員の最初の外観になりました。シンプルな方がよければ設定でオフに。オフのままになります。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
     <string name="youAreIn">現在地</string>

@@ -6,8 +6,8 @@ import Foundation
  * fetched again every 24 hours while the last way out is on (the Mac), and
  * when the user presses Update in Settings. From
  * shroudly.codeshare.me/v1/bridges/store (the Tor Project's built-in ones,
- * this country's, and those two public collectors gather from
- * bridges.torproject.org and find reachable); the same sources directly
+ * this country's, and those three public collectors gather and find
+ * reachable; one checks from inside Russia, only its Tor bridges are taken); the same sources directly
  * when that server cannot be reached. Every line is checked for its form;
  * each Tor start takes a few of each kind at random (pick). The app fetches
  * them; the tunnel reads them when Tor starts.
@@ -17,11 +17,13 @@ enum BridgeStore {
     static let day: TimeInterval = 24 * 60 * 60
     static let server = URL(string: "https://shroudly.codeshare.me/v1/bridges/store")!
     static let moatBuiltin = URL(string: "https://bridges.torproject.org/moat/circumvention/builtin")!
+    // {kind}: obfs4, {KIND}: OBFS4.
     static let collectors = [
-        "https://raw.githubusercontent.com/scriptzteam/Tor-Bridges-Collector-v2/refs/heads/main/bridges/",
-        "https://raw.githubusercontent.com/center2055/OnionHop-Bridges-Collector/refs/heads/main/bridge/",
+        "https://raw.githubusercontent.com/scriptzteam/Tor-Bridges-Collector-v2/HEAD/bridges/{kind}_tested.txt",
+        "https://raw.githubusercontent.com/center2055/OnionHop-Bridges-Collector/HEAD/bridge/{kind}_tested.txt",
+        "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/HEAD/TOR-BRIDGES/TOR_BRIDGES_{KIND}.txt",
     ]
-    static let maxOf = ["webtunnel": 300, "obfs4": 400, "vanilla": 200, "snowflake": 8, "meek": 4]
+    static let maxOf = ["webtunnel": 300, "obfs4": 400, "vanilla": 300, "snowflake": 8, "meek": 4]
     static let pickOf = ["webtunnel": 8, "obfs4": 10, "vanilla": 6, "snowflake": 2, "meek": 1]
     private static let addr = #"(\d{1,3}(\.\d{1,3}){3}|\[[0-9a-fA-F:]+\]):\d{1,5}"#
 
@@ -131,7 +133,7 @@ enum BridgeStore {
             lists["meek", default: []] += (o["meek"] as? [String] ?? []) + (o["meek-azure"] as? [String] ?? [])
         }
         for c in collectors { for k in ["webtunnel", "obfs4", "vanilla"] {
-            if let u = URL(string: "\(c)\(k)_tested.txt"), let d = try? await get(u) {
+            if let u = URL(string: c.replacingOccurrences(of: "{kind}", with: k).replacingOccurrences(of: "{KIND}", with: k.uppercased())), let d = try? await get(u) {
                 lists[k, default: []] += String(decoding: d, as: UTF8.self).components(separatedBy: .newlines)
             }
         } }

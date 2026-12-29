@@ -434,7 +434,7 @@
     <string name="upload">अपलोड</string>
     <string name="uptime">सक्रिय समय</string>
     <string name="versionLabel">संस्करण {version}</string>
-    <string name="whatsNewAndroid">सुरक्षा: डाउनलोड और अपलोड की लाइव गति।\nTor: आज़माने के लिए और ब्रिज, दो सूचियों से जो खुद नई होती हैं।\nलिक्विड ग्लास अब सबके लिए शुरुआती रूप है। सादा पसंद है? सेटिंग्स में बंद करें, बंद ही रहेगा।</string>
+    <string name="whatsNewAndroid">सुरक्षा: डाउनलोड और अपलोड की लाइव गति।\nTor: आज़माने के लिए और ब्रिज, तीन सूचियों से जो खुद नई होती हैं।\nलिक्विड ग्लास अब सबके लिए शुरुआती रूप है। सादा पसंद है? सेटिंग्स में बंद करें, बंद ही रहेगा।</string>
     <string name="whatsNewOk">समझ गया</string>
     <string name="whatsNewTitle">{version} में नया क्या है</string>
     <string name="youAreIn">आप यहाँ हैं</string>

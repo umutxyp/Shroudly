@@ -21,8 +21,8 @@ import javax.net.ssl.SSLSocketFactory
  * Tor bridges kept in the app's files, fetched again every 24 hours while
  * the last way out is on, and when the user presses Update (Settings). From
  * shroudly.codeshare.me/v1/bridges/store (the Tor Project's built-in ones,
- * this country's, and those two public collectors gather from
- * bridges.torproject.org and find reachable); the same sources directly
+ * this country's, and those three public collectors gather and find
+ * reachable; one checks from inside Russia, only its Tor bridges are taken); the same sources directly
  * when that server cannot be reached. Through the engine while protection
  * is on, straight out while it is off. Every line is checked for its form;
  * each Tor start takes a few of each kind at random (pick).
@@ -32,11 +32,13 @@ object BridgeStore {
     const val DAY_MS = 24 * 60 * 60 * 1000L
     const val SERVER = "https://shroudly.codeshare.me/v1/bridges/store"
     private const val MOAT_BUILTIN = "https://bridges.torproject.org/moat/circumvention/builtin"
+    // {kind}: obfs4, {KIND}: OBFS4.
     private val COLLECTORS = listOf(
-        "https://raw.githubusercontent.com/scriptzteam/Tor-Bridges-Collector-v2/refs/heads/main/bridges/",
-        "https://raw.githubusercontent.com/center2055/OnionHop-Bridges-Collector/refs/heads/main/bridge/",
+        "https://raw.githubusercontent.com/scriptzteam/Tor-Bridges-Collector-v2/HEAD/bridges/{kind}_tested.txt",
+        "https://raw.githubusercontent.com/center2055/OnionHop-Bridges-Collector/HEAD/bridge/{kind}_tested.txt",
+        "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/HEAD/TOR-BRIDGES/TOR_BRIDGES_{KIND}.txt",
     )
-    private val MAX = mapOf("webtunnel" to 300, "obfs4" to 400, "vanilla" to 200, "snowflake" to 8, "meek" to 4)
+    private val MAX = mapOf("webtunnel" to 300, "obfs4" to 400, "vanilla" to 300, "snowflake" to 8, "meek" to 4)
     val PICK = mapOf("webtunnel" to 8, "obfs4" to 10, "vanilla" to 6, "snowflake" to 2, "meek" to 1)
     private const val FILE = "bridge-store.json"
     private const val MAX_BODY = 2 shl 20
@@ -179,7 +181,7 @@ object BridgeStore {
             add("obfs4", arr("obfs4")); add("snowflake", arr("snowflake")); add("meek", arr("meek") + arr("meek-azure"))
         } catch (_: Exception) {}
         for (c in COLLECTORS) for (k in listOf("webtunnel", "obfs4", "vanilla")) {
-            try { add(k, get("$c${k}_tested.txt").split(Regex("\\r?\\n"))) } catch (_: Exception) {}
+            try { add(k, get(c.replace("{kind}", k).replace("{KIND}", k.uppercase(java.util.Locale.ROOT))).split(Regex("\\r?\\n"))) } catch (_: Exception) {}
         }
         return clean(lists)
     }

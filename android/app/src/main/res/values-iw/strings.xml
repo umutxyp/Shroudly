@@ -434,7 +434,7 @@
     <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
-    <string name="whatsNewAndroid">הגנה: מהירות הורדה והעלאה בזמן אמת.\nTor: יותר גשרים לנסות, משתי רשימות שמתחדשות מעצמן.\nאפקט הזכוכית הוא עכשיו המראה ההתחלתי לכולם. מעדיפים את הפשוט? כבו בהגדרות, והוא יישאר כבוי.</string>
+    <string name="whatsNewAndroid">הגנה: מהירות הורדה והעלאה בזמן אמת.\nTor: יותר גשרים לנסות, משלוש רשימות שמתחדשות מעצמן.\nאפקט הזכוכית הוא עכשיו המראה ההתחלתי לכולם. מעדיפים את הפשוט? כבו בהגדרות, והוא יישאר כבוי.</string>
     <string name="whatsNewOk">הבנתי</string>
     <string name="whatsNewTitle">מה חדש בגרסה {version}</string>
     <string name="youAreIn">אתה כאן</string>

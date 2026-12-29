@@ -434,7 +434,7 @@
     <string name="upload">Жөнөтүү</string>
     <string name="uptime">Иштөө убактысы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="whatsNewAndroid">Коргоо: жүктөө жана жөнөтүү ылдамдыгы түз убакытта.\nTor: көбүрөөк көпүрө, өзү жаңырып турган эки тизмеден.\n«Суюк айнек» эми баарында баштапкы көрүнүш. Жөнөкөйү жагабы? Жөндөөлөрдөн өчүрүңүз, ошол бойдон калат.</string>
+    <string name="whatsNewAndroid">Коргоо: жүктөө жана жөнөтүү ылдамдыгы түз убакытта.\nTor: көбүрөөк көпүрө, өзү жаңырып турган үч тизмеден.\n«Суюк айнек» эми баарында баштапкы көрүнүш. Жөнөкөйү жагабы? Жөндөөлөрдөн өчүрүңүз, ошол бойдон калат.</string>
     <string name="whatsNewOk">Түшүнүктүү</string>
     <string name="whatsNewTitle">{version} версиясындагы жаңылыктар</string>
     <string name="youAreIn">Сиз ушул жердесиз</string>

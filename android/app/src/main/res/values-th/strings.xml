@@ -434,7 +434,7 @@
     <string name="upload">อัปโหลด</string>
     <string name="uptime">เวลาทำงาน</string>
     <string name="versionLabel">เวอร์ชัน {version}</string>
-    <string name="whatsNewAndroid">การป้องกัน: ความเร็วดาวน์โหลดและอัปโหลดแบบสด\nTor: มีบริดจ์ให้ลองมากขึ้น จากสองรายการที่อัปเดตเอง\nเอฟเฟกต์กระจกเป็นรูปลักษณ์เริ่มต้นของทุกคนแล้ว ชอบแบบเรียบกว่าไหม ปิดได้ในการตั้งค่า แล้วจะปิดอยู่อย่างนั้น</string>
+    <string name="whatsNewAndroid">การป้องกัน: ความเร็วดาวน์โหลดและอัปโหลดแบบสด\nTor: มีบริดจ์ให้ลองมากขึ้น จากสามรายการที่อัปเดตเอง\nเอฟเฟกต์กระจกเป็นรูปลักษณ์เริ่มต้นของทุกคนแล้ว ชอบแบบเรียบกว่าไหม ปิดได้ในการตั้งค่า แล้วจะปิดอยู่อย่างนั้น</string>
     <string name="whatsNewOk">เข้าใจแล้ว</string>
     <string name="whatsNewTitle">มีอะไรใหม่ใน {version}</string>
     <string name="youAreIn">คุณอยู่ที่นี่</string>

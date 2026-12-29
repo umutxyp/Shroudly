@@ -434,7 +434,7 @@
     <string name="upload">Enviado</string>
     <string name="uptime">Tempo ativo</string>
     <string name="versionLabel">Versão {version}</string>
-    <string name="whatsNewAndroid">Proteção: velocidade de download e upload ao vivo.\nTor: mais pontes para tentar, de duas listas que se renovam sozinhas.\nO vidro líquido agora é a aparência inicial de todos. Prefere a simples? Desative nos Ajustes e ela fica assim.</string>
+    <string name="whatsNewAndroid">Proteção: velocidade de download e upload ao vivo.\nTor: mais pontes para tentar, de três listas que se renovam sozinhas.\nO vidro líquido agora é a aparência inicial de todos. Prefere a simples? Desative nos Ajustes e ela fica assim.</string>
     <string name="whatsNewOk">Entendi</string>
     <string name="whatsNewTitle">Novidades da {version}</string>
     <string name="youAreIn">Você está aqui</string>
