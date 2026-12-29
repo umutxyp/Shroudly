@@ -434,7 +434,7 @@
     <string name="upload">Envoi</string>
     <string name="uptime">Durée d’activité</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Le verre liquide est désormais l\'apparence de départ pour tous. Vous préférez l\'aspect simple ? Désactivez-le dans les réglages, il le reste.</string>
+    <string name="whatsNewAndroid">Protection: vitesse de téléchargement et d’envoi en direct.\nTor: plus de ponts à essayer, issus de trois listes qui se renouvellent seules.\nLe verre liquide est désormais l\'apparence de départ pour tous. Vous préférez l\'aspect simple ? Désactivez-le dans les réglages, il le reste.</string>
     <string name="whatsNewOk">Compris</string>
     <string name="whatsNewTitle">Nouveautés de la {version}</string>
     <string name="youAreIn">Vous êtes ici</string>

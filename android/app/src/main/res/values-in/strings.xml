@@ -434,7 +434,7 @@
     <string name="upload">Unggah</string>
     <string name="uptime">Waktu aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Kaca cair kini menjadi tampilan awal untuk semua. Lebih suka yang polos? Matikan di Pengaturan, dan tetap mati.</string>
+    <string name="whatsNewAndroid">Perlindungan: kecepatan unduh dan unggah langsung.\nTor: lebih banyak jembatan untuk dicoba, dari tiga daftar yang memperbarui diri.\nKaca cair kini menjadi tampilan awal untuk semua. Lebih suka yang polos? Matikan di Pengaturan, dan tetap mati.</string>
     <string name="whatsNewOk">Mengerti</string>
     <string name="whatsNewTitle">Yang baru di {version}</string>
     <string name="youAreIn">Anda di sini</string>

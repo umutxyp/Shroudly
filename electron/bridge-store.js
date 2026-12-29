@@ -6,8 +6,9 @@
  * censor blocks; these are hundreds, renewed every day:
  *
  *   shroudly.codeshare.me/v1/bridges/store   the Tor Project's built-in ones,
- *        this country's (Moat), and those a public collector gathers from
- *        bridges.torproject.org and finds reachable; renewed there hourly
+ *        this country's (Moat), and those three public collectors gather
+ *        and find reachable (one checks from inside Russia; of its files only
+ *        the Tor bridges are taken); renewed there hourly
  *   and, when that server cannot be reached, the same sources directly.
  *
  * Every line is checked for its form before it is kept (line()); a bridge
@@ -22,8 +23,13 @@ const KINDS = ['webtunnel', 'obfs4', 'vanilla', 'snowflake', 'meek'];
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SERVER = 'https://shroudly.codeshare.me/v1/bridges/store';
 const MOAT_BUILTIN = 'https://bridges.torproject.org/moat/circumvention/builtin';
-const COLLECTOR = 'https://raw.githubusercontent.com/scriptzteam/Tor-Bridges-Collector-v2/refs/heads/main/bridges/';
-const MAX = { webtunnel: 200, obfs4: 300, vanilla: 120, snowflake: 8, meek: 4 };
+// {kind}: obfs4, {KIND}: OBFS4.
+const COLLECTORS = [
+  'https://raw.githubusercontent.com/scriptzteam/Tor-Bridges-Collector-v2/HEAD/bridges/{kind}_tested.txt',
+  'https://raw.githubusercontent.com/center2055/OnionHop-Bridges-Collector/HEAD/bridge/{kind}_tested.txt',
+  'https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/HEAD/TOR-BRIDGES/TOR_BRIDGES_{KIND}.txt',
+];
+const MAX = { webtunnel: 300, obfs4: 400, vanilla: 300, snowflake: 8, meek: 4 };
 // How many of each kind one Tor start is given.
 const PICK = { webtunnel: 8, obfs4: 10, vanilla: 6, snowflake: 2, meek: 1 };
 
@@ -144,8 +150,8 @@ class BridgeStore {
         const j = JSON.parse(t);
         add('obfs4', j.obfs4); add('snowflake', j.snowflake); add('meek', [...(j.meek || []), ...(j['meek-azure'] || [])]);
       }),
-      ...['webtunnel', 'obfs4', 'vanilla'].map((k) => this.get(`${COLLECTOR}${k}_tested.txt`, { timeout: 20000 })
-        .then((t) => add(k, String(t).split(/\r?\n/)))),
+      ...COLLECTORS.flatMap((c) => ['webtunnel', 'obfs4', 'vanilla'].map((k) => this.get(c.replace('{kind}', k).replace('{KIND}', k.toUpperCase()), { timeout: 20000 })
+        .then((t) => add(k, String(t).split(/\r?\n/))))),
     ]);
     return clean(lists);
   }
@@ -159,7 +165,7 @@ class BridgeStore {
       let from = 'Shroudly\'s server';
       try { got = await this._fromServer(); } catch { got = {}; }
       if (!Object.keys(got).length) {
-        from = 'the Tor Project and the bridge collector';
+        from = 'the Tor Project and the bridge collectors';
         try { got = await this._direct(); } catch { got = {}; }
       }
       if (Object.keys(got).length) {

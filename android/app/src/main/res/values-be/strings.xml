@@ -434,7 +434,7 @@
     <string name="upload">Запампоўка</string>
     <string name="uptime">Час працы</string>
     <string name="versionLabel">Версія {version}</string>
-    <string name="whatsNewAndroid">«Вадкае шкло» цяпер уключана ва ўсіх ад пачатку. Больш падабаецца просты выгляд? Выключыце ў наладах, і ён застанецца.</string>
+    <string name="whatsNewAndroid">Абарона: хуткасць спампоўвання і запампоўвання ў рэальным часе.\nTor: больш мастоў на выбар, з трох спісаў, якія абнаўляюцца самі.\n«Вадкае шкло» цяпер уключана ва ўсіх ад пачатку. Больш падабаецца просты выгляд? Выключыце ў наладах, і ён застанецца.</string>
     <string name="whatsNewOk">Зразумела</string>
     <string name="whatsNewTitle">Што новага ў {version}</string>
     <string name="youAreIn">Вы тут</string>

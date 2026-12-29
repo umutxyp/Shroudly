@@ -434,7 +434,7 @@
     <string name="upload">الرفع</string>
     <string name="uptime">مدة التشغيل</string>
     <string name="versionLabel">الإصدار {version}</string>
-    <string name="whatsNewAndroid">الزجاج السائل هو الآن المظهر الذي يبدأ به الجميع. تفضّل المظهر البسيط؟ أوقفه من الإعدادات ويبقى متوقفًا.</string>
+    <string name="whatsNewAndroid">الحماية: سرعة التنزيل والرفع مباشرةً.\nTor: جسور أكثر للتجربة، من ثلاث قوائم تتجدد تلقائيًا.\nالزجاج السائل هو الآن المظهر الذي يبدأ به الجميع. تفضّل المظهر البسيط؟ أوقفه من الإعدادات ويبقى متوقفًا.</string>
     <string name="whatsNewOk">حسنًا</string>
     <string name="whatsNewTitle">الجديد في {version}</string>
     <string name="youAreIn">أنت هنا</string>

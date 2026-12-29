@@ -1002,6 +1002,10 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .pm-state[data-look='on'] { background: var(--ok-soft); }
 .pm-state[data-look='warn'], .pm-state[data-look='off'] { background: var(--warn-soft); }
 .pm-tiles { display: flex; gap: 8px; padding: 12px 8px; border-top: 1px solid var(--line); }
+/* The speeds under them, one on each side of the middle: a number that grows moves nothing else. */
+.pm-speed { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 0 8px 12px; font-size: 13px; font-weight: 500; color: var(--text); }
+.pm-speed > span { min-width: 0; display: flex; align-items: center; gap: 4px; }
+.pm-speed > span:first-child { justify-content: flex-end; }
 .pm-detail { padding: 10px 14px 12px; border-top: 1px solid var(--line); text-align: center; display: flex; flex-direction: column; gap: 6px; }
 .pp-detail [data-proxy-only], .pm-detail [data-proxy-only] { align-items: center; }
 .pm-notices { display: flex; flex-direction: column; gap: 10px; }
@@ -1089,6 +1093,6 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 
 /* Right-to-left: a value reads in its own direction ("284 MB" stays as it is,
    an Arabic duration stays right-to-left). */
-.pp-strip .num, .pm-tiles .num, .site-row .num, .routes-grid .num { unicode-bidi: plaintext; }
+.pp-strip .num, .pm-tiles .num, .pm-speed .num, .site-row .num, .routes-grid .num { unicode-bidi: plaintext; }
 /* A short window: tighter, so the status and the button stay on screen. */
-@media (max-height: 600px) { .pm { gap: 8px; padding-top: 8px; } .pm-state { padding: 8px; } .pm-tiles { padding: 8px; } .pm-card { padding: 12px; gap: 10px; } }
+@media (max-height: 600px) { .pm { gap: 8px; padding-top: 8px; } .pm-state { padding: 8px; } .pm-tiles { padding: 8px; } .pm-speed { padding-bottom: 8px; } .pm-card { padding: 12px; gap: 10px; } }

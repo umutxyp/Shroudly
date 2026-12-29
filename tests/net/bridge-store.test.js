@@ -3,7 +3,7 @@
 /* The Tor bridge store (electron/bridge-store.js): hundreds of bridges kept
  * on disk, renewed every 24 hours or by Update, a few of each kind given to
  * each Tor start before the bundle's. Shroudly's server first; the Tor
- * Project and the collector directly when it cannot be reached. */
+ * Project and the collectors directly when it cannot be reached. */
 
 const fs = require('fs');
 const os = require('os');
@@ -60,6 +60,10 @@ t.ok(!sf.includes(plain(3)), 'the Snowflake stage stays Snowflake alone');
         return JSON.stringify({ country: 'RU', at: 1, bridges: { obfs4: [obfs(1), 'junk'], webtunnel: [web(1)], vanilla: [plain(1)] } });
       }
       if (/moat\/circumvention\/builtin$/.test(url)) return JSON.stringify({ obfs4: [obfs(5)], snowflake: ['snowflake 192.0.2.4:80 Y'], meek: ['meek_lite 192.0.2.20:80 url=https://a front=b'] });
+      if (/OnionHop.*obfs4_tested\.txt$/.test(url)) return `${obfs(7)}\n${obfs(8)}\n`;
+      if (/OnionHop/.test(url)) throw new Error('gone');
+      if (/TOR_BRIDGES_OBFS4\.txt$/.test(url)) return `# profile-title: x\n# visit: www.example.com\n\n${obfs(9)}\n`;
+      if (/TOR_BRIDGES_(WEBTUNNEL|VANILLA)\.txt$/.test(url)) return '# nothing today\n';
       if (/obfs4_tested\.txt$/.test(url)) return `${obfs(6)}\n${obfs(7)}\n`;
       if (/webtunnel_tested\.txt$/.test(url)) return `${web(6)}\n`;
       if (/vanilla_tested\.txt$/.test(url)) return `${plain(6)}\n\n`;
@@ -83,14 +87,14 @@ t.ok(!sf.includes(plain(3)), 'the Snowflake stage stays Snowflake alone');
     serverUp = false;
     asked.length = 0;
     const i2 = await s.update();
-    t.ok(i2.counts.obfs4 === 3 && i2.counts.snowflake === 1 && i2.counts.meek === 1 && i2.counts.webtunnel === 1 && i2.counts.vanilla === 1,
-      `without the server: the Tor Project's built-in ones and the collector's (${JSON.stringify(i2.counts)})`);
+    t.ok(i2.counts.obfs4 === 5 && i2.counts.snowflake === 1 && i2.counts.meek === 1 && i2.counts.webtunnel === 1 && i2.counts.vanilla === 1,
+      `without the server: the Tor Project's built-in ones and every collector's, a bridge two have once, comments left out, a list that is gone in no one's way (${JSON.stringify(i2.counts)})`);
     t.ok(asked.some((a) => a.startsWith('POST ') && /builtin/.test(a)), 'Moat is asked with a POST');
 
     // Nothing anywhere: the last ones are kept, the error said.
     const dead = new BridgeStore({ dir, get: async () => { throw new Error('offline'); }, now: () => now });
     const i3 = await dead.update();
-    t.ok(i3.error === 'unreachable' && i3.counts.obfs4 === 3, 'offline: the error is said, the last bridges stay');
+    t.ok(i3.error === 'unreachable' && i3.counts.obfs4 === 5, 'offline: the error is said, the last bridges stay');
 
     // One fetch at a time.
     let calls = 0;

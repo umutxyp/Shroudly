@@ -434,7 +434,7 @@
     <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Suyuq shisha endi hammada boshlangʻich koʻrinish. Oddiysi yoqadimi? Sozlamalardan oʻchiring, shunday qoladi.</string>
+    <string name="whatsNewAndroid">Himoya: yuklab olish va yuklash tezligi jonli.\nTor: sinash uchun ko‘proq ko‘prik, o‘zi yangilanadigan uchta ro‘yxatdan.\nSuyuq shisha endi hammada boshlangʻich koʻrinish. Oddiysi yoqadimi? Sozlamalardan oʻchiring, shunday qoladi.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
     <string name="youAreIn">Siz shu yerdasiz</string>

@@ -274,6 +274,15 @@ if (!app.requestSingleInstanceLock()) {
 // comes): nothing to show. Any other second start brings the window up.
 app.on('second-instance', (e, argv) => {
   if (Array.isArray(argv) && argv.includes(AUTOSTART_ARG)) return;
+  // The desktop shell's own test (tests/e2e/tauri.test.js) hides the icon,
+  // restarts and quits through a second start; only a copy it started listens.
+  const asked = process.env.SHROUDLY_E2E === '1' && Array.isArray(argv) && (argv.find((a) => a.startsWith('--e2e=')) || '').slice(6);
+  if (asked) {
+    if (asked === 'tray-off' || asked === 'tray-on') setTrayIcon(asked === 'tray-on');
+    else if (asked === 'restart') { app.relaunch({ args: Launch.relaunchArgs(process.argv) }); shutdownAndQuit(); }
+    else if (asked === 'quit') shutdownAndQuit();
+    return;
+  }
   showWindow();
 });
 

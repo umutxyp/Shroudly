@@ -434,7 +434,7 @@
     <string name="upload">Ирсол</string>
     <string name="uptime">Вақти кор</string>
     <string name="versionLabel">Версияи {version}</string>
-    <string name="whatsNewAndroid">«Шишаи моеъ» акнун намуди аввалаи ҳама аст. Намуди сода маъқул аст? Дар танзимот хомӯш кунед, ҳамон тавр мемонад.</string>
+    <string name="whatsNewAndroid">Ҳимоя: суръати боргирӣ ва фиристодан дар вақти воқеӣ.\nTor: пулҳои бештар, аз се рӯйхате, ки худашон нав мешаванд.\n«Шишаи моеъ» акнун намуди аввалаи ҳама аст. Намуди сода маъқул аст? Дар танзимот хомӯш кунед, ҳамон тавр мемонад.</string>
     <string name="whatsNewOk">Фаҳмо</string>
     <string name="whatsNewTitle">Навигариҳои {version}</string>
     <string name="youAreIn">Шумо дар ин ҷоед</string>
