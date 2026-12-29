@@ -559,13 +559,16 @@ void appof_whose(const app_flow *f, int n, const char *key, uint8_t *mine) {
 }
 
 #if defined(APPOF_SYSTEM)
-/* A program's place in the list, made if missing. Under the lock. */
-static int seen_at(const char *key, const char *name) {
+/* A program's place in the list, made if missing; -1 when every place is
+ * held by a program seen since "since" (one with an open connection: its
+ * number is kept with that connection, conns.c). Under the lock. */
+static int seen_at(const char *key, const char *name, uint64_t since) {
   int old = 0;
   for (int i = 0; i < APPOF_MAX; i++) {
     if (g_seen[i].key[0] && !strcmp(g_seen[i].key, key)) { old = i; goto have; }
     if (g_seen[i].last < g_seen[old].last) old = i;
   }
+  if (g_seen[old].key[0] && g_seen[old].last >= since) return -1;
   memset(&g_seen[old], 0, sizeof(g_seen[old]));
   snprintf(g_seen[old].key, APPOF_KEY, "%s", key);
   snprintf(g_seen[old].name, APPOF_KEY, "%s", name[0] ? name : key);
@@ -596,7 +599,12 @@ void appof_emit(const app_flow *f, int *app, int n) {
   int *at = (int *)malloc(((size_t)n + 1) * sizeof(int));
   app_flow *g = (app_flow *)malloc(((size_t)n + 1) * sizeof(app_flow));
   long *pid = (long *)calloc((size_t)n + 1, sizeof(long));
+  uint64_t since = now_ms();
   if (at && g && pid) {
+    /* Those with an open connection first: none of them gives up its place. */
+    mutex_lock(&g_mx);
+    for (int i = 0; i < n; i++) if (app[i] > 0) g_seen[app[i] - 1].last = since;
+    mutex_unlock(&g_mx);
     for (int i = 0; i < n; i++) if (app[i] == 0) { if (f[i].set) { at[todo] = i; g[todo++] = f[i]; } else app[i] = -1; }
     if (todo) find_pids(g, todo, pid);
     for (int k = 0; k < todo; k++) {
@@ -606,7 +614,8 @@ void appof_emit(const app_flow *f, int *app, int n) {
       char key[APPOF_KEY], name[APPOF_KEY];
       if (program(pid[k], key, name, 1) != 0) { app[at[k]] = -1; continue; }
       mutex_lock(&g_mx);
-      app[at[k]] = seen_at(key, name) + 1;
+      int s = seen_at(key, name, since);
+      app[at[k]] = s < 0 ? -1 : s + 1;
       mutex_unlock(&g_mx);
     }
   }

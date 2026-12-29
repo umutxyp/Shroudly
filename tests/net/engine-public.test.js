@@ -84,6 +84,41 @@ const reach = async (P, host, port, o) => {
     eng.stop(); proxy.close(); stub.close(); fs.rmSync(path.dirname(file), { recursive: true, force: true });
   }
 
+  // The last way out (--fallback-file): running, it is not handed such a
+  // request; not running, it is not asked for because of one, and nothing is
+  // tried again behind it later.
+  {
+    const asked = [];
+    const proxy = net.createServer((c) => {
+      let st = 0; c.on('error', () => {});
+      c.on('data', (d) => {
+        if (st === 0) { c.write(Buffer.from([5, 0])); st = 1; } else if (st === 1) { asked.push(d[3] === 3 ? d.subarray(5, 5 + d[4]).toString() : d[3] === 1 ? [...d.subarray(4, 8)].join('.') : d.subarray(4, 20).toString('hex')); c.write(Buffer.from([5, 0, 0, 1, 0, 0, 0, 0, 0, 0])); st = 2; } else c.end('far');
+      });
+    });
+    const pp = await listen(proxy);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-fb-'));
+    const stub = await H.dnsStub({ 'here.example': { A: ['127.0.0.1'] }, 'nat64.example': { AAAA: ['64:ff9b::7f00:1'] } });
+    const no = ['here.example', 'nat64.example', '100.64.0.1', '198.18.0.1', '::ffff:127.0.0.1', '64:ff9b::7f00:1', '2002:7f00:1::'];
+    const run = async (to) => {
+      const P = await H.freePort();
+      const f = path.join(dir, `fb-${to}`);
+      fs.writeFileSync(f, `socks5://127.0.0.1:${to}\n`, { mode: 0o600 });
+      const eng = await H.startEngine(P, ['--auto', '--fallback-file', f, '--doh', '--doh-port', String(stub.port), '--dns-strict']);
+      const back = await Promise.all(no.map((h) => reach(P, h, port, { publicOnly: true })));
+      return { P, eng, back };
+    };
+    let e = await run(pp);
+    t.ok(e.back.every((x) => x !== 'far' && x !== 'mine') && asked.length === 0, `the last way out running: nothing of a network is handed to it for someone else (${asked.join() || 'none asked for'})`);
+    e.eng.stop();
+    const gone = await H.freePort();
+    conns = 0;
+    e = await run(gone);
+    await H.sleep(11500);
+    const said = no.filter((h) => e.eng.out.split('\n').some((l) => l.includes('"type":"fallback"') && l.includes(`"${h}"`)));
+    t.ok(said.length === 0 && conns === 0, `... not running: not asked for because of them, and none tried again later (${said.join() || 'none said'}, ${conns} connections)`);
+    e.eng.stop(); proxy.close(); stub.close(); fs.rmSync(dir, { recursive: true, force: true });
+  }
+
   // Names that are none.
   {
     const P = await H.freePort();

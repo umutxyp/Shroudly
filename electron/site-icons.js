@@ -192,12 +192,14 @@ class SiteIcons {
     const port = this.opts.getSocksPort();
     if (!port) return Promise.reject(new Error('off'));
     return new Promise((resolve, reject) => {
-      let done = false; let raw = null; let sock = null;
+      let done = false; let raw = null; let sock = null; let from = null;
       const finish = (err, val) => {
         if (done) return;
         done = true;
         clearTimeout(timer);
         try { if (sock) sock.destroy(); else if (raw) raw.destroy(); } catch {}
+        // What came packed is not unpacked any further: 10 KB of it can be 10 MB.
+        try { if (from) from.destroy(); } catch {}
         if (err) reject(err); else resolve(val);
       };
       const timer = setTimeout(() => finish(new Error('timed out')), TIMEOUT_MS);
@@ -211,7 +213,7 @@ class SiteIcons {
           const head = { status: res.statusCode, type: String(res.headers['content-type'] || ''), location: res.headers.location };
           if (res.statusCode !== 200) { finish(null, { ...head, body: Buffer.alloc(0) }); return; }
           const gz = /gzip/i.test(String(res.headers['content-encoding'] || ''));
-          const from = gz ? res.pipe(zlib.createGunzip()) : res;
+          from = gz ? res.pipe(zlib.createGunzip()) : res;
           const chunks = []; let size = 0;
           const give = () => finish(null, { ...head, body: Buffer.concat(chunks).subarray(0, max) });
           from.on('data', (c) => {

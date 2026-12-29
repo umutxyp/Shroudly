@@ -6024,6 +6024,15 @@ static int public_target(const char *host, uint16_t port, char *at, size_t cap) 
   return inet_ntop(ss.ss_family, ss.ss_family == AF_INET ? (void *)&a4->sin_addr : (void *)&a6->sin6_addr, at, (socklen_t)cap) ? 0 : -1;
 }
 
+/* The same for the last way out: whether it may be given host for this
+ * connection. By its name then (a name's address here may be the network's
+ * false one, which is why it goes there); Tor itself connects to no private
+ * address. */
+static int public_may(const socks_req *rq, const char *host) {
+  char at[INET6_ADDRSTRLEN];
+  return !rq->public_only || public_target(host, rq->port, at, sizeof(at)) == 0;
+}
+
 static void via_upstream(sock_t client, socks_req *rq, uint8_t *first) {
   const char *target = rq->host;
   char at[INET6_ADDRSTRLEN];
@@ -6120,6 +6129,7 @@ typedef struct {
   int flen;
   uint32_t tried;       /* techniques the ladder itself tried */
   int from;             /* the first it did not get to */
+  int pub;              /* asked for by someone else: held to t_public here too */
   int slot;
 } bg_job;
 static struct { char host[256]; } g_bg[BG_MAX];
@@ -6150,6 +6160,7 @@ static int bg_try(const bg_job *j, const proto_info *pi, int c, int *fam) {
 
 static void *bg_thread(void *arg) {
   bg_job *j = (bg_job *)arg;
+  t_public = j->pub;
   proto_info pi;
   memset(&pi, 0, sizeof(pi));
   if (j->first) proto_inspect(j->first, (size_t)j->flen, &pi);
@@ -6239,7 +6250,7 @@ static void bg_start(const char *fbkey, const char *key, const char *dial_host, 
   snprintf(j->fbkey, sizeof(j->fbkey), "%s", fbkey);
   snprintf(j->key, sizeof(j->key), "%s", key && key[0] ? key : fbkey);
   snprintf(j->dial_host, sizeof(j->dial_host), "%s", dial_host);
-  j->port = port; j->doh = doh; j->tried = tried; j->from = from < 0 ? 0 : from; j->ask = ask;
+  j->port = port; j->doh = doh; j->tried = tried; j->from = from < 0 ? 0 : from; j->ask = ask; j->pub = t_public;
   j->gen = atomic_load(&g_generation);
   j->slot = -1;
   mutex_lock(&g_bg_mx);
@@ -6398,7 +6409,7 @@ static void fallback_tell(const char *host) {
 static int via_fallback_for(sock_t client, socks_req *rq, const char *again, int app) {
   /* The last way out has not reached this name lately: the usual way at
    * once, instead of waiting out its 45 s again (fbmiss). */
-  if (fbmiss_skip(rq->host)) return -1;
+  if (fbmiss_skip(rq->host) || !public_may(rq, rq->host)) return -1;
   proxy_ref x = fallback_ref();
   t_proxy_greeted = 0; t_proxy_gone = 0; t_proxy_said = 0;
   uint64_t asked_at = now_ms();
@@ -6978,7 +6989,7 @@ static int handle_one(sock_t client) {
      * the last way out, where there is one. Not for a name encrypted DNS
      * says does not exist: Tor cannot reach it either, and would only be
      * started for nothing. */
-    if (up == SOCK_INVALID && !rq.blockpage && fallback_ok(rq.host) && !(di.resolved == 0 && doh_no_such_name(rq.host))) {
+    if (up == SOCK_INVALID && !rq.blockpage && fallback_ok(rq.host) && !(di.resolved == 0 && doh_no_such_name(rq.host)) && public_may(&rq, rq.host)) {
       if (fallback_alive()) { if (via_fallback(client, &rq, rq.host) == 0) goto done; }
       /* Not running: asked for only if the name stays out of reach (BG_ASK_MS). */
       else bg_start(rq.host, rq.host, rq.host, rq.port, g_cfg.use_doh, NULL, 0, 0, 0, 1);
@@ -7498,7 +7509,7 @@ static int handle_one(sock_t client) {
    * ladder carries on down the list. */
   if (gave_up && hand_over && rlen == 0 && flen > 0) {
     const char *target = (ip_literal(rq.host) && cut_key[0]) ? cut_key : rq.host;
-    if (fallback_ok(rq.host) && fallback_ok(target)) {
+    if (fallback_ok(rq.host) && fallback_ok(target) && public_may(&rq, target)) {
       proxy_ref x = fallback_ref();
       sock_t fb = proxy_open(&x, target, rq.port);
       if (fb != SOCK_INVALID && sock_send_all(fb, first, (size_t)flen, 0) == 0) {
