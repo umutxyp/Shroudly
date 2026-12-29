@@ -1128,6 +1128,7 @@ open class MainActivity : Activity() {
             statsHint.visibility = if (off) View.VISIBLE else View.GONE
         }
         renderWide(on && !problem)
+        renderSpeed()
     }
 
     /* ── a tablet's Protection page (Wide) ─────────────────────────────── */
@@ -1274,6 +1275,27 @@ open class MainActivity : Activity() {
         tileValues[0]?.show(NumberFormat.getIntegerInstance(loc).format(Protection.openedCount))
         tileValues[1]?.show(if (Protection.startedAt > 0) Format.spoken(SystemClock.elapsedRealtime() - Protection.startedAt, loc) else "–")
         tileValues[2]?.show(Format.bytes((s?.bytesUp ?: 0L) + (s?.bytesDown ?: 0L), loc))
+    }
+
+    /* Under them how fast it goes now, as Stats says it (the wide page has
+     * it in its strip). Each arrow is part of its text: beside the number
+     * however wide the half it stands in. */
+    private fun renderSpeed() {
+        val box = findViewById<View>(R.id.homeSpeed)
+        box.visibility = findViewById<View>(R.id.homeTiles).visibility
+        if (box.visibility != View.VISIBLE) return
+        fun put(id: Int, arrow: String, color: Int, name: Int, rate: CharSequence) {
+            val v = findViewById<TextView>(id)
+            // (Isolated, left to right: the arrow stays before "1.2 MB/s" in every language.)
+            val s = "\u2066$arrow $rate\u2069"
+            if (v.text.toString() == s) return
+            v.text = android.text.SpannableString(s).apply {
+                setSpan(android.text.style.ForegroundColorSpan(color), 1, 1 + arrow.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            v.contentDescription = "${getString(name)}: $rate"
+        }
+        put(R.id.homeDown, "↓", Accent.color(this, R.attr.accentLight), R.string.download, rateDown.text)
+        put(R.id.homeUp, "↑", getColor(R.color.ok), R.string.upload, rateUp.text)
     }
 
     /* The network on top of the page: Wi-Fi, mobile data or wired. */

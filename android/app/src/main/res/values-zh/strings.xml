@@ -434,7 +434,7 @@
     <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">液态玻璃现在是所有人的初始外观。更喜欢简洁样式？在设置中关闭即可，并会保持关闭。</string>
+    <string name="whatsNewAndroid">保护：实时显示下载和上传速度。\nTor：可尝试的网桥更多，来自两个自动更新的列表。\n液态玻璃现在是所有人的初始外观。更喜欢简洁样式？在设置中关闭即可，并会保持关闭。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
     <string name="youAreIn">你在这里</string>

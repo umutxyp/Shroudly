@@ -412,6 +412,8 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
               <span className="min-w-0 wrap-anywhere">{stateTitle}</span>
             </p>
             {working ? (
+              /* (Not read out by itself: the numbers move every second.) */
+              <div aria-live="off">
               <div className="pm-tiles" data-home-tiles>
                 {tiles.map(([v, l, k]) => (
                   <div key={k} data-tile={k} className="flex min-w-0 flex-1 flex-col items-center gap-0.5 text-center">
@@ -419,6 +421,11 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
                     <span className="text-[11.5px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>{l}</span>
                   </div>
                 ))}
+              </div>
+              <div className="pm-speed" data-tile="speed">
+                <span title={t('download')}><ArrowDownIcon className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} /><span className="sr-only">{t('download')}: </span><span className="num">{rate(curDown, language)}</span></span>
+                <span title={t('upload')}><ArrowUpIcon className="h-3.5 w-3.5" style={{ color: 'var(--ok)' }} /><span className="sr-only">{t('upload')}: </span><span className="num">{rate(curUp, language)}</span></span>
+              </div>
               </div>
             ) : (detail || lastResortLine) ? (
               <div className="pm-detail">{detail}{lastResortLine}</div>

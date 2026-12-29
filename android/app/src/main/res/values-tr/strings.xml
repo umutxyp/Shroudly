@@ -434,7 +434,7 @@
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Sıvı cam artık herkesin ilk gördüğü görünüm. Sade hâlini mi seviyorsun? Ayarlar\'dan kapat, kapalı kalır.</string>
+    <string name="whatsNewAndroid">Koruma: anlık indirme ve yükleme hızı.\nTor: denenecek daha çok köprü, kendini yenileyen iki listeden.\nSıvı cam artık herkesin ilk gördüğü görünüm. Sade hâlini mi seviyorsun? Ayarlar\'dan kapat, kapalı kalır.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
     <string name="youAreIn">Buradasın</string>

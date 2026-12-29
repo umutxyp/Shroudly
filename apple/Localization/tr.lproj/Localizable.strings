@@ -306,7 +306,7 @@
 "upload" = "Yükleme";
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
-"whatsNewApple" = "Sıvı cam artık herkesin ilk gördüğü görünüm. Sade hâlini mi seviyorsun? Ayarlar'dan kapat, kapalı kalır.";
+"whatsNewApple" = "Koruma: anlık indirme ve yükleme hızı.\nSıvı cam artık herkesin ilk gördüğü görünüm. Sade hâlini mi seviyorsun? Ayarlar'dan kapat, kapalı kalır.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";

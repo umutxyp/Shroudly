@@ -434,7 +434,7 @@
     <string name="upload">အပ်လုဒ်</string>
     <string name="uptime">လုပ်ဆောင်ချိန်</string>
     <string name="versionLabel">ဗားရှင်း {version}</string>
-    <string name="whatsNewAndroid">ဖန်သားအသွင်သည် ယခု အားလုံးအတွက် စတင်ပုံစံဖြစ်သည်။ ရိုးရှင်းသည်ကို ကြိုက်ပါသလား။ ဆက်တင်တွင် ပိတ်ပါ၊ ပိတ်လျက်ရှိမည်။</string>
+    <string name="whatsNewAndroid">ကာကွယ်မှု: ဒေါင်းလုဒ်နှင့် အပ်လုဒ် အမြန်နှုန်းကို တိုက်ရိုက်ပြသည်။\nTor: စမ်းရန် တံတားများ ပိုများလာသည်၊ အလိုအလျောက် အသစ်ဖြစ်သော စာရင်းနှစ်ခုမှ။\nဖန်သားအသွင်သည် ယခု အားလုံးအတွက် စတင်ပုံစံဖြစ်သည်။ ရိုးရှင်းသည်ကို ကြိုက်ပါသလား။ ဆက်တင်တွင် ပိတ်ပါ၊ ပိတ်လျက်ရှိမည်။</string>
     <string name="whatsNewOk">နားလည်ပါပြီ</string>
     <string name="whatsNewTitle">{version} တွင် အသစ်များ</string>
     <string name="youAreIn">သင် ဤနေရာတွင် ရှိသည်</string>

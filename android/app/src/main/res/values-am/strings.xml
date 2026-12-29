@@ -434,7 +434,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">ፈሳሽ መስታወት አሁን ለሁሉም የመጀመሪያው መልክ ነው። ቀላሉን ይመርጣሉ? በቅንብሮች ያጥፉት፤ እንደጠፋ ይቆያል።</string>
+    <string name="whatsNewAndroid">ጥበቃ: የማውረድ እና የመስቀል ፍጥነት በቀጥታ።\nTor: ለመሞከር ተጨማሪ ድልድዮች፣ ራሳቸውን ከሚያድሱ ሁለት ዝርዝሮች።\nፈሳሽ መስታወት አሁን ለሁሉም የመጀመሪያው መልክ ነው። ቀላሉን ይመርጣሉ? በቅንብሮች ያጥፉት፤ እንደጠፋ ይቆያል።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
     <string name="youAreIn">እዚህ ነዎት</string>

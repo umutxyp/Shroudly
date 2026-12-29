@@ -434,7 +434,7 @@
     <string name="upload">Tải lên</string>
     <string name="uptime">Thời gian chạy</string>
     <string name="versionLabel">Phiên bản {version}</string>
-    <string name="whatsNewAndroid">Hiệu ứng kính nay là giao diện ban đầu cho mọi người. Thích kiểu đơn giản hơn? Tắt trong Cài đặt, nó sẽ giữ nguyên.</string>
+    <string name="whatsNewAndroid">Bảo vệ: tốc độ tải xuống và tải lên trực tiếp.\nTor: nhiều cầu nối hơn để thử, từ hai danh sách tự làm mới.\nHiệu ứng kính nay là giao diện ban đầu cho mọi người. Thích kiểu đơn giản hơn? Tắt trong Cài đặt, nó sẽ giữ nguyên.</string>
     <string name="whatsNewOk">Đã hiểu</string>
     <string name="whatsNewTitle">Có gì mới trong {version}</string>
     <string name="youAreIn">Bạn ở đây</string>

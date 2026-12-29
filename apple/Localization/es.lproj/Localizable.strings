@@ -306,7 +306,7 @@
 "upload" = "Subida";
 "uptime" = "Tiempo activo";
 "versionLabel" = "Versión {version}";
-"whatsNewApple" = "El cristal líquido es ahora el aspecto inicial para todos. ¿Prefieres el sencillo? Desactívalo en Ajustes y así se queda.";
+"whatsNewApple" = "Protección: velocidad de descarga y subida en directo.\nEl cristal líquido es ahora el aspecto inicial para todos. ¿Prefieres el sencillo? Desactívalo en Ajustes y así se queda.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Entendido";
 "whatsNewTitle" = "Novedades de la {version}";

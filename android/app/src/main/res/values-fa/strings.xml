@@ -434,7 +434,7 @@
     <string name="upload">آپلود</string>
     <string name="uptime">مدت فعالیت</string>
     <string name="versionLabel">نسخهٔ {version}</string>
-    <string name="whatsNewAndroid">شیشهٔ مایع اکنون ظاهر آغازین برای همه است. ساده را بیشتر می‌پسندید؟ در تنظیمات خاموشش کنید، خاموش می‌ماند.</string>
+    <string name="whatsNewAndroid">محافظت: سرعت زندهٔ دانلود و آپلود.\nTor: پل‌های بیشتر برای امتحان، از دو فهرست که خودشان تازه می‌شوند.\nشیشهٔ مایع اکنون ظاهر آغازین برای همه است. ساده را بیشتر می‌پسندید؟ در تنظیمات خاموشش کنید، خاموش می‌ماند.</string>
     <string name="whatsNewOk">متوجه شدم</string>
     <string name="whatsNewTitle">تازه‌های نسخهٔ {version}</string>
     <string name="youAreIn">شما اینجا هستید</string>

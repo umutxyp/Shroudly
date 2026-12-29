@@ -306,7 +306,7 @@
 "upload" = "Envoi";
 "uptime" = "Durée d’activité";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Le verre liquide est désormais l'apparence de départ pour tous. Vous préférez l'aspect simple ? Désactivez-le dans les réglages, il le reste.";
+"whatsNewApple" = "Protection: vitesse de téléchargement et d’envoi en direct.\nLe verre liquide est désormais l'apparence de départ pour tous. Vous préférez l'aspect simple ? Désactivez-le dans les réglages, il le reste.";
 "whatsNewMac" = "";
 "whatsNewOk" = "Compris";
 "whatsNewTitle" = "Nouveautés de la {version}";

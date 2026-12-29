@@ -434,7 +434,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Liquid glass is now the look everyone starts with. Prefer the plain one? Turn it off in Settings; it stays off.</string>
+    <string name="whatsNewAndroid">Protection: live download and upload speed.\nTor: more bridges to try, from two lists that renew themselves.\nLiquid glass is now the look everyone starts with. Prefer the plain one? Turn it off in Settings; it stays off.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
     <string name="youAreIn">You are here</string>

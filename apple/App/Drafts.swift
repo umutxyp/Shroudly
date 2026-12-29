@@ -31,7 +31,6 @@ final class Drafts: ObservableObject {
     }
 }
 
-#if !os(tvOS)
 /*
  * Download and upload as they go: bytes a second from two readings in a row,
  * the last minute kept. Fed with every reading (ContentView, every two
@@ -75,4 +74,36 @@ final class Meter: ObservableObject {
     }
     #endif
 }
-#endif
+
+/* How fast it goes now, under Protection's numbers (a wide window has it in
+ * its strip): one on each side of the middle, so a number that grows moves
+ * nothing else. Alone in watching the meter. */
+struct HomeSpeed: View {
+    @ObservedObject var meter: Meter
+    let size: CGFloat
+
+    var body: some View {
+        HStack(spacing: size * 1.5) {
+            one("arrow.down", tr("download"), meter.down.last, Theme.accent).frame(maxWidth: .infinity, alignment: .trailing)
+            one("arrow.up", tr("upload"), meter.up.last, Theme.ok).frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func one(_ symbol: String, _ name: String, _ v: Double?, _ tint: Color) -> some View {
+        HStack(spacing: size / 3) {
+            Image(systemName: symbol).font(.system(size: size - 2, weight: .semibold)).foregroundStyle(tint)
+            Text(verbatim: "\(Self.bytes(v ?? 0))/s").font(.system(size: size, weight: .medium).monospacedDigit()).foregroundStyle(Theme.text)
+                .lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(name): \(Self.bytes(v ?? 0))/s")
+    }
+
+    private static func bytes(_ n: Double) -> String {
+        #if os(tvOS)
+        return TVStats.bytes(n)
+        #else
+        return StatsPage.bytes(n)
+        #endif
+    }
+}

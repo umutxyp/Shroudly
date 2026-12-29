@@ -27,10 +27,8 @@ struct ContentView: View {
     @State private var crowd: WorldMap.Crowd?
     /* Where the user moved the map (kept here, watched by the map alone). */
     @State private var mover = MapMover()
-    #if !os(tvOS)
     /* The speeds and their last minute (kept here, watched by what draws them). */
     @State private var meter = Meter()
-    #endif
     // Solid cards, or panes of glass over the map (Glass.swift).
     @AppStorage(Glass.key) private var surface = Glass.first
     #if !os(tvOS)
@@ -99,19 +97,15 @@ struct ContentView: View {
             }
         }
         .task(id: controller.phase == .on && scenePhase == .active) {
-            #if !os(tvOS)
             #if DEBUG
             if watch.preview { meter.sample() }
             #endif
             if controller.phase == .on { meter.pause() } else if !watch.preview { meter.clear() }
-            #endif
             guard controller.phase == .on, scenePhase == .active else { stats = nil; return }
             while !Task.isCancelled {
                 if let s = await controller.stats() {
                     stats = s
-                    #if !os(tvOS)
                     if !watch.preview { meter.add(s) }
-                    #endif
                 }
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
@@ -878,6 +872,9 @@ struct ContentView: View {
             }
             if numbers {
                 tiles.overlay(alignment: .top) { Rectangle().fill(Theme.line).frame(height: 1) }
+                HomeSpeed(meter: meter, size: Theme.isTV ? 24 : Self.pad ? 15 : 13)
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, Theme.isTV ? 22 : 12)
             }
         }
         .panel(14)
