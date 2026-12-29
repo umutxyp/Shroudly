@@ -1016,7 +1016,7 @@
   "whatsNewTitle": "{version} versiyasında yeniliklər",
   "whatsNewOk": "Aydındır",
   "whatsNewDesktop": "Yeni: Yalnız proksi (Ayarlar, Bağlantı, Marşrutlaşdırma). Shroudly kompüterində heç nəyi dəyişmir, başqa VPN-in yanında seçdiyin proqramlar üçün proksi kimi işləyir.\nMaye şüşə artıq hamının ilk gördüyü görünüşdür. Sadəsini istəyirsən? Ayarlardan söndür, sönülü qalır.",
-  "whatsNewTauri": "",
+  "whatsNewTauri": "Mac: Shroudly bağlananda, yenidən başlayanda və ya yenilənəndə artıq çökmür.",
   "whatsNewAndroid": "Maye şüşə artıq hamının ilk gördüyü görünüşdür. Sadəsini istəyirsən? Ayarlardan söndür, sönülü qalır.",
   "whatsNewApple": "Maye şüşə artıq hamının ilk gördüyü görünüşdür. Sadəsini istəyirsən? Ayarlardan söndür, sönülü qalır.",
   "whatsNewMac": "",

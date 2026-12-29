@@ -1016,7 +1016,7 @@
   "whatsNewTitle": "{version} sürümünde yenilikler",
   "whatsNewOk": "Tamam",
   "whatsNewDesktop": "Yeni: Yalnızca proxy (Ayarlar, Bağlantı, Yönlendirme). Shroudly bilgisayarında hiçbir şeyi değiştirmez, başka bir VPN'in yanında, programları yönlendirdiğin bir proxy olarak çalışır.\nSıvı cam artık herkesin ilk gördüğü görünüm. Sade hâlini mi seviyorsun? Ayarlar'dan kapat, kapalı kalır.",
-  "whatsNewTauri": "",
+  "whatsNewTauri": "Mac: Shroudly kapanırken, yeniden başlarken ya da güncellenirken artık çökmüyor.",
   "whatsNewAndroid": "Sıvı cam artık herkesin ilk gördüğü görünüm. Sade hâlini mi seviyorsun? Ayarlar'dan kapat, kapalı kalır.",
   "whatsNewApple": "Sıvı cam artık herkesin ilk gördüğü görünüm. Sade hâlini mi seviyorsun? Ayarlar'dan kapat, kapalı kalır.",
   "whatsNewMac": "",

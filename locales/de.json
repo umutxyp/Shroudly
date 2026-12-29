@@ -1016,7 +1016,7 @@
   "whatsNewTitle": "Neu in {version}",
   "whatsNewOk": "Verstanden",
   "whatsNewDesktop": "Neu: Nur Proxy (Einstellungen, Verbindung, Routing). Shroudly ändert nichts an deinem Computer und läuft neben einem anderen VPN als Proxy, auf den du Programme einstellst.\nFlüssiges Glas ist jetzt für alle das Standard-Aussehen. Lieber schlicht? In den Einstellungen ausschalten, dann bleibt es aus.",
-  "whatsNewTauri": "",
+  "whatsNewTauri": "Mac: Shroudly stürzt beim Beenden, Neustarten oder Aktualisieren nicht mehr ab.",
   "whatsNewAndroid": "Flüssiges Glas ist jetzt für alle das Standard-Aussehen. Lieber schlicht? In den Einstellungen ausschalten, dann bleibt es aus.",
   "whatsNewApple": "Flüssiges Glas ist jetzt für alle das Standard-Aussehen. Lieber schlicht? In den Einstellungen ausschalten, dann bleibt es aus.",
   "whatsNewMac": "",

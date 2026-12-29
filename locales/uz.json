@@ -1016,7 +1016,7 @@
   "whatsNewTitle": "{version} versiyasida yangiliklar",
   "whatsNewOk": "Tushunarli",
   "whatsNewDesktop": "Yangi: Faqat proksi (Sozlamalar, Ulanish, Yoʻnaltirish). Shroudly kompyuteringizda hech narsani oʻzgartirmaydi va boshqa VPN yonida siz tanlagan dasturlar uchun proksi boʻlib ishlaydi.\nSuyuq shisha endi hammada boshlangʻich koʻrinish. Oddiysi yoqadimi? Sozlamalardan oʻchiring, shunday qoladi.",
-  "whatsNewTauri": "",
+  "whatsNewTauri": "Mac: Shroudly yopilganda, qayta ishga tushganda yoki yangilanganda endi xato bilan toʻxtamaydi.",
   "whatsNewAndroid": "Suyuq shisha endi hammada boshlangʻich koʻrinish. Oddiysi yoqadimi? Sozlamalardan oʻchiring, shunday qoladi.",
   "whatsNewApple": "Suyuq shisha endi hammada boshlangʻich koʻrinish. Oddiysi yoqadimi? Sozlamalardan oʻchiring, shunday qoladi.",
   "whatsNewMac": "",

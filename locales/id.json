@@ -1016,7 +1016,7 @@
   "whatsNewTitle": "Yang baru di {version}",
   "whatsNewOk": "Mengerti",
   "whatsNewDesktop": "Baru: Hanya proxy (Pengaturan, Koneksi, Perutean). Shroudly tidak mengubah apa pun di komputer Anda dan berjalan di samping VPN lain sebagai proxy untuk program pilihan Anda.\nKaca cair kini menjadi tampilan awal untuk semua. Lebih suka yang polos? Matikan di Pengaturan, dan tetap mati.",
-  "whatsNewTauri": "",
+  "whatsNewTauri": "Mac: Shroudly tidak lagi mogok saat ditutup, dimulai ulang, atau diperbarui.",
   "whatsNewAndroid": "Kaca cair kini menjadi tampilan awal untuk semua. Lebih suka yang polos? Matikan di Pengaturan, dan tetap mati.",
   "whatsNewApple": "Kaca cair kini menjadi tampilan awal untuk semua. Lebih suka yang polos? Matikan di Pengaturan, dan tetap mati.",
   "whatsNewMac": "",

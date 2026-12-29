@@ -1016,7 +1016,7 @@
   "whatsNewTitle": "What's new in {version}",
   "whatsNewOk": "Got it",
   "whatsNewDesktop": "New: Proxy only (Settings, Connection, Routing). Shroudly changes nothing on your computer and runs as a proxy you point programs at, next to another VPN.\nLiquid glass is now the look everyone starts with. Prefer the plain one? Turn it off in Settings; it stays off.",
-  "whatsNewTauri": "",
+  "whatsNewTauri": "Mac: Shroudly no longer crashes when it quits, restarts or updates.",
   "whatsNewAndroid": "Liquid glass is now the look everyone starts with. Prefer the plain one? Turn it off in Settings; it stays off.",
   "whatsNewApple": "Liquid glass is now the look everyone starts with. Prefer the plain one? Turn it off in Settings; it stays off.",
   "whatsNewMac": "",

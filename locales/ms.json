@@ -1016,7 +1016,7 @@
   "whatsNewTitle": "Apa yang baharu dalam {version}",
   "whatsNewOk": "Faham",
   "whatsNewDesktop": "Baharu: Proksi sahaja (Tetapan, Sambungan, Penghalaan). Shroudly tidak mengubah apa-apa pada komputer anda dan berjalan di sebelah VPN lain sebagai proksi untuk program pilihan anda.\nKaca cecair kini rupa permulaan untuk semua. Lebih suka yang ringkas? Matikan dalam Tetapan, dan ia kekal mati.",
-  "whatsNewTauri": "",
+  "whatsNewTauri": "Mac: Shroudly tidak lagi ranap apabila ditutup, dimulakan semula atau dikemas kini.",
   "whatsNewAndroid": "Kaca cecair kini rupa permulaan untuk semua. Lebih suka yang ringkas? Matikan dalam Tetapan, dan ia kekal mati.",
   "whatsNewApple": "Kaca cecair kini rupa permulaan untuk semua. Lebih suka yang ringkas? Matikan dalam Tetapan, dan ia kekal mati.",
   "whatsNewMac": "",

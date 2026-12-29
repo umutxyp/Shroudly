@@ -1016,7 +1016,7 @@
   "whatsNewTitle": "Có gì mới trong {version}",
   "whatsNewOk": "Đã hiểu",
   "whatsNewDesktop": "Mới: Chỉ proxy (Cài đặt, Kết nối, Định tuyến). Shroudly không thay đổi gì trên máy tính, chạy cạnh một VPN khác làm proxy cho các chương trình bạn chọn.\nHiệu ứng kính nay là giao diện ban đầu cho mọi người. Thích kiểu đơn giản hơn? Tắt trong Cài đặt, nó sẽ giữ nguyên.",
-  "whatsNewTauri": "",
+  "whatsNewTauri": "Mac: Shroudly không còn bị sập khi thoát, khởi động lại hoặc cập nhật.",
   "whatsNewAndroid": "Hiệu ứng kính nay là giao diện ban đầu cho mọi người. Thích kiểu đơn giản hơn? Tắt trong Cài đặt, nó sẽ giữ nguyên.",
   "whatsNewApple": "Hiệu ứng kính nay là giao diện ban đầu cho mọi người. Thích kiểu đơn giản hơn? Tắt trong Cài đặt, nó sẽ giữ nguyên.",
   "whatsNewMac": "",

@@ -1016,7 +1016,7 @@
   "whatsNewTitle": "{version} 的新内容",
   "whatsNewOk": "知道了",
   "whatsNewDesktop": "新增：仅代理（设置、连接、路由）。Shroudly 不更改电脑上的任何设置，可与其他 VPN 并存，为你选择的程序充当代理。\n液态玻璃现在是所有人的初始外观。更喜欢简洁样式？在设置中关闭即可，并会保持关闭。",
-  "whatsNewTauri": "",
+  "whatsNewTauri": "Mac：Shroudly 在退出、重新启动或更新时不再崩溃。",
   "whatsNewAndroid": "液态玻璃现在是所有人的初始外观。更喜欢简洁样式？在设置中关闭即可，并会保持关闭。",
   "whatsNewApple": "液态玻璃现在是所有人的初始外观。更喜欢简洁样式？在设置中关闭即可，并会保持关闭。",
   "whatsNewMac": "",

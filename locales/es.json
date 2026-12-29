@@ -1016,7 +1016,7 @@
   "whatsNewTitle": "Novedades de la {version}",
   "whatsNewOk": "Entendido",
   "whatsNewDesktop": "Nuevo: Solo proxy (Ajustes, Conexión, Enrutamiento). Shroudly no cambia nada en tu ordenador y funciona como proxy para los programas que elijas, junto a otra VPN.\nEl cristal líquido es ahora el aspecto inicial para todos. ¿Prefieres el sencillo? Desactívalo en Ajustes y así se queda.",
-  "whatsNewTauri": "",
+  "whatsNewTauri": "Mac: Shroudly ya no se bloquea al salir, reiniciarse o actualizarse.",
   "whatsNewAndroid": "El cristal líquido es ahora el aspecto inicial para todos. ¿Prefieres el sencillo? Desactívalo en Ajustes y así se queda.",
   "whatsNewApple": "El cristal líquido es ahora el aspecto inicial para todos. ¿Prefieres el sencillo? Desactívalo en Ajustes y así se queda.",
   "whatsNewMac": "",
