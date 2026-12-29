@@ -127,6 +127,17 @@ function socksMethodWithout(port) {
   `a server that does not answer: told in the window and the log (${JSON.stringify(down)})`);
   await em.stop();
   t.ok(em.advice.ownServerDown === null, 'and no longer once protection stops');
+  // The same word while protection is still starting (a program was quicker):
+  // the engine says it once in 30 seconds, so it is kept.
+  const set = em._setProxyStatus;
+  em._setProxyStatus = function (...a) { em._onLine('{"type":"upstream","ok":0,"why":"does not answer"}'); return set.apply(this, a); };
+  await em.start();
+  delete em._setProxyStatus;
+  t.ok(em.advice.ownServerDown && em.advice.ownServerDown.why === 'noAnswer', 'said before protection was on: in the window as soon as it is');
+  await em.stop();
+  await em.start();
+  t.ok(em.advice.ownServerDown === null, '... and not carried into the next start');
+  await em.stop();
 
   // An HTTP server carries no datagrams: nothing for the gate (every one it
   // took would be lost).
