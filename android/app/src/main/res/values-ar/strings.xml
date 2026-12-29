@@ -404,6 +404,11 @@
     <string name="torAskTitle">هل تريد فتح {host} عبر Tor؟</string>
     <string name="torAskUnknownApp">خوادم أحد التطبيقات ({addr})</string>
     <string name="torAskYes">استخدام Tor</string>
+    <string name="torBridgeScan">فحص</string>
+    <string name="torBridgeScanDone">يستجيب على شبكتك {good} من أصل {total} جسرًا تم فحصها. يجرّب Tor هذه أولًا.</string>
+    <string name="torBridgeScanNone">لم يستجب أي جسر على شبكتك. سيجرّبها Tor رغم ذلك مع جسوره الخاصة.</string>
+    <string name="torBridgeScanStop">إيقاف</string>
+    <string name="torBridgeScanning">جارٍ الفحص: {done} من {total}</string>
     <string name="torBridgeStore">مخزن الجسور</string>
     <string name="torBridgeStoreDesc">مئات من جسور Tor الجديدة، تتجدد كل 24 ساعة. يجرّب Tor بعضها مع جسوره الخاصة.</string>
     <string name="torBridgeStoreFailed">تعذّر جلب جسور جديدة؛ أُبقيت الأخيرة.</string>
@@ -434,7 +439,7 @@
     <string name="upload">الرفع</string>
     <string name="uptime">مدة التشغيل</string>
     <string name="versionLabel">الإصدار {version}</string>
-    <string name="whatsNewAndroid">الحماية: سرعة التنزيل والرفع مباشرةً.\nTor: جسور أكثر للتجربة، من ثلاث قوائم تتجدد تلقائيًا.\nالزجاج السائل هو الآن المظهر الذي يبدأ به الجميع. تفضّل المظهر البسيط؟ أوقفه من الإعدادات ويبقى متوقفًا.</string>
+    <string name="whatsNewAndroid">الحماية: سرعة التنزيل والرفع مباشرةً.\nTor: جسور أكثر للتجربة، من ثلاث قوائم تتجدد تلقائيًا. يفحص Shroudly أيّها يستجيب على شبكتك ويجرّبه أولًا.\nالزجاج السائل هو الآن المظهر الذي يبدأ به الجميع. تفضّل المظهر البسيط؟ أوقفه من الإعدادات ويبقى متوقفًا.</string>
     <string name="whatsNewOk">حسنًا</string>
     <string name="whatsNewTitle">الجديد في {version}</string>
     <string name="youAreIn">أنت هنا</string>

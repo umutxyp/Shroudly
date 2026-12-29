@@ -30,6 +30,8 @@ on:
       - 'electron/shim/**'
       - 'electron/host.js'
       - 'electron/preload.js'
+      - 'electron/quick-update.js'
+      - 'scripts/quick-update.js'
       - 'electron/updater.js'
       - 'electron/chromium-storage.js'
       - 'electron-builder-tauri.js'

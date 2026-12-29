@@ -404,6 +404,11 @@
     <string name="torAskTitle">{host} bi rêya Tor vebe?</string>
     <string name="torAskUnknownApp">serverên sepanekê ({addr})</string>
     <string name="torAskYes">Tor bi kar bîne</string>
+    <string name="torBridgeScan">Bipelîne</string>
+    <string name="torBridgeScanDone">Li ser tora te {good} ji {total} pirên pelandî bersiv didin. Tor pêşî van diceribîne.</string>
+    <string name="torBridgeScanNone">Li ser tora te tu pirê bersiv neda. Tor dîsa jî wan bi pirên xwe re diceribîne.</string>
+    <string name="torBridgeScanStop">Rawestîne</string>
+    <string name="torBridgeScanning">Tê pelandin: {done} ji {total}</string>
     <string name="torBridgeStore">Embara piran</string>
     <string name="torBridgeStoreDesc">Bi sedan pirên Tor ên nû, her 24 saetan nû dibin. Tor çend ji wan jî bi pirên xwe re diceribîne.</string>
     <string name="torBridgeStoreFailed">Pirên nû nehatin girtin; yên dawî tên parastin.</string>
@@ -434,7 +439,7 @@
     <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
-    <string name="whatsNewAndroid">Parastin: leza daxistin û barkirinê ya zindî.\nTor: bêtir pir ji bo ceribandinê, ji sê lîsteyên ku xwe nû dikin.\nCama herikbar êdî ji bo herkesî dîtina destpêkê ye. Ya sade xweştir e? Di Mîhengan de bigire, girtî dimîne.</string>
+    <string name="whatsNewAndroid">Parastin: leza daxistin û barkirinê ya zindî.\nTor: bêtir pir ji bo ceribandinê, ji sê lîsteyên ku xwe nû dikin. Shroudly dinihêre ka kîjan li ser tora te bersiv didin û pêşî wan diceribîne.\nCama herikbar êdî ji bo herkesî dîtina destpêkê ye. Ya sade xweştir e? Di Mîhengan de bigire, girtî dimîne.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
     <string name="youAreIn">Tu li vir î</string>

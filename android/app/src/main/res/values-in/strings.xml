@@ -404,6 +404,11 @@
     <string name="torAskTitle">Buka {host} lewat Tor?</string>
     <string name="torAskUnknownApp">server sebuah aplikasi ({addr})</string>
     <string name="torAskYes">Pakai Tor</string>
+    <string name="torBridgeScan">Pindai</string>
+    <string name="torBridgeScanDone">{good} dari {total} jembatan yang dipindai merespons di jaringan Anda. Tor mencoba yang ini lebih dulu.</string>
+    <string name="torBridgeScanNone">Tidak ada jembatan yang merespons di jaringan Anda. Tor tetap mencobanya bersama jembatannya sendiri.</string>
+    <string name="torBridgeScanStop">Hentikan</string>
+    <string name="torBridgeScanning">Memindai: {done} dari {total}</string>
     <string name="torBridgeStore">Gudang jembatan</string>
     <string name="torBridgeStoreDesc">Ratusan jembatan Tor baru, diperbarui setiap 24 jam. Tor mencoba beberapa di antaranya bersama jembatannya sendiri.</string>
     <string name="torBridgeStoreFailed">Jembatan baru tidak dapat diambil; yang terakhir tetap disimpan.</string>
@@ -434,7 +439,7 @@
     <string name="upload">Unggah</string>
     <string name="uptime">Waktu aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Perlindungan: kecepatan unduh dan unggah langsung.\nTor: lebih banyak jembatan untuk dicoba, dari tiga daftar yang memperbarui diri.\nKaca cair kini menjadi tampilan awal untuk semua. Lebih suka yang polos? Matikan di Pengaturan, dan tetap mati.</string>
+    <string name="whatsNewAndroid">Perlindungan: kecepatan unduh dan unggah langsung.\nTor: lebih banyak jembatan untuk dicoba, dari tiga daftar yang memperbarui diri. Shroudly memeriksa mana yang merespons di jaringan Anda dan mencobanya lebih dulu.\nKaca cair kini menjadi tampilan awal untuk semua. Lebih suka yang polos? Matikan di Pengaturan, dan tetap mati.</string>
     <string name="whatsNewOk">Mengerti</string>
     <string name="whatsNewTitle">Yang baru di {version}</string>
     <string name="youAreIn">Anda di sini</string>

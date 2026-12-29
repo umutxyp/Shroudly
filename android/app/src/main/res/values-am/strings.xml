@@ -404,6 +404,11 @@
     <string name="torAskTitle">{host} በTor በኩል ይከፈት?</string>
     <string name="torAskUnknownApp">የአንድ መተግበሪያ አገልጋዮች ({addr})</string>
     <string name="torAskYes">Torን ተጠቀም</string>
+    <string name="torBridgeScan">ፈትሽ</string>
+    <string name="torBridgeScanDone">ከተፈተሹት {total} ድልድዮች {good} በእርስዎ አውታረ መረብ ላይ ምላሽ ይሰጣሉ። Tor መጀመሪያ እነዚህን ይሞክራል።</string>
+    <string name="torBridgeScanNone">በእርስዎ አውታረ መረብ ላይ ምላሽ የሰጠ ድልድይ የለም። Tor አሁንም ከራሱ ድልድዮች ጋር ይሞክራቸዋል።</string>
+    <string name="torBridgeScanStop">አቁም</string>
+    <string name="torBridgeScanning">በመፈተሽ ላይ፦ {done} ከ{total}</string>
     <string name="torBridgeStore">የድልድዮች ማከማቻ</string>
     <string name="torBridgeStoreDesc">በየ 24 ሰዓቱ የሚታደሱ በመቶዎች የሚቆጠሩ አዲስ የTor ድልድዮች። Tor ከራሱ ድልድዮች ጋር ጥቂቶቹንም ይሞክራል።</string>
     <string name="torBridgeStoreFailed">አዲስ ድልድዮችን ማግኘት አልተቻለም፤ የመጨረሻዎቹ ተቀምጠዋል።</string>
@@ -434,7 +439,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">ጥበቃ: የማውረድ እና የመስቀል ፍጥነት በቀጥታ።\nTor: ለመሞከር ተጨማሪ ድልድዮች፣ ራሳቸውን ከሚያድሱ ሦስት ዝርዝሮች።\nፈሳሽ መስታወት አሁን ለሁሉም የመጀመሪያው መልክ ነው። ቀላሉን ይመርጣሉ? በቅንብሮች ያጥፉት፤ እንደጠፋ ይቆያል።</string>
+    <string name="whatsNewAndroid">ጥበቃ: የማውረድ እና የመስቀል ፍጥነት በቀጥታ።\nTor: ለመሞከር ተጨማሪ ድልድዮች፣ ራሳቸውን ከሚያድሱ ሦስት ዝርዝሮች። Shroudly በእርስዎ አውታረ መረብ ላይ የትኞቹ ምላሽ እንደሚሰጡ አይቶ መጀመሪያ እነዚያን ይሞክራል።\nፈሳሽ መስታወት አሁን ለሁሉም የመጀመሪያው መልክ ነው። ቀላሉን ይመርጣሉ? በቅንብሮች ያጥፉት፤ እንደጠፋ ይቆያል።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
     <string name="youAreIn">እዚህ ነዎት</string>

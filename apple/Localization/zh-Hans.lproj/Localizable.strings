@@ -290,6 +290,11 @@
 "torAskNotice" = "在此网络上，没有任何技术能打开 {host}。Shroudly 可以通过 Tor 网络（它的最后手段）打开它，但会慢很多。打开 Shroudly 以允许或拒绝。";
 "torAskTitle" = "通过 Tor 打开 {host}？";
 "torAskYes" = "使用 Tor";
+"torBridgeScan" = "扫描";
+"torBridgeScanDone" = "已扫描的 {total} 个网桥中，有 {good} 个在你的网络上有响应。Tor 会先试用这些。";
+"torBridgeScanNone" = "没有网桥在你的网络上响应。Tor 仍会连同自带的网桥一起试用。";
+"torBridgeScanStop" = "停止";
+"torBridgeScanning" = "正在扫描：{done} / {total}";
 "torBridgeStore" = "网桥库";
 "torBridgeStoreDesc" = "数百个新的 Tor 网桥，每 24 小时更新一次。Tor 会连同自带的网桥一起试用其中几个。";
 "torBridgeStoreFailed" = "无法获取新网桥，保留上次的网桥。";
@@ -307,7 +312,7 @@
 "uptime" = "运行时长";
 "versionLabel" = "版本 {version}";
 "whatsNewApple" = "保护：实时显示下载和上传速度。\n液态玻璃现在是所有人的初始外观。更喜欢简洁样式？在设置中关闭即可，并会保持关闭。";
-"whatsNewMac" = "";
+"whatsNewMac" = "保护：实时显示下载和上传速度。\nTor：可尝试的网桥更多，来自三个自动更新的列表。Shroudly 会检查哪些在你的网络上有响应，并先试用这些。\n液态玻璃现在是所有人的初始外观。更喜欢简洁样式？在设置中关闭即可，并会保持关闭。";
 "whatsNewOk" = "知道了";
 "whatsNewTitle" = "{version} 的新内容";
 "youAreIn" = "你在这里";

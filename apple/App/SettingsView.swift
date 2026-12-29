@@ -492,8 +492,12 @@ extension SettingsView {
 
 #if os(macOS)
 /* The Tor bridge store (Shared/BridgeStore.swift), under the last way out:
- * each kind's count, when they were renewed, and Update. */
+ * each kind's count, when they were renewed, Update, and Scan (which of
+ * them answer on this network, Shared/BridgeScan.swift). */
 struct BridgeStoreRow: View {
+    @EnvironmentObject private var controller: TunnelController
+    @State private var scan = BridgeScan.Info()
+    private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
     @State private var at: Date?
     @State private var counts: [String: Int] = [:]
     @State private var failed = false
@@ -511,8 +515,15 @@ struct BridgeStoreRow: View {
                         .environment(\.layoutDirection, .leftToRight)
                 }
                 Text(line).font(.caption).foregroundStyle(failed ? Color.orange : .secondary)
+                if let s = scanLine { Text(s).font(.caption).foregroundStyle(.secondary) }
             }
             Spacer(minLength: 8)
+            Button(scan.scanning ? tr("torBridgeScanStop") : tr("torBridgeScan")) {
+                let on = !scan.scanning
+                scan.scanning = on
+                Task { await controller.scanBridges(on); reload() }
+            }
+            .disabled(busy)
             Button {
                 busy = true
                 Task {
@@ -522,10 +533,18 @@ struct BridgeStoreRow: View {
             } label: {
                 if busy { ProgressView().controlSize(.small) } else { Text(tr("torBridgeStoreUpdate")) }
             }
-            .disabled(busy)
+            .disabled(busy || scan.scanning)
             .accessibilityLabel(busy ? tr("torBridgeStoreUpdating") : tr("torBridgeStoreUpdate"))
         }
         .onAppear { reload() }
+        // Its count each second; the tunnel's scan ends by itself.
+        .onReceive(tick) { _ in if scan.scanning { scan = BridgeScan.info() } }
+    }
+
+    private var scanLine: String? {
+        if scan.scanning { return tr("torBridgeScanning", ["done": scan.done.formatted(.number), "total": scan.total.formatted(.number)]) }
+        if scan.tried == 0 { return nil }
+        return scan.good > 0 ? tr("torBridgeScanDone", ["good": scan.good.formatted(.number), "total": scan.tried.formatted(.number)]) : tr("torBridgeScanNone")
     }
 
     private var line: String {
@@ -540,6 +559,7 @@ struct BridgeStoreRow: View {
         at = s.at
         counts = BridgeStore.counts(s.bridges)
         failed = BridgeStore.failed
+        scan = BridgeScan.info()
     }
 }
 #endif

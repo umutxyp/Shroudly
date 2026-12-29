@@ -86,4 +86,8 @@ enum ProviderMessage: String {
      * in each country and city now (server/stats /v1/map), asked through
      * the engine while counted; {} otherwise. For the map's heat. */
     case map
+    /* {}: "Scan" in Settings, and its stop: the tunnel looks which bridges
+     * answer on this network (Shared/BridgeScan.swift). */
+    case bridgeScan
+    case bridgeScanStop
 }

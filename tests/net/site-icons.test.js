@@ -47,6 +47,7 @@ const isPng = (d) => /^data:image\/png;base64,/.test(d || '');
     'plainhttp.example.com': { '/favicon.ico': [302, '', '', { location: 'http://plain.example.com/favicon.ico' }] },
     'round.example.com': { '/favicon.ico': [302, '', '', { location: '/favicon.ico' }] },
     'huge.example.com': { '/favicon.ico': [200, 'image/png', Buffer.concat([png(), Buffer.alloc(300 * 1024)])] },
+    'bomb.example.com': { '/favicon.ico': [200, 'image/png', zlib.gzipSync(Buffer.alloc(20 << 20)), { 'content-encoding': 'gzip' }], '/': [200, 'text/html', zlib.gzipSync(Buffer.alloc(20 << 20, 32)), { 'content-encoding': 'gzip' }] },
     'words.example.com': { '/favicon.ico': [200, 'image/png', '<html>not found</html>'] },
   };
   const server = https.createServer({ key: fixture('test-only-key.pem'), cert: fixture('test-only-cert.pem') }, (req, res) => {
@@ -101,6 +102,16 @@ const isPng = (d) => /^data:image\/png;base64,/.test(d || '');
   port = null; closed.get(['plain.example.com'], ['plain.example.com']); await settle(closed);
   port = 1; closed.get(['10.0.0.1', 'localhost', 'bad name.com', 'a"b.com'], ['10.0.0.1', 'localhost', 'bad name.com', 'a"b.com']); await settle(closed);
   t.ok(dialled.length === n, 'nothing is asked for a name that is not open, while protection is off, or for what is no site\'s name');
+  // A small answer that unpacks to a very large one: let go at the limit.
+  {
+    const { Readable } = require('stream'); const push = Readable.prototype.push; let out = 0;
+    Readable.prototype.push = function (c, ...a) { if (c && this instanceof zlib.Gunzip) out += c.length; return push.call(this, c, ...a); };
+    const b = make(); const name = ['bomb.example.com']; const before = asked.length;
+    b.get(name, name); await settle(b); await sleep(300);
+    Readable.prototype.push = push;
+    t.ok(!b.get(name, name)['bomb.example.com'] && asked.length === before + 2 && out > 0 && out < 1 << 20, `20 MB packed into a few KB, as an icon and as a page: unpacking stops at the limit (${out} bytes unpacked)`);
+  }
+
   tls.connect = real;
   server.close(); if (server.closeAllConnections) server.closeAllConnections();
 

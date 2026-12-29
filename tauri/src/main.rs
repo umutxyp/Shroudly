@@ -15,6 +15,7 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod assets;
 mod bridge;
 mod host;
 mod login;
@@ -49,7 +50,14 @@ pub(crate) fn trace(m: &str) {
 
 /// The app's settings and the interface, put in this program once (both the
 /// shell and a window process use them).
-fn context() -> tauri::Context<tauri::Wry> { tauri::generate_context!() }
+///
+/// Its pages may be a quick update's instead (assets.rs).
+fn context() -> tauri::Context<tauri::Wry> {
+    let mut c: tauri::Context<tauri::Wry> = tauri::generate_context!();
+    let own = c.set_assets(Box::new(assets::Nothing));
+    c.set_assets(Box::new(assets::Pages(own)));
+    c
+}
 
 /// Windows: the name the taskbar knows this program's windows by, the one the
 /// installer's shortcuts carry (notify.rs APP_ID). Without it a window

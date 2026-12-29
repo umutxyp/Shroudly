@@ -404,6 +404,11 @@
     <string name="torAskTitle">{host} über Tor öffnen?</string>
     <string name="torAskUnknownApp">die Server einer App ({addr})</string>
     <string name="torAskYes">Tor nutzen</string>
+    <string name="torBridgeScan">Prüfen</string>
+    <string name="torBridgeScanDone">{good} von {total} geprüften Brücken antworten in deinem Netz. Tor probiert diese zuerst.</string>
+    <string name="torBridgeScanNone">Keine Brücke hat in deinem Netz geantwortet. Tor probiert sie trotzdem zusammen mit seinen eigenen.</string>
+    <string name="torBridgeScanStop">Stopp</string>
+    <string name="torBridgeScanning">Wird geprüft: {done} von {total}</string>
     <string name="torBridgeStore">Brückenspeicher</string>
     <string name="torBridgeStoreDesc">Hunderte frische Tor-Brücken, alle 24 Stunden erneuert. Tor probiert einige davon zusammen mit seinen eigenen.</string>
     <string name="torBridgeStoreFailed">Neue Brücken konnten nicht geladen werden; die letzten bleiben erhalten.</string>
@@ -434,7 +439,7 @@
     <string name="upload">Gesendet</string>
     <string name="uptime">Laufzeit</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Schutz: Download- und Upload-Tempo live.\nTor: mehr Brücken zum Probieren, aus drei Listen, die sich selbst erneuern.\nFlüssiges Glas ist jetzt für alle das Standard-Aussehen. Lieber schlicht? In den Einstellungen ausschalten, dann bleibt es aus.</string>
+    <string name="whatsNewAndroid">Schutz: Download- und Upload-Tempo live.\nTor: mehr Brücken zum Probieren, aus drei Listen, die sich selbst erneuern. Shroudly prüft, welche in deinem Netz antworten, und probiert diese zuerst.\nFlüssiges Glas ist jetzt für alle das Standard-Aussehen. Lieber schlicht? In den Einstellungen ausschalten, dann bleibt es aus.</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
     <string name="youAreIn">Du bist hier</string>

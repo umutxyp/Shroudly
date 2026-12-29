@@ -67,7 +67,9 @@ function allowedUrl(url, cfg) {
  * page (snowflake-proxy/, built by scripts/build-snowflake.js beside the
  * engines): its web views do not all speak WebRTC (WebKitGTK does not), and
  * a hidden page costs far more memory. The same settings, as its flags. */
-function proxyBinary({ dir = __dirname, platform = process.platform, arch = process.arch, exists = fs.existsSync } = {}) {
+// A quick update (quick-update.js) holds no programs: the installed app's.
+const ownDir = () => (process.shroudlyQuick && process.shroudlyQuick.n && process.resourcesPath ? path.join(process.resourcesPath, 'app.asar.unpacked', 'electron') : __dirname);
+function proxyBinary({ dir = ownDir(), platform = process.platform, arch = process.arch, exists = fs.existsSync } = {}) {
   const f = path.join(dir.replace(/app\.asar([\\/]|$)/, 'app.asar.unpacked$1'), 'tools', 'snowflake', `${platform}-${arch}`, platform === 'win32' ? 'shroudly-snowflake.exe' : 'shroudly-snowflake');
   return exists(f) ? f : null;
 }

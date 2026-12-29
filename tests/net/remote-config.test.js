@@ -135,7 +135,7 @@ const t = suite('remote-config');
     const S = require(path.join(ROOT, 'scripts', 'sign-remote.js'));
     const src = fs.readFileSync(path.join(ROOT, 'electron', 'remote-config.js'), 'utf8');
     const keys = [...src.slice(src.indexOf('Keys (each'), src.indexOf("*/")).matchAll(/^ \*   ([a-zA-Z]+) +(?:\[|bool|\{|")/gm)].map((m) => m[1]);
-    t.ok(keys.length === 9 && keys.every((k) => S.KNOWN.has(k)) && S.KNOWN.size === keys.length, `sign-remote.js knows every key of remote-config.js (${keys.join(', ')})`);
+    t.ok(keys.length === 12 && keys.every((k) => S.KNOWN.has(k)) && S.KNOWN.size === keys.length, `sign-remote.js knows every key of remote-config.js (${keys.join(', ')})`);
     const w = (set) => S.problem({ v: 1, serial: 2, rules: [{ set }] });
     t.ok(w({ updateBelow: '2.7.21' }) === null && w({ notice: { id: 'a', text: { en: 'x' }, link: 'https://shroudly.codeshare.me/' } }) === null && w({ advancedTlsRec: false }) === null, 'it signs updateBelow, a notice and advancedTlsRec');
     t.ok(w({ updateBelow: '2.7' }) && w({ updatebelow: '2.7.21' }) && w({ notice: { id: 'a b', text: { en: 'x' } } }) && w({ notice: { id: 'a', text: { en: 'x' }, link: 'http://x.example/' } }) && w({ engineArgs: ['--port', '1'] }),

@@ -617,6 +617,7 @@ class EngineManager {
     // DNS goes where everything else goes: through the engine and the
     // server, never straight out to a resolver (issue #67).
     if (this.doh && this.doh.setThroughEngine) this.doh.setThroughEngine(!!p);
+    this._ownDownEarly = null;
     await this._prepareTor(!!p);
     // Shadowsocks, VLESS and Trojan: a client of Shroudly's own in between
     // (kept while the link stays the same).
@@ -723,7 +724,11 @@ class EngineManager {
    * line, or the Shadowsocks client): told in the log now and then, and in
    * the window until a minute and a half passes without it. */
   _onOwnServerDown(why) {
-    if (!this.active || !this._upstreamFile) return;
+    if (!this._upstreamFile) return;
+    // While protection is still starting (the system's programs reach the
+    // engine before it is said to be on): kept until it is on. The engine
+    // says it once in 30 seconds, and "Protected" stood there that long.
+    if (!this.active) { this._ownDownEarly = why; return; }
     // A link to a home network's address, from outside it: that is why.
     { const p = this.ownServer(); if (p && OwnServer.localHost(p.host)) why = 'local'; }
     const server = this._ownServerShown || '';
@@ -1218,6 +1223,8 @@ class EngineManager {
     this.onStatusChange(true);
     this.stats.strategy = this._strategyLabel(cfg);
     this.log('success', `Shroudly engine active (strategy: ${this.stats.strategy})`);
+    if (this._ownDownEarly) this._onOwnServerDown(this._ownDownEarly);
+    this._ownDownEarly = null;
     this._watchExit();
     return { success: true };
   }

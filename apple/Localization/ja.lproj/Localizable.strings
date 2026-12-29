@@ -290,6 +290,11 @@
 "torAskNotice" = "このネットワークでは、どの手法でも {host} を開けませんでした。Shroudly は最後の手段である Tor ネットワーク経由で開けますが、かなり遅くなります。許可するか断るには Shroudly を開いてください。";
 "torAskTitle" = "{host} を Tor 経由で開きますか？";
 "torAskYes" = "Tor を使う";
+"torBridgeScan" = "スキャン";
+"torBridgeScanDone" = "スキャンした {total} 件のブリッジのうち {good} 件がこのネットワークで応答しました。Tor はこれらを先に試します。";
+"torBridgeScanNone" = "このネットワークで応答したブリッジはありませんでした。Tor は自分のブリッジと一緒に引き続き試します。";
+"torBridgeScanStop" = "停止";
+"torBridgeScanning" = "スキャン中：{done} / {total}";
 "torBridgeStore" = "ブリッジ保管庫";
 "torBridgeStoreDesc" = "24 時間ごとに更新される数百の新しい Tor ブリッジ。Tor は自分のブリッジと一緒にその一部も試します。";
 "torBridgeStoreFailed" = "新しいブリッジを取得できませんでした。前回のものを使い続けます。";
@@ -307,7 +312,7 @@
 "uptime" = "稼働時間";
 "versionLabel" = "バージョン {version}";
 "whatsNewApple" = "保護：ダウンロードとアップロードの速度をリアルタイムで表示。\nリキッドグラスが全員の最初の外観になりました。シンプルな方がよければ設定でオフに。オフのままになります。";
-"whatsNewMac" = "";
+"whatsNewMac" = "保護：ダウンロードとアップロードの速度をリアルタイムで表示。\nTor：試せるブリッジが増えました。自動で更新される3つのリストから取得します。お使いのネットワークで応答するものを Shroudly が調べ、先に試します。\nリキッドグラスが全員の最初の外観になりました。シンプルな方がよければ設定でオフに。オフのままになります。";
 "whatsNewOk" = "OK";
 "whatsNewTitle" = "{version} の新機能";
 "youAreIn" = "現在地";

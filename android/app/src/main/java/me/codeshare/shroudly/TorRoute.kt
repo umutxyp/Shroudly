@@ -42,6 +42,10 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
         }
         /* The bridge store has new bridges (BridgeStore.update). */
         fun storeChanged() { one?.storeChangedLocal() }
+        /* The scan found bridges that answer here (BridgeScan.scan). */
+        fun scanned() { one?.scannedLocal() }
+        // Snowflake not through by then: the bridges are scanned.
+        private const val SCAN_AFTER_MS = 15_000L
         private const val RETRY_MS = 10 * 60_000L
         private const val PIN_WAIT_MS = 5_000L
         private const val FILE = "tor-route.txt"
@@ -326,7 +330,13 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
             synchronized(lock) { if (g == gen && state != "off") { proc = null; fail("Tor ended ($code)") } }
         }, "tor-out").apply { isDaemon = true }.start()
         armStall(g)
+        // The next stage is given the bridges that answer on this network.
+        scan?.cancel(false)
+        if (stage != "own") scan = timers.schedule({
+            if (synchronized(lock) { g == gen && state == "starting" }) { BridgeScan.resolver = resolver; BridgeScan.need(ctx) }
+        }, if (stage == "snowflake") SCAN_AFTER_MS else 0L, TimeUnit.MILLISECONDS)
     }
+    private var scan: ScheduledFuture<*>? = null
 
     // Tor's own warnings and errors said in the log, a few a start: "Tor
     // ended (1)" alone said nothing of why (2.6.80, Tor 16.0.1 on phones).
@@ -454,6 +464,7 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
      * Started again at once, the same way and on the same port, over the
      * new network; its cached directory makes that quick. */
     fun networkChanged() = synchronized(lock) {
+        BridgeScan.networkChanged(ctx)
         if (proc == null || (state != "ready" && state != "starting")) return@synchronized
         log("The last way out: the network changed; Tor starts again over the new one")
         start(stage)
@@ -463,6 +474,17 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
     fun storeChangedLocal() = synchronized(lock) {
         picked = null
         if (state == "failed") { state = "off"; failedAt = 0L; onChange() }
+    }
+
+    /* As the desktop's scanned(): the next stage has those that answer, its
+     * webtunnel names looked up while Snowflake is still tried. */
+    fun scannedLocal() {
+        storeChangedLocal()
+        val next = synchronized(lock) {
+            if (state != "starting" || stage != "snowflake") return
+            BridgeStore.sample(ctx).also { picked = it }
+        }
+        pin(next)
     }
 
     fun ownChanged() = synchronized(lock) {

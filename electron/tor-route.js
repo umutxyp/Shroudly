@@ -38,6 +38,7 @@ const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const { spawn } = require('child_process');
 
+const SCAN_AFTER_MS = 15 * 1000;     // Snowflake not through by then: the bridges are scanned
 const STALL_MS = 90 * 1000;          // no progress this long: the next stage
 const IDLE_MS = 15 * 60 * 1000;      // nothing carried this long: stopped
 // Protection off: Tor kept this long, so a quick Stop and Start goes on
@@ -272,7 +273,7 @@ class TorRoute {
    *                without it, only a Tor already in place is used
    */
   constructor({ dataDir, log, onChange, dir = null, platform = process.platform, spawn: sp = spawn, ownerPid = process.pid,
-    stallMs = STALL_MS, idleMs = IDLE_MS, retryMs = RETRY_MS, fetch = null, countryBridges = null, remote = null, resolve = null, ownBridges = null, store = null } = {}) {
+    stallMs = STALL_MS, idleMs = IDLE_MS, retryMs = RETRY_MS, fetch = null, countryBridges = null, remote = null, resolve = null, ownBridges = null, store = null, scan = null, scanAfterMs = SCAN_AFTER_MS } = {}) {
     this.dataDir = dataDir;
     // The remote settings (remote-config.js): torAllowed, torBridges.
     this.remote = remote || (() => ({}));
@@ -300,6 +301,11 @@ class TorRoute {
     // those of the next stage.
     this.store = store;
     this._picked = null;
+    // () => {}: the bridges tried on this network (bridge-scan.js), asked for
+    // once Snowflake has not got through for a while (scanAfterMs), so the
+    // next stage is given those that answer; its end comes to scanned().
+    this.scan = scan;
+    this.scanAfterMs = scanAfterMs;
     // async (name) => [addresses], over encrypted DNS (the engine's); the
     // addresses webtunnel bridges are dialled at (pinWebtunnel).
     this.resolve = resolve;
@@ -472,6 +478,7 @@ class TorRoute {
       this._fail(`Tor ended (${code})${this._lastWord ? `: ${this._lastWord}` : ''}`);
     });
     this._armStall(gen);
+    this._armScan(gen, stage);
   }
 
   _line(line, gen) {
@@ -579,6 +586,25 @@ class TorRoute {
     this.ownChanged();
   }
 
+  /* The scan found bridges that answer here: the next stage has those, its
+   * webtunnel names looked up while Snowflake is still tried; a Tor that
+   * failed goes on at the next need. */
+  scanned() {
+    this.storeChanged();
+    if (this.state !== 'starting' || this.stage !== 'snowflake' || !this.store) return;
+    try { this._picked = this.store() || {}; this._pin(this._picked).catch(() => {}); } catch {}
+  }
+
+  _armScan(gen, stage) {
+    clearTimeout(this._timers.scan);
+    if (!this.scan || stage === 'own') return;
+    this._timers.scan = setTimeout(() => {
+      if (gen !== this._gen || this.state !== 'starting') return;
+      try { this.scan(); } catch {}
+    }, stage === 'snowflake' ? this.scanAfterMs : 0);
+    if (this._timers.scan.unref) this._timers.scan.unref();
+  }
+
   /* The engine's count of connections it carried (its STATS line). */
   noteUse(count) {
     const n = Number(count) || 0;
@@ -614,6 +640,7 @@ class TorRoute {
   _kill() {
     this._gen++;
     clearTimeout(this._timers.stall);
+    clearTimeout(this._timers.scan);
     clearTimeout(this._timers.idle);
     const p = this.proc;
     this.proc = null;

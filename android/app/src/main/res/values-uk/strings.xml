@@ -404,6 +404,11 @@
     <string name="torAskTitle">Відкрити {host} через Tor?</string>
     <string name="torAskUnknownApp">сервери застосунку ({addr})</string>
     <string name="torAskYes">Використати Tor</string>
+    <string name="torBridgeScan">Перевірити</string>
+    <string name="torBridgeScanDone">Відповідають у вашій мережі: {good} з {total} перевірених мостів. Tor пробує їх першими.</string>
+    <string name="torBridgeScanNone">Жоден міст не відповів у вашій мережі. Tor усе одно спробує їх разом зі своїми.</string>
+    <string name="torBridgeScanStop">Зупинити</string>
+    <string name="torBridgeScanning">Перевірка: {done} з {total}</string>
     <string name="torBridgeStore">Сховище мостів</string>
     <string name="torBridgeStoreDesc">Сотні свіжих мостів Tor, оновлюються кожні 24 години. Tor пробує кілька з них разом зі своїми.</string>
     <string name="torBridgeStoreFailed">Не вдалося завантажити нові мости; збережено останні.</string>
@@ -434,7 +439,7 @@
     <string name="upload">Вивантаження</string>
     <string name="uptime">Час роботи</string>
     <string name="versionLabel">Версія {version}</string>
-    <string name="whatsNewAndroid">Захист: швидкість завантаження й вивантаження наживо.\nTor: більше мостів на вибір, із трьох списків, що оновлюються самі.\n«Рідке скло» тепер увімкнене в усіх від початку. Більше подобається простий вигляд? Вимкніть у параметрах, і він залишиться.</string>
+    <string name="whatsNewAndroid">Захист: швидкість завантаження й вивантаження наживо.\nTor: більше мостів на вибір, із трьох списків, що оновлюються самі. Shroudly перевіряє, які з них відповідають у вашій мережі, і пробує їх першими.\n«Рідке скло» тепер увімкнене в усіх від початку. Більше подобається простий вигляд? Вимкніть у параметрах, і він залишиться.</string>
     <string name="whatsNewOk">Зрозуміло</string>
     <string name="whatsNewTitle">Що нового у {version}</string>
     <string name="youAreIn">Ви тут</string>

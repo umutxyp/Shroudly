@@ -404,6 +404,11 @@
     <string name="torAskTitle">Buka {host} melalui Tor?</string>
     <string name="torAskUnknownApp">pelayan sebuah aplikasi ({addr})</string>
     <string name="torAskYes">Guna Tor</string>
+    <string name="torBridgeScan">Imbas</string>
+    <string name="torBridgeScanDone">{good} daripada {total} jambatan yang diimbas memberi respons pada rangkaian anda. Tor mencuba yang ini dahulu.</string>
+    <string name="torBridgeScanNone">Tiada jambatan memberi respons pada rangkaian anda. Tor tetap mencubanya bersama jambatannya sendiri.</string>
+    <string name="torBridgeScanStop">Henti</string>
+    <string name="torBridgeScanning">Mengimbas: {done} daripada {total}</string>
     <string name="torBridgeStore">Stor jambatan</string>
     <string name="torBridgeStoreDesc">Ratusan jambatan Tor baharu, diperbaharui setiap 24 jam. Tor mencuba beberapa daripadanya bersama jambatannya sendiri.</string>
     <string name="torBridgeStoreFailed">Jambatan baharu tidak dapat diambil; yang terakhir disimpan.</string>
@@ -434,7 +439,7 @@
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Perlindungan: kelajuan muat turun dan muat naik secara langsung.\nTor: lebih banyak jambatan untuk dicuba, daripada tiga senarai yang memperbaharui sendiri.\nKaca cecair kini rupa permulaan untuk semua. Lebih suka yang ringkas? Matikan dalam Tetapan, dan ia kekal mati.</string>
+    <string name="whatsNewAndroid">Perlindungan: kelajuan muat turun dan muat naik secara langsung.\nTor: lebih banyak jambatan untuk dicuba, daripada tiga senarai yang memperbaharui sendiri. Shroudly menyemak yang mana memberi respons pada rangkaian anda dan mencubanya dahulu.\nKaca cecair kini rupa permulaan untuk semua. Lebih suka yang ringkas? Matikan dalam Tetapan, dan ia kekal mati.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
     <string name="youAreIn">Anda di sini</string>

@@ -404,6 +404,11 @@
     <string name="torAskTitle">{host} Tor orqali ochilsinmi?</string>
     <string name="torAskUnknownApp">ilova serverlari ({addr})</string>
     <string name="torAskYes">Tor\'dan foydalanish</string>
+    <string name="torBridgeScan">Tekshirish</string>
+    <string name="torBridgeScanDone">Tekshirilgan {total} ta ko‘prikdan {good} tasi tarmog‘ingizda javob beradi. Tor avval shularni sinaydi.</string>
+    <string name="torBridgeScanNone">Tarmog‘ingizda birorta ko‘prik javob bermadi. Tor baribir ularni o‘zinikilar bilan birga sinab ko‘radi.</string>
+    <string name="torBridgeScanStop">To‘xtatish</string>
+    <string name="torBridgeScanning">Tekshirilmoqda: {done} / {total}</string>
     <string name="torBridgeStore">Ko‘priklar ombori</string>
     <string name="torBridgeStoreDesc">Har 24 soatda yangilanadigan yuzlab yangi Tor ko‘priklari. Tor o‘z ko‘priklari bilan birga ulardan bir nechtasini ham sinab ko‘radi.</string>
     <string name="torBridgeStoreFailed">Yangi ko‘priklarni olib bo‘lmadi; oxirgilari saqlanadi.</string>
@@ -434,7 +439,7 @@
     <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Himoya: yuklab olish va yuklash tezligi jonli.\nTor: sinash uchun ko‘proq ko‘prik, o‘zi yangilanadigan uchta ro‘yxatdan.\nSuyuq shisha endi hammada boshlangʻich koʻrinish. Oddiysi yoqadimi? Sozlamalardan oʻchiring, shunday qoladi.</string>
+    <string name="whatsNewAndroid">Himoya: yuklab olish va yuklash tezligi jonli.\nTor: sinash uchun ko‘proq ko‘prik, o‘zi yangilanadigan uchta ro‘yxatdan. Shroudly tarmog‘ingizda qaysilari javob berishini tekshiradi va avval shularni sinaydi.\nSuyuq shisha endi hammada boshlangʻich koʻrinish. Oddiysi yoqadimi? Sozlamalardan oʻchiring, shunday qoladi.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
     <string name="youAreIn">Siz shu yerdasiz</string>

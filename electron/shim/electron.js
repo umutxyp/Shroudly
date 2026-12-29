@@ -16,13 +16,21 @@ const link = require('./link');
 const { nativeImage, NativeImage } = require('./image');
 const { net, session } = require('./net');
 const LoginItems = require('./login-items');
+const UserData = require('./user-data');
 
-const APP_DIR = process.env.SHROUDLY_APP_DIR || path.join(__dirname, '..', '..');
+// The shell names the installed app's folder; a quick update (quick-update.js)
+// runs from its own, and its pages are there.
+const APP_DIR = (!(process.shroudlyQuick && process.shroudlyQuick.n) && process.env.SHROUDLY_APP_DIR) || path.join(__dirname, '..', '..');
 const HEADLESS = process.env.SHROUDLY_HEADLESS === '1' || !process.env.SHROUDLY_BRIDGE_PORT;
 const PACKAGED = !!process.env.SHROUDLY_RESOURCES && process.env.SHROUDLY_DEV !== '1';
 const PKG = (() => { try { return JSON.parse(fs.readFileSync(path.join(APP_DIR, 'package.json'), 'utf8')); } catch { return {}; } })();
 const NAME = (PKG.build && PKG.build.productName) || PKG.productName || 'Shroudly';
 process.env.SHROUDLY_VERSION = PKG.version || '';
+
+const quickWindow = () => {
+  if (!process.shroudlyQuick || !process.shroudlyQuick.n) return {};
+  return { assets: path.join(APP_DIR, 'out'), preload: fs.readFileSync(path.join(APP_DIR, 'electron', 'preload.js'), 'utf8') };
+};
 
 function makeEvent(extra = {}) {
   const e = { defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, ...extra };
@@ -35,11 +43,7 @@ let hello = { locales: [], dark: false, openedAtLogin: false };
 
 // ── paths ───────────────────────────────────────────────────────────────────
 
-function appDataDir() {
-  if (process.platform === 'darwin') return path.join(os.homedir(), 'Library', 'Application Support');
-  if (process.platform === 'win32') return process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming');
-  return process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config');
-}
+const { appDataDir } = UserData;
 function cacheDir() {
   if (process.platform === 'darwin') return path.join(os.homedir(), 'Library', 'Caches');
   if (process.platform === 'win32') return process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local');
@@ -79,7 +83,7 @@ function defaultPath(name) {
 }
 function getPath(name) { return paths[name] || defaultPath(name); }
 // Chromium's --user-data-dir, which the tests give (each its own settings).
-for (const a of process.argv) { const m = /^--user-data-dir=(.+)$/.exec(a); if (m) paths.userData = path.resolve(m[1]); }
+{ const dir = UserData.given(); if (dir) paths.userData = dir; }
 
 // ── ipcMain ─────────────────────────────────────────────────────────────────
 
@@ -189,6 +193,9 @@ class BrowserWindow extends EventEmitter {
       label: this.label,
       url: this._address(url),
       sync: this._syncAnswers(),
+      // A quick update's own pages and preload (quick-update.js), in place of
+      // those built into the shell; its files were checked at this start.
+      ...quickWindow(),
       opts: {
         title: this._title, width: o.width || 800, height: o.height || 600,
         minWidth: o.minWidth, minHeight: o.minHeight, maxWidth: o.maxWidth, maxHeight: o.maxHeight,

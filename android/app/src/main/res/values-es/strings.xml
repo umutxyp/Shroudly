@@ -404,6 +404,11 @@
     <string name="torAskTitle">¿Abrir {host} a través de Tor?</string>
     <string name="torAskUnknownApp">los servidores de una app ({addr})</string>
     <string name="torAskYes">Usar Tor</string>
+    <string name="torBridgeScan">Analizar</string>
+    <string name="torBridgeScanDone">{good} de {total} puentes analizados responden en tu red. Tor prueba estos primero.</string>
+    <string name="torBridgeScanNone">Ningún puente respondió en tu red. Tor los prueba igualmente junto con los suyos.</string>
+    <string name="torBridgeScanStop">Detener</string>
+    <string name="torBridgeScanning">Analizando: {done} de {total}</string>
     <string name="torBridgeStore">Almacén de puentes</string>
     <string name="torBridgeStoreDesc">Cientos de puentes de Tor nuevos, renovados cada 24 horas. Tor prueba algunos junto con los suyos.</string>
     <string name="torBridgeStoreFailed">No se pudieron descargar puentes nuevos; se conservan los últimos.</string>
@@ -434,7 +439,7 @@
     <string name="upload">Subida</string>
     <string name="uptime">Tiempo activo</string>
     <string name="versionLabel">Versión {version}</string>
-    <string name="whatsNewAndroid">Protección: velocidad de descarga y subida en directo.\nTor: más puentes que probar, de tres listas que se renuevan solas.\nEl cristal líquido es ahora el aspecto inicial para todos. ¿Prefieres el sencillo? Desactívalo en Ajustes y así se queda.</string>
+    <string name="whatsNewAndroid">Protección: velocidad de descarga y subida en directo.\nTor: más puentes que probar, de tres listas que se renuevan solas. Shroudly comprueba cuáles responden en tu red y prueba esos primero.\nEl cristal líquido es ahora el aspecto inicial para todos. ¿Prefieres el sencillo? Desactívalo en Ajustes y así se queda.</string>
     <string name="whatsNewOk">Entendido</string>
     <string name="whatsNewTitle">Novedades de la {version}</string>
     <string name="youAreIn">Estás aquí</string>

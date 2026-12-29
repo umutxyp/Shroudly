@@ -404,6 +404,11 @@
     <string name="torAskTitle">{host} Tor арқылы ашылсын ба?</string>
     <string name="torAskUnknownApp">қолданба серверлері ({addr})</string>
     <string name="torAskYes">Tor қолдану</string>
+    <string name="torBridgeScan">Тексеру</string>
+    <string name="torBridgeScanDone">Тексерілген {total} көпірдің {good}-і желіңізде жауап береді. Tor алдымен соларды байқайды.</string>
+    <string name="torBridgeScanNone">Желіңізде бірде-бір көпір жауап бермеді. Tor бәрібір оларды өз көпірлерімен бірге байқап көреді.</string>
+    <string name="torBridgeScanStop">Тоқтату</string>
+    <string name="torBridgeScanning">Тексерілуде: {done} / {total}</string>
     <string name="torBridgeStore">Көпірлер қоймасы</string>
     <string name="torBridgeStoreDesc">Әр 24 сағат сайын жаңартылатын жүздеген жаңа Tor көпірі. Tor өз көпірлерімен бірге олардың бірнешеуін де байқап көреді.</string>
     <string name="torBridgeStoreFailed">Жаңа көпірлер алынбады; соңғылары сақталды.</string>
@@ -434,7 +439,7 @@
     <string name="upload">Жүктеп салу</string>
     <string name="uptime">Жұмыс уақыты</string>
     <string name="versionLabel">Нұсқа {version}</string>
-    <string name="whatsNewAndroid">Қорғаныс: жүктеу және жіберу жылдамдығы нақты уақытта.\nTor: көбірек көпір, өздігінен жаңаратын үш тізімнен.\n«Шыны әсері» енді бәрінде бастапқы көрініс. Қарапайымы ұнай ма? Баптаулардан өшіріңіз, сол күйі қалады.</string>
+    <string name="whatsNewAndroid">Қорғаныс: жүктеу және жіберу жылдамдығы нақты уақытта.\nTor: көбірек көпір, өздігінен жаңаратын үш тізімнен. Shroudly желіңізде қайсысы жауап беретінін тексеріп, алдымен соларды байқайды.\n«Шыны әсері» енді бәрінде бастапқы көрініс. Қарапайымы ұнай ма? Баптаулардан өшіріңіз, сол күйі қалады.</string>
     <string name="whatsNewOk">Түсінікті</string>
     <string name="whatsNewTitle">{version} нұсқасындағы жаңалықтар</string>
     <string name="youAreIn">Сіз осындасыз</string>

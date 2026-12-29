@@ -44,6 +44,9 @@ contextBridge.exposeInMainWorld('electron', {
   // The bridge store: its counts and when it was renewed; Update.
   getBridgeStore: () => ipcRenderer.invoke('tor:bridge-store'),
   updateBridgeStore: () => ipcRenderer.invoke('tor:bridge-store-update'),
+  // The window's first page is up (quick-update.js: one that never is, is taken back).
+  windowUp: () => ipcRenderer.send('window:up'),
+  scanBridges: (on) => ipcRenderer.invoke('tor:bridge-scan', on === true),
   // A site needs Tor: the user's yes (true) or no (false) (issue #77).
   answerTor: (yes) => ipcRenderer.invoke('tor:answer', yes === true),
   setBlocked: (host, on) => ipcRenderer.invoke('conns:block', host, on),

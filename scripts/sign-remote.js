@@ -22,7 +22,7 @@ const R = require('../electron/remote-config');
 const ROOT = path.join(__dirname, '..');
 const FILE = path.join(ROOT, 'remote.json');
 const SIG = path.join(ROOT, 'remote.json.sig');
-const KNOWN = new Set(['engineArgs', 'quicOff', 'torAllowed', 'advancedTlsRec', 'torBridges', 'decoyNames', 'reportOffer', 'notice', 'updateBelow']);
+const KNOWN = new Set(['engineArgs', 'quicOff', 'torAllowed', 'advancedTlsRec', 'torBridges', 'bridgeSources', 'bridgeScan', 'quickUpdate', 'decoyNames', 'reportOffer', 'notice', 'updateBelow']);
 
 /* Why the apps would not read all of this file (understood already), or null. */
 function problem(c) {
@@ -31,6 +31,12 @@ function problem(c) {
     for (const k of Object.keys(s)) if (!KNOWN.has(k)) return `unknown key "${k}": the apps would not read it`;
     if (s.engineArgs !== undefined && R.engineArgs(s.engineArgs).length !== s.engineArgs.length) return `engineArgs holds something the apps refuse: ${JSON.stringify(s.engineArgs)} (allowed: ${Object.keys(R.ENGINE_ALLOWED).join(' ')})`;
     if (s.updateBelow !== undefined && !R.updateBelow(s)) return `updateBelow is not a version x.y.z: ${JSON.stringify(s.updateBelow)}`;
+    if (s.quickUpdate !== undefined && !require('../electron/quick-update').wanted(s)) return `quickUpdate is not { n, sha256 } or { n: 0 }: ${JSON.stringify(s.quickUpdate)}`;
+    if (s.bridgeSources !== undefined && (R.bridgeSources(s) || []).length !== s.bridgeSources.length) return 'bridgeSources holds an address the apps refuse (raw.githubusercontent.com with {kind} or {KIND} only)';
+    if (s.bridgeScan !== undefined) {
+      const g = R.bridgeScan(s);
+      for (const [k, v] of Object.entries(s.bridgeScan)) if (g[k] !== v) return `bridgeScan.${k} is not one the apps take: ${JSON.stringify(v)}`;
+    }
     if (s.notice !== undefined) {
       const n = R.notice(s, 'en');
       if (!n) return 'the notice would not be shown (its id, its text in English, or its end)';

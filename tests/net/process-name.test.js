@@ -35,7 +35,8 @@ t.ok(Boot.listsProgram('shroudly-node-l\n', 'shroudly-node-long-name'), 'ps show
 // The writers record it, and host.js keeps the name before process.execPath changes.
 const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
 const host = read('electron', 'host.js');
-t.ok(/const ownExe = process\.execPath;\s*(?:\/\/[^\n]*\n\s*)*if \(process\.env\.SHROUDLY_EXEC\) process\.execPath = process\.env\.SHROUDLY_EXEC;\s*require\('\.\/boot'\)\.setProcessName\(ownExe\);/.test(host),
+t.ok(/const ownExe = process\.execPath;\s*(?:\/\/[^\n]*\n\s*)*if \(process\.env\.SHROUDLY_EXEC\) process\.execPath = process\.env\.SHROUDLY_EXEC;[\s\S]*require\(from\('boot\.js'\)\)\.setProcessName\(ownExe\);[\s\S]*require\(from\('main\.js'\)\);/.test(host)
+  && (host.match(/ownExe\s*=/g) || []).length === 1,
   'host.js keeps the Node part\'s name before it gives process.execPath the app\'s');
 t.ok(/exe: Boot\.processName\(\)/.test(read('electron', 'app-env.js')) && /exe: Boot\.processName\(\)/.test(read('electron', 'system-proxy.js'))
   && !/exe: path\.basename\(process\.execPath\)/.test(read('electron', 'app-env.js') + read('electron', 'system-proxy.js')),

@@ -404,6 +404,11 @@
     <string name="torAskTitle">{host} Tor arkaly açylsynmy?</string>
     <string name="torAskUnknownApp">bir programmanyň serwerleri ({addr})</string>
     <string name="torAskYes">Tor ulan</string>
+    <string name="torBridgeScan">Barla</string>
+    <string name="torBridgeScanDone">Barlanan {total} köpriden {good} sanysy toruňyzda jogap berýär. Tor ilki şolary synap görýär.</string>
+    <string name="torBridgeScanNone">Toruňyzda hiç bir köpri jogap bermedi. Tor barybir olary öz köprüleri bilen bilelikde synap görýär.</string>
+    <string name="torBridgeScanStop">Duruz</string>
+    <string name="torBridgeScanning">Barlanýar: {done} / {total}</string>
     <string name="torBridgeStore">Köpri ammary</string>
     <string name="torBridgeStoreDesc">Her 24 sagatda täzelenýän ýüzlerçe täze Tor köprüsi. Tor öz köprüleri bilen bilelikde olaryň birnäçesini hem synap görýär.</string>
     <string name="torBridgeStoreFailed">Täze köprüler alnyp bilinmedi; soňkulary saklanýar.</string>
@@ -434,7 +439,7 @@
     <string name="upload">Iberiş</string>
     <string name="uptime">Işlän wagty</string>
     <string name="versionLabel">Wersiýa {version}</string>
-    <string name="whatsNewAndroid">Gorag: göçürip almak we ýüklemek tizligi göni wagtda.\nTor: synap görmek üçin has köp köpri, özi täzelenýän üç sanawdan.\nSuwuk aýna indi hemmelerde başlangyç görnüş. Ýönekeýini halaýarsyňyzmy? Sazlamalardan öçüriň, şeýle galar.</string>
+    <string name="whatsNewAndroid">Gorag: göçürip almak we ýüklemek tizligi göni wagtda.\nTor: synap görmek üçin has köp köpri, özi täzelenýän üç sanawdan. Shroudly toruňyzda haýsylarynyň jogap berýändigini barlap, ilki şolary synap görýär.\nSuwuk aýna indi hemmelerde başlangyç görnüş. Ýönekeýini halaýarsyňyzmy? Sazlamalardan öçüriň, şeýle galar.</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
     <string name="youAreIn">Siz şu ýerde</string>

@@ -688,29 +688,43 @@ function storeAgo(at, language) {
 function TorBridgeStore({ t, language }) {
   const [info, setInfo] = useState(null);
   const [busy, setBusy] = useState(false);
+  const scanning = !!info?.scan?.scanning;
   useEffect(() => {
     let alive = true;
     const load = () => window.electron?.getBridgeStore?.().then((x) => { if (alive && x) setInfo(x); }).catch(() => {});
     load();
-    const timer = setInterval(load, 30000);
+    // Each second while bridges are scanned: the count moves.
+    const timer = setInterval(load, scanning ? 1000 : 30000);
     return () => { alive = false; clearInterval(timer); };
-  }, []);
+  }, [scanning]);
   if (!info) return null;
   const updating = busy || info.updating;
+  const scan = info.scan || { good: {}, tried: 0 };
+  const good = Object.values(scan.good).reduce((n, x) => n + x, 0);
   const total = STORE_KINDS.reduce((n, k) => n + (info.counts[k] || 0), 0);
   return (
-    <div className="pb-3" data-bridge-store>
+    <div className="py-3" data-bridge-store>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="m-0 text-[12.5px] font-medium" style={{ color: 'var(--text)' }}>{t('torBridgeStore')}</p>
           <p className="m-0 mt-0.5 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('torBridgeStoreDesc')}</p>
         </div>
-        <button type="button" disabled={updating}
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        {window.electron?.scanBridges && (
+          <button type="button" disabled={updating} data-bridge-scan
+                  onClick={async () => { try { const r = await window.electron.scanBridges(!scanning); if (r) setInfo(r); } catch {} }}
+                  className="btn btn-ghost inline-flex shrink-0 items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold">
+            {scanning && <SpinnerIcon className="spin h-3.5 w-3.5" />}
+            <span>{scanning ? t('torBridgeScanStop') : t('torBridgeScan')}</span>
+          </button>
+        )}
+        <button type="button" disabled={updating || scanning}
                 onClick={async () => { setBusy(true); try { const r = await window.electron.updateBridgeStore(); if (r) setInfo(r); } catch {} setBusy(false); }}
                 className="btn btn-ghost inline-flex shrink-0 items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold">
           {updating && <SpinnerIcon className="spin h-3.5 w-3.5" />}
           <span>{updating ? t('torBridgeStoreUpdating') : t('torBridgeStoreUpdate')}</span>
         </button>
+        </div>
       </div>
       {total > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5" dir="ltr">
@@ -727,6 +741,13 @@ function TorBridgeStore({ t, language }) {
           : info.at ? t('torBridgeStoreUpdated', { time: storeAgo(info.at, language) })
           : t('torBridgeStoreNever')}
       </p>
+      {(scanning || scan.tried > 0) && (
+        <p className="m-0 mt-1 text-[12px] leading-snug" style={{ color: 'var(--text-dim)' }} data-bridge-scan-result aria-live="polite">
+          {scanning ? t('torBridgeScanning', { done: fmtInt(scan.done, language), total: fmtInt(scan.total, language) })
+            : good > 0 ? t('torBridgeScanDone', { good: fmtInt(good, language), total: fmtInt(scan.tried, language) })
+            : t('torBridgeScanNone')}
+        </p>
+      )}
     </div>
   );
 }

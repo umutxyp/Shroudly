@@ -290,6 +290,11 @@
 "torAskNotice" = "Nenhuma técnica abriu {host} nesta rede. O Shroudly pode abri-lo pela rede Tor, seu último recurso, mas bem mais devagar. Abra o Shroudly para permitir ou recusar.";
 "torAskTitle" = "Abrir {host} pelo Tor?";
 "torAskYes" = "Usar o Tor";
+"torBridgeScan" = "Verificar";
+"torBridgeScanDone" = "{good} de {total} pontes verificadas respondem na sua rede. O Tor tenta essas primeiro.";
+"torBridgeScanNone" = "Nenhuma ponte respondeu na sua rede. O Tor ainda as tenta junto com as suas.";
+"torBridgeScanStop" = "Parar";
+"torBridgeScanning" = "Verificando: {done} de {total}";
 "torBridgeStore" = "Depósito de pontes";
 "torBridgeStoreDesc" = "Centenas de pontes Tor novas, renovadas a cada 24 horas. O Tor tenta algumas delas junto com as suas.";
 "torBridgeStoreFailed" = "Não foi possível baixar novas pontes; as últimas são mantidas.";
@@ -307,7 +312,7 @@
 "uptime" = "Tempo ativo";
 "versionLabel" = "Versão {version}";
 "whatsNewApple" = "Proteção: velocidade de download e upload ao vivo.\nO vidro líquido agora é a aparência inicial de todos. Prefere a simples? Desative nos Ajustes e ela fica assim.";
-"whatsNewMac" = "";
+"whatsNewMac" = "Proteção: velocidade de download e upload ao vivo.\nTor: mais pontes para tentar, de três listas que se renovam sozinhas. O Shroudly verifica quais respondem na sua rede e tenta essas primeiro.\nO vidro líquido agora é a aparência inicial de todos. Prefere a simples? Desative nos Ajustes e ela fica assim.";
 "whatsNewOk" = "Entendi";
 "whatsNewTitle" = "Novidades da {version}";
 "youAreIn" = "Você está aqui";

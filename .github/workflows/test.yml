@@ -7,10 +7,11 @@ name: Tests
 # they also catch the outside world changing under us.
 
 on:
+  # A branch is tested once, as its pull request (on push as well, every
+  # commit ran twice and waited hours for the few macOS machines); one
+  # without a pull request: "Run workflow".
   push:
-    # site-list holds data only; Dependabot's branches are tested once, as
-    # pull requests, not a second time on push.
-    branches: ['**', '!site-list', '!dependabot/**']
+    branches: [main]
   pull_request: {}
   workflow_dispatch:
     inputs:
@@ -21,12 +22,37 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # main right after a merge: the very files the pull request's own run found
+  # good (the same tree, a green run on its last commit) are not tested
+  # again, so the release that follows gets the machines.
+  seen:
+    runs-on: ubuntu-latest
+    outputs:
+      green: ${{ steps.look.outputs.green }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - id: look
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          green=false
+          if [ "$GITHUB_EVENT_NAME" = push ] && git rev-parse -q --verify HEAD^2 >/dev/null \
+             && [ "$(git rev-parse 'HEAD^{tree}')" = "$(git rev-parse 'HEAD^2^{tree}')" ]; then
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/test.yml/runs?head_sha=$(git rev-parse HEAD^2)&event=pull_request&status=success" --jq .total_count || echo 0)
+            [ "$n" -gt 0 ] && green=true
+          fi
+          echo "green=$green" | tee -a "$GITHUB_OUTPUT"
+
   # Each system's tests on four machines at once: the network tests in three
   # parts (tests/net/run.js NET_SHARD, balanced by tests/net/durations.json;
   # on each machine one test after another, as before), the labs and the
@@ -34,6 +60,8 @@ jobs:
   # sanitizer build on a machine of their own (Linux and macOS). Until
   # 2.6.79 all of it ran on one machine a system: 35 to 42 minutes a run.
   net:
+    needs: seen
+    if: needs.seen.outputs.green != 'true'
     name: test (${{ matrix.os }}, ${{ matrix.part }})
     strategy:
       fail-fast: false
@@ -263,18 +291,20 @@ jobs:
   # others): green once every part of every system passed.
   test:
     if: always()
-    needs: net
+    needs: [seen, net]
     strategy:
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, windows-11-arm, macos-latest, macos-15-intel]
     runs-on: ubuntu-latest
     steps:
       - name: Every part passed
-        run: test "${{ needs.net.result }}" = success
+        run: test "${{ needs.net.result }}" = success || test "${{ needs.seen.outputs.green }}" = true
 
   # The engine built with each distribution's own compiler and C library,
   # and the network tests run there.
   distros:
+    needs: seen
+    if: needs.seen.outputs.green != 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -302,6 +332,8 @@ jobs:
   # opened, left idle, sent to the tray, protection on, logoff (Windows), quit;
   # and what each of those states costs in memory on this OS.
   e2e:
+    needs: seen
+    if: needs.seen.outputs.green != 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -393,6 +425,8 @@ jobs:
           if-no-files-found: ignore
 
   ui:
+    needs: seen
+    if: needs.seen.outputs.green != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -413,6 +447,8 @@ jobs:
   # network cut (protection must end, not leave the phone offline), then off
   # (android/scripts/emulator-smoke.sh).
   android:
+    needs: seen
+    if: needs.seen.outputs.green != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -499,6 +535,8 @@ jobs:
   # (apple/scripts/test.sh). A packet tunnel itself needs a signed app on a
   # device, so it is not started here.
   apple:
+    needs: seen
+    if: needs.seen.outputs.green != 'true'
     runs-on: macos-latest
     timeout-minutes: 45
     steps:

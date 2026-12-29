@@ -404,6 +404,11 @@
     <string name="torAskTitle">Ouvrir {host} via Tor ?</string>
     <string name="torAskUnknownApp">les serveurs d\'une app ({addr})</string>
     <string name="torAskYes">Utiliser Tor</string>
+    <string name="torBridgeScan">Tester</string>
+    <string name="torBridgeScanDone">{good} ponts testés sur {total} répondent sur votre réseau. Tor essaie ceux-là en premier.</string>
+    <string name="torBridgeScanNone">Aucun pont n\'a répondu sur votre réseau. Tor les essaie quand même avec les siens.</string>
+    <string name="torBridgeScanStop">Arrêter</string>
+    <string name="torBridgeScanning">Test en cours : {done} sur {total}</string>
     <string name="torBridgeStore">Réserve de ponts</string>
     <string name="torBridgeStoreDesc">Des centaines de ponts Tor récents, renouvelés toutes les 24 heures. Tor en essaie quelques-uns avec les siens.</string>
     <string name="torBridgeStoreFailed">Impossible de récupérer de nouveaux ponts ; les derniers sont conservés.</string>
@@ -434,7 +439,7 @@
     <string name="upload">Envoi</string>
     <string name="uptime">Durée d’activité</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Protection: vitesse de téléchargement et d’envoi en direct.\nTor: plus de ponts à essayer, issus de trois listes qui se renouvellent seules.\nLe verre liquide est désormais l\'apparence de départ pour tous. Vous préférez l\'aspect simple ? Désactivez-le dans les réglages, il le reste.</string>
+    <string name="whatsNewAndroid">Protection: vitesse de téléchargement et d’envoi en direct.\nTor: plus de ponts à essayer, issus de trois listes qui se renouvellent seules. Shroudly vérifie lesquels répondent sur votre réseau et les essaie en premier.\nLe verre liquide est désormais l\'apparence de départ pour tous. Vous préférez l\'aspect simple ? Désactivez-le dans les réglages, il le reste.</string>
     <string name="whatsNewOk">Compris</string>
     <string name="whatsNewTitle">Nouveautés de la {version}</string>
     <string name="youAreIn">Vous êtes ici</string>

@@ -3,7 +3,7 @@
 /*
  * Remote settings: what Shroudly can be told without a new version, on every
  * system (this file: the desktop; android/.../RemoteConfig.kt; apple/Shared/
- * RemoteConfig.swift). Data, never code: remote.json in the repository, with
+ * RemoteConfig.swift). Data, not code: remote.json in the repository, with
  * remote.json.sig, an ECDSA P-256 / SHA-256 signature of its exact bytes
  * (scripts/sign-remote.js; the private key never leaves the owner's
  * computer). A file whose signature does not check, that is older (a lower
@@ -28,6 +28,18 @@
  *   advancedTlsRec bool    false: Advanced mode does not split the TLS record
  *                by default (Windows, since 2.7.2); the user's own setting wins
  *   torBridges   { transport: [bridge line] }  tried before the bundled ones
+ *   bridgeSources [url]  the collectors the bridge store asks when Shroudly's
+ *                server cannot be reached, in place of its own (since 2.7.26):
+ *                text files on raw.githubusercontent.com, {kind} or {KIND} in
+ *                the address standing for obfs4 / OBFS4
+ *   bridgeScan   { off: bool, atOnce: 1-32, tries: 5-200 }   how the scan runs
+ *                by itself (bridge-scan.js; since 2.7.26)
+ *   quickUpdate  { n, sha256 }   the quick update a copy should run, by its
+ *                number and the SHA-256 of its package; { n: 0 } takes one
+ *                back. Computers only (quick-update.js; since 2.7.26), aimed
+ *                at one version with a rule's appMin and appMax. The one key
+ *                that brings code: a package signed by the same owner's key,
+ *                checked file by file at every start.
  *   decoyNames   { CC: [host] }   decoy names for a country
  *   reportOffer  "fault" | "always" | "never"   "Something not working?"
  *   notice       { id, text: { lang: string }, link?, until? }   a note shown
@@ -145,6 +157,19 @@ function torBridges(eff) {
     if (lines.length) out[k] = lines;
   }
   return out;
+}
+/* The collectors to ask in place of the built-in ones, or null. */
+const BRIDGE_SOURCE = /^https:\/\/raw\.githubusercontent\.com\/[A-Za-z0-9._\/{}-]{1,200}$/;
+function bridgeSources(eff) {
+  if (!isObj(eff) || !Array.isArray(eff.bridgeSources)) return null;
+  const l = eff.bridgeSources.filter((u) => typeof u === 'string' && BRIDGE_SOURCE.test(u) && /\{kind\}|\{KIND\}/.test(u) && !u.includes('..')).slice(0, 8);
+  return l.length ? l : null;
+}
+/* { off, atOnce, tries }: only what is there and in range. */
+function bridgeScan(eff) {
+  const s = isObj(eff) && isObj(eff.bridgeScan) ? eff.bridgeScan : {};
+  const num = (v, lo, hi) => (Number.isInteger(v) && v >= lo && v <= hi ? v : 0);
+  return { off: s.off === true, atOnce: num(s.atOnce, 1, 32), tries: num(s.tries, 5, 200) };
 }
 /* What of the settings the engine and Tor start with: a new file restarts
  * them only when this changes (a first file that changes nothing, or one
@@ -276,4 +301,4 @@ class RemoteConfig {
   }
 }
 
-module.exports = { NOTICE_HOSTS, notice, noticeLink, noticeText, updateBelow, PUBLIC_KEY, SOURCES, ENGINE_ALLOWED, verify, parse, cmpVersion, matches, effective, engineArgs, engineKey, decoyNames, torBridges, reportOffer, bool, RemoteConfig };
+module.exports = { NOTICE_HOSTS, notice, noticeLink, noticeText, updateBelow, PUBLIC_KEY, SOURCES, ENGINE_ALLOWED, verify, parse, cmpVersion, matches, effective, engineArgs, engineKey, decoyNames, torBridges, bridgeSources, bridgeScan, reportOffer, bool, RemoteConfig };

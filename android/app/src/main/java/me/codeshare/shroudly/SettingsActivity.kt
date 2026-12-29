@@ -136,7 +136,7 @@ class SettingsActivity : Activity() {
         fun fill() {
             val i = BridgeStore.info(this)
             val counts = bridgeStoreCounts(i)
-            body.text = listOf(getString(R.string.torBridgeStoreDesc), counts, bridgeStoreLine(i)).filter { it.isNotEmpty() }.joinToString("\n\n")
+            body.text = listOf(getString(R.string.torBridgeStoreDesc), counts, bridgeStoreLine(i), bridgeScanLine(BridgeScan.info(this))).filter { it.isNotEmpty() }.joinToString("\n\n")
         }
         fill()
         val d = AlertDialog.Builder(this)
@@ -144,7 +144,9 @@ class SettingsActivity : Activity() {
             .setView(ScrollView(this).apply { addView(body) })
             .setPositiveButton(R.string.torBridgeStoreUpdate, null)
             .setNegativeButton(android.R.string.cancel, null)
+            .setNeutralButton(R.string.torBridgeScan, null)
             .show()
+        val scan = d.getButton(AlertDialog.BUTTON_NEUTRAL)
         val update = d.getButton(AlertDialog.BUTTON_POSITIVE)
         update.setOnClickListener {
             update.isEnabled = false
@@ -159,6 +161,39 @@ class SettingsActivity : Activity() {
                     showBridgeStore()
                 }
             }, "bridge-store").apply { isDaemon = true }.start()
+        }
+        // The scan (BridgeScan) goes on when this is closed; its count each second.
+        val tick = object : Runnable {
+            override fun run() {
+                if (isFinishing || isDestroyed || !d.isShowing) return
+                val on = BridgeScan.info(this@SettingsActivity).scanning
+                if (on || scan.tag == true) fill()
+                scan.tag = on
+                scan.text = getString(if (on) R.string.torBridgeScanStop else R.string.torBridgeScan)
+                body.postDelayed(this, 1000)
+            }
+        }
+        scan.setOnClickListener {
+            if (BridgeScan.info(this).scanning) { BridgeScan.stop(); return@setOnClickListener }
+            scan.text = getString(R.string.torBridgeScanStop)
+            scan.tag = true
+            Thread({
+                try {
+                    // Nothing fetched yet: the bridges first.
+                    if (BridgeStore.all(applicationContext).isEmpty()) BridgeStore.update(applicationContext, true)
+                    BridgeScan.scan(applicationContext, true)
+                } catch (_: Exception) {}
+            }, "bridge-scan").apply { isDaemon = true }.start()
+        }
+        tick.run()
+    }
+    private fun bridgeScanLine(i: BridgeScan.Info): String {
+        val n = java.text.NumberFormat.getIntegerInstance()
+        return when {
+            i.scanning -> text(R.string.torBridgeScanning, "done" to n.format(i.done), "total" to n.format(i.total))
+            i.tried == 0 -> ""
+            i.good > 0 -> text(R.string.torBridgeScanDone, "good" to n.format(i.good), "total" to n.format(i.tried))
+            else -> getString(R.string.torBridgeScanNone)
         }
     }
 

@@ -149,6 +149,21 @@ object RemoteConfig {
         return out
     }
 
+    /* The collectors to ask in place of the built-in ones, or null; how the
+     * bridge scan runs by itself (0: as built in). As the desktop's. */
+    private val BRIDGE_SOURCE = Regex("^https://raw\\.githubusercontent\\.com/[A-Za-z0-9._/{}-]{1,200}$")
+    fun bridgeSources(eff: JSONObject): List<String>? {
+        val a = eff.optJSONArray("bridgeSources") ?: return null
+        return (0 until a.length()).mapNotNull { a.opt(it) as? String }
+            .filter { BRIDGE_SOURCE.matches(it) && (it.contains("{kind}") || it.contains("{KIND}")) && !it.contains("..") }.take(8).ifEmpty { null }
+    }
+    class Scan(val off: Boolean, val atOnce: Int, val tries: Int)
+    fun bridgeScan(eff: JSONObject): Scan {
+        val o = eff.optJSONObject("bridgeScan") ?: JSONObject()
+        fun num(k: String, r: IntRange) = (o.opt(k) as? Int)?.takeIf { it in r } ?: 0
+        return Scan(o.opt("off") == true, num("atOnce", 1..32), num("tries", 5..200))
+    }
+
     fun decoyNames(eff: JSONObject, cc: String?): List<String>? {
         val o = eff.optJSONObject("decoyNames") ?: return null
         val a = o.optJSONArray((cc ?: "").uppercase()) ?: return null

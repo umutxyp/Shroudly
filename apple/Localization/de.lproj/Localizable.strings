@@ -290,6 +290,11 @@
 "torAskNotice" = "Keine Technik hat {host} in diesem Netz geöffnet. Shroudly kann die Seite über das Tor-Netzwerk öffnen, seinen letzten Ausweg, aber deutlich langsamer. Öffne Shroudly, um es zu erlauben oder abzulehnen.";
 "torAskTitle" = "{host} über Tor öffnen?";
 "torAskYes" = "Tor nutzen";
+"torBridgeScan" = "Prüfen";
+"torBridgeScanDone" = "{good} von {total} geprüften Brücken antworten in deinem Netz. Tor probiert diese zuerst.";
+"torBridgeScanNone" = "Keine Brücke hat in deinem Netz geantwortet. Tor probiert sie trotzdem zusammen mit seinen eigenen.";
+"torBridgeScanStop" = "Stopp";
+"torBridgeScanning" = "Wird geprüft: {done} von {total}";
 "torBridgeStore" = "Brückenspeicher";
 "torBridgeStoreDesc" = "Hunderte frische Tor-Brücken, alle 24 Stunden erneuert. Tor probiert einige davon zusammen mit seinen eigenen.";
 "torBridgeStoreFailed" = "Neue Brücken konnten nicht geladen werden; die letzten bleiben erhalten.";
@@ -307,7 +312,7 @@
 "uptime" = "Laufzeit";
 "versionLabel" = "Version {version}";
 "whatsNewApple" = "Schutz: Download- und Upload-Tempo live.\nFlüssiges Glas ist jetzt für alle das Standard-Aussehen. Lieber schlicht? In den Einstellungen ausschalten, dann bleibt es aus.";
-"whatsNewMac" = "";
+"whatsNewMac" = "Schutz: Download- und Upload-Tempo live.\nTor: mehr Brücken zum Probieren, aus drei Listen, die sich selbst erneuern. Shroudly prüft, welche in deinem Netz antworten, und probiert diese zuerst.\nFlüssiges Glas ist jetzt für alle das Standard-Aussehen. Lieber schlicht? In den Einstellungen ausschalten, dann bleibt es aus.";
 "whatsNewOk" = "Verstanden";
 "whatsNewTitle" = "Neu in {version}";
 "youAreIn" = "Du bist hier";
