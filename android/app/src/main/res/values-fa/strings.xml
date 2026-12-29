@@ -404,6 +404,11 @@
     <string name="torAskTitle">‏{host} از طریق Tor باز شود؟</string>
     <string name="torAskUnknownApp">سرورهای یک برنامه ({addr})</string>
     <string name="torAskYes">استفاده از Tor</string>
+    <string name="torBridgeScan">بررسی</string>
+    <string name="torBridgeScanDone">از {total} پل بررسی‌شده، {good} پل در شبکهٔ شما پاسخ می‌دهند. Tor اول همین‌ها را امتحان می‌کند.</string>
+    <string name="torBridgeScanNone">هیچ پلی در شبکهٔ شما پاسخ نداد. Tor باز هم آن‌ها را همراه پل‌های خودش امتحان می‌کند.</string>
+    <string name="torBridgeScanStop">توقف</string>
+    <string name="torBridgeScanning">در حال بررسی: {done} از {total}</string>
     <string name="torBridgeStore">انبار پل‌ها</string>
     <string name="torBridgeStoreDesc">صدها پل تازهٔ Tor که هر ۲۴ ساعت نو می‌شوند. Tor چندتا از آن‌ها را همراه پل‌های خودش امتحان می‌کند.</string>
     <string name="torBridgeStoreFailed">پل‌های تازه گرفته نشد؛ آخرین‌ها نگه داشته شده‌اند.</string>
@@ -434,7 +439,7 @@
     <string name="upload">آپلود</string>
     <string name="uptime">مدت فعالیت</string>
     <string name="versionLabel">نسخهٔ {version}</string>
-    <string name="whatsNewAndroid">محافظت: سرعت زندهٔ دانلود و آپلود.\nTor: پل‌های بیشتر برای امتحان، از سه فهرست که خودشان تازه می‌شوند.\nشیشهٔ مایع اکنون ظاهر آغازین برای همه است. ساده را بیشتر می‌پسندید؟ در تنظیمات خاموشش کنید، خاموش می‌ماند.</string>
+    <string name="whatsNewAndroid">محافظت: سرعت زندهٔ دانلود و آپلود.\nTor: پل‌های بیشتر برای امتحان، از سه فهرست که خودشان تازه می‌شوند. Shroudly بررسی می‌کند کدام‌ها در شبکهٔ شما پاسخ می‌دهند و اول همان‌ها را امتحان می‌کند.\nشیشهٔ مایع اکنون ظاهر آغازین برای همه است. ساده را بیشتر می‌پسندید؟ در تنظیمات خاموشش کنید، خاموش می‌ماند.</string>
     <string name="whatsNewOk">متوجه شدم</string>
     <string name="whatsNewTitle">تازه‌های نسخهٔ {version}</string>
     <string name="youAreIn">شما اینجا هستید</string>

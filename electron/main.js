@@ -87,6 +87,7 @@ const { ProtectionKeeper } = require('./protection-keeper');
 const { StoreSuggest } = require('./store-suggest');
 const TorRoute = require('./tor-route');
 const { BridgeStore } = require('./bridge-store');
+const { BridgeScan } = require('./bridge-scan');
 const TorDownload = require('./tor-download');
 const TorFiles = require('./tor-files');
 
@@ -178,6 +179,7 @@ let mainWindow = null;
 let tray = null;
 let engine = null;
 let bridgeStore = null;   // bridge-store.js, made with the Tor route
+let bridgeScan = null;    // bridge-scan.js, which of its bridges answer here
 let advanced = null;
 // Lines about a host that cannot be reached: the first at once, then at most
 // one every half hour per host and kind (log-gate.js).
@@ -1759,12 +1761,24 @@ app.whenReady().then(async () => {
       get: (url, o) => netGet(url, o),
       wanted: () => store.get('torLastResort', false) === true && !torUnsupported(),
       onChange: () => { if (engine && engine.tor) engine.tor.storeChanged(); },
+      known: (kind, line) => (bridgeScan ? bridgeScan.known(kind, line) : undefined),
+      sources: () => require('./remote-config').bridgeSources(remoteSettings()),
+    });
+    bridgeScan = new BridgeScan({
+      dir: app.getPath('userData'), log: addLog,
+      bridges: () => bridgeStore.bridges,
+      isPublic: TorRoute.publicAddr,
+      resolve: (name) => (engine && engine.dohPort ? AroundWatch.addrsVia(engine.dohPort)(name) : Promise.resolve([])),
+      tune: () => require('./remote-config').bridgeScan(remoteSettings()),
+      onDone: () => { if (engine && engine.tor) engine.tor.scanned(); },
     });
     bridgeStore.start();
   }
   const torRoute = new TorRoute({
     // A few of the bridge store's, fresh every day.
     store: () => bridgeStore.sample(),
+    // Which of them answer on this network, once Snowflake does not get through.
+    scan: () => bridgeScan.need(),
     dataDir: app.getPath('userData'), log: addLog, remote: remoteSettings,
     // The user's own bridges (Settings, issue #128), tried first.
     ownBridges: () => store.get('torOwnBridges', []),
@@ -3478,6 +3492,7 @@ setInterval(() => {
     addLog('info', `Network changed${added.length ? `; now on ${added.join(', ')}` : ''}${gone.length ? `; left ${gone.join(', ')}` : ''}${!added.length && !gone.length ? ' (a new address on the same adapter)' : ''}`);
     // An adapter gone or its address changed: Tor's bridge connection went
     // with it (tor-route.js networkChanged). One only added ends nothing.
+    if ((gone.length || !added.length) && bridgeScan) bridgeScan.networkChanged();
     if ((gone.length || !added.length) && engine && engine.tor) engine.tor.networkChanged();
   }
   // Encrypted DNS: connections and rests from the old network say nothing
@@ -4412,9 +4427,18 @@ ipcMain.handle('tor:prepare', async () => {
   const t = engine && engine.tor;
   return t ? { ok: await t.getReady() } : { ok: false };
 });
-// The bridge store (Settings): what it holds, and Update.
-ipcMain.handle('tor:bridge-store', () => (bridgeStore ? bridgeStore.info() : null));
-ipcMain.handle('tor:bridge-store-update', async () => (bridgeStore ? bridgeStore.update({ manual: true }) : null));
+// The bridge store (Settings): what it holds, Update, and Scan (start, stop).
+const bridgeStoreInfo = () => (bridgeStore ? { ...bridgeStore.info(), scan: bridgeScan.info() } : null);
+ipcMain.handle('tor:bridge-store', bridgeStoreInfo);
+ipcMain.handle('tor:bridge-store-update', async () => { if (bridgeStore) await bridgeStore.update({ manual: true }); return bridgeStoreInfo(); });
+ipcMain.handle('tor:bridge-scan', async (e, on) => {
+  if (!bridgeStore) return null;
+  if (on !== true) { bridgeScan.stop(); return bridgeStoreInfo(); }
+  // Nothing fetched yet: the bridges first.
+  if (!Object.keys(bridgeStore.bridges).length) await bridgeStore.update({ manual: true });
+  bridgeScan.scan({ all: true }).catch(() => {});
+  return bridgeStoreInfo();
+});
 ipcMain.handle('conns:block', (e, host, on) => {
   if (!engine) return { ok: false };
   // A name Shroudly itself needs is never blocked (the window offers no

@@ -48,6 +48,33 @@ class BridgeStoreTest {
     }
 
     @Test
+    fun thoseThatAnswerHereAreTakenFirst() {
+        val many = mapOf("obfs4" to (1..40).map { obfs(it) })
+        fun n(l: String) = l.substringAfter("192.0.2.").substringBefore(':').toInt()
+        val size = BridgeStore.PICK.getValue("obfs4")
+        val p = BridgeStore.pick(many) { _, l -> if (n(l) <= 20) true else if (n(l) <= 30) false else null }.getValue("obfs4")
+        assertEquals(size, p.size)
+        assertEquals(size - 2, p.count { n(it) <= 20 })
+        assertEquals(2, p.count { n(it) > 30 })
+        val q = BridgeStore.pick(many) { _, l -> if (n(l) <= 30) false else null }.getValue("obfs4")
+        assertEquals(size, q.count { n(it) > 30 })
+        assertEquals(size, BridgeStore.pick(many) { _, _ -> false }.getValue("obfs4").size)
+    }
+
+    @Test
+    fun theScanDialsTheBridgeItselfAndOnlyTheInternet() {
+        assertEquals("192.0.2.3", BridgeScan.target("obfs4", obfs(3))!!.host)
+        assertEquals(9001, BridgeScan.target("vanilla", plain(4))!!.port)
+        val w = BridgeScan.target("webtunnel", web(1))!!
+        assertTrue(w.host == "w1.example" && w.port == 443 && w.tls)
+        assertEquals("2001:4860::1", BridgeScan.target("vanilla", "[2001:4860::1]:9001 $fp")!!.host)
+        assertNull(BridgeScan.target("snowflake", "snowflake 192.0.2.3:80 X"))
+        assertNull(BridgeScan.target("obfs4", "obfs4 name:443 x"))
+        for (a in listOf("192.168.1.1", "127.0.0.1", "10.10.34.35", "::1", "fd00::1", "fe80::1", "2001:db8::1")) assertFalse(a, BridgeScan.publicAddr(java.net.InetAddress.getByName(a)))
+        for (a in listOf("1.1.1.1", "2606:4700::1111")) assertTrue(a, BridgeScan.publicAddr(java.net.InetAddress.getByName(a)))
+    }
+
+    @Test
     fun theStoresComeFirstAndNothingOfTheBundleIsLost() {
         val m = BridgeStore.withStore(mapOf("obfs4" to listOf(obfs(9)), "vanilla" to listOf(plain(2))),
             mapOf("obfs4" to listOf(obfs(1), obfs(9)), "snowflake" to listOf("snowflake 192.0.2.3:80 X")))

@@ -290,6 +290,11 @@
 "torAskNotice" = "በዚህ አውታረ መረብ ላይ ምንም ዘዴ {host}ን አልከፈተም። Shroudly የመጨረሻ አማራጩ በሆነው በTor አውታረ መረብ በኩል ሊከፍተው ይችላል፣ ግን በጣም በዝግታ። ለመፍቀድ ወይም ለመከልከል Shroudlyን ይክፈቱ።";
 "torAskTitle" = "{host} በTor በኩል ይከፈት?";
 "torAskYes" = "Torን ተጠቀም";
+"torBridgeScan" = "ፈትሽ";
+"torBridgeScanDone" = "ከተፈተሹት {total} ድልድዮች {good} በእርስዎ አውታረ መረብ ላይ ምላሽ ይሰጣሉ። Tor መጀመሪያ እነዚህን ይሞክራል።";
+"torBridgeScanNone" = "በእርስዎ አውታረ መረብ ላይ ምላሽ የሰጠ ድልድይ የለም። Tor አሁንም ከራሱ ድልድዮች ጋር ይሞክራቸዋል።";
+"torBridgeScanStop" = "አቁም";
+"torBridgeScanning" = "በመፈተሽ ላይ፦ {done} ከ{total}";
 "torBridgeStore" = "የድልድዮች ማከማቻ";
 "torBridgeStoreDesc" = "በየ 24 ሰዓቱ የሚታደሱ በመቶዎች የሚቆጠሩ አዲስ የTor ድልድዮች። Tor ከራሱ ድልድዮች ጋር ጥቂቶቹንም ይሞክራል።";
 "torBridgeStoreFailed" = "አዲስ ድልድዮችን ማግኘት አልተቻለም፤ የመጨረሻዎቹ ተቀምጠዋል።";
@@ -307,7 +312,7 @@
 "uptime" = "የሰራበት ጊዜ";
 "versionLabel" = "ስሪት {version}";
 "whatsNewApple" = "ጥበቃ: የማውረድ እና የመስቀል ፍጥነት በቀጥታ።\nፈሳሽ መስታወት አሁን ለሁሉም የመጀመሪያው መልክ ነው። ቀላሉን ይመርጣሉ? በቅንብሮች ያጥፉት፤ እንደጠፋ ይቆያል።";
-"whatsNewMac" = "";
+"whatsNewMac" = "ጥበቃ: የማውረድ እና የመስቀል ፍጥነት በቀጥታ።\nTor: ለመሞከር ተጨማሪ ድልድዮች፣ ራሳቸውን ከሚያድሱ ሦስት ዝርዝሮች። Shroudly በእርስዎ አውታረ መረብ ላይ የትኞቹ ምላሽ እንደሚሰጡ አይቶ መጀመሪያ እነዚያን ይሞክራል።\nፈሳሽ መስታወት አሁን ለሁሉም የመጀመሪያው መልክ ነው። ቀላሉን ይመርጣሉ? በቅንብሮች ያጥፉት፤ እንደጠፋ ይቆያል።";
 "whatsNewOk" = "ገባኝ";
 "whatsNewTitle" = "በ{version} ውስጥ አዲስ ነገሮች";
 "youAreIn" = "እዚህ ነዎት";

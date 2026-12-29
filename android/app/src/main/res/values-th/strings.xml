@@ -404,6 +404,11 @@
     <string name="torAskTitle">เปิด {host} ผ่าน Tor ไหม?</string>
     <string name="torAskUnknownApp">เซิร์ฟเวอร์ของแอปหนึ่ง ({addr})</string>
     <string name="torAskYes">ใช้ Tor</string>
+    <string name="torBridgeScan">สแกน</string>
+    <string name="torBridgeScanDone">บริดจ์ที่สแกน {total} ตัว ตอบสนองบนเครือข่ายของคุณ {good} ตัว Tor จะลองตัวเหล่านี้ก่อน</string>
+    <string name="torBridgeScanNone">ไม่มีบริดจ์ใดตอบสนองบนเครือข่ายของคุณ Tor จะยังลองใช้ร่วมกับบริดจ์ของตัวเอง</string>
+    <string name="torBridgeScanStop">หยุด</string>
+    <string name="torBridgeScanning">กำลังสแกน: {done} จาก {total}</string>
     <string name="torBridgeStore">คลังบริดจ์</string>
     <string name="torBridgeStoreDesc">บริดจ์ Tor ใหม่หลายร้อยตัว ต่ออายุทุก 24 ชั่วโมง Tor จะลองใช้บางตัวร่วมกับบริดจ์ของตัวเอง</string>
     <string name="torBridgeStoreFailed">ดึงบริดจ์ใหม่ไม่ได้ ยังเก็บชุดล่าสุดไว้</string>
@@ -434,7 +439,7 @@
     <string name="upload">อัปโหลด</string>
     <string name="uptime">เวลาทำงาน</string>
     <string name="versionLabel">เวอร์ชัน {version}</string>
-    <string name="whatsNewAndroid">การป้องกัน: ความเร็วดาวน์โหลดและอัปโหลดแบบสด\nTor: มีบริดจ์ให้ลองมากขึ้น จากสามรายการที่อัปเดตเอง\nเอฟเฟกต์กระจกเป็นรูปลักษณ์เริ่มต้นของทุกคนแล้ว ชอบแบบเรียบกว่าไหม ปิดได้ในการตั้งค่า แล้วจะปิดอยู่อย่างนั้น</string>
+    <string name="whatsNewAndroid">การป้องกัน: ความเร็วดาวน์โหลดและอัปโหลดแบบสด\nTor: มีบริดจ์ให้ลองมากขึ้น จากสามรายการที่อัปเดตเอง Shroudly จะตรวจว่าตัวไหนตอบสนองบนเครือข่ายของคุณ แล้วลองตัวเหล่านั้นก่อน\nเอฟเฟกต์กระจกเป็นรูปลักษณ์เริ่มต้นของทุกคนแล้ว ชอบแบบเรียบกว่าไหม ปิดได้ในการตั้งค่า แล้วจะปิดอยู่อย่างนั้น</string>
     <string name="whatsNewOk">เข้าใจแล้ว</string>
     <string name="whatsNewTitle">มีอะไรใหม่ใน {version}</string>
     <string name="youAreIn">คุณอยู่ที่นี่</string>

@@ -404,6 +404,11 @@
     <string name="torAskTitle">Открыть {host} через Tor?</string>
     <string name="torAskUnknownApp">серверы приложения ({addr})</string>
     <string name="torAskYes">Использовать Tor</string>
+    <string name="torBridgeScan">Проверить</string>
+    <string name="torBridgeScanDone">Отвечают в вашей сети: {good} из {total} проверенных мостов. Tor пробует их первыми.</string>
+    <string name="torBridgeScanNone">Ни один мост не ответил в вашей сети. Tor всё равно попробует их вместе со своими.</string>
+    <string name="torBridgeScanStop">Остановить</string>
+    <string name="torBridgeScanning">Проверка: {done} из {total}</string>
     <string name="torBridgeStore">Хранилище мостов</string>
     <string name="torBridgeStoreDesc">Сотни свежих мостов Tor, обновляются каждые 24 часа. Tor пробует несколько из них вместе со своими.</string>
     <string name="torBridgeStoreFailed">Не удалось загрузить новые мосты; сохранены последние.</string>
@@ -434,7 +439,7 @@
     <string name="upload">Выгрузка</string>
     <string name="uptime">Время работы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="whatsNewAndroid">Защита: скорость загрузки и выгрузки в реальном времени.\nTor: больше мостов на выбор, из трёх списков, которые обновляются сами.\n«Жидкое стекло» теперь включено у всех с самого начала. Больше нравится простой вид? Выключите в настройках, и он останется.</string>
+    <string name="whatsNewAndroid">Защита: скорость загрузки и выгрузки в реальном времени.\nTor: больше мостов на выбор, из трёх списков, которые обновляются сами. Shroudly проверяет, какие из них отвечают в вашей сети, и пробует их первыми.\n«Жидкое стекло» теперь включено у всех с самого начала. Больше нравится простой вид? Выключите в настройках, и он останется.</string>
     <string name="whatsNewOk">Понятно</string>
     <string name="whatsNewTitle">Что нового в {version}</string>
     <string name="youAreIn">Вы здесь</string>

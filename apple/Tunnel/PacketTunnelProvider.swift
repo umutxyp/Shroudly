@@ -841,6 +841,13 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                 if engine != nil && !stopping { torRoute.need() }
             case .adblock:
                 applyAdblock(fetchAfter: 0)
+            case .bridgeScan:
+                let tor = torRoute, resolve = torRoute.resolve
+                Task.detached(priority: .utility) { [weak self] in
+                    if await BridgeScan.scan(all: true, resolve: { await resolve($0) }, log: { self?.log($0) }) > 0 { tor.scanned() }
+                }
+            case .bridgeScanStop:
+                BridgeScan.stop()
             case .count:
                 let path = enginePath
                 if let id = pinger.sync(share: OnlineCount.enabled(), on: engine != nil && !stopping), let path {

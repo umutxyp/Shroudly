@@ -404,6 +404,11 @@
     <string name="torAskTitle">क्या {host} को Tor से खोलें?</string>
     <string name="torAskUnknownApp">एक ऐप के सर्वर ({addr})</string>
     <string name="torAskYes">Tor इस्तेमाल करें</string>
+    <string name="torBridgeScan">जाँचें</string>
+    <string name="torBridgeScanDone">जाँचे गए {total} ब्रिज में से {good} आपके नेटवर्क पर जवाब देते हैं। Tor पहले इन्हें आज़माता है।</string>
+    <string name="torBridgeScanNone">आपके नेटवर्क पर किसी ब्रिज ने जवाब नहीं दिया। Tor फिर भी इन्हें अपने ब्रिज के साथ आज़माता है।</string>
+    <string name="torBridgeScanStop">रोकें</string>
+    <string name="torBridgeScanning">जाँच हो रही है: {total} में से {done}</string>
     <string name="torBridgeStore">ब्रिज भंडार</string>
     <string name="torBridgeStoreDesc">सैकड़ों ताज़ा Tor ब्रिज, हर 24 घंटे में नए। Tor अपने ब्रिज के साथ इनमें से कुछ भी आज़माता है।</string>
     <string name="torBridgeStoreFailed">नए ब्रिज नहीं मिल सके; पिछले रखे गए हैं।</string>
@@ -434,7 +439,7 @@
     <string name="upload">अपलोड</string>
     <string name="uptime">सक्रिय समय</string>
     <string name="versionLabel">संस्करण {version}</string>
-    <string name="whatsNewAndroid">सुरक्षा: डाउनलोड और अपलोड की लाइव गति।\nTor: आज़माने के लिए और ब्रिज, तीन सूचियों से जो खुद नई होती हैं।\nलिक्विड ग्लास अब सबके लिए शुरुआती रूप है। सादा पसंद है? सेटिंग्स में बंद करें, बंद ही रहेगा।</string>
+    <string name="whatsNewAndroid">सुरक्षा: डाउनलोड और अपलोड की लाइव गति।\nTor: आज़माने के लिए और ब्रिज, तीन सूचियों से जो खुद नई होती हैं। Shroudly देखता है कि आपके नेटवर्क पर कौन-से जवाब देते हैं और पहले उन्हें आज़माता है।\nलिक्विड ग्लास अब सबके लिए शुरुआती रूप है। सादा पसंद है? सेटिंग्स में बंद करें, बंद ही रहेगा।</string>
     <string name="whatsNewOk">समझ गया</string>
     <string name="whatsNewTitle">{version} में नया क्या है</string>
     <string name="youAreIn">आप यहाँ हैं</string>

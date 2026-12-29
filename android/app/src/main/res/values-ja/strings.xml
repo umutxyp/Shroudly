@@ -404,6 +404,11 @@
     <string name="torAskTitle">{host} を Tor 経由で開きますか？</string>
     <string name="torAskUnknownApp">あるアプリのサーバー（{addr}）</string>
     <string name="torAskYes">Tor を使う</string>
+    <string name="torBridgeScan">スキャン</string>
+    <string name="torBridgeScanDone">スキャンした {total} 件のブリッジのうち {good} 件がこのネットワークで応答しました。Tor はこれらを先に試します。</string>
+    <string name="torBridgeScanNone">このネットワークで応答したブリッジはありませんでした。Tor は自分のブリッジと一緒に引き続き試します。</string>
+    <string name="torBridgeScanStop">停止</string>
+    <string name="torBridgeScanning">スキャン中：{done} / {total}</string>
     <string name="torBridgeStore">ブリッジ保管庫</string>
     <string name="torBridgeStoreDesc">24 時間ごとに更新される数百の新しい Tor ブリッジ。Tor は自分のブリッジと一緒にその一部も試します。</string>
     <string name="torBridgeStoreFailed">新しいブリッジを取得できませんでした。前回のものを使い続けます。</string>
@@ -434,7 +439,7 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">保護：ダウンロードとアップロードの速度をリアルタイムで表示。\nTor：試せるブリッジが増えました。自動で更新される3つのリストから取得します。\nリキッドグラスが全員の最初の外観になりました。シンプルな方がよければ設定でオフに。オフのままになります。</string>
+    <string name="whatsNewAndroid">保護：ダウンロードとアップロードの速度をリアルタイムで表示。\nTor：試せるブリッジが増えました。自動で更新される3つのリストから取得します。お使いのネットワークで応答するものを Shroudly が調べ、先に試します。\nリキッドグラスが全員の最初の外観になりました。シンプルな方がよければ設定でオフに。オフのままになります。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
     <string name="youAreIn">現在地</string>

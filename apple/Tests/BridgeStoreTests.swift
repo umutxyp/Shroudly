@@ -26,6 +26,31 @@ final class BridgeStoreTests: XCTestCase {
         XCTAssertNil(b["nope"])
     }
 
+    func testThoseThatAnswerHereAreTakenFirst() {
+        let many = ["obfs4": (1...40).map { obfs($0) }]
+        let n = { (l: String) in Int(l.components(separatedBy: "192.0.2.")[1].prefix { $0 != ":" })! }
+        let size = BridgeStore.pickOf["obfs4"]!
+        let p = BridgeStore.pick(many) { n($1) <= 20 ? true : n($1) <= 30 ? false : nil }["obfs4"]!
+        XCTAssertEqual(p.filter { n($0) <= 20 }.count, size - 2)
+        XCTAssertEqual(p.filter { n($0) > 30 }.count, 2)
+        XCTAssertEqual(BridgeStore.pick(many) { n($1) <= 30 ? false : nil }["obfs4"]!.filter { n($0) > 30 }.count, size)
+        XCTAssertEqual(BridgeStore.pick(many) { _, _ in false }["obfs4"]!.count, size)
+    }
+
+    func testTheScanDialsTheBridgeItselfAndOnlyTheInternet() {
+        XCTAssertEqual(BridgeScan.target("obfs4", obfs(3)), .init(host: "192.0.2.3", port: 443, tls: false))
+        XCTAssertEqual(BridgeScan.target("vanilla", plain(4)), .init(host: "198.51.100.4", port: 9001, tls: false))
+        XCTAssertEqual(BridgeScan.target("vanilla", "[2001:4860::1]:9001 \(fp)"), .init(host: "2001:4860::1", port: 9001, tls: false))
+        XCTAssertEqual(BridgeScan.target("webtunnel", web(1)), .init(host: "w1.example", port: 443, tls: true))
+        XCTAssertEqual(BridgeScan.target("webtunnel", "webtunnel [2001:db8::1]:443 \(fp) url=https://h.example:8443/a")?.port, 8443)
+        XCTAssertNil(BridgeScan.target("snowflake", "snowflake 192.0.2.3:80 X"))
+        XCTAssertNil(BridgeScan.target("obfs4", "obfs4 name:443 x"))
+        for a in ["192.168.1.1", "127.0.0.1", "10.10.34.35", "::1", "fd00::1", "fe80::1", "2001:db8::1", "x"] { XCTAssertFalse(BridgeScan.publicAddr(a), a) }
+        for a in ["1.1.1.1", "2606:4700::1111"] { XCTAssertTrue(BridgeScan.publicAddr(a), a) }
+        XCTAssertEqual(RemoteConfig.bridgeSources(["bridgeSources": ["https://raw.githubusercontent.com/a/b/HEAD/{kind}.txt", "https://evil.example/{kind}"]]), ["https://raw.githubusercontent.com/a/b/HEAD/{kind}.txt"])
+        XCTAssertEqual(RemoteConfig.bridgeScan(["bridgeScan": ["off": true, "atOnce": 500]]).atOnce, 0)
+    }
+
     func testAStartGetsAFewOfEachKindTheStoresFirst() {
         let many = ["obfs4": (1...50).map { obfs($0) }, "webtunnel": (1...30).map { web($0) }, "vanilla": [plain(1)]]
         let p = BridgeStore.pick(many)

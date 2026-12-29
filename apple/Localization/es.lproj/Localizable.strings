@@ -290,6 +290,11 @@
 "torAskNotice" = "Ninguna técnica abrió {host} en esta red. Shroudly puede abrirlo a través de la red Tor, su último recurso, pero mucho más despacio. Abre Shroudly para permitirlo o rechazarlo.";
 "torAskTitle" = "¿Abrir {host} a través de Tor?";
 "torAskYes" = "Usar Tor";
+"torBridgeScan" = "Analizar";
+"torBridgeScanDone" = "{good} de {total} puentes analizados responden en tu red. Tor prueba estos primero.";
+"torBridgeScanNone" = "Ningún puente respondió en tu red. Tor los prueba igualmente junto con los suyos.";
+"torBridgeScanStop" = "Detener";
+"torBridgeScanning" = "Analizando: {done} de {total}";
 "torBridgeStore" = "Almacén de puentes";
 "torBridgeStoreDesc" = "Cientos de puentes de Tor nuevos, renovados cada 24 horas. Tor prueba algunos junto con los suyos.";
 "torBridgeStoreFailed" = "No se pudieron descargar puentes nuevos; se conservan los últimos.";
@@ -307,7 +312,7 @@
 "uptime" = "Tiempo activo";
 "versionLabel" = "Versión {version}";
 "whatsNewApple" = "Protección: velocidad de descarga y subida en directo.\nEl cristal líquido es ahora el aspecto inicial para todos. ¿Prefieres el sencillo? Desactívalo en Ajustes y así se queda.";
-"whatsNewMac" = "";
+"whatsNewMac" = "Protección: velocidad de descarga y subida en directo.\nTor: más puentes que probar, de tres listas que se renuevan solas. Shroudly comprueba cuáles responden en tu red y prueba esos primero.\nEl cristal líquido es ahora el aspecto inicial para todos. ¿Prefieres el sencillo? Desactívalo en Ajustes y así se queda.";
 "whatsNewOk" = "Entendido";
 "whatsNewTitle" = "Novedades de la {version}";
 "youAreIn" = "Estás aquí";

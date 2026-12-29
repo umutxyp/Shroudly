@@ -290,6 +290,11 @@
 "torAskNotice" = "Tiada teknik yang membuka {host} di rangkaian ini. Shroudly boleh membukanya melalui rangkaian Tor, jalan terakhirnya, tetapi jauh lebih perlahan. Buka Shroudly untuk membenarkan atau menolak.";
 "torAskTitle" = "Buka {host} melalui Tor?";
 "torAskYes" = "Guna Tor";
+"torBridgeScan" = "Imbas";
+"torBridgeScanDone" = "{good} daripada {total} jambatan yang diimbas memberi respons pada rangkaian anda. Tor mencuba yang ini dahulu.";
+"torBridgeScanNone" = "Tiada jambatan memberi respons pada rangkaian anda. Tor tetap mencubanya bersama jambatannya sendiri.";
+"torBridgeScanStop" = "Henti";
+"torBridgeScanning" = "Mengimbas: {done} daripada {total}";
 "torBridgeStore" = "Stor jambatan";
 "torBridgeStoreDesc" = "Ratusan jambatan Tor baharu, diperbaharui setiap 24 jam. Tor mencuba beberapa daripadanya bersama jambatannya sendiri.";
 "torBridgeStoreFailed" = "Jambatan baharu tidak dapat diambil; yang terakhir disimpan.";
@@ -307,7 +312,7 @@
 "uptime" = "Masa aktif";
 "versionLabel" = "Versi {version}";
 "whatsNewApple" = "Perlindungan: kelajuan muat turun dan muat naik secara langsung.\nKaca cecair kini rupa permulaan untuk semua. Lebih suka yang ringkas? Matikan dalam Tetapan, dan ia kekal mati.";
-"whatsNewMac" = "";
+"whatsNewMac" = "Perlindungan: kelajuan muat turun dan muat naik secara langsung.\nTor: lebih banyak jambatan untuk dicuba, daripada tiga senarai yang memperbaharui sendiri. Shroudly menyemak yang mana memberi respons pada rangkaian anda dan mencubanya dahulu.\nKaca cecair kini rupa permulaan untuk semua. Lebih suka yang ringkas? Matikan dalam Tetapan, dan ia kekal mati.";
 "whatsNewOk" = "Faham";
 "whatsNewTitle" = "Apa yang baharu dalam {version}";
 "youAreIn" = "Anda di sini";

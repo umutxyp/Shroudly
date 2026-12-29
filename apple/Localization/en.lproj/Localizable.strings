@@ -290,6 +290,11 @@
 "torAskNotice" = "No technique opened {host} on this network. Shroudly can open it through the Tor network, its last way out, but much more slowly. Open Shroudly to allow it or say no.";
 "torAskTitle" = "Open {host} through Tor?";
 "torAskYes" = "Use Tor";
+"torBridgeScan" = "Scan";
+"torBridgeScanDone" = "{good} of {total} scanned bridges answer on your network. Tor tries these first.";
+"torBridgeScanNone" = "No bridge answered on your network. Tor still tries them along with its own.";
+"torBridgeScanStop" = "Stop";
+"torBridgeScanning" = "Scanning: {done} of {total}";
 "torBridgeStore" = "Bridge store";
 "torBridgeStoreDesc" = "Hundreds of fresh Tor bridges, renewed every 24 hours. Tor tries a few of them along with its own.";
 "torBridgeStoreFailed" = "New bridges could not be fetched; the last ones are kept.";
@@ -307,7 +312,7 @@
 "uptime" = "Uptime";
 "versionLabel" = "Version {version}";
 "whatsNewApple" = "Protection: live download and upload speed.\nLiquid glass is now the look everyone starts with. Prefer the plain one? Turn it off in Settings; it stays off.";
-"whatsNewMac" = "";
+"whatsNewMac" = "Protection: live download and upload speed.\nTor: more bridges to try, from three lists that renew themselves. Shroudly checks which ones answer on your network and tries those first.\nLiquid glass is now the look everyone starts with. Prefer the plain one? Turn it off in Settings; it stays off.";
 "whatsNewOk" = "Got it";
 "whatsNewTitle" = "What's new in {version}";
 "youAreIn" = "You are here";

@@ -25,7 +25,8 @@ import javax.net.ssl.SSLSocketFactory
  * reachable; one checks from inside Russia, only its Tor bridges are taken); the same sources directly
  * when that server cannot be reached. Through the engine while protection
  * is on, straight out while it is off. Every line is checked for its form;
- * each Tor start takes a few of each kind at random (pick).
+ * each Tor start takes a few of each kind at random, those that answer on
+ * this network first (pick, BridgeScan).
  */
 object BridgeStore {
     val KINDS = listOf("webtunnel", "obfs4", "vanilla", "snowflake", "meek")
@@ -69,13 +70,19 @@ object BridgeStore {
 
     fun counts(b: Map<String, List<String>>) = KINDS.associateWith { b[it]?.size ?: 0 }
 
-    /* A few of each kind at random, for one Tor start. */
-    fun pick(b: Map<String, List<String>>, rand: java.util.Random = java.util.Random()): Map<String, List<String>> {
+    /* A few of each kind at random, for one Tor start. known: true, it answers
+     * on this network; false, it does not; null, not known. Those that answer
+     * first, two not known among them, the silent ones last. */
+    fun pick(b: Map<String, List<String>>, rand: java.util.Random = java.util.Random(), known: (String, String) -> Boolean? = { _, _ -> null }): Map<String, List<String>> {
         val out = LinkedHashMap<String, List<String>>()
         for (k in KINDS) {
             val all = b[k] ?: continue
             if (all.isEmpty()) continue
-            out[k] = all.shuffled(rand).take(PICK.getValue(k))
+            val by = all.shuffled(rand).groupBy { known(k, it) }
+            val good = by[true] ?: emptyList(); val open = by[null] ?: emptyList()
+            val spare = if (good.isEmpty()) 0 else minOf(2, open.size)
+            val first = PICK.getValue(k) - spare
+            out[k] = (good.take(first) + open.take(spare) + good.drop(first) + open.drop(spare) + (by[false] ?: emptyList())).take(PICK.getValue(k))
         }
         return out
     }
@@ -125,7 +132,9 @@ object BridgeStore {
 
     fun due(ctx: Context, now: Long = System.currentTimeMillis()) = load(ctx).first.let { it == 0L || now - it >= DAY_MS }
 
-    fun sample(ctx: Context): Map<String, List<String>> = pick(load(ctx).second)
+    fun all(ctx: Context): Map<String, List<String>> = load(ctx).second
+
+    fun sample(ctx: Context): Map<String, List<String>> = pick(load(ctx).second) { k, l -> BridgeScan.known(ctx, k, l) }
 
     private fun save(ctx: Context, at: Long, b: Map<String, List<String>>) {
         val o = org.json.JSONObject()
@@ -149,7 +158,7 @@ object BridgeStore {
             var got = try { fromJson(get(SERVER)) } catch (_: Exception) { emptyMap() }
             if (got.isEmpty()) {
                 from = "the Tor Project and the bridge collectors"
-                got = direct()
+                got = direct(RemoteConfig.bridgeSources(RemoteConfig.settings(ctx)) ?: COLLECTORS)
             }
             return if (got.isNotEmpty()) {
                 save(ctx, System.currentTimeMillis(), got)
@@ -172,7 +181,7 @@ object BridgeStore {
         Thread({ try { update(ctx, false) } catch (_: Exception) {} }, "bridge-store").apply { isDaemon = true }.start()
     }
 
-    private fun direct(): Map<String, List<String>> {
+    private fun direct(collectors: List<String>): Map<String, List<String>> {
         val lists = HashMap<String, MutableList<String?>>()
         fun add(k: String, l: List<String?>) { lists.getOrPut(k) { ArrayList() }.addAll(l) }
         try {
@@ -180,7 +189,7 @@ object BridgeStore {
             fun arr(name: String) = j.optJSONArray(name)?.let { a -> (0 until a.length()).map { a.optString(it, null) } } ?: emptyList()
             add("obfs4", arr("obfs4")); add("snowflake", arr("snowflake")); add("meek", arr("meek") + arr("meek-azure"))
         } catch (_: Exception) {}
-        for (c in COLLECTORS) for (k in listOf("webtunnel", "obfs4", "vanilla")) {
+        for (c in collectors) for (k in listOf("webtunnel", "obfs4", "vanilla")) {
             try { add(k, get(c.replace("{kind}", k).replace("{KIND}", k.uppercase(java.util.Locale.ROOT))).split(Regex("\\r?\\n"))) } catch (_: Exception) {}
         }
         return clean(lists)

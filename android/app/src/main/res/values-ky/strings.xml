@@ -404,6 +404,11 @@
     <string name="torAskTitle">{host} Tor аркылуу ачылсынбы?</string>
     <string name="torAskUnknownApp">колдонмонун серверлери ({addr})</string>
     <string name="torAskYes">Tor колдонуу</string>
+    <string name="torBridgeScan">Текшерүү</string>
+    <string name="torBridgeScanDone">Тармагыңызда жооп бергени: текшерилген {total} көпүрөдөн {good}. Tor адегенде ушуларды сынайт.</string>
+    <string name="torBridgeScanNone">Тармагыңызда бир да көпүрө жооп берген жок. Tor баары бир аларды өзүнүкү менен бирге сынайт.</string>
+    <string name="torBridgeScanStop">Токтотуу</string>
+    <string name="torBridgeScanning">Текшерилүүдө: {done} / {total}</string>
     <string name="torBridgeStore">Көпүрөлөр кампасы</string>
     <string name="torBridgeStoreDesc">Ар 24 саатта жаңыланган жүздөгөн жаңы Tor көпүрөсү. Tor өз көпүрөлөрү менен бирге алардын бир нечесин да сынайт.</string>
     <string name="torBridgeStoreFailed">Жаңы көпүрөлөр алынган жок; акыркылары сакталды.</string>
@@ -434,7 +439,7 @@
     <string name="upload">Жөнөтүү</string>
     <string name="uptime">Иштөө убактысы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="whatsNewAndroid">Коргоо: жүктөө жана жөнөтүү ылдамдыгы түз убакытта.\nTor: көбүрөөк көпүрө, өзү жаңырып турган үч тизмеден.\n«Суюк айнек» эми баарында баштапкы көрүнүш. Жөнөкөйү жагабы? Жөндөөлөрдөн өчүрүңүз, ошол бойдон калат.</string>
+    <string name="whatsNewAndroid">Коргоо: жүктөө жана жөнөтүү ылдамдыгы түз убакытта.\nTor: көбүрөөк көпүрө, өзү жаңырып турган үч тизмеден. Shroudly тармагыңызда кайсылары жооп берерин текшерип, адегенде ошолорду сынайт.\n«Суюк айнек» эми баарында баштапкы көрүнүш. Жөнөкөйү жагабы? Жөндөөлөрдөн өчүрүңүз, ошол бойдон калат.</string>
     <string name="whatsNewOk">Түшүнүктүү</string>
     <string name="whatsNewTitle">{version} версиясындагы жаңылыктар</string>
     <string name="youAreIn">Сиз ушул жердесиз</string>

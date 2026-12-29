@@ -290,6 +290,11 @@
 "torAskNotice" = "Bu ağda hiçbir teknik {host} sitesini açamadı. Shroudly onu son çaresi olan Tor ağı üzerinden açabilir, ama çok daha yavaş. İzin vermek ya da reddetmek için Shroudly'yi aç.";
 "torAskTitle" = "{host} Tor üzerinden açılsın mı?";
 "torAskYes" = "Tor'u kullan";
+"torBridgeScan" = "Tara";
+"torBridgeScanDone" = "Taranan {total} köprüden {good} tanesi senin ağında yanıt veriyor. Tor önce bunları dener.";
+"torBridgeScanNone" = "Senin ağında yanıt veren köprü çıkmadı. Tor yine de kendi köprüleriyle birlikte bunları dener.";
+"torBridgeScanStop" = "Durdur";
+"torBridgeScanning" = "Taranıyor: {done} / {total}";
 "torBridgeStore" = "Köprü deposu";
 "torBridgeStoreDesc" = "Her 24 saatte bir yenilenen yüzlerce taze Tor köprüsü. Tor kendi köprüleriyle birlikte bunlardan birkaçını da dener.";
 "torBridgeStoreFailed" = "Yeni köprüler alınamadı; son alınanlar duruyor.";
@@ -307,7 +312,7 @@
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
 "whatsNewApple" = "Koruma: anlık indirme ve yükleme hızı.\nSıvı cam artık herkesin ilk gördüğü görünüm. Sade hâlini mi seviyorsun? Ayarlar'dan kapat, kapalı kalır.";
-"whatsNewMac" = "";
+"whatsNewMac" = "Koruma: anlık indirme ve yükleme hızı.\nTor: denenecek daha çok köprü, kendini yenileyen üç listeden. Shroudly senin ağında hangilerinin yanıt verdiğine bakar, önce onları dener.\nSıvı cam artık herkesin ilk gördüğü görünüm. Sade hâlini mi seviyorsun? Ayarlar'dan kapat, kapalı kalır.";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";
 "youAreIn" = "Buradasın";

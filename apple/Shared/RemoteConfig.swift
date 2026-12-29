@@ -116,6 +116,21 @@ enum RemoteConfig {
         return out
     }
 
+    /* The collectors to ask in place of the built-in ones, or nil; how the
+     * bridge scan runs by itself (0: as built in). As the desktop's. */
+    static func bridgeSources(_ eff: [String: Any]) -> [String]? {
+        let l = ((eff["bridgeSources"] as? [Any]) ?? []).compactMap { $0 as? String }.filter {
+            $0.range(of: #"^https://raw\.githubusercontent\.com/[A-Za-z0-9._/{}-]{1,200}$"#, options: .regularExpression) != nil
+                && ($0.contains("{kind}") || $0.contains("{KIND}")) && !$0.contains("..")
+        }.prefix(8)
+        return l.isEmpty ? nil : Array(l)
+    }
+    static func bridgeScan(_ eff: [String: Any]) -> (off: Bool, atOnce: Int, tries: Int) {
+        let o = eff["bridgeScan"] as? [String: Any] ?? [:]
+        func num(_ k: String, _ r: ClosedRange<Int>) -> Int { (o[k] as? Int).flatMap { r.contains($0) ? $0 : nil } ?? 0 }
+        return ((o["off"] as? Bool) == true, num("atOnce", 1...32), num("tries", 5...200))
+    }
+
     /* What of the settings the tunnel starts with: a new file restarts it
      * only when this changes (issue #90: a first, empty file restarted it). */
     static func engineKey(_ eff: [String: Any]) -> String {

@@ -290,6 +290,11 @@
 "torAskNotice" = "Bu ulgamda hiç bir usul {host} saýtyny açmady. Shroudly ony iň soňky ýoly bolan Tor ulgamy arkaly açyp biler, ýöne has haýal. Rugsat bermek ýa-da ret etmek üçin Shroudly-ni açyň.";
 "torAskTitle" = "{host} Tor arkaly açylsynmy?";
 "torAskYes" = "Tor ulan";
+"torBridgeScan" = "Barla";
+"torBridgeScanDone" = "Barlanan {total} köpriden {good} sanysy toruňyzda jogap berýär. Tor ilki şolary synap görýär.";
+"torBridgeScanNone" = "Toruňyzda hiç bir köpri jogap bermedi. Tor barybir olary öz köprüleri bilen bilelikde synap görýär.";
+"torBridgeScanStop" = "Duruz";
+"torBridgeScanning" = "Barlanýar: {done} / {total}";
 "torBridgeStore" = "Köpri ammary";
 "torBridgeStoreDesc" = "Her 24 sagatda täzelenýän ýüzlerçe täze Tor köprüsi. Tor öz köprüleri bilen bilelikde olaryň birnäçesini hem synap görýär.";
 "torBridgeStoreFailed" = "Täze köprüler alnyp bilinmedi; soňkulary saklanýar.";
@@ -307,7 +312,7 @@
 "uptime" = "Işlän wagty";
 "versionLabel" = "Wersiýa {version}";
 "whatsNewApple" = "Gorag: göçürip almak we ýüklemek tizligi göni wagtda.\nSuwuk aýna indi hemmelerde başlangyç görnüş. Ýönekeýini halaýarsyňyzmy? Sazlamalardan öçüriň, şeýle galar.";
-"whatsNewMac" = "";
+"whatsNewMac" = "Gorag: göçürip almak we ýüklemek tizligi göni wagtda.\nTor: synap görmek üçin has köp köpri, özi täzelenýän üç sanawdan. Shroudly toruňyzda haýsylarynyň jogap berýändigini barlap, ilki şolary synap görýär.\nSuwuk aýna indi hemmelerde başlangyç görnüş. Ýönekeýini halaýarsyňyzmy? Sazlamalardan öçüriň, şeýle galar.";
 "whatsNewOk" = "Düşnükli";
 "whatsNewTitle" = "{version} wersiýasynda täzelikler";
 "youAreIn" = "Siz şu ýerde";

@@ -404,6 +404,11 @@
     <string name="torAskTitle">לפתוח את {host} דרך Tor?</string>
     <string name="torAskUnknownApp">השרתים של אפליקציה ({addr})</string>
     <string name="torAskYes">להשתמש ב-Tor</string>
+    <string name="torBridgeScan">סריקה</string>
+    <string name="torBridgeScanDone">‏{good} מתוך {total} הגשרים שנסרקו עונים ברשת שלך. Tor מנסה אותם קודם.</string>
+    <string name="torBridgeScanNone">אף גשר לא ענה ברשת שלך. Tor ינסה אותם בכל זאת יחד עם שלו.</string>
+    <string name="torBridgeScanStop">עצירה</string>
+    <string name="torBridgeScanning">סורק: {done} מתוך {total}</string>
     <string name="torBridgeStore">מאגר גשרים</string>
     <string name="torBridgeStoreDesc">מאות גשרי Tor טריים, מתחדשים כל 24 שעות. Tor מנסה כמה מהם יחד עם שלו.</string>
     <string name="torBridgeStoreFailed">לא ניתן היה להוריד גשרים חדשים; האחרונים נשמרו.</string>
@@ -434,7 +439,7 @@
     <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
-    <string name="whatsNewAndroid">הגנה: מהירות הורדה והעלאה בזמן אמת.\nTor: יותר גשרים לנסות, משלוש רשימות שמתחדשות מעצמן.\nאפקט הזכוכית הוא עכשיו המראה ההתחלתי לכולם. מעדיפים את הפשוט? כבו בהגדרות, והוא יישאר כבוי.</string>
+    <string name="whatsNewAndroid">הגנה: מהירות הורדה והעלאה בזמן אמת.\nTor: יותר גשרים לנסות, משלוש רשימות שמתחדשות מעצמן. Shroudly בודק אילו מהם עונים ברשת שלך ומנסה אותם קודם.\nאפקט הזכוכית הוא עכשיו המראה ההתחלתי לכולם. מעדיפים את הפשוט? כבו בהגדרות, והוא יישאר כבוי.</string>
     <string name="whatsNewOk">הבנתי</string>
     <string name="whatsNewTitle">מה חדש בגרסה {version}</string>
     <string name="youAreIn">אתה כאן</string>

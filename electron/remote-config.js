@@ -28,6 +28,12 @@
  *   advancedTlsRec bool    false: Advanced mode does not split the TLS record
  *                by default (Windows, since 2.7.2); the user's own setting wins
  *   torBridges   { transport: [bridge line] }  tried before the bundled ones
+ *   bridgeSources [url]  the collectors the bridge store asks when Shroudly's
+ *                server cannot be reached, in place of its own (since 2.7.26):
+ *                text files on raw.githubusercontent.com, {kind} or {KIND} in
+ *                the address standing for obfs4 / OBFS4
+ *   bridgeScan   { off: bool, atOnce: 1-32, tries: 5-200 }   how the scan runs
+ *                by itself (bridge-scan.js; since 2.7.26)
  *   decoyNames   { CC: [host] }   decoy names for a country
  *   reportOffer  "fault" | "always" | "never"   "Something not working?"
  *   notice       { id, text: { lang: string }, link?, until? }   a note shown
@@ -145,6 +151,19 @@ function torBridges(eff) {
     if (lines.length) out[k] = lines;
   }
   return out;
+}
+/* The collectors to ask in place of the built-in ones, or null. */
+const BRIDGE_SOURCE = /^https:\/\/raw\.githubusercontent\.com\/[A-Za-z0-9._\/{}-]{1,200}$/;
+function bridgeSources(eff) {
+  if (!isObj(eff) || !Array.isArray(eff.bridgeSources)) return null;
+  const l = eff.bridgeSources.filter((u) => typeof u === 'string' && BRIDGE_SOURCE.test(u) && /\{kind\}|\{KIND\}/.test(u) && !u.includes('..')).slice(0, 8);
+  return l.length ? l : null;
+}
+/* { off, atOnce, tries }: only what is there and in range. */
+function bridgeScan(eff) {
+  const s = isObj(eff) && isObj(eff.bridgeScan) ? eff.bridgeScan : {};
+  const num = (v, lo, hi) => (Number.isInteger(v) && v >= lo && v <= hi ? v : 0);
+  return { off: s.off === true, atOnce: num(s.atOnce, 1, 32), tries: num(s.tries, 5, 200) };
 }
 /* What of the settings the engine and Tor start with: a new file restarts
  * them only when this changes (a first file that changes nothing, or one
@@ -276,4 +295,4 @@ class RemoteConfig {
   }
 }
 
-module.exports = { NOTICE_HOSTS, notice, noticeLink, noticeText, updateBelow, PUBLIC_KEY, SOURCES, ENGINE_ALLOWED, verify, parse, cmpVersion, matches, effective, engineArgs, engineKey, decoyNames, torBridges, reportOffer, bool, RemoteConfig };
+module.exports = { NOTICE_HOSTS, notice, noticeLink, noticeText, updateBelow, PUBLIC_KEY, SOURCES, ENGINE_ALLOWED, verify, parse, cmpVersion, matches, effective, engineArgs, engineKey, decoyNames, torBridges, bridgeSources, bridgeScan, reportOffer, bool, RemoteConfig };

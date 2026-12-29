@@ -404,6 +404,11 @@
     <string name="torAskTitle">{host} ကို Tor မှတစ်ဆင့် ဖွင့်မလား။</string>
     <string name="torAskUnknownApp">အက်ပ်တစ်ခု၏ ဆာဗာများ ({addr})</string>
     <string name="torAskYes">Tor သုံးမည်</string>
+    <string name="torBridgeScan">စကင်ဖတ်ရန်</string>
+    <string name="torBridgeScanDone">စကင်ဖတ်ထားသော တံတား {total} ခုအနက် {good} ခုသည် သင့်ကွန်ရက်တွင် တုံ့ပြန်သည်။ Tor က ၎င်းတို့ကို အရင်စမ်းသည်။</string>
+    <string name="torBridgeScanNone">သင့်ကွန်ရက်တွင် တုံ့ပြန်သော တံတား မရှိပါ။ Tor က ၎င်း၏ကိုယ်ပိုင်တံတားများနှင့်အတူ ဆက်စမ်းပါမည်။</string>
+    <string name="torBridgeScanStop">ရပ်ရန်</string>
+    <string name="torBridgeScanning">စကင်ဖတ်နေသည်: {total} ခုအနက် {done}</string>
     <string name="torBridgeStore">တံတားသိုလှောင်ရုံ</string>
     <string name="torBridgeStoreDesc">၂၄ နာရီတိုင်း အသစ်ပြန်လဲသော Tor တံတား ရာနှင့်ချီ။ Tor က ၎င်း၏ကိုယ်ပိုင်တံတားများနှင့်အတူ အချို့ကိုလည်း စမ်းသုံးသည်။</string>
     <string name="torBridgeStoreFailed">တံတားအသစ်များ မယူနိုင်ပါ။ နောက်ဆုံးရရှိထားသည်များကို ထိန်းထားသည်။</string>
@@ -434,7 +439,7 @@
     <string name="upload">အပ်လုဒ်</string>
     <string name="uptime">လုပ်ဆောင်ချိန်</string>
     <string name="versionLabel">ဗားရှင်း {version}</string>
-    <string name="whatsNewAndroid">ကာကွယ်မှု: ဒေါင်းလုဒ်နှင့် အပ်လုဒ် အမြန်နှုန်းကို တိုက်ရိုက်ပြသည်။\nTor: စမ်းရန် တံတားများ ပိုများလာသည်၊ အလိုအလျောက် အသစ်ဖြစ်သော စာရင်းသုံးခုမှ။\nဖန်သားအသွင်သည် ယခု အားလုံးအတွက် စတင်ပုံစံဖြစ်သည်။ ရိုးရှင်းသည်ကို ကြိုက်ပါသလား။ ဆက်တင်တွင် ပိတ်ပါ၊ ပိတ်လျက်ရှိမည်။</string>
+    <string name="whatsNewAndroid">ကာကွယ်မှု: ဒေါင်းလုဒ်နှင့် အပ်လုဒ် အမြန်နှုန်းကို တိုက်ရိုက်ပြသည်။\nTor: စမ်းရန် တံတားများ ပိုများလာသည်၊ အလိုအလျောက် အသစ်ဖြစ်သော စာရင်းသုံးခုမှ။ သင့်ကွန်ရက်တွင် မည်သည့်တံတားများ တုံ့ပြန်သည်ကို Shroudly က စစ်ပြီး ၎င်းတို့ကို အရင်စမ်းသည်။\nဖန်သားအသွင်သည် ယခု အားလုံးအတွက် စတင်ပုံစံဖြစ်သည်။ ရိုးရှင်းသည်ကို ကြိုက်ပါသလား။ ဆက်တင်တွင် ပိတ်ပါ၊ ပိတ်လျက်ရှိမည်။</string>
     <string name="whatsNewOk">နားလည်ပါပြီ</string>
     <string name="whatsNewTitle">{version} တွင် အသစ်များ</string>
     <string name="youAreIn">သင် ဤနေရာတွင် ရှိသည်</string>

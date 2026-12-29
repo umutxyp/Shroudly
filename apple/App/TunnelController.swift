@@ -193,6 +193,21 @@ final class TunnelController: ObservableObject {
         try? session.sendProviderMessage(Data(ProviderMessage.adblock.rawValue.utf8)) { _ in }
     }
 
+    #if os(macOS)
+    /* "Scan" under the bridge store, and its stop: by the tunnel while it is
+     * on (the app's own connections would end at it), else by the app. */
+    func scanBridges(_ on: Bool) async {
+        if on && BridgeStore.load().bridges.isEmpty { await BridgeStore.update() }
+        if phase == .on, let session = manager?.connection as? NETunnelProviderSession {
+            try? session.sendProviderMessage(Data((on ? ProviderMessage.bridgeScan : .bridgeScanStop).rawValue.utf8)) { _ in }
+        } else if on {
+            await BridgeScan.scan(all: true)
+        } else {
+            BridgeScan.stop()
+        }
+    }
+    #endif
+
     /* "Count me in the live total" changed: the running tunnel is told. */
     func countChanged() {
         guard phase == .on, let session = manager?.connection as? NETunnelProviderSession else { return }

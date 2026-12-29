@@ -290,6 +290,11 @@
 "torAskNotice" = "Li ser vê torê tu teknîkê {host} venekir. Shroudly dikare wê bi rêya tora Tor, çareya xwe ya dawî, veke, lê pir hêdîtir. Ji bo destûrê an redkirinê Shroudly veke.";
 "torAskTitle" = "{host} bi rêya Tor vebe?";
 "torAskYes" = "Tor bi kar bîne";
+"torBridgeScan" = "Bipelîne";
+"torBridgeScanDone" = "Li ser tora te {good} ji {total} pirên pelandî bersiv didin. Tor pêşî van diceribîne.";
+"torBridgeScanNone" = "Li ser tora te tu pirê bersiv neda. Tor dîsa jî wan bi pirên xwe re diceribîne.";
+"torBridgeScanStop" = "Rawestîne";
+"torBridgeScanning" = "Tê pelandin: {done} ji {total}";
 "torBridgeStore" = "Embara piran";
 "torBridgeStoreDesc" = "Bi sedan pirên Tor ên nû, her 24 saetan nû dibin. Tor çend ji wan jî bi pirên xwe re diceribîne.";
 "torBridgeStoreFailed" = "Pirên nû nehatin girtin; yên dawî tên parastin.";
@@ -307,7 +312,7 @@
 "uptime" = "Dema xebatê";
 "versionLabel" = "Guherto {version}";
 "whatsNewApple" = "Parastin: leza daxistin û barkirinê ya zindî.\nCama herikbar êdî ji bo herkesî dîtina destpêkê ye. Ya sade xweştir e? Di Mîhengan de bigire, girtî dimîne.";
-"whatsNewMac" = "";
+"whatsNewMac" = "Parastin: leza daxistin û barkirinê ya zindî.\nTor: bêtir pir ji bo ceribandinê, ji sê lîsteyên ku xwe nû dikin. Shroudly dinihêre ka kîjan li ser tora te bersiv didin û pêşî wan diceribîne.\nCama herikbar êdî ji bo herkesî dîtina destpêkê ye. Ya sade xweştir e? Di Mîhengan de bigire, girtî dimîne.";
 "whatsNewOk" = "Baş e";
 "whatsNewTitle" = "Tiştên nû di {version} de";
 "youAreIn" = "Tu li vir î";

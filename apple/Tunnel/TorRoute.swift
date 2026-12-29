@@ -363,18 +363,7 @@ final class TorRoute: @unchecked Sendable {  // its state is touched on `queue` 
 
     /* Only an address on the internet is dialled: never a private, loopback
      * or block-page range (10.10.34.35 is one). */
-    static func publicAddr(_ a: String) -> Bool {
-        guard let b = TorNotice.addrBytes(a) else { return false }
-        if b.count == 4 {
-            let x = b[0], y = b[1]
-            return !(x == 0 || x == 10 || x == 127 || x >= 224 || (x == 100 && y >= 64 && y < 128) || (x == 169 && y == 254)
-                     || (x == 172 && y >= 16 && y < 32) || (x == 192 && y == 168) || (x == 198 && (y == 18 || y == 19)))
-        }
-        if b.allSatisfy({ $0 == 0 }) || b == [UInt8](repeating: 0, count: 15) + [1] { return false }
-        if b[0] & 0xfe == 0xfc || (b[0] == 0xfe && b[1] & 0xc0 == 0x80) || b[0] == 0xff { return false }
-        if b[0] == 0x20 && b[1] == 0x01 && b[2] == 0x0d && b[3] == 0xb8 { return false }
-        return true
-    }
+    static func publicAddr(_ a: String) -> Bool { BridgeScan.publicAddr(a) }
 
     static func pinWebtunnel(_ line: String, _ pins: [String: String]) -> String {
         guard let w = webtunnelHost(line), let ip = pins[w.host] else { return line }
@@ -473,6 +462,7 @@ final class TorRoute: @unchecked Sendable {  // its state is touched on `queue` 
         }
         // Bridges the remote settings name come first (RemoteConfig).
         bridges = Self.mergeBridges(RemoteConfig.torBridges(RemoteConfig.settings()), Self.bridgesOf(data))
+        known0 = bridges
         // A few of the bridge store's (Shared/BridgeStore.swift), fresh every
         // day, before all of them; vanilla ones need no transport.
         bridges = BridgeStore.withStore(BridgeStore.sample(), bridges)
@@ -521,9 +511,35 @@ final class TorRoute: @unchecked Sendable {  // its state is touched on `queue` 
         send("SETEVENTS STATUS_CLIENT")
         Thread { [weak self] in self?.readControl() }.start()
         armStall()
+        // Snowflake not through by then: the bridges are scanned, so the next
+        // stage is given those that answer on this network (BridgeScan).
+        queue.asyncAfter(deadline: .now() + (stage == "snowflake" ? Self.scanAfter : 0)) { [weak self] in self?.scanIfStarting() }
+    }
+
+    // The bridges without the store's: what a new pick from the store is put before.
+    private var known0: [String: [String]] = [:]
+    private static let scanAfter: TimeInterval = 15
+
+    private func scanIfStarting() {
+        guard state == .starting else { return }
+        let resolve = self.resolve, log = self.log
+        BridgeScan.need(resolve: { await resolve($0) }, log: { log($0) }) { [weak self] in self?.scanned() }
+    }
+
+    /* The scan found bridges that answer here: the next stage has those, its
+     * webtunnel names looked up while Snowflake is still tried; a Tor that
+     * failed goes on with them at the next need. */
+    func scanned() {
+        queue.async { [self] in
+            guard started else { return }
+            bridges = BridgeStore.withStore(BridgeStore.sample(), known0)
+            if state == .starting && stage == "snowflake" { pin(bridges) }
+            if state == .failed { failedAt = .distantPast; stage = "all"; setBridges(allLines()) }
+        }
     }
     #else
     private func start(pinTried: Bool = false) {}
+    func scanned() {}
     #endif
 
     private func allLines() -> [String] {
@@ -669,6 +685,7 @@ final class TorRoute: @unchecked Sendable {  // its state is touched on `queue` 
      * drops those connections and makes new ones over this network, the
      * same way, at once (as the desktop and Android start it again). */
     func networkChanged() {
+        BridgeScan.networkChanged()
         queue.async { [self] in
             guard started, state == .ready || state == .starting else { return }
             log("The last way out: the network changed; Tor connects again over the new one")

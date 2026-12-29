@@ -9,7 +9,8 @@ import Foundation
  * this country's, and those three public collectors gather and find
  * reachable; one checks from inside Russia, only its Tor bridges are taken); the same sources directly
  * when that server cannot be reached. Every line is checked for its form;
- * each Tor start takes a few of each kind at random (pick). The app fetches
+ * each Tor start takes a few of each kind at random, those that answer on
+ * this network first (pick, BridgeScan). The app fetches
  * them; the tunnel reads them when Tor starts.
  */
 enum BridgeStore {
@@ -58,10 +59,18 @@ enum BridgeStore {
         Dictionary(uniqueKeysWithValues: kinds.map { ($0, b[$0]?.count ?? 0) })
     }
 
-    /* A few of each kind at random, for one Tor start. */
-    static func pick(_ b: [String: [String]]) -> [String: [String]] {
+    /* A few of each kind at random, for one Tor start. known: true, it
+     * answers on this network; false, it does not; nil, not known. Those that
+     * answer first, two not known among them, the silent ones last. */
+    static func pick(_ b: [String: [String]], known: (String, String) -> Bool? = { _, _ in nil }) -> [String: [String]] {
         var out: [String: [String]] = [:]
-        for k in kinds { if let all = b[k], !all.isEmpty { out[k] = Array(all.shuffled().prefix(pickOf[k] ?? 0)) } }
+        for k in kinds {
+            guard let all = b[k]?.shuffled(), !all.isEmpty else { continue }
+            let good = all.filter { known(k, $0) == true }, open = all.filter { known(k, $0) == nil }
+            let size = pickOf[k] ?? 0, spare = good.isEmpty ? 0 : min(2, open.count), first = max(0, size - spare)
+            let order = good.prefix(first) + open.prefix(spare) + good.dropFirst(first) + open.dropFirst(spare) + all.filter { known(k, $0) == false }
+            out[k] = Array(order.prefix(size))
+        }
         return out
     }
 
@@ -106,7 +115,10 @@ enum BridgeStore {
         return now.timeIntervalSince(at) >= day
     }
 
-    static func sample() -> [String: [String]] { pick(load().bridges) }
+    static func sample() -> [String: [String]] {
+        let s = BridgeScan.load()
+        return pick(load().bridges) { BridgeScan.known(s, $0, $1) }
+    }
 
     static var failed: Bool { AppGroup.defaults.bool(forKey: failedKey) }
 
@@ -132,7 +144,7 @@ enum BridgeStore {
             lists["snowflake", default: []] += o["snowflake"] as? [String] ?? []
             lists["meek", default: []] += (o["meek"] as? [String] ?? []) + (o["meek-azure"] as? [String] ?? [])
         }
-        for c in collectors { for k in ["webtunnel", "obfs4", "vanilla"] {
+        for c in RemoteConfig.bridgeSources(RemoteConfig.settings()) ?? collectors { for k in ["webtunnel", "obfs4", "vanilla"] {
             if let u = URL(string: c.replacingOccurrences(of: "{kind}", with: k).replacingOccurrences(of: "{KIND}", with: k.uppercased())), let d = try? await get(u) {
                 lists[k, default: []] += String(decoding: d, as: UTF8.self).components(separatedBy: .newlines)
             }

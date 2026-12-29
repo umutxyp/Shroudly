@@ -404,6 +404,11 @@
     <string name="torAskTitle">通过 Tor 打开 {host}？</string>
     <string name="torAskUnknownApp">某个应用的服务器（{addr}）</string>
     <string name="torAskYes">使用 Tor</string>
+    <string name="torBridgeScan">扫描</string>
+    <string name="torBridgeScanDone">已扫描的 {total} 个网桥中，有 {good} 个在你的网络上有响应。Tor 会先试用这些。</string>
+    <string name="torBridgeScanNone">没有网桥在你的网络上响应。Tor 仍会连同自带的网桥一起试用。</string>
+    <string name="torBridgeScanStop">停止</string>
+    <string name="torBridgeScanning">正在扫描：{done} / {total}</string>
     <string name="torBridgeStore">网桥库</string>
     <string name="torBridgeStoreDesc">数百个新的 Tor 网桥，每 24 小时更新一次。Tor 会连同自带的网桥一起试用其中几个。</string>
     <string name="torBridgeStoreFailed">无法获取新网桥，保留上次的网桥。</string>
@@ -434,7 +439,7 @@
     <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">保护：实时显示下载和上传速度。\nTor：可尝试的网桥更多，来自三个自动更新的列表。\n液态玻璃现在是所有人的初始外观。更喜欢简洁样式？在设置中关闭即可，并会保持关闭。</string>
+    <string name="whatsNewAndroid">保护：实时显示下载和上传速度。\nTor：可尝试的网桥更多，来自三个自动更新的列表。Shroudly 会检查哪些在你的网络上有响应，并先试用这些。\n液态玻璃现在是所有人的初始外观。更喜欢简洁样式？在设置中关闭即可，并会保持关闭。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
     <string name="youAreIn">你在这里</string>

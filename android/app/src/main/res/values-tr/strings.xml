@@ -404,6 +404,11 @@
     <string name="torAskTitle">{host} Tor üzerinden açılsın mı?</string>
     <string name="torAskUnknownApp">bir uygulamanın sunucuları ({addr})</string>
     <string name="torAskYes">Tor\'u kullan</string>
+    <string name="torBridgeScan">Tara</string>
+    <string name="torBridgeScanDone">Taranan {total} köprüden {good} tanesi senin ağında yanıt veriyor. Tor önce bunları dener.</string>
+    <string name="torBridgeScanNone">Senin ağında yanıt veren köprü çıkmadı. Tor yine de kendi köprüleriyle birlikte bunları dener.</string>
+    <string name="torBridgeScanStop">Durdur</string>
+    <string name="torBridgeScanning">Taranıyor: {done} / {total}</string>
     <string name="torBridgeStore">Köprü deposu</string>
     <string name="torBridgeStoreDesc">Her 24 saatte bir yenilenen yüzlerce taze Tor köprüsü. Tor kendi köprüleriyle birlikte bunlardan birkaçını da dener.</string>
     <string name="torBridgeStoreFailed">Yeni köprüler alınamadı; son alınanlar duruyor.</string>
@@ -434,7 +439,7 @@
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Koruma: anlık indirme ve yükleme hızı.\nTor: denenecek daha çok köprü, kendini yenileyen üç listeden.\nSıvı cam artık herkesin ilk gördüğü görünüm. Sade hâlini mi seviyorsun? Ayarlar\'dan kapat, kapalı kalır.</string>
+    <string name="whatsNewAndroid">Koruma: anlık indirme ve yükleme hızı.\nTor: denenecek daha çok köprü, kendini yenileyen üç listeden. Shroudly senin ağında hangilerinin yanıt verdiğine bakar, önce onları dener.\nSıvı cam artık herkesin ilk gördüğü görünüm. Sade hâlini mi seviyorsun? Ayarlar\'dan kapat, kapalı kalır.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
     <string name="youAreIn">Buradasın</string>

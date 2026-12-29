@@ -404,6 +404,11 @@
     <string name="torAskTitle">{host} কি Tor দিয়ে খুলবে?</string>
     <string name="torAskUnknownApp">একটি অ্যাপের সার্ভার ({addr})</string>
     <string name="torAskYes">Tor ব্যবহার করুন</string>
+    <string name="torBridgeScan">যাচাই করুন</string>
+    <string name="torBridgeScanDone">যাচাই করা {total}টি ব্রিজের মধ্যে {good}টি আপনার নেটওয়ার্কে সাড়া দেয়। Tor আগে এগুলো চেষ্টা করে।</string>
+    <string name="torBridgeScanNone">আপনার নেটওয়ার্কে কোনো ব্রিজ সাড়া দেয়নি। Tor তবু নিজের ব্রিজের সাথে এগুলো চেষ্টা করে।</string>
+    <string name="torBridgeScanStop">থামান</string>
+    <string name="torBridgeScanning">যাচাই চলছে: {total}-এর মধ্যে {done}</string>
     <string name="torBridgeStore">ব্রিজ ভাণ্ডার</string>
     <string name="torBridgeStoreDesc">শত শত নতুন Tor ব্রিজ, প্রতি 24 ঘণ্টায় নতুন হয়। Tor নিজের ব্রিজের সাথে এর কয়েকটিও চেষ্টা করে।</string>
     <string name="torBridgeStoreFailed">নতুন ব্রিজ আনা যায়নি; শেষগুলো রাখা হয়েছে।</string>
@@ -434,7 +439,7 @@
     <string name="upload">আপলোড</string>
     <string name="uptime">চালু থাকার সময়</string>
     <string name="versionLabel">সংস্করণ {version}</string>
-    <string name="whatsNewAndroid">সুরক্ষা: ডাউনলোড ও আপলোডের লাইভ গতি।\nTor: চেষ্টা করার জন্য আরও ব্রিজ, নিজে নিজে নবায়ন হওয়া তিনটি তালিকা থেকে।\nলিকুইড গ্লাস এখন সবার শুরুর চেহারা। সাধারণটি পছন্দ? সেটিংসে বন্ধ করুন, বন্ধই থাকবে।</string>
+    <string name="whatsNewAndroid">সুরক্ষা: ডাউনলোড ও আপলোডের লাইভ গতি।\nTor: চেষ্টা করার জন্য আরও ব্রিজ, নিজে নিজে নবায়ন হওয়া তিনটি তালিকা থেকে। আপনার নেটওয়ার্কে কোনগুলো সাড়া দেয় তা Shroudly দেখে নেয় এবং আগে সেগুলো চেষ্টা করে।\nলিকুইড গ্লাস এখন সবার শুরুর চেহারা। সাধারণটি পছন্দ? সেটিংসে বন্ধ করুন, বন্ধই থাকবে।</string>
     <string name="whatsNewOk">বুঝেছি</string>
     <string name="whatsNewTitle">{version}-এ নতুন যা আছে</string>
     <string name="youAreIn">আপনি এখানে</string>

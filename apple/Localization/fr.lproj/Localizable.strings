@@ -290,6 +290,11 @@
 "torAskNotice" = "Aucune technique n'a ouvert {host} sur ce réseau. Shroudly peut l'ouvrir via le réseau Tor, son dernier recours, mais beaucoup plus lentement. Ouvre Shroudly pour l'autoriser ou refuser.";
 "torAskTitle" = "Ouvrir {host} via Tor ?";
 "torAskYes" = "Utiliser Tor";
+"torBridgeScan" = "Tester";
+"torBridgeScanDone" = "{good} ponts testés sur {total} répondent sur votre réseau. Tor essaie ceux-là en premier.";
+"torBridgeScanNone" = "Aucun pont n'a répondu sur votre réseau. Tor les essaie quand même avec les siens.";
+"torBridgeScanStop" = "Arrêter";
+"torBridgeScanning" = "Test en cours : {done} sur {total}";
 "torBridgeStore" = "Réserve de ponts";
 "torBridgeStoreDesc" = "Des centaines de ponts Tor récents, renouvelés toutes les 24 heures. Tor en essaie quelques-uns avec les siens.";
 "torBridgeStoreFailed" = "Impossible de récupérer de nouveaux ponts ; les derniers sont conservés.";
@@ -307,7 +312,7 @@
 "uptime" = "Durée d’activité";
 "versionLabel" = "Version {version}";
 "whatsNewApple" = "Protection: vitesse de téléchargement et d’envoi en direct.\nLe verre liquide est désormais l'apparence de départ pour tous. Vous préférez l'aspect simple ? Désactivez-le dans les réglages, il le reste.";
-"whatsNewMac" = "";
+"whatsNewMac" = "Protection: vitesse de téléchargement et d’envoi en direct.\nTor: plus de ponts à essayer, issus de trois listes qui se renouvellent seules. Shroudly vérifie lesquels répondent sur votre réseau et les essaie en premier.\nLe verre liquide est désormais l'apparence de départ pour tous. Vous préférez l'aspect simple ? Désactivez-le dans les réglages, il le reste.";
 "whatsNewOk" = "Compris";
 "whatsNewTitle" = "Nouveautés de la {version}";
 "youAreIn" = "Vous êtes ici";
