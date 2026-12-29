@@ -1223,9 +1223,9 @@ class EngineManager {
     this.onStatusChange(true);
     this.stats.strategy = this._strategyLabel(cfg);
     this.log('success', `Shroudly engine active (strategy: ${this.stats.strategy})`);
-    this._watchExit();
     if (this._ownDownEarly) this._onOwnServerDown(this._ownDownEarly);
     this._ownDownEarly = null;
+    this._watchExit();
     return { success: true };
   }
 
