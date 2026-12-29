@@ -703,7 +703,7 @@ function TorBridgeStore({ t, language }) {
   const good = Object.values(scan.good).reduce((n, x) => n + x, 0);
   const total = STORE_KINDS.reduce((n, k) => n + (info.counts[k] || 0), 0);
   return (
-    <div className="pb-3" data-bridge-store>
+    <div className="py-3" data-bridge-store>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="m-0 text-[12.5px] font-medium" style={{ color: 'var(--text)' }}>{t('torBridgeStore')}</p>

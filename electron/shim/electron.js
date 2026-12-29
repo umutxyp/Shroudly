@@ -18,7 +18,9 @@ const { net, session } = require('./net');
 const LoginItems = require('./login-items');
 const UserData = require('./user-data');
 
-const APP_DIR = process.env.SHROUDLY_APP_DIR || path.join(__dirname, '..', '..');
+// The shell names the installed app's folder; a quick update (quick-update.js)
+// runs from its own, and its pages are there.
+const APP_DIR = (!(process.shroudlyQuick && process.shroudlyQuick.n) && process.env.SHROUDLY_APP_DIR) || path.join(__dirname, '..', '..');
 const HEADLESS = process.env.SHROUDLY_HEADLESS === '1' || !process.env.SHROUDLY_BRIDGE_PORT;
 const PACKAGED = !!process.env.SHROUDLY_RESOURCES && process.env.SHROUDLY_DEV !== '1';
 const PKG = (() => { try { return JSON.parse(fs.readFileSync(path.join(APP_DIR, 'package.json'), 'utf8')); } catch { return {}; } })();
@@ -26,9 +28,8 @@ const NAME = (PKG.build && PKG.build.productName) || PKG.productName || 'Shroudl
 process.env.SHROUDLY_VERSION = PKG.version || '';
 
 const quickWindow = () => {
-  const root = path.join(__dirname, '..', '..');
   if (!process.shroudlyQuick || !process.shroudlyQuick.n) return {};
-  return { assets: path.join(root, 'out'), preload: fs.readFileSync(path.join(root, 'electron', 'preload.js'), 'utf8') };
+  return { assets: path.join(APP_DIR, 'out'), preload: fs.readFileSync(path.join(APP_DIR, 'electron', 'preload.js'), 'utf8') };
 };
 
 function makeEvent(extra = {}) {

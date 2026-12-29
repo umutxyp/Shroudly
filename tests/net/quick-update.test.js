@@ -48,6 +48,23 @@ t.ok(/does not check/.test(refused(() => Q.open(good.text, { ...opts, app: '9.9.
 }
 t.ok(JSON.stringify(Q.wanted({ quickUpdate: { n: 2, sha256: 'b'.repeat(64) } })) === JSON.stringify({ n: 2, sha256: 'b'.repeat(64) }) && Q.wanted({ quickUpdate: { n: 0 } }).n === 0 && Q.wanted({}) === null && Q.wanted({ quickUpdate: { n: 2 } }) === null && Q.wanted({ quickUpdate: { n: -1 } }) === null, 'what the remote settings may say');
 t.ok(R.engineKey({ quickUpdate: { n: 0 } }) === R.engineKey({}), 'and it restarts no engine');
+{
+  // The programs, and the pages, a quick update's own code finds: every
+  // program in the installed app, the pages in its own folder.
+  const res = fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-quick-res-'));
+  const code = `
+    const path = require('path'), fs = require('fs'), M = require('module');
+    process.resourcesPath = ${JSON.stringify(res)}; process.shroudlyQuick = { data: ${JSON.stringify(res)}, app: '${APP}', n: 1 };
+    process.env.SHROUDLY_APP_DIR = path.join(process.resourcesPath, 'app.asar.unpacked'); process.env.SHROUDLY_RESOURCES = process.resourcesPath;
+    const asked = []; const own = ${JSON.stringify(path.join(ROOT, 'electron'))};
+    console.log(JSON.stringify({ snow: require(path.join(own, 'snowflake.js')).proxyBinary({ exists: (f) => (asked.push(f), true) }), app: require(path.join(own, 'shim', 'electron.js')).app.getAppPath() }));
+    process.exit(0);`;
+  const r = spawnSync(process.execPath, ['-e', code], { encoding: 'utf8', env: { ...process.env, SHROUDLY_BRIDGE_PORT: '', SHROUDLY_HEADLESS: '1' } });
+  let o = {}; try { o = JSON.parse(r.stdout.trim().split('\n').pop()); } catch {}
+  fs.rmSync(res, { recursive: true, force: true });
+  t.ok(String(o.snow).startsWith(path.join(res, 'app.asar.unpacked', 'electron', 'tools')), `its code finds the installed programs (${o.snow || r.stderr.slice(0, 200)})`);
+  t.ok(o.app === ROOT, `and its own pages (${o.app})`);
+}
 t.ok(Tool.needsVersion(['components/x.js', 'electron/main.js', 'locales/tr.json'], {}, {}).length === 0 && Tool.needsVersion(['core/src/a.c', 'tauri/src/ops.rs', 'electron/host.js'], {}, {}).length === 3 && Tool.needsVersion([], { dependencies: { a: '1' } }, { dependencies: { a: '2' } }).length === 1, 'the engine, the shell or a dependency changed: a version, not a quick update');
 
 (async () => {
