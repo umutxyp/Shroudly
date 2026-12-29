@@ -3,7 +3,7 @@
 /*
  * Remote settings: what Shroudly can be told without a new version, on every
  * system (this file: the desktop; android/.../RemoteConfig.kt; apple/Shared/
- * RemoteConfig.swift). Data, never code: remote.json in the repository, with
+ * RemoteConfig.swift). Data, not code: remote.json in the repository, with
  * remote.json.sig, an ECDSA P-256 / SHA-256 signature of its exact bytes
  * (scripts/sign-remote.js; the private key never leaves the owner's
  * computer). A file whose signature does not check, that is older (a lower
@@ -34,6 +34,12 @@
  *                the address standing for obfs4 / OBFS4
  *   bridgeScan   { off: bool, atOnce: 1-32, tries: 5-200 }   how the scan runs
  *                by itself (bridge-scan.js; since 2.7.26)
+ *   quickUpdate  { n, sha256 }   the quick update a copy should run, by its
+ *                number and the SHA-256 of its package; { n: 0 } takes one
+ *                back. Computers only (quick-update.js; since 2.7.26), aimed
+ *                at one version with a rule's appMin and appMax. The one key
+ *                that brings code: a package signed by the same owner's key,
+ *                checked file by file at every start.
  *   decoyNames   { CC: [host] }   decoy names for a country
  *   reportOffer  "fault" | "always" | "never"   "Something not working?"
  *   notice       { id, text: { lang: string }, link?, until? }   a note shown

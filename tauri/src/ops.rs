@@ -308,12 +308,13 @@ fn create_window(app: &AppHandle, out: &Arc<dyn Out>, m: &Value) -> Result<Value
     let url = s(m, "url").ok_or("no address")?;
     let o = m.get("opts").cloned().unwrap_or(json!({}));
     crate::trace(&format!("making window {label}"));
+    crate::assets::from(s(m, "assets"));
     let mut wb = WebviewWindowBuilder::new(app, &label, WebviewUrl::App(PathBuf::from(url)))
         .title(s(&o, "title").unwrap_or("Shroudly"))
         .inner_size(f(&o, "width").unwrap_or(800.0), f(&o, "height").unwrap_or(600.0))
         .visible(b(&o, "show").unwrap_or(true))
         .center()
-        .initialization_script(crate::preload::script(m.get("sync").filter(|v| v.is_object()).cloned().unwrap_or(json!({}))));
+        .initialization_script(crate::preload::script(m.get("sync").filter(|v| v.is_object()).cloned().unwrap_or(json!({})), s(m, "preload")));
     if let (Some(w), Some(h)) = (f(&o, "minWidth"), f(&o, "minHeight")) { wb = wb.min_inner_size(w, h); }
     if let (Some(w), Some(h)) = (f(&o, "maxWidth"), f(&o, "maxHeight")) { wb = wb.max_inner_size(w, h); }
     if let Some(c) = s(&o, "backgroundColor").and_then(color) { wb = wb.background_color(c); }

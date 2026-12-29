@@ -1016,7 +1016,7 @@
   "whatsNewTitle": "{version} versiyasında yeniliklər",
   "whatsNewOk": "Aydındır",
   "whatsNewDesktop": "Qoruma: canlı endirmə və yükləmə sürəti, dar pəncərədə də.\nTor: sınamaq üçün daha çox körpü, özü yenilənən üç siyahıdan. Shroudly şəbəkənizdə hansılarının cavab verdiyinə baxır və əvvəlcə onları sınayır.\nYeni: Yalnız proksi (Ayarlar, Bağlantı, Marşrutlaşdırma). Shroudly kompüterində heç nəyi dəyişmir, başqa VPN-in yanında seçdiyin proqramlar üçün proksi kimi işləyir.\nMaye şüşə artıq hamının ilk gördüyü görünüşdür. Sadəsini istəyirsən? Ayarlardan söndür, sönülü qalır.",
-  "whatsNewTauri": "Mac: Shroudly bağlananda, yenidən başlayanda və ya yenilənəndə artıq çökmür.",
+  "whatsNewTauri": "Mac: Shroudly bağlananda, yenidən başlayanda və ya yenilənəndə artıq çökmür.\nKiçik düzəlişlər artıq bütöv yeni versiya olmadan özü gələ bilir, yeniləmələrin avtomatik quraşdırılması açıq olduqda.",
   "whatsNewAndroid": "Qoruma: canlı endirmə və yükləmə sürəti.\nTor: sınamaq üçün daha çox körpü, özü yenilənən üç siyahıdan. Shroudly şəbəkənizdə hansılarının cavab verdiyinə baxır və əvvəlcə onları sınayır.\nMaye şüşə artıq hamının ilk gördüyü görünüşdür. Sadəsini istəyirsən? Ayarlardan söndür, sönülü qalır.",
   "whatsNewApple": "Qoruma: canlı endirmə və yükləmə sürəti.\nMaye şüşə artıq hamının ilk gördüyü görünüşdür. Sadəsini istəyirsən? Ayarlardan söndür, sönülü qalır.",
   "whatsNewMac": "Qoruma: canlı endirmə və yükləmə sürəti.\nTor: sınamaq üçün daha çox körpü, özü yenilənən üç siyahıdan. Shroudly şəbəkənizdə hansılarının cavab verdiyinə baxır və əvvəlcə onları sınayır.\nMaye şüşə artıq hamının ilk gördüyü görünüşdür. Sadəsini istəyirsən? Ayarlardan söndür, sönülü qalır.",

@@ -313,7 +313,14 @@ function uncaught(err) {
 process.on('uncaughtException', (err) => {
   console.error('[Shroudly] uncaught:', err);
   if (exitInProgress) return;
-  if (!startedUp) { shutdownAndQuit(); return; }
+  if (!startedUp) {
+    // A quick update that breaks the start: back to the installed app at once.
+    const q = process.shroudlyQuick;
+    if (q && q.n) {
+      try { require('./quick-update').fail(q.data, q.app, `it broke the start (${String(err && err.message).slice(0, 160)})`); app.relaunch({ args: process.argv.slice(1) }); } catch {}
+    }
+    shutdownAndQuit(); return;
+  }
   uncaught(err);
 });
 process.on('unhandledRejection', (r) => {
@@ -810,6 +817,41 @@ async function torForReport(waitMs = REPORT_TOR_WAIT_MS) {
  * the system proxy, the engine while protection is on). A new one takes
  * effect at once: the engine starts again with it while protection is on. */
 let remoteConfig = null;
+/* Quick updates (quick-update.js): the Tauri builds only, where host.js runs
+ * what this fetches. process.shroudlyQuick is host.js's: the number in use
+ * and the folder it was found in. */
+let quick = null;
+function startQuickUpdate() {
+  const q = process.shroudlyQuick;
+  if (!q || !app.isPackaged || quick) return;
+  const { QuickUpdate, wanted } = require('./quick-update');
+  quick = new QuickUpdate({
+    data: q.data, app: q.app, current: q.n, log: addLog, get: netGet,
+    auto: () => store.get('autoUpdate', true) !== false,
+    want: () => wanted(remoteSettings()),
+    mayRestart: () => updater.quietNow(),
+    restart: () => {
+      // The window comes back only if it was open, as after an update.
+      try { store.set('afterUpdate', Launch.afterUpdateRecord(windowAlive() && mainWindow.isVisible() && !mainWindow.isMinimized(), `${appVersion()} quick`)); } catch {}
+      app.relaunch({ args: Launch.relaunchArgs(process.argv) }); shutdownAndQuit();
+    },
+  });
+  quick.start();
+  quick.look();
+}
+ipcMain.on('window:up', () => { clearTimeout(windowUpTimer); windowUpTimer = null; });
+let windowUpTimer = null;
+/* A window made by a quick update has to say it is up (page.js) soon after
+ * its page has loaded; one that stays blank takes the update back. */
+function watchWindowUp(win) {
+  if (!process.shroudlyQuick || !process.shroudlyQuick.n) return;
+  win.webContents.once('did-finish-load', () => {
+    clearTimeout(windowUpTimer);
+    windowUpTimer = setTimeout(() => { if (quick && !win.isDestroyed()) quick.failed('its window did not come up'); }, 30000);
+  });
+  win.once('closed', () => { clearTimeout(windowUpTimer); windowUpTimer = null; });
+}
+
 function remoteSettings() { try { return remoteConfig ? remoteConfig.settings() : {}; } catch { return {}; } }
 function remoteCtx() {
   let country = null;
@@ -852,6 +894,7 @@ function startRemoteConfig() {
       try { toWindow('notice', currentNotice()); } catch {}
       if (updater) updater.requiredChanged();
     }
+    if (quick) quick.look();
   }).catch(() => {});
   };
   setTimeout(() => look(false), 20000).unref?.();
@@ -860,8 +903,8 @@ function startRemoteConfig() {
 
 /* A body fetched with Chromium's network stack (the system's proxy, which
  * is the engine while protection is on). opts: method, body (sent as JSON),
- * timeout. */
-function netGet(url, { timeout = 20000, method = 'GET', body = null } = {}) {
+ * timeout, max (characters). */
+function netGet(url, { timeout = 20000, method = 'GET', body = null, max = 2 << 20 } = {}) {
   return new Promise((resolve, reject) => {
     const req = require('electron').net.request({ url, method, redirect: 'follow' });
     let done = false;
@@ -870,7 +913,7 @@ function netGet(url, { timeout = 20000, method = 'GET', body = null } = {}) {
     req.on('response', (res) => {
       if (res.statusCode !== 200) { end(new Error(`HTTP ${res.statusCode}`)); return; }
       let text = '';
-      res.on('data', (d) => { text += d; if (text.length > 2 << 20) end(new Error('too large')); });
+      res.on('data', (d) => { text += d; if (text.length > max) end(new Error('too large')); });
       res.on('end', () => end(null, text));
       res.on('error', end);
     });
@@ -1258,6 +1301,7 @@ async function createWindow({ show = true, minimised = false, quiet = false } = 
     show: false,
   });
   mainWindow = win;
+  watchWindowUp(win);
   if (show) loading.add(win);
   markActive();
   startIdleWatch();
@@ -2129,6 +2173,7 @@ app.whenReady().then(async () => {
   SettingsFile.keepCopy(app.getPath('userData'));
   if (windowsPathFixed) addLog('info', "Windows' own folders were missing from PATH or not first; Shroudly put them first for itself");
   updater.start();
+  startQuickUpdate();
   // Roblox installers downloaded in an earlier run have done their work.
   if (process.platform === 'win32') RobloxApp.cleanDownloads(path.join(app.getPath('userData'), 'roblox'));
 
@@ -2299,6 +2344,7 @@ app.whenReady().then(() => {
 const QUIT_RESTORE_LIMIT_MS = 5000;
 app.on('before-quit', (e) => {
   app.isQuitting = true;
+  if (quick) quick.quitting();
   // Nothing of Roblox's is stopped or started while Shroudly quits.
   robloxWatch.halt();
   robloxWatch.stop();

@@ -9,7 +9,9 @@
 
 const PRELOAD: &str = include_str!("../../electron/preload.js");
 
-pub fn script(sync: serde_json::Value) -> String {
+/// own: a quick update's preload.js, in place of the one built in.
+pub fn script(sync: serde_json::Value, own: Option<&str>) -> String {
+    let preload = own.unwrap_or(PRELOAD);
     // Inside a <script>-less init script, but kept from closing anything all the same.
     let sync = sync.to_string().replace('<', "\\u003c");
     let platform = if cfg!(target_os = "macos") { "darwin" } else if cfg!(windows) { "win32" } else { "linux" };
@@ -51,7 +53,7 @@ pub fn script(sync: serde_json::Value) -> String {
   var process = {{ platform: '{platform}' }};
   var require = function (m) {{ if (m === 'electron') return {{ contextBridge: contextBridge, ipcRenderer: ipcRenderer }}; throw new Error('Cannot find module ' + m); }};
   (function (require, process) {{
-{PRELOAD}
+{preload}
   }})(require, process);
 }})();"#
     )

@@ -1016,7 +1016,7 @@
   "whatsNewTitle": "Có gì mới trong {version}",
   "whatsNewOk": "Đã hiểu",
   "whatsNewDesktop": "Bảo vệ: tốc độ tải xuống và tải lên trực tiếp, cả trong cửa sổ hẹp.\nTor: nhiều cầu nối hơn để thử, từ ba danh sách tự làm mới. Shroudly kiểm tra cầu nào phản hồi trên mạng của bạn và thử những cầu đó trước.\nMới: Chỉ proxy (Cài đặt, Kết nối, Định tuyến). Shroudly không thay đổi gì trên máy tính, chạy cạnh một VPN khác làm proxy cho các chương trình bạn chọn.\nHiệu ứng kính nay là giao diện ban đầu cho mọi người. Thích kiểu đơn giản hơn? Tắt trong Cài đặt, nó sẽ giữ nguyên.",
-  "whatsNewTauri": "Mac: Shroudly không còn bị sập khi thoát, khởi động lại hoặc cập nhật.",
+  "whatsNewTauri": "Mac: Shroudly không còn bị sập khi thoát, khởi động lại hoặc cập nhật.\nCác bản sửa nhỏ giờ có thể tự đến mà không cần cả một phiên bản mới, miễn là tính năng tự động cài đặt bản cập nhật đang bật.",
   "whatsNewAndroid": "Bảo vệ: tốc độ tải xuống và tải lên trực tiếp.\nTor: nhiều cầu nối hơn để thử, từ ba danh sách tự làm mới. Shroudly kiểm tra cầu nào phản hồi trên mạng của bạn và thử những cầu đó trước.\nHiệu ứng kính nay là giao diện ban đầu cho mọi người. Thích kiểu đơn giản hơn? Tắt trong Cài đặt, nó sẽ giữ nguyên.",
   "whatsNewApple": "Bảo vệ: tốc độ tải xuống và tải lên trực tiếp.\nHiệu ứng kính nay là giao diện ban đầu cho mọi người. Thích kiểu đơn giản hơn? Tắt trong Cài đặt, nó sẽ giữ nguyên.",
   "whatsNewMac": "Bảo vệ: tốc độ tải xuống và tải lên trực tiếp.\nTor: nhiều cầu nối hơn để thử, từ ba danh sách tự làm mới. Shroudly kiểm tra cầu nào phản hồi trên mạng của bạn và thử những cầu đó trước.\nHiệu ứng kính nay là giao diện ban đầu cho mọi người. Thích kiểu đơn giản hơn? Tắt trong Cài đặt, nó sẽ giữ nguyên.",

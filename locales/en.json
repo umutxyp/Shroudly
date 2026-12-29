@@ -1016,7 +1016,7 @@
   "whatsNewTitle": "What's new in {version}",
   "whatsNewOk": "Got it",
   "whatsNewDesktop": "Protection: live download and upload speed, also in a narrow window.\nTor: more bridges to try, from three lists that renew themselves. Shroudly checks which ones answer on your network and tries those first.\nNew: Proxy only (Settings, Connection, Routing). Shroudly changes nothing on your computer and runs as a proxy you point programs at, next to another VPN.\nLiquid glass is now the look everyone starts with. Prefer the plain one? Turn it off in Settings; it stays off.",
-  "whatsNewTauri": "Mac: Shroudly no longer crashes when it quits, restarts or updates.",
+  "whatsNewTauri": "Mac: Shroudly no longer crashes when it quits, restarts or updates.\nSmall fixes can now arrive by themselves without a whole new version, as long as “Install updates automatically” is on.",
   "whatsNewAndroid": "Protection: live download and upload speed.\nTor: more bridges to try, from three lists that renew themselves. Shroudly checks which ones answer on your network and tries those first.\nLiquid glass is now the look everyone starts with. Prefer the plain one? Turn it off in Settings; it stays off.",
   "whatsNewApple": "Protection: live download and upload speed.\nLiquid glass is now the look everyone starts with. Prefer the plain one? Turn it off in Settings; it stays off.",
   "whatsNewMac": "Protection: live download and upload speed.\nTor: more bridges to try, from three lists that renew themselves. Shroudly checks which ones answer on your network and tries those first.\nLiquid glass is now the look everyone starts with. Prefer the plain one? Turn it off in Settings; it stays off.",

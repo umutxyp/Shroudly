@@ -60,6 +60,8 @@ export default function Home() {
   const help = useHelpNudge();
   const news = useWhatsNew();
 
+  useEffect(() => { try { window.electron?.windowUp?.(); } catch {} }, []);
+
   useEffect(() => {
     const check = async () => {
       if (typeof window !== 'undefined' && window.electron?.getDPIStatus) {

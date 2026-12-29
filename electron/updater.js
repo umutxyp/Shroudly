@@ -1150,6 +1150,13 @@ class Updater {
     return restartPlan({ busy, waitedMs, away, atLaunch: false, required });
   }
 
+  /* May Shroudly start itself again now without anyone noticing (a quick
+   * update, quick-update.js)? As for an update of its own, which goes first. */
+  async quietNow() {
+    if (this.installing || this.restartTimer || this.atLaunch || this.state.status === 'ready' || this.state.status === 'downloading') return false;
+    return (await this._plan()) === 'countdown';
+  }
+
   _stopTimers() {
     clearTimeout(this.restartTimer);
     clearTimeout(this.waitTimer);
