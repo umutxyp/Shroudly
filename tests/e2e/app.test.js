@@ -234,17 +234,20 @@ async function record(label, pid) {
         // From the tray, on a desktop whose clipboard takes nothing from a
         // program without a focused window (Wayland): not said to be copied;
         // the window shows the Logs panel, whose button works.
-        await until(async () => !(await page.locator('[data-testid="copy-logs"]').isVisible()), 5000);
+        // Long waits: a busy runner turned the page only after 5 s, and that
+        // late turn then took the Logs panel away again.
+        await until(async () => !(await page.locator('[data-testid="copy-logs"]').isVisible()), 20000);
         const dropped = await app.evaluate(({ clipboard }) => {
           try { global.realWrite = clipboard.writeText; clipboard.writeText = () => {}; return clipboard.writeText !== global.realWrite; } catch { return false; }
         });
         if (dropped) {
           await app.evaluate(({ clipboard }) => { global.realWrite.call(clipboard, 'before'); });
           await app.evaluate(() => global.shroudlyE2E.trayCopyLogs());
-          const onLogs = await until(() => page.locator('[data-testid="copy-logs"]').isVisible(), 5000);
+          const onLogs = await until(() => page.locator('[data-testid="copy-logs"]').isVisible(), 20000);
           await app.evaluate(({ clipboard }) => { clipboard.writeText = global.realWrite; });
-          ok(!!onLogs && await app.evaluate(({ clipboard }) => clipboard.readText()) === 'before',
-            "the tray's Copy logs where the clipboard took nothing: the window shows the Logs panel, nothing said to be copied");
+          const held = await app.evaluate(({ clipboard }) => clipboard.readText());
+          ok(!!onLogs && held === 'before',
+            `the tray's Copy logs where the clipboard took nothing: the window shows the Logs panel (${onLogs ? 'yes' : 'no'}), nothing said to be copied (${held === 'before' ? 'yes' : 'no'})`);
           await page.locator('[data-tour="nav-control"]').evaluate((el) => el.click()).catch(() => {});
         } else console.log('  --  the clipboard cannot be stood in for here: the tray fallback is checked by tests/net/logreport.test.js');
 
