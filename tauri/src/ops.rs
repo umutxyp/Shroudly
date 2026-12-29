@@ -157,7 +157,9 @@ fn run(app: &AppHandle, bridge: &Arc<Bridge>, op: &str, m: &Value) -> Result<Val
             Ok(Value::Null)
         }
         "tray.destroy" => {
-            if let Some(t) = st.tray.lock().unwrap().take() { let _ = app.remove_tray_by_id(t.id()); }
+            // Taken out first: the lock is not held while the main thread works.
+            let icon = st.tray.lock().unwrap().take();
+            if let Some(t) = icon { remove_tray(app, t); }
             Ok(Value::Null)
         }
 
@@ -259,6 +261,27 @@ pub fn window_op(app: &AppHandle, out: &Arc<dyn Out>, op: &str, m: &Value) -> Re
         "app.focus" => { activate(app); Ok(Value::Null) }
         _ => Err(format!("unknown window request {op}")),
     }
+}
+
+/// The tray icon let go where it was made, on the main thread, and gone when
+/// this returns. Requests are answered on a thread of their own, and the last
+/// hold on the icon was let go there: macOS 27 ends a program that takes its
+/// menu bar icon away from another thread ("Shroudly quit unexpectedly"), so
+/// every quit, update and restart ended in a crash, a restart did not come
+/// back, and hiding the icon in Settings took all of Shroudly with it.
+/// Windows removes the icon's hidden window only on the thread that made it,
+/// and GTK (Linux) is for one thread alone.
+fn remove_tray(app: &AppHandle, icon: TrayIcon) {
+    let (done, gone) = std::sync::mpsc::channel();
+    let a = app.clone();
+    let asked = app.run_on_main_thread(move || {
+        drop(a.remove_tray_by_id(icon.id()));
+        drop(icon);
+        let _ = done.send(());
+    });
+    // Not for ever: a quit goes on without it.
+    let ok = asked.is_ok() && gone.recv_timeout(std::time::Duration::from_secs(3)).is_ok();
+    crate::trace(if ok { "tray icon removed" } else { "tray icon not removed in time" });
 }
 
 /// macOS: this window process to the front (it was started by the shell,

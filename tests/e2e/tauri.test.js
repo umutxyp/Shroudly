@@ -110,6 +110,7 @@ async function memory(label, root, keep = () => true) {
   app.on('exit', (code, sig) => { ended = { code, sig }; });
 
   let node = 0;
+  let later = null;
   try {
     // ── 1. at login ──
     // macOS: never in the Dock, from the first moment on. Until 2.7.18 it was
@@ -231,6 +232,39 @@ async function memory(label, root, keep = () => true) {
     await sleep(1000);
     const left = processes().filter((p) => p.pid === node || p.ppid === node);
     ok(left.length === 0, 'nothing it started is left running');
+
+    // ── 5. the icon hidden and shown again, a restart, a quit: the shell
+    // ends each time by itself with code 0, never by a crash. The icon was
+    // once let go outside the main thread, which macOS 27 ends a program for:
+    // every update "quit unexpectedly", a restart did not come back, and
+    // hiding the icon ended Shroudly ──
+    log = '';
+    const again = spawn(BIN, [`--user-data-dir=${ud}`, '--autostart'], { env, stdio: ['ignore', 'pipe', 'pipe'] });
+    again.stdout.on('data', (d) => { log += d; });
+    again.stderr.on('data', (d) => { log += d; });
+    let over = null;
+    again.on('exit', (code, sig) => { over = { code, sig }; });
+    later = again;
+    const how = () => (over ? `code ${over.code}, signal ${over.sig}` : 'still running');
+    const removed = () => lines().filter((l) => / tray icon removed @/.test(l)).length;
+    const tell = (what) => { const c = spawn(BIN, [`--user-data-dir=${ud}`, `--e2e=${what}`], { env: { ...env, SHROUDLY_LINK_TRACE: '', SHROUDLY_SHELL_TRACE: '' }, stdio: 'ignore' }); c.on('error', () => {}); };
+    const shells = () => processes().filter((p) => path.basename(p.name) === path.basename(BIN));
+    ok(await until(() => outs('tray.create') === 1 || over, 60000) && !over, 'started again, with its icon');
+    await sleep(3000);
+    tell('tray-off');
+    ok(await until(() => removed() === 1 || over, 20000) && !over, `the icon hidden: taken away on the main thread (${how()})`);
+    await sleep(2000);
+    ok(!over && !/\[link down\]/.test(log), `Shroudly goes on without its icon (${how()})`);
+    tell('tray-on');
+    ok(await until(() => outs('tray.create') === 2 || over, 20000) && !over, 'the icon shown again');
+    await sleep(1000);
+    tell('restart');
+    ok(await until(() => over, 30000) && over.code === 0 && !over.sig, `a restart: the first copy ended by itself (${how()})`);
+    ok(await until(() => outs('tray.create') === 3, 60000), 'the restart came back, with its icon');
+    await sleep(3000);
+    tell('quit');
+    ok(await until(() => outs('app.exit') === 2 && shells().length === 0, 30000), `a quit: nothing of Shroudly is left (${shells().length} left)`);
+    ok(removed() === 3, `the icon was taken away on the main thread each time (${removed()})`);
     const stray = fs.readdirSync(os.tmpdir()).filter((n) => /^shroudly-[0-9a-f]{16}$/.test(n) && !before.has(n));
     ok(stray.length === 0, 'no pipe folder left in the temp folder');
   } catch (e) {
@@ -239,6 +273,7 @@ async function memory(label, root, keep = () => true) {
     console.error(lines().slice(-1500).join('\n'));
     try { if (!ended) { if (WIN) execFileSync('taskkill', ['/F', '/T', '/PID', String(app.pid)], { stdio: 'ignore' }); else process.kill(app.pid, 'SIGKILL'); } } catch {}
     try { if (node && alive(node)) process.kill(node, 'SIGKILL'); } catch {}
+    if (later) for (const p of processes()) if (path.basename(p.name) === path.basename(BIN)) { try { process.kill(p.pid, 'SIGKILL'); } catch {} }
     process.exitCode = 1;
   } finally {
     await sleep(500);
