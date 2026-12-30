@@ -58,12 +58,14 @@ object KeepOn {
     /* Protection is on. */
     fun on(ctx: Context) {
         prefs(ctx).edit().putBoolean(KEY_WANTED, true).apply()
+        LastEnd.on(ctx)
         try { ctx.getSystemService(NotificationManager::class.java)?.cancel(OFFER_ID) } catch (_: Exception) {}
     }
 
     /* The user turned it off, or gave it to another VPN: it stays off. */
     fun stoppedByUser(ctx: Context) {
         prefs(ctx).edit().putBoolean(KEY_WANTED, false).remove(KEY_RESUMES).apply()
+        LastEnd.off(ctx)
         cancel(ctx)
     }
 
@@ -74,6 +76,7 @@ object KeepOn {
 
     /* Protection ended by itself. Whether it will be brought back. */
     fun endedByItself(ctx: Context): Boolean {
+        LastEnd.off(ctx)
         if (!wanted(ctx)) return false
         if (!mayResume(resumes(ctx), System.currentTimeMillis())) return false
         arm(ctx, RETRY_MS)

@@ -145,6 +145,7 @@ class ShroudlyVpnService : VpnService() {
         /* The app's log (AppLog) keeps its lines in the app's files from here on. */
         fun attachLog(ctx: Context) {
             AppLog.attach(File(ctx.applicationContext.filesDir, LOG_FILE))
+            LastEnd.look(ctx.applicationContext)
         }
 
         fun log(msg: String) {
@@ -446,7 +447,9 @@ class ShroudlyVpnService : VpnService() {
         if (Protection.state == Protection.State.ON || Protection.state == Protection.State.STARTING) {
             KeepOn.networkGone(this)
             Usage.endedByAndroid(this)
+            log("Android ended the service while protection was on")
         }
+        LastEnd.off(this)
         if (Protection.state != Protection.State.OFF) Protection.set(Protection.State.OFF)
         refreshTile()
         super.onDestroy()
