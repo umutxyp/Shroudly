@@ -283,6 +283,19 @@ app.on('second-instance', (e, argv) => {
     if (asked === 'tray-off' || asked === 'tray-on') setTrayIcon(asked === 'tray-on');
     else if (asked === 'restart') { app.relaunch({ args: Launch.relaunchArgs(process.argv) }); shutdownAndQuit(); }
     else if (asked === 'quit') shutdownAndQuit();
+    // The window made narrower than the screen (one that fills a small screen
+    // counts as maximised on macOS), then as large as it and back, as its
+    // button does it; told once it has settled.
+    else if (/^win-(small|max)$/.test(asked) && windowAlive()) {
+      const w = mainWindow;
+      if (asked === 'win-small') { const a = require('electron').screen.getDisplayMatching(w.getBounds()).workArea; w.setBounds({ x: a.x + 120, y: a.y, width: 700, height: 600 }); }
+      if (asked === 'win-max') { if (w.isMaximized()) w.unmaximize(); else w.maximize(); }
+      setTimeout(() => {
+        if (w.isDestroyed()) return;
+        const b = w.getBounds();
+        console.log(`[e2e win] ${JSON.stringify({ max: w.isMaximized(), b, work: require('electron').screen.getDisplayMatching(b).workArea })}`);
+      }, 2500);
+    }
     return;
   }
   showWindow();
@@ -839,17 +852,20 @@ function startQuickUpdate() {
   quick.start();
   quick.look();
 }
-ipcMain.on('window:up', () => { clearTimeout(windowUpTimer); windowUpTimer = null; });
+ipcMain.on('window:up', () => { clearTimeout(windowUpTimer); windowUpTimer = null; upWindow = mainWindow; });
 let windowUpTimer = null;
+let upWindow = null;   // the window whose page said so, often before its load has ended
 /* A window made by a quick update has to say it is up (page.js) soon after
  * its page has loaded; one that stays blank takes the update back. */
 function watchWindowUp(win) {
   if (!process.shroudlyQuick || !process.shroudlyQuick.n) return;
-  win.webContents.once('did-finish-load', () => {
+  const within = (ms) => {
     clearTimeout(windowUpTimer);
-    windowUpTimer = setTimeout(() => { if (quick && !win.isDestroyed()) quick.failed('its window did not come up'); }, 30000);
-  });
-  win.once('closed', () => { clearTimeout(windowUpTimer); windowUpTimer = null; });
+    windowUpTimer = upWindow === win ? null : setTimeout(() => { if (quick && !win.isDestroyed() && upWindow !== win) quick.failed('its window did not come up'); }, ms);
+  };
+  within(3 * 60 * 1000);   // a page that never finishes loading; a slow computer's first window has its time
+  win.webContents.once('did-finish-load', () => within(30000));
+  win.once('closed', () => { if (upWindow === win) upWindow = null; clearTimeout(windowUpTimer); windowUpTimer = null; });
 }
 
 function remoteSettings() { try { return remoteConfig ? remoteConfig.settings() : {}; } catch { return {}; } }
@@ -1354,15 +1370,29 @@ async function createWindow({ show = true, minimised = false, quiet = false } = 
   });
 
   // Moved to another screen, or its scaling changed: the least height again.
+  // Only when it differs, and never while the window is as large as the
+  // screen or minimised: on Windows setting it sizes the window anew and
+  // takes "maximised" away, which left it as wide as the screen at the place
+  // it had before, half of it past the edge.
+  let least = fit.minHeight;
+  let refitTimer = null;
   const refit = () => {
-    if (win.isDestroyed()) return;
-    try { win.setMinimumSize(360, Launch.windowHeights(screen.getDisplayMatching(win.getBounds()).workAreaSize.height).minHeight); } catch {}
+    clearTimeout(refitTimer);
+    refitTimer = setTimeout(() => {
+      try {
+        if (win.isDestroyed() || win.isMinimized() || win.isMaximized() || win.isFullScreen()) return;
+        const h = Launch.windowHeights(screen.getDisplayMatching(win.getBounds()).workAreaSize.height).minHeight;
+        if (h !== least) { win.setMinimumSize(360, h); least = h; }
+      } catch {}
+    }, 400);
   };
+  win.once('closed', () => clearTimeout(refitTimer));
   win.on('moved', refit);
   // The size the user gives it is the size it opens at next time; not what
   // maximising or minimising makes of it.
   let sizeTimer = null;
   win.on('resize', () => {
+    refit();   // back from as large as the screen, maybe on another one
     clearTimeout(sizeTimer);
     sizeTimer = setTimeout(() => {
       if (win.isDestroyed() || win.isMinimized() || win.isMaximized() || win.isFullScreen() || !win.isVisible()) return;

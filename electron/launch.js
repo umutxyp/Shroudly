@@ -115,7 +115,10 @@ function windowSize(work, saved) {
   const room = work && Number(work.width) > 0 ? Math.floor(Number(work.width)) : WINDOW_WIDTH;
   const w = saved && Math.round(Number(saved.width));
   const h = saved && Math.round(Number(saved.height));
-  if (w >= WINDOW_MIN_WIDTH && h > 0) {
+  // As large as the whole screen: not a size anyone gave it, but what being
+  // maximised (or full screen) left behind; it would open covering all of it.
+  const whole = room >= WINDOW_WIDE && work && Number(work.height) > 0 && w >= room - 2 && h >= Math.floor(Number(work.height)) - 2;
+  if (w >= WINDOW_MIN_WIDTH && h > 0 && !whole) {
     const tall = work && Number(work.height) > 0 ? Math.floor(Number(work.height)) : Math.max(h, height);
     return { width: Math.min(w, Math.max(room, WINDOW_MIN_WIDTH)), height: Math.max(minHeight, Math.min(h, tall)), minWidth: WINDOW_MIN_WIDTH, minHeight };
   }
