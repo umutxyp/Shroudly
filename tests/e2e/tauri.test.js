@@ -191,8 +191,10 @@ async function quickUpdates({ env, ud, holds }) {
 
 (async () => {
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-tauri-'));
+  // autoUpdate off: a quick update that is out for this very version is not
+  // fetched in the middle (some 60 MB until the next start, and a restart).
   fs.writeFileSync(path.join(ud, 'config.json'), JSON.stringify({
-    autoMode: false, showNotifications: false, minimizeToTray: true, autoStart: false, language: 'tr', storeAppsModeOffAt: Date.now(),
+    autoUpdate: false, autoMode: false, showNotifications: false, minimizeToTray: true, autoStart: false, language: 'tr', storeAppsModeOffAt: Date.now(),
   }));
   const env = { ...process.env, SHROUDLY_LINK_TRACE: '1', SHROUDLY_SHELL_TRACE: '1', SHROUDLY_E2E: '1', SHROUDLY_TRAY: 'present', SHROUDLY_IDLE_RELEASE_MS: String(IDLE_MS) };
   delete env.ELECTRON_RUN_AS_NODE;
@@ -371,7 +373,8 @@ async function quickUpdates({ env, ud, holds }) {
     await sleep(3000);
     tell('quit');
     ok(await until(() => outs('app.exit') === 2 && shells().length === 0, 30000), `a quit: nothing of Shroudly is left (${shells().length} left)`);
-    ok(removed() === 3, `the icon was taken away on the main thread each time (${removed()})`);
+    // (its last words may still be on their way here when it is gone)
+    ok(await until(() => removed() === 3, 5000), `the icon was taken away on the main thread each time (${removed()})`);
     const stray = fs.readdirSync(os.tmpdir()).filter((n) => /^shroudly-[0-9a-f]{16}$/.test(n) && !before.has(n));
     ok(stray.length === 0, 'no pipe folder left in the temp folder');
     later = null;
