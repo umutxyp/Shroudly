@@ -283,6 +283,17 @@ app.on('second-instance', (e, argv) => {
     if (asked === 'tray-off' || asked === 'tray-on') setTrayIcon(asked === 'tray-on');
     else if (asked === 'restart') { app.relaunch({ args: Launch.relaunchArgs(process.argv) }); shutdownAndQuit(); }
     else if (asked === 'quit') shutdownAndQuit();
+    // The window made as large as the screen and back, as its button does it;
+    // told once it has settled.
+    else if (/^win(-max)?$/.test(asked) && windowAlive()) {
+      const w = mainWindow;
+      if (asked === 'win-max') { if (w.isMaximized()) w.unmaximize(); else w.maximize(); }
+      setTimeout(() => {
+        if (w.isDestroyed()) return;
+        const b = w.getBounds();
+        console.log(`[e2e win] ${JSON.stringify({ max: w.isMaximized(), b, work: require('electron').screen.getDisplayMatching(b).workArea })}`);
+      }, 2500);
+    }
     return;
   }
   showWindow();
