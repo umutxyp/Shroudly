@@ -340,7 +340,8 @@ async function quickUpdates({ env, ud, holds }) {
     await sleep(3000);
     tell('quit');
     ok(await until(() => outs('app.exit') === 2 && shells().length === 0, 30000), `a quit: nothing of Shroudly is left (${shells().length} left)`);
-    ok(removed() === 3, `the icon was taken away on the main thread each time (${removed()})`);
+    // (its last words may still be on their way here when it is gone)
+    ok(await until(() => removed() === 3, 5000), `the icon was taken away on the main thread each time (${removed()})`);
     const stray = fs.readdirSync(os.tmpdir()).filter((n) => /^shroudly-[0-9a-f]{16}$/.test(n) && !before.has(n));
     ok(stray.length === 0, 'no pipe folder left in the temp folder');
     later = null;
