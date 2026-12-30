@@ -60,7 +60,15 @@ object BridgeScan {
     /* Only an address on the internet: the lists are other people's. Pure. */
     fun publicAddr(a: InetAddress): Boolean {
         val b = a.address
-        if (b.size == 4) return TorRoute.publicAddr(a.hostAddress ?: "")
+        if (b.size == 4) return TorRoute.publicAddr(a.hostAddress ?: "") && !(b[0].toInt() and 0xff == 192 && b[1].toInt() == 0 && b[2].toInt() == 0)
+        // An IPv4 address inside an IPv6 one (NAT64, 6to4) is judged as itself;
+        // ::/96 and a network's own NAT64 (64:ff9b:1::/48) are nobody's outside.
+        fun u(i: Int) = b[i].toInt() and 0xff
+        fun v4(i: Int) = publicAddr(InetAddress.getByAddress(b.copyOfRange(i, i + 4)))
+        if ((0..11).all { u(it) == 0 }) return false
+        if ((0..9).all { u(it) == 0 } && u(10) == 0xff && u(11) == 0xff) return v4(12)
+        if (u(0) == 0 && u(1) == 0x64 && u(2) == 0xff && u(3) == 0x9b) return (4..11).all { u(it) == 0 } && v4(12)
+        if (u(0) == 0x20 && u(1) == 0x02) return v4(2)
         return !(a.isAnyLocalAddress || a.isLoopbackAddress || a.isLinkLocalAddress || a.isSiteLocalAddress || a.isMulticastAddress ||
             (b[0].toInt() and 0xfe) == 0xfc || (b[0].toInt() == 0x20 && b[1].toInt() == 1 && b[2].toInt() == 0x0d && (b[3].toInt() and 0xff) == 0xb8))
     }

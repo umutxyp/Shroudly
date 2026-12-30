@@ -45,8 +45,9 @@ final class BridgeStoreTests: XCTestCase {
         XCTAssertEqual(BridgeScan.target("webtunnel", "webtunnel [2001:db8::1]:443 \(fp) url=https://h.example:8443/a")?.port, 8443)
         XCTAssertNil(BridgeScan.target("snowflake", "snowflake 192.0.2.3:80 X"))
         XCTAssertNil(BridgeScan.target("obfs4", "obfs4 name:443 x"))
-        for a in ["192.168.1.1", "127.0.0.1", "10.10.34.35", "::1", "fd00::1", "fe80::1", "2001:db8::1", "x"] { XCTAssertFalse(BridgeScan.publicAddr(a), a) }
-        for a in ["1.1.1.1", "2606:4700::1111"] { XCTAssertTrue(BridgeScan.publicAddr(a), a) }
+        for a in ["192.168.1.1", "127.0.0.1", "10.10.34.35", "::1", "fd00::1", "fe80::1", "2001:db8::1", "x",
+                  "192.0.0.8", "::7f00:1", "::ffff:127.0.0.1", "::ffff:192.168.1.1", "64:ff9b::7f00:1", "64:ff9b:1::1", "2002:7f00:1::"] { XCTAssertFalse(BridgeScan.publicAddr(a), a) }
+        for a in ["1.1.1.1", "2606:4700::1111", "::ffff:8.8.8.8", "64:ff9b::808:808", "2002:808:808::1"] { XCTAssertTrue(BridgeScan.publicAddr(a), a) }
         XCTAssertEqual(RemoteConfig.bridgeSources(["bridgeSources": ["https://raw.githubusercontent.com/a/b/HEAD/{kind}.txt", "https://evil.example/{kind}"]]), ["https://raw.githubusercontent.com/a/b/HEAD/{kind}.txt"])
         XCTAssertEqual(RemoteConfig.bridgeScan(["bridgeScan": ["off": true, "atOnce": 500]]).atOnce, 0)
     }

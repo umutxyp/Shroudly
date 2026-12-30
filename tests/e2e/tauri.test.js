@@ -16,7 +16,9 @@
  *   5. the icon hidden and shown, a restart, a quit;
  *   6. a quick update (electron/quick-update.js): its code, its preload and
  *      its page run in this shell; one that does not start, and one whose
- *      window stays blank, are taken back by themselves.
+ *      window stays blank, are taken back by themselves;
+ *   7. the window made as large as the screen and back, twice: all of the
+ *      screen, then where it was, whole (Windows and macOS).
  *
  *   SHROUDLY_TAURI_BIN=<shell binary> [SHROUDLY_NODE=<node>] [SHROUDLY_APP_DIR=<app>] node tests/e2e/tauri.test.js
  *
@@ -86,6 +88,29 @@ async function memory(label, root, keep = () => true) {
   return m;
 }
 
+/* ── 7. as large as the screen and back. ── On Windows the least size, set
+ * again as the window moved, took "maximised" away from it: as wide as the
+ * screen at the place it had, half of it past the edge. ── */
+async function maximised(r, env, copy, ud) {
+  const ask = async (what) => {
+    const had = (r.log.match(/\[e2e win\] /g) || []).length;
+    const c = spawn(BIN, [`--user-data-dir=${ud}`, `--e2e=${what}`], { env: { ...env, SHROUDLY_APP_DIR: copy, SHROUDLY_LINK_TRACE: '', SHROUDLY_SHELL_TRACE: '' }, stdio: 'ignore' });
+    c.on('error', () => {});
+    const all = await until(() => { const m = [...r.log.matchAll(/\[e2e win\] (\{.*\})/g)]; return m.length > had ? m : null; }, 30000);
+    ok(!!all, `the window told where it is (${what})`);
+    return JSON.parse(all.pop()[1]);
+  };
+  const near = (a, b, d) => Math.abs(a - b) <= d;
+  const was = await ask('win-small');
+  ok(!was.max && was.b.width < was.work.width - 100, `made narrower than the screen first (${JSON.stringify(was)})`);
+  for (let i = 1; i <= 2; i++) {
+    const m = await ask('win-max');
+    ok(m.max && near(m.b.width, m.work.width, 24) && near(m.b.height, m.work.height, 24) && near(m.b.x, m.work.x, 12) && near(m.b.y, m.work.y, 12), `made large, time ${i}: all of the screen (${JSON.stringify(m)})`);
+    const n = await ask('win-max');
+    ok(!n.max && ['x', 'y', 'width', 'height'].every((k) => near(n.b[k], was.b[k], 3)), `and back, time ${i}: where it was and as large as it was (${JSON.stringify(n.b)}, before ${JSON.stringify(was.b)})`);
+  }
+}
+
 /* ── 6. quick updates, in this very shell. The app it runs is a copy of its
  * own that trusts a key made here (SHROUDLY_APP_DIR). ── */
 async function quickUpdates({ env, ud, holds }) {
@@ -138,6 +163,12 @@ async function quickUpdates({ env, ud, holds }) {
     ok(await until(() => /QUICK main/.test(r.log) || r.over, 60000) && !r.over, 'a quick update: its code runs');
     ok(await until(() => /QUICK (old )?page/.test(r.log), 60000) && !/QUICK old page/.test(r.log), 'its preload and its own page, in the window');
     ok(await until(() => /window:up/.test(r.log), 60000), 'and that window says it is up');
+    const upAt = Date.now();
+    if (process.platform !== 'linux') await maximised(r, env, copy, ud2);
+    else console.log('  ·   no window manager here; making the window as large as the screen is not checked');
+    // Longer than a window that stays blank is given.
+    await sleep(Math.max(0, 36000 - (Date.now() - upAt)));
+    ok(!r.over && Q.readState(ud2, app).n === 1 && !Q.readState(ud2, app).bad.length && count(r, /"op":"win\.create"/g) === 1, 'and it is still in use half a minute later, never taken for a blank one');
     ok(await quit(r), 'it quits like any other');
     ok(Q.readState(ud2, app).n === 1 && Q.readState(ud2, app).tries === 0, 'a start the user ended is no failure');
 

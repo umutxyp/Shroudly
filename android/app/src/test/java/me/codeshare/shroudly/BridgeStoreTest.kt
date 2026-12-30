@@ -70,8 +70,9 @@ class BridgeStoreTest {
         assertEquals("2001:4860::1", BridgeScan.target("vanilla", "[2001:4860::1]:9001 $fp")!!.host)
         assertNull(BridgeScan.target("snowflake", "snowflake 192.0.2.3:80 X"))
         assertNull(BridgeScan.target("obfs4", "obfs4 name:443 x"))
-        for (a in listOf("192.168.1.1", "127.0.0.1", "10.10.34.35", "::1", "fd00::1", "fe80::1", "2001:db8::1")) assertFalse(a, BridgeScan.publicAddr(java.net.InetAddress.getByName(a)))
-        for (a in listOf("1.1.1.1", "2606:4700::1111")) assertTrue(a, BridgeScan.publicAddr(java.net.InetAddress.getByName(a)))
+        for (a in listOf("192.168.1.1", "127.0.0.1", "10.10.34.35", "::1", "fd00::1", "fe80::1", "2001:db8::1",
+            "192.0.0.8", "::7f00:1", "::ffff:127.0.0.1", "64:ff9b::7f00:1", "64:ff9b::a00:5", "64:ff9b:1::1", "2002:7f00:1::", "2002:c0a8:101::1")) assertFalse(a, BridgeScan.publicAddr(java.net.InetAddress.getByName(a)))
+        for (a in listOf("1.1.1.1", "2606:4700::1111", "192.0.1.1", "64:ff9b::808:808", "2002:808:808::1")) assertTrue(a, BridgeScan.publicAddr(java.net.InetAddress.getByName(a)))
     }
 
     @Test
