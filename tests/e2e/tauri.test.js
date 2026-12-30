@@ -101,7 +101,8 @@ async function maximised(r, env, copy, ud) {
     return JSON.parse(all.pop()[1]);
   };
   const near = (a, b, d) => Math.abs(a - b) <= d;
-  const was = await ask('win');
+  const was = await ask('win-small');
+  ok(!was.max && was.b.width < was.work.width - 100, `made narrower than the screen first (${JSON.stringify(was)})`);
   for (let i = 1; i <= 2; i++) {
     const m = await ask('win-max');
     ok(m.max && near(m.b.width, m.work.width, 24) && near(m.b.height, m.work.height, 24) && near(m.b.x, m.work.x, 12) && near(m.b.y, m.work.y, 12), `made large, time ${i}: all of the screen (${JSON.stringify(m)})`);
