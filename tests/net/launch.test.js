@@ -115,8 +115,16 @@ const t = suite('launch');
     `on every usual screen the window opens wide enough for the site list beside the map (${from})`);
   t.ok(z({ width: 911, height: 472 }, null).width === 460 && z(null, null).width >= from, 'a screen too small for it: the narrow layout, as before; one that cannot be read: wide');
   t.ok(JSON.stringify(z({ width: 1920, height: 1040 }, { width: 520, height: 700 })) === '{"width":520,"height":700,"minWidth":360,"minHeight":560}'
-    && z({ width: 1280, height: 680 }, { width: 2400, height: 1300 }).width === 1280 && z({ width: 1280, height: 680 }, { width: 2400, height: 1300 }).height === 680
+    && z({ width: 1280, height: 680 }, { width: 2400, height: 600 }).width === 1280 && z({ width: 1280, height: 680 }, { width: 1000, height: 1300 }).height === 680
     && z({ width: 1280, height: 680 }, { width: 'x', height: null }).width >= from, 'the size the user left it at, never more than the screen; nonsense: the usual size');
+  t.ok(z({ width: 1920, height: 1040 }, { width: 1920, height: 1040 }).width === 1180 && z({ width: 1280, height: 680 }, { width: 2400, height: 1300 }).width === 1180 && z({ width: 911, height: 472 }, { width: 911, height: 472 }).width === 911,
+    'as large as the whole screen (left by being maximised): the usual size again; on a small screen it stays');
+  {
+    const m = require('fs').readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8');
+    const refit = m.slice(m.indexOf('const refit = '), m.indexOf("win.on('moved', refit)"));
+    t.ok(/isMinimized\(\) \|\| win\.isMaximized\(\)[^\n]*return;/.test(refit) && refit.indexOf('return;') < refit.indexOf('setMinimumSize') && /if \(h !== least\)/.test(refit) && m.split('setMinimumSize(').length === 2,
+      'the least size: never set on a maximised or minimised window, nor when it is the same (Windows would take "maximised" away)');
+  }
   {
     const src = require('fs').readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8');
     const made = src.slice(src.indexOf('async function createWindow('), src.indexOf('webPreferences', src.indexOf('async function createWindow(')));
