@@ -191,8 +191,10 @@ async function quickUpdates({ env, ud, holds }) {
 
 (async () => {
   const ud = fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-tauri-'));
+  // autoUpdate off: a quick update that is out for this very version is not
+  // fetched in the middle (some 60 MB until the next start, and a restart).
   fs.writeFileSync(path.join(ud, 'config.json'), JSON.stringify({
-    autoMode: false, showNotifications: false, minimizeToTray: true, autoStart: false, language: 'tr', storeAppsModeOffAt: Date.now(),
+    autoUpdate: false, autoMode: false, showNotifications: false, minimizeToTray: true, autoStart: false, language: 'tr', storeAppsModeOffAt: Date.now(),
   }));
   const env = { ...process.env, SHROUDLY_LINK_TRACE: '1', SHROUDLY_SHELL_TRACE: '1', SHROUDLY_E2E: '1', SHROUDLY_TRAY: 'present', SHROUDLY_IDLE_RELEASE_MS: String(IDLE_MS) };
   delete env.ELECTRON_RUN_AS_NODE;
