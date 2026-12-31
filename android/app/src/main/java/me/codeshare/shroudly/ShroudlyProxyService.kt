@@ -769,7 +769,9 @@ class ShroudlyProxyService : Service() {
         if (Protection.proxyOnly && (Protection.state == Protection.State.ON || Protection.state == Protection.State.STARTING)) {
             KeepOn.networkGone(this)
             Usage.endedByAndroid(this)
+            log("Android ended the service while protection was on")
         }
+        if (Protection.proxyOnly) LastEnd.off(this)
         if (Protection.proxyOnly && Protection.state != Protection.State.OFF) Protection.set(Protection.State.OFF)
         refreshTile()
         super.onDestroy()

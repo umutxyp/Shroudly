@@ -434,6 +434,9 @@ class DiagnosticsTest {
         // Android's setting right, the maker's manager ended it anyway lately.
         assertTrue(Diagnostics.batteryHint(free, "vivo", "vivo", endedLately = true))
         assertFalse(Diagnostics.batteryHint(free, "Google", "google", endedLately = true))
+        // Any maker, once it did.
+        assertTrue(Diagnostics.batteryHint(optimized, "Sacmaci Tech", "OVION", endedLately = true))
+        assertFalse(Diagnostics.batteryHint(optimized, "Sacmaci Tech", "OVION"))
         assertTrue(Diagnostics.endedLately(1_000L, 1_000L + Diagnostics.ENDED_LATELY_MS - 1))
         assertFalse(Diagnostics.endedLately(1_000L, 1_000L + Diagnostics.ENDED_LATELY_MS))
         assertFalse(Diagnostics.endedLately(0L, 5_000L))

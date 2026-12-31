@@ -74,9 +74,11 @@ object Diagnostics {
      * stops background apps on its own, until it runs unrestricted, and
      * after that again when the maker's own battery manager still ended it
      * lately (endedLately): a vivo with Android's setting already right lost
-     * Roblox games to it four times in an hour (a December 2026 report). */
+     * Roblox games to it four times in an hour (a December 2026 report). On a
+     * phone of any other maker once it has ended it while Android's setting
+     * is not right (a Sacmaci, a maker on no list, the same month). */
     fun batteryHint(b: Battery, manufacturer: String?, brand: String?, endedLately: Boolean = false): Boolean =
-        b.backgroundRestricted || (strictMaker(manufacturer, brand) && (!b.unrestricted || endedLately))
+        b.backgroundRestricted || (endedLately && !b.unrestricted) || (strictMaker(manufacturer, brand) && (!b.unrestricted || endedLately))
 
     const val ENDED_LATELY_MS = 7L * 24 * 60 * 60 * 1000
 
