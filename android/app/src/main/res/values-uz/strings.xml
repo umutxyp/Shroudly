@@ -442,6 +442,10 @@
     <string name="whatsNewAndroid">Himoya: yuklab olish va yuklash tezligi jonli.\nTor: sinash uchun ko‘proq ko‘prik, o‘zi yangilanadigan uchta ro‘yxatdan. Shroudly tarmog‘ingizda qaysilari javob berishini tekshiradi va avval shularni sinaydi.\nSuyuq shisha endi hammada boshlangʻich koʻrinish. Oddiysi yoqadimi? Sozlamalardan oʻchiring, shunday qoladi.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
+    <string name="whyBlocked">{host} mamlakatingizda bloklangan.</string>
+    <string name="whyBlockedSince">{host} mamlakatingizda {date} kunidan beri bloklangan.</string>
+    <string name="whyDown">{host} hozir o‘z tomonida nosozlikka uchragan. Ochilmasa, sabab sizning ulanishingizda emas: keyinroq qayta urinib ko‘ring.</string>
+    <string name="whyNet">Mamlakatingizda internet hozir uzilmoqda yoki sekinlashtirilmoqda. So‘nggi yo‘lni (Tor) Sozlamalarda hoziroq yoqib qo‘ying: keyin u ishga tushmay qolishi mumkin.</string>
     <string name="youAreIn">Siz shu yerdasiz</string>
     <string name="yourOwnIp">Oʻz manzilingiz</string>
 </resources>

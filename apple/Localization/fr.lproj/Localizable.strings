@@ -33,6 +33,7 @@
 "appleVpnRevoked" = "Le système a coupé la protection, généralement parce qu’une autre appli VPN a été activée.";
 "autoRowDesc" = "Le chemin qui marche, pour chaque site";
 "autoRowTitle" = "Automatique";
+"blockedNoticeTitle" = "{host} ne s’est ouvert par aucune méthode";
 "bypassed" = "Contournées";
 "connections" = "Connexions";
 "connsAllow" = "Autoriser";
@@ -315,5 +316,9 @@
 "whatsNewMac" = "Protection: vitesse de téléchargement et d’envoi en direct.\nTor: plus de ponts à essayer, issus de trois listes qui se renouvellent seules. Shroudly vérifie lesquels répondent sur votre réseau et les essaie en premier.\nLe verre liquide est désormais l'apparence de départ pour tous. Vous préférez l'aspect simple ? Désactivez-le dans les réglages, il le reste.";
 "whatsNewOk" = "Compris";
 "whatsNewTitle" = "Nouveautés de la {version}";
+"whyBlocked" = "{host} est bloqué dans votre pays.";
+"whyBlockedSince" = "{host} est bloqué dans votre pays depuis le {date}.";
+"whyDown" = "{host} signale lui-même une panne en ce moment. S'il ne s'ouvre pas, cela ne vient pas de votre connexion : réessayez plus tard.";
+"whyNet" = "Internet est en train d'être coupé ou ralenti dans votre pays. Activez dès maintenant le dernier recours (Tor) dans les Réglages : plus tard, il ne pourra peut-être plus démarrer.";
 "youAreIn" = "Vous êtes ici";
 "yourOwnIp" = "Votre propre adresse";

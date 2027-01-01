@@ -33,6 +33,7 @@
 "appleVpnRevoked" = "El sistema desactivó la protección, normalmente porque se activó otra app de VPN.";
 "autoRowDesc" = "El camino que funciona para cada sitio";
 "autoRowTitle" = "Automático";
+"blockedNoticeTitle" = "{host} no se abrió con ningún método";
 "bypassed" = "Desbloqueadas";
 "connections" = "Conexiones";
 "connsAllow" = "Permitir";
@@ -315,5 +316,9 @@
 "whatsNewMac" = "Protección: velocidad de descarga y subida en directo.\nTor: más puentes que probar, de tres listas que se renuevan solas. Shroudly comprueba cuáles responden en tu red y prueba esos primero.\nEl cristal líquido es ahora el aspecto inicial para todos. ¿Prefieres el sencillo? Desactívalo en Ajustes y así se queda.";
 "whatsNewOk" = "Entendido";
 "whatsNewTitle" = "Novedades de la {version}";
+"whyBlocked" = "{host} está bloqueado en tu país.";
+"whyBlockedSince" = "{host} está bloqueado en tu país desde el {date}.";
+"whyDown" = "{host} avisa de un fallo propio en este momento. Si no se abre, no es tu conexión: inténtalo más tarde.";
+"whyNet" = "Ahora mismo están cortando o frenando internet en tu país. Activa ya la última salida (Tor) en Ajustes: más tarde quizá ya no pueda iniciarse.";
 "youAreIn" = "Estás aquí";
 "yourOwnIp" = "Tu propia dirección";

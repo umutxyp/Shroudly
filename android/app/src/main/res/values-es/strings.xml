@@ -442,6 +442,10 @@
     <string name="whatsNewAndroid">Protección: velocidad de descarga y subida en directo.\nTor: más puentes que probar, de tres listas que se renuevan solas. Shroudly comprueba cuáles responden en tu red y prueba esos primero.\nEl cristal líquido es ahora el aspecto inicial para todos. ¿Prefieres el sencillo? Desactívalo en Ajustes y así se queda.</string>
     <string name="whatsNewOk">Entendido</string>
     <string name="whatsNewTitle">Novedades de la {version}</string>
+    <string name="whyBlocked">{host} está bloqueado en tu país.</string>
+    <string name="whyBlockedSince">{host} está bloqueado en tu país desde el {date}.</string>
+    <string name="whyDown">{host} avisa de un fallo propio en este momento. Si no se abre, no es tu conexión: inténtalo más tarde.</string>
+    <string name="whyNet">Ahora mismo están cortando o frenando internet en tu país. Activa ya la última salida (Tor) en Ajustes: más tarde quizá ya no pueda iniciarse.</string>
     <string name="youAreIn">Estás aquí</string>
     <string name="yourOwnIp">Tu propia dirección</string>
 </resources>

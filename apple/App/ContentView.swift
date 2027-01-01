@@ -15,6 +15,9 @@ struct ContentView: View {
     @AppStorage(Report.faultKey) private var reportFaultAt: Double = 0
     @State private var showNotice = false
     @StateObject private var watch = NetworkWatch()
+    @ObservedObject private var why = SiteWhyStore.shared
+    /* The site whose card was closed (shutLine). */
+    @State private var shutClosed: String?
     @Environment(\.layoutDirection) private var direction
     @Environment(\.openURL) private var openURL
     // The card asking whether the user would like to help (HelpNudge).
@@ -110,6 +113,20 @@ struct ContentView: View {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
         }
+        // Why sites stay shut (SiteWhy): looked at now and then, and, for the
+        // site a card is about, a newer file first.
+        .task(id: controller.phase == .on && scenePhase == .active) {
+            guard controller.phase == .on, scenePhase == .active else { return }
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            while !Task.isCancelled {
+                await why.refresh()
+                try? await Task.sleep(nanoseconds: 1800 * 1_000_000_000)
+            }
+        }
+        .task(id: "\(controller.torAskHost) \(controller.shut ?? "")") {
+            guard controller.phase == .on, controller.torAsk != nil || controller.shut != nil else { return }
+            await why.refresh(older: SiteWhy.stale)
+        }
         .task(id: RatingPrompt.Moment(phase: controller.phase, active: scenePhase == .active)) {
             #if !os(tvOS)
             await RatingPrompt.maybeAsk(controller: controller, active: scenePhase == .active) { requestReview() }
@@ -200,6 +217,17 @@ struct ContentView: View {
         }
     }
 
+    /* Tor could be had here (the Mac) and is turned off. */
+    private var torOff: Bool {
+        #if os(macOS)
+        guard phase == .on else { return false }
+        let s = SettingsStore().load()
+        return !s.torLastResort && s.ownServer.isEmpty
+        #else
+        return false
+        #endif
+    }
+
     /* The two that come with the remote settings; true when one is shown. */
     @discardableResult private func look() async -> Bool {
         if let v = await StoreUpdateCheck.required() {
@@ -208,7 +236,7 @@ struct ContentView: View {
         }
         // It may be used after all.
         if case .required = says { says = nil }
-        guard says == nil, noticeSeen, !showNotice, let n = RemoteConfig.notice() else { return false }
+        guard says == nil, noticeSeen, !showNotice, let n = RemoteConfig.notice() ?? why.notice(torOff: torOff) else { return false }
         says = .note(n)
         return true
     }
@@ -977,7 +1005,14 @@ struct ContentView: View {
     private static let previewStats = EngineStats(["conns_active": 14, "conns_total": 386, "desync": 212, "blocked": 37, "bytes_down": 248_000_000, "bytes_up": 19_400_000, "online": 1_204])
 
     private var hasCard: Bool {
-        phase == .on && (watch.ownServerDown != nil || watch.national != nil || controller.dnsAround || controller.torAsk != nil || (helpDue && controller.notice == nil && !Theme.isTV))
+        phase == .on && (watch.ownServerDown != nil || watch.national != nil || controller.dnsAround || controller.torAsk != nil || shutLine != nil || (helpDue && controller.notice == nil && !Theme.isTV))
+    }
+
+    /* Where there is no Tor: why the site no technique opened stays shut, when
+     * that is known, and only for the site's own name. */
+    private var shutLine: String? {
+        guard phase == .on, let h = controller.shut, h != shutClosed else { return nil }
+        return why.line(h, shown: h, own: true)
     }
 
     /* The one card under the status, when there is one. */
@@ -988,7 +1023,7 @@ struct ContentView: View {
                                                    "path": "\(tr("navSettings")) \(direction == .rightToLeft ? "←" : "→") \(tr("ownServer"))"]))
         } else if phase == .on, let host = controller.torAsk {
             // A site needs Tor; asked here, never in a window of its own (issue #77).
-            TorAskCard(host: host.isEmpty ? "…" : host,
+            TorAskCard(host: host.isEmpty ? "…" : host, why: why.line(controller.torAskHost, shown: host),
                        yes: { Task { await controller.answerTor(true) } },
                        no: { Task { await controller.answerTor(false) } })
         } else if phase == .on, controller.dnsAround {
@@ -997,6 +1032,8 @@ struct ContentView: View {
         } else if phase == .on, watch.national != nil {
             Warning(title: tr("nationalOnlyTitle"), text: tr("nationalOnlyBody"),
                     link: (tr("nationalOnlyHelp"), NationalNet.guideURL(language: Bundle.main.preferredLocalizations.first ?? "en")))
+        } else if let line = shutLine {
+            Warning(title: tr("blockedNoticeTitle", ["host": controller.shut ?? ""]), text: line, close: { shutClosed = controller.shut })
         } else if phase == .on, helpDue, controller.notice == nil, !Theme.isTV {
             HelpCard(later: {
                 HelpNudge.refused()
@@ -1126,13 +1163,23 @@ private struct Warning: View {
     let title: String
     let text: String
     var link: (String, URL)?
+    var close: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label(title, systemImage: "exclamationmark.triangle.fill")
-                .font(.callout.weight(.semibold))
-                .foregroundStyle(Theme.warn)
-                .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .top, spacing: 8) {
+                Label(title, systemImage: "exclamationmark.triangle.fill")
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(Theme.warn)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let close, !Theme.isTV {
+                    Spacer(minLength: 0)
+                    Button(action: close) { Image(systemName: "xmark").font(.footnote.weight(.semibold)).padding(6).contentShape(Rectangle()) }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Theme.secondaryText)
+                        .accessibilityLabel(tr("noticeClose"))
+                }
+            }
             Text(text)
                 .font(.footnote)
                 .foregroundStyle(Theme.secondaryText)
@@ -1145,7 +1192,7 @@ private struct Warning: View {
         .padding(14)
         .panel(14)
         .padding(.horizontal, 16)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: close == nil ? .combine : .contain)
     }
 }
 
@@ -1184,6 +1231,7 @@ private struct HelpCard: View {
  * with "No" and "Use Tor" (issue #77). */
 private struct TorAskCard: View {
     let host: String
+    let why: String?
     let yes: () -> Void
     let no: () -> Void
 
@@ -1193,6 +1241,12 @@ private struct TorAskCard: View {
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(Theme.text)
                 .fixedSize(horizontal: false, vertical: true)
+            if let why {
+                Text(why)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.text)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Text(tr("torAskCard", ["host": host]))
                 .font(.footnote)
                 .foregroundStyle(Theme.secondaryText)

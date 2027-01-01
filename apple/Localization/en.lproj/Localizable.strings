@@ -33,6 +33,7 @@
 "appleVpnRevoked" = "Protection was switched off by the system, usually because another VPN app was turned on.";
 "autoRowDesc" = "The way that works, for each site";
 "autoRowTitle" = "Automatic";
+"blockedNoticeTitle" = "{host} would not open with any method";
 "bypassed" = "Bypassed";
 "connections" = "Connections";
 "connsAllow" = "Allow";
@@ -315,5 +316,9 @@
 "whatsNewMac" = "Protection: live download and upload speed.\nTor: more bridges to try, from three lists that renew themselves. Shroudly checks which ones answer on your network and tries those first.\nLiquid glass is now the look everyone starts with. Prefer the plain one? Turn it off in Settings; it stays off.";
 "whatsNewOk" = "Got it";
 "whatsNewTitle" = "What's new in {version}";
+"whyBlocked" = "{host} is blocked in your country.";
+"whyBlockedSince" = "{host} has been blocked in your country since {date}.";
+"whyDown" = "{host} reports trouble of its own right now. If it does not open, it is not your connection: try again later.";
+"whyNet" = "The internet in your country is being cut or held back right now. Turn on the last way out (Tor) in Settings now: later it may no longer be able to start.";
 "youAreIn" = "You are here";
 "yourOwnIp" = "Your own address";

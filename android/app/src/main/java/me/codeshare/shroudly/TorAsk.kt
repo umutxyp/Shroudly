@@ -115,6 +115,7 @@ object TorAsk {
         rank = r
         Protection.changed()
         val better = had != null && shown != had
+        if (had == null || better) Protection.torAskRaw = h
         // Said in the log, as on the desktop: a report sent after the user
         // turned protection off (which clears the question) could not tell
         // whether Tor had been asked for at all (an Irancell YouTube report).

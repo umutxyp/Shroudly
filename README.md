@@ -797,6 +797,21 @@ directly. That list maintains itself:
   the maintainer's decision because of where they stand legally in Turkey.
   They still open in the default mode.
   ([`scripts/site-list/policy.json`](scripts/site-list/policy.json))
+- **Watched every day.** What nobody measures is read from the news: once a
+  day a second job asks a search service ([Exa](https://exa.ai)) for new blocks
+  in the countries Shroudly is used in (the public live total says which). A
+  block counts only when pages of at least two different publishers write the
+  address out; it goes as soon as two say it was lifted, and one that nobody
+  has written about for 60 days is asked about again. No user, no site a user
+  opened and no number of any single device is part of this.
+  ([`scripts/watch`](scripts/watch))
+- **Told in the app.** When a site stays shut, Shroudly says why, where that is
+  known: blocked in your country (and since when), or down for everybody, by
+  the service's own status page. Where the internet itself is being cut
+  ([IODA](https://ioda.inetintel.cc.gatech.edu) or three publishers say so)
+  and Tor is off, it suggests turning Tor on while that still works. All of it
+  is one file about every country, looked up on the device
+  ([Privacy](#privacy)).
 - **Fail-safe.** A country whose data cannot be fetched changes nothing. A run
   that would shrink the list by more than half is refused. The app keeps
   the list it shipped with if the published one cannot be fetched or does not
@@ -1087,6 +1102,7 @@ Shroudly/
     updater.js                automatic updates from GitHub releases
     site-list.js              the automatic site list: fetch, check, keep
     data/sites.json           the site list as it was at release
+    site-why.js               why a site stays shut: blocked here, down, or the country cut off
     advanced-mode.js          Advanced mode: elevation (UAC / pkexec) + lifecycle
     around-watch.js           programs around Shroudly that the network stops: Advanced mode for them
     main-i18n.js              tray + notification strings, read from locales/
@@ -1101,6 +1117,7 @@ Shroudly/
   scripts/after-pack.js            stamp icon + version info into Shroudly.exe
   scripts/installer.nsh            Windows installer hooks (proxy reset, Discord, HTTPS_PROXY and Store app exemption clean-up; an old version's failed uninstaller never stops an install)
   scripts/site-list/               weekly site-list build: families, policy, OONI
+  scripts/watch/                   daily watch: blocks in the news, services down, countries cut off; weekly digest of new techniques
   scripts/adblock-list/            weekly ad and tracker list build: sources, checks
   tests/net/                  network tests (fake censor, hostile servers, DNS, Discord, games and apps, site list, watchdog)
   tests/e2e/                  the real app driven end to end: window life cycle, memory per state
@@ -1296,6 +1313,14 @@ Shroudly does not collect personal data; the only personal data that ever reache
   [the published list](#the-automatic-site-list) from
   `raw.githubusercontent.com/umutxyp/Shroudly/site-list/sites.json`. It sends
   nothing but the request itself.
+- **Why a site stays shut** (GitHub, or jsDelivr's copy of it): every six
+  hours, and when a site stays shut and the file is older than half an hour,
+  only while protection is on and through the protected connection, the app
+  downloads `raw.githubusercontent.com/umutxyp/Shroudly/site-list/now.json`:
+  what is blocked in every country, which services are down for everybody, and
+  where the internet is being cut. It is always the whole file. Which site was
+  tried, and in which country (the device's time zone says), is looked up on
+  the device and told to nobody.
 - **DNS lookups**, while DNS protection is on: names you visit are resolved
   over encrypted DNS by the resolvers listed under
   [Encrypted DNS routes](#encrypted-dns-routes), not by your provider; or, if

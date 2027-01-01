@@ -442,6 +442,10 @@
     <string name="whatsNewAndroid">Qoruma: canlı endirmə və yükləmə sürəti.\nTor: sınamaq üçün daha çox körpü, özü yenilənən üç siyahıdan. Shroudly şəbəkənizdə hansılarının cavab verdiyinə baxır və əvvəlcə onları sınayır.\nMaye şüşə artıq hamının ilk gördüyü görünüşdür. Sadəsini istəyirsən? Ayarlardan söndür, sönülü qalır.</string>
     <string name="whatsNewOk">Aydındır</string>
     <string name="whatsNewTitle">{version} versiyasında yeniliklər</string>
+    <string name="whyBlocked">{host} ölkənizdə bloklanıb.</string>
+    <string name="whyBlockedSince">{host} {date} tarixindən ölkənizdə bloklanıb.</string>
+    <string name="whyDown">{host} hazırda öz tərəfində problem yaşayır. Açılmırsa, səbəb sizin bağlantınız deyil: bir az sonra yenidən yoxlayın.</string>
+    <string name="whyNet">Ölkənizdə internet hazırda kəsilir və ya yavaşladılır. Son çıxış yolunu (Tor) Ayarlarda indidən açın: sonra onu başlatmaq mümkün olmaya bilər.</string>
     <string name="youAreIn">Buradasınız</string>
     <string name="yourOwnIp">Öz ünvanınız</string>
 </resources>

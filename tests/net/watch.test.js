@@ -88,4 +88,13 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   calls = 0; await N.read(p.list, { key: 'k', now, refuse, fetchFn: async () => { calls++; return { ok: false, status: 401 }; }, log: () => {}, wait: 1 });
   t.ok(calls <= 4, 'a refused key is not tried again and again');
 
+
+  // ── the weekly digest of new techniques
+  const D = require(path.join(ROOT, 'scripts', 'watch', 'techniques.js'));
+  t.ok(D.quote('a\n<img src=x> [b](http://c) @someone `x`') === 'a \\<img src=x\\> \\[b\\](http://c) @\u200bsomeone \\`x\\`', 'other people\'s text is quoted: no links, no mentions, no HTML');
+  t.ok(same(D.options('use --dpi-desync=fake,multisplit and -s1 --split-pos=2, not --help'), ['--dpi-desync=fake,multisplit', '--split-pos=2']), 'options that make a technique are picked out');
+  const gh = async (u) => ({ ok: !u.includes('byedpi'), status: 404, json: async () => (u.includes('/releases') ? [{ tag_name: 'v9', published_at: now.toISOString(), body: 'adds --dpi-desync=x' }] : u.includes('ntc.party') ? { topic_list: { topics: [{ title: 'T', last_posted_at: now.toISOString(), posts_count: 9 }] } } : []) });
+  const dg = await D.report({ now, fetchFn: gh });
+  t.ok(/\*\*v9\*\*/.test(dg.text) && /T \(9 posts\)/.test(dg.text) && /hufrea\/byedpi\n\ndid not answer/.test(dg.text) && dg.answered === 8, 'a source that does not answer is named, the rest is told');
+  process.exit(0);
 })().catch((e) => { console.error('FAIL', e); process.exit(1); });
