@@ -4753,10 +4753,10 @@ function reportSituation() {
       blocked: Object.fromEntries([...autopilot.blocked].map(([id, b]) => [id, `${b.how} (${b.host})`])),
       clear: [...autopilot.clear.keys()],
     } : null)),
-    // The engine's own advice: other VPNs or proxies, a cut, DNS down.
     // The open browsers, and how many of their connections to the web came to
     // Shroudly and how many went around it at the last look (watchBrowsers).
     browsers: browserLook,
+    // The engine's own advice: other VPNs or proxies, a cut, DNS down.
     advice: safe(() => ({ conflicts: (a.conflicts || []).map((c) => (c && (c.name || c.kind)) || String(c)).slice(0, 10), cut: a.cut ? String(a.cut.kind || 'yes') : null, dnsDown: !!a.dnsDown, security: a.security ? String(a.security.part || 'yes') : null })),
     settings,
     changed,
