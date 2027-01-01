@@ -1464,7 +1464,7 @@ reshaped (their contents are not read or changed), and stay encrypted by the
 apps themselves. The Android app downloads no site list. It contacts only:
 the live user count above, exactly as the desktop does (only while protection
 is on, through the engine, and not at all with *Count me in the live total*
-switched off in Settings); the encrypted DNS resolvers above (or the DNS
+switched off in Settings); the file about why a site stays shut, as above; the encrypted DNS resolvers above (or the DNS
 server you chose in Settings), while protection is on; GitHub for update checks, only in the APK from GitHub (not when Google
 Play installed or updates it); the ad list above, only in the APK from GitHub
 and only with *Block ads and trackers* on; Tor's Snowflake servers as above,
@@ -1486,7 +1486,8 @@ updates (the App Store updates it). It contacts only: the live user count
 above, exactly as the desktop does (only while protection is on, through the
 engine, and not at all with *Count me in the live total* switched off in
 Settings; never on iOS 16 or macOS 13, which cannot send it through the
-engine); the encrypted DNS resolvers above, or the DNS server you chose in
+engine); the file about why a site stays shut, as above, while the app is
+open; the encrypted DNS resolvers above, or the DNS server you chose in
 Settings, while protection is on; the ad list
 (`raw.githubusercontent.com/umutxyp/Shroudly/site-list/adblock-compact.txt`),
 about once a week through the engine, only with *Block ads and trackers* on;
