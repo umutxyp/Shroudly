@@ -40,7 +40,8 @@
     "minConfirmed": 3,
     "minMeasured": 10,
     "minAnomalyRate": 0.6,
-    "maxOpenRate": 0.25
+    "maxOpenRate": 0.25,
+    "minShare": 0.5
   },
   "keepDays": 90,
   "maxDomains": 5000,
