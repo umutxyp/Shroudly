@@ -3493,18 +3493,29 @@ ipcMain.handle('auto:notices', () => (autoLatest && !autoLatest.dismissed ? [aut
 ipcMain.on('auto:dismiss', (e, at) => { if (autoLatest && autoLatest.at <= at) autoLatest.dismissed = true; });
 
 /* A browser that goes around Shroudly (browser-check.js): its own proxy or
- * VPN setting, an extension, a policy. Looked at every minute while every
- * site goes through Shroudly; a browser seen going around twice in a row is
- * named once a session. Firefox's own "no proxy" choice is put back while
- * Firefox is closed, once per profile; its profiles are read only when they
- * can have changed (browser-check.js firefoxLookout). */
+ * VPN setting, an extension, a policy. Looked at every minute; a browser seen
+ * going around twice in a row is named once a session. Firefox's own "no
+ * proxy" choice is put back while Firefox is closed, once per profile; its
+ * profiles are read only when they can have changed (browser-check.js
+ * firefoxLookout).
+ *
+ * With "listed sites only" most of a browser's connections go directly, as
+ * asked, so that alone says nothing about it. Firefox's own setting still
+ * does: with "no proxy" chosen the listed sites never reach Shroudly either,
+ * and this mode used to be left out (a Linux report: YouTube's page opened,
+ * no video did, and not one of its names had come to Shroudly).
+ *
+ * browserLook: what the last look saw, for a report: counts, never which
+ * browsers this computer has (the report's own text does not say so). */
 const browserAroundSeen = new Map();
 const browserTold = new Set();
+let browserLook = null;
 const firefoxDue = BrowserCheck.firefoxLookout();
 let browserBusy = false;
 async function watchBrowsers() {
   if (browserBusy) return;
-  if (!engine || !engine.isActive() || store.get('routeMode') === 'listed' || proxyOnly()) { firefoxDue.reset(); return; }
+  if (!engine || !engine.isActive() || proxyOnly()) { firefoxDue.reset(); browserLook = null; return; }
+  const listed = store.get('routeMode') === 'listed';
   // Browsers that cannot follow Shroudly's proxy here (the administrator's
   // setting for all users): not theirs to change, and the window says so.
   if (engine.proxyStatus && engine.proxyStatus.code === 'machine_policy') { browserAroundSeen.clear(); return; }
@@ -3523,16 +3534,23 @@ async function watchBrowsers() {
         autoTell('autoFirefoxFixed');
       }
     }
-    if (!list.length) { browserAroundSeen.clear(); return; }
+    if (!list.length) { browserAroundSeen.clear(); browserLook = []; return; }
     const ports = [engine.port, engine.proxy && engine.proxy.pacPort].filter(Boolean);
     const rows = await ProcNet.connections(list.flatMap((b) => b.pids));
     for (const b of [...browserAroundSeen.keys()]) if (!list.some((x) => x.id === b)) browserAroundSeen.delete(b);
+    browserLook = list.map((b) => BrowserCheck.ways(rows.filter((r) => b.pids.includes(r.pid)), ports));
     for (const b of list) {
       const seen = BrowserCheck.goesAround(rows.filter((r) => b.pids.includes(r.pid)), ports) ? (browserAroundSeen.get(b.id) || 0) + 1 : 0;
       browserAroundSeen.set(b.id, seen);
       if (seen < 2 || browserTold.has(b.id)) continue;
+      if (listed) {
+        // Firefox's profiles read once a session here, whatever they say.
+        if (b.id !== 'firefox' || browserTold.has('firefox, listed')) continue;
+        browserTold.add('firefox, listed');
+        if (!ffOff()) continue;
+      }
       browserTold.add(b.id);
-      if (b.id === 'firefox' && ffOff()) {
+      if (b.id === 'firefox' && (listed || ffOff())) {
         addLog('warning', 'Firefox is set not to use the system proxy, so it does not go through Shroudly. Close Firefox and Shroudly will set it back.');
         autoTell('autoFirefoxClose');
       } else {
@@ -4736,6 +4754,9 @@ function reportSituation() {
       clear: [...autopilot.clear.keys()],
     } : null)),
     // The engine's own advice: other VPNs or proxies, a cut, DNS down.
+    // The open browsers, and how many of their connections to the web came to
+    // Shroudly and how many went around it at the last look (watchBrowsers).
+    browsers: browserLook,
     advice: safe(() => ({ conflicts: (a.conflicts || []).map((c) => (c && (c.name || c.kind)) || String(c)).slice(0, 10), cut: a.cut ? String(a.cut.kind || 'yes') : null, dnsDown: !!a.dnsDown, security: a.security ? String(a.security.part || 'yes') : null })),
     settings,
     changed,
