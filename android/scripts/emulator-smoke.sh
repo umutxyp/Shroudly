@@ -146,7 +146,13 @@ http_get() {
 # The same to another name, port 80 (the engine sees the name: the tunnel
 # hands apps stand-in addresses and passes the name on).
 http_host() {
-  sh_ "(printf 'GET / HTTP/1.1\r\nHost: $1\r\nUser-Agent: shroudly-smoke\r\nConnection: close\r\n\r\n'; sleep 6) | timeout 20 $NC $QUIT -w 15 $1 80 | head -1"
+  sh_ "(printf 'GET / HTTP/1.1\r\nHost: $1\r\nUser-Agent: shroudly-smoke\r\nConnection: close\r\n\r\n'; sleep 6) | timeout 20 $NC $QUIT -w 15 $1 80 | head -${2:-1}"
+}
+# The engine's own "blocked" answer (core/src/engine.c): a 403 with these two
+# lines after it and nothing else. A site's own 403 (example.com gives one to
+# some of GitHub's machines) names its server and the date first.
+engine_403() {
+  [ "$(tr -d '\r' <<<"$1" | head -3)" = "$(printf 'HTTP/1.1 403 Forbidden\nContent-Length: 0\nConnection: close')" ]
 }
 
 # A DNS query for example.com straight to 8.8.8.8 over UDP: not the VPN's own
@@ -393,27 +399,27 @@ dns="$(applog | grep 'Encrypted DNS answering via' | tail -1 | sed 's/.*Encrypte
 # stopped there: its connection is ended inside the engine (an HTTP request
 # gets 403), other names are untouched. Off by default; on: the list is
 # fetched through the engine and checked by it; off again: no restart.
-ad_before="$(http_host doubleclick.net)"
-case "$ad_before" in *403*|"") fail "doubleclick.net stopped while ad blocking is off ($ad_before)";; esac
+ad_before="$(http_host doubleclick.net 3)"
+if [ -z "$ad_before" ] || engine_403 "$ad_before"; then fail "doubleclick.net stopped while ad blocking is off ($ad_before)"; fi
 ctl adblock-on
 wait_for 120 has_log "Ad blocking: a list of" || fail "ad blocking: the list was not fetched and put to use ($(applog | grep 'Ad blocking' | tail -2 | tr '\n' ' '))"
-ad_on="$(http_host doubleclick.net)"
-case "$ad_on" in *403*) ;; *) fail "ad blocking on: doubleclick.net answered '$ad_on', not 403 from the engine";; esac
-ok_on="$(http_get)"
-# What is being checked is that the engine let an ordinary name through: its
-# own block is a 403. What example.com answers after that is the site's own
-# business — it once answered 503 and turned this red for nothing.
+ad_on="$(http_host doubleclick.net 3)"
+engine_403 "$ad_on" || fail "ad blocking on: doubleclick.net answered '$ad_on', not 403 from the engine"
+ok_on="$(http_host example.com 3)"
+# What is being checked is that the engine let an ordinary name through. What
+# example.com answers after that is the site's own business: it once answered
+# 503, and once 403, and turned this red for nothing.
+engine_403 "$ok_on" && fail "ad blocking on: the engine blocked example.com ($ok_on)"
 case "$ok_on" in
-  *" 403 "*) fail "ad blocking on: the engine blocked example.com ($ok_on)";;
-  HTTP/1*)   ;;
-  *)         fail "ad blocking on: example.com gave no answer at all ($ok_on)";;
+  HTTP/1*) ;;
+  *)       fail "ad blocking on: example.com gave no answer at all ($ok_on)";;
 esac
-say "ad blocking: $(applog | grep 'Ad blocking: a list of' | tail -1 | sed 's/.*Ad blocking/Ad blocking/'); doubleclick.net: ${ad_on%%$'\r'}; example.com: ${ok_on%%$'\r'}"
+say "ad blocking: $(applog | grep 'Ad blocking: a list of' | tail -1 | sed 's/.*Ad blocking/Ad blocking/'); doubleclick.net: ${ad_on%%[$'\r\n']*}; example.com: ${ok_on%%[$'\r\n']*}"
 ctl adblock-off
 sleep 2
-ad_off="$(http_host doubleclick.net)"
-case "$ad_off" in *403*|"") fail "ad blocking off: doubleclick.net still stopped ($ad_off)";; esac
-say "ad blocking off again: doubleclick.net: ${ad_off%%$'\r'}, no restart"
+ad_off="$(http_host doubleclick.net 3)"
+if [ -z "$ad_off" ] || engine_403 "$ad_off"; then fail "ad blocking off: doubleclick.net still stopped ($ad_off)"; fi
+say "ad blocking off again: doubleclick.net: ${ad_off%%[$'\r\n']*}, no restart"
 
 # ── "DNS server" (Settings, issue #34) ───────────────────────────────────
 # The user's own server in place of the built-in encrypted DNS: DNS over TLS

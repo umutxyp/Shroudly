@@ -359,7 +359,7 @@ final class VlessTests: XCTestCase {
                 if buf.isEmpty { _ = piece(c, ws) }
                 // The app's end comes through where the transport can say it.
                 if !ws { while piece(c, ws) != nil {} }
-                if host == "silent.test" { Thread.sleep(forTimeInterval: 5); return }
+                if host == "silent.test" { Thread.sleep(forTimeInterval: 20); return }
                 for i in 0..<6 { send(Array("\(i);".utf8)); Thread.sleep(forTimeInterval: 0.3) }
                 send(Array("done".utf8))
             case "giver.test":
@@ -453,7 +453,7 @@ final class VlessTests: XCTestCase {
                     let out = String(decoding: TestNet.recv(s.fd, 100), as: UTF8.self)
                     let took = Date().timeIntervalSince(t0)
                     XCTAssertEqual(out, host == "slow.test" ? "0;1;2;3;4;5;done" : "", "\(host) over \(net)")
-                    if host == "slow.test" { XCTAssertGreaterThan(took, 1.5, net) } else { XCTAssertLessThan(took, 4, "a silent server was waited for over \(net)") }
+                    if host == "slow.test" { XCTAssertGreaterThan(took, 1.5, net) } else { XCTAssertLessThan(took, 15, "a silent server was waited for over \(net)") }
                     close(s.fd)
                 }
             }

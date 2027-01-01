@@ -20,7 +20,14 @@ enum Linger {
         func look() {
             if over() { return }
             let at = max(from, last()) + quiet
-            if at <= .now() { end() } else { queue.asyncAfter(deadline: at) { look() } }
+            if at <= .now() { end(); return }
+            queue.asyncAfter(deadline: at) {
+                // Looked at well after the time: this process was held up (the
+                // system put it aside, a busy machine), and what the server
+                // said meanwhile is still waiting to be read. It gets a moment.
+                let grace = min(1, quiet)
+                if .now() > at + grace / 2 { queue.asyncAfter(deadline: .now() + grace) { look() } } else { look() }
+            }
         }
         look()
     }
