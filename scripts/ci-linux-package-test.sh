@@ -16,11 +16,11 @@ zypper_refresh() {
     sleep 20
   done
   echo "zypper: the default mirrors failed; trying ftp.fau.de"
-  for r in $(zypper --non-interactive lr -u | awk -F'|' '/download.opensuse.org/ {gsub(/ /,"",$2); print $2}'); do
-    u=$(zypper --non-interactive lr -u | awk -F'|' -v a="$r" '{gsub(/ /,"",$2)} $2==a {gsub(/ /,"",$NF); print $NF}')
-    zypper --non-interactive mr -e "$r" >/dev/null 2>&1
-    zypper --non-interactive mr --url "$(echo "$u" | sed 's#https\?://download.opensuse.org#https://ftp.fau.de/opensuse#')" "$r" >/dev/null 2>&1 || true
-  done
+  # In the files themselves (the repositories', and the service's they are
+  # written from): this image has no awk to read zypper's table with.
+  find /etc/zypp /usr/share/zypp -type f \( -name '*.repo' -o -name '*.xml' \) -exec sed -i \
+    -e 's#https*://download\.opensuse\.org#https://ftp.fau.de/opensuse#g' -e 's#https*://cdn\.opensuse\.org#https://ftp.fau.de/opensuse#g' {} + 2>/dev/null || true
+  zypper --non-interactive clean --all >/dev/null 2>&1 || true
   zypper --non-interactive refresh >/dev/null
 }
 
