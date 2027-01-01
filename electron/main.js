@@ -3671,6 +3671,8 @@ async function watchDiscord() {
       const pids = await DiscordApp.pids(v);
       if (!pids.length || Date.now() - (discordRestarted.get(v.id) || 0) < DISCORD_RESTART_EVERY_MS) continue;
       if (await ProcNet.connectsTo(pids, ports)) continue;
+      // Phoenix takes up the proxy while it runs, in its own time.
+      if (DiscordApp.leftAlone(v, since)) { still = true; continue; }
       // Sent elsewhere by another tool, to a proxy that is gone: a restart
       // would only come back to the same place.
       const dead = await discordDeadProxy(v, pids, ports);

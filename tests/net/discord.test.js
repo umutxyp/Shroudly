@@ -88,6 +88,10 @@ function get(url, o = {}) {
       t.ok(DW.client(v) === null, 'no choice made yet: none is told');
       fs.writeFileSync(path.join(root, 'launcher_settings.toml'), '# Discord\r\ndistribution = "phoenix"\r\n\r\n[other]\r\ndistribution = "app"\r\n');
       t.ok(DW.client(v) === 'phoenix', "the report says which client it is, from the launcher's own settings");
+      const now = 1e12;
+      t.ok(DW.leftAlone(v, now - 30000, now) && !DW.leftAlone(v, now - DW.PHOENIX_WAIT_MS, now), 'Phoenix takes up the proxy while it runs: not restarted for the first two minutes');
+      fs.writeFileSync(path.join(root, 'launcher_settings.toml'), 'distribution = "app"\n');
+      t.ok(!DW.leftAlone(v, now - 30000, now), 'the client before, stuck in its updater: as before, at once');
     } finally {
       Object.defineProperty(process, 'platform', realPlatform);
       cp.execFile = real.execFile; cp.spawn = real.spawn;

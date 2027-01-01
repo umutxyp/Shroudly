@@ -567,9 +567,9 @@ an older updater that does not read this setting.)
   left alone, so a call is never cut.
 - Discord holds two apps since December 2026: the one before, and **Phoenix**,
   its rewrite, which you can pick in Discord's settings. Phoenix takes the
-  system proxy, so it goes through Shroudly once it is opened after Shroudly.
-  A restart opens the one you picked (since 2.7.27), through Discord's own
-  launcher.
+  system proxy, and takes it up while it is open too, within seconds. Since
+  2.7.27 it is given two minutes for that before it is restarted, and a
+  restart opens the one you picked, through Discord's own launcher.
 - On macOS, the system may ask once before Shroudly can change another app's
   files.
 

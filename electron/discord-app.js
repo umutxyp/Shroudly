@@ -354,6 +354,16 @@ function watchSince({ needsRestart, changedAt, startCheckAt, now }) {
   return null;
 }
 
+/* How long a Discord without a connection to Shroudly is left to come through
+ * by itself. Phoenix looks at the system proxy again while it runs: one that
+ * was open and blocked came through 9 s (Windows) and 19 s (macOS) after the
+ * PAC was set, measured with 2.0.102170; a restart then only takes the window
+ * away from somebody. The client before sits in its updater for good. */
+const PHOENIX_WAIT_MS = 2 * 60 * 1000;
+function leftAlone(v, since, now = Date.now(), fsx = fs) {
+  return now - since < PHOENIX_WAIT_MS && client(v, fsx) === 'phoenix';
+}
+
 /* Whether any Discord build here is running (Linux included). */
 async function anyRunning() {
   for (const v of present()) if (await isRunning(v)) return true;
@@ -487,5 +497,5 @@ function setDroverAside(d, backupDir, fsx = fs) {
   return moved;
 }
 
-module.exports = { client, logTail, sessionPids, KEY, endpointUrl, variants, present, installed, settingsFile, patchSync, writeSettings, hasOurs, hasOursIn, isRunning, anyRunning, pids, restart, healNote,
+module.exports = { client, leftAlone, PHOENIX_WAIT_MS, logTail, sessionPids, KEY, endpointUrl, variants, present, installed, settingsFile, patchSync, writeSettings, hasOurs, hasOursIn, isRunning, anyRunning, pids, restart, healNote,
   startedAt, oldestStart, etimeSeconds, readWithoutLine, watchSince, START_CHECK_MS, drover, proxyHostPort, byAppVersion, setDroverAside };
