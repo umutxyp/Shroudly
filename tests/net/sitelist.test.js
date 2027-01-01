@@ -100,7 +100,7 @@ function pacEval(body) {
   // tells nobody that the country blocks it; most of the networks do.
   const few = U.build({ now, state: null, previous: null, categories, ooni: { tr: [row('confirmed.org', 188, 1, 10), row('cdn.roblox.com', 188, 1, 10)] }, families });
   const most = U.build({ now, state: null, previous: null, categories, ooni: { tr: [row('confirmed.org', 231, 202, 17)] }, families });
-  t.ok(few.sites.domains.includes('confirmed.org') && !few.measured.tr.length && most.measured.tr.includes('confirmed.org'), 'told by country: only what most measurements there found blocked, a family\'s names too');
+  t.ok(new Set(few.sites.domains).has('confirmed.org') && !few.measured.tr.length && new Set(most.measured.tr).has('confirmed.org'), 'told by country: only what most measurements there found blocked, a family\'s names too');
   const two = U.build({ now, state: null, previous: null, categories, ooni: { tr: [row('cdn.roblox.com', 100, 99), row('blockednews.org', 100, 99)], de: [row('cdn.roblox.com', 100, 1), row('blockednews.org', 100, 2)] }, families }).measured;
   t.ok(two.tr.join() === 'blockednews.org,cdn.roblox.com' && !two.de.length, '…and what fails here and opens in another country, families included');
   const old = (days) => new Date(now - days * DAY).toISOString();
