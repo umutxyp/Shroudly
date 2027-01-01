@@ -47,6 +47,49 @@ const t = suite('browsercheck');
   t.ok(B.goesAround([1, 2, 3].map((i) => ({ pid: 1, remote: { host: `1.2.3.${i}`, port: 5222 } })), ours) === false, 'other ports (not the web) do not count');
   t.ok(B.goesAround([...pub(4), { pid: 1, remote: { host: '127.0.0.1', port: 9222 } }], ours) === true, 'a local port that is not Shroudly\'s does not count as going through it');
 
+  const both = B.ways([...pub(4), { pid: 1, remote: { host: '127.0.0.1', port: 10840 } }, { pid: 1, remote: { host: '192.168.1.1', port: 443 } }], ours);
+  t.ok(both.via === 1 && both.direct === 4, 'what a report says about a browser: its connections to Shroudly and those around it, the local network in neither');
+
+  // ── the mode: "listed sites only" is looked at too, and only Firefox's own setting counts there ──
+  {
+    const main = fs.readFileSync(path.join(__dirname, '..', '..', 'electron', 'main.js'), 'utf8').replace(/\r\n/g, '\n');
+    const from = main.indexOf('async function watchBrowsers()');
+    const src = main.slice(from, main.indexOf('\n}\n', from) + 2);
+    const world = (mode, type, ids = ['firefox', 'chrome']) => {
+      const logs = []; const told = []; let reads = 0; let fixes = 0;
+      const kept = { routeMode: mode };
+      const ctx = {
+        browserBusy: false, browserAroundSeen: new Map(), browserTold: new Set(), browserLook: null, firefoxDue: B.firefoxLookout(),
+        engine: { isActive: () => true, port: 10808, proxy: { pacPort: 10840 } },
+        store: { get: (k, d) => (k in kept ? kept[k] : d), set: (k, v) => { kept[k] = v; } },
+        proxyOnly: () => kept.routeMode === 'proxy', wake: { recent: () => false },
+        addLog: (_l, m) => logs.push(m), autoTell: (k, v) => told.push(v ? `${k}:${v.browser}` : k),
+        ProcNet: { connections: async (pids) => pids.flatMap((pid) => pub(4).map((r) => ({ ...r, pid }))) },
+        BrowserCheck: { ...B, runningBrowsers: async () => ids.map((id, i) => ({ id, name: id, pids: [i + 1] })),
+          firefoxProfiles: () => { reads++; return [{ dir: 'p', type }]; }, fixFirefox: () => { fixes++; return ['p']; } },
+      };
+      const look = new Function('ctx', `with (ctx) { ${src}; return watchBrowsers; }`)(ctx);
+      return { ctx, kept, logs, told, look, reads: () => reads, fixes: () => fixes, open: (x) => { ids = x; } };
+    };
+    let w = world('listed', 0);
+    for (let i = 0; i < 5; i++) await w.look();
+    t.ok(w.told.join() === 'autoFirefoxClose', '"listed sites only", Firefox set to "No proxy": told, once; Chrome, going directly as asked, is not');
+    w.open([]); await w.look();
+    t.ok(w.fixes() === 1 && w.told.join() === 'autoFirefoxClose,autoFirefoxFixed' && w.kept.firefoxProxyFixed.join() === 'p', 'and put back once Firefox is closed');
+    w = world('listed', 5);
+    for (let i = 0; i < 5; i++) await w.look();
+    t.ok(!w.told.length && w.reads() === 1, 'Firefox on the system\'s proxy: nothing said, its profiles read once');
+    t.ok(JSON.stringify(w.ctx.browserLook) === JSON.stringify([{ via: 0, direct: 4 }, { via: 0, direct: 4 }]), 'what was seen is kept for a report: counts, no browser named');
+    w.kept.routeMode = 'all'; await w.look();
+    t.ok(w.told.includes('autoBrowserAround:chrome') && w.told.includes('autoBrowserAround:firefox'), 'every site from then on: a browser going around is named, as before');
+    w = world('all', 0);
+    for (let i = 0; i < 4; i++) await w.look();
+    t.ok(w.told.slice().sort().join() === 'autoBrowserAround:chrome,autoFirefoxClose', 'every site: both told, once each');
+    w = world('proxy', 0);
+    for (let i = 0; i < 4; i++) await w.look();
+    t.ok(!w.told.length && w.reads() === 0 && w.ctx.browserLook === null, 'proxy only: browsers are set by hand there, nothing is looked at');
+  }
+
   // ── Firefox's own setting ──
   const prefs = (type) => `user_pref("browser.startup.page", 3);\n${type == null ? '' : `user_pref("network.proxy.type", ${type});\n`}user_pref("network.proxy.http", "10.0.0.5");\n`;
   t.ok(B.firefoxProxyType(prefs(null)) === 5, 'not written down: "Use system proxy settings" (Firefox\'s default)');

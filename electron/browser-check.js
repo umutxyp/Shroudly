@@ -10,10 +10,10 @@
  * another browser on the same computer does — and nothing in Shroudly would
  * show it. So, while protection sends every site through Shroudly, an open
  * browser that talks to the internet directly and holds no connection to
- * Shroudly at all is going around it: the user is told which one, and for
+ * Shroudly at all is going around it: the user is told which one. For
  * Firefox, whose setting is in a file, the setting is put back to "Use system
  * proxy settings" while Firefox is closed (it would write its own back on
- * quitting).
+ * quitting), with "listed sites only" too.
  */
 
 const fs = require('fs');
@@ -83,9 +83,9 @@ const LOOPBACK = /^(127\.|::1$|::ffff:127\.)/i;
 // The local network and this computer: going there directly is right.
 const LOCAL = /^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|0\.|::1$|f[cd]|fe80|::ffff:(10|127|192\.168)\.)/i;
 
-/* From one browser's connections: is it going around Shroudly? Direct
- * connections to web ports on the internet, and not one to Shroudly. */
-function goesAround(rows, ports) {
+/* One browser's connections to the web: how many to Shroudly (via), how many
+ * straight to the internet (direct). */
+function ways(rows, ports) {
   const ours = new Set((ports || []).map(Number).filter(Boolean));
   let direct = 0; let via = 0;
   for (const r of rows || []) {
@@ -94,6 +94,13 @@ function goesAround(rows, ports) {
     if (LOOPBACK.test(h)) { if (ours.has(port)) via++; continue; }
     if (!LOCAL.test(h) && (port === 443 || port === 80)) direct++;
   }
+  return { via, direct };
+}
+
+/* Is it going around Shroudly? Direct connections to web ports on the
+ * internet, and not one to Shroudly. */
+function goesAround(rows, ports) {
+  const { via, direct } = ways(rows, ports);
   return via === 0 && direct >= 3;
 }
 
@@ -199,6 +206,6 @@ async function around(ports, platform = process.platform) {
 }
 
 module.exports = {
-  BROWSERS, parseProcesses, browsersIn, goesAround, firefoxProxyType, firefoxFixed,
+  BROWSERS, parseProcesses, browsersIn, ways, goesAround, firefoxProxyType, firefoxFixed,
   firefoxProfileDirs, firefoxProfiles, fixFirefox, firefoxLookout, runningBrowsers, around,
 };
