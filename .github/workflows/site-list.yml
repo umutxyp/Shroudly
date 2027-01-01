@@ -3,9 +3,10 @@ name: Site list
 # Rebuilds the list that "only listed sites" routing uses, from OONI's
 # measurements of the last 30 days (scripts/site-list/update.js), and publishes
 # it on the site-list branch, which the app reads. Sites blocked somewhere are
-# added; sites no longer blocked anywhere for 90 days are dropped. Only that
-# branch is written: main's history stays as it is. The branch also holds the
-# ad and tracker list (adblock-list.yml), which this leaves as it is.
+# added; sites measured open again, or not blocked anywhere for 90 days, are
+# dropped. Only that branch is written: main's history stays as it is. The
+# branch also holds the ad and tracker list (adblock-list.yml) and what the
+# country watch found (country-watch.yml), which this leaves as they are.
 
 on:
   schedule:
@@ -37,8 +38,9 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/out"
           if git fetch --depth=1 origin site-list 2>/dev/null; then
-            git show FETCH_HEAD:sites.json > "$RUNNER_TEMP/out/sites.json"
-            git show FETCH_HEAD:state.json > "$RUNNER_TEMP/out/state.json"
+            for f in sites.json state.json measured.json news.json; do
+              if git cat-file -e "FETCH_HEAD:$f" 2>/dev/null; then git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/out/$f"; fi
+            done
           fi
 
       - name: Build
@@ -62,12 +64,14 @@ jobs:
           # --mixed: the branch's other files (adblock.txt) stay in the index
           # and so in the commit.
           if git fetch -q --depth=1 origin site-list 2>/dev/null; then git reset -q --mixed FETCH_HEAD; fi
-          cp "$OUT/sites.json" "$OUT/state.json" .
+          cp "$OUT/sites.json" "$OUT/state.json" "$OUT/measured.json" .
           printf '%s\n' "This branch holds data only, which Shroudly reads:" \
             "- sites.json, state.json: the sites \"only listed sites\" routing uses, rebuilt every week by .github/workflows/site-list.yml on main;" \
+            "- measured.json: by country, the sites measured blocked, from the same run;" \
+            "- news.json, now.json: what the news reports blocked, and everything blocked, down or cut off now, by .github/workflows/country-watch.yml on main;" \
             "- adblock.txt: the ad and tracker list (GPL-3.0, sources in its header), rebuilt every week by .github/workflows/adblock-list.yml on main." \
             "Do not edit it by hand." > README.md
-          git add sites.json state.json README.md
+          git add sites.json state.json measured.json README.md
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git commit -q -m "site list: $(grep -m1 -o '^[0-9]* domains.*' "$RUNNER_TEMP/summary.txt" || echo update)"
           git push -q origin HEAD:site-list

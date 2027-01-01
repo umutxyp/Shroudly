@@ -16,6 +16,7 @@ import ReportDialog from './ReportDialog';
 import useReportOffered from './useReportOffered';
 import { NOT_FROM } from './helpNudge';
 import { probeView } from './probeView';
+import WhyLine from './WhyLine';
 import { OWN_SERVER_ERRORS, OWN_SERVER_WHY, OWN_SERVER_UNSUPPORTED, maskLink, serverShown, abroadHint } from './ownServerText';
 
 /* The technique, one choice (as on Android): Auto finds what works for each
@@ -1273,6 +1274,7 @@ export default function SettingsPanel({ active = false, version = '', initialTab
               {probeBlocked && (
                 <Notice tone="warn" Icon={AlertTriangleIcon}>
                   <p className="mb-1 font-semibold" style={{ color: 'var(--warn)' }}>{t('probeBlockedTitle', { host: probeResult.host })}</p>
+                  <WhyLine host={probeResult.host} className="mb-1.5 text-[12.5px]" />
                   {/* This test exercises the normal mode only. With Advanced mode on,
                       "still blocked" here says nothing about what the packet-level
                       engine is doing, and telling the user to try a mode that is

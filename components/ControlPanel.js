@@ -16,6 +16,7 @@ import Toast from './Toast';
 import ClampedText from './ClampedText';
 import { proxyNotice, PROXY_ACTIONS } from './proxyNotice';
 import ProxyAddress from './ProxyAddress';
+import WhyLine from './WhyLine';
 import { OWN_SERVER_WHY } from './ownServerText';
 import { bytesIn } from './StatsPanel';
 
@@ -258,6 +259,7 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
       <p className="mt-1 mb-0 text-[12px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>
         {t('torAskCard', { host: torAsk || '…' })}
       </p>
+      <WhyLine host={torAsk} />
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" disabled={torAnswering} onClick={() => answerTor(true)}
                 className="btn btn-primary rounded-[8px] px-4 py-2 text-[13px] font-semibold">

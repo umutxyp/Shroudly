@@ -786,9 +786,10 @@ directly. That list maintains itself:
   [OONI](https://ooni.org)'s measurements of the last 30 days in more than 30
   filtering countries, Turkey first. A site from
   [Citizen Lab's test lists](https://github.com/citizenlab/test-lists) that is
-  blocked there is added. A site that has not been blocked anywhere for 90 days
-  is dropped. The waiting period stops the list from flapping while a block
-  comes and goes.
+  blocked there is added. It is dropped again once the last 30 days of
+  measurements show it open in every country that had blocked it, or when
+  nobody has measured a block for 90 days. In between, when the numbers are not
+  clear, it stays, so the list does not flap while a block comes and goes.
 - **Within a policy.** Gambling, adult content, piracy, drugs and extremist
   material are never added, whatever the measurements say. Shared
   infrastructure (Google, Cloudflare, Akamai, AWS) is never listed whole, or

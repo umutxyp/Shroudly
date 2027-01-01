@@ -1,0 +1,87 @@
+name: Country watch
+
+# What is blocked, down or cut off now, country by country (scripts/watch),
+# published as now.json on the site-list branch. The apps take the whole file
+# and look a name up on the device. Every hour: services' own status pages and
+# Georgia Tech's outage detection. Once a day also the news, for blocks nobody
+# measures; what it finds joins the site list, what is lifted leaves it. Only
+# that branch is written.
+
+on:
+  schedule:
+    - cron: '37 * * * *'
+    - cron: '7 5 * * *'    # with the news
+  workflow_dispatch:
+    inputs:
+      news:
+        description: Read the news too
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-list-branch   # site-list.yml and adblock-list.yml publish on the same branch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false   # the build reads network data; no token near it
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: The branch as it is
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          git fetch --depth=1 origin site-list
+          for f in sites.json state.json measured.json news.json now.json; do
+            if git cat-file -e "FETCH_HEAD:$f" 2>/dev/null; then git show "FETCH_HEAD:$f" > "$RUNNER_TEMP/out/$f"; fi
+          done
+
+      - name: Watch
+        shell: bash   # -eo pipefail: a failed watch must fail the job, not hide behind tee
+        env:
+          NEWS: ${{ github.event.schedule == '7 5 * * *' || inputs.news }}
+          EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
+        run: |
+          args=()
+          if [ "$NEWS" = true ]; then
+            if [ -n "$EXA_API_KEY" ]; then args+=(--news); else echo "::notice::No EXA_API_KEY: the news is not read."; fi
+          fi
+          node scripts/watch/watch.js --out "$RUNNER_TEMP/out" "${args[@]}" | tee "$RUNNER_TEMP/summary.txt"
+          { echo '```'; cat "$RUNNER_TEMP/summary.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish on the site-list branch
+        shell: bash
+        env:
+          OUT: ${{ runner.temp }}/out
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          cd "$RUNNER_TEMP"
+          rm -rf publish && mkdir publish && cd publish
+          git init -q -b site-list
+          git config user.name "umutxyp"
+          git config user.email "69085038+umutxyp@users.noreply.github.com"
+          git remote add origin "https://github.com/$REPO.git"
+          git config http.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          # --mixed: the branch's other files stay in the index and so in the
+          # commit.
+          git fetch -q --depth=1 origin site-list
+          git reset -q --mixed FETCH_HEAD
+          for f in sites.json news.json now.json; do
+            if [ -f "$OUT/$f" ]; then cp "$OUT/$f" . && git add "$f"; fi
+          done
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git commit -q -m "watch: $(grep -m1 '^now: ' "$RUNNER_TEMP/summary.txt" | cut -c6-)"
+          git push -q origin HEAD:site-list
+          git log -1 --format='%h %s'

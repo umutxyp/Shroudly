@@ -16,6 +16,7 @@ import { ShieldAlertIcon, RefreshIcon, CloseIcon, InfoIcon } from './icons';
 import { proxyNotice, chromiumNote, PROXY_ACTIONS } from './proxyNotice';
 import { CopyButton } from './ProxyAddress';
 import ClampedText from './ClampedText';
+import WhyLine from './WhyLine';
 import { abroadHint } from './ownServerText';
 import { setUiPref } from './uiPrefs';
 
@@ -387,6 +388,7 @@ export default function BlockedNotice({ onNavigate, active = false, proxyInPanel
     return (
       <Banner tone="accent" Icon={offer || winhttp ? ShieldAlertIcon : InfoIcon} body={t(notice.id, notice.params || {})}
               onClose={() => hideNotice(notice)} closeLabel={closeLabel}>
+        {['autoTorOff', 'autoSiteUnreachable'].includes(notice.id) && <WhyLine host={notice.params?.host} />}
         {(offer || winhttp) && (
           <Actions>
             <button type="button" onClick={offer ? startAdvanced : clearWinHttp} disabled={busy}
@@ -437,6 +439,7 @@ export default function BlockedNotice({ onNavigate, active = false, proxyInPanel
       <Banner Icon={ShieldAlertIcon} title={t('blockedNoticeTitle', { host })}
               body={advanced ? null : t('blockedNoticeNoAdvanced')}
               onClose={() => setHost(null)} closeLabel={closeLabel}>
+        <WhyLine host={host} />
         <Actions>
           {offer ? (
             <button type="button" onClick={startAdvanced} disabled={busy}
@@ -494,6 +497,7 @@ export default function BlockedNotice({ onNavigate, active = false, proxyInPanel
     return (
       <Banner Icon={ShieldAlertIcon} title={t('cutTitle', { host: cut.host })} body={body}
               onClose={() => hide(`cut:${cut.host}`)} closeLabel={closeLabel}>
+        <WhyLine host={cut.host} />
         {adv.available && !adv.active && (
           <Actions>
             <button type="button" onClick={startAdvanced} disabled={busy}

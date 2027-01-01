@@ -60,6 +60,7 @@ const TorApps = require('./tor-apps');
 const Logos = require('./logos');
 const BrowserCheck = require('./browser-check');
 const SiteList = require('./site-list');
+const { SiteWhy } = require('./site-why');
 const Updater = require('./updater');
 const { UpdateLock } = require('./update-lock');
 const UserBusy = require('./user-busy');
@@ -238,6 +239,7 @@ const flatpakEnv = FlatpakEnv.availableSync() ? new FlatpakEnv({ stateFile: flat
  * works: the session's environment (macOS, Windows) or Flatpak (Linux). */
 const appModeSupported = () => AppEnv.supported() || !!flatpakEnv;
 let siteList = null;
+let siteWhy = null;
 // "Share my connection" (share.js).
 let share = null;
 let snowflake = null;
@@ -707,6 +709,7 @@ let torToldAt = 0;
  * Settings → the Tor toggle changes it. */
 const TOR_ASK_MS = 30 * 60 * 1000;
 let torAsk = null;
+let torAskRaw = '';   // the name the engine gave for it (site-why.js)
 let torAskedAt = 0;
 function askTor(host) {
   const h = String(host || '').toLowerCase();
@@ -715,6 +718,7 @@ function askTor(host) {
   // (askLabel; a program the engine's connection was traced to counts too).
   torAsk = askLabel(had, h, (x) => { const s = serviceOf(x); return s ? s.name : TorApps.appOfName(x) || rawWatch.hostApp.get(x) || null; });
   const better = !!had && torAsk !== had;
+  if (!had || better) torAskRaw = h;
   if (!had) addLog('info', `The last way out: ${torAsk.host && torAsk.host !== h && h ? `${torAsk.host} (${h})` : torAsk.host || 'a site'} needs Tor; asking before it starts`);
   else if (better) addLog('info', `The last way out: the question now names ${torAsk.host}${h && h !== torAsk.host.toLowerCase() ? ` (${h})` : ''}`);
   const now = Date.now();
@@ -1119,7 +1123,22 @@ function scheduleSiteListCheck(delayMs) {
     toWindow('sitelist:changed', siteList.info());
   }, delayMs);
 }
-setInterval(() => { if (engine && engine.isActive()) scheduleSiteListCheck(0); }, 60 * 60 * 1000).unref();
+setInterval(() => { if (engine && engine.isActive()) { scheduleSiteListCheck(0); scheduleSiteWhy(0); } }, 60 * 60 * 1000).unref();
+
+/* Why a site stays shut (site-why.js): looked up here, in a file about every
+ * country that is fetched whole. Asked by the window for the site it shows. */
+let siteWhyTimer = null;
+function scheduleSiteWhy(delayMs) {
+  clearTimeout(siteWhyTimer);
+  siteWhyTimer = setTimeout(() => { if (siteWhy && engine && engine.isActive() && siteWhy.due()) siteWhy.refresh(); }, delayMs);
+}
+ipcMain.handle('site:why', (e, host) => {
+  if (!siteWhy || !engine || !engine.isActive() || typeof host !== 'string' || host.length > 253) return null;
+  // A service by its name (Discord), or what the Tor question is about.
+  const family = Object.keys(SERVICE_NAME).find((k) => SERVICE_NAME[k] === host);
+  const asked = torAsk && torAsk.host === host ? torAskRaw : '';
+  return siteWhy.ask(family && Families.FAMILIES[family] ? Families.FAMILIES[family][0] : asked || host).catch(() => null);
+});
 
 /* Shroudly's own requests (the live count, update checks) go through the
  * engine while protection is on, as they always have, but by a fixed SOCKS
@@ -1150,7 +1169,7 @@ function broadcastStatus(active) {
   // The live count goes through the engine or not at all: it ends with an
   // engine that ended by itself (an antivirus, a crash) too.
   syncPresence();
-  if (active) scheduleSiteListCheck(20000);
+  if (active) { scheduleSiteListCheck(20000); scheduleSiteWhy(3 * 60 * 1000); }
   rebuildTrayMenu(active);
   toWindow('dpi:status-changed', active);
 }
@@ -1815,6 +1834,11 @@ app.whenReady().then(async () => {
     }, { quiet: true }),
   };
   watchdogOpts = watchdog;
+  siteWhy = new SiteWhy({
+    // The end-to-end tests reach no one outside.
+    getSocksPort: () => (engine && engine.isActive() && process.env.SHROUDLY_E2E !== '1' ? engine.port : null),
+    onNet: () => { try { toWindow('notice', currentNotice()); } catch {} },
+  });
   siteList = new SiteList({
     cacheFile: path.join(app.getPath('userData'), 'site-list.json'),
     log: addLog,
@@ -4764,14 +4788,19 @@ function reportSituation() {
 }
 ipcMain.handle('report:offered', () => reportOffered());
 
+/* This country's internet is being cut (site-why.js) and the last way out is
+ * turned off: said once for each such trouble, while Tor can still be had. */
+function netNotice() {
+  const n = engine && engine.isActive() && siteWhy && torOffHere() ? siteWhy.net() : null;
+  return n && tr().whyNet ? { id: n.id, text: tr().whyNet, link: null } : null;
+}
 /* The remote settings' notice (remote-config.js): shown in the window until
  * closed; a closed id never comes back (the last 50 kept). */
 function currentNotice() {
   const lang = i18n.resolveLanguage(store.get('language'), systemLanguages());
-  const n = require('./remote-config').notice(remoteSettings(), lang);
-  if (!n) return null;
   const closed = store.get('noticeClosed');
-  return Array.isArray(closed) && closed.includes(n.id) ? null : n;
+  const open = (n) => (n && !(Array.isArray(closed) && closed.includes(n.id)) ? n : null);
+  return open(require('./remote-config').notice(remoteSettings(), lang)) || open(netNotice());
 }
 ipcMain.handle('notice:get', () => currentNotice());
 ipcMain.handle('notice:close', (e, id) => {

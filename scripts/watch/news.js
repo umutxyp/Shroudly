@@ -73,7 +73,8 @@ function names(text, domain) {
 const textOf = (r) => `${r.title || ''}\n${(Array.isArray(r.highlights) ? r.highlights : []).join('\n')}`;
 
 /*
- * The blocks that hold: [{ domain, since }].
+ * The blocks that hold, [{ domain, since }], and the ones that are over,
+ * lifted: [domain]. Both by the same rule: two publishers' own text.
  *   answers   Exa's answers for one country ({ results, output })
  *   refuse    (domain) => why it may not be listed, or null (policy, shared
  *             infrastructure, a whole registry)
@@ -95,14 +96,39 @@ function verify(answers, { now, refuse, atLeast = 2 }) {
       said.set(d, { lifted: had.lifted || b.lifted === true, since: [had.since, since].filter(Boolean).sort()[0] || '' });
     }
   }
-  const out = []; const dropped = [];
+  const out = []; const dropped = []; const lifted = [];
   for (const [domain, b] of said) {
-    const why = !U.isHostname(domain) ? 'not a name' : b.lifted ? 'lifted' : refuse(domain);
+    const why = !U.isHostname(domain) ? 'not a name' : refuse(domain);
     const by = new Set([...pages.values()].filter((p) => p.by !== site(domain) && names(p.text, domain)).map((p) => p.by));
     if (why || by.size < atLeast) dropped.push({ domain, why: why || `${by.size} publisher(s)` });
+    else if (b.lifted) lifted.push(domain);
     else out.push({ domain, since: b.since || now.toISOString().slice(0, 10), by: [...by].sort() });
   }
-  return { blocks: out.sort((a, b) => a.domain.localeCompare(b.domain)), dropped };
+  return { blocks: out.sort((a, b) => a.domain.localeCompare(b.domain)), lifted: lifted.sort(), dropped };
+}
+
+/* One address listed from the news long ago, that no page has named since:
+ * is it still blocked? */
+function again(cc, c, domain, now) {
+  return {
+    query: `is ${domain} still blocked in ${c.en}, or was the block lifted?`,
+    type: 'auto',
+    numResults: 10,
+    userLocation: cc.toUpperCase(),
+    contents: { highlights: true },
+    outputSchema: { type: 'object', required: ['state'], properties: { state: { type: 'string', enum: ['blocked', 'lifted', 'unknown'], description: `Whether ${domain} is blocked in ${c.en} on ${now.toISOString().slice(0, 10)}, by the newest of these pages. unknown when they do not say.` } } },
+    systemPrompt: 'Use what the pages say; never guess.',
+  };
+}
+
+/* Its answer, believed when two publishers' pages name the address. */
+function stateOf(a, domain) {
+  const by = new Set();
+  for (const r of (a && Array.isArray(a.results) ? a.results : [])) {
+    try { const h = site(new URL(r.url).host); if (h !== site(domain) && names(textOf(r), domain)) by.add(h); } catch { /* not a page */ }
+  }
+  const st = a && a.output && a.output.content && a.output.content.state;
+  return by.size >= 2 && (st === 'blocked' || st === 'lifted') ? st : 'unknown';
 }
 
 /* What the news of one country says of its whole internet; the worse of its
@@ -139,11 +165,14 @@ async function search(body, { key, fetchFn = fetch, tries = 3, wait = 4000 }) {
 
 /*
  * Every country in turn, four questions at a time, until `budget` dollars
- * are spent. { cc: { blocks, internet } }; a country no question of which was
+ * are spent. { cc: { blocks, lifted, internet } }; a country no question of which was
  * answered is null: unknown, never "nothing blocked".
  */
-async function read(list, { key, now, refuse, budget = 1, fetchFn, log = console.log, wait }) {
+async function read(list, { key, now, refuse, old = [], budget = 1, fetchFn, log = console.log, wait }) {
   const jobs = list.flatMap(({ cc, c }) => questions(cc, c, now).map((body) => ({ cc, body })));
+  // old: names to ask about again, [{ cc, c, domain }] -> checked[cc][domain]
+  for (const o of old) jobs.push({ cc: o.cc, domain: o.domain, body: again(o.cc, o.c, o.domain, now) });
+  const checked = {};
   const got = Object.fromEntries(list.map(({ cc }) => [cc, []]));
   let spent = 0; let asked = 0; let stop = null;
   await Promise.all([0, 1, 2, 3].map(async () => {
@@ -153,7 +182,7 @@ async function read(list, { key, now, refuse, budget = 1, fetchFn, log = console
         asked++;
         const a = await search(j.body, { key, fetchFn, wait });
         spent += Number(a && a.costDollars && a.costDollars.total) || 0;
-        got[j.cc].push(a);
+        if (j.domain) (checked[j.cc] = checked[j.cc] || {})[j.domain] = stateOf(a, j.domain); else got[j.cc].push(a);
         if (spent >= budget) stop = `the day's ${budget} dollars are spent`;
       } catch (e) {
         log(`news ${j.cc}: ${e.message}`);
@@ -167,11 +196,12 @@ async function read(list, { key, now, refuse, budget = 1, fetchFn, log = console
   for (const { cc } of list) {
     if (!got[cc].length) { out[cc] = null; continue; }
     const v = verify(got[cc], { now, refuse });
-    out[cc] = { blocks: v.blocks, internet: internet(got[cc], now) };
+    out[cc] = { blocks: v.blocks, lifted: v.lifted, internet: internet(got[cc], now) };
     for (const b of v.blocks) log(`news ${cc}: ${b.domain} since ${b.since} (${b.by.join(', ')})`);
+    if (v.lifted.length) log(`news ${cc}: no longer blocked: ${v.lifted.join(', ')}`);
     if (v.dropped.length) log(`news ${cc}: left out ${v.dropped.slice(0, 20).map((d) => `${d.domain} (${d.why})`).join(', ')}`);
   }
-  return out;
+  return { answers: out, checked };
 }
 
-module.exports = { questions, verify, internet, search, read, names, site, SCHEMA };
+module.exports = { questions, again, stateOf, verify, internet, search, read, names, site, SCHEMA };

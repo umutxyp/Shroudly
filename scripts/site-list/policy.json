@@ -1,5 +1,5 @@
 {
-  "about": "What update.js may add on its own. A domain is added when OONI sees it blocked in one of these countries and its Citizen Lab category is allowed; it is dropped after 90 days without a block anywhere. Families (families.json) are curated and always listed.",
+  "about": "What update.js may add on its own. A domain is added when OONI sees it blocked in one of these countries and its Citizen Lab category is allowed; it is dropped when OONI measures it open in every country that blocked it, and after 90 days without a block anywhere. Families (families.json) are curated and always listed.",
   "countries": [
     "tr",
     "ir",
@@ -39,7 +39,8 @@
   "blocked": {
     "minConfirmed": 3,
     "minMeasured": 10,
-    "minAnomalyRate": 0.6
+    "minAnomalyRate": 0.6,
+    "maxOpenRate": 0.25
   },
   "keepDays": 90,
   "maxDomains": 5000,
