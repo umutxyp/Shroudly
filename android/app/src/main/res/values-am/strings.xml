@@ -439,9 +439,13 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">ጥበቃ: የማውረድ እና የመስቀል ፍጥነት በቀጥታ።\nTor: ለመሞከር ተጨማሪ ድልድዮች፣ ራሳቸውን ከሚያድሱ ሦስት ዝርዝሮች። Shroudly በእርስዎ አውታረ መረብ ላይ የትኞቹ ምላሽ እንደሚሰጡ አይቶ መጀመሪያ እነዚያን ይሞክራል።\nፈሳሽ መስታወት አሁን ለሁሉም የመጀመሪያው መልክ ነው። ቀላሉን ይመርጣሉ? በቅንብሮች ያጥፉት፤ እንደጠፋ ይቆያል።</string>
+    <string name="whatsNewAndroid">አንድ ድረ-ገጽ ሳይከፈት ሲቀር Shroudly አሁን ምክንያቱ ከታወቀ ይነግርዎታል፦ በአገርዎ ከመቼ ጀምሮ እንደታገደ ወይም ለሁሉም እንደተቋረጠ።\nበአገርዎ ኢንተርኔት እየተቋረጠ ከሆነ Shroudly ይነግርዎታል፣ Tor ገና መጀመር በሚችልበት ጊዜ እንዲያበሩትም ይጠቁማል።\nስልክዎ ለባትሪ ሲል Shroudlyን ደጋግሞ ከዘጋ፣ መተግበሪያው አሁን በማንኛውም ብራንድ ላይ እንዴት ማስቆም እንደሚቻል ያሳያል።\nማሳወቂያዎችና የማዘመኛ ሳጥኖች ከመተግበሪያው ቀሪ ክፍል ጋር የሚስማማ አዲስ መልክ አላቸው።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
+    <string name="whyBlocked">{host} በአገርዎ ታግዷል።</string>
+    <string name="whyBlockedSince">{host} ከ{date} ጀምሮ በአገርዎ ታግዷል።</string>
+    <string name="whyDown">{host} አሁን በራሱ በኩል ችግር አለበት። ካልተከፈተ ችግሩ የእርስዎ ግንኙነት አይደለም፤ ቆይተው እንደገና ይሞክሩ።</string>
+    <string name="whyNet">በአገርዎ ኢንተርኔት አሁን እየተቋረጠ ወይም እየቀነሰ ነው። የመጨረሻውን መውጫ (Tor) አሁኑኑ በቅንብሮች ውስጥ ያብሩ፤ በኋላ መጀመር ላይችል ይችላል።</string>
     <string name="youAreIn">እዚህ ነዎት</string>
     <string name="yourOwnIp">የራስዎ አድራሻ</string>
 </resources>

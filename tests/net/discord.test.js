@@ -56,7 +56,8 @@ function get(url, o = {}) {
       setImmediate(() => cb(null, out, ''));
       return { on() {} };
     };
-    cp.spawn = (cmd, args) => { ran.push([cmd, ...args].join(' ')); return { unref() {}, on() {} }; };
+    let comes = true; let how = null;
+    cp.spawn = (cmd, args, opts) => { ran.push([cmd, ...args].join(' ')); how = opts; if (comes) running = true; return { unref() {}, on() {} }; };
     delete require.cache[require.resolve(path.join(ROOT, 'electron', 'discord-app.js'))];
     try {
       Object.defineProperty(process, 'platform', { value: 'win32' });
@@ -73,6 +74,24 @@ function get(url, o = {}) {
       t.ok(restarted && ran.some((c) => c.startsWith('taskkill')) && ran.some((c) => c.includes('--processStart Discord.exe'))
         && !ran.some((c) => /\breg(\.exe)?\b|netsh|powershell|Internet Settings|AutoConfigURL|ProxyServer/i.test(c)),
       `issue #27: Discord's line and a Discord restart touch no proxy setting (${ran.map((c) => c.split(' ')[0].split(/[\\/]/).pop()).join(', ')})`);
+
+      // Two clients in one Discord since December 2026: the one the user
+      // picked comes back, which only Discord's launcher knows how to start.
+      const root = path.dirname(v.updateExe);
+      fs.writeFileSync(v.launcher, '');
+      ran.length = 0; running = true;
+      t.ok(await DW.restart(v) && ran.includes(v.launcher) && !ran.some((c) => c.includes('--processStart')) && how.windowsHide === false && how.cwd === root,
+        'Windows: restarted by its own launcher, which starts the client the user picked (Phoenix or the one before), its window not hidden');
+      ran.length = 0; running = true; comes = false;
+      t.ok(await DW.restart(v, null, 400) && ran.indexOf(v.launcher) >= 0 && ran.findIndex((c) => c.includes('--processStart Discord.exe')) > ran.indexOf(v.launcher),
+        'a launcher that starts nothing: Update.exe, as before');
+      t.ok(DW.client(v) === null, 'no choice made yet: none is told');
+      fs.writeFileSync(path.join(root, 'launcher_settings.toml'), '# Discord\r\ndistribution = "phoenix"\r\n\r\n[other]\r\ndistribution = "app"\r\n');
+      t.ok(DW.client(v) === 'phoenix', "the report says which client it is, from the launcher's own settings");
+      const now = 1e12;
+      t.ok(DW.leftAlone(v, now - 30000, now) && !DW.leftAlone(v, now - DW.PHOENIX_WAIT_MS, now), 'Phoenix takes up the proxy while it runs: not restarted for the first two minutes');
+      fs.writeFileSync(path.join(root, 'launcher_settings.toml'), 'distribution = "app"\n');
+      t.ok(!DW.leftAlone(v, now - 30000, now), 'the client before, stuck in its updater: as before, at once');
     } finally {
       Object.defineProperty(process, 'platform', realPlatform);
       cp.execFile = real.execFile; cp.spawn = real.spawn;

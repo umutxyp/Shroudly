@@ -65,6 +65,8 @@ object Protection {
     /* A site needs Tor and the user has not said yes yet (TorAsk): its name
      * ("" when the engine did not give one), null when nothing is asked. */
     @Volatile var torAsk: String? = null
+    /* ...and the name the engine gave for it (SiteWhy). */
+    @Volatile var torAskRaw: String = ""
     /* The lite APK: a site stayed shut that the full APK's Tor could open
      * (LiteOffer); its name, null when nothing is offered. */
     @Volatile var liteOffer: String? = null

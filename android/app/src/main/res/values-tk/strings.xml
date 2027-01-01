@@ -439,9 +439,13 @@
     <string name="upload">Iberiş</string>
     <string name="uptime">Işlän wagty</string>
     <string name="versionLabel">Wersiýa {version}</string>
-    <string name="whatsNewAndroid">Gorag: göçürip almak we ýüklemek tizligi göni wagtda.\nTor: synap görmek üçin has köp köpri, özi täzelenýän üç sanawdan. Shroudly toruňyzda haýsylarynyň jogap berýändigini barlap, ilki şolary synap görýär.\nSuwuk aýna indi hemmelerde başlangyç görnüş. Ýönekeýini halaýarsyňyzmy? Sazlamalardan öçüriň, şeýle galar.</string>
+    <string name="whatsNewAndroid">Saýt açylmasa, Shroudly indi belli bolsa sebäbini aýdýar: ýurduňyzda haçandan bäri petiklenen ýa-da hemmelerde işlemeýär.\nÝurduňyzda internet kesilýän bolsa, Shroudly muny aýdýar we entek işe başlap bilýärkä Tor-y açmagy teklip edýär.\nTelefonyňyz batareýa üçin Shroudly-ni gaýta-gaýta ýapýan bolsa, programma indi islendik markada muny nädip duruzmalydygyny görkezýär.\nDuýduryşlar we täzeleme gutulary täze görnüşde, indi programmanyň galan bölegine gabat gelýär.</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
+    <string name="whyBlocked">{host} ýurduňyzda petiklenen.</string>
+    <string name="whyBlockedSince">{host} ýurduňyzda {date} senesinden bäri petiklenen.</string>
+    <string name="whyDown">{host} häzir öz tarapynda näsazlyk başdan geçirýär. Açylmasa, sebäp siziň birikmäňiz däl: soňrak täzeden synanyşyň.</string>
+    <string name="whyNet">Ýurduňyzda internet häzir kesilýär ýa-da haýalladylýar. Soňky ýoly (Tor) Sazlamalarda häzirden açyp goýuň: soň ol işe başlap bilmezligi mümkin.</string>
     <string name="youAreIn">Siz şu ýerde</string>
     <string name="yourOwnIp">Öz salgyňyz</string>
 </resources>

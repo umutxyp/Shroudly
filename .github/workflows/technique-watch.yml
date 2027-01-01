@@ -1,0 +1,33 @@
+name: Technique watch
+
+# What is new, this week, in getting past filters (scripts/watch/techniques.js),
+# in this run's summary, for the maintainer to read, test and add. Nothing is
+# written anywhere and nothing found is run.
+
+on:
+  schedule:
+    - cron: '23 6 * * 1'   # Mondays, 06:23 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Read
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EXA_API_KEY: ${{ secrets.EXA_API_KEY }}
+        run: node scripts/watch/techniques.js | tee "$RUNNER_TEMP/new.md" && head -c 900000 "$RUNNER_TEMP/new.md" >> "$GITHUB_STEP_SUMMARY"

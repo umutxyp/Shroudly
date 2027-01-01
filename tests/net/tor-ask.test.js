@@ -103,8 +103,8 @@ const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
     'Android: a notification on a phone, a message on the screen on a TV, at most every 30 minutes');
   for (const svc of ['ShroudlyVpnService.kt', 'ShroudlyProxyService.kt']) {
     const s = read(...dir, svc);
-    t.ok(/ev\.why != "file unusable" && active\) \{ if \(TorRoute\.approved\(this\)\) \{[^\n]*torNeedTold\.add\(ev\.host\)[^\n]*torRoute\.need\(\) \} else TorAsk\.ask\(this, ev\.host\)/.test(s) && /"torYes"/.test(s) && /TorAsk\.reset\(\)/.test(s),
-      `Android ${svc}: asks unless allowed, starts Tor on yes, asks again after a new start`);
+    t.ok(/ev\.why != "file unusable" && active\) \{ if \(TorRoute\.approved\(this\)\) \{[^\n]*torNeedTold\.add\(ev\.host\)[^\n]*torRoute\.need\(\) \} else if \(TorRoute\.enabled\(this\)\) TorAsk\.ask\(this, ev\.host\)/.test(s) && /"torYes"/.test(s) && /TorAsk\.reset\(\)/.test(s),
+      `Android ${svc}: asks unless allowed or turned off meanwhile, starts Tor on yes, asks again after a new start`);
   }
   const ma = read(...dir, 'MainActivity.kt');
   t.ok(/R\.id\.torAskYes[\s\S]{0,400}if \(TorRoute\.allow\(this\)\) "torLastResort" else "torYes"/.test(ma) && /R\.id\.torAskNo[\s\S]{0,200}TorRoute\.setEnabled\(this, false\)/.test(ma)
@@ -144,7 +144,7 @@ const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
   t.ok(/if TorNotice\.approved\(\) \{ self\.torRoute\.need\(\) \}/.test(tp) && /TorNotice\.label\(had: had, hadRank:/.test(tp) && /TorNotice\.ask\(shown, again: better\)/.test(tp) && /case \.torYes:/.test(tp) && /out\["torAsk"\] = a/.test(tp),
     'Mac: the tunnel asks unless allowed (naming the app where it can, TorNotice.label), and starts Tor on the app\'s yes');
   t.ok(/func answerTor\(_ yes: Bool\)/.test(tc) && /ProviderMessage\.torYes/.test(tc) && /new\.torLastResort = false/.test(tc)
-    && /TorAskCard\(/.test(read('apple', 'App', 'ContentView.swift'))
+    && /title: tr\("torAskTitle"[\s\S]{0,400}answerTor\(true\)[\s\S]{0,160}answerTor\(false\)/.test(read('apple', 'App', 'ContentView.swift'))
     && /if old\.torLastResort != new\.torLastResort \{ AppGroup\.defaults\.set\(new\.torLastResort, forKey: "torApproved"\) \}/.test(read('apple', 'App', 'SettingsView.swift')),
     'Mac: the app\'s card answers it; Settings\' toggle is the user\'s yes');
 

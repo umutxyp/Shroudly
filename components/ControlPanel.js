@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { exitWithPlace } from './exitPlace';
-import { ArrowDownIcon, ArrowUpIcon, BugIcon, CableIcon, GlobeIcon, PhoneIcon, ShieldCheckIcon, ShieldIcon, SpinnerIcon, WifiIcon } from './icons';
+import { ArrowDownIcon, ArrowUpIcon, BugIcon, CableIcon, GlobeIcon, PhoneIcon, RouteIcon, ShieldCheckIcon, ShieldIcon, SpinnerIcon, WifiIcon } from './icons';
 import WorldMap, { flagOf } from './WorldMap';
 import SitesPanel from './SitesPanel';
 import useConnections from './useConnections';
@@ -16,6 +16,8 @@ import Toast from './Toast';
 import ClampedText from './ClampedText';
 import { proxyNotice, PROXY_ACTIONS } from './proxyNotice';
 import ProxyAddress from './ProxyAddress';
+import WhyLine from './WhyLine';
+import { NoticeActions, NoticeCard, NoticeSlot, noticeBtn } from './Notice';
 import { OWN_SERVER_WHY } from './ownServerText';
 import { bytesIn } from './StatsPanel';
 
@@ -251,24 +253,14 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
   );
 
   const torAskCard = torAsk != null && (
-    <div data-tor-ask className="b-card p-4">
-      <p className="m-0 text-[14px] font-semibold leading-snug wrap-anywhere" style={{ color: 'var(--text)' }}>
-        {t('torAskTitle', { host: torAsk || '…' })}
-      </p>
-      <p className="mt-1 mb-0 text-[12px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>
-        {t('torAskCard', { host: torAsk || '…' })}
-      </p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" disabled={torAnswering} onClick={() => answerTor(true)}
-                className="btn btn-primary rounded-[8px] px-4 py-2 text-[13px] font-semibold">
-          <span className="min-w-0 wrap-anywhere">{t('torAskYes')}</span>
-        </button>
-        <button type="button" disabled={torAnswering} onClick={() => answerTor(false)}
-                className="btn btn-ghost rounded-[8px] px-4 py-2 text-[13px] font-semibold">
-          <span className="min-w-0 wrap-anywhere">{t('torAskNo')}</span>
-        </button>
-      </div>
-    </div>
+    <NoticeCard data-tor-ask Icon={RouteIcon} title={t('torAskTitle', { host: torAsk || '…' })}
+                body={<p className="notice-body wrap-anywhere">{t('torAskCard', { host: torAsk || '…' })}</p>}>
+      <WhyLine host={torAsk} />
+      <NoticeActions>
+        <button type="button" disabled={torAnswering} onClick={() => answerTor(true)} className={noticeBtn()}>{t('torAskYes')}</button>
+        <button type="button" disabled={torAnswering} onClick={() => answerTor(false)} className={noticeBtn(false)}>{t('torAskNo')}</button>
+      </NoticeActions>
+    </NoticeCard>
   );
 
   // What fixes it, when something is wrong: Repair, or the one button for
@@ -342,6 +334,7 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
   const notices = (
     <>
       {torAskCard}
+      <NoticeSlot hold={torAsk != null} />
       {fixButtons}
       {reportLink}
     </>
@@ -368,7 +361,7 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
               {lastResortLine}
               {power('px-6')}
             </div>
-            <div className="pp-notices empty:hidden">{notices}</div>
+            <div className="pp-notices">{notices}</div>
             {working && (
               <div className="pp-strip" data-home-tiles>
                 <div className="pp-cell" data-tile="state">
@@ -433,7 +426,7 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
             {exitLine}
             {working && (proxyOnly || lastResortLine) && <div className="pm-detail">{proxyOnly ? detail : null}{lastResortLine}</div>}
           </div>
-          <div className="pm-notices empty:hidden">{notices}</div>
+          <div className="pm-notices">{notices}</div>
           <QuickModes modes={dpiStatus.modes} active={dpiStatus.active} onChanged={onStatusChange} onMessage={onMessage} variant="chips" />
           <div className="pm-card b-card">
             <span className="text-[12px]" style={{ color: 'var(--text-faint)' }}>{active ? t('sitesOpenFrom') : t('youAreIn')}</span>

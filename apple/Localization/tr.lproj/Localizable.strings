@@ -33,6 +33,7 @@
 "appleVpnRevoked" = "Koruma sistem tarafından kapatıldı; genellikle başka bir VPN uygulaması açıldığı için.";
 "autoRowDesc" = "Her site için işe yarayan yol";
 "autoRowTitle" = "Otomatik";
+"blockedNoticeTitle" = "{host} hiçbir yöntemle açılmadı";
 "bypassed" = "Atlatılan";
 "connections" = "Bağlantılar";
 "connsAllow" = "İzin ver";
@@ -311,9 +312,13 @@
 "upload" = "Yükleme";
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
-"whatsNewApple" = "Koruma: anlık indirme ve yükleme hızı.\nSıvı cam artık herkesin ilk gördüğü görünüm. Sade hâlini mi seviyorsun? Ayarlar'dan kapat, kapalı kalır.";
-"whatsNewMac" = "Koruma: anlık indirme ve yükleme hızı.\nTor: denenecek daha çok köprü, kendini yenileyen üç listeden. Shroudly senin ağında hangilerinin yanıt verdiğine bakar, önce onları dener.\nSıvı cam artık herkesin ilk gördüğü görünüm. Sade hâlini mi seviyorsun? Ayarlar'dan kapat, kapalı kalır.";
+"whatsNewApple" = "Bir site açılmıyorsa Shroudly biliniyorsa nedenini de söylüyor: ülkende ne zamandır engelli ya da site herkeste mi çökmüş.\nUyarılar ve güncelleme kutuları yenilendi; artık uygulamanın geri kalanıyla aynı görünüyor.";
+"whatsNewMac" = "Bir site açılmıyorsa Shroudly biliniyorsa nedenini de söylüyor: ülkende ne zamandır engelli ya da site herkeste mi çökmüş.\nÜlkende internet kesiliyorsa Shroudly bunu söylüyor ve hâlâ başlayabiliyorken Tor'u açmanı öneriyor.\nUyarılar ve güncelleme kutuları yenilendi; artık uygulamanın geri kalanıyla aynı görünüyor.";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";
+"whyBlocked" = "{host} ülkende engelli.";
+"whyBlockedSince" = "{host} ülkende {date} tarihinden beri engelli.";
+"whyDown" = "{host} şu an kendi tarafında sorun yaşıyor. Açılmıyorsa sorun sende değil, biraz sonra yeniden dene.";
+"whyNet" = "Ülkende internet şu an kesiliyor ya da yavaşlatılıyor. Ayarlar'dan son çıkış yolunu (Tor) şimdiden aç: daha sonra başlatmak mümkün olmayabilir.";
 "youAreIn" = "Buradasın";
 "yourOwnIp" = "Kendi adresin";

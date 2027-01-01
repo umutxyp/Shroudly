@@ -565,6 +565,11 @@ an older updater that does not read this setting.)
   stuck before its window (it holds no connection to Shroudly at all) is
   restarted by itself; one that already works through the system proxy is
   left alone, so a call is never cut.
+- Discord holds two apps since December 2026: the one before, and **Phoenix**,
+  its rewrite, which you can pick in Discord's settings. Phoenix takes the
+  system proxy, and takes it up while it is open too, within seconds. Since
+  2.7.27 it is given two minutes for that before it is restarted, and a
+  restart opens the one you picked, through Discord's own launcher.
 - On macOS, the system may ask once before Shroudly can change another app's
   files.
 
@@ -786,9 +791,10 @@ directly. That list maintains itself:
   [OONI](https://ooni.org)'s measurements of the last 30 days in more than 30
   filtering countries, Turkey first. A site from
   [Citizen Lab's test lists](https://github.com/citizenlab/test-lists) that is
-  blocked there is added. A site that has not been blocked anywhere for 90 days
-  is dropped. The waiting period stops the list from flapping while a block
-  comes and goes.
+  blocked there is added. It is dropped again once the last 30 days of
+  measurements show it open in every country that had blocked it, or when
+  nobody has measured a block for 90 days. In between, when the numbers are not
+  clear, it stays, so the list does not flap while a block comes and goes.
 - **Within a policy.** Gambling, adult content, piracy, drugs and extremist
   material are never added, whatever the measurements say. Shared
   infrastructure (Google, Cloudflare, Akamai, AWS) is never listed whole, or
@@ -796,6 +802,21 @@ directly. That list maintains itself:
   the maintainer's decision because of where they stand legally in Turkey.
   They still open in the default mode.
   ([`scripts/site-list/policy.json`](scripts/site-list/policy.json))
+- **Watched every day.** What nobody measures is read from the news: once a
+  day a second job asks a search service ([Exa](https://exa.ai)) for new blocks
+  in the countries Shroudly is used in (the public live total says which). A
+  block counts only when pages of at least two different publishers write the
+  address out; it goes as soon as two say it was lifted, and one that nobody
+  has written about for 60 days is asked about again. No user, no site a user
+  opened and no number of any single device is part of this.
+  ([`scripts/watch`](scripts/watch))
+- **Told in the app.** When a site stays shut, Shroudly says why, where that is
+  known: blocked in your country (and since when), or down for everybody, by
+  the service's own status page. Where the internet itself is being cut
+  ([IODA](https://ioda.inetintel.cc.gatech.edu) or three publishers say so)
+  and Tor is off, it suggests turning Tor on while that still works. All of it
+  is one file about every country, looked up on the device
+  ([Privacy](#privacy)).
 - **Fail-safe.** A country whose data cannot be fetched changes nothing. A run
   that would shrink the list by more than half is refused. The app keeps
   the list it shipped with if the published one cannot be fetched or does not
@@ -1086,6 +1107,7 @@ Shroudly/
     updater.js                automatic updates from GitHub releases
     site-list.js              the automatic site list: fetch, check, keep
     data/sites.json           the site list as it was at release
+    site-why.js               why a site stays shut: blocked here, down, or the country cut off
     advanced-mode.js          Advanced mode: elevation (UAC / pkexec) + lifecycle
     around-watch.js           programs around Shroudly that the network stops: Advanced mode for them
     main-i18n.js              tray + notification strings, read from locales/
@@ -1100,6 +1122,7 @@ Shroudly/
   scripts/after-pack.js            stamp icon + version info into Shroudly.exe
   scripts/installer.nsh            Windows installer hooks (proxy reset, Discord, HTTPS_PROXY and Store app exemption clean-up; an old version's failed uninstaller never stops an install)
   scripts/site-list/               weekly site-list build: families, policy, OONI
+  scripts/watch/                   daily watch: blocks in the news, services down, countries cut off; weekly digest of new techniques
   scripts/adblock-list/            weekly ad and tracker list build: sources, checks
   tests/net/                  network tests (fake censor, hostile servers, DNS, Discord, games and apps, site list, watchdog)
   tests/e2e/                  the real app driven end to end: window life cycle, memory per state
@@ -1295,6 +1318,14 @@ Shroudly does not collect personal data; the only personal data that ever reache
   [the published list](#the-automatic-site-list) from
   `raw.githubusercontent.com/umutxyp/Shroudly/site-list/sites.json`. It sends
   nothing but the request itself.
+- **Why a site stays shut** (GitHub, or jsDelivr's copy of it): every six
+  hours, and when a site stays shut and the file is older than half an hour,
+  only while protection is on and through the protected connection, the app
+  downloads `raw.githubusercontent.com/umutxyp/Shroudly/site-list/now.json`:
+  what is blocked in every country, which services are down for everybody, and
+  where the internet is being cut. It is always the whole file. Which site was
+  tried, and in which country (the device's time zone says), is looked up on
+  the device and told to nobody.
 - **DNS lookups**, while DNS protection is on: names you visit are resolved
   over encrypted DNS by the resolvers listed under
   [Encrypted DNS routes](#encrypted-dns-routes), not by your provider; or, if
@@ -1433,7 +1464,7 @@ reshaped (their contents are not read or changed), and stay encrypted by the
 apps themselves. The Android app downloads no site list. It contacts only:
 the live user count above, exactly as the desktop does (only while protection
 is on, through the engine, and not at all with *Count me in the live total*
-switched off in Settings); the encrypted DNS resolvers above (or the DNS
+switched off in Settings); the file about why a site stays shut, as above; the encrypted DNS resolvers above (or the DNS
 server you chose in Settings), while protection is on; GitHub for update checks, only in the APK from GitHub (not when Google
 Play installed or updates it); the ad list above, only in the APK from GitHub
 and only with *Block ads and trackers* on; Tor's Snowflake servers as above,
@@ -1455,7 +1486,8 @@ updates (the App Store updates it). It contacts only: the live user count
 above, exactly as the desktop does (only while protection is on, through the
 engine, and not at all with *Count me in the live total* switched off in
 Settings; never on iOS 16 or macOS 13, which cannot send it through the
-engine); the encrypted DNS resolvers above, or the DNS server you chose in
+engine); the file about why a site stays shut, as above, while the app is
+open; the encrypted DNS resolvers above, or the DNS server you chose in
 Settings, while protection is on; the ad list
 (`raw.githubusercontent.com/umutxyp/Shroudly/site-list/adblock-compact.txt`),
 about once a week through the engine, only with *Block ads and trackers* on;

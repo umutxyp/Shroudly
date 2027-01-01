@@ -4,10 +4,10 @@ import { useEffect, useRef } from 'react';
 import { AlertTriangleIcon, CheckCircleIcon, InfoIcon, XCircleIcon } from './icons';
 
 const TONE = {
-  success: { fg: 'var(--ok)',     line: 'var(--ok-line)',     Icon: CheckCircleIcon },
-  error:   { fg: 'var(--danger)', line: 'var(--danger-line)', Icon: XCircleIcon },
-  warning: { fg: 'var(--warn)',   line: 'var(--warn-line)',   Icon: AlertTriangleIcon },
-  info:    { fg: 'var(--accent)', line: 'var(--accent-line)', Icon: InfoIcon },
+  success: { fg: 'var(--ok)',     Icon: CheckCircleIcon },
+  error:   { fg: 'var(--danger)', Icon: XCircleIcon },
+  warning: { fg: 'var(--warn)',   Icon: AlertTriangleIcon },
+  info:    { fg: 'var(--accent)', Icon: InfoIcon },
 };
 
 /* Toast: sits just below the title bar (never over the drag region), wraps
@@ -34,8 +34,8 @@ export default function Toast({ message, note, detail, type = 'info', onClose, d
         role={type === 'error' ? 'alert' : 'status'}
         aria-live={type === 'error' ? 'assertive' : 'polite'}
         onClick={() => closeRef.current?.()}
-        className="rise pointer-events-auto flex max-w-[420px] cursor-pointer items-start gap-2.5 rounded-[var(--radius-sm)] px-3.5 py-2.5 text-[13px] font-medium"
-        style={{ background: 'var(--surface-pop)', color: 'var(--text)', border: `1px solid ${tone.line}`, boxShadow: 'var(--shadow-pop)' }}
+        className="pop-pane toast rise pointer-events-auto flex max-w-[420px] cursor-pointer items-start gap-2.5 px-3.5 py-2.5 text-[13px] font-medium"
+        style={{ color: 'var(--text)' }}
       >
         <Icon className="mt-[1px] h-[18px] w-[18px]" style={{ color: tone.fg }} />
         <div className="min-w-0 flex-1 wrap-anywhere">

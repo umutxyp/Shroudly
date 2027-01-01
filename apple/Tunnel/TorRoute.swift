@@ -54,6 +54,8 @@ enum TorNotice {
     private static var askedAt: Date?
 
     static func approved() -> Bool { AppGroup.defaults.bool(forKey: approvedKey) }
+    /* The last way out is on now (Settings.load's rule). */
+    static func on() -> Bool { AppGroup.defaults.object(forKey: "torLastResort") as? Bool ?? approved() }
 
     /* "No" (or the last way out turned off in Settings) is kept, but not for
      * ever: a user in Iran who had said no once saw X and YouTube stay shut,

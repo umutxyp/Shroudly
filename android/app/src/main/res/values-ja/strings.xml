@@ -439,9 +439,13 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">保護：ダウンロードとアップロードの速度をリアルタイムで表示。\nTor：試せるブリッジが増えました。自動で更新される3つのリストから取得します。お使いのネットワークで応答するものを Shroudly が調べ、先に試します。\nリキッドグラスが全員の最初の外観になりました。シンプルな方がよければ設定でオフに。オフのままになります。</string>
+    <string name="whatsNewAndroid">サイトが開かないとき、理由がわかっていれば Shroudly が知らせます。お住まいの国でいつからブロックされているか、または全員に対して停止しているか。\nお住まいの国でインターネットが遮断されつつあるとき、Shroudly が知らせ、まだ起動できるうちに Tor をオンにするよう提案します。\n電池節約のためにスマホが Shroudly を何度も終了させる場合、どのメーカーでも防ぎ方をアプリが表示します。\nお知らせと更新の画面が、アプリのほかの部分に合った新しい見た目になりました。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
+    <string name="whyBlocked">{host} はお住まいの国でブロックされています。</string>
+    <string name="whyBlockedSince">{host} は {date} からお住まいの国でブロックされています。</string>
+    <string name="whyDown">{host} 側で現在障害が起きています。開かなくても、お使いの接続のせいではありません。しばらくしてからもう一度お試しください。</string>
+    <string name="whyNet">お住まいの国では現在、インターネットが遮断または制限されています。設定で最後の手段（Tor）を今のうちにオンにしてください。後では起動できなくなるおそれがあります。</string>
     <string name="youAreIn">現在地</string>
     <string name="yourOwnIp">自分のアドレス</string>
 </resources>

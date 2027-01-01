@@ -37,7 +37,7 @@ const A = ['android', 'app', 'src', 'main', 'java', 'me', 'codeshare', 'shroudly
   const tc = read('apple', 'App', 'TunnelController.swift');
   t.ok(/case "dns_around":[\s\S]{0,80}onDnsAround\?\(/.test(eng) && /e\.onDnsAround = /.test(ptp) && /if dnsAround \{ out\["dnsAround"\] = true \}/.test(ptp),
     'Apple: the tunnel reads it and tells the app');
-  t.ok(/controller\.dnsAround \{\s*\/\/[^\n]*\n\s*Warning\(title: tr\("dnsAroundTitle"\), text: tr\("dnsAroundApple"\)\)/.test(cv) && /AppGroup\.defaults\.set\(tr\("dnsAroundApple"\), forKey: "dnsAroundText"\)/.test(tc),
+  t.ok(/controller\.dnsAround \{\s*\/\/[^\n]*\n\s*NoticeCard\(symbol: "exclamationmark\.triangle", title: tr\("dnsAroundTitle"\), text: tr\("dnsAroundApple"\), warn: true\)/.test(cv) && /AppGroup\.defaults\.set\(tr\("dnsAroundApple"\), forKey: "dnsAroundText"\)/.test(tc),
     'a card in the app, and a notification in its words');
   t.ok(/timeIntervalSince\(since\) < 120[\s\S]{0,120}return tr\("reopenAppsHint"\)/.test(cv), 'Apple: the first two minutes, apps open from before');
 

@@ -36,6 +36,10 @@ final class TunnelController: ObservableObject {
     @Published private(set) var dnsAround = false
     /* A site needs Tor and the user has not said yes yet: its name (issue #77). */
     @Published private(set) var torAsk: String?
+    /* ...and the name it was asked for, or, where there is no Tor, the last
+     * site no technique opened (SiteWhy). */
+    @Published private(set) var torAskHost = ""
+    @Published private(set) var shut: String?
     /* Protection's line and card (the B design): blocked sites opened since
      * it came on, and the last one. */
     struct Opened: Equatable { let host: String; let strategy: String; let ms: Int; let at: Date }
@@ -238,7 +242,7 @@ final class TunnelController: ObservableObject {
                 done.resume(returning: nil)
             }
         }
-        guard let data, let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { lastResort = nil; dnsAround = false; torAsk = nil; opened = 0; lastOpened = nil; return nil }
+        guard let data, let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { lastResort = nil; dnsAround = false; torAsk = nil; shut = nil; opened = 0; lastOpened = nil; return nil }
         dnsAround = (obj["dnsAround"] as? Bool) == true
         opened = (obj["opened"] as? NSNumber)?.intValue ?? 0
         if let l = obj["lastOpened"] as? [String: Any], let h = l["host"] as? String {
@@ -249,6 +253,8 @@ final class TunnelController: ObservableObject {
             lastOpened = nil
         }
         torAsk = obj["torAsk"] as? String
+        torAskHost = obj["torAskHost"] as? String ?? ""
+        shut = obj["shut"] as? String
         if let t = obj["lastResort"] as? [String: Any], let st = t["state"] as? String {
             lastResort = (st, (t["progress"] as? NSNumber)?.intValue ?? 0)
         } else {

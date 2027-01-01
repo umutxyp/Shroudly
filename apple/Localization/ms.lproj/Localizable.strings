@@ -33,6 +33,7 @@
 "appleVpnRevoked" = "Perlindungan dimatikan oleh sistem, biasanya kerana aplikasi VPN lain dihidupkan.";
 "autoRowDesc" = "Laluan yang berfungsi untuk setiap tapak";
 "autoRowTitle" = "Automatik";
+"blockedNoticeTitle" = "{host} tidak dapat dibuka dengan sebarang kaedah";
 "bypassed" = "Dipintas";
 "connections" = "Sambungan";
 "connsAllow" = "Benarkan";
@@ -311,9 +312,13 @@
 "upload" = "Muat naik";
 "uptime" = "Masa aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Perlindungan: kelajuan muat turun dan muat naik secara langsung.\nKaca cecair kini rupa permulaan untuk semua. Lebih suka yang ringkas? Matikan dalam Tetapan, dan ia kekal mati.";
-"whatsNewMac" = "Perlindungan: kelajuan muat turun dan muat naik secara langsung.\nTor: lebih banyak jambatan untuk dicuba, daripada tiga senarai yang memperbaharui sendiri. Shroudly menyemak yang mana memberi respons pada rangkaian anda dan mencubanya dahulu.\nKaca cecair kini rupa permulaan untuk semua. Lebih suka yang ringkas? Matikan dalam Tetapan, dan ia kekal mati.";
+"whatsNewApple" = "Apabila laman tidak terbuka, Shroudly kini memberitahu sebabnya jika diketahui: disekat di negara anda dan sejak bila, atau tergendala untuk semua orang.\nPemberitahuan dan kotak kemas kini mempunyai rupa baharu yang sepadan dengan bahagian lain aplikasi.";
+"whatsNewMac" = "Apabila laman tidak terbuka, Shroudly kini memberitahu sebabnya jika diketahui: disekat di negara anda dan sejak bila, atau tergendala untuk semua orang.\nJika internet di negara anda sedang diputuskan, Shroudly memberitahu anda dan mencadangkan Tor dihidupkan sementara ia masih boleh dimulakan.\nPemberitahuan dan kotak kemas kini mempunyai rupa baharu yang sepadan dengan bahagian lain aplikasi.";
 "whatsNewOk" = "Faham";
 "whatsNewTitle" = "Apa yang baharu dalam {version}";
+"whyBlocked" = "{host} disekat di negara anda.";
+"whyBlockedSince" = "{host} disekat di negara anda sejak {date}.";
+"whyDown" = "{host} sedang mengalami gangguan di pihaknya sendiri. Jika tidak terbuka, puncanya bukan sambungan anda: cuba lagi nanti.";
+"whyNet" = "Internet di negara anda sedang diputuskan atau diperlahankan. Hidupkan jalan keluar terakhir (Tor) dalam Tetapan sekarang: nanti ia mungkin tidak dapat dimulakan lagi.";
 "youAreIn" = "Anda di sini";
 "yourOwnIp" = "Alamat anda sendiri";

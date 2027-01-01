@@ -33,6 +33,7 @@
 "appleVpnRevoked" = "Qoruma sistem tərəfindən söndürüldü; adətən başqa VPN tətbiqi açıldığı üçün.";
 "autoRowDesc" = "Hər sayt üçün işləyən yol";
 "autoRowTitle" = "Avtomatik";
+"blockedNoticeTitle" = "{host} heç bir üsulla açılmadı";
 "bypassed" = "Yan keçilən";
 "connections" = "Bağlantılar";
 "connsAllow" = "İcazə ver";
@@ -311,9 +312,13 @@
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Qoruma: canlı endirmə və yükləmə sürəti.\nMaye şüşə artıq hamının ilk gördüyü görünüşdür. Sadəsini istəyirsən? Ayarlardan söndür, sönülü qalır.";
-"whatsNewMac" = "Qoruma: canlı endirmə və yükləmə sürəti.\nTor: sınamaq üçün daha çox körpü, özü yenilənən üç siyahıdan. Shroudly şəbəkənizdə hansılarının cavab verdiyinə baxır və əvvəlcə onları sınayır.\nMaye şüşə artıq hamının ilk gördüyü görünüşdür. Sadəsini istəyirsən? Ayarlardan söndür, sönülü qalır.";
+"whatsNewApple" = "Sayt açılmayanda Shroudly indi, bilinirsə, səbəbini deyir: ölkənizdə nə vaxtdan bloklanıb və ya hamıda işləmir.\nBildirişlər və yeniləmə qutuları yeni görünüşdədir və tətbiqin qalan hissəsinə uyğundur.";
+"whatsNewMac" = "Sayt açılmayanda Shroudly indi, bilinirsə, səbəbini deyir: ölkənizdə nə vaxtdan bloklanıb və ya hamıda işləmir.\nÖlkənizdə internet kəsilirsə, Shroudly bunu deyir və hələ başlaya bilərkən Tor-u açmağı təklif edir.\nBildirişlər və yeniləmə qutuları yeni görünüşdədir və tətbiqin qalan hissəsinə uyğundur.";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";
+"whyBlocked" = "{host} ölkənizdə bloklanıb.";
+"whyBlockedSince" = "{host} {date} tarixindən ölkənizdə bloklanıb.";
+"whyDown" = "{host} hazırda öz tərəfində problem yaşayır. Açılmırsa, səbəb sizin bağlantınız deyil: bir az sonra yenidən yoxlayın.";
+"whyNet" = "Ölkənizdə internet hazırda kəsilir və ya yavaşladılır. Son çıxış yolunu (Tor) Ayarlarda indidən açın: sonra onu başlatmaq mümkün olmaya bilər.";
 "youAreIn" = "Buradasınız";
 "yourOwnIp" = "Öz ünvanınız";

@@ -439,9 +439,13 @@
     <string name="upload">Gesendet</string>
     <string name="uptime">Laufzeit</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Schutz: Download- und Upload-Tempo live.\nTor: mehr Brücken zum Probieren, aus drei Listen, die sich selbst erneuern. Shroudly prüft, welche in deinem Netz antworten, und probiert diese zuerst.\nFlüssiges Glas ist jetzt für alle das Standard-Aussehen. Lieber schlicht? In den Einstellungen ausschalten, dann bleibt es aus.</string>
+    <string name="whatsNewAndroid">Bleibt eine Seite zu, sagt Shroudly jetzt warum, wenn es bekannt ist: in deinem Land gesperrt und seit wann, oder für alle gestört.\nWird das Internet in deinem Land gekappt, sagt Shroudly es dir und schlägt vor, Tor einzuschalten, solange es noch starten kann.\nBeendet dein Handy Shroudly immer wieder, um Akku zu sparen, zeigt die App jetzt bei jeder Marke, wie du das verhinderst.\nHinweise und Update-Felder sehen neu aus und passen jetzt zum Rest der App.</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
+    <string name="whyBlocked">{host} ist in deinem Land gesperrt.</string>
+    <string name="whyBlockedSince">{host} ist in deinem Land seit dem {date} gesperrt.</string>
+    <string name="whyDown">{host} meldet gerade selbst eine Störung. Wenn es nicht öffnet, liegt es nicht an deiner Verbindung: Versuche es später noch einmal.</string>
+    <string name="whyNet">Das Internet in deinem Land wird gerade gekappt oder gedrosselt. Schalte den letzten Ausweg (Tor) jetzt in den Einstellungen ein: Später lässt er sich vielleicht nicht mehr starten.</string>
     <string name="youAreIn">Du bist hier</string>
     <string name="yourOwnIp">Deine eigene Adresse</string>
 </resources>

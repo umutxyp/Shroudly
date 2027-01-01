@@ -439,9 +439,13 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Protection: live download and upload speed.\nTor: more bridges to try, from three lists that renew themselves. Shroudly checks which ones answer on your network and tries those first.\nLiquid glass is now the look everyone starts with. Prefer the plain one? Turn it off in Settings; it stays off.</string>
+    <string name="whatsNewAndroid">When a site stays shut, Shroudly now tells you why, if that is known: blocked in your country and since when, or down for everyone.\nIf the internet in your country is being cut, Shroudly tells you and suggests turning on Tor while it can still start.\nIf your phone keeps closing Shroudly to save battery, the app now shows how to stop that, on every brand.\nNotices and update boxes have a new look that matches the rest of the app.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
+    <string name="whyBlocked">{host} is blocked in your country.</string>
+    <string name="whyBlockedSince">{host} has been blocked in your country since {date}.</string>
+    <string name="whyDown">{host} reports trouble of its own right now. If it does not open, it is not your connection: try again later.</string>
+    <string name="whyNet">The internet in your country is being cut or held back right now. Turn on the last way out (Tor) in Settings now: later it may no longer be able to start.</string>
     <string name="youAreIn">You are here</string>
     <string name="yourOwnIp">Your own address</string>
 </resources>

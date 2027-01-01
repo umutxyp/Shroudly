@@ -43,6 +43,11 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     /* A site needs Tor and the user has not said yes yet (TorNotice.ask):
      * its name, for the app's card; nil when nothing is asked. */
     private var torAsk: String?
+    // ...and the name the engine gave for it (SiteWhy).
+    private var torAskHost = ""
+    // Where there is no Tor (iPhone, iPad, Apple TV): the last site no
+    // technique opened, for the app to say why, where that is known.
+    private var shut: (host: String, at: Date)?
     /* For Protection (the B design): blocked sites opened since it came on,
      * and the last one; and the Statistics history's turn (SiteHistory). */
     private var openedHosts = Set<String>()
@@ -252,7 +257,9 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         TorNotice.reset()
         dnsAround = false
         torAsk = nil
+        torAskHost = ""
         torAskRank = -1
+        shut = nil
         upstreamLine = nil
         clearOwnServerDown()
         return clean
@@ -380,8 +387,14 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                         guard self.torAsk == nil, TorNotice.askAgainDue() else { return }
                         self.log("The last way out is off and a site stays shut; asking again whether to use Tor")
                         (self.torAsk, self.torAskRank) = TorNotice.label(had: nil, hadRank: -1, host: host)
+                        self.torAskHost = host
                         TorNotice.ask(self.torAsk ?? host)
                     }
+                }
+            } else if !TorRoute.available {
+                e.onBlocked = { [weak self] host in
+                    guard let self else { return }
+                    self.queue.async { self.shut = (host, Date()) }
                 }
             }
             e.onFallback = { [weak self] ok, what, host in
@@ -390,13 +403,15 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                 else if what != "file unusable" {
                     // Tor only once the user said yes (issue #77); until then asked.
                     if TorNotice.approved() { self.torRoute.need() }
-                    else {
+                    // Not for an answer still on its way when Tor was turned off.
+                    else if TorNotice.on() {
                         self.queue.async {
                             if self.torAsk == nil { self.log("The last way out: a site needs Tor; asking before it starts") }
                             let had = self.torAsk
                             (self.torAsk, self.torAskRank) = TorNotice.label(had: had, hadRank: had == nil ? -1 : self.torAskRank, host: host)
                             let shown = self.torAsk ?? ""
                             let better = had != nil && shown != had
+                            if had == nil || better { self.torAskHost = host }
                             if better { self.log("The last way out: the question now names \(shown)") }
                             TorNotice.ask(shown, again: better)
                         }
@@ -865,7 +880,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                     // A DNS profile or app goes around the tunnel (ContentView's card).
                     if dnsAround { out["dnsAround"] = true }
                     // A site needs Tor, not yet allowed (ContentView's card).
-                    if let a = torAsk { out["torAsk"] = a }
+                    if let a = torAsk { out["torAsk"] = a; out["torAskHost"] = torAskHost }
+                    if let s = shut, Date().timeIntervalSince(s.at) < 10 * 60 { out["shut"] = s.host }
                     // Protection's line and card (the B design).
                     out["opened"] = openedHosts.count
                     if let l = lastOpened { out["lastOpened"] = l }

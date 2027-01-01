@@ -420,10 +420,45 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 }
 .halo { animation: halo 3.4s ease-in-out infinite; }
 
-/* One notice at a time above the content: the first that renders
-   (app/page.js puts them in order). The others keep listening, out of
-   sight, and come up when it goes. */
+/* One notice at a time: the first that renders (app/page.js puts them in
+   order). The others keep listening, out of sight, and come up when it goes. */
 .notices > :not(:first-child) { display: none; }
+.notices:empty { display: none; }
+/* Its place on the screen shown (components/Notice.js). A question of that
+   screen's own goes first; only an update about to restart does not wait. */
+.notice-slot { display: contents; }
+.notice-slot[data-hold] > .notices:not([data-urgent]) { display: none; }
+.notice-page > .notices { flex: none; width: 100%; max-width: 1072px; margin-inline: auto; padding: 16px 20px 0; }
+@media (min-width: 640px) { .notice-page > .notices { padding: 20px 28px 0; max-width: 1088px; } }
+
+/* The card: a pane like the others; its icon alone says what kind it is. */
+.notice { position: relative; overflow: hidden; width: 100%; padding: 14px; text-align: start; }
+.notice-row { display: flex; align-items: flex-start; gap: 12px; }
+.notice-icon { display: flex; flex: none; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 10px; }
+.notice-text { flex: 1; min-width: 0; min-height: 32px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
+.notice-title { margin: 0; font-size: 13.5px; font-weight: 600; line-height: 1.35; color: var(--text); }
+.notice-body { margin: 0; font-size: 12.5px; line-height: 1.42; color: var(--text-dim); }
+.notice-title + .notice-body, .notice-body + .notice-body { margin-top: 4px; }
+.notice-lone { font-size: 13px; color: var(--text); }
+.notice-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; max-width: 100%; }
+.notice-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; min-height: 34px; padding: 6px 14px; border-radius: 10px; font-size: 13px; }
+.notice-close { flex: none; display: flex; width: 28px; height: 28px; margin: -3px -4px 0 0; align-items: center; justify-content: center; border-radius: 8px; color: var(--text-faint); }
+[dir='rtl'] .notice-close { margin: -3px 0 0 -4px; }
+.notice-close:hover { background: var(--surface-hover); color: var(--text); }
+.notice-line { position: absolute; inset-inline: 0; bottom: 0; height: 2px; background: var(--line); }
+.notice-line > div { height: 100%; background: var(--accent); transition: width 0.3s; }
+
+/* What lies over the page for a moment: the box in the middle of the window,
+   a toast, the report form. In the glass look a pane too, deeper than the
+   others, since there may be text under it. */
+.pop-pane { background: var(--surface-pop); border: 1px solid var(--line-strong); border-radius: 18px; box-shadow: var(--shadow-pop); }
+.toast { border-radius: 14px; }
+:root[data-surface="glass"] .pop-pane {
+  background: var(--glass-pop); border-color: var(--glass-edge);
+  -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter);
+  box-shadow: var(--glass-shine), var(--shadow-pop);
+}
+:root[data-surface="glass"] .tour-dim { background: color-mix(in srgb, var(--map-sea) 55%, transparent); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
 
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin 0.9s linear infinite; }
@@ -452,10 +487,6 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
   flex-direction: column;
   width: min(27rem, 100%);
   max-height: 100%;
-  border: 1px solid var(--line-strong);
-  border-radius: 18px;
-  background: var(--surface-pop);
-  box-shadow: var(--shadow-pop);
 }
 .popup-head { display: flex; align-items: center; gap: 12px; padding: 18px 20px 0; }
 .popup-icon { display: flex; width: 38px; height: 38px; flex: none; align-items: center; justify-content: center; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
@@ -550,7 +581,7 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
    - Nothing is cut: panes float inside the window with a gap all around,
      and a page gets room at the bottom only where the bar is at the bottom.
    - Text on the glass keeps 4.5:1; menus and toasts over other text stay
-     solid (--surface-pop).
+     nearly solid (--surface-pop, --glass-pop).
    ───────────────────────────────────────────────────────────────────────── */
 :root[data-surface="glass"] {
   --surface:       rgba(255, 255, 255, 0.07);
@@ -565,6 +596,7 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
   --glass-radius:  20px;
   --glass-filter:  blur(22px) saturate(170%) brightness(1.08);
   --glass-fill:    linear-gradient(160deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.055) 38%, rgba(255, 255, 255, 0.075) 100%), rgba(16, 23, 40, 0.46);
+  --glass-pop:     linear-gradient(160deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.05) 40%, rgba(255, 255, 255, 0.07) 100%), rgba(16, 23, 40, 0.74);
   --glass-film:    rgba(255, 255, 255, 0.065);
   --glass-edge:    rgba(255, 255, 255, 0.16);
   --glass-shine:   inset 0 1px 0 0 rgba(255, 255, 255, 0.20), inset 0 0 18px 0 rgba(255, 255, 255, 0.045);
@@ -584,6 +616,7 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
   --bg-sunk:       rgba(15, 30, 60, 0.04);
   --glass-filter:  blur(22px) saturate(160%);
   --glass-fill:    linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.50) 45%, rgba(255, 255, 255, 0.60) 100%);
+  --glass-pop:     linear-gradient(160deg, rgba(255, 255, 255, 0.90) 0%, rgba(255, 255, 255, 0.78) 45%, rgba(255, 255, 255, 0.84) 100%);
   --glass-film:    rgba(255, 255, 255, 0.55);
   --glass-edge:    rgba(255, 255, 255, 0.92);
   --glass-shine:   inset 0 1px 0 0 #ffffff, 0 0 0 1px rgba(15, 30, 60, 0.05);
@@ -626,14 +659,14 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
   box-shadow: var(--glass-shine), var(--glass-depth);
 }
 /* ...and inside a pane everything is one film: no blur, no shadow. */
-:root[data-surface="glass"] :is(.b-card, .card, .card-2, .rail, .sites-panel, .pp-strip) :is(.b-card, .card, .card-2, .b-search, .b-btn-outline, .b-seg, .btn-ghost, .b-pill:not([aria-pressed='true']), .sites-search, .seg, .auto-row) {
+:root[data-surface="glass"] :is(.b-card, .card, .card-2, .rail, .sites-panel, .pp-strip, .pop-pane) :is(.b-card, .card, .card-2, .b-search, .b-btn-outline, .b-seg, .btn-ghost, .b-pill:not([aria-pressed='true']), .sites-search, .seg, .auto-row) {
   background: var(--glass-film);
   border-color: var(--line);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: none;
 }
-:root[data-surface="glass"] :is(.b-card, .card, .card-2, .sites-panel) :is(.b-btn-outline, .btn-ghost:not(:disabled), .auto-row, .site-row):hover { background: var(--surface-hover); }
+:root[data-surface="glass"] :is(.b-card, .card, .card-2, .sites-panel, .pop-pane) :is(.b-btn-outline, .btn-ghost:not(:disabled), .auto-row, .site-row):hover { background: var(--surface-hover); }
 :root[data-surface="glass"] :is(.sites-search, .seg) { background: var(--bg-sunk) !important; }
 :root[data-surface="glass"] :is(.b-seg > button[aria-checked='true'], .seg > button[aria-selected='true']) {
   background: var(--surface-press);
@@ -650,7 +683,6 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 :root[data-surface="glass"] .mode-dot { border-color: transparent; background-clip: padding-box; }
 :root[data-surface="glass"] [data-nav="rail"] .app-col { padding-inline-end: calc(84px + var(--glass-gap) * 2); }
 :root[data-surface="glass"] [data-nav="rail"][data-tab="control"] .app-col { padding-inline-end: 0; }
-:root[data-surface="glass"] [data-nav="rail"][data-tab="control"] .notices { padding-inline-end: calc(100px + var(--glass-gap)); }
 :root[data-surface="glass"] .pp { position: relative; }
 :root[data-surface="glass"] .sites-panel {
   position: absolute; z-index: 3; inset-block: var(--glass-gap); inset-inline-start: var(--glass-gap); width: 292px;
@@ -723,11 +755,11 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 @media (prefers-reduced-transparency: reduce) {
   :root[data-surface="glass"] {
     --surface: #141b2c; --surface-2: #121829; --bg-sunk: #0a0e18;
-    --glass-fill: #141b2c; --glass-film: #1a2236; --glass-filter: none;
+    --glass-fill: #141b2c; --glass-pop: #151c2d; --glass-film: #1a2236; --glass-filter: none;
   }
   :root[data-theme="light"][data-surface="glass"] {
     --surface: #ffffff; --surface-2: #f4f7fc; --bg-sunk: #eaeff7;
-    --glass-fill: #ffffff; --glass-film: #f4f7fc; --glass-filter: none;
+    --glass-fill: #ffffff; --glass-pop: #ffffff; --glass-film: #f4f7fc; --glass-filter: none;
   }
 }
 
@@ -757,18 +789,18 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 @supports not (color: color-mix(in srgb, red, blue)) {
   * { scrollbar-color: var(--text-faint) transparent; }
   input.field, textarea.field { background: var(--surface-2); }
-  .tour-dim { background: rgba(8, 11, 18, 0.78); }
+  .tour-dim, :root[data-surface="glass"] .tour-dim { background: rgba(8, 11, 18, 0.78); }
   /* That build draws on the processor, where a blur under every pane is
      slow: nearly solid panes there, the same shapes and edges. */
   :root[data-surface="glass"] {
-    --surface-pop: #121a2c; --glass-filter: none;
+    --surface-pop: #121a2c; --glass-pop: #121a2c; --glass-filter: none;
     --glass-fill: linear-gradient(160deg, rgba(34, 44, 68, 0.95) 0%, rgba(20, 28, 48, 0.95) 100%);
   }
   :root[data-theme="light"][data-surface="glass"] {
-    --surface-pop: #ffffff; --glass-filter: none;
+    --surface-pop: #ffffff; --glass-pop: #ffffff; --glass-filter: none;
     --glass-fill: linear-gradient(160deg, rgba(255, 255, 255, 0.97) 0%, rgba(250, 252, 255, 0.94) 100%);
   }
-  :root[data-theme="light"] .tour-dim { background: rgba(243, 246, 251, 0.8); }
+  :root[data-theme="light"] .tour-dim, :root[data-theme="light"][data-surface="glass"] .tour-dim { background: rgba(243, 246, 251, 0.8); }
   :root[data-surface="glass"] .btn-primary {
     background: linear-gradient(180deg, var(--accent-solid-hover), var(--accent-solid));
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32);
@@ -901,8 +933,6 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
    for what can be pressed, green for protected, amber for not. ────────── */
 .app-body { flex: 1; min-height: 0; display: flex; }
 .app-col { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-.app-col > .notices { padding-inline: 16px; }
-.app-col > .notices:not(:empty) { padding-bottom: 8px; }
 
 .b-card { border-radius: 12px; }
 .b-title { font-size: 24px; font-weight: 650; letter-spacing: -0.015em; }
@@ -975,7 +1005,10 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .pp-place { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.01em; color: var(--text); display: flex; justify-content: center; max-width: 100%; }
 .pp-state { margin: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 13.5px; font-weight: 600; }
 .pp-detail { max-width: 460px; }
-.pp-notices { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 10px; }
+/* In a low window they scroll by themselves: the state above and the strip
+   below stay. (The room around is for their shadow.) */
+.pp-notices { width: calc(100% + 28px); max-width: 548px; min-height: 0; flex: 0 1 auto; display: flex; flex-direction: column; gap: 10px;
+  margin: -2px -14px -24px; padding: 2px 14px 24px; overflow-y: auto; scrollbar-width: thin; }
 .pp-strip { margin-top: auto; width: 100%; display: flex; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
 .pp-cell { flex: 1 1 auto; min-width: min-content; padding: 12px 14px; display: flex; flex-direction: column; justify-content: center; gap: 4px; border-inline-end: 1px solid var(--line); }
 .pp-cell:last-child { border-inline-end: 0; }
@@ -1008,7 +1041,9 @@ input.field, textarea.field { border-color: var(--line-strong); background: colo
 .pm-speed > span:first-child { justify-content: flex-end; }
 .pm-detail { padding: 10px 14px 12px; border-top: 1px solid var(--line); text-align: center; display: flex; flex-direction: column; gap: 6px; }
 .pp-detail [data-proxy-only], .pm-detail [data-proxy-only] { align-items: center; }
-.pm-notices { display: flex; flex-direction: column; gap: 10px; }
+/* (With nothing to say it takes no room: .pm's own gap is taken back.) */
+.pm-notices { display: flex; flex-direction: column; margin-bottom: -12px; }
+.pm-notices > :not(.notice-slot), .pm-notices > .notice-slot > .notices { margin-bottom: 12px; }
 .pm-card { margin-top: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
 .chip-modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 /* Over the map: never see-through to the names under it. */

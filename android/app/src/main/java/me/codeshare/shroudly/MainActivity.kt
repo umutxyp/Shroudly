@@ -452,6 +452,7 @@ open class MainActivity : Activity() {
         Stores.refreshIfDue(this, Protection.socksPort, Protection.socksAuth)
         // The remote settings, every six hours (RemoteConfig).
         RemoteConfig.refreshIfDue(this, Protection.socksPort, Protection.socksAuth)
+        SiteWhy.refreshIfDue(this)
         fromPlay = StoreCards.fromPlay(InstallSource.installer(this))
         playStore = !fromPlay && StoreCards.playStoreInstalled(this)
         country = Country.of(this)
@@ -844,7 +845,10 @@ open class MainActivity : Activity() {
         if (torAsk != null) {
             val h = torAsk.ifEmpty { "…" }
             findViewById<TextView>(R.id.torAskTitle).text = text(R.string.torAskTitle, "host" to h)
-            findViewById<TextView>(R.id.torAskText).text = text(R.string.torAskCard, "host" to h)
+            // Why it stays shut, where that is known (SiteWhy).
+            val why = SiteWhy.line(this, Protection.torAskRaw, h)
+            val ask = text(R.string.torAskCard, "host" to h)
+            findViewById<TextView>(R.id.torAskText).text = if (why != null) "$why\n\n$ask" else ask
         }
         // The lite APK's offer of the full one (LiteOffer), and how its
         // download stands once asked for (ApkUpdates, this same version).
@@ -858,7 +862,7 @@ open class MainActivity : Activity() {
                 ApkUpdates.Stage.DOWNLOADING -> text(R.string.updDownloading, "version" to v, "percent" to now.percent)
                 ApkUpdates.Stage.WAITING -> text(R.string.updReady, "version" to v)
                 ApkUpdates.Stage.FAILED -> getString(now.failed)
-                null -> text(R.string.liteOfferCard, "host" to lite)
+                null -> text(R.string.liteOfferCard, "host" to lite).let { c -> SiteWhy.line(this, lite, lite)?.let { "$it\n\n$c" } ?: c }
             }
             val busy = now?.stage == ApkUpdates.Stage.DOWNLOADING || now?.stage == ApkUpdates.Stage.WAITING
             findViewById<View>(R.id.liteOfferGet).visibility = if (busy) View.GONE else View.VISIBLE
@@ -1196,8 +1200,8 @@ open class MainActivity : Activity() {
     /* What lies over the map: the countries' names keep clear of it. */
     private fun overMap() {
         homeMap.over = listOfNotNull<View>(
-            findViewById(R.id.statusCard), findViewById(R.id.homeCard), findViewById(R.id.homeChips), findViewById(R.id.notice), findViewById(R.id.update),
-            findViewById(R.id.support), findViewById(R.id.helpCard), findViewById(R.id.storeCard), findViewById(R.id.bottomHost),
+            findViewById(R.id.statusCard), findViewById(R.id.homeCard), findViewById(R.id.homeChips), findViewById(R.id.notice), findViewById(R.id.torAskCard),
+            findViewById(R.id.liteOfferCard), findViewById(R.id.update), findViewById(R.id.support), findViewById(R.id.helpCard), findViewById(R.id.storeCard), findViewById(R.id.bottomHost),
             homePlace, status, detail, toggle, strip, sites,
         )
     }

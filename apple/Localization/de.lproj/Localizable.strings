@@ -33,6 +33,7 @@
 "appleVpnRevoked" = "Das System hat den Schutz beendet, meist weil eine andere VPN-App eingeschaltet wurde.";
 "autoRowDesc" = "Der Weg, der für jede Seite funktioniert";
 "autoRowTitle" = "Automatisch";
+"blockedNoticeTitle" = "{host} ließ sich mit keiner Methode öffnen";
 "bypassed" = "Umgangen";
 "connections" = "Verbindungen";
 "connsAllow" = "Zulassen";
@@ -311,9 +312,13 @@
 "upload" = "Gesendet";
 "uptime" = "Laufzeit";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Schutz: Download- und Upload-Tempo live.\nFlüssiges Glas ist jetzt für alle das Standard-Aussehen. Lieber schlicht? In den Einstellungen ausschalten, dann bleibt es aus.";
-"whatsNewMac" = "Schutz: Download- und Upload-Tempo live.\nTor: mehr Brücken zum Probieren, aus drei Listen, die sich selbst erneuern. Shroudly prüft, welche in deinem Netz antworten, und probiert diese zuerst.\nFlüssiges Glas ist jetzt für alle das Standard-Aussehen. Lieber schlicht? In den Einstellungen ausschalten, dann bleibt es aus.";
+"whatsNewApple" = "Bleibt eine Seite zu, sagt Shroudly jetzt warum, wenn es bekannt ist: in deinem Land gesperrt und seit wann, oder für alle gestört.\nHinweise und Update-Felder sehen neu aus und passen jetzt zum Rest der App.";
+"whatsNewMac" = "Bleibt eine Seite zu, sagt Shroudly jetzt warum, wenn es bekannt ist: in deinem Land gesperrt und seit wann, oder für alle gestört.\nWird das Internet in deinem Land gekappt, sagt Shroudly es dir und schlägt vor, Tor einzuschalten, solange es noch starten kann.\nHinweise und Update-Felder sehen neu aus und passen jetzt zum Rest der App.";
 "whatsNewOk" = "Verstanden";
 "whatsNewTitle" = "Neu in {version}";
+"whyBlocked" = "{host} ist in deinem Land gesperrt.";
+"whyBlockedSince" = "{host} ist in deinem Land seit dem {date} gesperrt.";
+"whyDown" = "{host} meldet gerade selbst eine Störung. Wenn es nicht öffnet, liegt es nicht an deiner Verbindung: Versuche es später noch einmal.";
+"whyNet" = "Das Internet in deinem Land wird gerade gekappt oder gedrosselt. Schalte den letzten Ausweg (Tor) jetzt in den Einstellungen ein: Später lässt er sich vielleicht nicht mehr starten.";
 "youAreIn" = "Du bist hier";
 "yourOwnIp" = "Deine eigene Adresse";

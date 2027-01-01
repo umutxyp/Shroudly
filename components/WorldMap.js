@@ -292,7 +292,7 @@ export default function WorldMap({ home, place = null, to, tone = 'off', zoom = 
  * its own that the compositor moves.
  */
 const REST_MS = 140; const HEAT_MS = 160; const NAMES_MS = 100;
-const OVER = '[data-map-over], .rail, .sites-panel, .pp-strip, .pm-top, .pm-card, .pm-notices, .chip-modes, .nav-capsule';
+const OVER = '[data-map-over], .rail, .sites-panel, .pp-strip, .pm-top, .pm-card, .pm-notices, .notice, .chip-modes, .nav-capsule';
 
 class Painter {
   constructor() {

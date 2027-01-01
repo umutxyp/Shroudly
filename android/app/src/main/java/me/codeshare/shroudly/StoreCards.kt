@@ -121,6 +121,7 @@ object StoreCards {
     fun look(ctx: Context, port: Int, auth: SocksAuth?) {
         Stores.refreshIfDue(ctx, port, auth)
         RemoteConfig.refreshIfDue(ctx, port, auth)
+        SiteWhy.refreshIfDue(ctx)
         val now = System.currentTimeMillis()
         if (promptedThisRun || !windowIdle(Usage.windowSeenAt(ctx), now)) return
         val working = Protection.state == Protection.State.ON && Protection.troubleRes == 0

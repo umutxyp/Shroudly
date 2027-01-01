@@ -17,7 +17,19 @@ final class CustomDnsTests: XCTestCase {
         XCTAssertEqual(CustomDns.parse("tcp", "https://x.example").error, "url")
     }
 
+    /* These ask real servers, and the machine the tests run on is now and then
+     * cut off for a few seconds: no answer in time is asked again, twice. Any
+     * other error, and a wrong answer, fails at once. */
     private func ask(_ kind: String, _ text: String, engine: EngineHTTPS.Path? = nil) async throws -> [String] {
+        for _ in 0..<2 {
+            do { return try await askOnce(kind, text, engine: engine) } catch let e as URLError where e.code == .timedOut || e.code == .cannotFindHost {
+                try await Task.sleep(nanoseconds: 3_000_000_000)
+            }
+        }
+        return try await askOnce(kind, text, engine: engine)
+    }
+
+    private func askOnce(_ kind: String, _ text: String, engine: EngineHTTPS.Path?) async throws -> [String] {
         let spec = try XCTUnwrap(CustomDns.parse(kind, text).spec)
         let c = CustomDnsClient(spec, bootstrap: { name in
             // As the tunnel does: the server's own name through a resolver by address.

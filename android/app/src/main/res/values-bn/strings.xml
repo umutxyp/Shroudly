@@ -439,9 +439,13 @@
     <string name="upload">আপলোড</string>
     <string name="uptime">চালু থাকার সময়</string>
     <string name="versionLabel">সংস্করণ {version}</string>
-    <string name="whatsNewAndroid">সুরক্ষা: ডাউনলোড ও আপলোডের লাইভ গতি।\nTor: চেষ্টা করার জন্য আরও ব্রিজ, নিজে নিজে নবায়ন হওয়া তিনটি তালিকা থেকে। আপনার নেটওয়ার্কে কোনগুলো সাড়া দেয় তা Shroudly দেখে নেয় এবং আগে সেগুলো চেষ্টা করে।\nলিকুইড গ্লাস এখন সবার শুরুর চেহারা। সাধারণটি পছন্দ? সেটিংসে বন্ধ করুন, বন্ধই থাকবে।</string>
+    <string name="whatsNewAndroid">কোনো সাইট না খুললে Shroudly এখন জানা থাকলে কারণ বলে: আপনার দেশে কবে থেকে ব্লক, নাকি সবার জন্যই বন্ধ।\nআপনার দেশে ইন্টারনেট বন্ধ করা হলে Shroudly তা জানায় এবং Tor চালু হতে পারা অবস্থাতেই সেটি চালু করার পরামর্শ দেয়।\nব্যাটারি বাঁচাতে ফোন বারবার Shroudly বন্ধ করলে অ্যাপ এখন সব ব্র্যান্ডেই দেখায় কীভাবে তা ঠেকাবেন।\nবিজ্ঞপ্তি ও আপডেটের বাক্সের নতুন চেহারা, যা অ্যাপের বাকি অংশের সঙ্গে মেলে।</string>
     <string name="whatsNewOk">বুঝেছি</string>
     <string name="whatsNewTitle">{version}-এ নতুন যা আছে</string>
+    <string name="whyBlocked">{host} আপনার দেশে ব্লক করা আছে।</string>
+    <string name="whyBlockedSince">{host} আপনার দেশে {date} থেকে ব্লক করা আছে।</string>
+    <string name="whyDown">{host}-এর নিজের দিকেই এখন সমস্যা চলছে। না খুললে দোষ আপনার সংযোগের নয়: একটু পরে আবার চেষ্টা করুন।</string>
+    <string name="whyNet">আপনার দেশে এখন ইন্টারনেট বন্ধ বা ধীর করা হচ্ছে। সেটিংসে শেষ পথটি (Tor) এখনই চালু করে রাখুন: পরে এটি আর চালু নাও হতে পারে।</string>
     <string name="youAreIn">আপনি এখানে</string>
     <string name="yourOwnIp">আপনার নিজের ঠিকানা</string>
 </resources>

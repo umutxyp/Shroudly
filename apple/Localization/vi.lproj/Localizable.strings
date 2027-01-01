@@ -33,6 +33,7 @@
 "appleVpnRevoked" = "Hệ thống đã tắt bảo vệ, thường là vì một ứng dụng VPN khác vừa được bật.";
 "autoRowDesc" = "Cách hoạt động được cho từng trang";
 "autoRowTitle" = "Tự động";
+"blockedNoticeTitle" = "Không thể mở {host} bằng bất kỳ cách nào";
 "bypassed" = "Đã vượt chặn";
 "connections" = "Kết nối";
 "connsAllow" = "Cho phép";
@@ -311,9 +312,13 @@
 "upload" = "Tải lên";
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
-"whatsNewApple" = "Bảo vệ: tốc độ tải xuống và tải lên trực tiếp.\nHiệu ứng kính nay là giao diện ban đầu cho mọi người. Thích kiểu đơn giản hơn? Tắt trong Cài đặt, nó sẽ giữ nguyên.";
-"whatsNewMac" = "Bảo vệ: tốc độ tải xuống và tải lên trực tiếp.\nTor: nhiều cầu nối hơn để thử, từ ba danh sách tự làm mới. Shroudly kiểm tra cầu nào phản hồi trên mạng của bạn và thử những cầu đó trước.\nHiệu ứng kính nay là giao diện ban đầu cho mọi người. Thích kiểu đơn giản hơn? Tắt trong Cài đặt, nó sẽ giữ nguyên.";
+"whatsNewApple" = "Khi một trang không mở được, Shroudly giờ cho biết lý do nếu đã rõ: bị chặn ở nước bạn từ khi nào, hay đang sập với tất cả mọi người.\nThông báo và hộp cập nhật có giao diện mới, đồng bộ với phần còn lại của ứng dụng.";
+"whatsNewMac" = "Khi một trang không mở được, Shroudly giờ cho biết lý do nếu đã rõ: bị chặn ở nước bạn từ khi nào, hay đang sập với tất cả mọi người.\nNếu Internet ở nước bạn đang bị cắt, Shroudly báo cho bạn và gợi ý bật Tor khi nó vẫn còn khởi động được.\nThông báo và hộp cập nhật có giao diện mới, đồng bộ với phần còn lại của ứng dụng.";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";
+"whyBlocked" = "{host} bị chặn ở nước bạn.";
+"whyBlockedSince" = "{host} bị chặn ở nước bạn từ {date}.";
+"whyDown" = "{host} đang gặp sự cố từ phía họ. Nếu không mở được thì không phải do kết nối của bạn: hãy thử lại sau.";
+"whyNet" = "Internet ở nước bạn đang bị cắt hoặc bóp băng thông. Hãy bật lối thoát cuối cùng (Tor) trong Cài đặt ngay bây giờ: sau này có thể nó không khởi động được nữa.";
 "youAreIn" = "Bạn ở đây";
 "yourOwnIp" = "Địa chỉ của bạn";

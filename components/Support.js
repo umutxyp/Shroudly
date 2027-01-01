@@ -6,6 +6,7 @@ import { HeartIcon } from './icons';
 import { BrandIcon } from './brands';
 import { PAYPAL_QR, PAYPAL_URL, canPayFrom } from './donate';
 import { setUiPref } from './uiPrefs';
+import { NoticeActions, NoticeCard, noticeBtn } from './Notice';
 
 const DAY = 24 * 60 * 60 * 1000;
 const FIRST_KEY = 'shroudly_support_first';
@@ -102,20 +103,11 @@ export function SupportBanner({ show, support, onOpen }) {
   if (!show || !support.due || !support.canPay) return null;
   const { rest } = support;
   return (
-    <div role="note" className="no-drag mx-4 mb-3 rounded-[var(--radius-sm)] border py-2 pe-2 ps-3 sm:mx-5"
-         style={{ background: 'var(--surface)', borderColor: 'var(--line)' }}>
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-        <HeartIcon className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
-        <span className="min-w-[14rem] flex-1 text-[12.5px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>
-          {t('supportBanner')}
-        </span>
-        <span className="ms-auto flex shrink-0 items-center gap-1.5">
-          <button type="button" onClick={() => { rest(); onOpen?.(); }}
-                  className="btn btn-primary rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold">{t('supportBannerOpen')}</button>
-          <button type="button" onClick={rest}
-                  className="btn btn-ghost rounded-[8px] px-3 py-1.5 text-[12.5px] font-medium">{t('supportBannerLater')}</button>
-        </span>
-      </div>
-    </div>
+    <NoticeCard role="note" Icon={HeartIcon} body={t('supportBanner')}>
+      <NoticeActions>
+        <button type="button" onClick={() => { rest(); onOpen?.(); }} className={noticeBtn()}>{t('supportBannerOpen')}</button>
+        <button type="button" onClick={rest} className={noticeBtn(false)}>{t('supportBannerLater')}</button>
+      </NoticeActions>
+    </NoticeCard>
   );
 }

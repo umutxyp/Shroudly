@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { AlertTriangleIcon, HandHeartIcon } from './icons';
 import { accept, begin, isDue, refuse } from './helpNudge';
+import { NoticeActions, NoticeCard, noticeBtn } from './Notice';
 
 /* Whether the card below is due (helpNudge.js), and what its buttons do.
  * Nothing to ask while the help is on already, nor until the settings and
@@ -69,38 +70,23 @@ export function HelpBanner({ show, help }) {
   const [busy, setBusy] = useState(false);
   if (!show || !(help.due || help.after)) return null;
   const path = [t('navSettings'), t('tabSharing'), t('snowflake')].join(isRTL ? ' ← ' : ' → ');
+  if (help.after) {
+    return (
+      <NoticeCard role="note" data-testid="help-banner" tone={help.after.thanks ? 'accent' : 'warn'} Icon={help.after.thanks ? HandHeartIcon : AlertTriangleIcon}
+                  body={<p role="status" className="notice-body notice-lone wrap-anywhere">{help.after.thanks ? t('helpNudgeThanks', { path }) : t('snowflakeFailed', { error: help.after.error || '?' })}</p>}>
+        <NoticeActions>
+          <button type="button" onClick={help.close} className={noticeBtn(false)}>{t('whatsNewOk')}</button>
+        </NoticeActions>
+      </NoticeCard>
+    );
+  }
   return (
-    <div role="note" data-testid="help-banner" className="no-drag mx-4 mb-3 rounded-[var(--radius-sm)] border py-2.5 pe-2 ps-3 sm:mx-5"
-         style={{ background: 'var(--surface)', borderColor: 'var(--line)' }}>
-      {help.after ? (
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-          {help.after.thanks
-            ? <HandHeartIcon className="h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
-            : <AlertTriangleIcon className="h-4 w-4 shrink-0" style={{ color: 'var(--warn)' }} />}
-          <span role="status" className="min-w-[14rem] flex-1 text-[12.5px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>
-            {help.after.thanks ? t('helpNudgeThanks', { path }) : t('snowflakeFailed', { error: help.after.error || '?' })}
-          </span>
-          <button type="button" onClick={help.close}
-                  className="btn btn-ghost ms-auto shrink-0 rounded-[8px] px-3 py-1.5 text-[12.5px] font-medium">{t('whatsNewOk')}</button>
-        </div>
-      ) : (
-        <>
-          <div className="flex items-start gap-2.5">
-            <HandHeartIcon className="mt-[1px] h-4 w-4 shrink-0" style={{ color: 'var(--accent)' }} />
-            <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-semibold leading-snug wrap-anywhere" style={{ color: 'var(--text)' }}>{t('helpNudgeTitle')}</p>
-              <p className="mt-0.5 text-[12.5px] leading-snug wrap-anywhere" style={{ color: 'var(--text-dim)' }}>{t('helpNudgeBody')}</p>
-            </div>
-          </div>
-          <div className="mt-2 flex flex-wrap items-center justify-end gap-1.5">
-            <button type="button" disabled={busy}
-                    onClick={async () => { setBusy(true); await help.yes(); setBusy(false); }}
-                    className="btn btn-primary rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold">{t('helpNudgeYes')}</button>
-            <button type="button" disabled={busy} onClick={help.no}
-                    className="btn btn-ghost rounded-[8px] px-3 py-1.5 text-[12.5px] font-medium">{t('supportBannerLater')}</button>
-          </div>
-        </>
-      )}
-    </div>
+    <NoticeCard role="note" data-testid="help-banner" Icon={HandHeartIcon} title={t('helpNudgeTitle')}
+                body={<p className="notice-body wrap-anywhere">{t('helpNudgeBody')}</p>}>
+      <NoticeActions>
+        <button type="button" disabled={busy} onClick={async () => { setBusy(true); await help.yes(); setBusy(false); }} className={noticeBtn()}>{t('helpNudgeYes')}</button>
+        <button type="button" disabled={busy} onClick={help.no} className={noticeBtn(false)}>{t('supportBannerLater')}</button>
+      </NoticeActions>
+    </NoticeCard>
   );
 }

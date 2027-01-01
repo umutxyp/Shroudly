@@ -53,7 +53,7 @@ function variants(platform = process.platform) {
   if (platform === 'win32') {
     const roaming = process.env.APPDATA || path.join(home, 'AppData', 'Roaming');
     const local = process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local');
-    return builds.map((b) => ({ ...b, settingsDir: path.join(roaming, b.dir), updateExe: path.join(local, b.local, 'Update.exe') }));
+    return builds.map((b) => ({ ...b, settingsDir: path.join(roaming, b.dir), updateExe: path.join(local, b.local, 'Update.exe'), launcher: path.join(local, b.local, b.exe) }));
   }
   const cfg = process.env.XDG_CONFIG_HOME || path.join(home, '.config');
   return [
@@ -67,6 +67,26 @@ function variants(platform = process.platform) {
 }
 
 function settingsFile(v) { return path.join(v.settingsDir, 'settings.json'); }
+
+/* Since December 2026 a Discord holds two clients: the one before (folders
+ * app-*) and Phoenix, Discord's own rewrite in Rust (phoenix-*), one of which
+ * the user picks in Discord's settings. Its launcher, beside Update.exe on
+ * Windows, keeps the choice in launcher_settings.toml and starts that one;
+ * Update.exe knows the older client only. Both are called Discord.exe, and
+ * both take the system proxy, Phoenix too: measured on Windows with Phoenix
+ * 2.0.102170, every connection of one started while the PAC is there goes
+ * through it, and it never reads HTTPS_PROXY.
+ * 'phoenix', 'app', or null where there is no choice yet. */
+function client(v, fsx = fs) {
+  for (const dir of [v.launcher && path.dirname(v.launcher), v.settingsDir]) {
+    if (!dir) continue;
+    let text = '';
+    try { text = fsx.readFileSync(path.join(dir, 'launcher_settings.toml'), 'utf8'); } catch { continue; }
+    const m = /^[ \t]*["']?distribution["']?[ \t]*=[ \t]*["'](\w+)["']/m.exec(text.split(/^[ \t]*\[/m)[0]);
+    if (m) return m[1].toLowerCase();
+  }
+  return null;
+}
 
 /* Discord builds that have run on this machine, on any system: each creates
  * its folder on first launch. On macOS the folder may be unreadable until the
@@ -89,7 +109,7 @@ function installed() {
  * out. A Discord stuck on its "Starting" screen says there why; Shroudly's
  * own log cannot. null when there is none. */
 function logTail(v, lines = 15, now = Date.now()) {
-  const dirs = [v.settingsDir, path.join(v.settingsDir, 'logs')];
+  const dirs = [v.settingsDir, path.join(v.settingsDir, 'logs'), path.join(v.settingsDir, 'phoenix', 'logs')];
   if (v.updateExe) dirs.push(path.dirname(v.updateExe));
   let best = null;
   for (const d of dirs) {
@@ -334,6 +354,16 @@ function watchSince({ needsRestart, changedAt, startCheckAt, now }) {
   return null;
 }
 
+/* How long a Discord without a connection to Shroudly is left to come through
+ * by itself. Phoenix looks at the system proxy again while it runs: one that
+ * was open and blocked came through 9 s (Windows) and 19 s (macOS) after the
+ * PAC was set, measured with 2.0.102170; a restart then only takes the window
+ * away from somebody. The client before sits in its updater for good. */
+const PHOENIX_WAIT_MS = 2 * 60 * 1000;
+function leftAlone(v, since, now = Date.now(), fsx = fs) {
+  return now - since < PHOENIX_WAIT_MS && client(v, fsx) === 'phoenix';
+}
+
 /* Whether any Discord build here is running (Linux included). */
 async function anyRunning() {
   for (const v of present()) if (await isRunning(v)) return true;
@@ -378,14 +408,33 @@ async function waitGone(v, ms) {
   return false;
 }
 
-function detached(cmd, args) {
-  try { spawn(cmd, args, { detached: true, stdio: 'ignore', windowsHide: true }).unref(); return true; } catch { return false; }
+/* A launcher that starts nothing (damaged, a leftover): seen by no Discord
+ * running after this long. */
+const LAUNCH_WAIT_MS = 15000;
+async function waitHere(v, ms) {
+  const end = Date.now() + ms;
+  // (The launcher goes by Discord's name too: not taken for it at once.)
+  await new Promise((r) => setTimeout(r, Math.min(3000, ms)));
+  while (!(await isRunning(v))) {
+    if (Date.now() >= end) return false;
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  return true;
+}
+
+function detached(cmd, args, opts = {}) {
+  try {
+    const c = spawn(cmd, args, { detached: true, stdio: 'ignore', windowsHide: true, ...opts });
+    c.on('error', () => {});   // not allowed to start: said by no Discord coming up
+    c.unref();
+    return true;
+  } catch { return false; }
 }
 
 /* Quit this Discord build and start it again, so it reads its settings anew. */
 /* `between`: run once Discord is gone and before it starts again (its
  * files are free then). */
-async function restart(v, between = null) {
+async function restart(v, between = null, wait = LAUNCH_WAIT_MS) {
   const gap = async () => { if (between) { try { await between(); } catch {} } };
   if (process.platform === 'darwin') {
     // SIGTERM is a normal quit for Electron apps. (Asking through AppleScript
@@ -393,7 +442,10 @@ async function restart(v, between = null) {
     await run('pkill', ['-x', v.proc]);
     if (!(await waitGone(v, 8000))) { await run('pkill', ['-9', '-x', v.proc]); await waitGone(v, 3000); }
     await gap();
-    return detached('open', ['-a', v.app]);
+    // The app the user opens, by its place: Phoenix's own copy in Discord's
+    // settings folder has the same name.
+    const own = ['/Applications', path.join(os.homedir(), 'Applications')].map((d) => path.join(d, `${v.app}.app`)).find((p) => fs.existsSync(p));
+    return detached('open', own ? [own] : ['-a', v.app]);
   }
   if (process.platform === 'win32') {
     // This user's Discord only; with none of theirs running, nothing is
@@ -403,6 +455,13 @@ async function restart(v, between = null) {
     await run('taskkill', ['/T', '/F', ...mine.flatMap((p) => ['/PID', String(p)])]);
     await waitGone(v, 5000);
     await gap();
+    // Discord's launcher starts the client the user picked. Update.exe, the
+    // only way until 2.7.26, always started the older one: somebody on
+    // Phoenix got the other Discord back each time.
+    // (Not hidden: what it starts would take that for its own window.)
+    if (fs.existsSync(v.launcher) && detached(v.launcher, [], { windowsHide: false, cwd: path.dirname(v.launcher) })) {
+      if (!fs.existsSync(v.updateExe) || await waitHere(v, wait)) return true;
+    }
     return fs.existsSync(v.updateExe) ? detached(v.updateExe, ['--processStart', v.exe]) : false;
   }
   if (v.id === 'flatpak') await run('flatpak', ['kill', 'com.discordapp.Discord']);
@@ -438,5 +497,5 @@ function setDroverAside(d, backupDir, fsx = fs) {
   return moved;
 }
 
-module.exports = { logTail, sessionPids, KEY, endpointUrl, variants, present, installed, settingsFile, patchSync, writeSettings, hasOurs, hasOursIn, isRunning, anyRunning, pids, restart, healNote,
+module.exports = { client, leftAlone, PHOENIX_WAIT_MS, logTail, sessionPids, KEY, endpointUrl, variants, present, installed, settingsFile, patchSync, writeSettings, hasOurs, hasOursIn, isRunning, anyRunning, pids, restart, healNote,
   startedAt, oldestStart, etimeSeconds, readWithoutLine, watchSince, START_CHECK_MS, drover, proxyHostPort, byAppVersion, setDroverAside };

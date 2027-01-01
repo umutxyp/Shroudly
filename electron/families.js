@@ -17,7 +17,8 @@ const CAPTCHA = ['hcaptcha.com', 'arkoselabs.com', 'funcaptcha.com', 'recaptcha.
 
 const FAMILIES = {
   roblox: ['roblox.com', 'rbxcdn.com', 'rbxinfra.net', 'rbx.com', 'rblx.org', 'blox.com', 'rbxcdn.net', 'robloxcdn.com',
-    'simulprod.com', 'withpersona.com', 'rbxtrk.com', 'robloxlabs.com', 'guilded.gg'],
+    'simulprod.com', 'withpersona.com', 'rbxtrk.com', 'robloxlabs.com', 'guilded.gg',
+    'rblx.com', 'rblx.co', 'rbxlabs.com'],
   discord: ['discord.com', 'discord.gg', 'discordapp.com', 'discordapp.net', 'discord.media', 'discordsays.com', 'discord.co',
     'discord.app', 'dis.gd', 'discord.new', 'discord.gift', 'discord.gifts', 'discordstatus.com', 'discord.tools',
     'discordcdn.com', 'discord.store', 'discord.dev', 'discord.design', 'discordmerch.com', 'discordactivities.com',

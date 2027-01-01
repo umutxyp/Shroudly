@@ -15,6 +15,9 @@ struct ContentView: View {
     @AppStorage(Report.faultKey) private var reportFaultAt: Double = 0
     @State private var showNotice = false
     @StateObject private var watch = NetworkWatch()
+    @ObservedObject private var why = SiteWhyStore.shared
+    /* The site whose card was closed (shutLine). */
+    @State private var shutClosed: String?
     @Environment(\.layoutDirection) private var direction
     @Environment(\.openURL) private var openURL
     // The card asking whether the user would like to help (HelpNudge).
@@ -110,6 +113,20 @@ struct ContentView: View {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
         }
+        // Why sites stay shut (SiteWhy): looked at now and then, and, for the
+        // site a card is about, a newer file first.
+        .task(id: controller.phase == .on && scenePhase == .active) {
+            guard controller.phase == .on, scenePhase == .active else { return }
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            while !Task.isCancelled {
+                await why.refresh()
+                try? await Task.sleep(nanoseconds: 1800 * 1_000_000_000)
+            }
+        }
+        .task(id: "\(controller.torAskHost) \(controller.shut ?? "")") {
+            guard controller.phase == .on, controller.torAsk != nil || controller.shut != nil else { return }
+            await why.refresh(older: SiteWhy.stale)
+        }
         .task(id: RatingPrompt.Moment(phase: controller.phase, active: scenePhase == .active)) {
             #if !os(tvOS)
             await RatingPrompt.maybeAsk(controller: controller, active: scenePhase == .active) { requestReview() }
@@ -200,6 +217,17 @@ struct ContentView: View {
         }
     }
 
+    /* Tor could be had here (the Mac) and is turned off. */
+    private var torOff: Bool {
+        #if os(macOS)
+        guard phase == .on else { return false }
+        let s = SettingsStore().load()
+        return !s.torLastResort && s.ownServer.isEmpty
+        #else
+        return false
+        #endif
+    }
+
     /* The two that come with the remote settings; true when one is shown. */
     @discardableResult private func look() async -> Bool {
         if let v = await StoreUpdateCheck.required() {
@@ -208,7 +236,7 @@ struct ContentView: View {
         }
         // It may be used after all.
         if case .required = says { says = nil }
-        guard says == nil, noticeSeen, !showNotice, let n = RemoteConfig.notice() else { return false }
+        guard says == nil, noticeSeen, !showNotice, let n = RemoteConfig.notice() ?? why.notice(torOff: torOff) else { return false }
         says = .note(n)
         return true
     }
@@ -977,35 +1005,50 @@ struct ContentView: View {
     private static let previewStats = EngineStats(["conns_active": 14, "conns_total": 386, "desync": 212, "blocked": 37, "bytes_down": 248_000_000, "bytes_up": 19_400_000, "online": 1_204])
 
     private var hasCard: Bool {
-        phase == .on && (watch.ownServerDown != nil || watch.national != nil || controller.dnsAround || controller.torAsk != nil || (helpDue && controller.notice == nil && !Theme.isTV))
+        phase == .on && (watch.ownServerDown != nil || watch.national != nil || controller.dnsAround || controller.torAsk != nil || shutLine != nil || (helpDue && controller.notice == nil && !Theme.isTV))
+    }
+
+    /* Where there is no Tor: why the site no technique opened stays shut, when
+     * that is known, and only for the site's own name. */
+    private var shutLine: String? {
+        guard phase == .on, let h = controller.shut, h != shutClosed else { return nil }
+        return why.line(h, shown: h, own: true)
     }
 
     /* The one card under the status, when there is one. */
     @ViewBuilder private var card: some View {
         if phase == .on, let down = watch.ownServerDown {
-            Warning(title: tr("ownServerDown"),
+            NoticeCard(symbol: "exclamationmark.triangle", title: tr("ownServerDown"),
                     text: tr("ownServerDownBody", ["server": down.server, "why": OwnServer.whyText(down.why),
-                                                   "path": "\(tr("navSettings")) \(direction == .rightToLeft ? "←" : "→") \(tr("ownServer"))"]))
+                                                   "path": "\(tr("navSettings")) \(direction == .rightToLeft ? "←" : "→") \(tr("ownServer"))"]), warn: true)
         } else if phase == .on, let host = controller.torAsk {
             // A site needs Tor; asked here, never in a window of its own (issue #77).
-            TorAskCard(host: host.isEmpty ? "…" : host,
-                       yes: { Task { await controller.answerTor(true) } },
-                       no: { Task { await controller.answerTor(false) } })
+            let name = host.isEmpty ? "…" : host
+            NoticeCard(symbol: "network", title: tr("torAskTitle", ["host": name]), lead: why.line(controller.torAskHost, shown: host),
+                       text: tr("torAskCard", ["host": name]), actions: [
+                           Popup.Action(label: tr("torAskYes"), primary: true) { Task { await controller.answerTor(true) } },
+                           Popup.Action(label: tr("torAskNo")) { Task { await controller.answerTor(false) } },
+                       ])
         } else if phase == .on, controller.dnsAround {
             // A DNS profile or app answers apps' lookups before the tunnel.
-            Warning(title: tr("dnsAroundTitle"), text: tr("dnsAroundApple"))
+            NoticeCard(symbol: "exclamationmark.triangle", title: tr("dnsAroundTitle"), text: tr("dnsAroundApple"), warn: true)
         } else if phase == .on, watch.national != nil {
-            Warning(title: tr("nationalOnlyTitle"), text: tr("nationalOnlyBody"),
+            NoticeCard(symbol: "exclamationmark.triangle", title: tr("nationalOnlyTitle"), text: tr("nationalOnlyBody"), warn: true,
                     link: (tr("nationalOnlyHelp"), NationalNet.guideURL(language: Bundle.main.preferredLocalizations.first ?? "en")))
+        } else if let line = shutLine {
+            NoticeCard(symbol: "exclamationmark.triangle", title: tr("blockedNoticeTitle", ["host": controller.shut ?? ""]), text: line, warn: true, close: { shutClosed = controller.shut })
         } else if phase == .on, helpDue, controller.notice == nil, !Theme.isTV {
-            HelpCard(later: {
-                HelpNudge.refused()
-                helpDue = false
-            }, show: {
-                HelpNudge.accepted()
-                helpDue = false
-                openURL(HelpOthers.conduitURL(language: Bundle.main.preferredLocalizations.first ?? "en"))
-            })
+            NoticeCard(symbol: "person.2.wave.2", title: tr("helpNudgeTitle"), text: tr("helpNudgeBodyPhone"), actions: [
+                Popup.Action(label: tr("helpNudgeShow"), primary: true) {
+                    HelpNudge.accepted()
+                    helpDue = false
+                    openURL(HelpOthers.conduitURL(language: Bundle.main.preferredLocalizations.first ?? "en"))
+                },
+                Popup.Action(label: tr("supportBannerLater")) {
+                    HelpNudge.refused()
+                    helpDue = false
+                },
+            ])
         }
     }
 
@@ -1121,95 +1164,105 @@ private struct Bare: ViewModifier {
     }
 }
 
-/* A notice under the status: what is wrong, and where to read more. */
-private struct Warning: View {
+/* Everything Shroudly has to say on its page is this one card (the desktop's
+ * Notice.js, Android's style Notice): a pane like every other card, the icon
+ * in its square as the only colour, the words, and the buttons under them,
+ * beside each other where they fit and under each other where they do not. */
+private struct NoticeCard: View {
+    let symbol: String
     let title: String
+    /* Said first: why this card is here. */
+    var lead: String?
     let text: String
+    /* Something that needs a look: its icon in amber. */
+    var warn = false
     var link: (String, URL)?
+    var actions: [Popup.Action] = []
+    var close: (() -> Void)?
+
+    #if os(tvOS)
+    private static let tile: CGFloat = 56, pad: CGFloat = 26, gap: CGFloat = 20, radius: CGFloat = 28, lift: CGFloat = 9
+    #else
+    private static let tile: CGFloat = 32, pad: CGFloat = 14, gap: CGFloat = 12, radius: CGFloat = 18
+    /* Over and under the title: its first line beside the icon's middle. */
+    #if os(macOS)
+    private static let lift: CGFloat = 8
+    #else
+    private static let lift: CGFloat = 5.5
+    #endif
+    #endif
+
+    private var tint: Color { warn ? Theme.warn : Theme.accent }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Label(title, systemImage: "exclamationmark.triangle.fill")
-                .font(.callout.weight(.semibold))
-                .foregroundStyle(Theme.warn)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(text)
-                .font(.footnote)
-                .foregroundStyle(Theme.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-            if let link {
-                WebLink(url: link.1) { Text(link.0) }.font(.footnote.weight(.semibold))
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .panel(14)
-        .padding(.horizontal, 16)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/* Whether the user would like to help people in censored countries: said
- * plainly, with "Not now" and the way to the app made for it (Conduit). */
-private struct HelpCard: View {
-    let later: () -> Void
-    let show: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label(tr("helpNudgeTitle"), systemImage: "person.2.wave.2")
-                .font(.callout.weight(.semibold))
-                .foregroundStyle(Theme.text)
-            Text(tr("helpNudgeBodyPhone"))
-                .font(.footnote)
-                .foregroundStyle(Theme.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 12) {
-                Spacer()
-                Button(tr("supportBannerLater"), action: later)
+        HStack(alignment: .top, spacing: Self.gap) {
+            Image(systemName: symbol)
+                .font(.system(size: Self.tile * 0.47, weight: .medium))
+                .foregroundStyle(tint)
+                .frame(width: Self.tile, height: Self.tile)
+                .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: Self.tile * 0.29, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Self.gap * 0.25) {
+                Text(title)
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(Theme.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, Self.lift)
+                if let lead {
+                    Text(lead)
+                        .font(.footnote)
+                        .foregroundStyle(Theme.text)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(text)
+                    .font(.footnote)
                     .foregroundStyle(Theme.secondaryText)
-                Button(tr("helpNudgeShow"), action: show)
-                    .buttonStyle(.borderedProminent)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let link {
+                    WebLink(url: link.1) { Text(link.0) }
+                        .font(.footnote.weight(.semibold))
+                        .padding(.top, Self.gap * 0.35)
+                }
+                if !actions.isEmpty { buttons.padding(.top, Self.gap * 0.6) }
             }
-            .font(.footnote.weight(.semibold))
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .panel(14)
-        .padding(.horizontal, 16)
-    }
-}
-
-/* A site no technique opened can go through Tor, much more slowly: asked,
- * with "No" and "Use Tor" (issue #77). */
-private struct TorAskCard: View {
-    let host: String
-    let yes: () -> Void
-    let no: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label(tr("torAskTitle", ["host": host]), systemImage: "network")
-                .font(.callout.weight(.semibold))
-                .foregroundStyle(Theme.text)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(tr("torAskCard", ["host": host]))
-                .font(.footnote)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let close, !Theme.isTV {
+                Button(action: close) {
+                    Image(systemName: "xmark")
+                        .font(.footnote.weight(.semibold))
+                        .frame(width: Self.tile, height: Self.tile)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
                 .foregroundStyle(Theme.secondaryText)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 12) {
-                Spacer()
-                Button(tr("torAskNo"), action: no)
-                    .foregroundStyle(Theme.secondaryText)
-                Button(tr("torAskYes"), action: yes)
-                    .buttonStyle(.borderedProminent)
+                .accessibilityLabel(tr("noticeClose"))
             }
-            .font(.footnote.weight(.semibold))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .panel(14)
-        .padding(.horizontal, 16)
+        .padding(Self.pad)
+        .panel(Self.radius)
+        .accessibilityElement(children: close == nil && actions.isEmpty && link == nil ? .combine : .contain)
+    }
+
+    private var buttons: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Self.gap * 0.75) { ForEach(actions) { button($0) } }
+            VStack(alignment: .leading, spacing: Self.gap * 0.6) { ForEach(actions) { button($0) } }
+        }
+    }
+
+    @ViewBuilder private func button(_ a: Popup.Action) -> some View {
+        #if os(tvOS)
+        Button(a.label, action: a.run).font(.footnote.weight(.semibold))
+        #else
+        Button(action: a.run) {
+            Text(a.label)
+                .font(.footnote.weight(.semibold))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 36)
+        }
+        .buttonStyle(PowerButtonStyle(filled: a.primary))
+        #endif
     }
 }
 

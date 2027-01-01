@@ -439,9 +439,13 @@
     <string name="upload">الرفع</string>
     <string name="uptime">مدة التشغيل</string>
     <string name="versionLabel">الإصدار {version}</string>
-    <string name="whatsNewAndroid">الحماية: سرعة التنزيل والرفع مباشرةً.\nTor: جسور أكثر للتجربة، من ثلاث قوائم تتجدد تلقائيًا. يفحص Shroudly أيّها يستجيب على شبكتك ويجرّبه أولًا.\nالزجاج السائل هو الآن المظهر الذي يبدأ به الجميع. تفضّل المظهر البسيط؟ أوقفه من الإعدادات ويبقى متوقفًا.</string>
+    <string name="whatsNewAndroid">عندما لا يفتح موقع، يخبرك Shroudly الآن بالسبب إن كان معروفًا: محجوب في بلدك ومنذ متى، أو متعطل لدى الجميع.\nإذا كان الإنترنت يُقطع في بلدك، يخبرك Shroudly ويقترح تشغيل Tor ما دام قادرًا على البدء.\nإذا كان هاتفك يغلق Shroudly باستمرار لتوفير البطارية، يعرض التطبيق الآن كيف تمنع ذلك على أي علامة تجارية.\nللتنبيهات ومربعات التحديث مظهر جديد ينسجم مع بقية التطبيق.</string>
     <string name="whatsNewOk">حسنًا</string>
     <string name="whatsNewTitle">الجديد في {version}</string>
+    <string name="whyBlocked">‏{host} محجوب في بلدك.</string>
+    <string name="whyBlockedSince">‏{host} محجوب في بلدك منذ {date}.</string>
+    <string name="whyDown">يواجه {host} عطلًا من جهته الآن. إذا لم يفتح فالمشكلة ليست في اتصالك: حاول لاحقًا.</string>
+    <string name="whyNet">يجري الآن قطع الإنترنت أو إبطاؤه في بلدك. شغّل المخرج الأخير (Tor) من الإعدادات الآن: فقد لا يتمكن من العمل لاحقًا.</string>
     <string name="youAreIn">أنت هنا</string>
     <string name="yourOwnIp">عنوانك أنت</string>
 </resources>

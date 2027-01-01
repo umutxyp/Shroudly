@@ -69,7 +69,7 @@ object RemoteConfig {
     fun over(c: JSONObject, now: Long = System.currentTimeMillis()): Boolean =
         c.has("expires") && (parseTime(c.optString("expires")) ?: 0L) <= now
 
-    private fun parseTime(s: String): Long? = try {
+    internal fun parseTime(s: String): Long? = try {
         java.time.Instant.parse(s).toEpochMilli()
     } catch (_: Exception) { null }
 
@@ -226,8 +226,8 @@ object RemoteConfig {
     /* The notice for this phone, unless it was closed (the last 50 kept). */
     fun notice(ctx: Context): Notice? {
         val lang = ctx.resources.configuration.locales[0]?.toLanguageTag()
-        val n = notice(settings(ctx), lang) ?: return null
-        return if (closedNotices(ctx).contains(n.id)) null else n
+        val closed = closedNotices(ctx)
+        return notice(settings(ctx), lang)?.takeIf { it.id !in closed } ?: SiteWhy.notice(ctx)?.takeIf { it.id !in closed }
     }
     private fun closedNotices(ctx: Context): List<String> =
         (prefs(ctx).getString("noticeClosed", "") ?: "").split('\n').filter { it.isNotEmpty() }

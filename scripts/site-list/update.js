@@ -12,6 +12,8 @@
  *                  blocked is added; one that no country has blocked for 90
  *                  days is dropped again. A measured member of a family brings
  *                  nothing extra: the family is already listed whole.
+ *   news           blocks the daily watch read of (scripts/watch), for what
+ *                  is on none of those test lists: kept until it is lifted.
  *
  * A country whose data cannot be fetched changes nothing, and a run that would
  * shrink the list by more than half is refused: an outage at the source must
@@ -19,8 +21,10 @@
  *
  *   node scripts/site-list/update.js --out <dir> [--state <state.json>]
  *
- * Writes <dir>/sites.json (what the app downloads) and <dir>/state.json (when
- * each measured domain was last seen blocked, and where). Runs weekly in
+ * Writes <dir>/sites.json (what the app downloads), <dir>/state.json (when
+ * each measured domain was last seen blocked, and where) and
+ * <dir>/measured.json (by country, every name measured blocked this time,
+ * families' names included: what scripts/watch tells people from). Runs weekly in
  * .github/workflows/site-list.yml; the result is published on the site-list
  * branch.
  */
@@ -132,6 +136,13 @@ function isBlocked(r, rule) {
   return measured >= rule.minMeasured && (r.anomaly_count || 0) / measured >= rule.minAnomalyRate;
 }
 
+/* Measured enough, and open: no block confirmed in the whole window, and
+ * hardly an odd answer. Between this and isBlocked lies "not sure". */
+function isOpen(r, rule) {
+  const measured = (r.measurement_count || 0) - (r.failure_count || 0);
+  return !(r.confirmed_count || 0) && measured >= rule.minMeasured && (r.anomaly_count || 0) / measured <= rule.maxOpenRate;
+}
+
 /*
  * The decision itself, without the network.
  *   now        Date
@@ -139,8 +150,9 @@ function isBlocked(r, rule) {
  *   previous   previous sites.json domains, or null
  *   categories Map host -> Set of codes (Citizen Lab)
  *   ooni       { cc: rows[] | null }  null = could not be fetched
+ *   news       names the daily watch found blocked, still fresh
  */
-function build({ now, state, previous, categories, ooni, policy = POLICY, families = FAMILIES }) {
+function build({ now, state, previous, categories, ooni, news = [], policy = POLICY, families = FAMILIES }) {
   const excluded = makeExcluder(policy);
   const allowed = new Set(policy.allowedCategories);
   // A site filed under several categories is judged by the worst of them.
@@ -157,6 +169,10 @@ function build({ now, state, previous, categories, ooni, policy = POLICY, famili
   }
   const before = Object.keys(next.domains).length;
   const seen = new Set();
+  const measured = {};   // cc -> names, a family's own too
+  const opened = [];     // names whose last country opened them
+  const up = new Set();  // names open somewhere: not simply dead
+  const sure = new Set();   // "cc name" with a block page seen
 
   for (const [cc, rows] of Object.entries(ooni)) {
     if (!rows) continue;                       // unknown this week: change nothing
@@ -167,9 +183,19 @@ function build({ now, state, previous, categories, ooni, policy = POLICY, famili
       for (const k of Object.keys(a)) a[k] += r[k] || 0;
       byHost.set(h, a);
     }
+    measured[cc] = [];
     for (const [h, agg] of byHost) {
-      if (!isHostname(h) || excluded.policy(h) || excluded.infra(h) || underAny(h, fam)) continue;
-      if (!isBlocked(agg, policy.blocked)) continue;
+      if (!isHostname(h) || excluded.policy(h) || excluded.infra(h)) continue;
+      if (isOpen(agg, policy.blocked)) up.add(h);
+      if ((agg.confirmed_count || 0) >= policy.blocked.minConfirmed) sure.add(`${cc} ${h}`);
+      if (!isBlocked(agg, policy.blocked)) {
+        // The block is over here: the country is taken off the name, and the
+        // name goes when no country is left.
+        const was = next.domains[h];
+        if (was && was.cc.includes(cc) && isOpen(agg, policy.blocked)) { was.cc = was.cc.filter((c) => c !== cc); if (!was.cc.length) opened.push(h); }
+        continue;
+      }
+      if (underAny(h, fam)) { measured[cc].push(h); continue; }
       const cats = categories.get(h);
       if (!cats || ![...cats].some((c) => allowed.has(c)) || [...cats].some((c) => disallowed.has(c))) continue;
       const e = next.domains[h] || { first: iso, cc: [] };
@@ -177,10 +203,13 @@ function build({ now, state, previous, categories, ooni, policy = POLICY, famili
       if (!e.cc.includes(cc)) e.cc = [...e.cc, cc].sort();
       next.domains[h] = e;
       seen.add(h);
+      measured[cc].push(h);
     }
   }
 
-  // Not seen blocked anywhere for keepDays: dropped.
+  // Measured open wherever it was blocked: dropped now. Not seen blocked
+  // anywhere for keepDays (nobody measures it any more): dropped then.
+  for (const h of opened) if (!next.domains[h].cc.length) delete next.domains[h];
   const cutoff = now.getTime() - policy.keepDays * DAY;
   for (const [d, e] of Object.entries(next.domains)) {
     if (Date.parse(e.last) < cutoff || excluded.policy(d) || excluded.infra(d)) delete next.domains[d];
@@ -194,11 +223,11 @@ function build({ now, state, previous, categories, ooni, policy = POLICY, famili
     auto = auto.slice(0, Math.max(0, room));
   }
 
-  const all = new Set([...fam, ...auto].filter((d) => isHostname(d) && !isRegistry(d) && !excluded.policy(d) && !excluded.isInfra(d)));
+  const all = new Set([...fam, ...auto, ...news.map(normHost)].filter((d) => isHostname(d) && !isRegistry(d) && !excluded.policy(d) && !excluded.isInfra(d)));
   // A domain already covered by its parent adds nothing.
   const domains = [...all].filter((d) => { const p = underAny(d.slice(d.indexOf('.') + 1), all); return !p; }).sort();
 
-  // Measured names normally come and go a few at a time (90 days' grace). A
+  // Measured names normally come and go a few at a time. A
   // run that loses most of them at once is a fault somewhere: refuse it.
   // (Judged on the state, not on the published list, so a list inflated by
   // mistake cannot block every later run.)
@@ -212,6 +241,10 @@ function build({ now, state, previous, categories, ooni, policy = POLICY, famili
     added: domains.filter((d) => !prev.has(d)),
     removed: [...prev].filter((d) => !all.has(d)),
     measuredNow: seen.size,
+    // People are told "blocked in your country" from this: only where a block
+    // page was seen, or the site is open to some other country (a site that
+    // fails everywhere is dead, not blocked).
+    measured: Object.fromEntries(Object.entries(measured).map(([cc, l]) => [cc, l.filter((h) => sure.has(`${cc} ${h}`) || up.has(h)).sort()])),
   };
 }
 
@@ -257,6 +290,18 @@ async function fetchSources(now, policy = POLICY, log = console.log) {
 
 function readJson(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; } }
 
+/* The names of news.json ({ v, cc: { tr: { "a.com": { since, last } } } }).
+ * The watch itself drops what is lifted and what nobody has known of for
+ * long (scripts/watch/watch.js); this only refuses a file gone old with it. */
+const NEWS_KEEP = 180 * DAY;
+function newsNames(file, now) {
+  const out = new Set();
+  for (const names of Object.values((file && file.v === 1 && file.cc) || {})) {
+    for (const [d, e] of Object.entries(names || {})) if (isHostname(d) && Date.parse(e && e.last) >= now.getTime() - NEWS_KEEP) out.add(d);
+  }
+  return [...out].sort();
+}
+
 async function main() {
   const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
   const out = arg('--out');
@@ -266,8 +311,14 @@ async function main() {
   const now = new Date();
   const src = await fetchSources(now);
   if (Object.values(src.ooni).every((r) => r === null)) throw new Error('OONI unreachable for every country; nothing changed');
-  const r = build({ now, state: readJson(stateFile), previous: prevSites && prevSites.domains, ...src });
+  const news = newsNames(readJson(path.join(out, 'news.json')), now);
+  const r = build({ now, state: readJson(stateFile), previous: prevSites && prevSites.domains, news, ...src });
   fs.mkdirSync(out, { recursive: true });
+  // A country that gave no answer this time keeps what it last gave.
+  const had = readJson(path.join(out, 'measured.json'));
+  const at = now.toISOString().slice(0, 10);
+  const cc = { ...((had && had.cc) || {}), ...Object.fromEntries(Object.entries(r.measured).map(([c, names]) => [c, { at, names }])) };
+  fs.writeFileSync(path.join(out, 'measured.json'), `${JSON.stringify({ v: 1, cc }, null, 1)}\n`);
   fs.writeFileSync(path.join(out, 'sites.json'), `${JSON.stringify(r.sites, null, 1)}\n`);
   fs.writeFileSync(stateFile, `${JSON.stringify(r.state, null, 1)}\n`);
   console.log(`${r.sites.count} domains (${r.added.length} added, ${r.removed.length} removed; ${r.measuredNow} measured blocked this run)`);
@@ -277,4 +328,4 @@ async function main() {
 
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
 
-module.exports = { isRegistry, build, isBlocked, categoriesFrom, parseCsv, familyDomains, makeExcluder, normHost, isHostname };
+module.exports = { isRegistry, build, newsNames, underAny, isBlocked, categoriesFrom, parseCsv, familyDomains, makeExcluder, normHost, isHostname };

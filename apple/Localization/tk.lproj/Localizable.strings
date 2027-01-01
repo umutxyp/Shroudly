@@ -33,6 +33,7 @@
 "appleVpnRevoked" = "Gorag ulgam tarapyndan öçürildi, adatça başga VPN programmasy açylandygy sebäpli.";
 "autoRowDesc" = "Her sahypa üçin işleýän ýol";
 "autoRowTitle" = "Awtomatik";
+"blockedNoticeTitle" = "{host} hiç bir usul bilen açylmady";
 "bypassed" = "Aýlanyp geçilen";
 "connections" = "Birikmeler";
 "connsAllow" = "Rugsat ber";
@@ -311,9 +312,13 @@
 "upload" = "Iberiş";
 "uptime" = "Işlän wagty";
 "versionLabel" = "Wersiýa {version}";
-"whatsNewApple" = "Gorag: göçürip almak we ýüklemek tizligi göni wagtda.\nSuwuk aýna indi hemmelerde başlangyç görnüş. Ýönekeýini halaýarsyňyzmy? Sazlamalardan öçüriň, şeýle galar.";
-"whatsNewMac" = "Gorag: göçürip almak we ýüklemek tizligi göni wagtda.\nTor: synap görmek üçin has köp köpri, özi täzelenýän üç sanawdan. Shroudly toruňyzda haýsylarynyň jogap berýändigini barlap, ilki şolary synap görýär.\nSuwuk aýna indi hemmelerde başlangyç görnüş. Ýönekeýini halaýarsyňyzmy? Sazlamalardan öçüriň, şeýle galar.";
+"whatsNewApple" = "Saýt açylmasa, Shroudly indi belli bolsa sebäbini aýdýar: ýurduňyzda haçandan bäri petiklenen ýa-da hemmelerde işlemeýär.\nDuýduryşlar we täzeleme gutulary täze görnüşde, indi programmanyň galan bölegine gabat gelýär.";
+"whatsNewMac" = "Saýt açylmasa, Shroudly indi belli bolsa sebäbini aýdýar: ýurduňyzda haçandan bäri petiklenen ýa-da hemmelerde işlemeýär.\nÝurduňyzda internet kesilýän bolsa, Shroudly muny aýdýar we entek işe başlap bilýärkä Tor-y açmagy teklip edýär.\nDuýduryşlar we täzeleme gutulary täze görnüşde, indi programmanyň galan bölegine gabat gelýär.";
 "whatsNewOk" = "Düşnükli";
 "whatsNewTitle" = "{version} wersiýasynda täzelikler";
+"whyBlocked" = "{host} ýurduňyzda petiklenen.";
+"whyBlockedSince" = "{host} ýurduňyzda {date} senesinden bäri petiklenen.";
+"whyDown" = "{host} häzir öz tarapynda näsazlyk başdan geçirýär. Açylmasa, sebäp siziň birikmäňiz däl: soňrak täzeden synanyşyň.";
+"whyNet" = "Ýurduňyzda internet häzir kesilýär ýa-da haýalladylýar. Soňky ýoly (Tor) Sazlamalarda häzirden açyp goýuň: soň ol işe başlap bilmezligi mümkin.";
 "youAreIn" = "Siz şu ýerde";
 "yourOwnIp" = "Öz salgyňyz";

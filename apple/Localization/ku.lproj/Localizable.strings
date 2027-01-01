@@ -33,6 +33,7 @@
 "appleVpnRevoked" = "Parastin ji aliyê pergalê ve hate girtin, bi gelemperî ji ber ku sepaneke VPN ya din hate vekirin.";
 "autoRowDesc" = "Riya ku ji bo her malperê dixebite";
 "autoRowTitle" = "Otomatîk";
+"blockedNoticeTitle" = "{host} bi tu rêbazê venebû";
 "bypassed" = "Derbaskirî";
 "connections" = "Girêdan";
 "connsAllow" = "Destûr bide";
@@ -311,9 +312,13 @@
 "upload" = "Barkirin";
 "uptime" = "Dema xebatê";
 "versionLabel" = "Guherto {version}";
-"whatsNewApple" = "Parastin: leza daxistin û barkirinê ya zindî.\nCama herikbar êdî ji bo herkesî dîtina destpêkê ye. Ya sade xweştir e? Di Mîhengan de bigire, girtî dimîne.";
-"whatsNewMac" = "Parastin: leza daxistin û barkirinê ya zindî.\nTor: bêtir pir ji bo ceribandinê, ji sê lîsteyên ku xwe nû dikin. Shroudly dinihêre ka kîjan li ser tora te bersiv didin û pêşî wan diceribîne.\nCama herikbar êdî ji bo herkesî dîtina destpêkê ye. Ya sade xweştir e? Di Mîhengan de bigire, girtî dimîne.";
+"whatsNewApple" = "Dema malperek venebe, Shroudly niha sedemê dibêje, heke were zanîn: li welatê te ji kengî ve hatiye astengkirin, an ji bo her kesî ketiye.\nAgahdarî û qutiyên nûvekirinê xuyangeke nû heye ku li gorî sepanê ye.";
+"whatsNewMac" = "Dema malperek venebe, Shroudly niha sedemê dibêje, heke were zanîn: li welatê te ji kengî ve hatiye astengkirin, an ji bo her kesî ketiye.\nHeke înternet li welatê te tê birîn, Shroudly ji te re dibêje û pêşniyar dike ku Tor vekî heta ku hîn dikare dest pê bike.\nAgahdarî û qutiyên nûvekirinê xuyangeke nû heye ku li gorî sepanê ye.";
 "whatsNewOk" = "Baş e";
 "whatsNewTitle" = "Tiştên nû di {version} de";
+"whyBlocked" = "{host} li welatê te hatiye astengkirin.";
+"whyBlockedSince" = "{host} ji {date} ve li welatê te hatiye astengkirin.";
+"whyDown" = "Niha li aliyê {host} bi xwe pirsgirêkek heye. Heke venebe, sedem ne girêdana te ye: paşê dîsa biceribîne.";
+"whyNet" = "Niha înternet li welatê te tê birîn an hêdîkirin. Riya dawî (Tor) ji niha ve di Mîhengan de veke: dibe ku paşê êdî nikaribe dest pê bike.";
 "youAreIn" = "Tu li vir î";
 "yourOwnIp" = "Navnîşana te ya xwe";

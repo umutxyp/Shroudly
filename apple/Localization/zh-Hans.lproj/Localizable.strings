@@ -33,6 +33,7 @@
 "appleVpnRevoked" = "保护已被系统关闭，通常是因为开启了另一个 VPN 应用。";
 "autoRowDesc" = "对每个网站都有效的方式";
 "autoRowTitle" = "自动";
+"blockedNoticeTitle" = "{host} 用所有方法都打不开";
 "bypassed" = "已绕过";
 "connections" = "连接";
 "connsAllow" = "允许";
@@ -311,9 +312,13 @@
 "upload" = "上传";
 "uptime" = "运行时长";
 "versionLabel" = "版本 {version}";
-"whatsNewApple" = "保护：实时显示下载和上传速度。\n液态玻璃现在是所有人的初始外观。更喜欢简洁样式？在设置中关闭即可，并会保持关闭。";
-"whatsNewMac" = "保护：实时显示下载和上传速度。\nTor：可尝试的网桥更多，来自三个自动更新的列表。Shroudly 会检查哪些在你的网络上有响应，并先试用这些。\n液态玻璃现在是所有人的初始外观。更喜欢简洁样式？在设置中关闭即可，并会保持关闭。";
+"whatsNewApple" = "网站打不开时，Shroudly 现在会在已知的情况下告诉你原因：在你所在的国家从何时起被屏蔽，或是所有人都打不开。\n通知和更新提示框换了新外观，与应用其他部分保持一致。";
+"whatsNewMac" = "网站打不开时，Shroudly 现在会在已知的情况下告诉你原因：在你所在的国家从何时起被屏蔽，或是所有人都打不开。\n如果你所在国家的互联网正在被切断，Shroudly 会告诉你，并建议趁 Tor 还能启动时打开它。\n通知和更新提示框换了新外观，与应用其他部分保持一致。";
 "whatsNewOk" = "知道了";
 "whatsNewTitle" = "{version} 的新内容";
+"whyBlocked" = "{host} 在你所在的国家被屏蔽。";
+"whyBlockedSince" = "{host} 自 {date} 起在你所在的国家被屏蔽。";
+"whyDown" = "{host} 目前自身出现故障。如果打不开，不是你的网络问题，请稍后再试。";
+"whyNet" = "你所在国家的互联网目前正在被切断或限速。请现在就在设置中打开最后的出路（Tor）：之后它可能无法再启动。";
 "youAreIn" = "你在这里";
 "yourOwnIp" = "你自己的地址";

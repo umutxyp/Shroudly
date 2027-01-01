@@ -439,9 +439,13 @@
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Perlindungan: kelajuan muat turun dan muat naik secara langsung.\nTor: lebih banyak jambatan untuk dicuba, daripada tiga senarai yang memperbaharui sendiri. Shroudly menyemak yang mana memberi respons pada rangkaian anda dan mencubanya dahulu.\nKaca cecair kini rupa permulaan untuk semua. Lebih suka yang ringkas? Matikan dalam Tetapan, dan ia kekal mati.</string>
+    <string name="whatsNewAndroid">Apabila laman tidak terbuka, Shroudly kini memberitahu sebabnya jika diketahui: disekat di negara anda dan sejak bila, atau tergendala untuk semua orang.\nJika internet di negara anda sedang diputuskan, Shroudly memberitahu anda dan mencadangkan Tor dihidupkan sementara ia masih boleh dimulakan.\nJika telefon kerap menutup Shroudly untuk menjimatkan bateri, aplikasi kini menunjukkan cara menghalangnya pada setiap jenama.\nPemberitahuan dan kotak kemas kini mempunyai rupa baharu yang sepadan dengan bahagian lain aplikasi.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
+    <string name="whyBlocked">{host} disekat di negara anda.</string>
+    <string name="whyBlockedSince">{host} disekat di negara anda sejak {date}.</string>
+    <string name="whyDown">{host} sedang mengalami gangguan di pihaknya sendiri. Jika tidak terbuka, puncanya bukan sambungan anda: cuba lagi nanti.</string>
+    <string name="whyNet">Internet di negara anda sedang diputuskan atau diperlahankan. Hidupkan jalan keluar terakhir (Tor) dalam Tetapan sekarang: nanti ia mungkin tidak dapat dimulakan lagi.</string>
     <string name="youAreIn">Anda di sini</string>
     <string name="yourOwnIp">Alamat anda sendiri</string>
 </resources>

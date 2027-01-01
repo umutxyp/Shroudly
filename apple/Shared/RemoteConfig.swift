@@ -184,6 +184,7 @@ enum RemoteConfig {
         guard let n = notice(settings(), lang: lang) else { return nil }
         return closedNotices().contains(n.id) ? nil : n
     }
+    static func noticeClosed(_ id: String) -> Bool { closedNotices().contains(id) }
     private static func closedNotices() -> [String] { UserDefaults.standard.stringArray(forKey: "noticeClosed") ?? [] }
     static func closeNotice(_ id: String) {
         UserDefaults.standard.set(Array((closedNotices().filter { $0 != id } + [id]).suffix(50)), forKey: "noticeClosed")

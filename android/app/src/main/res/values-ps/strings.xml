@@ -439,9 +439,13 @@
     <string name="upload">اپلوډ</string>
     <string name="uptime">د کار موده</string>
     <string name="versionLabel">نسخه {version}</string>
-    <string name="whatsNewAndroid">ساتنه: د ډاونلوډ او اپلوډ ژوندی سرعت.\nTor: د ازمویلو لپاره ډېر پلونه، له درېو لړلیکونو چې پخپله نوي کېږي. Shroudly ګوري چې ستاسو په شبکه کې کوم یو ځواب ورکوي او لومړی همغه ازمايي.\nاوبلنه ښیښه اوس د ټولو لپاره لومړنۍ بڼه ده. ساده بڼه مو خوښه ده؟ په امستنو کې یې بنده کړئ، بنده پاتې کېږي.</string>
+    <string name="whatsNewAndroid">کله چې یوه سایټ نه خلاصېږي، Shroudly اوس، که معلوم وي، دلیل یې وایي: ستاسو په هېواد کې له کله راهیسې بند دی، یا د ټولو لپاره خراب دی.\nکه ستاسو په هېواد کې انټرنېټ پرې کېږي، Shroudly یې درته وایي او وړاندیز کوي چې Tor چالان کړئ، تر څو لا پیل کېدای شي.\nکه ستاسو تلیفون د بیټرۍ لپاره Shroudly بیا بیا بندوي، اپلیکیشن اوس په هر برانډ کې ښيي چې څنګه یې مخه ونیسئ.\nخبرتیاوې او د تازه کولو بکسونه نوې بڼه لري چې د اپ له نورو برخو سره سمون لري.</string>
     <string name="whatsNewOk">پوه شوم</string>
     <string name="whatsNewTitle">په {version} کې نوي څه</string>
+    <string name="whyBlocked">‏{host} ستاسو په هېواد کې بند دی.</string>
+    <string name="whyBlockedSince">‏{host} له {date} راهیسې ستاسو په هېواد کې بند دی.</string>
+    <string name="whyDown">‏{host} همدا اوس پخپله ستونزه لري. که نه خلاصېږي، ستونزه ستاسو د اتصال نه ده: وروسته بیا هڅه وکړئ.</string>
+    <string name="whyNet">ستاسو په هېواد کې همدا اوس انټرنېټ پرې کېږي یا ورو کېږي. وروستۍ لار (Tor) همدا اوس په تنظیماتو کې چالانه کړئ: وروسته ښايي نور پیل نه شي.</string>
     <string name="youAreIn">تاسو دلته یاست</string>
     <string name="yourOwnIp">ستاسو خپله پته</string>
 </resources>

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Something to notice: a card with the accent's wash and line (over the
-     map, so the card under the wash is a whole one). -->
-<drawable xmlns:android="http://schemas.android.com/apk/res/android"
-    class="me.codeshare.shroudly.CardDrawable"
-    android:color="?attr/accentSoft"
-    android:radius="14dp"
-    android:strokeColor="?attr/accentLine" />

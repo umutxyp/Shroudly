@@ -46,7 +46,7 @@ export default function Popup({ icon: Icon, title, actions = [], onClose = null,
   return createPortal(
     <div className="popup-over no-drag" role="dialog" aria-modal="true" aria-labelledby="popup-title" data-testid={testid}>
       <div className="tour-dim absolute inset-0" onClick={() => close.current?.()} />
-      <div ref={box} className="popup rise">
+      <div ref={box} className="popup pop-pane rise">
         <div className="popup-head">
           {Icon && <span className="popup-icon"><Icon className="h-5 w-5" /></span>}
           <h2 id="popup-title" className="popup-title wrap-anywhere">{title}</h2>

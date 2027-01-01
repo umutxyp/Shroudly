@@ -33,6 +33,7 @@
 "appleVpnRevoked" = "Himoya tizim tomonidan oʻchirildi, odatda boshqa VPN ilovasi yoqilgani uchun.";
 "autoRowDesc" = "Har bir sayt uchun ishlaydigan yoʻl";
 "autoRowTitle" = "Avtomatik";
+"blockedNoticeTitle" = "{host} hech qanday usul bilan ochilmadi";
 "bypassed" = "Chetlab oʻtilgan";
 "connections" = "Ulanishlar";
 "connsAllow" = "Ruxsat berish";
@@ -311,9 +312,13 @@
 "upload" = "Yuklash";
 "uptime" = "Ish vaqti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Himoya: yuklab olish va yuklash tezligi jonli.\nSuyuq shisha endi hammada boshlangʻich koʻrinish. Oddiysi yoqadimi? Sozlamalardan oʻchiring, shunday qoladi.";
-"whatsNewMac" = "Himoya: yuklab olish va yuklash tezligi jonli.\nTor: sinash uchun ko‘proq ko‘prik, o‘zi yangilanadigan uchta ro‘yxatdan. Shroudly tarmog‘ingizda qaysilari javob berishini tekshiradi va avval shularni sinaydi.\nSuyuq shisha endi hammada boshlangʻich koʻrinish. Oddiysi yoqadimi? Sozlamalardan oʻchiring, shunday qoladi.";
+"whatsNewApple" = "Sayt ochilmasa, Shroudly endi ma’lum bo‘lsa sababini aytadi: mamlakatingizda qachondan beri bloklangan yoki hammada ishlamayapti.\nBildirishnomalar va yangilanish oynalari yangi ko‘rinishda, endi ilovaning qolgan qismiga mos.";
+"whatsNewMac" = "Sayt ochilmasa, Shroudly endi ma’lum bo‘lsa sababini aytadi: mamlakatingizda qachondan beri bloklangan yoki hammada ishlamayapti.\nMamlakatingizda internet uzilayotgan bo‘lsa, Shroudly buni aytadi va hali ishga tusha olar ekan, Tor’ni yoqishni taklif qiladi.\nBildirishnomalar va yangilanish oynalari yangi ko‘rinishda, endi ilovaning qolgan qismiga mos.";
 "whatsNewOk" = "Tushunarli";
 "whatsNewTitle" = "{version} versiyasida yangiliklar";
+"whyBlocked" = "{host} mamlakatingizda bloklangan.";
+"whyBlockedSince" = "{host} mamlakatingizda {date} kunidan beri bloklangan.";
+"whyDown" = "{host} hozir o‘z tomonida nosozlikka uchragan. Ochilmasa, sabab sizning ulanishingizda emas: keyinroq qayta urinib ko‘ring.";
+"whyNet" = "Mamlakatingizda internet hozir uzilmoqda yoki sekinlashtirilmoqda. So‘nggi yo‘lni (Tor) Sozlamalarda hoziroq yoqib qo‘ying: keyin u ishga tushmay qolishi mumkin.";
 "youAreIn" = "Siz shu yerdasiz";
 "yourOwnIp" = "Oʻz manzilingiz";

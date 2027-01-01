@@ -439,9 +439,13 @@
     <string name="upload">Tải lên</string>
     <string name="uptime">Thời gian chạy</string>
     <string name="versionLabel">Phiên bản {version}</string>
-    <string name="whatsNewAndroid">Bảo vệ: tốc độ tải xuống và tải lên trực tiếp.\nTor: nhiều cầu nối hơn để thử, từ ba danh sách tự làm mới. Shroudly kiểm tra cầu nào phản hồi trên mạng của bạn và thử những cầu đó trước.\nHiệu ứng kính nay là giao diện ban đầu cho mọi người. Thích kiểu đơn giản hơn? Tắt trong Cài đặt, nó sẽ giữ nguyên.</string>
+    <string name="whatsNewAndroid">Khi một trang không mở được, Shroudly giờ cho biết lý do nếu đã rõ: bị chặn ở nước bạn từ khi nào, hay đang sập với tất cả mọi người.\nNếu Internet ở nước bạn đang bị cắt, Shroudly báo cho bạn và gợi ý bật Tor khi nó vẫn còn khởi động được.\nNếu điện thoại cứ tắt Shroudly để tiết kiệm pin, ứng dụng giờ chỉ cách ngăn việc đó trên mọi hãng máy.\nThông báo và hộp cập nhật có giao diện mới, đồng bộ với phần còn lại của ứng dụng.</string>
     <string name="whatsNewOk">Đã hiểu</string>
     <string name="whatsNewTitle">Có gì mới trong {version}</string>
+    <string name="whyBlocked">{host} bị chặn ở nước bạn.</string>
+    <string name="whyBlockedSince">{host} bị chặn ở nước bạn từ {date}.</string>
+    <string name="whyDown">{host} đang gặp sự cố từ phía họ. Nếu không mở được thì không phải do kết nối của bạn: hãy thử lại sau.</string>
+    <string name="whyNet">Internet ở nước bạn đang bị cắt hoặc bóp băng thông. Hãy bật lối thoát cuối cùng (Tor) trong Cài đặt ngay bây giờ: sau này có thể nó không khởi động được nữa.</string>
     <string name="youAreIn">Bạn ở đây</string>
     <string name="yourOwnIp">Địa chỉ của bạn</string>
 </resources>

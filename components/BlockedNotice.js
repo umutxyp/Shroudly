@@ -1,7 +1,7 @@
 'use client';
 
 /*
- * The one banner under the header that says what still needs the user.
+ * The one notice that says what still needs the user (Notice.js draws it).
  *
  * Without it the app looks broken: protection is on, the badge says active,
  * and a site or the Discord app still will not load. Whatever Shroudly can fix
@@ -12,44 +12,15 @@
 
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../contexts/LanguageContext';
-import { ShieldAlertIcon, RefreshIcon, CloseIcon, InfoIcon } from './icons';
+import { ShieldAlertIcon, RefreshIcon, InfoIcon } from './icons';
 import { proxyNotice, chromiumNote, PROXY_ACTIONS } from './proxyNotice';
 import { CopyButton } from './ProxyAddress';
-import ClampedText from './ClampedText';
+import { NoticeActions as Actions, NoticeCard, noticeBtn } from './Notice';
+import WhyLine from './WhyLine';
 import { abroadHint } from './ownServerText';
 import { setUiPref } from './uiPrefs';
 
-function Banner({ tone = 'warn', Icon, title, body, children, onClose, closeLabel }) {
-  const c = tone === 'accent'
-    ? { bg: 'var(--accent-soft)', line: 'var(--accent-line)', icon: 'var(--accent)' }
-    : { bg: 'var(--warn-soft)', line: 'var(--warn-line)', icon: 'var(--warn)' };
-  return (
-    <div role="status" className="no-drag mx-4 mb-3 rounded-[var(--radius-sm)] border px-3 py-2.5 sm:mx-5"
-         style={{ background: c.bg, borderColor: c.line }}>
-      <div className="flex items-start gap-2.5">
-        <Icon className="mt-[1px] h-4 w-4 shrink-0" style={{ color: c.icon }} />
-        <div className="min-w-0 flex-1">
-          {title && <p className="text-[13px] font-medium leading-snug wrap-anywhere" style={{ color: 'var(--text)' }}>{title}</p>}
-          {body && (
-            <ClampedText text={body} className={`${title ? 'mt-1 text-[12px]' : 'text-[12.5px]'} leading-snug`}
-                         style={{ color: title ? 'var(--text-dim)' : 'var(--text)' }} />
-          )}
-          {children}
-        </div>
-        {onClose && (
-          <button type="button" onClick={onClose} aria-label={closeLabel}
-                  className="shrink-0 rounded-md p-1 transition-opacity hover:opacity-70" style={{ color: 'var(--text-faint)' }}>
-            <CloseIcon className="h-4 w-4" />
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function Actions({ children }) {
-  return <div className="mt-2 flex flex-wrap items-center gap-2">{children}</div>;
-}
+const Banner = ({ tone = 'warn', ...rest }) => <NoticeCard tone={tone} {...rest} />;
 
 /* An antivirus that quarantined, refused or keeps ending a part of Shroudly
  * (advice.security, main.js securityBlocked). One sentence on what happened,
@@ -68,7 +39,7 @@ function SecurityNotice({ info, t, onClose, closeLabel }) {
             onClose={onClose} closeLabel={closeLabel}>
       {info.folder && (
         <Actions>
-          <CopyButton text={info.folder} label={t('securityCopyFolder')} doneLabel={t('securityFolderCopied')} tone="btn-warn" />
+          <CopyButton className="notice-btn" text={info.folder} label={t('securityCopyFolder')} doneLabel={t('securityFolderCopied')} tone="btn-primary" />
         </Actions>
       )}
     </Banner>
@@ -244,9 +215,9 @@ export default function BlockedNotice({ onNavigate, active = false, proxyInPanel
           <Actions>
             {a && (
               <button type="button" disabled={busy} onClick={() => run(go)}
-                      className="btn btn-primary rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold">{t(a.label)}</button>
+                      className={noticeBtn()}>{t(a.label)}</button>
             )}
-            {pn.params?.pac && pn.action !== 'copyPac' && <CopyButton text={pn.params.pac} label={t('copyAddress')} doneLabel={t('supportCopied')} />}
+            {pn.params?.pac && pn.action !== 'copyPac' && <CopyButton className="notice-btn" text={pn.params.pac} label={t('copyAddress')} doneLabel={t('supportCopied')} />}
           </Actions>
         )}
       </Banner>
@@ -267,7 +238,7 @@ export default function BlockedNotice({ onNavigate, active = false, proxyInPanel
               onClose={() => hide('moveApp')} closeLabel={closeLabel}>
         <Actions>
           <button type="button" onClick={move} disabled={moving}
-                  className="btn btn-primary rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold">{t('moveToAppsBtn')}</button>
+                  className={noticeBtn()}>{t('moveToAppsBtn')}</button>
         </Actions>
       </Banner>
     );
@@ -284,7 +255,7 @@ export default function BlockedNotice({ onNavigate, active = false, proxyInPanel
       <Banner Icon={ShieldAlertIcon} body={t('discordPermission')} onClose={() => hide('discordPermission')} closeLabel={closeLabel}>
         <Actions>
           <button type="button" onClick={discordRetry} disabled={busy}
-                  className="btn btn-warn rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold">{t('discordPermissionBtn')}</button>
+                  className={noticeBtn()}>{t('discordPermissionBtn')}</button>
         </Actions>
       </Banner>
     );
@@ -298,7 +269,7 @@ export default function BlockedNotice({ onNavigate, active = false, proxyInPanel
         <Actions>
           {/* The messages say "click Try again": the button says so too. */}
           <button type="button" onClick={discordRetry} disabled={busy}
-                  className="btn btn-warn rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold">{t('discordTryAgain')}</button>
+                  className={noticeBtn()}>{t('discordTryAgain')}</button>
         </Actions>
       </Banner>
     );
@@ -315,7 +286,7 @@ export default function BlockedNotice({ onNavigate, active = false, proxyInPanel
               onClose={() => hide('discordEdit')} closeLabel={closeLabel}>
         <Actions>
           <button type="button" onClick={discordRetry} disabled={busy}
-                  className="btn btn-warn rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold">{t('discordTryAgain')}</button>
+                  className={noticeBtn()}>{t('discordTryAgain')}</button>
         </Actions>
       </Banner>
     );
@@ -387,10 +358,11 @@ export default function BlockedNotice({ onNavigate, active = false, proxyInPanel
     return (
       <Banner tone="accent" Icon={offer || winhttp ? ShieldAlertIcon : InfoIcon} body={t(notice.id, notice.params || {})}
               onClose={() => hideNotice(notice)} closeLabel={closeLabel}>
+        {['autoTorOff', 'autoSiteUnreachable'].includes(notice.id) && <WhyLine host={notice.params?.host} />}
         {(offer || winhttp) && (
           <Actions>
             <button type="button" onClick={offer ? startAdvanced : clearWinHttp} disabled={busy}
-                    className="btn btn-primary rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold">{t(offer ? 'tryAdvanced' : 'winhttpReset')}</button>
+                    className={noticeBtn()}>{t(offer ? 'tryAdvanced' : 'winhttpReset')}</button>
           </Actions>
         )}
       </Banner>
@@ -437,18 +409,19 @@ export default function BlockedNotice({ onNavigate, active = false, proxyInPanel
       <Banner Icon={ShieldAlertIcon} title={t('blockedNoticeTitle', { host })}
               body={advanced ? null : t('blockedNoticeNoAdvanced')}
               onClose={() => setHost(null)} closeLabel={closeLabel}>
+        <WhyLine host={host} />
         <Actions>
           {offer ? (
             <button type="button" onClick={startAdvanced} disabled={busy}
-                    className="btn btn-primary rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold">{t('tryAdvanced')}</button>
+                    className={noticeBtn()}>{t('tryAdvanced')}</button>
           ) : (
             <>
               <button type="button" onClick={saveLog} disabled={busy}
-                      className="btn btn-primary rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold">
+                      className={noticeBtn()}>
                 {t(logSaved ? 'logsSaved' : 'saveLogs')}
               </button>
               <a href={ISSUES_URL} target="_blank" rel="noreferrer"
-                 className="btn btn-ghost rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold">{t('linkIssues')}</a>
+                 className={noticeBtn(false)}>{t('linkIssues')}</a>
             </>
           )}
         </Actions>
@@ -485,7 +458,7 @@ export default function BlockedNotice({ onNavigate, active = false, proxyInPanel
           <Actions>
             <button type="button" disabled={busy}
                     onClick={() => run(async () => { await window.electron?.setSetting?.('autoMode', true); hide(`cut:${cut.host}`); })}
-                    className="btn btn-warn rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold">{t('cutTurnAutoOn')}</button>
+                    className={noticeBtn()}>{t('cutTurnAutoOn')}</button>
           </Actions>
         </Banner>
       );
@@ -494,10 +467,11 @@ export default function BlockedNotice({ onNavigate, active = false, proxyInPanel
     return (
       <Banner Icon={ShieldAlertIcon} title={t('cutTitle', { host: cut.host })} body={body}
               onClose={() => hide(`cut:${cut.host}`)} closeLabel={closeLabel}>
+        <WhyLine host={cut.host} />
         {adv.available && !adv.active && (
           <Actions>
             <button type="button" onClick={startAdvanced} disabled={busy}
-                    className="btn btn-warn rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold">{t('tryAdvanced')}</button>
+                    className={noticeBtn()}>{t('tryAdvanced')}</button>
           </Actions>
         )}
       </Banner>
@@ -515,9 +489,9 @@ export default function BlockedNotice({ onNavigate, active = false, proxyInPanel
               onClose={() => answer(false)} closeLabel={closeLabel}>
         <Actions>
           <button type="button" onClick={() => answer(true)}
-                  className="btn btn-primary rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold">{t('masOpen')}</button>
+                  className={noticeBtn()}>{t('masOpen')}</button>
           <button type="button" onClick={() => answer(false)}
-                  className="btn btn-ghost rounded-[8px] px-3 py-1.5 text-[12.5px] font-medium">{t('supportBannerLater')}</button>
+                  className={noticeBtn(false)}>{t('supportBannerLater')}</button>
         </Actions>
       </Banner>
     );
