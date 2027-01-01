@@ -112,7 +112,7 @@ function mergeNews(had, answers, now, seen, checked = {}) {
     }
     for (const d of a.lifted || []) if (out.cc[cc]) delete out.cc[cc][d];
     // since: the first day of it, so people are told of one trouble once.
-    if (a.internet === 'normal') delete out.net[cc]; else out.net[cc] = { level: a.internet, since: (out.net[cc] && out.net[cc].since) || iso, at: iso };
+    if (a.internet === 'normal') delete out.net[cc]; else if (a.internet) out.net[cc] = { level: a.internet, since: (out.net[cc] && out.net[cc].since) || iso, at: iso };
   }
   for (const [cc, names] of Object.entries(checked)) {
     for (const [d, st] of Object.entries(names)) {
