@@ -439,7 +439,7 @@
     <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
-    <string name="whatsNewAndroid">Parastin: leza daxistin û barkirinê ya zindî.\nTor: bêtir pir ji bo ceribandinê, ji sê lîsteyên ku xwe nû dikin. Shroudly dinihêre ka kîjan li ser tora te bersiv didin û pêşî wan diceribîne.\nCama herikbar êdî ji bo herkesî dîtina destpêkê ye. Ya sade xweştir e? Di Mîhengan de bigire, girtî dimîne.</string>
+    <string name="whatsNewAndroid">Dema malperek venebe, Shroudly niha sedemê dibêje, heke were zanîn: li welatê te ji kengî ve hatiye astengkirin, an ji bo her kesî ketiye.\nHeke înternet li welatê te tê birîn, Shroudly ji te re dibêje û pêşniyar dike ku Tor vekî heta ku hîn dikare dest pê bike.\nHeke telefona te ji bo bataryayê Shroudly her dem digire, sepan niha li ser her markeyê nîşan dide ka çawa pêşî lê were girtin.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
     <string name="whyBlocked">{host} li welatê te hatiye astengkirin.</string>

@@ -312,8 +312,8 @@
 "upload" = "Envoi";
 "uptime" = "Durée d’activité";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Protection: vitesse de téléchargement et d’envoi en direct.\nLe verre liquide est désormais l'apparence de départ pour tous. Vous préférez l'aspect simple ? Désactivez-le dans les réglages, il le reste.";
-"whatsNewMac" = "Protection: vitesse de téléchargement et d’envoi en direct.\nTor: plus de ponts à essayer, issus de trois listes qui se renouvellent seules. Shroudly vérifie lesquels répondent sur votre réseau et les essaie en premier.\nLe verre liquide est désormais l'apparence de départ pour tous. Vous préférez l'aspect simple ? Désactivez-le dans les réglages, il le reste.";
+"whatsNewApple" = "Quand un site reste fermé, Shroudly dit maintenant pourquoi, si on le sait : bloqué dans votre pays et depuis quand, ou en panne pour tout le monde.";
+"whatsNewMac" = "Quand un site reste fermé, Shroudly dit maintenant pourquoi, si on le sait : bloqué dans votre pays et depuis quand, ou en panne pour tout le monde.\nSi Internet est coupé dans votre pays, Shroudly vous le dit et propose d'activer Tor tant qu'il peut encore démarrer.";
 "whatsNewOk" = "Compris";
 "whatsNewTitle" = "Nouveautés de la {version}";
 "whyBlocked" = "{host} est bloqué dans votre pays.";

@@ -312,8 +312,8 @@
 "upload" = "Iberiş";
 "uptime" = "Işlän wagty";
 "versionLabel" = "Wersiýa {version}";
-"whatsNewApple" = "Gorag: göçürip almak we ýüklemek tizligi göni wagtda.\nSuwuk aýna indi hemmelerde başlangyç görnüş. Ýönekeýini halaýarsyňyzmy? Sazlamalardan öçüriň, şeýle galar.";
-"whatsNewMac" = "Gorag: göçürip almak we ýüklemek tizligi göni wagtda.\nTor: synap görmek üçin has köp köpri, özi täzelenýän üç sanawdan. Shroudly toruňyzda haýsylarynyň jogap berýändigini barlap, ilki şolary synap görýär.\nSuwuk aýna indi hemmelerde başlangyç görnüş. Ýönekeýini halaýarsyňyzmy? Sazlamalardan öçüriň, şeýle galar.";
+"whatsNewApple" = "Saýt açylmasa, Shroudly indi belli bolsa sebäbini aýdýar: ýurduňyzda haçandan bäri petiklenen ýa-da hemmelerde işlemeýär.";
+"whatsNewMac" = "Saýt açylmasa, Shroudly indi belli bolsa sebäbini aýdýar: ýurduňyzda haçandan bäri petiklenen ýa-da hemmelerde işlemeýär.\nÝurduňyzda internet kesilýän bolsa, Shroudly muny aýdýar we entek işe başlap bilýärkä Tor-y açmagy teklip edýär.";
 "whatsNewOk" = "Düşnükli";
 "whatsNewTitle" = "{version} wersiýasynda täzelikler";
 "whyBlocked" = "{host} ýurduňyzda petiklenen.";

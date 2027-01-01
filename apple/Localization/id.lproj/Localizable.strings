@@ -312,8 +312,8 @@
 "upload" = "Unggah";
 "uptime" = "Waktu aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Perlindungan: kecepatan unduh dan unggah langsung.\nKaca cair kini menjadi tampilan awal untuk semua. Lebih suka yang polos? Matikan di Pengaturan, dan tetap mati.";
-"whatsNewMac" = "Perlindungan: kecepatan unduh dan unggah langsung.\nTor: lebih banyak jembatan untuk dicoba, dari tiga daftar yang memperbarui diri. Shroudly memeriksa mana yang merespons di jaringan Anda dan mencobanya lebih dulu.\nKaca cair kini menjadi tampilan awal untuk semua. Lebih suka yang polos? Matikan di Pengaturan, dan tetap mati.";
+"whatsNewApple" = "Saat sebuah situs tidak terbuka, Shroudly kini memberi tahu alasannya jika diketahui: diblokir di negara Anda dan sejak kapan, atau sedang mati untuk semua orang.";
+"whatsNewMac" = "Saat sebuah situs tidak terbuka, Shroudly kini memberi tahu alasannya jika diketahui: diblokir di negara Anda dan sejak kapan, atau sedang mati untuk semua orang.\nJika internet di negara Anda sedang diputus, Shroudly memberi tahu dan menyarankan menyalakan Tor selagi masih bisa dimulai.";
 "whatsNewOk" = "Mengerti";
 "whatsNewTitle" = "Yang baru di {version}";
 "whyBlocked" = "{host} diblokir di negara Anda.";

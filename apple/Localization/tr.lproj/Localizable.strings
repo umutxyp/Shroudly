@@ -312,8 +312,8 @@
 "upload" = "Yükleme";
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
-"whatsNewApple" = "Koruma: anlık indirme ve yükleme hızı.\nSıvı cam artık herkesin ilk gördüğü görünüm. Sade hâlini mi seviyorsun? Ayarlar'dan kapat, kapalı kalır.";
-"whatsNewMac" = "Koruma: anlık indirme ve yükleme hızı.\nTor: denenecek daha çok köprü, kendini yenileyen üç listeden. Shroudly senin ağında hangilerinin yanıt verdiğine bakar, önce onları dener.\nSıvı cam artık herkesin ilk gördüğü görünüm. Sade hâlini mi seviyorsun? Ayarlar'dan kapat, kapalı kalır.";
+"whatsNewApple" = "Bir site açılmıyorsa Shroudly biliniyorsa nedenini de söylüyor: ülkende ne zamandır engelli ya da site herkeste mi çökmüş.";
+"whatsNewMac" = "Bir site açılmıyorsa Shroudly biliniyorsa nedenini de söylüyor: ülkende ne zamandır engelli ya da site herkeste mi çökmüş.\nÜlkende internet kesiliyorsa Shroudly bunu söylüyor ve hâlâ başlayabiliyorken Tor'u açmanı öneriyor.";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";
 "whyBlocked" = "{host} ülkende engelli.";

@@ -312,8 +312,8 @@
 "upload" = "Yuklash";
 "uptime" = "Ish vaqti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Himoya: yuklab olish va yuklash tezligi jonli.\nSuyuq shisha endi hammada boshlangʻich koʻrinish. Oddiysi yoqadimi? Sozlamalardan oʻchiring, shunday qoladi.";
-"whatsNewMac" = "Himoya: yuklab olish va yuklash tezligi jonli.\nTor: sinash uchun ko‘proq ko‘prik, o‘zi yangilanadigan uchta ro‘yxatdan. Shroudly tarmog‘ingizda qaysilari javob berishini tekshiradi va avval shularni sinaydi.\nSuyuq shisha endi hammada boshlangʻich koʻrinish. Oddiysi yoqadimi? Sozlamalardan oʻchiring, shunday qoladi.";
+"whatsNewApple" = "Sayt ochilmasa, Shroudly endi ma’lum bo‘lsa sababini aytadi: mamlakatingizda qachondan beri bloklangan yoki hammada ishlamayapti.";
+"whatsNewMac" = "Sayt ochilmasa, Shroudly endi ma’lum bo‘lsa sababini aytadi: mamlakatingizda qachondan beri bloklangan yoki hammada ishlamayapti.\nMamlakatingizda internet uzilayotgan bo‘lsa, Shroudly buni aytadi va hali ishga tusha olar ekan, Tor’ni yoqishni taklif qiladi.";
 "whatsNewOk" = "Tushunarli";
 "whatsNewTitle" = "{version} versiyasida yangiliklar";
 "whyBlocked" = "{host} mamlakatingizda bloklangan.";

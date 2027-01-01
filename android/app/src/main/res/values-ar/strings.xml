@@ -439,7 +439,7 @@
     <string name="upload">الرفع</string>
     <string name="uptime">مدة التشغيل</string>
     <string name="versionLabel">الإصدار {version}</string>
-    <string name="whatsNewAndroid">الحماية: سرعة التنزيل والرفع مباشرةً.\nTor: جسور أكثر للتجربة، من ثلاث قوائم تتجدد تلقائيًا. يفحص Shroudly أيّها يستجيب على شبكتك ويجرّبه أولًا.\nالزجاج السائل هو الآن المظهر الذي يبدأ به الجميع. تفضّل المظهر البسيط؟ أوقفه من الإعدادات ويبقى متوقفًا.</string>
+    <string name="whatsNewAndroid">عندما لا يفتح موقع، يخبرك Shroudly الآن بالسبب إن كان معروفًا: محجوب في بلدك ومنذ متى، أو متعطل لدى الجميع.\nإذا كان الإنترنت يُقطع في بلدك، يخبرك Shroudly ويقترح تشغيل Tor ما دام قادرًا على البدء.\nإذا كان هاتفك يغلق Shroudly باستمرار لتوفير البطارية، يعرض التطبيق الآن كيف تمنع ذلك على أي علامة تجارية.</string>
     <string name="whatsNewOk">حسنًا</string>
     <string name="whatsNewTitle">الجديد في {version}</string>
     <string name="whyBlocked">‏{host} محجوب في بلدك.</string>

@@ -312,8 +312,8 @@
 "upload" = "Upload";
 "uptime" = "Uptime";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "Protection: live download and upload speed.\nLiquid glass is now the look everyone starts with. Prefer the plain one? Turn it off in Settings; it stays off.";
-"whatsNewMac" = "Protection: live download and upload speed.\nTor: more bridges to try, from three lists that renew themselves. Shroudly checks which ones answer on your network and tries those first.\nLiquid glass is now the look everyone starts with. Prefer the plain one? Turn it off in Settings; it stays off.";
+"whatsNewApple" = "When a site stays shut, Shroudly now tells you why, if that is known: blocked in your country and since when, or down for everyone.";
+"whatsNewMac" = "When a site stays shut, Shroudly now tells you why, if that is known: blocked in your country and since when, or down for everyone.\nIf the internet in your country is being cut, Shroudly tells you and suggests turning on Tor while it can still start.";
 "whatsNewOk" = "Got it";
 "whatsNewTitle" = "What's new in {version}";
 "whyBlocked" = "{host} is blocked in your country.";

@@ -312,8 +312,8 @@
 "upload" = "Tải lên";
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
-"whatsNewApple" = "Bảo vệ: tốc độ tải xuống và tải lên trực tiếp.\nHiệu ứng kính nay là giao diện ban đầu cho mọi người. Thích kiểu đơn giản hơn? Tắt trong Cài đặt, nó sẽ giữ nguyên.";
-"whatsNewMac" = "Bảo vệ: tốc độ tải xuống và tải lên trực tiếp.\nTor: nhiều cầu nối hơn để thử, từ ba danh sách tự làm mới. Shroudly kiểm tra cầu nào phản hồi trên mạng của bạn và thử những cầu đó trước.\nHiệu ứng kính nay là giao diện ban đầu cho mọi người. Thích kiểu đơn giản hơn? Tắt trong Cài đặt, nó sẽ giữ nguyên.";
+"whatsNewApple" = "Khi một trang không mở được, Shroudly giờ cho biết lý do nếu đã rõ: bị chặn ở nước bạn từ khi nào, hay đang sập với tất cả mọi người.";
+"whatsNewMac" = "Khi một trang không mở được, Shroudly giờ cho biết lý do nếu đã rõ: bị chặn ở nước bạn từ khi nào, hay đang sập với tất cả mọi người.\nNếu Internet ở nước bạn đang bị cắt, Shroudly báo cho bạn và gợi ý bật Tor khi nó vẫn còn khởi động được.";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";
 "whyBlocked" = "{host} bị chặn ở nước bạn.";

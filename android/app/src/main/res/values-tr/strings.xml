@@ -439,7 +439,7 @@
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Koruma: anlık indirme ve yükleme hızı.\nTor: denenecek daha çok köprü, kendini yenileyen üç listeden. Shroudly senin ağında hangilerinin yanıt verdiğine bakar, önce onları dener.\nSıvı cam artık herkesin ilk gördüğü görünüm. Sade hâlini mi seviyorsun? Ayarlar\'dan kapat, kapalı kalır.</string>
+    <string name="whatsNewAndroid">Bir site açılmıyorsa Shroudly biliniyorsa nedenini de söylüyor: ülkende ne zamandır engelli ya da site herkeste mi çökmüş.\nÜlkende internet kesiliyorsa Shroudly bunu söylüyor ve hâlâ başlayabiliyorken Tor\'u açmanı öneriyor.\nTelefonun pil için Shroudly\'yi sürekli kapatıyorsa uygulama artık her markada bunu nasıl önleyeceğini gösteriyor.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
     <string name="whyBlocked">{host} ülkende engelli.</string>
