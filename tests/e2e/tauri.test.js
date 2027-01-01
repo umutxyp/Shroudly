@@ -203,8 +203,11 @@ async function quickUpdates({ env, ud, holds }) {
 
   let log = '';
   const lines = () => log.split('\n');
-  const outs = (op) => lines().filter((l) => /^\[link out(-sync)?\]/.test(l) && l.includes(`"op":"${op}"`)).length;
-  const ins = (re) => lines().filter((l) => l.startsWith('[link in]') && re.test(l)).length;
+  // (Counted wherever they stand: the shell and the window's process write to
+  // the same pipe, a piece of a line at a time, and one begins inside the
+  // other's. Only what goes out has an "op".)
+  const outs = (op) => log.split(`{"op":"${op}"`).length - 1;
+  const ins = (re) => lines().filter((l) => l.includes('[link in]') && re.test(l)).length;
 
   // macOS: started as SMAppService starts a login item (macOS 13 and
   // later): no --autostart and no Apple event saying so, the item on,
