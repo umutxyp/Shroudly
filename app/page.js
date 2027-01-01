@@ -7,6 +7,7 @@ import SettingsPanel from '../components/SettingsPanel';
 import LogsPanel from '../components/LogsPanel';
 import StatsPanel from '../components/StatsPanel';
 import InfoPanel, { FollowSection } from '../components/InfoPanel';
+import { Notices, NoticeSlot } from '../components/Notice';
 import UpdateBanner from '../components/UpdateBanner';
 import Popups from '../components/Popups';
 import Onboarding from '../components/Onboarding';
@@ -164,18 +165,18 @@ export default function Home() {
       {glass && <GlassBackdrop home={dpiStatus.homeLoc} place={dpiStatus.homePlace} />}
       <div className="app-body">
         <div className="app-col">
-          {/* Notices sit apart from the header above them, as from the content
-              below; with none showing, the space goes too. One at a time, the
-              first that has something to say (.notices): stacked, a problem, an
-              update and the support card took a small window's whole height,
-              and the status and the Start/Stop button went off the screen. */}
-          <div className="notices pt-3 empty:hidden">
+          {/* Notices: one at a time, the first that has something to say
+              (.notices). On the Protection screen they stand over its map,
+              under the state (ControlPanel's NoticeSlot); elsewhere here,
+              above the page. */}
+          <Notices urgent={updateFirst}>
             {updateFirst && <UpdateBanner />}
             <BlockedNotice onNavigate={setActiveTab} active={active} proxyInPanel={activeTab === 'control'} />
             {!updateFirst && !(notRouting && activeTab === 'control') && <UpdateBanner />}
             <SupportBanner show={supportCard} support={support} onOpen={openSupport} />
             <HelpBanner show={helpCard} help={help} />
-          </div>
+          </Notices>
+          {activeTab !== 'control' && <NoticeSlot className="notice-page" />}
 
         <main
           key={activeTab}

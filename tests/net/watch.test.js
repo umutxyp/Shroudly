@@ -60,19 +60,28 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const news = { v: 1, cc: { tr: { 'audiomack.com': { since: '2026-12-17', last: now.toISOString() }, 'bad name': { last: now.toISOString() } } } };
   t.ok(same(U.newsNames(news, now), ['audiomack.com']), 'only proper names reach the list');
   const base = { now, state: null, previous: null, categories: new Map(), ooni: {} };
-  t.ok(U.build({ ...base, news: ['audiomack.com'] }).sites.domains.includes('audiomack.com') && !U.build(base).sites.domains.includes('audiomack.com'), 'a block from the news is listed, and not once it is gone from there');
+  t.ok(new Set(U.build({ ...base, news: ['audiomack.com'] }).sites.domains).has('audiomack.com') && !new Set(U.build(base).sites.domains).has('audiomack.com'), 'a block from the news is listed, and not once it is gone from there');
 
   // ── services and countries
-  const P = { name: 'Discord', family: 'discord' };
+  const P = { name: 'Discord', domains: ['discord.com'] };
   t.ok(W.fault(P, { status: { indicator: 'minor' } }) === false && W.fault(P, { nope: 1 }) === null, 'a small fault is none; an odd answer is unknown');
   const f = W.fault(P, { status: { indicator: 'major' }, incidents: [{ impact: 'major', started_at: '2027-01-01T10:00:00Z' }] });
-  t.ok(f.domains.includes('discord.com') && f.since === '2027-01-01T10:00:00.000Z', 'a major one names the service\'s addresses and its start');
+  t.ok(new Set(f.domains).has('discord.com') && new Set(f.domains).has('discord.gg') && !new Set(f.domains).has('tenor.com') && f.since === '2027-01-01T10:00:00.000Z', 'a major one names the service\'s own addresses (not the GIFs others use too) and its start');
   const ev = (start, duration, score, datasource = 'ping-slash24') => ({ data: [{ start: Date.parse(start) / 1000, duration, score, datasource }] });
   t.ok(W.isCut(ev('2027-01-01T00:00:00Z', 50000, 5000), now) && !W.isCut(ev('2026-12-30T00:00:00Z', 3600, 5000), now) && !W.isCut(ev('2027-01-01T00:00:00Z', 50000, 20), now), 'a country is cut off while the outage goes on, not after it, nor for a small one');
   const odd = (k) => ev('2027-01-01T00:00:00Z', 50000, 4000000, k).data;
   t.ok(!W.isCut({ data: odd('merit-nt') }, now) && !W.isCut({ data: odd('gtr') }, now) && W.isCut({ data: [...odd('gtr'), ...odd('bgp')] }, now), 'never from the telescope, nor one weak measure alone; two together do');
   const c = W.compose({ now, measured: { v: 1, cc: { tr: { at: '2026-12-28', names: ['discord.com', 'x y'] }, ru: { at: '2026-10-01', names: ['x.com'] } } }, news: { ...news, net: { ir: { level: 'disrupted', at: now.toISOString() } } }, down: [f], cut: { ir: { since: '2027-01-01T00:00:00.000Z' } } });
-  t.ok(c.blocked.tr.split(' ').includes('audiomack.com') && c.blocked.tr.split(' ').includes('discord.com') && c.blocked.tr.split(' ').includes('discord.gg') && !c.blocked.ru && c.since.tr['audiomack.com'] === '2026-12-17', 'the apps\' file: measured and read blocks, old measurements left out');
+  const shut = (o, cc) => new Set((o.blocked[cc] || '').split(' '));
+  t.ok(shut(c, 'tr').has('audiomack.com') && shut(c, 'tr').has('discord.com') && shut(c, 'tr').has('discord.gg') && !c.blocked.ru && c.since.tr['audiomack.com'] === '2026-12-17', 'the apps\' file: measured and read blocks, old measurements left out');
+  // Measured blocked: an old address of X's, one of ten messengers, a part of
+  // Google's pages, a host two services share. None of it says more.
+  const lesser = W.compose({ now, measured: { v: 1, cc: { tr: { at: '2026-12-28', names: ['periscope.tv', 'tango.me', 'ampproject.org', 'live-video.net'] } } }, news: null, down: [], cut: {} });
+  t.ok(same([...shut(lesser, 'tr')].sort(), ['ampproject.org', 'live-video.net', 'periscope.tv', 'tango.me']), 'a lesser address blocked says nothing of the service: X, the other messengers, GitHub, Twitch and Kick are not told as blocked');
+  const SV = require('../../scripts/watch/services.json').services;
+  const all = Object.entries(SV).flatMap(([m, l]) => [m, ...l]);
+  const fam = require('../../scripts/site-list/families.json').families;
+  t.ok(new Set(all).size === all.length && all.every((d) => U.isHostname(d)) && Object.entries(SV).every(([m, l]) => fam.some((x) => x.domains.includes(m) && l.every((d) => x.domains.includes(d)))), 'each address is one service\'s, and of the same family as its main one');
   const zones = Object.values(c.zones).join(' ').split(' ');
   t.ok(c.zones.tr.includes('Europe/Istanbul') && new Set(zones).size === zones.length, 'each time zone is one country\'s');
   t.ok(c.net.ir.level === 'cut' && c.down[0].name === 'Discord', 'a measured cut-off is told before the news\' word');

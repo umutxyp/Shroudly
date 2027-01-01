@@ -94,7 +94,8 @@ function pacEval(body) {
   t.ok(!one(['ru', 'tr'], { tr: [row('open.org', 100, 3)], ru: [row('open.org', 50, 0)] }), 'open in both: dropped');
   t.ok(one(['tr'], { tr: [row('open.org', 100, 40)] }) && one(['tr'], { tr: [row('open.org', 5, 0)] }) && one(['tr'], { tr: [row('open.org', 100, 0, 1)] }) && one(['tr'], { tr: [] }), 'not clear, too few or no measurements: stays');
   t.ok(one(['tr'], { tr: [row('open.org', 100, 3)], ru: [row('open.org', 100, 90)] }).cc.join() === 'ru', 'opened in one country while another starts blocking: stays');
-  t.ok(r.measured.tr.includes('confirmed.org') && !r.measured.tr.includes('blockednews.org') && !r.measured.tr.includes('adult.example') && !r.measured.ru, 'told by country: a block page seen; not what fails everywhere (it may be dead)');
+  const told = new Set(r.measured.tr);
+  t.ok(told.has('confirmed.org') && !told.has('blockednews.org') && !told.has('adult.example') && !r.measured.ru, 'told by country: a block page seen; not what fails everywhere (it may be dead)');
   const two = U.build({ now, state: null, previous: null, categories, ooni: { tr: [row('cdn.roblox.com', 100, 99), row('blockednews.org', 100, 99)], de: [row('cdn.roblox.com', 100, 1), row('blockednews.org', 100, 2)] }, families }).measured;
   t.ok(two.tr.join() === 'blockednews.org,cdn.roblox.com' && !two.de.length, '…and what fails here and opens in another country, families included');
   const old = (days) => new Date(now - days * DAY).toISOString();

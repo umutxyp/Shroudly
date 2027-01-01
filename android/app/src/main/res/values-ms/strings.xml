@@ -439,7 +439,7 @@
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Apabila laman tidak terbuka, Shroudly kini memberitahu sebabnya jika diketahui: disekat di negara anda dan sejak bila, atau tergendala untuk semua orang.\nJika internet di negara anda sedang diputuskan, Shroudly memberitahu anda dan mencadangkan Tor dihidupkan sementara ia masih boleh dimulakan.\nJika telefon kerap menutup Shroudly untuk menjimatkan bateri, aplikasi kini menunjukkan cara menghalangnya pada setiap jenama.</string>
+    <string name="whatsNewAndroid">Apabila laman tidak terbuka, Shroudly kini memberitahu sebabnya jika diketahui: disekat di negara anda dan sejak bila, atau tergendala untuk semua orang.\nJika internet di negara anda sedang diputuskan, Shroudly memberitahu anda dan mencadangkan Tor dihidupkan sementara ia masih boleh dimulakan.\nJika telefon kerap menutup Shroudly untuk menjimatkan bateri, aplikasi kini menunjukkan cara menghalangnya pada setiap jenama.\nPemberitahuan dan kotak kemas kini mempunyai rupa baharu yang sepadan dengan bahagian lain aplikasi.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
     <string name="whyBlocked">{host} disekat di negara anda.</string>

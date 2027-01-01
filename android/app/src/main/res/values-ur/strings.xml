@@ -439,7 +439,7 @@
     <string name="upload">اپ لوڈ</string>
     <string name="uptime">چلنے کا دورانیہ</string>
     <string name="versionLabel">ورژن {version}</string>
-    <string name="whatsNewAndroid">جب کوئی سائٹ نہیں کھلتی تو Shroudly اب وجہ بتاتا ہے، اگر معلوم ہو: آپ کے ملک میں کب سے بند ہے، یا سب کے لیے خراب ہے۔\nاگر آپ کے ملک میں انٹرنیٹ کاٹا جا رہا ہو تو Shroudly بتاتا ہے اور Tor آن کرنے کا مشورہ دیتا ہے جب تک وہ شروع ہو سکتا ہے۔\nاگر فون بیٹری بچانے کے لیے بار بار Shroudly بند کرتا ہے تو ایپ اب ہر برانڈ پر دکھاتی ہے کہ اسے کیسے روکیں۔</string>
+    <string name="whatsNewAndroid">جب کوئی سائٹ نہیں کھلتی تو Shroudly اب وجہ بتاتا ہے، اگر معلوم ہو: آپ کے ملک میں کب سے بند ہے، یا سب کے لیے خراب ہے۔\nاگر آپ کے ملک میں انٹرنیٹ کاٹا جا رہا ہو تو Shroudly بتاتا ہے اور Tor آن کرنے کا مشورہ دیتا ہے جب تک وہ شروع ہو سکتا ہے۔\nاگر فون بیٹری بچانے کے لیے بار بار Shroudly بند کرتا ہے تو ایپ اب ہر برانڈ پر دکھاتی ہے کہ اسے کیسے روکیں۔\nاطلاعات اور اپ ڈیٹ کے خانوں کی نئی شکل ہے جو باقی ایپ سے میل کھاتی ہے۔</string>
     <string name="whatsNewOk">سمجھ گیا</string>
     <string name="whatsNewTitle">‏{version} میں نیا کیا ہے</string>
     <string name="whyBlocked">‏{host} آپ کے ملک میں بند ہے۔</string>

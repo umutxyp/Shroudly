@@ -1200,8 +1200,8 @@ open class MainActivity : Activity() {
     /* What lies over the map: the countries' names keep clear of it. */
     private fun overMap() {
         homeMap.over = listOfNotNull<View>(
-            findViewById(R.id.statusCard), findViewById(R.id.homeCard), findViewById(R.id.homeChips), findViewById(R.id.notice), findViewById(R.id.update),
-            findViewById(R.id.support), findViewById(R.id.helpCard), findViewById(R.id.storeCard), findViewById(R.id.bottomHost),
+            findViewById(R.id.statusCard), findViewById(R.id.homeCard), findViewById(R.id.homeChips), findViewById(R.id.notice), findViewById(R.id.torAskCard),
+            findViewById(R.id.liteOfferCard), findViewById(R.id.update), findViewById(R.id.support), findViewById(R.id.helpCard), findViewById(R.id.storeCard), findViewById(R.id.bottomHost),
             homePlace, status, detail, toggle, strip, sites,
         )
     }

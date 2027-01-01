@@ -439,7 +439,7 @@
     <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
-    <string name="whatsNewAndroid">כשאתר לא נפתח, Shroudly אומר עכשיו למה, אם זה ידוע: חסום במדינה שלך ומאיזה יום, או מושבת אצל כולם.\nאם מנתקים את האינטרנט במדינה שלך, Shroudly אומר זאת ומציע להפעיל את Tor כל עוד הוא יכול להתחיל.\nאם הטלפון סוגר שוב ושוב את Shroudly כדי לחסוך סוללה, האפליקציה מראה עכשיו איך למנוע זאת, בכל מותג.</string>
+    <string name="whatsNewAndroid">כשאתר לא נפתח, Shroudly אומר עכשיו למה, אם זה ידוע: חסום במדינה שלך ומאיזה יום, או מושבת אצל כולם.\nאם מנתקים את האינטרנט במדינה שלך, Shroudly אומר זאת ומציע להפעיל את Tor כל עוד הוא יכול להתחיל.\nאם הטלפון סוגר שוב ושוב את Shroudly כדי לחסוך סוללה, האפליקציה מראה עכשיו איך למנוע זאת, בכל מותג.\nלהודעות ולחלונות העדכון יש מראה חדש שמתאים לשאר האפליקציה.</string>
     <string name="whatsNewOk">הבנתי</string>
     <string name="whatsNewTitle">מה חדש בגרסה {version}</string>
     <string name="whyBlocked">‏{host} חסום במדינה שלך.</string>

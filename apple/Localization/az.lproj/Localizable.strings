@@ -312,8 +312,8 @@
 "upload" = "Göndərmə";
 "uptime" = "İş müddəti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Sayt açılmayanda Shroudly indi, bilinirsə, səbəbini deyir: ölkənizdə nə vaxtdan bloklanıb və ya hamıda işləmir.";
-"whatsNewMac" = "Sayt açılmayanda Shroudly indi, bilinirsə, səbəbini deyir: ölkənizdə nə vaxtdan bloklanıb və ya hamıda işləmir.\nÖlkənizdə internet kəsilirsə, Shroudly bunu deyir və hələ başlaya bilərkən Tor-u açmağı təklif edir.";
+"whatsNewApple" = "Sayt açılmayanda Shroudly indi, bilinirsə, səbəbini deyir: ölkənizdə nə vaxtdan bloklanıb və ya hamıda işləmir.\nBildirişlər və yeniləmə qutuları yeni görünüşdədir və tətbiqin qalan hissəsinə uyğundur.";
+"whatsNewMac" = "Sayt açılmayanda Shroudly indi, bilinirsə, səbəbini deyir: ölkənizdə nə vaxtdan bloklanıb və ya hamıda işləmir.\nÖlkənizdə internet kəsilirsə, Shroudly bunu deyir və hələ başlaya bilərkən Tor-u açmağı təklif edir.\nBildirişlər və yeniləmə qutuları yeni görünüşdədir və tətbiqin qalan hissəsinə uyğundur.";
 "whatsNewOk" = "Aydındır";
 "whatsNewTitle" = "{version} versiyasında yeniliklər";
 "whyBlocked" = "{host} ölkənizdə bloklanıb.";

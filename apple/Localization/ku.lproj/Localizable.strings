@@ -312,8 +312,8 @@
 "upload" = "Barkirin";
 "uptime" = "Dema xebatê";
 "versionLabel" = "Guherto {version}";
-"whatsNewApple" = "Dema malperek venebe, Shroudly niha sedemê dibêje, heke were zanîn: li welatê te ji kengî ve hatiye astengkirin, an ji bo her kesî ketiye.";
-"whatsNewMac" = "Dema malperek venebe, Shroudly niha sedemê dibêje, heke were zanîn: li welatê te ji kengî ve hatiye astengkirin, an ji bo her kesî ketiye.\nHeke înternet li welatê te tê birîn, Shroudly ji te re dibêje û pêşniyar dike ku Tor vekî heta ku hîn dikare dest pê bike.";
+"whatsNewApple" = "Dema malperek venebe, Shroudly niha sedemê dibêje, heke were zanîn: li welatê te ji kengî ve hatiye astengkirin, an ji bo her kesî ketiye.\nAgahdarî û qutiyên nûvekirinê xuyangeke nû heye ku li gorî sepanê ye.";
+"whatsNewMac" = "Dema malperek venebe, Shroudly niha sedemê dibêje, heke were zanîn: li welatê te ji kengî ve hatiye astengkirin, an ji bo her kesî ketiye.\nHeke înternet li welatê te tê birîn, Shroudly ji te re dibêje û pêşniyar dike ku Tor vekî heta ku hîn dikare dest pê bike.\nAgahdarî û qutiyên nûvekirinê xuyangeke nû heye ku li gorî sepanê ye.";
 "whatsNewOk" = "Baş e";
 "whatsNewTitle" = "Tiştên nû di {version} de";
 "whyBlocked" = "{host} li welatê te hatiye astengkirin.";

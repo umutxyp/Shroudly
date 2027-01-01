@@ -113,8 +113,7 @@ export default function ReportDialog({ onClose }) {
       <div className="tour-dim absolute inset-0" onClick={() => state !== 'sending' && onClose()} />
       <div
         ref={boxRef}
-        className="scroll relative flex max-h-[calc(100vh-2rem)] w-[min(30rem,100%)] flex-col gap-3 overflow-y-auto rounded-[var(--radius)] border p-4"
-        style={{ background: 'var(--surface-pop)', borderColor: 'var(--line-strong)', boxShadow: 'var(--shadow-pop)' }}
+        className="scroll relative flex max-h-[calc(100vh-2rem)] w-[min(30rem,100%)] flex-col gap-3 pop-pane overflow-y-auto p-4"
       >
         <div className="flex items-start justify-between gap-3">
           <h2 id="report-title" className="text-[16px] font-semibold leading-snug wrap-anywhere" style={{ color: 'var(--text)' }}>{t('reportTitle')}</h2>

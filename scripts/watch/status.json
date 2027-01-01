@@ -1,9 +1,9 @@
 {
-  "about": "Status pages of services people ask about, in Statuspage's own format (api/v2/summary.json). family: the service's id in scripts/site-list/families.json, whose addresses it stands for; or domains, where it has none.",
+  "about": "Status pages of services people ask about, in Statuspage's own format (api/v2/summary.json). domains: the addresses it stands for; a service of services.json by its main one.",
   "pages": [
-    { "name": "Discord", "url": "https://discordstatus.com/api/v2/summary.json", "family": "discord" },
-    { "name": "Reddit", "url": "https://www.redditstatus.com/api/v2/summary.json", "domains": ["reddit.com", "redd.it", "redditmedia.com", "redditstatic.com"] },
-    { "name": "Twitch", "url": "https://status.twitch.com/api/v2/summary.json", "family": "twitch" },
+    { "name": "Discord", "url": "https://discordstatus.com/api/v2/summary.json", "domains": ["discord.com"] },
+    { "name": "Reddit", "url": "https://www.redditstatus.com/api/v2/summary.json", "domains": ["reddit.com"] },
+    { "name": "Twitch", "url": "https://status.twitch.com/api/v2/summary.json", "domains": ["twitch.tv"] },
     { "name": "Epic Games", "url": "https://status.epicgames.com/api/v2/summary.json", "domains": ["epicgames.com", "fortnite.com"] },
     { "name": "Wattpad", "url": "https://status.wattpad.com/api/v2/summary.json", "domains": ["wattpad.com"] },
     { "name": "Medium", "url": "https://status.medium.com/api/v2/summary.json", "domains": ["medium.com"] },

@@ -439,7 +439,7 @@
     <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Sayt ochilmasa, Shroudly endi ma’lum bo‘lsa sababini aytadi: mamlakatingizda qachondan beri bloklangan yoki hammada ishlamayapti.\nMamlakatingizda internet uzilayotgan bo‘lsa, Shroudly buni aytadi va hali ishga tusha olar ekan, Tor’ni yoqishni taklif qiladi.\nTelefon batareya uchun Shroudly’ni qayta-qayta yopsa, ilova endi har qanday markada buni qanday to‘xtatishni ko‘rsatadi.</string>
+    <string name="whatsNewAndroid">Sayt ochilmasa, Shroudly endi ma’lum bo‘lsa sababini aytadi: mamlakatingizda qachondan beri bloklangan yoki hammada ishlamayapti.\nMamlakatingizda internet uzilayotgan bo‘lsa, Shroudly buni aytadi va hali ishga tusha olar ekan, Tor’ni yoqishni taklif qiladi.\nTelefon batareya uchun Shroudly’ni qayta-qayta yopsa, ilova endi har qanday markada buni qanday to‘xtatishni ko‘rsatadi.\nBildirishnomalar va yangilanish oynalari yangi ko‘rinishda, endi ilovaning qolgan qismiga mos.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
     <string name="whyBlocked">{host} mamlakatingizda bloklangan.</string>

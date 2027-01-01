@@ -3681,7 +3681,7 @@ async function watchDiscord() {
       if (await userBusy.fullScreen()) { still = true; continue; }
       discordRestarted.set(v.id, Date.now());
       if (await DiscordApp.restart(v)) {
-        addLog('success', `Autopilot: ${v.app} did not get through Shroudly; restarted it`);
+        addLog('success', `Autopilot: ${v.app}${DiscordApp.client(v) === 'phoenix' ? ' (Phoenix)' : ''} did not get through Shroudly; restarted it`);
         autoTell('autoDiscordRestarted');
         engine.checkProxySoon();
       } else still = true;
@@ -4717,6 +4717,9 @@ async function reportApps() {
       if (pids.length && ports.length) row.reachesShroudly = await ProcNet.connectsTo(pids, ports).catch(() => null);
       // Discord's own last words (a build stuck on "Starting" says why there).
       try { row.updaterThroughShroudly = DiscordApp.hasOurs(v); } catch {}
+      // Which of its two clients: the one before, or Phoenix.
+      const which = DiscordApp.client(v);
+      if (which) row.client = which;
       const log = DiscordApp.logTail(v);
       if (log) row.log = log;
       out[v.app || v.id] = row;

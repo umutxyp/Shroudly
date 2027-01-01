@@ -439,7 +439,7 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">サイトが開かないとき、理由がわかっていれば Shroudly が知らせます。お住まいの国でいつからブロックされているか、または全員に対して停止しているか。\nお住まいの国でインターネットが遮断されつつあるとき、Shroudly が知らせ、まだ起動できるうちに Tor をオンにするよう提案します。\n電池節約のためにスマホが Shroudly を何度も終了させる場合、どのメーカーでも防ぎ方をアプリが表示します。</string>
+    <string name="whatsNewAndroid">サイトが開かないとき、理由がわかっていれば Shroudly が知らせます。お住まいの国でいつからブロックされているか、または全員に対して停止しているか。\nお住まいの国でインターネットが遮断されつつあるとき、Shroudly が知らせ、まだ起動できるうちに Tor をオンにするよう提案します。\n電池節約のためにスマホが Shroudly を何度も終了させる場合、どのメーカーでも防ぎ方をアプリが表示します。\nお知らせと更新の画面が、アプリのほかの部分に合った新しい見た目になりました。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
     <string name="whyBlocked">{host} はお住まいの国でブロックされています。</string>

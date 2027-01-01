@@ -29,12 +29,19 @@ t.ok(/reportOn && \(/.test(panel) && /useReportOffered\(\)/.test(panel), '"Somet
 
 // One notice at a time: the slot shows its first child only, in this order.
 t.ok(/\.notices > :not\(:first-child\) \{ display: none; \}/.test(css), 'the notice slot shows the first notice that has something to say');
-const slot = page.slice(page.indexOf('className="notices'), page.indexOf('</div>', page.indexOf('className="notices')));
+const slot = page.slice(page.indexOf('<Notices '), page.indexOf('</Notices>'));
 const order = ['{updateFirst && <UpdateBanner', '<BlockedNotice', '{!updateFirst', '<SupportBanner'].map((s) => slot.indexOf(s));
 t.ok(order.every((i, k) => i > 0 && (k === 0 || i > order[k - 1])),
   'a restart counting down first (its "Later"), then the problem, then the update, then the support card');
 t.ok(/show=\{supportCard\}/.test(slot) && /const supportCard = activeTab === 'control' && active && !notRouting && /.test(page),
   'no request for support while Shroudly is not working yet');
+
+// Every notice is the one glass card (Notice.js), coloured by its icon alone.
+const notice = read('components', 'Notice.js');
+t.ok(/className="notice b-card no-drag"/.test(notice) && ['UpdateBanner', 'BlockedNotice', 'HelpBanner', 'Support', 'ControlPanel'].every((f) => /<NoticeCard\b/.test(read('components', `${f}.js`))),
+  'an update, a problem, the support and the help card: one card, a pane like the others');
+t.ok(!/\.notice(-row|-text|-title|-body|-actions|-btn)?\s*\{[^}]*(--accent|--warn)/.test(css), 'and the card itself never turns green, amber or blue');
+t.ok(/<NoticeSlot hold=\{torAsk != null\} \/>/.test(panel) && /activeTab !== 'control' && <NoticeSlot/.test(page), 'on the Protection screen under the state, above the page elsewhere');
 
 console.log(`protection-screen: ${t.count} passed`);
 process.exit(0);

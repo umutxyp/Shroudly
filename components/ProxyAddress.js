@@ -5,7 +5,7 @@ import { CheckIcon, CopyIcon } from './icons';
 
 /* Copies a short text (a folder, an address) when pressed, and says so for
  * a moment. */
-export function CopyButton({ text, label, doneLabel, tone = 'btn-ghost' }) {
+export function CopyButton({ text, label, doneLabel, tone = 'btn-ghost', className = 'rounded-[8px] px-3 py-1.5 text-[12.5px]' }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (!copied) return undefined;
@@ -20,7 +20,7 @@ export function CopyButton({ text, label, doneLabel, tone = 'btn-ghost' }) {
   };
   return (
     <button type="button" onClick={copy}
-            className={`btn ${tone} inline-flex items-center gap-1.5 rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold`}>
+            className={`btn ${tone} inline-flex items-center gap-1.5 font-semibold ${className}`}>
       {copied ? <CheckIcon className="h-3.5 w-3.5" /> : <CopyIcon className="h-3.5 w-3.5" />}
       <span>{copied ? doneLabel : label}</span>
     </button>

@@ -66,7 +66,7 @@ function site(host) {
 /* `domain` stands in `text` as a name of its own: not inside a longer one
  * (notaudiomack.com, audiomack.com.tr), a mail address, or a page's path. */
 function names(text, domain) {
-  const d = domain.replace(/[.]/g, '\\.');
+  const d = domain.replace(/[^a-z0-9-]/gi, '\\$&');
   return new RegExp(`(^|[^a-z0-9@._-])(https?://)?(www\\.)?${d}(?![a-z0-9-]|\\.[a-z0-9])`, 'i').test(text);
 }
 

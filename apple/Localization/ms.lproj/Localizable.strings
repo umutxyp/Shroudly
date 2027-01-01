@@ -312,8 +312,8 @@
 "upload" = "Muat naik";
 "uptime" = "Masa aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Apabila laman tidak terbuka, Shroudly kini memberitahu sebabnya jika diketahui: disekat di negara anda dan sejak bila, atau tergendala untuk semua orang.";
-"whatsNewMac" = "Apabila laman tidak terbuka, Shroudly kini memberitahu sebabnya jika diketahui: disekat di negara anda dan sejak bila, atau tergendala untuk semua orang.\nJika internet di negara anda sedang diputuskan, Shroudly memberitahu anda dan mencadangkan Tor dihidupkan sementara ia masih boleh dimulakan.";
+"whatsNewApple" = "Apabila laman tidak terbuka, Shroudly kini memberitahu sebabnya jika diketahui: disekat di negara anda dan sejak bila, atau tergendala untuk semua orang.\nPemberitahuan dan kotak kemas kini mempunyai rupa baharu yang sepadan dengan bahagian lain aplikasi.";
+"whatsNewMac" = "Apabila laman tidak terbuka, Shroudly kini memberitahu sebabnya jika diketahui: disekat di negara anda dan sejak bila, atau tergendala untuk semua orang.\nJika internet di negara anda sedang diputuskan, Shroudly memberitahu anda dan mencadangkan Tor dihidupkan sementara ia masih boleh dimulakan.\nPemberitahuan dan kotak kemas kini mempunyai rupa baharu yang sepadan dengan bahagian lain aplikasi.";
 "whatsNewOk" = "Faham";
 "whatsNewTitle" = "Apa yang baharu dalam {version}";
 "whyBlocked" = "{host} disekat di negara anda.";

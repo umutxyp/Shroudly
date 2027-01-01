@@ -9,6 +9,8 @@ import android.os.Build
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ReplacementSpan
+import android.util.AttributeSet
+import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.Button
@@ -17,10 +19,12 @@ import kotlin.math.max
 
 /*
  * Buttons that are always whole, in every language: beside each other where
- * all fit on one line, else under each other. The box's (Popup) and the Logs
- * page's.
+ * all fit on one line, else under each other. The box's (Popup), the Logs
+ * page's and the notices' (NoticeButtons). `share`: on one line they fill it
+ * together; else each keeps its own width, from the line's start. `above`:
+ * the room over the first line (dp), only while there is a button.
  */
-open class ButtonRow(context: Context) : LinearLayout(context) {
+open class ButtonRow(context: Context, attrs: AttributeSet? = null, private val share: Boolean = true, private val above: Int = 0) : LinearLayout(context, attrs) {
     private val d = resources.displayMetrics.density
     private fun dp(v: Int) = (v * d).toInt()
 
@@ -52,16 +56,18 @@ open class ButtonRow(context: Context) : LinearLayout(context) {
         val room = MeasureSpec.getSize(w)
         val any = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         var sum = 0
-        for (i in 0 until childCount) { getChildAt(i).measure(any, any); sum += getChildAt(i).measuredWidth + if (i > 0) dp(8) else 0 }
-        val row = childCount > 1 && sum <= room
+        val shown = (0 until childCount).map { getChildAt(it) }.filter { it.visibility != View.GONE }
+        shown.forEachIndexed { i, v -> v.measure(any, any); sum += v.measuredWidth + if (i > 0) dp(8) else 0 }
+        // (One button alone keeps its own width too, where they do not share.)
+        val row = (shown.size > 1 || !share) && sum <= room
         orientation = if (row) HORIZONTAL else VERTICAL
-        for (i in 0 until childCount) {
-            val p = getChildAt(i).layoutParams as LayoutParams
+        shown.forEachIndexed { i, v ->
+            val p = v.layoutParams as LayoutParams
             // In a row each gets its own width and a like share of the rest.
             p.width = if (row) WRAP_CONTENT else MATCH_PARENT
-            p.weight = if (row) 1f else 0f
+            p.weight = if (row && share) 1f else 0f
             p.marginStart = if (row && i > 0) dp(8) else 0
-            p.topMargin = 0
+            p.topMargin = if (row || i == 0) dp(above) else 0
             p.resolveLayoutDirection(layoutDirection)   // or the gap set here is not taken
         }
         super.onMeasure(w, h)
@@ -84,3 +90,6 @@ open class ButtonRow(context: Context) : LinearLayout(context) {
         }
     }
 }
+
+/* A notice's buttons (activity_main.xml, style Notice): under its words. */
+class NoticeButtons(context: Context, attrs: AttributeSet?) : ButtonRow(context, attrs, share = false, above = 6)

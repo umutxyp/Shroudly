@@ -17,7 +17,7 @@ export function whyText(why, host, t, language) {
   return date ? t('whyBlockedSince', { host, date }) : t('whyBlocked', { host });
 }
 
-export default function WhyLine({ host, className = 'mt-1.5 mb-0 text-[12px] leading-snug' }) {
+export default function WhyLine({ host, className = 'notice-body' }) {
   const { t, language } = useLanguage();
   const [why, setWhy] = useState(null);
   useEffect(() => {

@@ -439,7 +439,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">When a site stays shut, Shroudly now tells you why, if that is known: blocked in your country and since when, or down for everyone.\nIf the internet in your country is being cut, Shroudly tells you and suggests turning on Tor while it can still start.\nIf your phone keeps closing Shroudly to save battery, the app now shows how to stop that, on every brand.</string>
+    <string name="whatsNewAndroid">When a site stays shut, Shroudly now tells you why, if that is known: blocked in your country and since when, or down for everyone.\nIf the internet in your country is being cut, Shroudly tells you and suggests turning on Tor while it can still start.\nIf your phone keeps closing Shroudly to save battery, the app now shows how to stop that, on every brand.\nNotices and update boxes have a new look that matches the rest of the app.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
     <string name="whyBlocked">{host} is blocked in your country.</string>

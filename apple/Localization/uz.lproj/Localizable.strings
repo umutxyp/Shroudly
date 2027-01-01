@@ -312,8 +312,8 @@
 "upload" = "Yuklash";
 "uptime" = "Ish vaqti";
 "versionLabel" = "Versiya {version}";
-"whatsNewApple" = "Sayt ochilmasa, Shroudly endi ma’lum bo‘lsa sababini aytadi: mamlakatingizda qachondan beri bloklangan yoki hammada ishlamayapti.";
-"whatsNewMac" = "Sayt ochilmasa, Shroudly endi ma’lum bo‘lsa sababini aytadi: mamlakatingizda qachondan beri bloklangan yoki hammada ishlamayapti.\nMamlakatingizda internet uzilayotgan bo‘lsa, Shroudly buni aytadi va hali ishga tusha olar ekan, Tor’ni yoqishni taklif qiladi.";
+"whatsNewApple" = "Sayt ochilmasa, Shroudly endi ma’lum bo‘lsa sababini aytadi: mamlakatingizda qachondan beri bloklangan yoki hammada ishlamayapti.\nBildirishnomalar va yangilanish oynalari yangi ko‘rinishda, endi ilovaning qolgan qismiga mos.";
+"whatsNewMac" = "Sayt ochilmasa, Shroudly endi ma’lum bo‘lsa sababini aytadi: mamlakatingizda qachondan beri bloklangan yoki hammada ishlamayapti.\nMamlakatingizda internet uzilayotgan bo‘lsa, Shroudly buni aytadi va hali ishga tusha olar ekan, Tor’ni yoqishni taklif qiladi.\nBildirishnomalar va yangilanish oynalari yangi ko‘rinishda, endi ilovaning qolgan qismiga mos.";
 "whatsNewOk" = "Tushunarli";
 "whatsNewTitle" = "{version} versiyasida yangiliklar";
 "whyBlocked" = "{host} mamlakatingizda bloklangan.";

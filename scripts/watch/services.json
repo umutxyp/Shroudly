@@ -1,0 +1,25 @@
+{
+  "about": "One service, one main address: when that address is blocked or down, so are the others here, and an app may say so whichever of them it met. Only names the service cannot open without, and that are its own: nothing another service uses too (live-video.net, fbcdn.net, tenor.com), nothing that works by itself (grok.com, wikimedia.org), no address that is long gone. A name that is not a main one stands for itself alone.",
+  "services": {
+    "roblox.com": ["rbxcdn.com", "rbxcdn.net", "rbxinfra.net", "rbx.com", "rbxtrk.com"],
+    "discord.com": ["discord.gg", "discordapp.com", "discordapp.net", "discord.media", "discord.co", "discordcdn.com"],
+    "x.com": ["twitter.com", "twimg.com", "twttr.com", "t.co"],
+    "facebook.com": ["fb.com", "fb.me", "fb.watch", "facebook.net"],
+    "instagram.com": ["cdninstagram.com", "instagr.am", "ig.me"],
+    "whatsapp.com": ["whatsapp.net", "wa.me"],
+    "messenger.com": ["m.me"],
+    "tiktok.com": ["tiktokcdn.com", "tiktokv.com", "ttwstatic.com"],
+    "youtube.com": ["youtu.be", "ytimg.com", "googlevideo.com", "youtubei.googleapis.com"],
+    "twitch.tv": ["ttvnw.net", "jtvnw.net", "twitchcdn.net", "twitchsvc.net"],
+    "telegram.org": ["t.me", "telegram.me", "telesco.pe", "cdn-telegram.org"],
+    "signal.org": ["signal.me", "signal.group", "signal.art"],
+    "viber.com": ["viber.me", "vbcdn.com", "vbcdn.net"],
+    "line.me": ["line-scdn.net", "line-apps.com", "line-cdn.net", "lin.ee"],
+    "snapchat.com": ["sc-cdn.net", "sc-static.net", "snap.com"],
+    "reddit.com": ["redd.it", "redditstatic.com", "redditmedia.com"],
+    "linkedin.com": ["licdn.com", "lnkd.in"],
+    "pinterest.com": ["pinimg.com", "pin.it"],
+    "soundcloud.com": ["sndcdn.com"],
+    "spotify.com": ["scdn.co", "spotifycdn.com", "spotify.link"]
+  }
+}

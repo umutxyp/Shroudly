@@ -30,6 +30,7 @@ const U = require('../site-list/update.js');
 const News = require('./news.js');
 const COUNTRIES = require('./countries.json');
 const STATUS = require('./status.json');
+const SERVICES = require('./services.json').services;
 const FAMILIES = require('../site-list/families.json');
 const POLICY = require('../site-list/policy.json');
 
@@ -45,6 +46,12 @@ const AGENT = 'shroudly-watch (+https://github.com/umutxyp/Shroudly)';
 
 const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
+/* A name with the others that stand or fall with it (discord.gg with
+ * discord.com), so an app may ask by whatever name it met. Only from a
+ * service's main name: one of its lesser names being blocked says nothing of
+ * the rest. The whole family was taken until 2027-01-01: one dead address of
+ * X's in Turkey's measurements told everybody there that X was blocked. */
+const whole = (d) => [d, ...(Object.hasOwn(SERVICES, d) ? SERVICES[d] : [])];
 
 async function getJson(url, fetchFn = fetch) {
   const r = await fetchFn(url, { signal: AbortSignal.timeout(25000), headers: { 'user-agent': AGENT, accept: 'application/json' } });
@@ -121,14 +128,13 @@ function mergeNews(had, answers, now, seen, checked = {}) {
 /* Services with a fault for everybody: [{ name, domains, since }]. Only a
  * major or critical one: a slow login or a broken invoice page does not keep
  * a site from opening. null = the page did not answer. */
-function fault(page, j, families = FAMILIES) {
+function fault(page, j) {
   const s = isObj(j) && isObj(j.status) ? j.status.indicator : null;
   if (!['none', 'minor', 'major', 'critical', 'maintenance'].includes(s)) return null;
   if (s !== 'major' && s !== 'critical') return false;
-  const fam = page.family ? families.families.find((f) => f.id === page.family) : null;
   const first = (Array.isArray(j.incidents) ? j.incidents : []).filter((i) => i && /major|critical/.test(i.impact)).map((i) => Date.parse(i.started_at || i.created_at)).filter(Number.isFinite).sort((a, b) => a - b)[0];
   // all: the whole service is down, by its own word; else a part of it.
-  return { name: page.name, all: s === 'critical', domains: fam ? fam.domains : page.domains, since: Number.isFinite(first) ? new Date(first).toISOString() : null };
+  return { name: page.name, all: s === 'critical', domains: page.domains.flatMap(whole), since: Number.isFinite(first) ? new Date(first).toISOString() : null };
 }
 
 /* A country IODA sees cut off now (an event that ended two hours ago at most,
@@ -149,21 +155,18 @@ function isCut(j, now) {
 
 /* now.json, what the apps read. Names are one string a country: a few
  * thousand of them, small on the line and quick to look up. */
-function compose({ now, measured, news, down, cut, policy = POLICY, families = FAMILIES }) {
+function compose({ now, measured, news, down, cut, policy = POLICY }) {
   const ex = U.makeExcluder(policy);
-  // A service's other names with the one that was named (discord.gg with
-  // discord.com), so an app asks by whatever name it met.
-  const whole = (d) => (families.families.find((f) => U.underAny(d, new Set(f.domains))) || { domains: [] }).domains.filter((x) => !ex.infra(x) && !ex.policy(x));
   const blocked = {}; const since = {}; const net = {};
   for (const [cc, e] of Object.entries((isObj(measured) && measured.cc) || {})) {
     if (!/^[a-z]{2}$/.test(cc) || now.getTime() - Date.parse(e.at) > KEEP.measured) continue;
-    blocked[cc] = new Set(e.names.filter((d) => U.isHostname(d) && !ex.policy(d)).flatMap((d) => [d, ...whole(d)]));
+    blocked[cc] = new Set(e.names.filter((d) => U.isHostname(d) && !ex.policy(d)).flatMap(whole));
   }
   for (const [cc, names] of Object.entries((isObj(news) && news.cc) || {})) {
     for (const [d, e] of Object.entries(names)) {
       if (!U.isHostname(d) || ex.policy(d)) continue;
       blocked[cc] = blocked[cc] || new Set();
-      for (const x of [d, ...whole(d)]) blocked[cc].add(x);
+      for (const x of whole(d)) blocked[cc].add(x);
       if (/^\d{4}-\d{2}-\d{2}$/.test(e.since)) (since[cc] = since[cc] || {})[d] = e.since;
     }
   }

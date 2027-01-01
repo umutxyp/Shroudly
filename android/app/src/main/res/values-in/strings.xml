@@ -439,7 +439,7 @@
     <string name="upload">Unggah</string>
     <string name="uptime">Waktu aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Saat sebuah situs tidak terbuka, Shroudly kini memberi tahu alasannya jika diketahui: diblokir di negara Anda dan sejak kapan, atau sedang mati untuk semua orang.\nJika internet di negara Anda sedang diputus, Shroudly memberi tahu dan menyarankan menyalakan Tor selagi masih bisa dimulai.\nJika ponsel terus menutup Shroudly demi menghemat baterai, aplikasi kini menunjukkan cara mencegahnya di semua merek.</string>
+    <string name="whatsNewAndroid">Saat sebuah situs tidak terbuka, Shroudly kini memberi tahu alasannya jika diketahui: diblokir di negara Anda dan sejak kapan, atau sedang mati untuk semua orang.\nJika internet di negara Anda sedang diputus, Shroudly memberi tahu dan menyarankan menyalakan Tor selagi masih bisa dimulai.\nJika ponsel terus menutup Shroudly demi menghemat baterai, aplikasi kini menunjukkan cara mencegahnya di semua merek.\nPemberitahuan dan kotak pembaruan punya tampilan baru yang serasi dengan bagian lain aplikasi.</string>
     <string name="whatsNewOk">Mengerti</string>
     <string name="whatsNewTitle">Yang baru di {version}</string>
     <string name="whyBlocked">{host} diblokir di negara Anda.</string>

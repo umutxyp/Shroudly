@@ -439,7 +439,7 @@
     <string name="upload">Envoi</string>
     <string name="uptime">Durée d’activité</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Quand un site reste fermé, Shroudly dit maintenant pourquoi, si on le sait : bloqué dans votre pays et depuis quand, ou en panne pour tout le monde.\nSi Internet est coupé dans votre pays, Shroudly vous le dit et propose d\'activer Tor tant qu\'il peut encore démarrer.\nSi votre téléphone ferme sans cesse Shroudly pour économiser la batterie, l\'appli montre maintenant comment l\'éviter, sur toutes les marques.</string>
+    <string name="whatsNewAndroid">Quand un site reste fermé, Shroudly dit maintenant pourquoi, si on le sait : bloqué dans votre pays et depuis quand, ou en panne pour tout le monde.\nSi Internet est coupé dans votre pays, Shroudly vous le dit et propose d\'activer Tor tant qu\'il peut encore démarrer.\nSi votre téléphone ferme sans cesse Shroudly pour économiser la batterie, l\'appli montre maintenant comment l\'éviter, sur toutes les marques.\nLes avis et les fenêtres de mise à jour ont un nouveau style, assorti au reste de l\'application.</string>
     <string name="whatsNewOk">Compris</string>
     <string name="whatsNewTitle">Nouveautés de la {version}</string>
     <string name="whyBlocked">{host} est bloqué dans votre pays.</string>
