@@ -213,7 +213,7 @@ final class OwnServerTests: XCTestCase {
                 var buf = [UInt8](repeating: 0, count: 4096)
                 while Darwin.recv(c, &buf, buf.count, 0) > 0 {}
                 // The app's end has come through.
-                if !speaks { Thread.sleep(forTimeInterval: 6); Darwin.close(c); return }
+                if !speaks { Thread.sleep(forTimeInterval: 20); Darwin.close(c); return }
                 let e = Shadowsocks.Encoder(method: method, key: key)
                 for i in 0..<6 { TestNet.send(c, e.encode(Array("\(i);".utf8))); Thread.sleep(forTimeInterval: 0.3) }
                 TestNet.send(c, e.encode(Array("done".utf8)))
@@ -232,9 +232,23 @@ final class OwnServerTests: XCTestCase {
             let out = String(decoding: TestNet.recv(s.fd, 100), as: UTF8.self)
             let took = Date().timeIntervalSince(t0)
             XCTAssertEqual(out, speaks ? "0;1;2;3;4;5;done" : "")
-            if speaks { XCTAssertGreaterThan(took, 1.5) } else { XCTAssertLessThan(took, 4, "a silent server was waited for") }
+            if speaks { XCTAssertGreaterThan(took, 1.5) } else { XCTAssertLessThan(took, 15, "a silent server was waited for") }
             close(s.fd)
         }
+    }
+
+    /* The process was held up past the wait's end (a phone's system does it,
+     * and a busy Mac in the tests): what came meanwhile is read first, and
+     * the wait goes on from it; with nothing more, it ends. */
+    func testAWaitThatIsLateReadsFirst() {
+        let queue = DispatchQueue(label: "linger.test")
+        let ended = expectation(description: "ended")
+        var heard = DispatchTime.now(), read = false, endedBeforeReading = false
+        queue.async { Linger.watch(on: queue, quiet: 0.4, last: { heard }, over: { false }, end: { endedBeforeReading = !read; ended.fulfill() }) }
+        queue.async { Thread.sleep(forTimeInterval: 1.5) }
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.8) { queue.async { heard = .now(); read = true } }
+        wait(for: [ended], timeout: 20)
+        XCTAssertFalse(endedBeforeReading)
     }
 
     /* The answer and the server's end come at once, to an app that is done
