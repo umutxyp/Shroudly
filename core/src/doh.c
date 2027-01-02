@@ -49,6 +49,7 @@
 #endif
 #include "doh.h"
 #include "platform.h"
+#include <ctype.h>
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -119,9 +120,57 @@ static uint64_t    g_plain_dead_until = 0;   /* under g_cache_mx */
 static uint64_t    g_fwd_dead_until = 0;     /* under g_cache_mx (fwd_heard) */
 static int         g_refreshing = 0;         /* under g_cache_mx */
 
+/* ── a network that waits for the user to sign in ─────────────────────────
+ * (doh.h, doh_portal). g_portal: 0 no, 1 every name, 2 the names in
+ * g_portal_names and under them (written under g_portal_mx). */
+#define PORTAL_NAMES 8
+static _Atomic int g_portal = 0;
+static mutex_t     g_portal_mx;
+static char        g_portal_names[PORTAL_NAMES][256];
+static int         g_portal_n = 0;
+
+static int portal_name(const char *h) {
+  int p = atomic_load(&g_portal);
+  if (p != 2) return p;
+  size_t n = strlen(h);
+  if (n && h[n - 1] == '.') n--;
+  int yes = 0;
+  mutex_lock(&g_portal_mx);
+  for (int i = 0; i < g_portal_n && !yes; i++) {
+    size_t m = strlen(g_portal_names[i]), k = 0;
+    if (m == 0 || n < m || (n > m && h[n - m - 1] != '.')) continue;
+    while (k < m && tolower((unsigned char)h[n - m + k]) == g_portal_names[i][k]) k++;
+    yes = k == m;
+  }
+  mutex_unlock(&g_portal_mx);
+  return yes;
+}
+
+void doh_portal(int on, const char *names) {
+  if (!g_init) doh_init(NULL, NULL);
+  int listed = 0;
+  atomic_store(&g_portal, 0);
+  mutex_lock(&g_portal_mx);
+  g_portal_n = 0;
+  for (const char *p = on && names ? names : ""; *p;) {
+    while (*p == ' ') p++;
+    size_t l = strcspn(p, " ");
+    if (l == 0) break;
+    listed = 1;
+    if (l < sizeof(g_portal_names[0]) && g_portal_n < PORTAL_NAMES) {
+      for (size_t i = 0; i < l; i++) g_portal_names[g_portal_n][i] = (char)tolower((unsigned char)p[i]);
+      g_portal_names[g_portal_n++][l] = 0;
+    }
+    p += l;
+  }
+  mutex_unlock(&g_portal_mx);
+  doh_clear_cache();   /* what the sign-in page's DNS said is no site's address, and the other way round */
+  if (on) atomic_store(&g_portal, listed ? 2 : 1);
+}
+
 void doh_init(const char *doh_host, const char *doh_ip) {
   (void)doh_host; (void)doh_ip;
-  if (!g_init) { mutex_init(&g_cache_mx); g_init = 1; }
+  if (!g_init) { mutex_init(&g_cache_mx); mutex_init(&g_portal_mx); g_init = 1; }
 }
 
 void doh_clear_cache(void) {
@@ -443,6 +492,7 @@ int doh_local_name(const char *h) {
     ".localhost", ".local", ".test", ".invalid", ".internal", ".lan", ".home.arpa", NULL
   };
   if (!h || !h[0]) return 0;
+  if (portal_name(h)) return 1;
   size_t n = strlen(h);
   if (h[n - 1] == '.') n--;                /* "router.", "nas.lan.": the same names */
   if (n == 0) return 0;
@@ -797,9 +847,11 @@ static int cache_copy(const cache_entry *e, uint16_t port, struct sockaddr_stora
 
 static int answer(const char *name, uint16_t port, int family, uint8_t (*addrs)[16], int n,
                   uint32_t ttl, struct sockaddr_storage *out, socklen_t *outlen, int max) {
-  mutex_lock(&g_cache_mx);
-  cache_put(name, family, addrs, n, ttl);
-  mutex_unlock(&g_cache_mx);
+  if (!portal_name(name)) {
+    mutex_lock(&g_cache_mx);
+    cache_put(name, family, addrs, n, ttl);
+    mutex_unlock(&g_cache_mx);
+  }
   if (n > max) n = max;
   for (int i = 0; i < n; i++) outlen[i] = addr_out(family, addrs[i], port, &out[i]);
   return n;
@@ -914,12 +966,47 @@ static int resolve_fallback(const char *name, uint16_t port, int want6, int trus
     }
   }
   freeaddrinfo(res);
-  if (keep > 0) {
+  if (keep > 0 && !portal_name(name)) {
     mutex_lock(&g_cache_mx);
     cache_put(name, family, kept, keep, TTL_MIN_S);
     mutex_unlock(&g_cache_mx);
   }
   return got > 0 ? got : -1;
+}
+
+/* A name that says its own address: Roblox's regions are called by it
+ * (fra2-128-116-5-3.roblox.com is 128.116.5.3). The player opens every one of
+ * them as it starts and times them, to be sent to the nearest: a DNS question
+ * first, over encrypted DNS and dozens at once, was part of what it timed.
+ * The address is taken from the name, and nothing is asked. Only under a site
+ * known to name its servers this way: elsewhere four numbers in a name may be
+ * a version, or the customer's address and not the server's. A name whose
+ * address is no public one is looked up like any other. */
+static const char *const OWN_ADDRESS_SITES[] = { ".roblox.com", NULL };
+static int name_says_address(const char *name, uint8_t out[4]) {
+  size_t n = strlen(name);
+  if (n && name[n - 1] == '.') n--;
+  for (int i = 0; OWN_ADDRESS_SITES[i]; i++) {
+    size_t m = strlen(OWN_ADDRESS_SITES[i]), k = 0;
+    if (n <= m) continue;
+    while (k < m && tolower((unsigned char)name[n - m + k]) == OWN_ADDRESS_SITES[i][k]) k++;
+    if (k < m) continue;
+    /* <place>-a-b-c-d, the place in letters and digits only. */
+    size_t p = 0, end = n - m;
+    while (p < end && isalnum((unsigned char)name[p])) p++;
+    if (p == 0) return 0;
+    for (int o = 0; o < 4; o++) {
+      if (p >= end || name[p] != '-') return 0;
+      int v = 0, d = 0;
+      for (p++; p < end && isdigit((unsigned char)name[p]) && d < 3; p++, d++) v = v * 10 + (name[p] - '0');
+      if (d == 0 || v > 255) return 0;
+      out[o] = (uint8_t)v;
+    }
+    if (p != end) return 0;
+    uint32_t ip = ((uint32_t)out[0] << 24) | ((uint32_t)out[1] << 16) | ((uint32_t)out[2] << 8) | out[3];
+    return !is_bogon_v4(ip) && !is_blockpage_v4(ip);
+  }
+  return 0;
 }
 
 /* A lookup of the name, the cache aside: the forwarder, then the fallbacks.
@@ -936,6 +1023,7 @@ static int resolve_fresh(const char *name, uint16_t port, int want6,
   /* 0. A name only the local network knows ("nas.lan", "router"): the public
    * resolvers would only see it and say it does not exist. */
   if (doh_local_name(name)) trusted = 1;
+  if (!want6 && !trusted && name_says_address(name, addrs[0])) return answer(name, port, family, addrs, 1, 3600, out, outlen, max);
 
   /* 1. Real encrypted DNS via the local forwarder, if the app started one. */
   udp_ask fwd;
@@ -1058,11 +1146,12 @@ int doh_resolve_all(const char *name, uint16_t port, int want6,
     outlen[0] = addr_out(AF_INET6, (const uint8_t *)&a6, port, &out[0]); return 1;
   }
 
+  int portal = portal_name(name);
   /* Cached: handed out at once. Past its TTL, a fresh one is fetched
    * meanwhile, one fetch per name. */
   mutex_lock(&g_cache_mx);
   int stale = 0;
-  cache_entry *c = cache_find(name, family, 1, &stale);
+  cache_entry *c = portal ? NULL : cache_find(name, family, 1, &stale);
   if (c) {
     int n = cache_copy(c, port, out, outlen, max);
     int refresh = stale && !c->refreshing && now_ms() >= c->refresh_after && g_refreshing < REFRESH_MAX;

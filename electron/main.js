@@ -2635,6 +2635,8 @@ ipcMain.handle('dpi:status', () => ({
   // ...or only the country's own network answers: a shutdown of the rest of
   // the world (national-net.js), which no app gets past.
   nationalOnly: !!(engine && engine.isActive() && engine.advice && engine.advice.offline && engine.advice.nationalOnly),
+  // The network waits for the user to sign in (portal.js): what to open.
+  portal: (engine && engine.isActive() && engine.advice && engine.advice.portal) || null,
   // The last way out (tor-route.js): { state, progress, used } while it
   // runs or has failed, else null.
   lastResort: (engine && engine.isActive() && engine.tor && engine.tor.status().state !== 'off') ? engine.tor.status() : null,
@@ -3673,6 +3675,17 @@ setInterval(() => {
   }
   networkPrint = now;
 }, 30000).unref();
+
+/* Another network may wait for a sign-in (a hotel's Wi-Fi), and its page is
+ * wanted at once, not after the two looks above: a change of address is
+ * enough to ask (portal.js), and asking changes nothing by itself. */
+let portalPrint = networkPrint;
+setInterval(() => {
+  const look = networkFingerprint();
+  if (look === portalPrint) return;
+  portalPrint = look;
+  if (look && engine && engine.isActive()) engine.portal.check();
+}, 5000).unref();
 
 /* A Discord that was open when its mode came on reads the line only when it
  * starts. One past its updater works through the system proxy and is left
@@ -4741,7 +4754,7 @@ ipcMain.handle('app:repair', () => Repair.repair({
     if (code === 'files_missing') for (const f of advanced._files()) list.push({ name: path.basename(f), path: f });
     return list;
   },
-  forgetLearned: () => { store.delete('learnedTechniques'); store.delete('learnedRawTechniques'); store.delete('avoidTechniques'); store.delete('avoidTechniques2'); },
+  forgetLearned: () => { store.delete('learnedTechniques'); store.delete('learnedRawTechniques'); store.delete('networkTechniques'); store.delete('avoidTechniques'); store.delete('avoidTechniques2'); },
   engineOn: () => !!(engine && engine.isActive()),
   restartEngine: async () => {
     if (engine.doh && engine.doh.networkChanged) engine.doh.networkChanged();
@@ -4847,7 +4860,7 @@ function reportSituation() {
       blocked: engineBlocked(),
       notRouting: (() => { try { return notRouting(); } catch { return null; } })(),
       proxy: engine && engine.proxyStatus ? engine.proxyStatus.code || null : null,
-      offline: !!a.offline, ownProxy: !!a.ownProxy, nationalOnly: !!a.nationalOnly,
+      offline: !!a.offline, ownProxy: !!a.ownProxy, nationalOnly: !!a.nationalOnly, signIn: !!a.portal,
       ownServerDown: a.ownServerDown ? String(a.ownServerDown.why || 'yes') : null,
       ownServerExitCountry: a.ownServerExit ? a.ownServerExit.loc || null : null,
       lastResort: tor,

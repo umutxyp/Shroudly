@@ -33,6 +33,8 @@ const sharedWake = require('./wake');
 const LogGate = require('./log-gate');
 const { cleanAllow } = require('./adblock');
 const SecurityBlock = require('./security-block');
+const { NetMemory } = require('./net-memory');
+const { Portal } = require('./portal');
 const OwnServer = require('./own-server');
 const { SiteHistory } = require('./site-history');
 
@@ -263,6 +265,20 @@ class EngineManager {
     this._fails = [];
     this._offlineCheck = false;
     this._offlineTimer = null;
+    // A network waiting for a sign-in (portal.js): the engine steps aside
+    // for its page, and is as before once the computer is let out.
+    this.portal = hooks.portal || new Portal({ log: (level, text) => this.log(level, text) });
+    this.portal.open = (p) => { this._portal = p; this._tellPortal(); this._setAdvice({ portal: p.open }); };
+    this.portal.over = () => {
+      this._portal = null;
+      this._command('PORTAL 0');
+      this._setAdvice({ portal: null });
+      if (!this.active) return;
+      this._clearOffline({ quiet: true });
+      if (this.doh && this.doh.networkChanged) this.doh.networkChanged();
+      this._nameNetwork();
+    };
+    this._portal = null;
     // The same line about the same host, at most every half hour; shared
     // with Games and apps and the Discord relay (main.js).
     this.logGate = hooks.logGate || new LogGate();
@@ -302,6 +318,8 @@ class EngineManager {
     // what is asked (a test stands in for it).
     this._netRound = 0;
     this._netTimer = null;
+    // What opened sites on each network, kept apart (net-memory.js).
+    this.netMemory = hooks.netMemory || new NetMemory(this.store);
     this._net = {
       defaultRoute: diagnostics.defaultRoute, networkKind: diagnostics.networkKind,
       trace: (port) => OwnServer.test({ kind: 'socks5', host: '127.0.0.1', port, user: '' }, { trace: true, timeout: 15000 }),
@@ -399,7 +417,7 @@ class EngineManager {
     // What the window should tell the user about this network. Kept here, not
     // only sent, because most of it is learned before the window has loaded.
     // ownServerDown: the user's own server not working, as { server, why }.
-    this.advice = { conflicts: [], cut: null, dnsDown: false, offline: false, ownProxy: false, nationalOnly: null, ownServerDown: null };
+    this.advice = { conflicts: [], cut: null, dnsDown: false, offline: false, ownProxy: false, nationalOnly: null, ownServerDown: null, portal: null };
     this.cuts = new Map();        // host -> [{ reason, t }]
     this.cutHosts = new Set();    // hosts already reported this session
     this.believedAt = new Map();  // host -> when its cut was believed
@@ -864,8 +882,16 @@ class EngineManager {
     this._checkOffline().catch(() => {});
   }
 
+  /* With the user's own server everything else goes on through it: only the
+   * sign-in page's own names step aside. */
+  _tellPortal() {
+    if (!this._portal) return;
+    this._command(`PORTAL 1${this._upstreamFile ? ` ${this._portal.names.join(' ')}` : ''}`);
+  }
+
   async _checkOffline() {
     this._offlineCheck = true;
+    this.portal.check();
     let up = true;
     try { up = await this.internetAnswers(); } catch {}
     if (up || !this.active || this.receivedWithin(OFFLINE_WINDOW_MS)) { this._offlineCheck = false; return; }
@@ -993,6 +1019,21 @@ class EngineManager {
     const keep = this._learned(Date.now(), key).filter(([h]) => h !== host).slice(-(max - 1));
     keep.push([host, { s: technique, t }]);
     try { this.store.set(key, Object.fromEntries(keep)); } catch {}
+    this.netMemory.remember(host, technique, t);
+  }
+
+  /* Which network this is, and what opened sites on it when the computer was
+   * here before: given to the engine over the last network's (a later LEARN
+   * of a name replaces the earlier one). */
+  async _knowNetwork() {
+    if (!await this.netMemory.look()) return;
+    const now = Date.now();
+    const avoid = new Map(this._avoids(now));
+    const list = this.netMemory.entries(now).filter(([h]) => !avoid.has(h));
+    if (!list.length || !this.active) return;
+    if (this._command(list.map(([h, s, t]) => `LEARN ${h} ${s} ${Math.max(0, Math.round((now - t) / 1000))}`).join('\n'))) {
+      this.log('info', `Techniques remembered for ${list.length} sites restored`);
+    }
   }
 
   _avoids(now = Date.now()) {
@@ -1214,6 +1255,8 @@ class EngineManager {
     this.active = true;
     clearTimeout(this._netTimer);
     this._nameNetwork();
+    this._knowNetwork().catch(() => {});
+    this.portal.check();
     this.startedAt = Date.now();
     this.stats.startTime = this.startedAt;
     this.store.set('runtimeActive', true);
@@ -1466,6 +1509,7 @@ class EngineManager {
         this.techniques = Number(msg.techniques) || 0;
         this.log('success', `Engine listening on 127.0.0.1:${msg.port}`);
         this._restoreTechniques();
+        this._tellPortal();
         // The names the user blocked in the Connections list (issue #74).
         this._applyBlocks();
         this._applyTorSites();
@@ -1911,6 +1955,10 @@ class EngineManager {
     this._nameNetwork();
     const ok = this._command('DNS-CLEAR');
     this._command('NET-CHANGED');
+    this.netMemory.moved();
+    this._knowNetwork().catch(() => {});
+    this.portal.reset();
+    this.portal.check();
     return ok;
   }
 
@@ -2415,6 +2463,7 @@ class EngineManager {
 
     this.active = false;
     clearTimeout(this._netTimer); this._netRound++; this.netInfo = null;
+    this.portal.reset();
     this.restarts = 0;
     this.startedAt = 0;
     this.doh.stop(); this.dohPort = 0;
@@ -2615,6 +2664,7 @@ class EngineManager {
     this._setProxyStatus(null);
     this.active = false;
     clearTimeout(this._netTimer); this._netRound++; this.netInfo = null;
+    this.portal.reset();
   }
 
   // Synchronous last-resort cleanup on hard exit.

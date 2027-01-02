@@ -43,7 +43,7 @@ const RESET_KEYS = [
   'discordModeOffAt', 'appModeOffAt', 'advancedModeOffAt', 'advancedDeclinedAt', 'storeAppsModeOffAt',
   'storeAppsDeclinedAt', 'discordOfferDeclinedAt', 'appOfferDeclinedAt',
   // what it learned
-  'learnedTechniques', 'learnedRawTechniques', 'avoidTechniques', 'avoidTechniques2', 'dohRoute',
+  'learnedTechniques', 'learnedRawTechniques', 'networkTechniques', 'avoidTechniques', 'avoidTechniques2', 'dohRoute',
   // the modes, once turned off by their own switches (turnOffModes)
   'discordMode', 'appMode', 'storeAppsMode',
 ];

@@ -42,16 +42,20 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
    * looks; the banner that used to say it could be closed and was easy to
    * read past. */
   const notRouting = active && !!dpiStatus.notRouting;
+  // The network waits for the user to sign in (a hotel's Wi-Fi): what to do,
+  // with the page one press away. Shroudly has stepped aside for it already
+  // (portal.js) and carries on by itself.
+  const portal = active && !notRouting && dpiStatus.portal ? dpiStatus.portal : null;
   // On, but the network itself has no internet: said so, instead of a
   // "Protected" that made the browser's proxy error look like Shroudly's.
-  const offline = active && !notRouting && !!dpiStatus.offline;
+  const offline = active && !notRouting && (!!dpiStatus.offline || !!portal);
   // The user's own server (Settings) is not carrying connections: said
   // first, it is why nothing opens.
-  const ownServerDown = active && !notRouting && dpiStatus.ownServerDown ? dpiStatus.ownServerDown : null;
+  const ownServerDown = active && !notRouting && !portal && dpiStatus.ownServerDown ? dpiStatus.ownServerDown : null;
   // Working through it: the address sites see, said under "Protected"
   // (issue #66), so no site has to be opened to check.
   const ownServerExit = active && !notRouting && !offline && !ownServerDown && dpiStatus.ownServerExit ? dpiStatus.ownServerExit : null;
-  const ownProxy = offline && !!dpiStatus.ownProxy;
+  const ownProxy = offline && !portal && !!dpiStatus.ownProxy;
   // Proxy only (Settings → Connection): only programs set to Shroudly's
   // address go through it, so never "Protected", but where it is.
   const proxyOnly = active && !!dpiStatus.proxy && dpiStatus.proxy.code === 'proxy_only';
@@ -69,7 +73,7 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
     onStatusChange();
   };
   // Only the country's own network answers: a shutdown, not "no internet".
-  const nationalOnly = offline && !ownProxy && !!dpiStatus.nationalOnly;
+  const nationalOnly = offline && !portal && !ownProxy && !!dpiStatus.nationalOnly;
   const pn = notRouting ? proxyNotice(dpiStatus.proxy, { active, advanced: dpiStatus.advanced }) : null;
   const fix = pn && pn.action ? PROXY_ACTIONS[pn.action] : null;
   const runFix = async () => {
@@ -202,7 +206,7 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
   const wide = useWide();
   const { data } = useConnections(active && wide);
 
-  const stateTitle = notRouting ? t('notWorkingYet') : ownServerDown ? t('ownServerDown') : ownProxy ? t('ownProxyTitle') : nationalOnly ? t('nationalOnlyTitle') : offline ? t('noInternet') : proxyOnly ? t('routeProxy') : active ? t('protected') : starting ? t('starting') : t('notProtected');
+  const stateTitle = notRouting ? t('notWorkingYet') : portal ? t('portalTitle') : ownServerDown ? t('ownServerDown') : ownProxy ? t('ownProxyTitle') : nationalOnly ? t('nationalOnlyTitle') : offline ? t('noInternet') : proxyOnly ? t('routeProxy') : active ? t('protected') : starting ? t('starting') : t('notProtected');
   const stateColor = warned || offline ? 'var(--warn)' : active ? 'var(--ok)' : starting ? 'var(--text-dim)' : 'var(--warn)';
   const StateIcon = active && !warned && !offline ? ShieldCheckIcon : ShieldIcon;
 
@@ -239,7 +243,7 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
     <p className="m-0 text-[13px] leading-snug wrap-anywhere" style={{ color: 'var(--warn)' }}>{t('startFailedBody', { repair: t('repairApp') })}</p>
   ) : ownProxy || offline || (!active && (dpiStatus.blocked || !wide)) ? (
     <p className="m-0 text-[13px] leading-snug wrap-anywhere" style={{ color: !active && dpiStatus.blocked ? 'var(--warn)' : 'var(--text-dim)' }}>
-      {ownProxy ? t('ownProxyBody') : offline ? t('noInternetBody') : dpiStatus.blocked ? t('securityStatus') : t('dpiBypassStopped')}
+      {portal ? t('portalBody') : ownProxy ? t('ownProxyBody') : offline ? t('noInternetBody') : dpiStatus.blocked ? t('securityStatus') : t('dpiBypassStopped')}
     </p>
   ) : proxyOnly ? <ProxyAddress proxy={dpiStatus.proxy} t={t} /> : null;
 
@@ -265,7 +269,7 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
 
   // What fixes it, when something is wrong: Repair, or the one button for
   // the proxy (proxyNotice.js).
-  const fixButtons = (failed && !(repair && repair.missing)) || fix ? (
+  const fixButtons = (failed && !(repair && repair.missing)) || fix || portal ? (
     <div ref={buttonsRef} className="flex w-full flex-col items-center gap-3">
       {failed && !(repair && repair.missing) && (
         <button type="button" onClick={runRepair} disabled={repair === 'busy'} aria-busy={repair === 'busy'}
@@ -273,6 +277,13 @@ export default function ControlPanel({ dpiStatus, onStatusChange, onMessage }) {
           {repair === 'busy' && <SpinnerIcon className="spin h-[16px] w-[16px]" />}
           <span className="min-w-0 wrap-anywhere">{t('repairApp')}</span>
         </button>
+      )}
+      {portal && (
+        <a href={portal} target="_blank" rel="noreferrer" data-portal
+           className="btn btn-primary w-full max-w-xs rounded-[10px] px-5 py-3 text-[14px] font-semibold">
+          <WifiIcon className="h-[16px] w-[16px]" />
+          <span className="min-w-0 wrap-anywhere">{t('portalOpen')}</span>
+        </a>
       )}
       {fix && (
         <button type="button" onClick={runFix} disabled={fixing} aria-busy={fixing} data-proxy-action={pn.action}

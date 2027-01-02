@@ -19,6 +19,8 @@
  *              ALLOW-CLEAR      -> forget the names allowed
  *              PROCS, TCP       -> the running programs, their TCP
  *                                  connections (winprocs.h, Windows)
+ *              PORTAL 1 [names], PORTAL 0 -> the network waits for a sign-in
+ *                                  page to be filled in, or no longer does
  *              STOP             -> shut down
  *
  * The same run is engine_main() (engine.h), which the Android app calls on a
@@ -506,6 +508,10 @@ int engine_main(int argc, char **argv, FILE *in, FILE *out, int embedded) {
     /* Another network (the app watches them; the engine is not told
      * otherwise): what opened sites on the last one is not presumed here. */
     else if (!strcmp(line, "NET-CHANGED")) engine_network_changed();
+    /* PORTAL 1 [name ...], PORTAL 0: the network waits for a sign-in, or no
+     * longer does (doh_portal). */
+    else if (!strncmp(line, "PORTAL 1", 8) && (line[8] == 0 || line[8] == ' ')) doh_portal(1, line + 8);
+    else if (!strcmp(line, "PORTAL 0")) doh_portal(0, NULL);
     else if (!strcmp(line, "ADVANCED 1")) engine_set_advanced(1);
     else if (!strcmp(line, "ADVANCED 0")) engine_set_advanced(0);
     else if (!strncmp(line, "LEARN ", 6)) {
