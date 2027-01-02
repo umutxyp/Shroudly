@@ -131,20 +131,45 @@ function stateOf(a, domain) {
   return by.size >= 2 && (st === 'blocked' || st === 'lifted') ? st : 'unknown';
 }
 
-/* What the news of one country says of its whole internet; the worse of its
- * answers, and only with pages of three publishers from the last two days. */
-function internet(answers, now) {
-  const fresh = new Set();
-  let worst = 'normal';
-  for (const a of answers) {
-    const s = a && a.output && a.output.content && a.output.content.internet;
-    if (s === 'cut' || (s === 'disrupted' && worst === 'normal')) worst = s;
-    for (const r of (a && a.results) || []) {
-      const t = Date.parse(r.publishedDate);
-      if (now.getTime() - t <= 2 * DAY && t <= now.getTime() + DAY) { try { fresh.add(site(new URL(r.url).host)); } catch { /* not a page */ } }
-    }
+/* A country whose news of blocks hints at trouble with the whole internet is
+ * asked about that alone. Until 2027-01-02 the hint was enough, beside any
+ * three fresh pages: Belarus and Yemen were told "your country's internet is
+ * being cut or slowed" on a day it was only sites that were blocked. */
+function outage(cc, c, now) {
+  return {
+    query: `internet shutdown or nationwide internet slowdown in ${c.en} today`,
+    type: 'auto',
+    numResults: 15,
+    startPublishedDate: new Date(now.getTime() - 2 * DAY).toISOString(),
+    userLocation: cc.toUpperCase(),
+    contents: { highlights: true },
+    outputSchema: { type: 'object', required: ['state'], properties: { state: SCHEMA.properties.internet } },
+    systemPrompt: `Only the internet of ${c.en} as a whole, not single sites or apps. Use what the pages say; never guess.`,
+  };
+}
+
+/* The hint: the worse of a country's answers. */
+function hint(answers) {
+  const all = answers.map((a) => a && a.output && a.output.content && a.output.content.internet);
+  return all.includes('cut') ? 'cut' : all.includes('disrupted') ? 'disrupted' : 'normal';
+}
+
+// Said in a page's own words: the internet, and that it is cut or slowed. In
+// English and the languages of the countries it happens in most.
+const NET = /internet|интернет|інтернет|інтэрнэт|اینترنت|[إا]نترنت|انٹرنیٹ|互联网|網際網路|အင်တာနက်|ኢንተርኔት|इंटरनेट|ইন্টারনেট/i;
+const CUT = /shut ?-?down|black ?-?out|outages?|throttl|slow(ed|ing|er|down|s)?\b|disrupt|cut ?-?off|kesinti|kesildi|kesiliyor|yavaşla|отключ|замедл|сбо[йяие]|перебо[йи]|блэкаут|відключ|уповільн|перебо[їй]|адключ|قطع|اختلال|کندی|انقطاع|تعطل|بطء|بندش|断网|斷網|限速|ဖြတ်တောက်|apag[oó]n|corte|gangguan|pemadaman|शटडाउन|बंद|বন্ধ/i;
+
+/* Its answer, believed when pages of three publishers from the last two days
+ * say so themselves; else nothing is told. */
+function internet(a, now) {
+  const s = a && a.output && a.output.content && a.output.content.state;
+  const by = new Set();
+  for (const r of (a && Array.isArray(a.results) ? a.results : [])) {
+    const t = Date.parse(r && r.publishedDate); const text = textOf(r || {});
+    if (!(now.getTime() - t <= 2 * DAY && t <= now.getTime() + DAY) || !NET.test(text) || !CUT.test(text)) continue;
+    try { by.add(site(new URL(r.url).host)); } catch { /* not a page */ }
   }
-  return fresh.size >= 3 ? worst : 'normal';
+  return { state: (s === 'cut' || s === 'disrupted') && by.size >= 3 ? s : 'normal', by: [...by].sort() };
 }
 
 /* One question, with the key in a header only. A refusal or a fault throws
@@ -191,12 +216,31 @@ async function read(list, { key, now, refuse, old = [], budget = 1, fetchFn, log
     }
   }));
   if (stop && jobs.length) log(`news: stopped (${stop}); ${jobs.length} questions not asked`);
+  // The whole internet, only where an answer hinted at it. No answer: null,
+  // what was known stays until it ends by itself.
+  const net = {};
+  for (const { cc, c } of list) {
+    if (!got[cc].length) continue;
+    const h = hint(got[cc]);
+    if (h === 'normal') { net[cc] = 'normal'; continue; }
+    net[cc] = null;
+    if (stop) continue;
+    try {
+      asked++;
+      const a = await search(outage(cc, c, now), { key, fetchFn, wait });
+      spent += Number(a && a.costDollars && a.costDollars.total) || 0;
+      const r = internet(a, now);
+      net[cc] = r.state;
+      log(`news ${cc}: internet ${h}? ${r.state === 'normal' ? `not told, ${r.by.length} publisher(s)` : `${r.state} (${r.by.join(', ')})`}`);
+      if (spent >= budget) stop = `the day's ${budget} dollars are spent`;
+    } catch (e) { log(`news ${cc}: ${e.message}`); if (/HTTP 40[123]/.test(e.message)) stop = e.message; }
+  }
   log(`news: ${asked} questions, ${spent.toFixed(3)} dollars`);
   const out = {};
   for (const { cc } of list) {
     if (!got[cc].length) { out[cc] = null; continue; }
     const v = verify(got[cc], { now, refuse });
-    out[cc] = { blocks: v.blocks, lifted: v.lifted, internet: internet(got[cc], now) };
+    out[cc] = { blocks: v.blocks, lifted: v.lifted, internet: net[cc] };
     for (const b of v.blocks) log(`news ${cc}: ${b.domain} since ${b.since} (${b.by.join(', ')})`);
     if (v.lifted.length) log(`news ${cc}: no longer blocked: ${v.lifted.join(', ')}`);
     if (v.dropped.length) log(`news ${cc}: left out ${v.dropped.slice(0, 20).map((d) => `${d.domain} (${d.why})`).join(', ')}`);
@@ -204,4 +248,4 @@ async function read(list, { key, now, refuse, old = [], budget = 1, fetchFn, log
   return { answers: out, checked };
 }
 
-module.exports = { questions, again, stateOf, verify, internet, search, read, names, site, SCHEMA };
+module.exports = { questions, again, stateOf, verify, outage, hint, internet, search, read, names, site, SCHEMA };

@@ -8,6 +8,7 @@ const { ROOT, suite } = require('./helpers');
 const N = require(path.join(ROOT, 'scripts', 'watch', 'news.js'));
 const W = require(path.join(ROOT, 'scripts', 'watch', 'watch.js'));
 const U = require(path.join(ROOT, 'scripts', 'site-list', 'update.js'));
+const W_COUNTRIES = require(path.join(ROOT, 'scripts', 'watch', 'countries.json'));
 const t = suite('watch');
 
 const DAY = 86400000; const now = new Date('2027-01-01T12:00:00Z');
@@ -55,6 +56,29 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   t.ok(W.mergeNews(quiet, {}, now, {}, { tr: { 'a.com': 'blocked' } }).cc.tr['a.com'].last === now.toISOString(), '…stays when it is not');
   t.ok(W.mergeNews(quiet, {}, now, {}, { tr: { 'a.com': 'unknown' } }).cc.tr['a.com'].asked === now.toISOString(), '…and is asked again later when nobody knows');
   t.ok(N.stateOf({ results: two, output: { content: { state: 'lifted' } } }, 'audiomack.com') === 'lifted' && N.stateOf({ results: [two[0]], output: { content: { state: 'lifted' } } }, 'audiomack.com') === 'unknown', 'that answer needs two publishers as well');
+
+  // ── the whole internet: told only when three publishers write it themselves
+  const say = (state, results) => N.internet({ results, output: { content: { state } } }, now).state;
+  const cutOff = [page('https://a.com/1', 'Nationwide internet blackout in Iran'), page('https://b.com/1', 'اینترنت ایران قطع شد'), page('https://c.com/1', 'Internet throttled across the country')];
+  t.ok(say('cut', cutOff) === 'cut' && say('disrupted', cutOff) === 'disrupted' && say('normal', cutOff) === 'normal', 'the internet cut or slowed, in three publishers\' words: told');
+  t.ok(say('disrupted', cutOff.slice(0, 2)) === 'normal' && say('disrupted', [...cutOff.slice(0, 2), page('https://www.a.com/2', 'internet outage')]) === 'normal', 'two publishers: not');
+  t.ok(say('disrupted', cutOff.map((p) => ({ ...p, publishedDate: '2026-12-20T00:00:00Z' }))) === 'normal' && say('disrupted', cutOff.map((p) => ({ ...p, publishedDate: undefined }))) === 'normal', 'last week\'s pages, or of no known day: not');
+  t.ok(say('disrupted', ['a', 'b', 'c', 'd'].map((x) => page(`https://${x}.by/1`, 'Belarus blocks the news sites gazeta.ua and liga.net on the internet'))) === 'normal', 'sites blocked, whatever the answer calls it: not (Belarus, 2027-01-01)');
+  {
+    const asked = [];
+    const run = (confirm) => N.read([{ cc: 'by', c: W_COUNTRIES.names.by }, { cc: 'tr', c: W_COUNTRIES.names.tr }], { key: 'k', now, refuse, wait: 1, log: () => {}, fetchFn: async (_, o) => {
+      const q = JSON.parse(o.body); asked.push(q.query);
+      if (/shutdown/.test(q.query)) { const c = confirm(); return c ? { ok: true, json: async () => c } : { ok: false, status: 400 }; }
+      return { ok: true, json: async () => ans(two, [], q.userLocation === 'BY' ? 'disrupted' : 'normal') };
+    } });
+    let r = await run(() => ({ results: two, output: { content: { state: 'disrupted' } } }));
+    t.ok(r.answers.by.internet === 'normal' && r.answers.tr.internet === 'normal' && asked.filter((q) => /shutdown/.test(q)).length === 1, 'a hint is asked about on its own, only where there was one');
+    r = await run(() => ({ results: cutOff, output: { content: { state: 'disrupted' } } }));
+    t.ok(r.answers.by.internet === 'disrupted', '…and told when it holds');
+    r = await run(() => null);
+    const kept = W.mergeNews({ v: 1, net: { by: { level: 'cut', since: '2026-12-31T00:00:00Z', at: '2026-12-31T12:00:00Z' } } }, r.answers, now, {});
+    t.ok(r.answers.by.internet === null && kept.net.by.level === 'cut' && !W.mergeNews({ v: 1, net: {} }, r.answers, now, {}).net.by, '…no answer: as it was, nothing new');
+  }
 
   // ── the site list
   const news = { v: 1, cc: { tr: { 'audiomack.com': { since: '2026-12-17', last: now.toISOString() }, 'bad name': { last: now.toISOString() } } } };
