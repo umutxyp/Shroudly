@@ -189,7 +189,7 @@ async function shot(locator, name) {
       await line.getByRole('button', { name: t.test, exact: true }).click();
       ok(!!(await until(() => line.getByText(t.lineGood).isVisible(), 20000)), 'Check my connection: the verdict in one sentence');
       const rows = (await line.locator('li').allInnerTexts()).map((x) => x.replace(/\s+/g, ' '));
-      ok(rows.length === 8 && rows[0].includes('2 ms') && rows[1].includes('31 ms') && rows[3].includes('35 ms') && rows[4].includes('Discord') && !rows[4].includes(t.lineOpen) && rows[6].includes(t.lineOpen), `and what was measured (${rows.join(' | ')})`);
+      ok(rows.length === 8 && rows[0].includes('2 ms') && rows[1].includes('31 ms') && rows[3].includes('35 ms') && rows[4].includes('Discord') && rows[4].includes(t.lineHelped) && rows[6].includes(t.lineOpen) && !rows[6].includes(t.lineHelped), `and what was measured (${rows.join(' | ')})`);
       await line.scrollIntoViewIfNeeded();
       await shot(line, 'line-check');
     }
