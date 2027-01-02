@@ -155,11 +155,11 @@ t.ok(Tool.needsVersion(['components/x.js', 'electron/main.js', 'locales/tr.json'
 
     // ── its download on a slow line: as long as something arrives (#209)
     const main = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8');
-    const at = main.indexOf('function netGet(');
+    const net0 = main.indexOf('function netGet(');
     const { EventEmitter } = require('events');
     const answer = (send) => {
       const net = { request: () => { const r = new EventEmitter(); r.abort = () => { r.off = true; }; r.end = () => setImmediate(() => { const res = new EventEmitter(); res.statusCode = 200; r.emit('response', res); send(res); }); return r; } };
-      return new Function('require', `${main.slice(at, main.indexOf('\n}', at) + 2)}\nreturn netGet;`)(() => ({ net }));
+      return new Function('require', `${main.slice(net0, main.indexOf('\n}', net0) + 2)}\nreturn netGet;`)(() => ({ net }));
     };
     const drip = (n, ms) => (res) => { let i = 0; const k = setInterval(() => { if (i++ < n) res.emit('data', 'x'); else { clearInterval(k); res.emit('end'); } }, ms); };
     t.ok(await answer(drip(12, 30))('u', { timeout: 5000, stallMs: 150 }) === 'x'.repeat(12), 'slow but never silent: it arrives, however long it takes');
