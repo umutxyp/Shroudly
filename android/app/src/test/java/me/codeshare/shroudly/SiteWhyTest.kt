@@ -22,6 +22,12 @@ class SiteWhyTest {
         for (h in listOf("notroblox.com", "com", "x.com", "", "Telegram", "2001:db8::1")) assertNull(h, SiteWhy.why(f, h, tr, now))
     }
 
+    /* An app told by its name alone, or by one of its servers' addresses (#208). */
+    @Test fun an_app_by_its_own_site() {
+        val a = RawApps(listOf("Telegram 149.154.160.0/20", "Telegram .telegram.org", "Telegram .t.me", "WhatsApp .whatsapp.net"))
+        for ((h, s) in listOf("telegram" to "telegram.org", "149.154.167.51" to "telegram.org", "t.me" to "t.me", "WhatsApp" to "whatsapp.net", "roblox.com" to "roblox.com", "8.8.8.8" to "8.8.8.8", "" to "")) assertEquals(h, s, a.siteOf(h))
+    }
+
     @Test fun the_country_is_the_time_zones() {
         val f = SiteWhy.parse(file())
         assertEquals(SiteWhy.Why.Blocked(null), SiteWhy.why(f, "x.com", "Asia/Tehran", now))

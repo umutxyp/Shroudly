@@ -1024,7 +1024,7 @@ struct ContentView: View {
         } else if phase == .on, let host = controller.torAsk {
             // A site needs Tor; asked here, never in a window of its own (issue #77).
             let name = host.isEmpty ? "…" : host
-            NoticeCard(symbol: "network", title: tr("torAskTitle", ["host": name]), lead: why.line(controller.torAskHost, shown: host),
+            NoticeCard(symbol: "network", title: tr("torAskTitle", ["host": name]), lead: why.line(controller.torAskHost, shown: name),
                        text: tr("torAskCard", ["host": name]), actions: [
                            Popup.Action(label: tr("torAskYes"), primary: true) { Task { await controller.answerTor(true) } },
                            Popup.Action(label: tr("torAskNo")) { Task { await controller.answerTor(false) } },

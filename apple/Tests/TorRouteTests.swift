@@ -103,6 +103,10 @@ final class TorRouteTests: XCTestCase {
         }
         XCTAssertEqual(TorNotice.label(had: nil, hadRank: -1, host: "[2001:67c:4e8:f004::a]").0, "Telegram")
         XCTAssertEqual(TorNotice.label(had: nil, hadRank: -1, host: "149.154.167.92").0, "Telegram")
+        // Looked up by the app's own site (why it stays shut, SiteWhy).
+        for (h, site) in ["149.154.167.92": "telegram.org", "[2001:67c:4e8:f004::a]": "telegram.org", "t.me": "t.me", "roblox.com": "roblox.com", "8.8.8.8": "8.8.8.8", "": ""] {
+            XCTAssertEqual(TorNotice.siteOf(h), site)
+        }
         let site = TorNotice.label(had: nil, hadRank: -1, host: "www.example.org")
         XCTAssertEqual(site.1, 1)
         XCTAssertEqual(TorNotice.label(had: site.0, hadRank: site.1, host: "172.217.117.4").0, "www.example.org")

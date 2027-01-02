@@ -90,6 +90,15 @@ function serviceOf(host) {
   return null;
 }
 
+/* The site that stands for `host` in the lists by name (site-why.js): an app
+ * known by its name alone, or by one of its servers' addresses, by its own
+ * site; anything else as it is. */
+function siteOf(host) {
+  const h = String(host || '').replace(/^\[|\]$/g, '');
+  const s = SERVICES.find((x) => x.name.toLowerCase() === h.toLowerCase()) || (v4Bytes(h) || v6Bytes(h) ? serviceOf(h) : null);
+  return s ? s.domains[0] : h;
+}
+
 /* What the Tor question names (an Iran Telegram report: "Open
  * 2001:4188:2:600:10:10:34:35 through Tor?", never answered, so Telegram
  * stayed shut): an app by its name where its servers are known (Telegram for
@@ -325,4 +334,4 @@ class RawWatch {
   }
 }
 
-module.exports = { SERVICES, serviceOf, askLabel, pacRanges, pacRanges6, programName, inCidr, v4Bytes, v6Bytes, RawWatch, NOTICE_MIN_ADDRS, AGAIN_MS, WINDOW_MS, BLOCKED_AGAIN_MS, BURST_MS, BURST_LINES };
+module.exports = { SERVICES, serviceOf, siteOf, askLabel, pacRanges, pacRanges6, programName, inCidr, v4Bytes, v6Bytes, RawWatch, NOTICE_MIN_ADDRS, AGAIN_MS, WINDOW_MS, BLOCKED_AGAIN_MS, BURST_MS, BURST_LINES };
