@@ -5679,6 +5679,14 @@ static int fallback_alive(void) {
   return fallback_listening();
 }
 
+/* ,"chosen":1 on what is told of a name the user sends through Tor (TOR, or
+ * a program they picked: t_fb_chosen), so that the app does not say nothing
+ * else opened it: nothing else was tried. */
+static _Thread_local int t_fb_chosen;
+static const char *fb_chosen(const char *host) {
+  return t_fb_chosen || (host && host[0] && conns_tor(host)) ? ",\"chosen\":1" : "";
+}
+
 static void proxy_report(const proxy_ref *x, const char *why, const char *host) {
   static atomic_uint_fast64_t last[2] = { 0, 0 };
   int i = x->fallback ? 1 : 0;
@@ -5690,7 +5698,7 @@ static void proxy_report(const proxy_ref *x, const char *why, const char *host) 
   if (x->fallback && host && host[0]) {
     char h[256];
     json_host(h, sizeof(h), host);
-    engine_printf("{\"type\":\"fallback\",\"ok\":0,\"why\":\"%s\",\"host\":\"%s\"}\n", why, h);
+    engine_printf("{\"type\":\"fallback\",\"ok\":0,\"why\":\"%s\",\"host\":\"%s\"%s}\n", why, h, fb_chosen(host));
   } else {
     engine_printf("{\"type\":\"%s\",\"ok\":0,\"why\":\"%s\"}\n", x->fallback ? "fallback" : "upstream", why);
   }
@@ -6398,7 +6406,7 @@ static void raw_to_fallback(const char *k) {
 static void fallback_tell(const char *host) {
   char h[256];
   json_host(h, sizeof(h), host);
-  engine_printf("{\"type\":\"fallback\",\"ok\":1,\"host\":\"%s\"}\n", h);
+  engine_printf("{\"type\":\"fallback\",\"ok\":1,\"host\":\"%s\"%s}\n", h, fb_chosen(host));
 }
 
 /* A name it carries already: straight through it, as via_upstream does.
@@ -6455,7 +6463,10 @@ static int via_fallback(sock_t client, socks_req *rq, const char *again) {
 static int app_via_tor(sock_t client, socks_req *rq) {
   if (!appof_tor_any() || !g_cfg.fallback_kind || g_cfg.upstream_kind || !rq->host[0] || !upstream_carries(rq->host)) return -1;
   if (!appof_tor(&t_from)) return -1;
-  return via_fallback_for(client, rq, NULL, 1);
+  t_fb_chosen = 1;
+  int r = via_fallback_for(client, rq, NULL, 1);
+  t_fb_chosen = 0;
+  return r;
 }
 
 /* ── plain http:// requests on one server connection ─────────────────────

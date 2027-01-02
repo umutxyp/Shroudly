@@ -397,9 +397,12 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                     self.queue.async { self.shut = (host, Date()) }
                 }
             }
-            e.onFallback = { [weak self] ok, what, host in
+            e.onFallback = { [weak self] ok, what, host, chosen in
                 guard let self else { return }
-                if ok { self.logSite("\(what): no technique got through; opened through the last way out (Tor)"); TorNotice.used(what) }
+                // A site the user sends through Tor: nothing else was tried, so
+                // it is not said that nothing else opened it.
+                if ok, chosen { self.logSite("\(what): goes through Tor, as you chose") }
+                else if ok { self.logSite("\(what): no technique got through; opened through the last way out (Tor)"); TorNotice.used(what) }
                 else if what != "file unusable" {
                     // Tor only once the user said yes (issue #77); until then asked.
                     if TorNotice.approved() { self.torRoute.need() }

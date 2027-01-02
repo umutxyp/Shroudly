@@ -82,6 +82,18 @@ async function get(P, host, port, timeoutMs = 40000) {
     await H.sleep(200);
     t.ok((eng.out.match(/"type":"fallback","ok":1,"host":"gone\.example"/g) || []).length === 1, 'and the engine says so once');
 
+    /* A site the user sends through Tor themselves (TOR): said as their
+     * choice, so the app does not say nothing else opened it (a report from
+     * Russia was read wrongly for it). A name that needed it is not. */
+    eng.proc.stdin.write('TOR chosen.example\n');
+    await H.sleep(200);
+    const ch = await get(P, 'chosen.example', 443);
+    await H.sleep(200);
+    t.ok(ch === 'HTTP/1.1 200 OK' && tor.asked.at(-1).host === 'chosen.example' && /"type":"fallback","ok":1,"host":"chosen\.example","chosen":1\}/.test(eng.out)
+      && !/"host":"gone\.example","chosen"/.test(eng.out), `a site sent through Tor by the user is said as their choice (${ch})`);
+    eng.proc.stdin.write('UNTOR chosen.example\n');
+    tor.asked.pop();
+
     /* A name encrypted DNS says does not exist (NXDOMAIN): Tor cannot reach
      * it either, so it is not started for it (OPPO's retired telemetry name
      * started Tor at every Start). */
