@@ -439,7 +439,7 @@
     <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
-    <string name="whatsNewAndroid">Dema malperek venebe, Shroudly niha sedemê dibêje, heke were zanîn: li welatê te ji kengî ve hatiye astengkirin, an ji bo her kesî ketiye.\nHeke înternet li welatê te tê birîn, Shroudly ji te re dibêje û pêşniyar dike ku Tor vekî heta ku hîn dikare dest pê bike.\nHeke telefona te ji bo bataryayê Shroudly her dem digire, sepan niha li ser her markeyê nîşan dide ka çawa pêşî lê were girtin.\nAgahdarî û qutiyên nûvekirinê xuyangeke nû heye ku li gorî sepanê ye.</string>
+    <string name="whatsNewAndroid">Sedema ku tiştek venabe niha ji bo sepanên wek Telegram jî tê gotin, ne tenê ji bo malperan.\nLi ser telefonên biçûk, nivîsa li binê rûpela Parastin êdî nakeve ser darikê hilpekînan.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
     <string name="whyBlocked">{host} li welatê te hatiye astengkirin.</string>

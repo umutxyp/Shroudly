@@ -312,8 +312,8 @@
 "upload" = "Tải lên";
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
-"whatsNewApple" = "Khi một trang không mở được, Shroudly giờ cho biết lý do nếu đã rõ: bị chặn ở nước bạn từ khi nào, hay đang sập với tất cả mọi người.\nThông báo và hộp cập nhật có giao diện mới, đồng bộ với phần còn lại của ứng dụng.";
-"whatsNewMac" = "Khi một trang không mở được, Shroudly giờ cho biết lý do nếu đã rõ: bị chặn ở nước bạn từ khi nào, hay đang sập với tất cả mọi người.\nNếu Internet ở nước bạn đang bị cắt, Shroudly báo cho bạn và gợi ý bật Tor khi nó vẫn còn khởi động được.\nThông báo và hộp cập nhật có giao diện mới, đồng bộ với phần còn lại của ứng dụng.";
+"whatsNewApple" = "";
+"whatsNewMac" = "Lý do một thứ không mở được giờ cũng được cho biết với các ứng dụng như Telegram, không chỉ với trang web.";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";
 "whyBlocked" = "{host} bị chặn ở nước bạn.";

@@ -312,8 +312,8 @@
 "upload" = "Unggah";
 "uptime" = "Waktu aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Saat sebuah situs tidak terbuka, Shroudly kini memberi tahu alasannya jika diketahui: diblokir di negara Anda dan sejak kapan, atau sedang mati untuk semua orang.\nPemberitahuan dan kotak pembaruan punya tampilan baru yang serasi dengan bagian lain aplikasi.";
-"whatsNewMac" = "Saat sebuah situs tidak terbuka, Shroudly kini memberi tahu alasannya jika diketahui: diblokir di negara Anda dan sejak kapan, atau sedang mati untuk semua orang.\nJika internet di negara Anda sedang diputus, Shroudly memberi tahu dan menyarankan menyalakan Tor selagi masih bisa dimulai.\nPemberitahuan dan kotak pembaruan punya tampilan baru yang serasi dengan bagian lain aplikasi.";
+"whatsNewApple" = "";
+"whatsNewMac" = "Alasan sesuatu tidak terbuka kini juga diberitahukan untuk aplikasi seperti Telegram, bukan hanya situs web.";
 "whatsNewOk" = "Mengerti";
 "whatsNewTitle" = "Yang baru di {version}";
 "whyBlocked" = "{host} diblokir di negara Anda.";

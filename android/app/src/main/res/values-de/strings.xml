@@ -439,7 +439,7 @@
     <string name="upload">Gesendet</string>
     <string name="uptime">Laufzeit</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Bleibt eine Seite zu, sagt Shroudly jetzt warum, wenn es bekannt ist: in deinem Land gesperrt und seit wann, oder für alle gestört.\nWird das Internet in deinem Land gekappt, sagt Shroudly es dir und schlägt vor, Tor einzuschalten, solange es noch starten kann.\nBeendet dein Handy Shroudly immer wieder, um Akku zu sparen, zeigt die App jetzt bei jeder Marke, wie du das verhinderst.\nHinweise und Update-Felder sehen neu aus und passen jetzt zum Rest der App.</string>
+    <string name="whatsNewAndroid">Warum etwas nicht aufgeht, steht jetzt auch bei Apps wie Telegram, nicht nur bei Webseiten.\nAuf kleinen Handys läuft der Text unten auf der Seite „Schutz“ nicht mehr in die Tab-Leiste.</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
     <string name="whyBlocked">{host} ist in deinem Land gesperrt.</string>

@@ -312,8 +312,8 @@
 "upload" = "Enviado";
 "uptime" = "Tempo ativo";
 "versionLabel" = "Versão {version}";
-"whatsNewApple" = "Quando um site não abre, o Shroudly agora diz o motivo, se for conhecido: bloqueado no seu país e desde quando, ou fora do ar para todos.\nOs avisos e as caixas de atualização têm um visual novo, igual ao resto do app.";
-"whatsNewMac" = "Quando um site não abre, o Shroudly agora diz o motivo, se for conhecido: bloqueado no seu país e desde quando, ou fora do ar para todos.\nSe a internet no seu país estiver sendo cortada, o Shroudly avisa e sugere ligar o Tor enquanto ele ainda consegue iniciar.\nOs avisos e as caixas de atualização têm um visual novo, igual ao resto do app.";
+"whatsNewApple" = "";
+"whatsNewMac" = "O motivo de algo não abrir agora também aparece para apps como o Telegram, não só para sites.";
 "whatsNewOk" = "Entendi";
 "whatsNewTitle" = "Novidades da {version}";
 "whyBlocked" = "{host} está bloqueado no seu país.";

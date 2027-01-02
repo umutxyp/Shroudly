@@ -439,7 +439,7 @@
     <string name="upload">الرفع</string>
     <string name="uptime">مدة التشغيل</string>
     <string name="versionLabel">الإصدار {version}</string>
-    <string name="whatsNewAndroid">عندما لا يفتح موقع، يخبرك Shroudly الآن بالسبب إن كان معروفًا: محجوب في بلدك ومنذ متى، أو متعطل لدى الجميع.\nإذا كان الإنترنت يُقطع في بلدك، يخبرك Shroudly ويقترح تشغيل Tor ما دام قادرًا على البدء.\nإذا كان هاتفك يغلق Shroudly باستمرار لتوفير البطارية، يعرض التطبيق الآن كيف تمنع ذلك على أي علامة تجارية.\nللتنبيهات ومربعات التحديث مظهر جديد ينسجم مع بقية التطبيق.</string>
+    <string name="whatsNewAndroid">سبب عدم فتح شيء ما يُذكر الآن للتطبيقات مثل تيليجرام أيضًا، وليس للمواقع فقط.\nعلى الهواتف الصغيرة، لم يعد النص أسفل صفحة الحماية يتداخل مع شريط التبويبات.</string>
     <string name="whatsNewOk">حسنًا</string>
     <string name="whatsNewTitle">الجديد في {version}</string>
     <string name="whyBlocked">‏{host} محجوب في بلدك.</string>

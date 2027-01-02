@@ -439,7 +439,7 @@
     <string name="upload">Tải lên</string>
     <string name="uptime">Thời gian chạy</string>
     <string name="versionLabel">Phiên bản {version}</string>
-    <string name="whatsNewAndroid">Khi một trang không mở được, Shroudly giờ cho biết lý do nếu đã rõ: bị chặn ở nước bạn từ khi nào, hay đang sập với tất cả mọi người.\nNếu Internet ở nước bạn đang bị cắt, Shroudly báo cho bạn và gợi ý bật Tor khi nó vẫn còn khởi động được.\nNếu điện thoại cứ tắt Shroudly để tiết kiệm pin, ứng dụng giờ chỉ cách ngăn việc đó trên mọi hãng máy.\nThông báo và hộp cập nhật có giao diện mới, đồng bộ với phần còn lại của ứng dụng.</string>
+    <string name="whatsNewAndroid">Lý do một thứ không mở được giờ cũng được cho biết với các ứng dụng như Telegram, không chỉ với trang web.\nTrên điện thoại nhỏ, chữ ở cuối trang Bảo vệ không còn đè lên thanh thẻ.</string>
     <string name="whatsNewOk">Đã hiểu</string>
     <string name="whatsNewTitle">Có gì mới trong {version}</string>
     <string name="whyBlocked">{host} bị chặn ở nước bạn.</string>

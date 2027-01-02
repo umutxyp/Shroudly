@@ -439,7 +439,7 @@
     <string name="upload">อัปโหลด</string>
     <string name="uptime">เวลาทำงาน</string>
     <string name="versionLabel">เวอร์ชัน {version}</string>
-    <string name="whatsNewAndroid">เมื่อเว็บไซต์เปิดไม่ได้ ตอนนี้ Shroudly จะบอกสาเหตุหากทราบ: ถูกบล็อกในประเทศของคุณตั้งแต่เมื่อไร หรือล่มสำหรับทุกคน\nหากอินเทอร์เน็ตในประเทศของคุณกำลังถูกตัด Shroudly จะแจ้งและแนะนำให้เปิด Tor ขณะที่ยังเริ่มได้อยู่\nหากโทรศัพท์ปิด Shroudly บ่อย ๆ เพื่อประหยัดแบตเตอรี่ ตอนนี้แอปจะแสดงวิธีป้องกันสำหรับทุกยี่ห้อ\nการแจ้งเตือนและกล่องอัปเดตมีหน้าตาใหม่ที่เข้ากับส่วนอื่นของแอป</string>
+    <string name="whatsNewAndroid">ตอนนี้บอกสาเหตุที่เปิดไม่ได้สำหรับแอปอย่าง Telegram ด้วย ไม่ใช่แค่เว็บไซต์\nบนโทรศัพท์จอเล็ก ข้อความด้านล่างของหน้าการป้องกันไม่ทับแถบแท็บอีกต่อไป</string>
     <string name="whatsNewOk">เข้าใจแล้ว</string>
     <string name="whatsNewTitle">มีอะไรใหม่ใน {version}</string>
     <string name="whyBlocked">{host} ถูกบล็อกในประเทศของคุณ</string>

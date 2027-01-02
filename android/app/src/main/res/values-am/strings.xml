@@ -439,7 +439,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">አንድ ድረ-ገጽ ሳይከፈት ሲቀር Shroudly አሁን ምክንያቱ ከታወቀ ይነግርዎታል፦ በአገርዎ ከመቼ ጀምሮ እንደታገደ ወይም ለሁሉም እንደተቋረጠ።\nበአገርዎ ኢንተርኔት እየተቋረጠ ከሆነ Shroudly ይነግርዎታል፣ Tor ገና መጀመር በሚችልበት ጊዜ እንዲያበሩትም ይጠቁማል።\nስልክዎ ለባትሪ ሲል Shroudlyን ደጋግሞ ከዘጋ፣ መተግበሪያው አሁን በማንኛውም ብራንድ ላይ እንዴት ማስቆም እንደሚቻል ያሳያል።\nማሳወቂያዎችና የማዘመኛ ሳጥኖች ከመተግበሪያው ቀሪ ክፍል ጋር የሚስማማ አዲስ መልክ አላቸው።</string>
+    <string name="whatsNewAndroid">አንድ ነገር ለምን እንደማይከፈት አሁን ለድረ-ገጾች ብቻ ሳይሆን እንደ Telegram ላሉ መተግበሪያዎችም ይነገራል።\nበትናንሽ ስልኮች ላይ በጥበቃ ገጽ ግርጌ ያለው ጽሑፍ ከትር አሞሌው ጋር አይደራረብም።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
     <string name="whyBlocked">{host} በአገርዎ ታግዷል።</string>
