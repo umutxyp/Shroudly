@@ -109,6 +109,15 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const zones = Object.values(c.zones).join(' ').split(' ');
   t.ok(c.zones.tr.includes('Europe/Istanbul') && new Set(zones).size === zones.length, 'each time zone is one country\'s');
   t.ok(c.net.ir.level === 'cut' && c.down[0].name === 'Discord', 'a measured cut-off is told before the news\' word');
+  // ── the news' word on a whole country's internet: only beside a measurement
+  const word = { v: 1, cc: {}, net: { ae: { level: 'disrupted', since: '2027-01-01T05:00:00.000Z', at: now.toISOString() }, pk: { level: 'cut', at: now.toISOString() } } };
+  const netOf = (held) => W.compose({ now, measured: null, news: word, down: [], cut: {}, held }).net;
+  t.ok(same(netOf({}), {}) && same(netOf({ ae: false }), {}) && same(netOf({ ae: true }), { ae: { level: 'disrupted', since: '2027-01-01T05:00:00.000Z' } }), 'nothing measured: not told, whatever the pages say; measured too: told');
+  t.ok(W.isHeld(ev('2027-01-01T00:00:00Z', 50000, 600, 'bgp'), now) && !W.isHeld(ev('2027-01-01T00:00:00Z', 50000, 20), now) && !W.isHeld({ data: odd('merit-nt') }, now)
+    && !W.isHeld(ev('2026-12-30T00:00:00Z', 3600, 5000), now) && !W.isHeld({}, now), 'a small dip is enough for that, not the telescope\'s, a past one or none');
+  // The day stands with a service's other addresses too, the earliest of two.
+  const days = W.compose({ now, measured: null, news: { v: 1, cc: { tr: { 'discord.com': { since: '2024-10-09', last: now.toISOString() }, 'discord.gg': { since: '2025-01-01', last: now.toISOString() } } } }, down: [], cut: {} }).since.tr;
+  t.ok(days['discord.gg'] === '2024-10-09' && days['discord.com'] === '2024-10-09' && days['discordapp.com'] === '2024-10-09', 'the day of a block is told by any of the service\'s addresses');
 
   // ── which countries, and the money
   const p = W.pick({ TR: 1179, DE: 4, VN: 7, XX: 1 }, { jo: '2026-12-20', eg: '2026-10-01' }, now);
