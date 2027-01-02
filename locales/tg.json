@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "Агар Snowflake ва пулҳои муқаррарии Tor масдуд бошанд, пулҳоеро, ки аз bridges.torproject.org, боти Telegram @GetBridgesBot ё аз дӯстатон гирифтаед, ҳар якеро дар як сатр гузоред (obfs4, webtunnel, snowflake, meek). Tor аввал онҳоро месанҷад.",
   "torOwnBridgesSaved": "Пулҳои нигоҳдошташуда: {count}. Дафъаи оянда Tor аввал онҳоро месанҷад.",
   "torOwnBridgesDropped": "Сатрҳои партофташуда (пул нестанд): {count}",
+  "torOwnBridgesUse": "Истифодаи пулҳои худатон",
+  "torOwnBridgesUseDesc": "Агар хомӯш бошад, онҳо нигоҳ дошта мешаванд ва Tor пулҳои муқаррарии худро истифода мебарад.",
   "torBridgeStore": "Анбори пулҳо",
   "torBridgeStoreDesc": "Садҳо пули нави Tor, ки ҳар 24 соат нав мешаванд. Tor якчандтои онҳоро ҳамроҳи пулҳои худ месанҷад.",
   "torBridgeStoreUpdate": "Навсозӣ",

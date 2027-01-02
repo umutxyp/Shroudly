@@ -97,3 +97,8 @@ jobs:
           git commit -q -m "watch: $(grep -m1 '^now: ' "$RUNNER_TEMP/summary.txt" | cut -c6-)"
           git push -q origin HEAD:site-list
           git log -1 --format='%h %s'
+
+      - name: The phones' second address
+        if: steps.branch.outputs.fresh != 'true'
+        shell: bash
+        run: scripts/site-list/tell-cdn.sh "$RUNNER_TEMP/publish" now.json sites.json

@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">چېرې چې Snowflake او د Tor عادي پلونه بند وي، هغه پلونه چې مو له bridges.torproject.org، د ټیلیګرام بوټ ‎@GetBridgesBot یا له یوه ملګري اخیستي، په هره کرښه کې یو، دلته ولګوئ (obfs4، webtunnel، snowflake، meek). Tor لومړی دوی ازمیي.</string>
     <string name="torOwnBridgesDropped">پرېښودل شوې کرښې (پل نه دي): {count}</string>
     <string name="torOwnBridgesSaved">خوندي شوي پلونه: {count}. بله ځل به Tor لومړی دوی وازمیي.</string>
+    <string name="torOwnBridgesUse">خپل پلونه وکاروئ</string>
+    <string name="torOwnBridgesUseDesc">که بند وي، پلونه خوندي پاتې کېږي او Tor خپل معمول پلونه کاروي.</string>
     <string name="torUsedPhone">‏{host} یوازې د Tor شبکې له لارې پرانیستل شو، چې د Shroudly وروستۍ لار ده: په دې شبکه کې بل هېڅ شی کار ونه کړ. دا ورو ده او ځینې سایټونه کیپچا غواړي؛ ستاسو نور اپونه او سایټونه لکه پخوا کار کوي.</string>
     <string name="torUsedTv">‏{host} یوازې د Tor شبکې له لارې پرانیستل شو، چې د Shroudly وروستۍ لار ده. د هغه ویډیوګانې ښايي ورو یا په ټیټ کیفیت پورته شي؛ ستاسو نور اپونه لکه پخوا کار کوي.</string>
     <string name="totalCount">ټول: {count}</string>

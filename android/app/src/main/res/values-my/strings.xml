@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">Snowflake နှင့် Tor ၏ ပုံမှန် bridge များ ပိတ်ထားသည့်နေရာတွင် bridges.torproject.org၊ Telegram bot @GetBridgesBot သို့မဟုတ် သူငယ်ချင်းထံမှ ရသော bridge များကို တစ်ကြောင်းလျှင် တစ်ခု ထည့်ပါ (obfs4, webtunnel, snowflake, meek)။ Tor က ၎င်းတို့ကို အရင်စမ်းသည်။</string>
     <string name="torOwnBridgesDropped">ချန်ထားသော စာကြောင်း (bridge မဟုတ်): {count}</string>
     <string name="torOwnBridgesSaved">သိမ်းထားသော bridge: {count}။ နောက်တစ်ကြိမ် Tor က ၎င်းတို့ကို အရင်စမ်းမည်။</string>
+    <string name="torOwnBridgesUse">ကိုယ်ပိုင် bridge များကို သုံးရန်</string>
+    <string name="torOwnBridgesUseDesc">ပိတ်ထားလျှင် ၎င်းတို့ကို သိမ်းထားဆဲဖြစ်ပြီး Tor က ၎င်း၏ ပုံမှန် bridge များကို သုံးမည်။</string>
     <string name="torUsedPhone">{host} ကို Shroudly ၏ နောက်ဆုံးနည်းလမ်းဖြစ်သော Tor ကွန်ရက်မှတစ်ဆင့်သာ ဖွင့်နိုင်ခဲ့သည်- ဤကွန်ရက်တွင် အခြားဘာမျှ မအောင်မြင်ခဲ့ပါ။ ပိုနှေးပြီး ဆိုက်အချို့က captcha တောင်းသည်။ သင်၏ အခြားအက်ပ်နှင့် ဆိုက်များ ယခင်အတိုင်း အလုပ်လုပ်သည်။</string>
     <string name="torUsedTv">{host} ကို Shroudly ၏ နောက်ဆုံးနည်းလမ်းဖြစ်သော Tor ကွန်ရက်မှတစ်ဆင့်သာ ဖွင့်နိုင်ခဲ့သည်။ ၎င်းမှ ဗီဒီယိုများ နှေးကွေးစွာ သို့မဟုတ် အရည်အသွေးနိမ့်စွာ ဖွင့်နိုင်သည်။ သင်၏ အခြားအက်ပ်များ ယခင်အတိုင်း အလုပ်လုပ်သည်။</string>
     <string name="totalCount">စုစုပေါင်း: {count}</string>

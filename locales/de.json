@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "Wo Snowflake und Tors übliche Bridges gesperrt sind, füge Bridges ein, die du von bridges.torproject.org, dem Telegram-Bot @GetBridgesBot oder von Freunden hast, eine pro Zeile (obfs4, webtunnel, snowflake, meek). Tor probiert sie zuerst.",
   "torOwnBridgesSaved": "Gespeicherte Bridges: {count}. Tor probiert sie beim nächsten Mal zuerst.",
   "torOwnBridgesDropped": "Ausgelassene Zeilen (keine Bridge): {count}",
+  "torOwnBridgesUse": "Eigene Bridges verwenden",
+  "torOwnBridgesUseDesc": "Aus: Sie bleiben gespeichert, und Tor nimmt seine üblichen Bridges.",
   "torBridgeStore": "Brückenspeicher",
   "torBridgeStoreDesc": "Hunderte frische Tor-Brücken, alle 24 Stunden erneuert. Tor probiert einige davon zusammen mit seinen eigenen.",
   "torBridgeStoreUpdate": "Aktualisieren",

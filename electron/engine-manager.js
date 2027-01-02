@@ -773,7 +773,7 @@ class EngineManager {
    * the app first opened. The warning that names the tool is what is said
    * (see _afterDiagnostics); looked for here too, since the question can
    * come before the first look at the system has finished. */
-  async _torWanted(host) {
+  async _torWanted(host, chosen) {
     let tools = this.advice.conflicts || [];
     if (!tools.length) {
       try { tools = await this._runningTools(); } catch { tools = []; }
@@ -789,7 +789,7 @@ class EngineManager {
       // Which site needed it: "starting Tor" alone left a report unable
       // to tell whether the app in question (Discord) was the one.
       if (host && this.tor.status().state !== 'ready' && this.logGate.allow('fallback-need', host)) {
-        this.log('info', `${host}: no technique got through; the last way out (Tor) is needed for it`);
+        this.log('info', chosen ? `${host}: goes through Tor, as you chose; Tor is starting` : `${host}: no technique got through; the last way out (Tor) is needed for it`);
       }
       this.tor.need();
     } else { try { this.onTorAsk(host); } catch {} }
@@ -1799,14 +1799,16 @@ class EngineManager {
         if (!msg.ok) {
           // Not for an engine being stopped: a late line must not start Tor.
           if (!this.active || !this.tor || !this._torFile || msg.why === 'file unusable' || this.store.get('torLastResort', false) === false) break;
-          this._torWanted(msg.host || '');
+          this._torWanted(msg.host || '', !!msg.chosen);
           break;
         }
         if (msg.host && this.logGate.allow('fallback', msg.host)) {
-          this.log('info', `${msg.host}: no technique got through; opened through the last way out (Tor)`);
+          this.log('info', msg.chosen ? `${msg.host}: goes through Tor, as you chose` : `${msg.host}: no technique got through; opened through the last way out (Tor)`);
         }
         if (msg.host && this._blockedHold.has(msg.host)) { clearTimeout(this._blockedHold.get(msg.host)); this._blockedHold.delete(msg.host); }
-        try { this.onHostEvent('fallback', msg.host || '', ''); } catch {}
+        // The user's own choice says nothing about the network, and needs no
+        // notice that nothing else opened it.
+        if (!msg.chosen) { try { this.onHostEvent('fallback', msg.host || '', ''); } catch {} }
         break;
       case 'direct':
         // A name the last way out carried is reached without it again: a

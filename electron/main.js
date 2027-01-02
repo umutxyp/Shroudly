@@ -1889,7 +1889,8 @@ app.whenReady().then(async () => {
     scan: () => bridgeScan.need(),
     dataDir: app.getPath('userData'), log: addLog, remote: remoteSettings,
     // The user's own bridges (Settings, issue #128), tried first.
-    ownBridges: () => store.get('torOwnBridges', []),
+    // Turned off by their switch, they stay saved and Tor's usual ones are used.
+    ownBridges: () => (store.get('torOwnBridgesOff', false) === true ? [] : store.get('torOwnBridges', [])),
     // Webtunnel bridges' names over encrypted DNS, never the network's
     // (tor-route.js pinWebtunnel).
     resolve: (name) => (engine && engine.dohPort ? AroundWatch.addrsVia(engine.dohPort)(name) : Promise.resolve([])),
@@ -4394,10 +4395,18 @@ ipcMain.handle('settings:set', (e, key, value) => {
   // bridges said back.
   if (key === 'torOwnBridges') {
     const { lines, dropped } = TorRoute.parseOwnBridges(value);
-    if (lines.length) store.set('torOwnBridges', lines); else store.delete('torOwnBridges');
+    if (lines.length) store.set('torOwnBridges', lines); else { store.delete('torOwnBridges'); store.delete('torOwnBridgesOff'); }
     addLog('info', lines.length ? `Tor: ${lines.length} bridge${lines.length === 1 ? '' : 's'} of your own, tried first` : 'Tor: no bridges of your own');
     if (engine && engine.tor) engine.tor.ownChanged();
     return { success: true, lines, dropped };
+  }
+  // ... and their switch: off, they stay saved and Tor's usual bridges are
+  // used. A Tor that runs starts again with the ones just chosen.
+  if (key === 'torOwnBridgesOff') {
+    if (value === true) store.set(key, true); else store.delete(key);
+    addLog('info', value === true ? "Tor: your own bridges turned off (they stay saved); Tor's usual ones are used" : 'Tor: your own bridges turned on, tried first');
+    if (engine && engine.tor) engine.tor.ownSwitched();
+    return { success: true };
   }
   // The port programs are set to by hand (proxy only).
   if (key === 'listenPort') {

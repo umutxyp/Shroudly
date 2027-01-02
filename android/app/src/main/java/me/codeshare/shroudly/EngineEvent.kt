@@ -88,7 +88,12 @@ sealed class EngineEvent {
     /* The last way out (--fallback-file, TorRoute): a name it carried (ok,
      * once while it keeps carrying it), or nothing listening there (not ok:
      * Tor is started for the next connection). */
-    data class Fallback(val ok: Boolean, val host: String, val why: String) : EngineEvent()
+    data class Fallback(val ok: Boolean, val host: String, val why: String, val chosen: Boolean = false) : EngineEvent() {
+        /* A site or app the user sends through Tor: nothing else was tried,
+         * so it is not said that nothing else opened it. */
+        val line get() = if (chosen) "$host: goes through Tor, as you chose" else "$host: no technique got through; opened through the last way out (Tor)"
+        val need get() = if (chosen) "$host: goes through Tor, as you chose; Tor is starting" else "$host: no technique got through; the last way out (Tor) is needed for it"
+    }
     /* The last way out did not reach a name twice (core/src/engine.c, fbmiss):
      * it goes the usual way at once for `min` minutes instead of waiting on Tor. */
     data class FallbackSkip(val host: String, val min: Int) : EngineEvent() {
@@ -165,7 +170,7 @@ sealed class EngineEvent {
                 "upstream" -> Upstream(num("ok") != 0L, str("why") ?: "")
                 "upstream_udp" -> UpstreamUdp(num("ok") != 0L, str("why") ?: "")
                 "fallback_skip" -> FallbackSkip(str("host") ?: "", num("min").toInt())
-                "fallback" -> Fallback(num("ok") != 0L, str("host") ?: "", str("why") ?: "")
+                "fallback" -> Fallback(num("ok") != 0L, str("host") ?: "", str("why") ?: "", num("chosen") != 0L)
                 "refused" -> Refused(str("host") ?: "", str("strategy") ?: "", str("next") ?: "", num("avoid").toInt())
                 "direct" -> Direct(str("host") ?: "", str("strategy") ?: "")
                 "dns_around" -> DnsAround(str("host") ?: "")

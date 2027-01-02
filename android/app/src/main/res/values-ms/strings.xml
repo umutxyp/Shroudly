@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">Jika Snowflake dan jambatan biasa Tor disekat, tampal jambatan yang anda dapat daripada bridges.torproject.org, bot Telegram @GetBridgesBot atau rakan, satu setiap baris (obfs4, webtunnel, snowflake, meek). Tor mencubanya dahulu.</string>
     <string name="torOwnBridgesDropped">Baris ditinggalkan (bukan jambatan): {count}</string>
     <string name="torOwnBridgesSaved">Jambatan disimpan: {count}. Lain kali Tor mencubanya dahulu.</string>
+    <string name="torOwnBridgesUse">Guna jambatan anda sendiri</string>
+    <string name="torOwnBridgesUseDesc">Jika dimatikan, ia kekal disimpan dan Tor menggunakan jambatan biasanya.</string>
     <string name="torUsedPhone">{host} hanya dibuka melalui rangkaian Tor, jalan terakhir Shroudly: tiada cara lain yang berjaya pada rangkaian ini. Ia lebih perlahan dan sesetengah laman meminta captcha; aplikasi dan laman anda yang lain kekal seperti biasa.</string>
     <string name="torUsedTv">{host} hanya dibuka melalui rangkaian Tor, jalan terakhir Shroudly. Videonya mungkin dimuatkan perlahan atau dengan kualiti lebih rendah; aplikasi anda yang lain kekal seperti biasa.</string>
     <string name="totalCount">Jumlah: {count}</string>

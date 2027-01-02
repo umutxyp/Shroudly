@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">Snowflake や Tor の通常のブリッジがブロックされている場合は、bridges.torproject.org、Telegram ボット @GetBridgesBot、または知人から入手したブリッジを 1 行に 1 つずつ貼り付けてください（obfs4、webtunnel、snowflake、meek）。Tor はまずこれらを試します。</string>
     <string name="torOwnBridgesDropped">除外した行（ブリッジではない）：{count}</string>
     <string name="torOwnBridgesSaved">保存したブリッジ：{count}。次回 Tor はまずこれらを試します。</string>
+    <string name="torOwnBridgesUse">自分のブリッジを使う</string>
+    <string name="torOwnBridgesUseDesc">オフにしても保存されたままで、Tor はいつものブリッジを使います。</string>
     <string name="torUsedPhone">{host} は Shroudly の最後の手段である Tor ネットワーク経由でしか開けませんでした。このネットワークでは他の方法が通りませんでした。速度が遅くなり、一部のサイトでは CAPTCHA が求められます。他のアプリやサイトはこれまでどおりです。</string>
     <string name="torUsedTv">{host} は Shroudly の最後の手段である Tor ネットワーク経由でしか開けませんでした。そこからの動画は読み込みが遅くなったり画質が下がったりすることがあります。他のアプリはこれまでどおりです。</string>
     <string name="totalCount">合計：{count}</string>

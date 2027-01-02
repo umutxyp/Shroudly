@@ -76,3 +76,7 @@ jobs:
           git commit -q -m "site list: $(grep -m1 -o '^[0-9]* domains.*' "$RUNNER_TEMP/summary.txt" || echo update)"
           git push -q origin HEAD:site-list
           git log -1 --format='%h %s'
+
+      - name: The phones' second address
+        shell: bash
+        run: scripts/site-list/tell-cdn.sh "$RUNNER_TEMP/publish" sites.json

@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "היכן ש-Snowflake והגשרים הרגילים של Tor חסומים, הדבק גשרים שקיבלת מ-bridges.torproject.org, מבוט הטלגרם ‎@GetBridgesBot או מחבר, אחד בכל שורה (obfs4,‏ webtunnel,‏ snowflake,‏ meek). Tor מנסה אותם קודם.",
   "torOwnBridgesSaved": "גשרים שנשמרו: {count}. בפעם הבאה Tor ינסה אותם קודם.",
   "torOwnBridgesDropped": "שורות שהושמטו (לא גשר): {count}",
+  "torOwnBridgesUse": "להשתמש בגשרים שלך",
+  "torOwnBridgesUseDesc": "כשזה כבוי הם נשארים שמורים, ו-Tor משתמש בגשרים הרגילים שלו.",
   "torBridgeStore": "מאגר גשרים",
   "torBridgeStoreDesc": "מאות גשרי Tor טריים, מתחדשים כל 24 שעות. Tor מנסה כמה מהם יחד עם שלו.",
   "torBridgeStoreUpdate": "עדכון",

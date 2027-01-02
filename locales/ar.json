@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "حيث يُحجب Snowflake وجسور Tor المعتادة، الصق الجسور التي حصلت عليها من bridges.torproject.org أو بوت تيليجرام ‎@GetBridgesBot أو من صديق، جسرًا في كل سطر (obfs4، webtunnel، snowflake، meek). يجرّبها Tor أولًا.",
   "torOwnBridgesSaved": "الجسور المحفوظة: {count}. سيجرّبها Tor أولًا في المرة القادمة.",
   "torOwnBridgesDropped": "أسطر مُستبعدة (ليست جسورًا): {count}",
+  "torOwnBridgesUse": "استخدام جسورك الخاصة",
+  "torOwnBridgesUseDesc": "عند الإيقاف تبقى محفوظة، ويستخدم Tor جسوره المعتادة.",
   "torBridgeStore": "مخزن الجسور",
   "torBridgeStoreDesc": "مئات من جسور Tor الجديدة، تتجدد كل 24 ساعة. يجرّب Tor بعضها مع جسوره الخاصة.",
   "torBridgeStoreUpdate": "تحديث",

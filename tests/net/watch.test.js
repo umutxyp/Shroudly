@@ -39,10 +39,18 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   t.ok(v.blocks[0].domain === 'audiomack.com' && v.blocks[0].since === '2027-01-01', 'an address is cleaned, a day in the future is not taken');
 
   // ── kinds the site list leaves out (a casino's bonus page, Ukraine, 2027-01-02)
-  v = N.verify([ans(two, b), ans(two, [{ ...b[0], kind: 'gambling' }])], { now, refuse });
-  t.ok(v.blocks.length === 0 && same(v.barred, ['audiomack.com']) && v.dropped[0].why === 'gambling', 'gambling, adult or piracy, by one answer: not listed');
-  t.ok(!W.mergeNews({ v: 1, cc: { ua: { 'audiomack.com': { since: '2026-12-30', last: now.toISOString() } } } }, { ua: { ...v, internet: null } }, now, {}).cc.ua, '…and what was listed of it goes');
-  t.ok(N.verify([ans(two, [{ ...b[0], kind: 'other' }])], { now, refuse }).blocks.length === 1 && !!refuse('bonus.par1k24.top'), 'any other kind is, and our own rules stay over it');
+  const bet = [{ ...b[0], kind: 'gambling' }]; const fine = [{ ...b[0], kind: 'other' }];
+  const was = { v: 1, cc: { tr: { 'audiomack.com': { since: '2026-12-17', last: '2026-12-20T00:00:00Z' } } } };
+  const after = (x) => (W.mergeNews(was, { tr: { ...x, internet: null } }, now, {}).cc.tr || {})['audiomack.com'];
+  v = N.verify([ans(two, bet), ans(two, bet)], { now, refuse });
+  t.ok(v.blocks.length === 0 && same(v.barred, ['audiomack.com']) && v.dropped[0].why === 'gambling' && !after(v), 'gambling, adult or piracy, by two answers: not listed, and what was listed of it goes');
+  v = N.verify([ans(two, fine), ans(two, bet)], { now, refuse });
+  t.ok(v.blocks.length === 0 && !v.barred.length && same(v.unsure, ['audiomack.com']), 'the answers do not agree: not a new name on the list');
+  t.ok(after(v).last === now.toISOString() && after(v).since === '2026-12-17', '…but one that was there stays (Audiomack, blocked "for illegal betting", is no betting site)');
+  v = N.verify([ans(two, bet)], { now, refuse });
+  t.ok(v.blocks.length === 0 && !v.barred.length && !!after(v) && !W.mergeNews({ v: 1, cc: {} }, { tr: { ...v, internet: null } }, now, {}).cc.tr, 'one answer alone keeps a new name out, and takes none off');
+  t.ok(N.verify([ans(two, fine)], { now, refuse }).blocks.length === 1 && !!refuse('bonus.par1k24.top'), 'any other kind is listed, and our own rules stay over it');
+  t.ok(/never the reason given for its block/.test(JSON.stringify(N.questions('tr', { en: 'Turkey', lang: ['Turkish'] }, now))), 'the search is asked what the site is, not why it was blocked');
 
   // ── taken off again
   v = N.verify([ans(two, [{ domain: 'audiomack.com', since: '', lifted: true }])], { now, refuse });

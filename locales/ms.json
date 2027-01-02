@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "Jika Snowflake dan jambatan biasa Tor disekat, tampal jambatan yang anda dapat daripada bridges.torproject.org, bot Telegram @GetBridgesBot atau rakan, satu setiap baris (obfs4, webtunnel, snowflake, meek). Tor mencubanya dahulu.",
   "torOwnBridgesSaved": "Jambatan disimpan: {count}. Lain kali Tor mencubanya dahulu.",
   "torOwnBridgesDropped": "Baris ditinggalkan (bukan jambatan): {count}",
+  "torOwnBridgesUse": "Guna jambatan anda sendiri",
+  "torOwnBridgesUseDesc": "Jika dimatikan, ia kekal disimpan dan Tor menggunakan jambatan biasanya.",
   "torBridgeStore": "Stor jambatan",
   "torBridgeStoreDesc": "Ratusan jambatan Tor baharu, diperbaharui setiap 24 jam. Tor mencuba beberapa daripadanya bersama jambatannya sendiri.",
   "torBridgeStoreUpdate": "Kemas kini",

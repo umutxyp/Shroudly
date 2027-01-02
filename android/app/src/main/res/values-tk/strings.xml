@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">Snowflake we Tor-yň adaty köprüleri bökdelen bolsa, bridges.torproject.org saýtyndan, Telegram-daky @GetBridgesBot botundan ýa-da dostuňyzdan alan köprüleriňizi her setire birden goýuň (obfs4, webtunnel, snowflake, meek). Tor ilki olary synap görýär.</string>
     <string name="torOwnBridgesDropped">Alynmadyk setirler (köpri däl): {count}</string>
     <string name="torOwnBridgesSaved">Saklanan köprüler: {count}. Indiki gezek Tor ilki olary synaýar.</string>
+    <string name="torOwnBridgesUse">Öz köprüleriňizi ulanyň</string>
+    <string name="torOwnBridgesUseDesc">Öçürilen bolsa, olar saklanyp galýar, Tor bolsa adaty köprülerini ulanýar.</string>
     <string name="torUsedPhone">{host} diňe Tor tory arkaly açyldy — bu Shroudly-niň iň soňky ýoly: bu torda başga hiç zat geçmedi. Bu haýalrak, käbir saýtlar kapça soraýar; beýleki programmalaryňyz we saýtlar öňküsi ýaly işleýär.</string>
     <string name="torUsedTv">{host} diňe Tor tory arkaly açyldy — bu Shroudly-niň iň soňky ýoly. Ondaky wideolar haýal ýa-da pes hilde ýüklenip biler; beýleki programmalaryňyz öňküsi ýaly işleýär.</string>
     <string name="totalCount">Jemi: {count}</string>

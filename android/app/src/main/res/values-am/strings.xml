@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">Snowflake እና የTor የተለመዱ ድልድዮች በተዘጉበት ቦታ ከbridges.torproject.org፣ ከቴሌግራም ቦት @GetBridgesBot ወይም ከጓደኛ ያገኟቸውን ድልድዮች በእያንዳንዱ መስመር አንድ አንድ ይለጥፉ (obfs4፣ webtunnel፣ snowflake፣ meek)። Tor መጀመሪያ እነሱን ይሞክራል።</string>
     <string name="torOwnBridgesDropped">የተተዉ መስመሮች (ድልድይ ያልሆኑ)፦ {count}</string>
     <string name="torOwnBridgesSaved">የተቀመጡ ድልድዮች፦ {count}። በሚቀጥለው ጊዜ Tor መጀመሪያ እነሱን ይሞክራል።</string>
+    <string name="torOwnBridgesUse">የራስዎን ድልድዮች ይጠቀሙ</string>
+    <string name="torOwnBridgesUseDesc">ሲጠፋ ተቀምጠው ይቆያሉ፣ Tor ደግሞ የተለመዱትን ድልድዮቹን ይጠቀማል።</string>
     <string name="torUsedPhone">{host} የተከፈተው በ Shroudly የመጨረሻ መንገድ፣ በ Tor አውታረ መረብ ብቻ ነው፦ በዚህ አውታረ መረብ ሌላ ምንም አልሰራም። ይህ ቀርፋፋ ነው፣ አንዳንድ ድረ-ገጾችም captcha ይጠይቃሉ፤ ሌሎች መተግበሪያዎችዎና ድረ-ገጾች እንደቀድሞው ይሰራሉ።</string>
     <string name="torUsedTv">{host} የተከፈተው በ Shroudly የመጨረሻ መንገድ፣ በ Tor አውታረ መረብ ብቻ ነው። ከዚያ የሚመጡ ቪዲዮዎች በዝግታ ወይም በዝቅተኛ ጥራት ሊጫኑ ይችላሉ፤ ሌሎች መተግበሪያዎችዎ እንደቀድሞው ይሰራሉ።</string>
     <string name="totalCount">ጠቅላላ: {count}</string>

@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">حيث يُحجب Snowflake وجسور Tor المعتادة، الصق الجسور التي حصلت عليها من bridges.torproject.org أو بوت تيليجرام ‎@GetBridgesBot أو من صديق، جسرًا في كل سطر (obfs4، webtunnel، snowflake، meek). يجرّبها Tor أولًا.</string>
     <string name="torOwnBridgesDropped">أسطر مُستبعدة (ليست جسورًا): {count}</string>
     <string name="torOwnBridgesSaved">الجسور المحفوظة: {count}. سيجرّبها Tor أولًا في المرة القادمة.</string>
+    <string name="torOwnBridgesUse">استخدام جسورك الخاصة</string>
+    <string name="torOwnBridgesUseDesc">عند الإيقاف تبقى محفوظة، ويستخدم Tor جسوره المعتادة.</string>
     <string name="torUsedPhone">لم يُفتح {host} إلا عبر شبكة Tor، آخر طريق لدى Shroudly: لم ينجح شيء آخر على هذه الشبكة. الاتصال أبطأ وبعض المواقع تطلب اختبار captcha؛ وبقية تطبيقاتك ومواقعك تعمل كما كانت.</string>
     <string name="torUsedTv">لم يُفتح {host} إلا عبر شبكة Tor، آخر طريق لدى Shroudly. قد تُحمَّل مقاطع الفيديو منه ببطء أو بجودة أقل؛ وبقية تطبيقاتك تعمل كما كانت.</string>
     <string name="totalCount">الإجمالي: {count}</string>

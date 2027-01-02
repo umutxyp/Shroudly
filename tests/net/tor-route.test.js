@@ -329,6 +329,33 @@ function fakeSpawn(runs) {
     t.ok(oruns[1] && orr.status().stage === 'snowflake' && ologs.some((l) => /your own bridges did not get through/.test(l)),
       'no progress with them: Snowflake and the usual ways after them');
     orr.stop();
+
+    // Their switch (Settings): off, they stay saved and the usual bridges are
+    // used at once; on again, they are tried first again.
+    const sruns = []; const slogs = []; let on = true;
+    const sw = new TorRoute({
+      dataDir: data, dir: bin, platform: 'darwin', spawn: fakeSpawn(sruns), ownerPid: 14, stallMs: 60000, idleMs: 60000, retryMs: 60000,
+      log: (l, m) => slogs.push(`${l} ${m}`), ownBridges: () => (on ? own : []),
+    });
+    await sw.prepare();
+    sw.ownSwitched();
+    t.ok(sruns.length === 0 && sw.status().state === 'off', 'the switch turned while Tor is not needed: nothing started');
+    sw.need();
+    t.ok(sruns.length === 1 && sw.status().stage === 'own', 'on: one\'s own bridges');
+    sw.ownSwitched();
+    t.ok(sruns.length === 1, 'nothing changed by it: Tor goes on as it is');
+    on = false; sw.ownSwitched();
+    t.ok(sruns.length === 2 && sw.status().stage === 'snowflake' && sruns[1].torrc.includes('Bridge snowflake') && !sruns[1].torrc.includes('198.51.100.7'),
+      'turned off: Tor starts again at once with its usual bridges');
+    t.ok(slogs.some((l) => /starts again with its usual bridges, not your own/.test(l)), 'and says so');
+    on = true; sw.ownSwitched();
+    t.ok(sruns.length === 3 && sw.status().stage === 'own' && sruns[2].torrc.includes('198.51.100.7'), 'turned on again: one\'s own first');
+    sw.stop();
+    {
+      const src = fs.readFileSync(path.join(__dirname, '..', '..', 'electron', 'main.js'), 'utf8');
+      t.ok(/ownBridges: \(\) => \(store\.get\('torOwnBridgesOff', false\) === true \? \[\] : store\.get\('torOwnBridges', \[\]\)\)/.test(src)
+        && /if \(key === 'torOwnBridgesOff'\) \{[\s\S]{0,400}engine\.tor\.ownSwitched\(\)/.test(src), 'the setting reaches Tor');
+    }
     own = [];
     const nr = []; const n2 = new TorRoute({ dataDir: data, dir: bin, platform: 'darwin', spawn: fakeSpawn(nr), ownerPid: 13, stallMs: 300, idleMs: 60000, retryMs: 500, ownBridges: () => own });
     await n2.prepare(); n2.need();

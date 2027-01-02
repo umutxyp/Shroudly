@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "যেখানে Snowflake আর Tor-এর সাধারণ ব্রিজ বন্ধ, সেখানে bridges.torproject.org, টেলিগ্রাম বট @GetBridgesBot বা কোনো বন্ধুর কাছ থেকে পাওয়া ব্রিজ প্রতি লাইনে একটি করে বসান (obfs4, webtunnel, snowflake, meek)। Tor আগে এগুলো চেষ্টা করে।",
   "torOwnBridgesSaved": "সংরক্ষিত ব্রিজ: {count}। পরের বার Tor আগে এগুলো চেষ্টা করবে।",
   "torOwnBridgesDropped": "বাদ দেওয়া লাইন (ব্রিজ নয়): {count}",
+  "torOwnBridgesUse": "নিজের ব্রিজ ব্যবহার করুন",
+  "torOwnBridgesUseDesc": "বন্ধ থাকলে এগুলো সংরক্ষিত থাকে, আর Tor তার নিয়মিত ব্রিজ ব্যবহার করে।",
   "torBridgeStore": "ব্রিজ ভাণ্ডার",
   "torBridgeStoreDesc": "শত শত নতুন Tor ব্রিজ, প্রতি 24 ঘণ্টায় নতুন হয়। Tor নিজের ব্রিজের সাথে এর কয়েকটিও চেষ্টা করে।",
   "torBridgeStoreUpdate": "আপডেট",

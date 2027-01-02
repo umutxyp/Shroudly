@@ -97,8 +97,37 @@ class SettingsActivity : Activity() {
     private fun showOwnBridges() {
         val n = TorRoute.ownBridges(this).size
         ownBridgesRow.text = if (n > 0) "${getString(R.string.torOwnBridges)} ($n)" else getString(R.string.torOwnBridges)
+        ownBridgesSwitch.text = titled(getString(R.string.torOwnBridgesUse), getString(R.string.torOwnBridgesUseDesc))
+        ownBridgesSwitch.isChecked = TorRoute.ownBridgesOn(this)
         ownBridgesRow.visibility = if (BuildConfig.APK_VARIANT != "lite" && TorRoute.enabled(this) && AppSettings.ownServer(this) == null) View.VISIBLE else View.GONE
+        ownBridgesSwitch.visibility = if (n > 0) ownBridgesRow.visibility else View.GONE
         showBridgeStore()
+    }
+
+    /* Their switch, under them once there are some: off, they stay saved and
+     * Tor's usual bridges are used (a user's wish: deleting and pasting them
+     * again was the only way back). */
+    private val ownBridgesSwitch by lazy {
+        Switch(this).apply {
+            ownId()
+            setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.row_waypoints, 0, 0, 0)
+            compoundDrawablePadding = dpx(14f)
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            textSize = 15f
+            setTextColor(getColor(R.color.text))
+            setLineSpacing(0f, 1.1f)
+            minHeight = dpx(52f)
+            switchPadding = dpx(12f)
+            setPaddingRelative(dpx(14f), dpx(10f), dpx(12f), dpx(10f))
+            setOnCheckedChangeListener { _, on ->
+                if (on == TorRoute.ownBridgesOn(this@SettingsActivity)) return@setOnCheckedChangeListener
+                getSharedPreferences("settings", MODE_PRIVATE).edit().apply { if (on) remove("torOwnBridgesOff") else putBoolean("torOwnBridgesOff", true) }.apply()
+                ShroudlyVpnService.log(if (on) "Tor: your own bridges turned on, tried first" else "Tor: your own bridges turned off (they stay saved); Tor's usual ones are used")
+                // Starting Tor again writes its files: not on the screen's thread.
+                val tor = TorRoute.shared(this@SettingsActivity)
+                Thread({ tor.ownSwitched() }, "tor-own").apply { isDaemon = true }.start()
+            }
+        }
     }
 
     /* The bridge store (BridgeStore), under one's own bridges: each kind's
@@ -473,11 +502,11 @@ class SettingsActivity : Activity() {
             .setView(ScrollView(this).apply { addView(box) })
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val (lines, dropped) = TorRoute.parseOwnBridges(field.text.toString())
-                prefs.edit().apply { if (lines.isEmpty()) remove("torOwnBridges") else putString("torOwnBridges", lines.joinToString("\n")) }.apply()
+                prefs.edit().apply { if (lines.isEmpty()) { remove("torOwnBridges"); remove("torOwnBridgesOff") } else putString("torOwnBridges", lines.joinToString("\n")) }.apply()
                 TorRoute.shared(this).ownChanged()
                 ShroudlyVpnService.log(if (lines.isEmpty()) "Tor: your own bridges removed" else "Tor: ${lines.size} bridges of your own, tried first")
                 val said = mutableListOf<String>()
-                if (lines.isNotEmpty()) said.add(text(R.string.torOwnBridgesSaved, "count" to lines.size))
+                if (lines.isNotEmpty() && TorRoute.ownBridgesOn(this)) said.add(text(R.string.torOwnBridgesSaved, "count" to lines.size))
                 if (dropped > 0) said.add(text(R.string.torOwnBridgesDropped, "count" to dropped))
                 if (said.isNotEmpty()) Toast.makeText(this, said.joinToString("\n"), Toast.LENGTH_LONG).show()
                 showOwnBridges()
@@ -1473,7 +1502,7 @@ class SettingsActivity : Activity() {
                 val v = findViewById<View>(id) ?: continue
                 (v.parent as? LinearLayout)?.removeView(v)
                 c.addView(v)
-                if (id == R.id.torLastResort) { (ownBridgesRow.parent as? LinearLayout)?.removeView(ownBridgesRow); c.addView(ownBridgesRow); (bridgeStoreRow.parent as? LinearLayout)?.removeView(bridgeStoreRow); c.addView(bridgeStoreRow); showOwnBridges() }
+                if (id == R.id.torLastResort) { (ownBridgesRow.parent as? LinearLayout)?.removeView(ownBridgesRow); c.addView(ownBridgesRow); (ownBridgesSwitch.parent as? LinearLayout)?.removeView(ownBridgesSwitch); c.addView(ownBridgesSwitch); (bridgeStoreRow.parent as? LinearLayout)?.removeView(bridgeStoreRow); c.addView(bridgeStoreRow); showOwnBridges() }
             }
             findViewById<View>(R.id.torDivider)?.let { d -> d.layoutParams = d.layoutParams.apply { height = 0 } }
             connection.addView(c, 0, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpx(20f) })

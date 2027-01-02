@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">Wo Snowflake und Tors übliche Bridges gesperrt sind, füge Bridges ein, die du von bridges.torproject.org, dem Telegram-Bot @GetBridgesBot oder von Freunden hast, eine pro Zeile (obfs4, webtunnel, snowflake, meek). Tor probiert sie zuerst.</string>
     <string name="torOwnBridgesDropped">Ausgelassene Zeilen (keine Bridge): {count}</string>
     <string name="torOwnBridgesSaved">Gespeicherte Bridges: {count}. Tor probiert sie beim nächsten Mal zuerst.</string>
+    <string name="torOwnBridgesUse">Eigene Bridges verwenden</string>
+    <string name="torOwnBridgesUseDesc">Aus: Sie bleiben gespeichert, und Tor nimmt seine üblichen Bridges.</string>
     <string name="torUsedPhone">{host} ließ sich nur über das Tor-Netz öffnen, Shroudlys letzten Ausweg: Sonst kam in diesem Netz nichts durch. Das ist langsamer, und manche Seiten verlangen ein Captcha; deine anderen Apps und Seiten laufen wie bisher.</string>
     <string name="torUsedTv">{host} ließ sich nur über das Tor-Netz öffnen, Shroudlys letzten Ausweg. Videos von dort laden womöglich langsam oder in geringerer Qualität; deine anderen Apps laufen wie bisher.</string>
     <string name="totalCount">Gesamt: {count}</string>

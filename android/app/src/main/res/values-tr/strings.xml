@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">Snowflake ve Tor\'un hazır köprüleri engelliyse, bridges.torproject.org\'dan, Telegram\'daki @GetBridgesBot\'tan ya da bir arkadaştan aldığın köprüleri satır satır yapıştır (obfs4, webtunnel, snowflake, meek). Tor önce onları dener.</string>
     <string name="torOwnBridgesDropped">Köprü olmadığı için alınmayan satır: {count}</string>
     <string name="torOwnBridgesSaved">Kaydedilen köprü: {count}. Tor bir dahaki sefere önce bunları dener.</string>
+    <string name="torOwnBridgesUse">Kendi köprülerini kullan</string>
+    <string name="torOwnBridgesUseDesc">Kapalıyken köprülerin silinmez, Tor her zamanki köprülerini kullanır.</string>
     <string name="torUsedPhone">{host} yalnızca Shroudly\'nin son çaresi olan Tor ağı üzerinden açıldı: bu ağda başka hiçbir yol işe yaramadı. Daha yavaştır ve bazı siteler doğrulama (captcha) ister; diğer uygulamaların ve sitelerin eskisi gibi çalışır.</string>
     <string name="torUsedTv">{host} yalnızca Shroudly\'nin son çaresi olan Tor ağı üzerinden açıldı. Oradaki videolar yavaş ya da düşük kalitede yüklenebilir; diğer uygulamaların eskisi gibi çalışır.</string>
     <string name="totalCount">Toplam: {count}</string>

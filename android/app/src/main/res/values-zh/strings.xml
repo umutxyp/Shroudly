@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">如果 Snowflake 和 Tor 的常用网桥被封锁，请粘贴你从 bridges.torproject.org、Telegram 机器人 @GetBridgesBot 或朋友那里获得的网桥，每行一个（obfs4、webtunnel、snowflake、meek）。Tor 会先尝试它们。</string>
     <string name="torOwnBridgesDropped">已忽略的行（不是网桥）：{count}</string>
     <string name="torOwnBridgesSaved">已保存网桥：{count}。下次 Tor 会先尝试它们。</string>
+    <string name="torOwnBridgesUse">使用你自己的网桥</string>
+    <string name="torOwnBridgesUseDesc">关闭后它们仍会保存，Tor 改用平常的网桥。</string>
     <string name="torUsedPhone">{host} 只能通过 Tor 网络打开，这是 Shroudly 的最后一招：在这个网络上其他方法都不行。速度较慢，有些网站会要求验证码；你的其他应用和网站照常。</string>
     <string name="torUsedTv">{host} 只能通过 Tor 网络打开，这是 Shroudly 的最后一招。它的视频可能加载较慢或画质较低；你的其他应用照常。</string>
     <string name="totalCount">总计：{count}</string>

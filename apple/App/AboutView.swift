@@ -162,7 +162,6 @@ struct FollowView: View {
         Account(name: "YouTube", handle: "@umutxyp", url: "https://youtube.com/@umutxyp"),
         Account(name: "TikTok", handle: "@umutxyp", url: "https://tiktok.com/@umutxyp"),
         Account(name: "X", handle: "@devbayraktar", url: "https://x.com/devbayraktar"),
-        Account(name: "Telegram", handle: "@umutxyp", url: "https://t.me/umutxyp"),
         Account(name: "GitHub", handle: "umutxyp", url: "https://github.com/umutxyp"),
         Account(name: "LinkedIn", handle: "umutxyp", url: "https://linkedin.com/in/umutxyp"),
         Account(name: "Facebook", handle: "umutxyp", url: "https://facebook.com/umutxyp"),

@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "如果 Snowflake 和 Tor 的常用网桥被封锁，请粘贴你从 bridges.torproject.org、Telegram 机器人 @GetBridgesBot 或朋友那里获得的网桥，每行一个（obfs4、webtunnel、snowflake、meek）。Tor 会先尝试它们。",
   "torOwnBridgesSaved": "已保存网桥：{count}。下次 Tor 会先尝试它们。",
   "torOwnBridgesDropped": "已忽略的行（不是网桥）：{count}",
+  "torOwnBridgesUse": "使用你自己的网桥",
+  "torOwnBridgesUseDesc": "关闭后它们仍会保存，Tor 改用平常的网桥。",
   "torBridgeStore": "网桥库",
   "torBridgeStoreDesc": "数百个新的 Tor 网桥，每 24 小时更新一次。Tor 会连同自带的网桥一起试用其中几个。",
   "torBridgeStoreUpdate": "更新",

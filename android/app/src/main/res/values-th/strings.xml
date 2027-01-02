@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">ในที่ที่ Snowflake และบริดจ์ปกติของ Tor ถูกบล็อก ให้วางบริดจ์ที่ได้จาก bridges.torproject.org บอท Telegram @GetBridgesBot หรือจากเพื่อน บรรทัดละหนึ่งรายการ (obfs4, webtunnel, snowflake, meek) Tor จะลองใช้ก่อน</string>
     <string name="torOwnBridgesDropped">บรรทัดที่ข้าม (ไม่ใช่บริดจ์): {count}</string>
     <string name="torOwnBridgesSaved">บันทึกบริดจ์แล้ว: {count} ครั้งหน้า Tor จะลองใช้ก่อน</string>
+    <string name="torOwnBridgesUse">ใช้บริดจ์ของคุณเอง</string>
+    <string name="torOwnBridgesUseDesc">เมื่อปิด บริดจ์ยังถูกบันทึกไว้ และ Tor จะใช้บริดจ์ปกติของมัน</string>
     <string name="torUsedPhone">{host} เปิดได้ผ่านเครือข่าย Tor เท่านั้น ซึ่งเป็นทางสุดท้ายของ Shroudly: บนเครือข่ายนี้ไม่มีวิธีอื่นใช้ได้ ช้ากว่าปกติและบางเว็บไซต์จะขอ captcha ส่วนแอปและเว็บไซต์อื่นของคุณใช้งานได้ตามเดิม</string>
     <string name="torUsedTv">{host} เปิดได้ผ่านเครือข่าย Tor เท่านั้น ซึ่งเป็นทางสุดท้ายของ Shroudly วิดีโอจากที่นั่นอาจโหลดช้าหรือคุณภาพต่ำลง ส่วนแอปอื่นของคุณใช้งานได้ตามเดิม</string>
     <string name="totalCount">ทั้งหมด: {count}</string>

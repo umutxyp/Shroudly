@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">Onde o Snowflake e as pontes habituais do Tor estão bloqueados, cole pontes obtidas em bridges.torproject.org, no bot do Telegram @GetBridgesBot ou com um amigo, uma por linha (obfs4, webtunnel, snowflake, meek). O Tor tenta essas primeiro.</string>
     <string name="torOwnBridgesDropped">Linhas descartadas (não são pontes): {count}</string>
     <string name="torOwnBridgesSaved">Pontes salvas: {count}. O Tor tenta essas primeiro na próxima vez.</string>
+    <string name="torOwnBridgesUse">Usar suas próprias pontes</string>
+    <string name="torOwnBridgesUseDesc">Desligado: elas continuam salvas e o Tor usa as pontes de sempre.</string>
     <string name="torUsedPhone">{host} só abriu pela rede Tor, o último recurso do Shroudly: nada mais funcionou nesta rede. É mais lento e alguns sites pedem um captcha; seus outros apps e sites continuam como antes.</string>
     <string name="torUsedTv">{host} só abriu pela rede Tor, o último recurso do Shroudly. Os vídeos dele podem carregar devagar ou com qualidade menor; seus outros apps continuam como antes.</string>
     <string name="totalCount">Total: {count}</string>

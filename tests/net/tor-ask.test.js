@@ -48,6 +48,19 @@ const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
   store.set('torApproved', true);
   await fallback('y.com');
   t.ok(needs === 1 && asked.length === 1, 'allowed: Tor starts, nothing asked');
+  {
+    // A site the user sends through Tor: their choice, not "nothing else
+    // opened it", in the log and as a notice.
+    const events = []; em.onHostEvent = (k, h) => events.push(`${k} ${h}`);
+    em._onLine(JSON.stringify({ type: 'fallback', ok: 0, why: 'does not answer', host: 'mine.example', chosen: 1 })); await tick();
+    em._onLine(JSON.stringify({ type: 'fallback', ok: 1, host: 'mine.example', chosen: 1 }));
+    em._onLine(JSON.stringify({ type: 'fallback', ok: 1, host: 'needed.example' }));
+    t.ok(logged.includes('mine.example: goes through Tor, as you chose; Tor is starting') && logged.includes('mine.example: goes through Tor, as you chose')
+      && !logged.some((l) => /mine\.example: no technique/.test(l)), 'a site sent through Tor by the user: said as their choice');
+    t.ok(logged.includes('needed.example: no technique got through; opened through the last way out (Tor)') && events.join() === 'fallback needed.example',
+      'no notice for it; one that needed Tor is told as before');
+    needs = 1;
+  }
   store.set('torLastResort', false);
   await fallback('z.com');
   t.ok(needs === 1 && asked.length === 1, 'the last way out turned off: neither');
