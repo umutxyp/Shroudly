@@ -441,7 +441,7 @@
     <string name="upload">Запампоўка</string>
     <string name="uptime">Час працы</string>
     <string name="versionLabel">Версія {version}</string>
-    <string name="whatsNewAndroid">Чаму нешта не адкрываецца, цяпер сказана і для праграм накшталт Telegram, а не толькі для сайтаў.\nНа маленькіх тэлефонах тэкст унізе старонкі «Абарона» больш не заходзіць на панэль укладак.</string>
+    <string name="whatsNewAndroid">Чаму нешта не адкрываецца, цяпер сказана і для праграм накшталт Telegram, а не толькі для сайтаў.\nНа маленькіх тэлефонах тэкст унізе старонкі «Абарона» больш не заходзіць на панэль укладак.\nУ сваіх мастоў Tor з’явіўся пераключальнік: выключыце іх, і Tor возьме звычайныя, выдаляць нічога не трэба.</string>
     <string name="whatsNewOk">Зразумела</string>
     <string name="whatsNewTitle">Што новага ў {version}</string>
     <string name="whyBlocked">{host} заблакіраваны ў вашай краіне.</string>

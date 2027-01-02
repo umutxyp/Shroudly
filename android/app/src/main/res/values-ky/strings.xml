@@ -441,7 +441,7 @@
     <string name="upload">Жөнөтүү</string>
     <string name="uptime">Иштөө убактысы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="whatsNewAndroid">Бир нерсе эмнеге ачылбаганы эми сайттар үчүн гана эмес, Telegram сыяктуу колдонмолор үчүн да айтылат.\nКичинекей телефондордо «Коргоо» барагынын ылдыйындагы жазуу эми өтмөктөр тилкесине түшпөйт.</string>
+    <string name="whatsNewAndroid">Бир нерсе эмнеге ачылбаганы эми сайттар үчүн гана эмес, Telegram сыяктуу колдонмолор үчүн да айтылат.\nКичинекей телефондордо «Коргоо» барагынын ылдыйындагы жазуу эми өтмөктөр тилкесине түшпөйт.\nӨз Tor көпүрөлөрүңүздүн эми которгучу бар: өчүрсөңүз, Tor кадимкилерин колдонот, эч нерсе өчүрүүнүн кереги жок.</string>
     <string name="whatsNewOk">Түшүнүктүү</string>
     <string name="whatsNewTitle">{version} версиясындагы жаңылыктар</string>
     <string name="whyBlocked">{host} өлкөңүздө бөгөттөлгөн.</string>

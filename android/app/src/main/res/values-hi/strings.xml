@@ -441,7 +441,7 @@
     <string name="upload">अपलोड</string>
     <string name="uptime">सक्रिय समय</string>
     <string name="versionLabel">संस्करण {version}</string>
-    <string name="whatsNewAndroid">कोई चीज़ क्यों नहीं खुलती, यह अब Telegram जैसे ऐप के लिए भी बताया जाता है, सिर्फ़ वेबसाइटों के लिए नहीं।\nछोटे फ़ोन पर सुरक्षा पेज के नीचे का टेक्स्ट अब टैब बार से नहीं टकराता।</string>
+    <string name="whatsNewAndroid">कोई चीज़ क्यों नहीं खुलती, यह अब Telegram जैसे ऐप के लिए भी बताया जाता है, सिर्फ़ वेबसाइटों के लिए नहीं।\nछोटे फ़ोन पर सुरक्षा पेज के नीचे का टेक्स्ट अब टैब बार से नहीं टकराता।\nआपके अपने Tor ब्रिज के लिए अब एक स्विच है: बंद करें तो Tor अपने सामान्य ब्रिज इस्तेमाल करता है, कुछ हटाना नहीं पड़ता।</string>
     <string name="whatsNewOk">समझ गया</string>
     <string name="whatsNewTitle">{version} में नया क्या है</string>
     <string name="whyBlocked">{host} आपके देश में ब्लॉक है।</string>

@@ -441,7 +441,7 @@
     <string name="upload">Gesendet</string>
     <string name="uptime">Laufzeit</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Warum etwas nicht aufgeht, steht jetzt auch bei Apps wie Telegram, nicht nur bei Webseiten.\nAuf kleinen Handys läuft der Text unten auf der Seite „Schutz“ nicht mehr in die Tab-Leiste.</string>
+    <string name="whatsNewAndroid">Warum etwas nicht aufgeht, steht jetzt auch bei Apps wie Telegram, nicht nur bei Webseiten.\nAuf kleinen Handys läuft der Text unten auf der Seite „Schutz“ nicht mehr in die Tab-Leiste.\nIhre eigenen Tor-Bridges haben jetzt einen Schalter: Aus, und Tor nimmt seine üblichen, ohne dass Sie etwas löschen.</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
     <string name="whyBlocked">{host} ist in deinem Land gesperrt.</string>

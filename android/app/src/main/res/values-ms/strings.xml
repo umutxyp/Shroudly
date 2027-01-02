@@ -441,7 +441,7 @@
     <string name="upload">Muat naik</string>
     <string name="uptime">Masa aktif</string>
     <string name="versionLabel">Versi {version}</string>
-    <string name="whatsNewAndroid">Sebab sesuatu tidak terbuka kini diberitahu untuk aplikasi seperti Telegram juga, bukan hanya laman web.\nPada telefon kecil, teks di bawah halaman Perlindungan tidak lagi bertindih dengan bar tab.</string>
+    <string name="whatsNewAndroid">Sebab sesuatu tidak terbuka kini diberitahu untuk aplikasi seperti Telegram juga, bukan hanya laman web.\nPada telefon kecil, teks di bawah halaman Perlindungan tidak lagi bertindih dengan bar tab.\nJambatan Tor anda sendiri kini ada suis: matikan, dan Tor guna yang biasa tanpa perlu memadam apa-apa.</string>
     <string name="whatsNewOk">Faham</string>
     <string name="whatsNewTitle">Apa yang baharu dalam {version}</string>
     <string name="whyBlocked">{host} disekat di negara anda.</string>

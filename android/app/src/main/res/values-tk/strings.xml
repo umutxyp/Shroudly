@@ -441,7 +441,7 @@
     <string name="upload">Iberiş</string>
     <string name="uptime">Işlän wagty</string>
     <string name="versionLabel">Wersiýa {version}</string>
-    <string name="whatsNewAndroid">Bir zadyň näme üçin açylmaýandygy indi diňe saýtlar üçin däl, Telegram ýaly programmalar üçin hem aýdylýar.\nKiçi telefonlarda Gorag sahypasynyň aşagyndaky ýazgy indi goýmalar zolagynyň üstüne düşmeýär.</string>
+    <string name="whatsNewAndroid">Bir zadyň näme üçin açylmaýandygy indi diňe saýtlar üçin däl, Telegram ýaly programmalar üçin hem aýdylýar.\nKiçi telefonlarda Gorag sahypasynyň aşagyndaky ýazgy indi goýmalar zolagynyň üstüne düşmeýär.\nÖz Tor köprüleriňiziň indi açary bar: öçürseňiz, Tor adatylaryny ulanýar, hiç zady pozmak gerek däl.</string>
     <string name="whatsNewOk">Düşnükli</string>
     <string name="whatsNewTitle">{version} wersiýasynda täzelikler</string>
     <string name="whyBlocked">{host} ýurduňyzda petiklenen.</string>

@@ -441,7 +441,7 @@
     <string name="upload">آپلود</string>
     <string name="uptime">مدت فعالیت</string>
     <string name="versionLabel">نسخهٔ {version}</string>
-    <string name="whatsNewAndroid">دلیل باز نشدن حالا برای برنامه‌هایی مثل تلگرام هم گفته می‌شود، نه فقط برای سایت‌ها.\nدر گوشی‌های کوچک، نوشتهٔ پایین صفحهٔ محافظت دیگر روی نوار برگه‌ها نمی‌افتد.</string>
+    <string name="whatsNewAndroid">دلیل باز نشدن حالا برای برنامه‌هایی مثل تلگرام هم گفته می‌شود، نه فقط برای سایت‌ها.\nدر گوشی‌های کوچک، نوشتهٔ پایین صفحهٔ محافظت دیگر روی نوار برگه‌ها نمی‌افتد.\nپل‌های Tor خودتان حالا یک کلید دارند: خاموشش کنید تا Tor از پل‌های همیشگی‌اش استفاده کند، بدون اینکه چیزی را پاک کنید.</string>
     <string name="whatsNewOk">متوجه شدم</string>
     <string name="whatsNewTitle">تازه‌های نسخهٔ {version}</string>
     <string name="whyBlocked">‏{host} در کشور شما مسدود است.</string>

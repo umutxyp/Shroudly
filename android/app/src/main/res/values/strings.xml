@@ -441,7 +441,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Why something does not open is now told for apps like Telegram too, not only for websites.\nOn small phones, the text at the bottom of the Protection page no longer runs into the tab bar.</string>
+    <string name="whatsNewAndroid">Why something does not open is now told for apps like Telegram too, not only for websites.\nOn small phones, the text at the bottom of the Protection page no longer runs into the tab bar.\nYour own Tor bridges now have a switch: turn them off and Tor uses its usual ones, with nothing to delete.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
     <string name="whyBlocked">{host} is blocked in your country.</string>

@@ -441,7 +441,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">አንድ ነገር ለምን እንደማይከፈት አሁን ለድረ-ገጾች ብቻ ሳይሆን እንደ Telegram ላሉ መተግበሪያዎችም ይነገራል።\nበትናንሽ ስልኮች ላይ በጥበቃ ገጽ ግርጌ ያለው ጽሑፍ ከትር አሞሌው ጋር አይደራረብም።</string>
+    <string name="whatsNewAndroid">አንድ ነገር ለምን እንደማይከፈት አሁን ለድረ-ገጾች ብቻ ሳይሆን እንደ Telegram ላሉ መተግበሪያዎችም ይነገራል።\nበትናንሽ ስልኮች ላይ በጥበቃ ገጽ ግርጌ ያለው ጽሑፍ ከትር አሞሌው ጋር አይደራረብም።\nየራስዎ የTor ድልድዮች አሁን ማብሪያ አላቸው፦ ሲያጠፏቸው Tor የተለመዱትን ይጠቀማል፣ ምንም መሰረዝ አያስፈልግም።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
     <string name="whyBlocked">{host} በአገርዎ ታግዷል።</string>

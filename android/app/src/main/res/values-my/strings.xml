@@ -441,7 +441,7 @@
     <string name="upload">အပ်လုဒ်</string>
     <string name="uptime">လုပ်ဆောင်ချိန်</string>
     <string name="versionLabel">ဗားရှင်း {version}</string>
-    <string name="whatsNewAndroid">တစ်ခုခု ဘာကြောင့် မပွင့်သည်ကို ဝဘ်ဆိုက်များသာမက Telegram ကဲ့သို့ အက်ပ်များအတွက်ပါ ယခု ပြောပြသည်။\nဖုန်းအသေးများတွင် ကာကွယ်မှု စာမျက်နှာအောက်ခြေရှိ စာသည် တက်ဘ်ဘားနှင့် မထပ်တော့ပါ။</string>
+    <string name="whatsNewAndroid">တစ်ခုခု ဘာကြောင့် မပွင့်သည်ကို ဝဘ်ဆိုက်များသာမက Telegram ကဲ့သို့ အက်ပ်များအတွက်ပါ ယခု ပြောပြသည်။\nဖုန်းအသေးများတွင် ကာကွယ်မှု စာမျက်နှာအောက်ခြေရှိ စာသည် တက်ဘ်ဘားနှင့် မထပ်တော့ပါ။\nသင့်ကိုယ်ပိုင် Tor bridge များအတွက် ခလုတ် ရှိလာပြီ- ပိတ်လိုက်လျှင် Tor က ပုံမှန် bridge များကို သုံးပြီး ဘာမှ ဖျက်စရာမလိုပါ။</string>
     <string name="whatsNewOk">နားလည်ပါပြီ</string>
     <string name="whatsNewTitle">{version} တွင် အသစ်များ</string>
     <string name="whyBlocked">{host} ကို သင့်နိုင်ငံတွင် ပိတ်ထားသည်။</string>

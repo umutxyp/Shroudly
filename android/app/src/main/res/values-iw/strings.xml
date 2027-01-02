@@ -441,7 +441,7 @@
     <string name="upload">העלאה</string>
     <string name="uptime">זמן פעילות</string>
     <string name="versionLabel">גרסה {version}</string>
-    <string name="whatsNewAndroid">הסיבה שמשהו לא נפתח נאמרת עכשיו גם באפליקציות כמו טלגרם, לא רק באתרים.\nבטלפונים קטנים, הטקסט בתחתית דף ההגנה כבר לא עולה על סרגל הלשוניות.</string>
+    <string name="whatsNewAndroid">הסיבה שמשהו לא נפתח נאמרת עכשיו גם באפליקציות כמו טלגרם, לא רק באתרים.\nבטלפונים קטנים, הטקסט בתחתית דף ההגנה כבר לא עולה על סרגל הלשוניות.\nלגשרי Tor שלך יש עכשיו מתג: כבו אותו ו-Tor ישתמש בגשרים הרגילים שלו, בלי למחוק כלום.</string>
     <string name="whatsNewOk">הבנתי</string>
     <string name="whatsNewTitle">מה חדש בגרסה {version}</string>
     <string name="whyBlocked">‏{host} חסום במדינה שלך.</string>

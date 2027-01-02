@@ -441,7 +441,7 @@
     <string name="upload">Envoi</string>
     <string name="uptime">Durée d’activité</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">La raison pour laquelle quelque chose ne s’ouvre pas est maintenant donnée aussi pour des applis comme Telegram, pas seulement pour les sites.\nSur les petits téléphones, le texte en bas de la page Protection ne passe plus sous la barre d’onglets.</string>
+    <string name="whatsNewAndroid">La raison pour laquelle quelque chose ne s’ouvre pas est maintenant donnée aussi pour des applis comme Telegram, pas seulement pour les sites.\nSur les petits téléphones, le texte en bas de la page Protection ne passe plus sous la barre d’onglets.\nVos propres ponts Tor ont maintenant un interrupteur : désactivez-les et Tor utilise les siens, sans rien supprimer.</string>
     <string name="whatsNewOk">Compris</string>
     <string name="whatsNewTitle">Nouveautés de la {version}</string>
     <string name="whyBlocked">{host} est bloqué dans votre pays.</string>

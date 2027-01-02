@@ -441,7 +441,7 @@
     <string name="upload">อัปโหลด</string>
     <string name="uptime">เวลาทำงาน</string>
     <string name="versionLabel">เวอร์ชัน {version}</string>
-    <string name="whatsNewAndroid">ตอนนี้บอกสาเหตุที่เปิดไม่ได้สำหรับแอปอย่าง Telegram ด้วย ไม่ใช่แค่เว็บไซต์\nบนโทรศัพท์จอเล็ก ข้อความด้านล่างของหน้าการป้องกันไม่ทับแถบแท็บอีกต่อไป</string>
+    <string name="whatsNewAndroid">ตอนนี้บอกสาเหตุที่เปิดไม่ได้สำหรับแอปอย่าง Telegram ด้วย ไม่ใช่แค่เว็บไซต์\nบนโทรศัพท์จอเล็ก ข้อความด้านล่างของหน้าการป้องกันไม่ทับแถบแท็บอีกต่อไป\nบริดจ์ Tor ของคุณเองมีสวิตช์แล้ว: ปิดแล้ว Tor จะใช้บริดจ์ปกติ โดยไม่ต้องลบอะไร</string>
     <string name="whatsNewOk">เข้าใจแล้ว</string>
     <string name="whatsNewTitle">มีอะไรใหม่ใน {version}</string>
     <string name="whyBlocked">{host} ถูกบล็อกในประเทศของคุณ</string>

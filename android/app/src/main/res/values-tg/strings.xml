@@ -441,7 +441,7 @@
     <string name="upload">Ирсол</string>
     <string name="uptime">Вақти кор</string>
     <string name="versionLabel">Версияи {version}</string>
-    <string name="whatsNewAndroid">Чаро чизе кушода намешавад, акнун барои барномаҳое мисли Telegram низ гуфта мешавад, на танҳо барои сайтҳо.\nДар телефонҳои хурд навиштаи поёни саҳифаи Ҳимоя дигар ба панели варақаҳо намедарояд.</string>
+    <string name="whatsNewAndroid">Чаро чизе кушода намешавад, акнун барои барномаҳое мисли Telegram низ гуфта мешавад, на танҳо барои сайтҳо.\nДар телефонҳои хурд навиштаи поёни саҳифаи Ҳимоя дигар ба панели варақаҳо намедарояд.\nПулҳои Tor-и худатон акнун калид доранд: хомӯш кунед, Tor пулҳои муқаррариашро истифода мебарад, чизеро нест кардан лозим нест.</string>
     <string name="whatsNewOk">Фаҳмо</string>
     <string name="whatsNewTitle">Навигариҳои {version}</string>
     <string name="whyBlocked">{host} дар кишвари шумо баста шудааст.</string>

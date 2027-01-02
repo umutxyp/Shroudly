@@ -441,7 +441,7 @@
     <string name="upload">Barkirin</string>
     <string name="uptime">Dema xebatê</string>
     <string name="versionLabel">Guherto {version}</string>
-    <string name="whatsNewAndroid">Sedema ku tiştek venabe niha ji bo sepanên wek Telegram jî tê gotin, ne tenê ji bo malperan.\nLi ser telefonên biçûk, nivîsa li binê rûpela Parastin êdî nakeve ser darikê hilpekînan.</string>
+    <string name="whatsNewAndroid">Sedema ku tiştek venabe niha ji bo sepanên wek Telegram jî tê gotin, ne tenê ji bo malperan.\nLi ser telefonên biçûk, nivîsa li binê rûpela Parastin êdî nakeve ser darikê hilpekînan.\nPirên te yên Tor niha bişkojkek wan heye: wan bigire, Tor ê yên xwe yên asayî bi kar bîne, bêyî ku tiştek were jêbirin.</string>
     <string name="whatsNewOk">Baş e</string>
     <string name="whatsNewTitle">Tiştên nû di {version} de</string>
     <string name="whyBlocked">{host} li welatê te hatiye astengkirin.</string>

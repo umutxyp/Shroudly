@@ -441,7 +441,7 @@
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Bir şeyin neden açılmadığı artık yalnızca siteler için değil, Telegram gibi uygulamalar için de söyleniyor.\nKüçük telefonlarda Koruma sayfasının altındaki yazı artık sekme çubuğuyla üst üste binmiyor.</string>
+    <string name="whatsNewAndroid">Bir şeyin neden açılmadığı artık yalnızca siteler için değil, Telegram gibi uygulamalar için de söyleniyor.\nKüçük telefonlarda Koruma sayfasının altındaki yazı artık sekme çubuğuyla üst üste binmiyor.\nKendi Tor köprülerinin artık bir anahtarı var: kapatınca Tor her zamanki köprülerini kullanır, hiçbirini silmen gerekmez.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
     <string name="whyBlocked">{host} ülkende engelli.</string>

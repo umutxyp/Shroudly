@@ -441,7 +441,7 @@
     <string name="upload">আপলোড</string>
     <string name="uptime">চালু থাকার সময়</string>
     <string name="versionLabel">সংস্করণ {version}</string>
-    <string name="whatsNewAndroid">কোনো কিছু কেন খোলে না তা এখন শুধু ওয়েবসাইট নয়, Telegram-এর মতো অ্যাপের জন্যও বলা হয়।\nছোট ফোনে সুরক্ষা পাতার নিচের লেখা আর ট্যাব বারের সঙ্গে মিশে যায় না।</string>
+    <string name="whatsNewAndroid">কোনো কিছু কেন খোলে না তা এখন শুধু ওয়েবসাইট নয়, Telegram-এর মতো অ্যাপের জন্যও বলা হয়।\nছোট ফোনে সুরক্ষা পাতার নিচের লেখা আর ট্যাব বারের সঙ্গে মিশে যায় না।\nআপনার নিজের Tor ব্রিজের এখন একটি সুইচ আছে: বন্ধ করলে Tor তার নিয়মিত ব্রিজ ব্যবহার করে, কিছু মুছতে হয় না।</string>
     <string name="whatsNewOk">বুঝেছি</string>
     <string name="whatsNewTitle">{version}-এ নতুন যা আছে</string>
     <string name="whyBlocked">{host} আপনার দেশে ব্লক করা আছে।</string>

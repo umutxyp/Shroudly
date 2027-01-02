@@ -441,7 +441,7 @@
     <string name="upload">Yuklash</string>
     <string name="uptime">Ish vaqti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Nimadir nega ochilmasligi endi faqat saytlar uchun emas, Telegram kabi ilovalar uchun ham aytiladi.\nKichik telefonlarda Himoya sahifasi pastidagi yozuv endi yorliqlar paneliga tushib qolmaydi.</string>
+    <string name="whatsNewAndroid">Nimadir nega ochilmasligi endi faqat saytlar uchun emas, Telegram kabi ilovalar uchun ham aytiladi.\nKichik telefonlarda Himoya sahifasi pastidagi yozuv endi yorliqlar paneliga tushib qolmaydi.\nO\'z Tor ko\'priklaringizning endi kaliti bor: o\'chirsangiz, Tor odatdagilaridan foydalanadi, hech narsani o\'chirib tashlash shart emas.</string>
     <string name="whatsNewOk">Tushunarli</string>
     <string name="whatsNewTitle">{version} versiyasida yangiliklar</string>
     <string name="whyBlocked">{host} mamlakatingizda bloklangan.</string>

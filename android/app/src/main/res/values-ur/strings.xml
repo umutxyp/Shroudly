@@ -441,7 +441,7 @@
     <string name="upload">اپ لوڈ</string>
     <string name="uptime">چلنے کا دورانیہ</string>
     <string name="versionLabel">ورژن {version}</string>
-    <string name="whatsNewAndroid">کوئی چیز کیوں نہیں کھلتی، یہ اب ٹیلیگرام جیسی ایپس کے لیے بھی بتایا جاتا ہے، صرف ویب سائٹس کے لیے نہیں۔\nچھوٹے فونز پر تحفظ والے صفحے کے نیچے کی تحریر اب ٹیب بار سے نہیں ٹکراتی۔</string>
+    <string name="whatsNewAndroid">کوئی چیز کیوں نہیں کھلتی، یہ اب ٹیلیگرام جیسی ایپس کے لیے بھی بتایا جاتا ہے، صرف ویب سائٹس کے لیے نہیں۔\nچھوٹے فونز پر تحفظ والے صفحے کے نیچے کی تحریر اب ٹیب بار سے نہیں ٹکراتی۔\nآپ کے اپنے Tor برجز کا اب ایک سوئچ ہے: بند کریں تو Tor اپنے معمول کے برج استعمال کرتا ہے، کچھ حذف کیے بغیر۔</string>
     <string name="whatsNewOk">سمجھ گیا</string>
     <string name="whatsNewTitle">‏{version} میں نیا کیا ہے</string>
     <string name="whyBlocked">‏{host} آپ کے ملک میں بند ہے۔</string>

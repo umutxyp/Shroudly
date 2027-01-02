@@ -441,7 +441,7 @@
     <string name="upload">Enviado</string>
     <string name="uptime">Tempo ativo</string>
     <string name="versionLabel">Versão {version}</string>
-    <string name="whatsNewAndroid">O motivo de algo não abrir agora também aparece para apps como o Telegram, não só para sites.\nEm celulares pequenos, o texto no fim da página Proteção não invade mais a barra de abas.</string>
+    <string name="whatsNewAndroid">O motivo de algo não abrir agora também aparece para apps como o Telegram, não só para sites.\nEm celulares pequenos, o texto no fim da página Proteção não invade mais a barra de abas.\nSuas próprias pontes Tor agora têm um botão: desligue e o Tor usa as de sempre, sem apagar nada.</string>
     <string name="whatsNewOk">Entendi</string>
     <string name="whatsNewTitle">Novidades da {version}</string>
     <string name="whyBlocked">{host} está bloqueado no seu país.</string>

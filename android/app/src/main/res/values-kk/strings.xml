@@ -441,7 +441,7 @@
     <string name="upload">Жүктеп салу</string>
     <string name="uptime">Жұмыс уақыты</string>
     <string name="versionLabel">Нұсқа {version}</string>
-    <string name="whatsNewAndroid">Бір нәрсенің неге ашылмайтыны енді тек сайттар үшін емес, Telegram сияқты қолданбалар үшін де айтылады.\nШағын телефондарда «Қорғаныс» бетінің төменгі жазуы енді қойындылар жолағына түспейді.</string>
+    <string name="whatsNewAndroid">Бір нәрсенің неге ашылмайтыны енді тек сайттар үшін емес, Telegram сияқты қолданбалар үшін де айтылады.\nШағын телефондарда «Қорғаныс» бетінің төменгі жазуы енді қойындылар жолағына түспейді.\nӨз Tor көпірлеріңіздің енді қосқышы бар: өшірсеңіз, Tor әдеттегілерін пайдаланады, ештеңе жоюдың қажеті жоқ.</string>
     <string name="whatsNewOk">Түсінікті</string>
     <string name="whatsNewTitle">{version} нұсқасындағы жаңалықтар</string>
     <string name="whyBlocked">{host} еліңізде бұғатталған.</string>

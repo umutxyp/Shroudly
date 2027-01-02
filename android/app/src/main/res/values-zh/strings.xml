@@ -441,7 +441,7 @@
     <string name="upload">上传</string>
     <string name="uptime">运行时长</string>
     <string name="versionLabel">版本 {version}</string>
-    <string name="whatsNewAndroid">打不开的原因现在也会针对 Telegram 这类应用说明，而不只是网站。\n在小屏手机上，“保护”页面底部的文字不再与标签栏重叠。</string>
+    <string name="whatsNewAndroid">打不开的原因现在也会针对 Telegram 这类应用说明，而不只是网站。\n在小屏手机上，“保护”页面底部的文字不再与标签栏重叠。\n你自己的 Tor 网桥现在有了开关：关闭后 Tor 改用平常的网桥，什么都不用删除。</string>
     <string name="whatsNewOk">知道了</string>
     <string name="whatsNewTitle">{version} 的新内容</string>
     <string name="whyBlocked">{host} 在你所在的国家被屏蔽。</string>
