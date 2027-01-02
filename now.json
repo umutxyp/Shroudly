@@ -1,6 +1,6 @@
 {
  "v": 1,
- "generated": "2027-01-02T08:47:20.567Z",
+ "generated": "2027-01-02T08:50:26.567Z",
  "zones": {
   "tr": "Europe/Istanbul Asia/Istanbul Turkey",
   "ir": "Asia/Tehran",
@@ -45,25 +45,9 @@
   "cu": "America/Havana"
  },
  "net": {
-  "ae": {
-   "level": "disrupted",
-   "since": "2027-01-02T08:47:20.567Z"
-  },
-  "eg": {
-   "level": "disrupted",
-   "since": "2027-01-02T08:47:20.567Z"
-  },
   "ir": {
    "level": "cut",
    "since": "2027-01-01T23:20:00.000Z"
-  },
-  "pk": {
-   "level": "disrupted",
-   "since": "2027-01-02T08:47:20.567Z"
-  },
-  "ru": {
-   "level": "disrupted",
-   "since": "2027-01-01T17:16:26.283Z"
   }
  },
  "down": [],
