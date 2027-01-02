@@ -387,7 +387,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                         guard self.torAsk == nil, TorNotice.askAgainDue() else { return }
                         self.log("The last way out is off and a site stays shut; asking again whether to use Tor")
                         (self.torAsk, self.torAskRank) = TorNotice.label(had: nil, hadRank: -1, host: host)
-                        self.torAskHost = host
+                        self.torAskHost = TorNotice.siteOf(host)
                         TorNotice.ask(self.torAsk ?? host)
                     }
                 }
@@ -411,7 +411,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                             (self.torAsk, self.torAskRank) = TorNotice.label(had: had, hadRank: had == nil ? -1 : self.torAskRank, host: host)
                             let shown = self.torAsk ?? ""
                             let better = had != nil && shown != had
-                            if had == nil || better { self.torAskHost = host }
+                            if had == nil || better { self.torAskHost = TorNotice.siteOf(host) }
                             if better { self.log("The last way out: the question now names \(shown)") }
                             TorNotice.ask(shown, again: better)
                         }

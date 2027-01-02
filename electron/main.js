@@ -55,7 +55,7 @@ const StoreApps = require('./store-apps');
 const BlockCheck = require('./blockcheck');
 const Diagnostics = require('./diagnostics');
 const ProcNet = require('./procnet');
-const { RawWatch, programName, serviceOf, askLabel } = require('./raw-apps');
+const { RawWatch, programName, serviceOf, siteOf, askLabel } = require('./raw-apps');
 const TorApps = require('./tor-apps');
 const Logos = require('./logos');
 const BrowserCheck = require('./browser-check');
@@ -911,7 +911,7 @@ function startRemoteConfig() {
     }
     if (changed) {
       // A new note for the window, and a copy told it must update looks now.
-      try { toWindow('notice', currentNotice()); } catch {}
+      sendNotice();
       if (updater) updater.requiredChanged();
     }
     if (quick) quick.look();
@@ -1137,7 +1137,7 @@ ipcMain.handle('site:why', (e, host) => {
   // A service by its name (Discord), or what the Tor question is about.
   const family = Object.keys(SERVICE_NAME).find((k) => SERVICE_NAME[k] === host);
   const asked = torAsk && torAsk.host === host ? torAskRaw : '';
-  return siteWhy.ask(family && Families.FAMILIES[family] ? Families.FAMILIES[family][0] : asked || host).catch(() => null);
+  return siteWhy.ask(family && Families.FAMILIES[family] ? Families.FAMILIES[family][0] : siteOf(asked || host)).catch(() => null);
 });
 
 /* Shroudly's own requests (the live count, update checks) go through the
@@ -1171,6 +1171,8 @@ function broadcastStatus(active) {
   syncPresence();
   if (active) { scheduleSiteListCheck(20000); scheduleSiteWhy(3 * 60 * 1000); }
   rebuildTrayMenu(active);
+  // Not for the moment an engine that ended by itself is away.
+  if (active || !engine || !engine.coming) sendNotice();
   toWindow('dpi:status-changed', active);
 }
 
@@ -1837,7 +1839,7 @@ app.whenReady().then(async () => {
   siteWhy = new SiteWhy({
     // The end-to-end tests reach no one outside.
     getSocksPort: () => (engine && engine.isActive() && process.env.SHROUDLY_E2E !== '1' ? engine.port : null),
-    onNet: () => { try { toWindow('notice', currentNotice()); } catch {} },
+    onNet: sendNotice,
   });
   siteList = new SiteList({
     cacheFile: path.join(app.getPath('userData'), 'site-list.json'),
@@ -2713,6 +2715,7 @@ ipcMain.handle('settings:getAll', () => store.store);
 const ENGINE_SETTINGS = new Set(['strategy', 'strategyId', 'autoMode', 'dnsProtection', 'preferIpv6', 'listenPort', 'torLastResort']);
 let engineRestartTimer = null;
 function scheduleEngineRestart() {
+  sendNotice();   // Tor or an own server turned on or off: what it asks may be done
   clearTimeout(engineRestartTimer);
   engineRestartTimer = setTimeout(() => {
     if (!engine || !engine.isActive()) return;
@@ -4807,6 +4810,10 @@ function currentNotice() {
   const open = (n) => (n && !(Array.isArray(closed) && closed.includes(n.id)) ? n : null);
   return open(require('./remote-config').notice(remoteSettings(), lang)) || open(netNotice());
 }
+/* The window's box again, as things stand now: the one about the country's
+ * internet goes when Tor is turned on or protection off, and comes when Tor
+ * is turned off while the trouble lasts (#208). */
+function sendNotice() { try { toWindow('notice', currentNotice()); } catch {} }
 ipcMain.handle('notice:get', () => currentNotice());
 ipcMain.handle('notice:close', (e, id) => {
   if (typeof id !== 'string' || id.length > 40) return false;

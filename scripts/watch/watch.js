@@ -96,7 +96,7 @@ function stale(had, now, most = 20) {
 }
 
 /* news.json with this run's answers in: { v, seen, cc: { tr: { d: { since, last, asked? } } }, net: { ir: { level, at } } }.
- * What is lifted goes at once. */
+ * What is lifted, or of a kind that is not listed, goes at once. */
 function mergeNews(had, answers, now, seen, checked = {}) {
   const iso = now.toISOString();
   const out = { v: 1, seen, cc: {}, net: {} };
@@ -110,7 +110,7 @@ function mergeNews(had, answers, now, seen, checked = {}) {
       const c = (out.cc[cc] = out.cc[cc] || {}); const e = c[b.domain];
       c[b.domain] = { since: e && e.since < b.since ? e.since : b.since, last: iso };
     }
-    for (const d of a.lifted || []) if (out.cc[cc]) delete out.cc[cc][d];
+    for (const d of [...(a.lifted || []), ...(a.barred || [])]) if (out.cc[cc]) delete out.cc[cc][d];
     // since: the first day of it, so people are told of one trouble once.
     if (a.internet === 'normal') delete out.net[cc]; else if (a.internet) out.net[cc] = { level: a.internet, since: (out.net[cc] && out.net[cc].since) || iso, at: iso };
   }
@@ -155,9 +155,20 @@ function isCut(j, now) {
   return on.has('ping-slash24') || on.size > 1 ? { since: new Date(Math.min(...on.values())).toISOString() } : null;
 }
 
+/* IODA sees anything at all in the country now, or did in the last six hours:
+ * far less than a cut, and no word on its own. What the news says of a whole
+ * country's internet is told only beside it. Pages alone were not enough, even
+ * three of them from the last two days: on 2027-01-02 they told the Emirates
+ * (pages about Iran), Egypt and Pakistan (one province) that their internet
+ * was being cut or slowed, while nothing there had changed. */
+function isHeld(j, now) {
+  return (isObj(j) && Array.isArray(j.data) ? j.data : []).some((e) => ['ping-slash24', 'bgp', 'gtr'].includes(e.datasource) && Number(e.score) >= 250
+    && Number(e.start) * 1000 <= now.getTime() && (Number(e.start) + Number(e.duration)) * 1000 >= now.getTime() - 6 * HOUR);
+}
+
 /* now.json, what the apps read. Names are one string a country: a few
  * thousand of them, small on the line and quick to look up. */
-function compose({ now, measured, news, down, cut, policy = POLICY }) {
+function compose({ now, measured, news, down, cut, held, policy = POLICY }) {
   const ex = U.makeExcluder(policy);
   const blocked = {}; const since = {}; const net = {};
   for (const [cc, e] of Object.entries((isObj(measured) && measured.cc) || {})) {
@@ -168,11 +179,15 @@ function compose({ now, measured, news, down, cut, policy = POLICY }) {
     for (const [d, e] of Object.entries(names)) {
       if (!U.isHostname(d) || ex.policy(d)) continue;
       blocked[cc] = blocked[cc] || new Set();
-      for (const x of whole(d)) blocked[cc].add(x);
-      if (/^\d{4}-\d{2}-\d{2}$/.test(e.since)) (since[cc] = since[cc] || {})[d] = e.since;
+      const day = /^\d{4}-\d{2}-\d{2}$/.test(e.since) ? e.since : null;
+      // The day with each of them: an app looks it up by the name it met.
+      for (const x of whole(d)) {
+        blocked[cc].add(x);
+        if (day) { const c = (since[cc] = since[cc] || {}); if (!c[x] || day < c[x]) c[x] = day; }
+      }
     }
   }
-  for (const [cc, e] of Object.entries((isObj(news) && news.net) || {})) net[cc] = { level: 'disrupted', since: e.since || e.at };
+  for (const [cc, e] of Object.entries((isObj(news) && news.net) || {})) if (held && held[cc]) net[cc] = { level: 'disrupted', since: e.since || e.at };
   for (const [cc, e] of Object.entries(cut || {})) if (e) net[cc] = { level: 'cut', since: e.since };
   const sorted = (o, f = (x) => x) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, f(o[k])]));
   return {
@@ -219,13 +234,20 @@ async function main() {
     if (f) down.push({ ...f, since: f.since || (had && had.since) || now.toISOString() });
     else if (f === null && had && now.getTime() - Date.parse(before.generated) < KEEP.down) down.push(had);
   }));
-  const cut = {};
+  const cut = {}; const held = {};
   const q = (cc) => `${IODA}?entityType=country&entityCode=${cc.toUpperCase()}&from=${Math.floor(now.getTime() / 1000) - 2 * 86400}&until=${Math.floor(now.getTime() / 1000)}`;
   const watched = [...new Set([...COUNTRIES.always, ...Object.keys((news && news.seen) || {})])];
   for (let i = 0; i < watched.length; i += 4) {
-    await Promise.all(watched.slice(i, i + 4).map(async (cc) => { try { cut[cc] = isCut(await getJson(q(cc)), now); } catch (e) { console.log(`ioda ${cc}: ${e.message}`); const h = before && before.net && before.net[cc]; if (h && h.level === 'cut') cut[cc] = { since: h.since }; } }));
+    await Promise.all(watched.slice(i, i + 4).map(async (cc) => {
+      try { const j = await getJson(q(cc)); cut[cc] = isCut(j, now); held[cc] = isHeld(j, now); } catch (e) {
+        console.log(`ioda ${cc}: ${e.message}`);
+        const h = before && before.net && before.net[cc];
+        held[cc] = !!h;   // no answer: as it was
+        if (h && h.level === 'cut') cut[cc] = { since: h.since };
+      }
+    }));
   }
-  const next = compose({ now, measured: readJson(file('measured.json')), news, down, cut });
+  const next = compose({ now, measured: readJson(file('measured.json')), news, down, cut, held });
   // The same as before but for its date: written again only once a day, so the
   // branch does not grow by a commit an hour that says nothing. With a service
   // down or a country cut off, every two hours: the apps believe those for
@@ -239,4 +261,4 @@ async function main() {
 
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
 
-module.exports = { pick, refuser, stale, mergeNews, fault, isCut, compose, KEEP };
+module.exports = { pick, refuser, stale, mergeNews, fault, isCut, isHeld, compose, KEEP };

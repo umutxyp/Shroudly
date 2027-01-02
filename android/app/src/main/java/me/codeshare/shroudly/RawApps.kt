@@ -46,6 +46,15 @@ class RawApps(lines: List<String>) {
         return domains.firstOrNull { (_, d) -> h == d.substring(1) || h.endsWith(d) }?.first
     }
 
+    /* The site that stands for `host` in the lists by name (SiteWhy): an app
+     * known by its name alone ("telegram"), or by one of its servers'
+     * addresses, by its own site; anything else as it is. */
+    fun siteOf(host: String): String {
+        val h = host.trim().removePrefix("[").removeSuffix("]")
+        val name = domains.firstOrNull { it.first.equals(h, ignoreCase = true) }?.first ?: if (literal(h) != null) serviceOf(h) else null
+        return domains.firstOrNull { it.first == name }?.second?.substring(1) ?: h
+    }
+
     companion object {
         @Volatile private var shared: RawApps? = null
 

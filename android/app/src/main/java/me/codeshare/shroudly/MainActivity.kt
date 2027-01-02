@@ -1188,7 +1188,13 @@ open class MainActivity : Activity() {
         val bottom = findViewById<View>(R.id.bottomHost)
         val done = Glass.float(this, findViewById(R.id.frame), findViewById(R.id.root), if (rail) null else bottom, listOfNotNull(if (rail) bottom else null, sites))
         if (!done) return false
-        if (!rail && tab == Chrome.Tab.PROTECTION) bottom.background = null
+        if (!rail) {
+            val page = findViewById<ScrollView>(R.id.root)
+            page.setOnScrollChangeListener { _, _, _, _, _ -> shadeBar() }
+            val laid = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> shadeBar() }
+            page.addOnLayoutChangeListener(laid)
+            page.getChildAt(0).addOnLayoutChangeListener(laid)
+        }
         (homeMap.parent as android.view.ViewGroup).removeView(homeMap)
         val all = findViewById<View>(R.id.frame).parent as android.view.ViewGroup
         all.addView(homeMap, 0, android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
@@ -1724,6 +1730,18 @@ open class MainActivity : Activity() {
         return super.dispatchTouchEvent(ev)
     }
 
+    /* Behind the tab bar of the glass look the page fades out. Not over
+     * Protection's map, unless the page is longer than the screen and passes
+     * under the bar (a small phone with a card open): its words met the line
+     * below the bar. The map clears again as the page's end comes up. */
+    private fun shadeBar() {
+        val shade = findViewById<View>(R.id.bottomHost).background ?: return
+        if (Wide.rail(this) || !Glass.on(this)) return
+        val page = findViewById<ScrollView>(R.id.root)
+        val below = page.getChildAt(0).height + page.paddingTop + page.paddingBottom - page.height - page.scrollY
+        shade.alpha = if (tab != Chrome.Tab.PROTECTION) 255 else (below * 255f / (24 * resources.displayMetrics.density)).toInt().coerceIn(0, 255)
+    }
+
     private fun showTab(t: Chrome.Tab) {
         if (t == Chrome.Tab.SETTINGS || t == Chrome.Tab.FOLLOW) { Chrome.go(this, t); return }
         // The new page slides in a little from the side it is on.
@@ -1749,8 +1767,8 @@ open class MainActivity : Activity() {
         host.removeAllViews()
         if (Wide.rail(this)) host.addView(Rail(this, t) { showTab(it) }, android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
         else host.addView(Chrome.bottomBar(this, t) { showTab(it) })
-        // In the glass look the page fades out behind the bar; not the map.
-        if (!Wide.rail(this) && Glass.on(this)) host.background = if (t == Chrome.Tab.PROTECTION) null else Glass.fade(this, top = false)
+        // In the glass look the page fades out behind the bar (shadeBar).
+        if (!Wide.rail(this) && Glass.on(this)) { host.background = Glass.fade(this, top = false); shadeBar() }
         // A tablet's Protection page: the whole width, the sites beside it.
         sites?.visibility = if (t == Chrome.Tab.PROTECTION) View.VISIBLE else View.GONE
         (findViewById<View>(R.id.pageHome).parent as Column).maxWidth = if (strip != null && t == Chrome.Tab.PROTECTION) Int.MAX_VALUE

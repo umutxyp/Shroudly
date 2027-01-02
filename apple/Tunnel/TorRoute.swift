@@ -127,6 +127,16 @@ enum TorNotice {
         return nil
     }
 
+    /* The site that stands for `host` in the lists by name (SiteWhy): an
+     * app's server known by its address alone, by the app's own site;
+     * anything else as it is. */
+    static func siteOf(_ host: String) -> String {
+        var h = host.trimmingCharacters(in: .whitespaces)
+        if h.hasPrefix("[") && h.hasSuffix("]") { h = String(h.dropFirst().dropLast()) }
+        guard addrBytes(h) != nil, let app = appOf(h), let own = RawAppsList.rows.first(where: { $0.0 == app && $0.1.hasPrefix(".") }) else { return h }
+        return String(own.1.dropFirst())
+    }
+
     static func addrBytes(_ s: String) -> [UInt8]? {
         var v4 = in_addr()
         if s.withCString({ inet_pton(AF_INET, $0, &v4) }) == 1 { return withUnsafeBytes(of: &v4) { Array($0) } }

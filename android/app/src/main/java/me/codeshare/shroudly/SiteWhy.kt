@@ -140,7 +140,8 @@ object SiteWhy {
      * newer file is fetched meanwhile, and the card looks again then). */
     fun line(ctx: Context, host: String, shown: String): String? {
         refresh(ctx, STALE_MS)
-        return when (val w = why(file, host, zone(), System.currentTimeMillis())) {
+        val site = try { RawApps.of(ctx).siteOf(host) } catch (_: Exception) { host }
+        return when (val w = why(file, site, zone(), System.currentTimeMillis())) {
             null -> null
             is Why.IsDown -> ctx.text(R.string.whyDown, "host" to w.name)
             is Why.Blocked -> day(ctx, w.since)?.let { ctx.text(R.string.whyBlockedSince, "host" to shown, "date" to it) } ?: ctx.text(R.string.whyBlocked, "host" to shown)

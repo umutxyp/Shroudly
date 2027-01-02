@@ -9,6 +9,13 @@
  * torproject.org does not stop it), checked against its pinned SHA-256 before
  * a single file of it is used; then only what is needed is unpacked, into
  * this user's folder.
+ *
+ * Slow and broken lines: a try ends when nothing arrives for STALL_MS, never
+ * because it takes long, and the next one (the same source again, another, or
+ * one next week) goes on where the last stopped. Until 2.7.27 a try had two
+ * minutes for all 20-30 MB and every one began at nothing: below about
+ * 200 KB/s, or where the network cuts long downloads, Tor never came
+ * (#209, Iran).
  */
 const crypto = require('crypto');
 const fs = require('fs');
@@ -24,14 +31,23 @@ function target(platform = process.platform, arch = process.arch) {
   return `${platform}-${a}`;
 }
 
+const STALL_MS = 45 * 1000;
+const TRY_MS = 30 * 60 * 1000;      // one connection at most: a trickle ends too
+const WORTH = 128 * 1024;           // a try that brought this much: the same source again
+const MAX_TRIES = 200;              // in all: 30 MB in cuts of WORTH and some
+
+const sizeOf = (f) => { try { return fs.statSync(f).size; } catch { return 0; } };
+
 /* GET url through the engine (SOCKS on 127.0.0.1:socksPort), following up
- * to five redirects, into file; onProgress(received, total). front: open
+ * to five redirects, into file, going on after what is in it already where
+ * the server can (Range); onProgress(received, total). front: open
  * the connection to that name instead (its name in the ClientHello, its
  * certificate checked) and ask it for url's host (fronting.js); only for
  * the first host, never carried to a redirect elsewhere. */
-async function fetchTo(url, file, { socksPort, connect, onProgress = () => {}, timeoutMs = 120000, tlsOptions = {}, front = null }) {
+async function fetchTo(url, file, { socksPort, connect, onProgress = () => {}, stallMs = STALL_MS, tryMs = TRY_MS, tlsOptions = {}, front = null }) {
   let u = new URL(url);
   const firstHost = u.hostname;
+  const from = sizeOf(file);
   for (let hop = 0; hop < 6; hop++) {
     if (u.protocol !== 'https:') throw new Error(`not https: ${u.href}`);
     const via = front && u.hostname === firstHost ? front : u.hostname;
@@ -39,20 +55,23 @@ async function fetchTo(url, file, { socksPort, connect, onProgress = () => {}, t
     const res = await new Promise((resolve, reject) => {
       const s = tls.connect({ ...tlsOptions, socket: raw, servername: via, ALPNProtocols: ['http/1.1'] });
       let head = Buffer.alloc(0); let out = null; let total = 0; let got = 0; let done = false;
-      let bad = null;
-      const timer = setTimeout(() => { finish(null, new Error('timed out')); s.destroy(); }, timeoutMs);
+      let bad = null; let stall = null;
+      const timer = setTimeout(() => { finish(null, new Error('took too long')); s.destroy(); }, tryMs);
+      const alive = () => { clearTimeout(stall); if (!done) stall = setTimeout(() => { finish(null, new Error(out ? 'the download stalled' : 'timed out')); s.destroy(); }, stallMs); };
       // Settled once the file is closed: everything written is on disk, and
       // on Windows the next try may write (or the clean-up delete) it.
       const finish = (v, e) => {
         if (done) return;
-        done = true; clearTimeout(timer);
+        done = true; clearTimeout(timer); clearTimeout(stall);
         const settle = () => (e || bad ? reject(e || bad) : resolve(v));
         if (!out || out.closed) { settle(); return; }
         out.once('close', settle);
         if (e) out.destroy(); else out.end();
       };
-      s.on('secureConnect', () => s.write(`GET ${u.pathname}${u.search} HTTP/1.1\r\nHost: ${u.hostname}\r\nUser-Agent: Shroudly\r\nConnection: close\r\n\r\n`));
+      s.on('secureConnect', () => s.write(`GET ${u.pathname}${u.search} HTTP/1.1\r\nHost: ${u.hostname}\r\nUser-Agent: Shroudly\r\n${from ? `Range: bytes=${from}-\r\n` : ''}Connection: close\r\n\r\n`));
+      alive();
       s.on('data', (d) => {
+        alive();
         if (out) { got += d.length; out.write(d); onProgress(got, total); return; }
         head = Buffer.concat([head, d]);
         const end = head.indexOf('\r\n\r\n');
@@ -61,14 +80,17 @@ async function fetchTo(url, file, { socksPort, connect, onProgress = () => {}, t
         const status = Number((lines[0].match(/^HTTP\/1\.[01] (\d{3})/) || [])[1] || 0);
         const hdr = (n) => { const l = lines.find((x) => x.toLowerCase().startsWith(`${n}:`)); return l ? l.slice(n.length + 1).trim() : null; };
         if (status >= 300 && status < 400 && hdr('location')) { finish({ redirect: hdr('location') }); s.destroy(); return; }
-        if (status !== 200) { finish(null, new Error(`HTTP ${status}`)); s.destroy(); return; }
+        // The rest of it (206), from just where it stopped; else all of it again.
+        const part = status === 206 ? /^bytes (\d+)-\d+\/(\d+)$/.exec(hdr('content-range') || '') : null;
+        if (status === 416 || (status === 206 && !(part && Number(part[1]) === from))) { const e = new Error(`HTTP ${status}`); e.startOver = true; finish(null, e); s.destroy(); return; }
+        if (status !== 200 && status !== 206) { finish(null, new Error(`HTTP ${status}`)); s.destroy(); return; }
         if (/chunked/i.test(hdr('transfer-encoding') || '')) { finish(null, new Error('chunked answer')); s.destroy(); return; }
-        total = Number(hdr('content-length')) || 0;
-        out = fs.createWriteStream(file);
+        total = part ? Number(part[2]) : Number(hdr('content-length')) || 0;
+        out = fs.createWriteStream(file, { flags: part ? 'a' : 'w' });
         // A full disk, a folder an antivirus holds: this try failed, no more.
         out.on('error', (e) => { bad = bad || e; finish(null, e); s.destroy(); });
         const rest = head.subarray(end + 4);
-        got = rest.length; out.write(rest); onProgress(got, total);
+        got = (part ? from : 0) + rest.length; out.write(rest); onProgress(got, total);
       });
       // Ended before an answer (a network that cuts the name): said so, not
       // taken for an empty file ("ENOENT bundle.tar.gz" in a Russian report).
@@ -103,25 +125,43 @@ async function ensure(dir, opts = {}) {
   const sha = (opts.sha256 || T.SHA256)[t.bundle];
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-tor-'));
   try {
-    const tgz = path.join(work, 'bundle.tar.gz');
-    let last = null;
+    // Kept beside dir until it is whole: what came stays for the next try.
+    const tgz = `${dir}.download`;
+    fs.mkdirSync(path.dirname(dir), { recursive: true });
+    let last = null; let tries = 0;
     const frontsFor = opts.frontsFor || Fronting.frontsFor;
     fetching: for (const base of opts.sources || T.SOURCES) {
       const host = new URL(base).hostname;
       // Directly, then (raw.githubusercontent.com) through each Fastly front.
-      for (const front of [null, ...frontsFor(host)]) {
+      for (const front of [null, ...frontsFor(host)]) for (;;) {
+        const had = sizeOf(tgz);
+        tries++;
         try {
           await fetchTo(base + T.fileName(t.bundle), tgz, {
-            socksPort: opts.socksPort, connect: opts.connect, tlsOptions: opts.tlsOptions, front,
+            socksPort: opts.socksPort, connect: opts.connect, tlsOptions: opts.tlsOptions, front, ...(opts.stallMs ? { stallMs: opts.stallMs } : {}),
             onProgress: (got, total) => { if (total && opts.onProgress) opts.onProgress(Math.floor((got / total) * 100)); },
           });
           // Whichever way it came, only the Tor Project's own file is used.
           const got = crypto.createHash('sha256').update(fs.readFileSync(tgz)).digest('hex');
-          if (got !== sha) throw new Error('the download is not the Tor Project\'s file (SHA-256 differs)');
+          if (got !== sha) {
+            fs.rmSync(tgz, { force: true });
+            const e = new Error('the download is not the Tor Project\'s file (SHA-256 differs)');
+            e.startOver = had > 0;   // part of it was from before, maybe the wrong part
+            throw e;
+          }
           if (front && opts.log) opts.log('info', `The last way out: Tor fetched from ${host} through ${front}`);
           last = null;
           break fetching;
-        } catch (e) { last = e; if (opts.log) opts.log('warning', `The last way out: Tor could not be fetched from ${host}${front ? ` through ${front}` : ''} (${e.message})`); }
+        } catch (e) {
+          last = e;
+          const now = sizeOf(tgz);
+          const where = `${host}${front ? ` through ${front}` : ''} (${e.message})`;
+          // Cut on the way with a good part here: the same source goes on.
+          if (now - had >= (opts.worth || WORTH) && tries < MAX_TRIES) { if (opts.log) opts.log('info', `The last way out: the Tor download from ${where} goes on after the ${(now / 1048576).toFixed(1)} MB that came`); continue; }
+          if (e.startOver && had > 0 && tries < MAX_TRIES) { fs.rmSync(tgz, { force: true }); continue; }
+          if (opts.log) opts.log('warning', `The last way out: Tor could not be fetched from ${where}`);
+          break;
+        }
       }
     }
     if (last) throw last;
@@ -142,6 +182,7 @@ async function ensure(dir, opts = {}) {
     }
     fs.rmSync(dir, { recursive: true, force: true });
     fs.renameSync(next, dir);
+    fs.rmSync(tgz, { force: true });
     return dir;
   } finally {
     fs.rmSync(work, { recursive: true, force: true });

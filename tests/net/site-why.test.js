@@ -29,6 +29,16 @@ const TR = 'Europe/Istanbul';
   const odd = Y.parse(file({ down: [{ name: 5 }, null, { name: 'A', domains: 'x' }], since: { tr: { 'audiomack.com': '<b>' } }, net: { ir: { level: 'x' } } }));
   t.ok(odd.down.length === 0 && !odd.net.ir && Y.why(odd, 'audiomack.com', TR, now).since === null, 'odd parts are left out, the rest is used');
 
+  // ── an app known by its name or by an address of its servers only
+  const { siteOf } = require(path.join(ROOT, 'electron', 'raw-apps.js'));
+  t.ok(siteOf('Telegram') === 'telegram.org' && siteOf('149.154.167.51') === 'telegram.org' && siteOf('[2001:b28:f23d::1]') === 'telegram.org' && siteOf('t.me') === 't.me'
+    && siteOf('roblox.com') === 'roblox.com' && siteOf('8.8.8.8') === '8.8.8.8' && siteOf('') === '', 'an app told by its name or address is looked up by its own site, the rest as they are');
+
+  // ── the box about the country's internet follows protection and Tor (#208)
+  const main = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8');
+  const body = (name) => main.slice(main.indexOf(`function ${name}(`), main.indexOf('\n}', main.indexOf(`function ${name}(`)));
+  t.ok(/sendNotice\(\)/.test(body('broadcastStatus')) && /sendNotice\(\)/.test(body('scheduleEngineRestart')) && (main.match(/toWindow\('notice'/g) || []).length === 1, 'it is looked at again when protection or Tor changes');
+
   // ── when it is fetched
   let clock = now; let port = null;
   const w = new Y.SiteWhy({ getSocksPort: () => port, tz: () => TR, now: () => clock });
