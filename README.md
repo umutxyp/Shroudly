@@ -813,7 +813,7 @@ directly. That list maintains itself:
 - **Told in the app.** When a site stays shut, Shroudly says why, where that is
   known: blocked in your country (and since when), or down for everybody, by
   the service's own status page. Where the internet itself is being cut
-  ([IODA](https://ioda.inetintel.cc.gatech.edu) or three publishers say so)
+  ([IODA](https://ioda.inetintel.cc.gatech.edu) measures it; news alone is not enough)
   and Tor is off, it suggests turning Tor on while that still works. All of it
   is one file about every country, looked up on the device
   ([Privacy](#privacy)).

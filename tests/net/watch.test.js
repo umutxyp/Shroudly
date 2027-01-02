@@ -38,6 +38,12 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   v = N.verify([ans(two, [{ domain: 'https://www.Audiomack.com/home', since: '2030-01-01' }])], { now, refuse });
   t.ok(v.blocks[0].domain === 'audiomack.com' && v.blocks[0].since === '2027-01-01', 'an address is cleaned, a day in the future is not taken');
 
+  // ── kinds the site list leaves out (a casino's bonus page, Ukraine, 2027-01-02)
+  v = N.verify([ans(two, b), ans(two, [{ ...b[0], kind: 'gambling' }])], { now, refuse });
+  t.ok(v.blocks.length === 0 && same(v.barred, ['audiomack.com']) && v.dropped[0].why === 'gambling', 'gambling, adult or piracy, by one answer: not listed');
+  t.ok(!W.mergeNews({ v: 1, cc: { ua: { 'audiomack.com': { since: '2026-12-30', last: now.toISOString() } } } }, { ua: { ...v, internet: null } }, now, {}).cc.ua, '…and what was listed of it goes');
+  t.ok(N.verify([ans(two, [{ ...b[0], kind: 'other' }])], { now, refuse }).blocks.length === 1 && !!refuse('bonus.par1k24.top'), 'any other kind is, and our own rules stay over it');
+
   // ── taken off again
   v = N.verify([ans(two, [{ domain: 'audiomack.com', since: '', lifted: true }])], { now, refuse });
   t.ok(v.blocks.length === 0 && same(v.lifted, ['audiomack.com']), 'two publishers say it is over: lifted');
@@ -109,6 +115,15 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const zones = Object.values(c.zones).join(' ').split(' ');
   t.ok(c.zones.tr.includes('Europe/Istanbul') && new Set(zones).size === zones.length, 'each time zone is one country\'s');
   t.ok(c.net.ir.level === 'cut' && c.down[0].name === 'Discord', 'a measured cut-off is told before the news\' word');
+  // ── the news' word on a whole country's internet: only beside a measurement
+  const word = { v: 1, cc: {}, net: { ae: { level: 'disrupted', since: '2027-01-01T05:00:00.000Z', at: now.toISOString() }, pk: { level: 'cut', at: now.toISOString() } } };
+  const netOf = (held) => W.compose({ now, measured: null, news: word, down: [], cut: {}, held }).net;
+  t.ok(same(netOf({}), {}) && same(netOf({ ae: false }), {}) && same(netOf({ ae: true }), { ae: { level: 'disrupted', since: '2027-01-01T05:00:00.000Z' } }), 'nothing measured: not told, whatever the pages say; measured too: told');
+  t.ok(W.isHeld(ev('2027-01-01T00:00:00Z', 50000, 600, 'bgp'), now) && !W.isHeld(ev('2027-01-01T00:00:00Z', 50000, 20), now) && !W.isHeld({ data: odd('merit-nt') }, now)
+    && !W.isHeld(ev('2026-12-30T00:00:00Z', 3600, 5000), now) && !W.isHeld({}, now), 'a small dip is enough for that, not the telescope\'s, a past one or none');
+  // The day stands with a service's other addresses too, the earliest of two.
+  const days = W.compose({ now, measured: null, news: { v: 1, cc: { tr: { 'discord.com': { since: '2024-10-09', last: now.toISOString() }, 'discord.gg': { since: '2025-01-01', last: now.toISOString() } } } }, down: [], cut: {} }).since.tr;
+  t.ok(days['discord.gg'] === '2024-10-09' && days['discord.com'] === '2024-10-09' && days['discordapp.com'] === '2024-10-09', 'the day of a block is told by any of the service\'s addresses');
 
   // ── which countries, and the money
   const p = W.pick({ TR: 1179, DE: 4, VN: 7, XX: 1 }, { jo: '2026-12-20', eg: '2026-10-01' }, now);

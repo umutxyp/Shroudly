@@ -29,11 +29,12 @@ const SCHEMA = {
       description: 'Websites and apps whose access was blocked in this country, by a court, a ministry, a regulator or the providers, as these pages report it. Not single pages, posts or accounts.',
       items: {
         type: 'object',
-        required: ['domain', 'since'],
+        required: ['domain', 'since', 'kind'],
         properties: {
           domain: { type: 'string', description: 'The main address of the blocked service exactly as a page writes it, such as example.com. Empty when no page writes it.' },
           since: { type: 'string', description: 'The day it was blocked, YYYY-MM-DD, or empty.' },
           lifted: { type: 'boolean', description: 'True when the pages say the block has ended.' },
+          kind: { type: 'string', enum: ['gambling', 'adult', 'piracy', 'other'], description: 'gambling: betting or a casino, a mirror or bonus page of one too. adult: pornography. piracy: films, series, music, games or software given away without a licence. Otherwise other.' },
         },
       },
     },
@@ -74,7 +75,9 @@ const textOf = (r) => `${r.title || ''}\n${(Array.isArray(r.highlights) ? r.high
 
 /*
  * The blocks that hold, [{ domain, since }], and the ones that are over,
- * lifted: [domain]. Both by the same rule: two publishers' own text.
+ * lifted: [domain]. Both by the same rule: two publishers' own text. barred:
+ * what one answer calls gambling, adult or piracy, which the site list leaves
+ * out (policy.json goes by OONI's categories; a name from the news has none).
  *   answers   Exa's answers for one country ({ results, output })
  *   refuse    (domain) => why it may not be listed, or null (policy, shared
  *             infrastructure, a whole registry)
@@ -90,21 +93,22 @@ function verify(answers, { now, refuse, atLeast = 2 }) {
     for (const b of (c && Array.isArray(c.blocks) ? c.blocks : [])) {
       const d = U.normHost(String((b && b.domain) || '').replace(/^https?:\/\//i, '').split(/[/?#:]/)[0]);
       if (!d) continue;
-      const had = said.get(d) || { lifted: false, since: '' };
+      const had = said.get(d) || { lifted: false, since: '', kind: '' };
       const since = /^\d{4}-\d{2}-\d{2}$/.test(b.since) && Date.parse(b.since) <= now.getTime() ? b.since : '';
       // The earliest day named; lifted once is lifted: not listed from news.
-      said.set(d, { lifted: had.lifted || b.lifted === true, since: [had.since, since].filter(Boolean).sort()[0] || '' });
+      said.set(d, { lifted: had.lifted || b.lifted === true, kind: had.kind || (['gambling', 'adult', 'piracy'].includes(b.kind) ? b.kind : ''), since: [had.since, since].filter(Boolean).sort()[0] || '' });
     }
   }
-  const out = []; const dropped = []; const lifted = [];
+  const out = []; const dropped = []; const lifted = []; const barred = [];
   for (const [domain, b] of said) {
-    const why = !U.isHostname(domain) ? 'not a name' : refuse(domain);
+    const why = !U.isHostname(domain) ? 'not a name' : refuse(domain) || b.kind;
+    if (b.kind && U.isHostname(domain)) barred.push(domain);
     const by = new Set([...pages.values()].filter((p) => p.by !== site(domain) && names(p.text, domain)).map((p) => p.by));
     if (why || by.size < atLeast) dropped.push({ domain, why: why || `${by.size} publisher(s)` });
     else if (b.lifted) lifted.push(domain);
     else out.push({ domain, since: b.since || now.toISOString().slice(0, 10), by: [...by].sort() });
   }
-  return { blocks: out.sort((a, b) => a.domain.localeCompare(b.domain)), lifted: lifted.sort(), dropped };
+  return { blocks: out.sort((a, b) => a.domain.localeCompare(b.domain)), lifted: lifted.sort(), barred: barred.sort(), dropped };
 }
 
 /* One address listed from the news long ago, that no page has named since:
@@ -240,7 +244,7 @@ async function read(list, { key, now, refuse, old = [], budget = 1, fetchFn, log
   for (const { cc } of list) {
     if (!got[cc].length) { out[cc] = null; continue; }
     const v = verify(got[cc], { now, refuse });
-    out[cc] = { blocks: v.blocks, lifted: v.lifted, internet: net[cc] };
+    out[cc] = { blocks: v.blocks, lifted: v.lifted, barred: v.barred, internet: net[cc] };
     for (const b of v.blocks) log(`news ${cc}: ${b.domain} since ${b.since} (${b.by.join(', ')})`);
     if (v.lifted.length) log(`news ${cc}: no longer blocked: ${v.lifted.join(', ')}`);
     if (v.dropped.length) log(`news ${cc}: left out ${v.dropped.slice(0, 20).map((d) => `${d.domain} (${d.why})`).join(', ')}`);
