@@ -76,3 +76,8 @@ jobs:
           git commit -q -m "site list: $(grep -m1 -o '^[0-9]* domains.*' "$RUNNER_TEMP/summary.txt" || echo update)"
           git push -q origin HEAD:site-list
           git log -1 --format='%h %s'
+          # The phones' second address (jsDelivr) keeps a file for 12 hours
+          # unless it is told. No harm when it does not answer.
+          for f in sites.json; do
+            git diff --quiet HEAD~1 HEAD -- "$f" 2>/dev/null || curl -fsS --max-time 30 -o /dev/null "https://purge.jsdelivr.net/gh/$REPO@site-list/$f" || echo "jsDelivr keeps its copy of $f for now."
+          done
