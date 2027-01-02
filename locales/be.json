@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "Калі Snowflake і звычайныя масты Tor заблакаваныя, устаўце масты з bridges.torproject.org, ад Telegram-бота @GetBridgesBot або ад знаёмых, па адным у радку (obfs4, webtunnel, snowflake, meek). Tor паспрабуе іх першымі.",
   "torOwnBridgesSaved": "Захавана мастоў: {count}. Наступным разам Tor паспрабуе іх першымі.",
   "torOwnBridgesDropped": "Прапушчана радкоў (не масты): {count}",
+  "torOwnBridgesUse": "Выкарыстоўваць свае масты",
+  "torOwnBridgesUseDesc": "Калі выключыць, яны застануцца захаванымі, а Tor возьме свае звычайныя масты.",
   "torBridgeStore": "Сховішча мастоў",
   "torBridgeStoreDesc": "Сотні свежых мастоў Tor, абнаўляюцца кожныя 24 гадзіны. Tor спрабуе некалькі з іх разам са сваімі.",
   "torBridgeStoreUpdate": "Абнавіць",

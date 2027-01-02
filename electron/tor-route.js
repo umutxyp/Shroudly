@@ -579,6 +579,19 @@ class TorRoute {
     if (this.state === 'failed') { this.failedAt = 0; this.state = 'off'; this._changed(); }
   }
 
+  /* Their switch turned (Settings): what was chosen holds now, so a Tor that
+   * runs the other way starts again with them, or with the usual ones. */
+  ownSwitched() {
+    this.ownChanged();
+    const own = this._own().length > 0;
+    if (!this.proc || (this.state !== 'ready' && this.state !== 'starting') || (this.stage === 'own') === own) return;
+    this.log('info', own ? 'The last way out: Tor starts again with your own bridges' : "The last way out: Tor starts again with its usual bridges, not your own");
+    this._kill();
+    this.state = 'off';
+    this._changed();
+    this.need();
+  }
+
   /* The bridge store has new bridges: the next start picks from them, and a
    * Tor that failed is tried again at the next need. */
   storeChanged() {

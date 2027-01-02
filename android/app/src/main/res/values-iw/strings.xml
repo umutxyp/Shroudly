@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">היכן ש-Snowflake והגשרים הרגילים של Tor חסומים, הדבק גשרים שקיבלת מ-bridges.torproject.org, מבוט הטלגרם ‎@GetBridgesBot או מחבר, אחד בכל שורה (obfs4,‏ webtunnel,‏ snowflake,‏ meek). Tor מנסה אותם קודם.</string>
     <string name="torOwnBridgesDropped">שורות שהושמטו (לא גשר): {count}</string>
     <string name="torOwnBridgesSaved">גשרים שנשמרו: {count}. בפעם הבאה Tor ינסה אותם קודם.</string>
+    <string name="torOwnBridgesUse">להשתמש בגשרים שלך</string>
+    <string name="torOwnBridgesUseDesc">כשזה כבוי הם נשארים שמורים, ו-Tor משתמש בגשרים הרגילים שלו.</string>
     <string name="torUsedPhone">‏{host} נפתח רק דרך רשת Tor, הדרך האחרונה של Shroudly: שום דבר אחר לא עבר ברשת הזו. זה איטי יותר, ויש אתרים שמבקשים captcha; שאר האפליקציות והאתרים שלך ממשיכים כרגיל.</string>
     <string name="torUsedTv">‏{host} נפתח רק דרך רשת Tor, הדרך האחרונה של Shroudly. סרטונים ממנו עלולים להיטען לאט או באיכות נמוכה יותר; שאר האפליקציות שלך ממשיכות כרגיל.</string>
     <string name="totalCount">סה״כ: {count}</string>

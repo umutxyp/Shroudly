@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "Snowflake мен Tor-дың әдеттегі көпірлері бұғатталса, bridges.torproject.org сайтынан, Telegram-дағы @GetBridgesBot ботынан не досыңыздан алған көпірлерді әр жолға бірден қойыңыз (obfs4, webtunnel, snowflake, meek). Tor алдымен соларды байқап көреді.",
   "torOwnBridgesSaved": "Сақталған көпірлер: {count}. Келесі жолы Tor алдымен соларды байқайды.",
   "torOwnBridgesDropped": "Алынбаған жолдар (көпір емес): {count}",
+  "torOwnBridgesUse": "Өз көпірлеріңізді пайдалану",
+  "torOwnBridgesUseDesc": "Өшірулі болса, олар сақталып қалады, ал Tor әдеттегі көпірлерін пайдаланады.",
   "torBridgeStore": "Көпірлер қоймасы",
   "torBridgeStoreDesc": "Әр 24 сағат сайын жаңартылатын жүздеген жаңа Tor көпірі. Tor өз көпірлерімен бірге олардың бірнешеуін де байқап көреді.",
   "torBridgeStoreUpdate": "Жаңарту",

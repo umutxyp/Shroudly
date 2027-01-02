@@ -37,8 +37,9 @@ final class Engine {
     /* The user's own server failed (the engine says so now and then). */
     var onUpstreamDown: ((String?) -> Void)?
     /* The last way out (--fallback-file, TorRoute): a name it carried (true,
-     * the name), or nothing listening there (false, the engine's why). */
-    var onFallback: ((Bool, String, String) -> Void)?
+     * the name), or nothing listening there (false, the engine's why); then
+     * the name, and whether the user sends it through Tor themselves. */
+    var onFallback: ((Bool, String, String, Bool) -> Void)?
     /* Apps' lookups go around the tunnel (a DNS profile or app): their
      * connections keep coming by address, none by name (dns_way in
      * core/src/engine.c). Once a run, naming a site. */
@@ -251,7 +252,7 @@ final class Engine {
         case "fallback":
             let ok = (obj["ok"] as? NSNumber)?.intValue == 1
             if ok { logSite("engine: \(line)") } else { log("engine: last way out: \(obj["why"] as? String ?? "?")") }
-            onFallback?(ok, ok ? (obj["host"] as? String ?? "") : (obj["why"] as? String ?? ""), obj["host"] as? String ?? "")
+            onFallback?(ok, ok ? (obj["host"] as? String ?? "") : (obj["why"] as? String ?? ""), obj["host"] as? String ?? "", (obj["chosen"] as? NSNumber)?.intValue == 1)
         case "blocked":
             logSite("engine: \(line)")
             if obj["raw"] as? Bool != true, obj["alert"] as? Bool != true, let host = obj["host"] as? String, !host.isEmpty { onBlocked?(host) }

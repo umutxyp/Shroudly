@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "Snowflake እና የTor የተለመዱ ድልድዮች በተዘጉበት ቦታ ከbridges.torproject.org፣ ከቴሌግራም ቦት @GetBridgesBot ወይም ከጓደኛ ያገኟቸውን ድልድዮች በእያንዳንዱ መስመር አንድ አንድ ይለጥፉ (obfs4፣ webtunnel፣ snowflake፣ meek)። Tor መጀመሪያ እነሱን ይሞክራል።",
   "torOwnBridgesSaved": "የተቀመጡ ድልድዮች፦ {count}። በሚቀጥለው ጊዜ Tor መጀመሪያ እነሱን ይሞክራል።",
   "torOwnBridgesDropped": "የተተዉ መስመሮች (ድልድይ ያልሆኑ)፦ {count}",
+  "torOwnBridgesUse": "የራስዎን ድልድዮች ይጠቀሙ",
+  "torOwnBridgesUseDesc": "ሲጠፋ ተቀምጠው ይቆያሉ፣ Tor ደግሞ የተለመዱትን ድልድዮቹን ይጠቀማል።",
   "torBridgeStore": "የድልድዮች ማከማቻ",
   "torBridgeStoreDesc": "በየ 24 ሰዓቱ የሚታደሱ በመቶዎች የሚቆጠሩ አዲስ የTor ድልድዮች። Tor ከራሱ ድልድዮች ጋር ጥቂቶቹንም ይሞክራል።",
   "torBridgeStoreUpdate": "አዘምን",

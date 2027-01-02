@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "Snowflake や Tor の通常のブリッジがブロックされている場合は、bridges.torproject.org、Telegram ボット @GetBridgesBot、または知人から入手したブリッジを 1 行に 1 つずつ貼り付けてください（obfs4、webtunnel、snowflake、meek）。Tor はまずこれらを試します。",
   "torOwnBridgesSaved": "保存したブリッジ：{count}。次回 Tor はまずこれらを試します。",
   "torOwnBridgesDropped": "除外した行（ブリッジではない）：{count}",
+  "torOwnBridgesUse": "自分のブリッジを使う",
+  "torOwnBridgesUseDesc": "オフにしても保存されたままで、Tor はいつものブリッジを使います。",
   "torBridgeStore": "ブリッジ保管庫",
   "torBridgeStoreDesc": "24 時間ごとに更新される数百の新しい Tor ブリッジ。Tor は自分のブリッジと一緒にその一部も試します。",
   "torBridgeStoreUpdate": "更新",

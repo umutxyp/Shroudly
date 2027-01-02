@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "Snowflake ve Tor'un hazır köprüleri engelliyse, bridges.torproject.org'dan, Telegram'daki @GetBridgesBot'tan ya da bir arkadaştan aldığın köprüleri satır satır yapıştır (obfs4, webtunnel, snowflake, meek). Tor önce onları dener.",
   "torOwnBridgesSaved": "Kaydedilen köprü: {count}. Tor bir dahaki sefere önce bunları dener.",
   "torOwnBridgesDropped": "Köprü olmadığı için alınmayan satır: {count}",
+  "torOwnBridgesUse": "Kendi köprülerini kullan",
+  "torOwnBridgesUseDesc": "Kapalıyken köprülerin silinmez, Tor her zamanki köprülerini kullanır.",
   "torBridgeStore": "Köprü deposu",
   "torBridgeStoreDesc": "Her 24 saatte bir yenilenen yüzlerce taze Tor köprüsü. Tor kendi köprüleriyle birlikte bunlardan birkaçını da dener.",
   "torBridgeStoreUpdate": "Güncelle",

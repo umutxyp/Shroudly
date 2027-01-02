@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "Если Snowflake и обычные мосты Tor заблокированы, вставьте мосты с bridges.torproject.org, из Telegram-бота @GetBridgesBot или от знакомых, по одному в строке (obfs4, webtunnel, snowflake, meek). Tor попробует их первыми.",
   "torOwnBridgesSaved": "Сохранено мостов: {count}. В следующий раз Tor попробует их первыми.",
   "torOwnBridgesDropped": "Пропущено строк (не мосты): {count}",
+  "torOwnBridgesUse": "Использовать свои мосты",
+  "torOwnBridgesUseDesc": "Если выключить, они останутся сохранены, а Tor возьмёт свои обычные мосты.",
   "torBridgeStore": "Хранилище мостов",
   "torBridgeStoreDesc": "Сотни свежих мостов Tor, обновляются каждые 24 часа. Tor пробует несколько из них вместе со своими.",
   "torBridgeStoreUpdate": "Обновить",

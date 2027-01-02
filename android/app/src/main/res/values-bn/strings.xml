@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">যেখানে Snowflake আর Tor-এর সাধারণ ব্রিজ বন্ধ, সেখানে bridges.torproject.org, টেলিগ্রাম বট @GetBridgesBot বা কোনো বন্ধুর কাছ থেকে পাওয়া ব্রিজ প্রতি লাইনে একটি করে বসান (obfs4, webtunnel, snowflake, meek)। Tor আগে এগুলো চেষ্টা করে।</string>
     <string name="torOwnBridgesDropped">বাদ দেওয়া লাইন (ব্রিজ নয়): {count}</string>
     <string name="torOwnBridgesSaved">সংরক্ষিত ব্রিজ: {count}। পরের বার Tor আগে এগুলো চেষ্টা করবে।</string>
+    <string name="torOwnBridgesUse">নিজের ব্রিজ ব্যবহার করুন</string>
+    <string name="torOwnBridgesUseDesc">বন্ধ থাকলে এগুলো সংরক্ষিত থাকে, আর Tor তার নিয়মিত ব্রিজ ব্যবহার করে।</string>
     <string name="torUsedPhone">{host} শুধু Tor নেটওয়ার্কের মাধ্যমে খুলেছে, যা Shroudly-র শেষ উপায়: এই নেটওয়ার্কে আর কিছুই কাজ করেনি। এটি ধীর, আর কিছু সাইট ক্যাপচা চায়; আপনার বাকি অ্যাপ ও সাইট আগের মতোই চলে।</string>
     <string name="torUsedTv">{host} শুধু Tor নেটওয়ার্কের মাধ্যমে খুলেছে, যা Shroudly-র শেষ উপায়। এর ভিডিও ধীরে বা কম মানে লোড হতে পারে; আপনার বাকি অ্যাপ আগের মতোই চলে।</string>
     <string name="totalCount">মোট: {count}</string>

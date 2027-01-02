@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "Onde o Snowflake e as pontes habituais do Tor estão bloqueados, cole pontes obtidas em bridges.torproject.org, no bot do Telegram @GetBridgesBot ou com um amigo, uma por linha (obfs4, webtunnel, snowflake, meek). O Tor tenta essas primeiro.",
   "torOwnBridgesSaved": "Pontes salvas: {count}. O Tor tenta essas primeiro na próxima vez.",
   "torOwnBridgesDropped": "Linhas descartadas (não são pontes): {count}",
+  "torOwnBridgesUse": "Usar suas próprias pontes",
+  "torOwnBridgesUseDesc": "Desligado: elas continuam salvas e o Tor usa as pontes de sempre.",
   "torBridgeStore": "Depósito de pontes",
   "torBridgeStoreDesc": "Centenas de pontes Tor novas, renovadas a cada 24 horas. O Tor tenta algumas delas junto com as suas.",
   "torBridgeStoreUpdate": "Atualizar",

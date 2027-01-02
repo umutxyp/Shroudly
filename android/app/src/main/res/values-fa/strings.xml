@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">جایی که Snowflake و پل‌های معمول Tor مسدودند، پل‌هایی را که از bridges.torproject.org، ربات تلگرام ‎@GetBridgesBot یا یک دوست گرفته‌اید، هر کدام در یک خط بچسبانید (obfs4، webtunnel، snowflake، meek). Tor اول آن‌ها را امتحان می‌کند.</string>
     <string name="torOwnBridgesDropped">خط‌های کنارگذاشته (پل نیستند): {count}</string>
     <string name="torOwnBridgesSaved">پل‌های ذخیره‌شده: {count}. Tor دفعهٔ بعد اول این‌ها را امتحان می‌کند.</string>
+    <string name="torOwnBridgesUse">استفاده از پل‌های خودتان</string>
+    <string name="torOwnBridgesUseDesc">اگر خاموش باشد، پل‌ها ذخیره می‌مانند و Tor از پل‌های همیشگی خودش استفاده می‌کند.</string>
     <string name="torUsedPhone">‏{host} فقط از راه شبکهٔ Tor، آخرین راه Shroudly، باز شد: هیچ راه دیگری در این شبکه جواب نداد. کندتر است و بعضی سایت‌ها کپچا می‌خواهند؛ بقیهٔ برنامه‌ها و سایت‌هایتان مثل قبل کار می‌کنند.</string>
     <string name="torUsedTv">‏{host} فقط از راه شبکهٔ Tor، آخرین راه Shroudly، باز شد. ویدیوهایش ممکن است کند یا با کیفیت پایین‌تر بارگذاری شوند؛ بقیهٔ برنامه‌هایتان مثل قبل کار می‌کنند.</string>
     <string name="totalCount">مجموع: {count}</string>

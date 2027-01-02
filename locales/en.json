@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "Where Snowflake and Tor's usual bridges are blocked, paste bridges you got from bridges.torproject.org, the Telegram bot @GetBridgesBot or a friend, one per line (obfs4, webtunnel, snowflake, meek). Tor tries them first.",
   "torOwnBridgesSaved": "Bridges kept: {count}. Tor tries them first the next time it is needed.",
   "torOwnBridgesDropped": "Lines left out (not a bridge): {count}",
+  "torOwnBridgesUse": "Use your own bridges",
+  "torOwnBridgesUseDesc": "Off: they stay saved, and Tor uses its usual bridges.",
   "torBridgeStore": "Bridge store",
   "torBridgeStoreDesc": "Hundreds of fresh Tor bridges, renewed every 24 hours. Tor tries a few of them along with its own.",
   "torBridgeStoreUpdate": "Update",

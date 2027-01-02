@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "Snowflake va Tor'ning odatiy ko'priklari bloklangan bo'lsa, bridges.torproject.org saytidan, Telegram'dagi @GetBridgesBot botidan yoki do'stingizdan olgan ko'priklarni har qatorga bittadan qo'ying (obfs4, webtunnel, snowflake, meek). Tor avval ularni sinab ko'radi.",
   "torOwnBridgesSaved": "Saqlangan ko'priklar: {count}. Keyingi safar Tor avval ularni sinaydi.",
   "torOwnBridgesDropped": "Olinmagan qatorlar (ko'prik emas): {count}",
+  "torOwnBridgesUse": "O'z ko'priklaringizdan foydalanish",
+  "torOwnBridgesUseDesc": "O'chirilsa, ular saqlanib qoladi, Tor esa odatdagi ko'priklaridan foydalanadi.",
   "torBridgeStore": "Ko‘priklar ombori",
   "torBridgeStoreDesc": "Har 24 soatda yangilanadigan yuzlab yangi Tor ko‘priklari. Tor o‘z ko‘priklari bilan birga ulardan bir nechtasini ham sinab ko‘radi.",
   "torBridgeStoreUpdate": "Yangilash",

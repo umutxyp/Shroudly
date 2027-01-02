@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">Nơi Snowflake và các cầu nối thường dùng của Tor bị chặn, hãy dán các cầu nối bạn lấy từ bridges.torproject.org, bot Telegram @GetBridgesBot hoặc từ bạn bè, mỗi dòng một cầu nối (obfs4, webtunnel, snowflake, meek). Tor sẽ thử chúng trước.</string>
     <string name="torOwnBridgesDropped">Dòng bị bỏ qua (không phải cầu nối): {count}</string>
     <string name="torOwnBridgesSaved">Đã lưu cầu nối: {count}. Lần tới Tor sẽ thử chúng trước.</string>
+    <string name="torOwnBridgesUse">Dùng cầu nối của riêng bạn</string>
+    <string name="torOwnBridgesUseDesc">Khi tắt, chúng vẫn được lưu và Tor dùng các cầu nối thường ngày của nó.</string>
     <string name="torUsedPhone">{host} chỉ mở được qua mạng Tor, đường cuối cùng của Shroudly: trên mạng này không cách nào khác vượt qua được. Tốc độ chậm hơn và một số trang yêu cầu captcha; các ứng dụng và trang khác của bạn vẫn như cũ.</string>
     <string name="torUsedTv">{host} chỉ mở được qua mạng Tor, đường cuối cùng của Shroudly. Video từ đó có thể tải chậm hoặc chất lượng thấp hơn; các ứng dụng khác của bạn vẫn như cũ.</string>
     <string name="totalCount">Tổng: {count}</string>

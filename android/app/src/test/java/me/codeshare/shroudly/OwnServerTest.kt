@@ -289,6 +289,13 @@ class OwnServerTest {
         assertFalse(Engine.args(1080, 0, emptyList()).contains("--upstream-file"))
         assertEquals(EngineEvent.Upstream(false, "does not answer"), EngineEvent.parse("{\"type\":\"upstream\",\"ok\":0,\"why\":\"does not answer\"}"))
         assertEquals(EngineEvent.FallbackSkip("x.example", 10), EngineEvent.parse("{\"type\":\"fallback_skip\",\"host\":\"x.example\",\"min\":10}"))
+        // A site the user sends through Tor: their choice, not "nothing else opened it".
+        val mine = EngineEvent.parse("{\"type\":\"fallback\",\"ok\":1,\"host\":\"x.example\",\"chosen\":1}") as EngineEvent.Fallback
+        assertTrue(mine.chosen)
+        assertEquals("x.example: goes through Tor, as you chose", mine.line)
+        val needed = EngineEvent.parse("{\"type\":\"fallback\",\"ok\":1,\"host\":\"y.example\"}") as EngineEvent.Fallback
+        assertFalse(needed.chosen)
+        assertEquals("y.example: no technique got through; opened through the last way out (Tor)", needed.line)
         assertEquals(EngineEvent.UpstreamUdp(true, ""), EngineEvent.parse("{\"type\":\"upstream_udp\",\"ok\":1}"))
         assertEquals(EngineEvent.UpstreamUdp(false, "silent"), EngineEvent.parse("{\"type\":\"upstream_udp\",\"ok\":0,\"why\":\"silent\"}"))
     }

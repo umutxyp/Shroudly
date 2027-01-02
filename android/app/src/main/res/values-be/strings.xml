@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">Калі Snowflake і звычайныя масты Tor заблакаваныя, устаўце масты з bridges.torproject.org, ад Telegram-бота @GetBridgesBot або ад знаёмых, па адным у радку (obfs4, webtunnel, snowflake, meek). Tor паспрабуе іх першымі.</string>
     <string name="torOwnBridgesDropped">Прапушчана радкоў (не масты): {count}</string>
     <string name="torOwnBridgesSaved">Захавана мастоў: {count}. Наступным разам Tor паспрабуе іх першымі.</string>
+    <string name="torOwnBridgesUse">Выкарыстоўваць свае масты</string>
+    <string name="torOwnBridgesUseDesc">Калі выключыць, яны застануцца захаванымі, а Tor возьме свае звычайныя масты.</string>
     <string name="torUsedPhone">{host} адкрыўся толькі праз сетку Tor — апошні спосаб Shroudly: у гэтай сетцы больш нічога не спрацавала. Гэта павольней, і некаторыя сайты просяць капчу; іншыя праграмы і сайты працуюць як раней.</string>
     <string name="torUsedTv">{host} адкрыўся толькі праз сетку Tor — апошні спосаб Shroudly. Відэа адтуль могуць грузіцца павольна або ў горшай якасці; іншыя праграмы працуюць як раней.</string>
     <string name="totalCount">Усяго: {count}</string>

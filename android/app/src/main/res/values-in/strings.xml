@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">Jika Snowflake dan bridge Tor yang biasa diblokir, tempel bridge yang kamu dapat dari bridges.torproject.org, bot Telegram @GetBridgesBot, atau teman, satu per baris (obfs4, webtunnel, snowflake, meek). Tor mencobanya lebih dulu.</string>
     <string name="torOwnBridgesDropped">Baris yang dilewati (bukan bridge): {count}</string>
     <string name="torOwnBridgesSaved">Bridge tersimpan: {count}. Lain kali Tor mencobanya lebih dulu.</string>
+    <string name="torOwnBridgesUse">Pakai bridge milikmu sendiri</string>
+    <string name="torOwnBridgesUseDesc">Kalau dimatikan, bridge tetap tersimpan dan Tor memakai bridge biasanya.</string>
     <string name="torUsedPhone">{host} hanya terbuka lewat jaringan Tor, jalan terakhir Shroudly: tidak ada cara lain yang tembus di jaringan ini. Lebih lambat, dan beberapa situs meminta captcha; aplikasi dan situs Anda yang lain tetap seperti biasa.</string>
     <string name="torUsedTv">{host} hanya terbuka lewat jaringan Tor, jalan terakhir Shroudly. Videonya bisa dimuat lambat atau dengan kualitas lebih rendah; aplikasi Anda yang lain tetap seperti biasa.</string>
     <string name="totalCount">Total: {count}</string>

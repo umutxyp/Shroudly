@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "Nơi Snowflake và các cầu nối thường dùng của Tor bị chặn, hãy dán các cầu nối bạn lấy từ bridges.torproject.org, bot Telegram @GetBridgesBot hoặc từ bạn bè, mỗi dòng một cầu nối (obfs4, webtunnel, snowflake, meek). Tor sẽ thử chúng trước.",
   "torOwnBridgesSaved": "Đã lưu cầu nối: {count}. Lần tới Tor sẽ thử chúng trước.",
   "torOwnBridgesDropped": "Dòng bị bỏ qua (không phải cầu nối): {count}",
+  "torOwnBridgesUse": "Dùng cầu nối của riêng bạn",
+  "torOwnBridgesUseDesc": "Khi tắt, chúng vẫn được lưu và Tor dùng các cầu nối thường ngày của nó.",
   "torBridgeStore": "Kho cầu nối",
   "torBridgeStoreDesc": "Hàng trăm cầu nối Tor mới, làm mới mỗi 24 giờ. Tor thử một vài cầu trong số đó cùng với cầu của nó.",
   "torBridgeStoreUpdate": "Cập nhật",
