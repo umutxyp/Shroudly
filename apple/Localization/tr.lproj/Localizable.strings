@@ -17,7 +17,7 @@
 "androidVpnDenied" = "Shroudly, telefonundaki uygulamaların bağlantılarını taşımak için VPN iznine ihtiyaç duyar.";
 "appleInstallHelp" = "Nasıl kurulur";
 "appleKeepOn" = "Korumayı açık tut";
-"appleKeepOnDesc" = "Koruma kesilirse ya da cihaz yeniden başlarsa, siz durdurana kadar kendiliğinden yeniden açılır.";
+"appleKeepOnDesc" = "Koruma kesilirse ya da cihaz yeniden başlarsa, sen durdurana kadar kendiliğinden yeniden açılır.";
 "appleLanguageDesc" = "Shroudly cihazının dilini kullanır. Yalnızca Shroudly için başka bir dili sistem ayarlarından seçebilirsin.";
 "appleLocalNetworkUsage" = "Shroudly, uygulamalarının bağlantılarını taşır; yerel ağındaki modem gibi cihazlara giden bağlantılar da buna dahildir.";
 "appleMoveBody" = "Güncellemeleri App Store'dan kendiliğinden al: Shroudly'yi oradan yükle, sonra bu kopyayı sil. Değiştirdiğin ayarlar sıfırdan başlar.";
@@ -102,7 +102,7 @@
 "lastResortReady" = "Başka yolla açılmayan siteler Tor ağı üzerinden açılıyor";
 "lastResortStarting" = "Başka yolla açılmayan siteler için Tor ağına bağlanılıyor… %{progress}";
 "linkReleases" = "Sürüm notları";
-"linkSourceCode" = "GitHub’daki kaynak kodu";
+"linkSourceCode" = "GitHub'daki kaynak kodu";
 "linkWebsite" = "Codeshare web sitesi";
 "logAll" = "Tümü";
 "logEntries" = "Kayıt sayısı: {count}";
@@ -192,7 +192,7 @@
 "reopenAppsHint" = "Önceden açık olan uygulamalar: biri bağlanmazsa onu kapatıp bir kez yeniden aç.";
 "reportAgree" = "Bu raporu uygulamanın kayıtlarıyla göndermeyi ve gizlilik politikasını kabul ediyorum.";
 "reportBadContact" = "Okuduğun bir e-posta adresi yaz. Geçici veya uydurma adresler ve Telegram kullanıcı adları kabul edilmiyor.";
-"reportBadSite" = "Çalışmayan siteyi ya da uygulamayı adıyla veya adresiyle yaz (\"VPN\", \"internet\" ya da \"hepsi\" değil).";
+"reportBadSite" = "Çalışmayan siteyi ya da uygulamayı adıyla veya adresiyle yaz (“VPN”, “internet” ya da “hepsi” değil).";
 "reportBadWhat" = "Ne olduğunu birkaç cümleyle, kendi sözlerinle anlat.";
 "reportContact" = "Yanıt için e-posta adresin";
 "reportCopied" = "Kopyalandı";
@@ -220,7 +220,7 @@
 "routeDirect" = "Doğrudan";
 "routeEverySite" = "Her site bundan geçer";
 "routeListed" = "Yalnızca listedeki siteler";
-"routeListedDesc" = "Yalnızca aşağıdaki siteler Shroudly üzerinden geçer; diğer her şey doğrudan bağlanır ve operatörünün DNS’ini kullanır. Mümkün olan en küçük müdahaleyi istiyorsan bunu seç.";
+"routeListedDesc" = "Yalnızca aşağıdaki siteler Shroudly üzerinden geçer; diğer her şey doğrudan bağlanır ve operatörünün DNS'ini kullanır. Mümkün olan en küçük müdahaleyi istiyorsan bunu seç.";
 "routeNotBlocked" = "Engelsiz";
 "routeNotSet" = "Eklenmedi";
 "routeNotUsed" = "Kendi sunucun ayarlıyken kullanılmaz";
@@ -238,8 +238,8 @@
 "routesDescOwn" = "Kendi sunucun ayarlı: her site onun üzerinden geçer.";
 "saveLogs" = "Kayıtları kaydet";
 "shareOnlineCount" = "Canlı sayıma beni de kat";
-"shareOnlineCountDesc" = "Her açılışta değişen rastgele bir numara gönderir; uygulama böylece kaç kopyanın çalıştığını gösterebilir. Yalnızca koruma açıkken gönderilir, yani diğer trafiğinle aynı korumalı yoldan gider. Ağının Shroudly’den hiçbir şey görmesini istemiyorsan kapat. Bununla birlikte bulunduğun ülke de gider; sunucu buna Cloudflare'in bağlantı için gördüğü şehri ekler. İkisi de yalnızca sen sayıldığın sürece bellekte tutulur ve haritada yalnızca her şehirde kaç uygulamanın açık olduğu görünür.";
-"siteListHint" = "Her satıra bir alan adı. Alt alan adları otomatik dahildir (discord.com, cdn.discord.com’u da kapsar).";
+"shareOnlineCountDesc" = "Her açılışta değişen rastgele bir numara gönderir; uygulama böylece kaç kopyanın çalıştığını gösterebilir. Yalnızca koruma açıkken gönderilir, yani diğer trafiğinle aynı korumalı yoldan gider. Ağının Shroudly'den hiçbir şey görmesini istemiyorsan kapat. Bununla birlikte bulunduğun ülke de gider; sunucu buna Cloudflare'in bağlantı için gördüğü şehri ekler. İkisi de yalnızca sen sayıldığın sürece bellekte tutulur ve haritada yalnızca her şehirde kaç uygulamanın açık olduğu görünür.";
+"siteListHint" = "Her satıra bir alan adı. Alt alan adları otomatik dahildir (discord.com, cdn.discord.com'u da kapsar).";
 "siteListLabel" = "Shroudly üzerinden geçecek siteler";
 "siteOpenNow" = "şu an açık";
 "sitesAll" = "Tümü";
@@ -312,8 +312,8 @@
 "upload" = "Yükleme";
 "uptime" = "Çalışma süresi";
 "versionLabel" = "Sürüm {version}";
-"whatsNewApple" = "Bir site açılmıyorsa Shroudly biliniyorsa nedenini de söylüyor: ülkende ne zamandır engelli ya da site herkeste mi çökmüş.\nUyarılar ve güncelleme kutuları yenilendi; artık uygulamanın geri kalanıyla aynı görünüyor.";
-"whatsNewMac" = "Bir site açılmıyorsa Shroudly biliniyorsa nedenini de söylüyor: ülkende ne zamandır engelli ya da site herkeste mi çökmüş.\nÜlkende internet kesiliyorsa Shroudly bunu söylüyor ve hâlâ başlayabiliyorken Tor'u açmanı öneriyor.\nUyarılar ve güncelleme kutuları yenilendi; artık uygulamanın geri kalanıyla aynı görünüyor.";
+"whatsNewApple" = "Bir siteyi neyin açtığı artık her ağ için ayrı hatırlanıyor: ev, iş ve mobil internet arasında geçince siteler hemen açılır.";
+"whatsNewMac" = "Bir siteyi neyin açtığı artık her ağ için ayrı hatırlanıyor: ev, iş ve mobil internet arasında geçince siteler hemen açılır.\nBir şeyin neden açılmadığı artık yalnızca siteler için değil, Telegram gibi uygulamalar için de söyleniyor.";
 "whatsNewOk" = "Tamam";
 "whatsNewTitle" = "{version} sürümünde yenilikler";
 "whyBlocked" = "{host} ülkende engelli.";

@@ -306,6 +306,8 @@ class ShroudlyVpnService : VpnService() {
     // Techniques for streams that are not TLS or HTTP (raw-*), per address:
     // kept apart, so an app's many addresses never push out sites' techniques.
     private lateinit var learnedRaw: Learned
+    // What opened sites on each network (NetLearned).
+    private var netTechniques: NetTechniques? = null
 
     // In the language chosen in Settings (Lang; before Android 13).
     override fun attachBaseContext(base: Context) = super.attachBaseContext(Lang.wrap(base))
@@ -562,6 +564,7 @@ class ShroudlyVpnService : VpnService() {
             if (prefs.contains(OLD_PID_KEY)) prefs.edit().remove(OLD_PID_KEY).apply()
             learned = Learned(Saver.shared.get(prefs, "learned"))
             learnedRaw = Learned(Saver.shared.get(prefs, "learnedRaw"), LEARNED_RAW_MAX)
+            netTechniques = NetTechniques(this)
             told.clear()
             workedToday = false
             restarts = 0
@@ -1213,7 +1216,11 @@ class ShroudlyVpnService : VpnService() {
         rawWatch.networkChanged()
         if (changed) doh?.networkChanged()
         // The technique that opened sites on the old network is not tried first on this one (engine.c, net_best).
-        if (changed) engine?.send("NET-CHANGED")
+        if (changed) {
+            engine?.send("NET-CHANGED")
+            // ...and what opened them when the phone was on this one before is.
+            netTechniques?.on(now.first)?.takeIf { it.isNotEmpty() }?.let { engine?.send(it.joinToString("\n")); log("Techniques remembered for ${it.size} sites restored") }
+        }
         pathWatch.oneStrike = false
         healthReset(FIRST_PATH_CHECK_MS)
         // What was opened over the old network is ended, unless it still
@@ -1369,10 +1376,12 @@ class ShroudlyVpnService : VpnService() {
                 }
                 // What a server cannot take first: a technique of that kind is then not restored for it.
                 val cmds = Avoids.commands(Saver.shared.get(getSharedPreferences(PREFS, MODE_PRIVATE), Avoids.KEY), System.currentTimeMillis()) +
-                    learnedRaw.commands(System.currentTimeMillis()) + learned.commands(System.currentTimeMillis())
+                    learnedRaw.commands(System.currentTimeMillis()) + learned.commands(System.currentTimeMillis()) +
+                    // This network's own last: a later LEARN of a name replaces the earlier one.
+                    (netTechniques?.on(underlying(getSystemService(ConnectivityManager::class.java))?.first) ?: emptyList())
                 if (cmds.isNotEmpty()) {
                     engine?.send(cmds.joinToString("\n"))
-                    log("Techniques remembered for ${cmds.count { it.startsWith("LEARN") }} sites restored")
+                    log("Techniques remembered for ${cmds.filter { it.startsWith("LEARN") }.distinctBy { it.split(' ')[1] }.size} sites restored")
                 }
                 // A session that has been up a while has earned a fresh restart budget.
                 later {
@@ -1403,6 +1412,7 @@ class ShroudlyVpnService : VpnService() {
             is EngineEvent.Kept -> if (ev.host.isNotEmpty() && !ev.strategy.startsWith("raw-")) synchronized(learned) {
                 learned.remember(ev.host, ev.strategy, System.currentTimeMillis())
                 Saver.shared.put(getSharedPreferences(PREFS, MODE_PRIVATE), "learned", learned.encode())
+                netTechniques?.remember(ev.host, ev.strategy)
             }
             is EngineEvent.UdpFull -> log(ev.line)
             is EngineEvent.UdpMute -> logSite(ev.line)
@@ -1451,6 +1461,7 @@ class ShroudlyVpnService : VpnService() {
                     store.remember(ev.host, ev.strategy, System.currentTimeMillis())
                     Saver.shared.put(getSharedPreferences(PREFS, MODE_PRIVATE), if (raw) "learnedRaw" else "learned", store.encode())
                 }
+                if (!raw) netTechniques?.remember(ev.host, ev.strategy)
                 if (first) logSite { "${ev.host}: blocked here, opened with ${ev.strategy} (${ev.attempts} tries, ${ev.family}${ev.took})" }
             }
             "blocked" -> if (first) logSite {
@@ -1475,6 +1486,7 @@ class ShroudlyVpnService : VpnService() {
         if (ev.next.isNotEmpty()) synchronized(learned) {
             learned.remember(ev.host, ev.next, now)
             Saver.shared.put(prefs, "learned", learned.encode())
+            netTechniques?.remember(ev.host, ev.next)
         }
         if (ev.avoid > 0) Saver.shared.put(prefs, Avoids.KEY, Avoids.remember(Saver.shared.get(prefs, Avoids.KEY), ev.host, ev.avoid, now))
         logSite { "${ev.host}: the app refused the certificate the server sent after ${ev.strategy}; the next connection uses ${ev.next.ifEmpty { "no technique" }} instead" }

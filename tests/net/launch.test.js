@@ -149,8 +149,9 @@ const t = suite('launch');
     'no entry at all: not "turned off in Windows" (Shroudly\'s own switch is off)');
   t.ok(off({ openAtLogin: true, executableWillLaunchAtLogin: false }) === true, 'an Electron that lists no launch items: its own answer');
   const mainSrc = require('fs').readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8');
-  t.ok(/store\.get\('autoStart', false\) === true && windowsStartupOff\(\)/.test(mainSrc) && /discordLineOutlivesSession\(\) \{ return store\.get\('autoStart', false\) === true && !windowsStartupOff\(\); \}/.test(mainSrc),
-    '…then Shroudly\'s switch is off too (not turned back on at the next launch), and Discord\'s line is not kept for a login at which Shroudly will not start');
+  t.ok(/store\.get\('autoStart', false\) === true && windowsStartupOff\(\)/.test(mainSrc) && /discordLineOutlivesSession\(\) \{ return store\.get\('autoStart', false\) === true && !windowsStartupOff\(\) && stillInstalled\(\); \}/.test(mainSrc)
+    && /function stillInstalled\(\) \{\n  try \{ return fs\.existsSync\(process\.env\.APPIMAGE \|\| process\.execPath\); \}/.test(mainSrc.replace(/\r\n/g, '\n')),
+    '…then Shroudly\'s switch is off too (not turned back on at the next launch), and Discord\'s line is not kept for a login at which Shroudly will not start, or is no longer there');
 
   // Windows: Shroudly's own sign-in task (login-task.js), ahead of the
   // programs Explorer starts a few seconds after sign-in.

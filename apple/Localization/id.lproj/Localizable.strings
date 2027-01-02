@@ -52,7 +52,7 @@
 "connsTitle" = "Koneksi per situs";
 "connsTor" = "Lewat Tor";
 "connsTorApps" = "Aplikasi selalu lewat Tor";
-"connsTorAppsDesc" = "Aplikasi yang dipilih lewat Tor seluruhnya, diblokir atau tidak: lebih lambat, dan servernya melihat alamat Tor, bukan alamatmu. Dengan memilihnya, kamu mengizinkan Tor.";
+"connsTorAppsDesc" = "Aplikasi yang dipilih lewat Tor seluruhnya, diblokir atau tidak: lebih lambat, dan servernya melihat alamat Tor, bukan alamat Anda. Dengan memilihnya, Anda mengizinkan Tor.";
 "connsTorBack" = "Jalur biasa";
 "connsTorChosen" = "Dikirim lewat Tor";
 "connsTorDesc" = "Situs yang memblokir negaramu sendiri (bilang tidak tersedia di tempatmu) terbuka lewat Tor: pilih Lewat Tor di sebelahnya.";
@@ -191,8 +191,8 @@
 "rememberedTitle" = "Situs menurut jalan";
 "reopenAppsHint" = "Aplikasi yang sudah terbuka sebelumnya: jika ada yang tidak tersambung, tutup lalu buka lagi sekali.";
 "reportAgree" = "Saya setuju mengirim laporan ini beserta log aplikasi, dan saya menerima kebijakan privasi.";
-"reportBadContact" = "Masukkan alamat email yang kamu baca. Alamat sementara atau karangan dan nama Telegram tidak diterima.";
-"reportBadSite" = "Tulis situs atau aplikasi yang tidak berfungsi, dengan nama atau alamatnya (bukan «VPN», «internet» atau «semua»).";
+"reportBadContact" = "Masukkan alamat email yang Anda baca. Alamat sementara atau karangan dan nama Telegram tidak diterima.";
+"reportBadSite" = "Tulis situs atau aplikasi yang tidak berfungsi, dengan nama atau alamatnya (bukan “VPN”, “internet” atau “semua”).";
 "reportBadWhat" = "Ceritakan dengan kata-katamu sendiri, dalam beberapa kalimat, apa yang terjadi.";
 "reportContact" = "Alamat emailmu, untuk balasan kami";
 "reportCopied" = "Tersalin";
@@ -213,7 +213,7 @@
 "reportSite" = "Situs atau aplikasi apa?";
 "reportTitle" = "Ada yang tidak berfungsi?";
 "reportWhat" = "Apa yang tidak berfungsi, dan apa yang sedang Anda lakukan?";
-"reportWhatHint" = "Minimal 80 karakter, dengan kata-katamu sendiri: apa yang tidak berfungsi, di mana, dan apa yang sedang kamu lakukan saat itu.";
+"reportWhatHint" = "Minimal 80 karakter, dengan kata-katamu sendiri: apa yang tidak berfungsi, di mana, dan apa yang sedang Anda lakukan saat itu.";
 "routeAllDesc" = "Semua situs melewati Shroudly dan memakai DNS terenkripsinya, jadi situs yang diblokir terbuka tanpa perlu Anda daftarkan dulu. Koneksi yang tidak diblokir diteruskan apa adanya, sehingga kecepatan tetap sama.";
 "routeChosenSites" = "Situs yang Anda kirim lewat Tor";
 "routeConnected" = "Terhubung";
@@ -257,7 +257,7 @@
 "snowflakeStarting" = "Memulai…";
 "snowflakeUnreachable" = "Saat ini tidak ada yang bisa dibantu dari jaringan ini: jalan masuknya diblokir. Shroudly terus mencoba.";
 "snowflakeWaiting" = "Siap: menunggu seseorang untuk dibantu";
-"snowflakeWhenApple" = "Shroudly membantu selama terbuka di iPhone dan iPad, dan selama berjalan di Mac. Mati sampai kamu menyalakannya.";
+"snowflakeWhenApple" = "Shroudly membantu selama terbuka di iPhone dan iPad, dan selama berjalan di Mac. Mati sampai Anda menyalakannya.";
 "start" = "Mulai perlindungan";
 "startFailed" = "Tidak dapat memulai perlindungan";
 "starting" = "Memulai…";
@@ -286,7 +286,7 @@
 "themeDark" = "Gelap";
 "themeLight" = "Terang";
 "themeSystem" = "Ikuti sistem";
-"torAskCard" = "Tidak ada teknik yang membuka {host} di jaringan ini. Shroudly bisa membukanya lewat jaringan Tor: jauh lebih lambat (halaman dan video dimuat pelan), dan beberapa situs meminta captcha. Jawabanmu disimpan; kamu bisa mengubahnya di Pengaturan.";
+"torAskCard" = "Tidak ada teknik yang membuka {host} di jaringan ini. Shroudly bisa membukanya lewat jaringan Tor: jauh lebih lambat (halaman dan video dimuat pelan), dan beberapa situs meminta captcha. Jawaban Anda disimpan; Anda bisa mengubahnya di Pengaturan.";
 "torAskNo" = "Tidak";
 "torAskNotice" = "Tidak ada teknik yang membuka {host} di jaringan ini. Shroudly bisa membukanya lewat jaringan Tor, jalan terakhirnya, tetapi jauh lebih lambat. Buka Shroudly untuk mengizinkan atau menolak.";
 "torAskTitle" = "Buka {host} lewat Tor?";
@@ -296,7 +296,7 @@
 "torBridgeScanNone" = "Tidak ada jembatan yang merespons di jaringan Anda. Tor tetap mencobanya bersama jembatannya sendiri.";
 "torBridgeScanStop" = "Hentikan";
 "torBridgeScanning" = "Memindai: {done} dari {total}";
-"torBridgeStore" = "Gudang jembatan";
+"torBridgeStore" = "Gudang bridge";
 "torBridgeStoreDesc" = "Ratusan jembatan Tor baru, diperbarui setiap 24 jam. Tor mencoba beberapa di antaranya bersama jembatannya sendiri.";
 "torBridgeStoreFailed" = "Jembatan baru tidak dapat diambil; yang terakhir tetap disimpan.";
 "torBridgeStoreNever" = "Belum diambil · diambil setiap 24 jam selama ini aktif";
@@ -312,13 +312,13 @@
 "upload" = "Unggah";
 "uptime" = "Waktu aktif";
 "versionLabel" = "Versi {version}";
-"whatsNewApple" = "Saat sebuah situs tidak terbuka, Shroudly kini memberi tahu alasannya jika diketahui: diblokir di negara Anda dan sejak kapan, atau sedang mati untuk semua orang.\nPemberitahuan dan kotak pembaruan punya tampilan baru yang serasi dengan bagian lain aplikasi.";
-"whatsNewMac" = "Saat sebuah situs tidak terbuka, Shroudly kini memberi tahu alasannya jika diketahui: diblokir di negara Anda dan sejak kapan, atau sedang mati untuk semua orang.\nJika internet di negara Anda sedang diputus, Shroudly memberi tahu dan menyarankan menyalakan Tor selagi masih bisa dimulai.\nPemberitahuan dan kotak pembaruan punya tampilan baru yang serasi dengan bagian lain aplikasi.";
+"whatsNewApple" = "Cara yang membuka sebuah situs kini diingat untuk setiap jaringan: di rumah, kantor, dan internet seluler, situs langsung terbuka.";
+"whatsNewMac" = "Cara yang membuka sebuah situs kini diingat untuk setiap jaringan: di rumah, kantor, dan internet seluler, situs langsung terbuka.\nAlasan sesuatu tidak terbuka kini juga diberitahukan untuk aplikasi seperti Telegram, bukan hanya situs web.";
 "whatsNewOk" = "Mengerti";
 "whatsNewTitle" = "Yang baru di {version}";
 "whyBlocked" = "{host} diblokir di negara Anda.";
 "whyBlockedSince" = "{host} diblokir di negara Anda sejak {date}.";
 "whyDown" = "{host} sedang mengalami gangguan dari pihaknya sendiri. Jika tidak terbuka, bukan koneksi Anda penyebabnya: coba lagi nanti.";
-"whyNet" = "Internet di negara Anda sedang diputus atau diperlambat. Nyalakan jalan terakhir (Tor) di Setelan sekarang: nanti mungkin sudah tidak bisa dimulai.";
+"whyNet" = "Internet di negara Anda sedang diputus atau diperlambat. Nyalakan jalan terakhir (Tor) di Pengaturan sekarang: nanti mungkin sudah tidak bisa dimulai.";
 "youAreIn" = "Anda di sini";
 "yourOwnIp" = "Alamat Anda sendiri";

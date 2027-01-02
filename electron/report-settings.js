@@ -38,6 +38,7 @@ const DEFAULTS = {
   showNotifications: true,
   showTrayIcon: true,
   shareOnlineCount: true,
+  homeDevicesOn: false,
   snowflakeOn: false,
   language: 'system',
 };

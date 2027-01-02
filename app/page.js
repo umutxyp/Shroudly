@@ -117,7 +117,7 @@ export default function Home() {
   // "Not working yet", never the green "Active".
   const notRouting = active && !!dpiStatus.notRouting;
   // The network itself without internet: amber, and said so (ControlPanel).
-  const offline = active && !notRouting && !!dpiStatus.offline;
+  const offline = active && !notRouting && (!!dpiStatus.offline || !!dpiStatus.portal);
   // The user's own server not carrying connections (ControlPanel).
   const ownServerDown = active && !notRouting && !!dpiStatus.ownServerDown;
   // A restart for an update that is counting down comes before any other

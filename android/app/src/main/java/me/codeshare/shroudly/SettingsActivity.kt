@@ -1492,6 +1492,10 @@ class SettingsActivity : Activity() {
                 LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpx(24f); bottomMargin = dpx(8f) })
             sharing.addView(c, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         }
+        // "Check my connection", as on the desktop (LineCheck).
+        general.addView(TextView(this, null, 0, R.style.SectionTitle).apply { setText(R.string.lineCheck); if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) isAccessibilityHeading = true },
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dpx(24f); bottomMargin = dpx(8f) })
+        general.addView(LineCheck.card(this), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         // The last way out and ad blocking: the desktop's Connection tab,
         // in a card of their own above "Advanced" (their lines kept, the
         // first one with no height).

@@ -220,7 +220,7 @@
 "routeDirect" = "Direct";
 "routeEverySite" = "Every site goes through it";
 "routeListed" = "Only listed sites";
-"routeListedDesc" = "Only the sites below go through Shroudly; everything else connects directly and uses your provider’s DNS. Choose this if you want the smallest possible footprint.";
+"routeListedDesc" = "Only the sites below go through Shroudly; everything else connects directly and uses your provider's DNS. Choose this if you want the smallest possible footprint.";
 "routeNotBlocked" = "Not blocked";
 "routeNotSet" = "Not added";
 "routeNotUsed" = "Not used while your own server is set";
@@ -312,8 +312,8 @@
 "upload" = "Upload";
 "uptime" = "Uptime";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "When a site stays shut, Shroudly now tells you why, if that is known: blocked in your country and since when, or down for everyone.\nNotices and update boxes have a new look that matches the rest of the app.";
-"whatsNewMac" = "When a site stays shut, Shroudly now tells you why, if that is known: blocked in your country and since when, or down for everyone.\nIf the internet in your country is being cut, Shroudly tells you and suggests turning on Tor while it can still start.\nNotices and update boxes have a new look that matches the rest of the app.";
+"whatsNewApple" = "What opens a site is now remembered for each network: between home, work and mobile internet, sites open at once.";
+"whatsNewMac" = "What opens a site is now remembered for each network: between home, work and mobile internet, sites open at once.\nWhy something does not open is now told for apps like Telegram too, not only for websites.";
 "whatsNewOk" = "Got it";
 "whatsNewTitle" = "What's new in {version}";
 "whyBlocked" = "{host} is blocked in your country.";

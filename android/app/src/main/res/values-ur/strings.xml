@@ -31,7 +31,7 @@
     <string name="androidBatteryHint">بیٹری کی ترتیبات Shroudly کو پس منظر میں روک کر آپ کا کنکشن منقطع کر سکتی ہیں۔ اسے بیٹری کی پابندیوں کے بغیر چلنے دیں۔</string>
     <string name="androidBatterySettings">بیٹری کی ترتیبات</string>
     <string name="androidBatterySteps">اگلی اسکرین پر بیٹری (کچھ فونز میں ایپ کا بیٹری استعمال) کھولیں اور غیر محدود منتخب کریں۔</string>
-    <string name="androidBypassOff">سیٹنگز میں بائی پاس حکمت عملی بند ہے: صرف DNS انکرپٹ ہوتا ہے۔</string>
+    <string name="androidBypassOff">ترتیبات میں بائی پاس حکمت عملی بند ہے: صرف DNS انکرپٹ ہوتا ہے۔</string>
     <string name="androidContinue">جاری رکھیں</string>
     <string name="androidDetails">تفصیلات</string>
     <string name="androidDownloadApk">اپ ڈیٹ ڈاؤن لوڈ کریں</string>
@@ -41,9 +41,9 @@
     <string name="androidKeepOnOffer">آپ کے فون نے Shroudly بند کر دیا۔ تحفظ دوبارہ آن کرنے کے لیے تھپتھپائیں۔</string>
     <string name="androidLockdownOffline">انٹرنیٹ نہیں: Shroudly اس وقت اس نیٹ ورک پر جڑ نہیں پا رہا، اور Android کو VPN کے بغیر کنکشن روکنے کے لیے سیٹ کیا گیا ہے۔ Shroudly کوشش جاری رکھے ہوئے ہے۔</string>
     <string name="androidLockdownStop">‏Android کو VPN کے بغیر کنکشن بلاک کرنے کے لیے سیٹ کیا گیا ہے، اس لیے جب تک Shroudly بند ہے، ایپس کے پاس انٹرنیٹ نہیں ہوتا۔</string>
-    <string name="androidMakerHuawei">‏Settings ← Battery ← App launch ← Shroudly: «خودکار انتظام» بند کریں اور تینوں سوئچ آن رکھیں۔</string>
+    <string name="androidMakerHuawei">‏Settings ← Battery ← App launch ← Shroudly: “خودکار انتظام” بند کریں اور تینوں سوئچ آن رکھیں۔</string>
     <string name="androidMakerKills">‏Android، Shroudly کو چلنے دیتا ہے، لیکن اس فون کے اپنے بیٹری مینیجر نے حفاظت کے دوران پھر بھی اسے بند کر دیا اور گیمز اور کالز کٹ گئیں۔ وہاں بھی اجازت دیں:</string>
-    <string name="androidMakerOppo">‏Settings ← Battery ← Shroudly (یا Apps ← Shroudly ← Battery): «پس منظر کی سرگرمی کی اجازت» اور «خودکار آغاز کی اجازت» آن کریں۔</string>
+    <string name="androidMakerOppo">‏Settings ← Battery ← Shroudly (یا Apps ← Shroudly ← Battery): “پس منظر کی سرگرمی کی اجازت” اور “خودکار آغاز کی اجازت” آن کریں۔</string>
     <string name="androidMakerOther">فون کی بیٹری اور ایپ ترتیبات میں Shroudly کو خود شروع ہونے اور پس منظر میں چلنے دیں، اور اسے حالیہ ایپس میں لاک کریں۔</string>
     <string name="androidMakerSamsung">‏Settings ← Battery ← پس منظر کے استعمال کی حدیں ← کبھی نہ سونے والی ایپس ← Shroudly شامل کریں۔</string>
     <string name="androidMakerVivo">‏Settings ← Battery ← پس منظر میں بجلی کا استعمال (پس منظر میں زیادہ استعمال) ← Shroudly ← اجازت؛ Settings ← Apps ← Autostart ← Shroudly آن؛ اور Shroudly کو حالیہ ایپس میں لاک کریں۔</string>
@@ -72,7 +72,7 @@
     <string name="androidProxyOnlyLostHere">ایک خرابی کی وجہ سے صرف پراکسی رک گئی، اس لیے Shroudly استعمال کرنے کے لیے سیٹ ایپس نہیں جڑ پاتیں۔</string>
     <string name="androidProxyOnlyMoved">پورٹ {taken} کوئی دوسری ایپ (مثلاً v2rayNG) استعمال کر رہی ہے، اس لیے Shroudly ‏127.0.0.1:{port} پر ہے۔ اپنی پراکسی پورٹ {port} پر سیٹ کریں۔</string>
     <string name="androidProxyOnlyNotStarted">صرف پراکسی شروع نہیں ہو سکی، اس لیے Shroudly استعمال کرنے کے لیے سیٹ ایپس نہیں جڑ پاتیں۔</string>
-    <string name="androidProxyOnlyOffWifi">«صرف پراکسی» بند ہے۔ اگر اس نیٹ ورک کی پراکسی {addr} پر سیٹ ہے تو Wi-Fi ترتیبات میں اسے واپس «کوئی نہیں» کر دیں، ورنہ اسے استعمال کرنے والی ایپس نہیں جڑ پائیں گی۔</string>
+    <string name="androidProxyOnlyOffWifi">“صرف پراکسی” بند ہے۔ اگر اس نیٹ ورک کی پراکسی {addr} پر سیٹ ہے تو Wi-Fi ترتیبات میں اسے واپس “کوئی نہیں” کر دیں، ورنہ اسے استعمال کرنے والی ایپس نہیں جڑ پائیں گی۔</string>
     <string name="androidProxyOnlyOn">صرف پراکسی: ‏127.0.0.1:{port} پر سیٹ ایپس Shroudly سے گزرتی ہیں</string>
     <string name="androidProxyOnlyRunning">صرف پراکسی آن ہے</string>
     <string name="androidQuicOff">‏QUIC بند کریں</string>
@@ -94,7 +94,7 @@
     <string name="androidTileAddDesc">اسکرین کے اوپر والے پینل میں Shroudly کا ٹائل ایک ٹیپ سے تحفظ آن اور آف کرتا ہے۔</string>
     <string name="androidTileAdded">‏Shroudly کا ٹائل فوری ترتیبات میں ہے۔</string>
     <string name="androidTileHowTo">اسکرین کے اوپر والا پینل پورا نیچے کھینچیں، پنسل (ترمیم) پر ٹیپ کریں، اور Shroudly کا ٹائل باقیوں کے درمیان گھسیٹیں۔</string>
-    <string name="androidUnknownSources">اپ ڈیٹس انسٹال کرنے کے لیے Android کو آپ کی اجازت درکار ہے کہ Shroudly ایپس انسٹال کر سکے۔ اگلی اسکرین پر \"اس ماخذ سے اجازت دیں\" آن کریں، پھر یہاں واپس آئیں۔</string>
+    <string name="androidUnknownSources">اپ ڈیٹس انسٹال کرنے کے لیے Android کو آپ کی اجازت درکار ہے کہ Shroudly ایپس انسٹال کر سکے۔ اگلی اسکرین پر “اس ماخذ سے اجازت دیں” آن کریں، پھر یہاں واپس آئیں۔</string>
     <string name="androidUpdateImportant">ورژن {version} ایک اہم اپ ڈیٹ ہے</string>
     <string name="androidUpdateInstallTap">انسٹال کرنے کے لیے ٹیپ کریں۔</string>
     <string name="androidUpdateNotSigned">ڈاؤن لوڈ کی گئی اپ ڈیٹ Shroudly کی اس کاپی کی طرح سائن نہیں، اس لیے انسٹال نہیں کی گئی۔</string>
@@ -102,16 +102,16 @@
     <string name="androidUpdateTap">ڈاؤن لوڈ اور انسٹال کرنے کے لیے ٹیپ کریں۔</string>
     <string name="androidUseProxyOnly">صرف پراکسی استعمال کریں</string>
     <string name="androidUseVpnMode">‏VPN موڈ استعمال کریں</string>
-    <string name="androidVpnBindRefused">‏Android نے Shroudly کا VPN شروع نہیں کیا۔ فون دوبارہ شروع کریں اور پھر کوشش کریں۔ Xiaomi، Redmi اور POCO پر Shroudly کے لیے «خودکار آغاز» بھی آن کریں (ترتیبات ← ایپس ← Shroudly)۔</string>
+    <string name="androidVpnBindRefused">‏Android نے Shroudly کا VPN شروع نہیں کیا۔ فون دوبارہ شروع کریں اور پھر کوشش کریں۔ Xiaomi، Redmi اور POCO پر Shroudly کے لیے “خودکار آغاز” بھی آن کریں (ترتیبات ← ایپس ← Shroudly)۔</string>
     <string name="androidVpnBlocked">‏Android نے VPN کی اجازت نہیں مانگی: کوئی دوسری VPN ایپ ہمیشہ آن VPN کے طور پر سیٹ ہے، یا یہ فون VPN بدلنے کی اجازت نہیں دیتا۔ Android کی VPN سیٹنگز میں اس ایپ کے لیے ہمیشہ آن بند کریں، یا صرف پراکسی استعمال کریں، جو دوسرا VPN برقرار رکھتی ہے۔</string>
     <string name="androidVpnDenied">آپ کی ایپس کے کنکشن لے جانے کے لیے Shroudly کو VPN کی اجازت درکار ہے۔</string>
     <string name="androidVpnDeniedHere">آپ کی ایپس کے کنکشن لے جانے کے لیے Shroudly کو VPN کی اجازت درکار ہے۔ “شروع کریں” پر ٹیپ کریں اور Android پوچھے تو ٹھیک ہے منتخب کریں۔</string>
     <string name="androidVpnRevoked">‏Android نے تحفظ بند کر دیا، عموماً اس لیے کہ کوئی دوسری VPN ایپ آن کی گئی۔</string>
     <string name="androidVpnSettings">‏VPN سیٹنگز</string>
-    <string name="androidWifiProxyDead">اس نیٹ ورک کی پراکسی {addr} پر سیٹ ہے، لیکن وہاں کچھ نہیں چل رہا، اس لیے اسے استعمال کرنے والی ایپس (Chrome سمیت) نہیں جڑ پاتیں۔ Wi-Fi ترتیبات میں یہ نیٹ ورک کھولیں اور پراکسی کو «کوئی نہیں» پر سیٹ کریں۔</string>
+    <string name="androidWifiProxyDead">اس نیٹ ورک کی پراکسی {addr} پر سیٹ ہے، لیکن وہاں کچھ نہیں چل رہا، اس لیے اسے استعمال کرنے والی ایپس (Chrome سمیت) نہیں جڑ پاتیں۔ Wi-Fi ترتیبات میں یہ نیٹ ورک کھولیں اور پراکسی کو “کوئی نہیں” پر سیٹ کریں۔</string>
     <string name="androidWifiProxyDeadTitle">‏Wi-Fi ترتیبات میں پیچھے رہ جانے والی پراکسی</string>
     <string name="androidWifiProxyOtherPort">اس نیٹ ورک کی پراکسی {addr} پر سیٹ ہے، لیکن Shroudly اب ‏127.0.0.1:{port} پر ہے، اس لیے اسے استعمال کرنے والی ایپس نہیں جڑ پاتیں۔ Wi-Fi ترتیبات میں یہ نیٹ ورک کھولیں اور پراکسی پورٹ {port} پر سیٹ کریں۔</string>
-    <string name="androidWifiProxyShroudlyOff">اس نیٹ ورک کی پراکسی Shroudly ({addr}) پر سیٹ ہے، لیکن Shroudly بند ہے، اس لیے اسے استعمال کرنے والی ایپس (Chrome سمیت) نہیں جڑ پاتیں۔ تحفظ شروع کریں، یا Wi-Fi ترتیبات میں پراکسی کو «کوئی نہیں» پر سیٹ کریں۔</string>
+    <string name="androidWifiProxyShroudlyOff">اس نیٹ ورک کی پراکسی Shroudly ({addr}) پر سیٹ ہے، لیکن Shroudly بند ہے، اس لیے اسے استعمال کرنے والی ایپس (Chrome سمیت) نہیں جڑ پاتیں۔ تحفظ شروع کریں، یا Wi-Fi ترتیبات میں پراکسی کو “کوئی نہیں” پر سیٹ کریں۔</string>
     <string name="androidWifiSettings">‏Wi-Fi ترتیبات</string>
     <string name="androidWorkApps">آپ کی ورک پروفائل کی ایپس Shroudly سے نہیں گزرتیں۔</string>
     <string name="appSection">ایپلیکیشن</string>
@@ -137,7 +137,7 @@
     <string name="connsRefused">‏{count} بار رد ہوا</string>
     <string name="connsRouteServer">آپ کا اپنا سرور</string>
     <string name="connsRouteTechnique">تکنیک</string>
-    <string name="connsRouteTor">ٹور</string>
+    <string name="connsRouteTor">Tor</string>
     <string name="connsSearch">تلاش کریں یا بلاک کرنے کے لیے سائٹ لکھیں</string>
     <string name="connsSystem">‏Shroudly استعمال کرتا ہے</string>
     <string name="connsTitle">سائٹ کے لحاظ سے کنکشن</string>
@@ -146,12 +146,12 @@
     <string name="connsTorAppsDesc">منتخب ایپ، رکی ہو یا نہیں، پوری Tor سے جاتی ہے: سست ہے، اور اس کے سرور آپ کے پتے کی جگہ Tor کا پتہ دیکھتے ہیں۔ منتخب کرنا Tor کی اجازت دینا ہے۔</string>
     <string name="connsTorBack">عام راستہ</string>
     <string name="connsTorChosen">‏Tor سے بھیجا جا رہا ہے</string>
-    <string name="connsTorDesc">جو سائٹ خود آپ کے ملک کو روکتی ہے (کہتی ہے کہ آپ کے علاقے میں دستیاب نہیں) وہ Tor سے کھلتی ہے: اس کے ساتھ «Tor سے» چنیں۔</string>
+    <string name="connsTorDesc">جو سائٹ خود آپ کے ملک کو روکتی ہے (کہتی ہے کہ آپ کے علاقے میں دستیاب نہیں) وہ Tor سے کھلتی ہے: اس کے ساتھ “Tor سے” چنیں۔</string>
     <string name="connsTorName">‏{host} کو Tor سے بھیجیں</string>
     <string name="copyLogs">لاگز کاپی کریں</string>
     <string name="dataTransferred">منتقل شدہ ڈیٹا</string>
     <string name="discordTryAgain">دوبارہ کوشش کریں</string>
-    <string name="dnsAroundAndroid">اس ڈیوائس پر ایپس کی نام کی تلاش کا جواب کوئی اور دے رہا ہے (پرائیویٹ DNS یا کوئی DNS ایپ)، اس لیے بلاک ایپس شاید نہ کھلیں۔ سیٹنگز ← نیٹ ورک ← پرائیویٹ DNS میں «آف» یا «خودکار» چنیں، DNS ایپس بند کریں، پھر Shroudly دوبارہ شروع کریں۔</string>
+    <string name="dnsAroundAndroid">اس ڈیوائس پر ایپس کی نام کی تلاش کا جواب کوئی اور دے رہا ہے (پرائیویٹ DNS یا کوئی DNS ایپ)، اس لیے بلاک ایپس شاید نہ کھلیں۔ سیٹنگز ← نیٹ ورک ← پرائیویٹ DNS میں “آف” یا “خودکار” چنیں، DNS ایپس بند کریں، پھر Shroudly دوبارہ شروع کریں۔</string>
     <string name="dnsErrorEmpty">سرور کا پتا لکھیں، جیسے {example}۔</string>
     <string name="dnsErrorHost">یہ نہ IP پتا ہے نہ سرور کا نام؛ اسے {example} کی طرح لکھیں۔</string>
     <string name="dnsErrorPort">پورٹ 1 سے 65535 تک کا کوئی عدد ہونا چاہیے۔</string>
@@ -196,13 +196,29 @@
     <string name="language">زبان</string>
     <string name="languageSystem">سسٹم کی ڈیفالٹ</string>
     <string name="lastOpenedTitle">‏{host} کھل گئی</string>
-    <string name="lastResort">جب کچھ اور کام نہ کرے: ٹور نیٹ ورک</string>
+    <string name="lastResort">جب کچھ اور کام نہ کرے: Tor نیٹ ورک</string>
     <string name="lastResortAsks">‏Shroudly پہلی بار استعمال کرنے سے پہلے آپ سے پوچھتا ہے۔</string>
-    <string name="lastResortDesc">جو سائٹ کوئی تکنیک نہیں کھول پاتی وہ ٹور کے ذریعے کھلتی ہے، اور ٹور تک اسنو فلیک کے ذریعے پہنچا جاتا ہے: رضاکاروں کے کنکشن، جن میں وہ سب شامل ہیں جنہوں نے «سنسر شدہ ممالک کے لوگوں کی مدد کریں» آن کیا ہے۔ یہ سست ہے، اور کچھ سائٹیں ٹور سے آنے والوں سے کیپچا مانگتی ہیں۔ ٹور صرف تب شروع ہوتا ہے جب کسی سائٹ کو اس کی ضرورت ہو۔</string>
-    <string name="lastResortFailed">ٹور نیٹ ورک تک نہیں پہنچ سکے؛ جب کسی سائٹ کو ضرورت ہوگی تو دوبارہ کوشش ہوگی</string>
+    <string name="lastResortDesc">جو سائٹ کوئی تکنیک نہیں کھول پاتی وہ Tor کے ذریعے کھلتی ہے، اور Tor تک اسنو فلیک کے ذریعے پہنچا جاتا ہے: رضاکاروں کے کنکشن، جن میں وہ سب شامل ہیں جنہوں نے “سنسر والے ملکوں کے لوگوں کی مدد کریں” آن کیا ہے۔ یہ سست ہے، اور کچھ سائٹیں Tor سے آنے والوں سے کیپچا مانگتی ہیں۔ Tor صرف تب شروع ہوتا ہے جب کسی سائٹ کو اس کی ضرورت ہو۔</string>
+    <string name="lastResortFailed">‏Tor نیٹ ورک تک نہیں پہنچ سکے؛ جب کسی سائٹ کو ضرورت ہوگی تو دوبارہ کوشش ہوگی</string>
     <string name="lastResortOwnServer">جب تک آپ کا اپنا سرور سیٹ ہے، یہ استعمال نہیں ہوتا: ہر سائٹ اسی سرور سے گزرتی ہے۔</string>
-    <string name="lastResortReady">جو سائٹیں کسی اور طرح نہیں کھلیں وہ ٹور نیٹ ورک سے گزر رہی ہیں</string>
-    <string name="lastResortStarting" formatted="false">جو سائٹیں کسی اور طرح نہیں کھلتیں ان کے لیے ٹور نیٹ ورک سے جڑ رہا ہے… ‎{progress}%</string>
+    <string name="lastResortReady">جو سائٹیں کسی اور طرح نہیں کھلیں وہ Tor نیٹ ورک سے گزر رہی ہیں</string>
+    <string name="lastResortStarting" formatted="false">جو سائٹیں کسی اور طرح نہیں کھلتیں ان کے لیے Tor نیٹ ورک سے جڑ رہا ہے… ‎{progress}%</string>
+    <string name="lineBadLine">راؤٹر ٹھیک ہے، لیکن فراہم کنندہ کی لائن سست ہے یا ڈیٹا ضائع کر رہی ہے۔ راؤٹر دوبارہ چلائیں؛ اگر فرق نہ پڑے تو فراہم کنندہ کو کال کریں۔</string>
+    <string name="lineBadModem">مسئلہ اس ڈیوائس اور راؤٹر کے درمیان ہے۔ راؤٹر کے قریب جائیں یا اسے دوبارہ چلائیں۔</string>
+    <string name="lineBadNet">آپ کی انٹرنیٹ لائن ابھی سست ہے یا ڈیٹا ضائع کر رہی ہے۔</string>
+    <string name="lineBadVoice">یہ نیٹ ورک UDP روکتا ہے، جس کی وائس کالز اور بہت سی گیمز کو ضرورت ہوتی ہے۔ سائٹس چلتی ہیں۔</string>
+    <string name="lineBlocked">یہاں بلاک ہے</string>
+    <string name="lineCheck">میرا کنکشن جانچیں</string>
+    <string name="lineCheckDesc">بتاتا ہے کہ مسئلہ کہاں ہے: وائی فائی میں، آپ کے فراہم کنندہ کی لائن میں، وائس کالز میں یا بلاک شدہ سائٹس میں۔ تقریباً دس سیکنڈ لگتے ہیں۔</string>
+    <string name="lineDown">نہیں کھلتی</string>
+    <string name="lineGood">آپ کا کنکشن ٹھیک ہے۔</string>
+    <string name="lineHelped">یہاں بلاک ہے، Shroudly سے کھلتی ہے</string>
+    <string name="lineLost" formatted="false">‏{n}% ضائع</string>
+    <string name="lineModem">راؤٹر</string>
+    <string name="lineNet">انٹرنیٹ</string>
+    <string name="lineNoAnswer">کوئی جواب نہیں</string>
+    <string name="lineOpen">کھلتی ہے</string>
+    <string name="lineVoice">وائس کالز (UDP)</string>
     <string name="linkReleases">ریلیز نوٹس</string>
     <string name="linkSourceCode">‏GitHub پر سورس کوڈ</string>
     <string name="linkWebsite">‏Codeshare ویب سائٹ</string>
@@ -247,6 +263,7 @@
     <string name="navStats">شماریات</string>
     <string name="netMobile">موبائل ڈیٹا</string>
     <string name="netWired">وائرڈ</string>
+    <string name="noInternetBody">اس نیٹ ورک پر ابھی انٹرنیٹ نہیں ہے۔ واپس آنے پر Shroudly خود جاری رکھے گا۔</string>
     <string name="noLogs">ابھی تک کوئی لاگ اندراج نہیں</string>
     <string name="notProtected">غیر محفوظ</string>
     <string name="noticeClose">بند کریں</string>
@@ -292,7 +309,7 @@
     <string name="reopenAppsHint">جو ایپس پہلے سے کھلی تھیں: اگر کوئی کنیکٹ نہ ہو تو اسے بند کر کے ایک بار دوبارہ کھولیں۔</string>
     <string name="reportAgree">میں یہ رپورٹ ایپ کے لاگ کے ساتھ بھیجنے پر راضی ہوں اور رازداری کی پالیسی قبول کرتا/کرتی ہوں۔</string>
     <string name="reportBadContact">ایسا ای میل پتہ لکھیں جو آپ پڑھتے ہیں۔ عارضی یا فرضی پتے اور ٹیلی گرام نام قبول نہیں۔</string>
-    <string name="reportBadSite">جو سائٹ یا ایپ کام نہیں کر رہی اس کا نام یا پتہ لکھیں («VPN»، «انٹرنیٹ» یا «سب» نہیں)۔</string>
+    <string name="reportBadSite">جو سائٹ یا ایپ کام نہیں کر رہی اس کا نام یا پتہ لکھیں (“VPN”، “انٹرنیٹ” یا “سب” نہیں)۔</string>
     <string name="reportBadWhat">اپنے الفاظ میں چند جملوں میں بتائیں کہ کیا ہوا۔</string>
     <string name="reportContact">ہمارے جواب کے لیے آپ کا ای میل پتہ</string>
     <string name="reportCopied">کاپی ہو گیا</string>
@@ -316,7 +333,7 @@
     <string name="reportWhatHint">کم از کم 80 حروف، اپنے الفاظ میں: کیا کام نہیں کر رہا، کہاں، اور اُس وقت آپ کیا کر رہے تھے۔</string>
     <string name="routeAddServer">سرور شامل کریں</string>
     <string name="routeAllDesc">ہر سائٹ Shroudly سے گزرتی ہے اور اس کا خفیہ DNS استعمال کرتی ہے، اس لیے بلاک شدہ سائٹ پہلے سے شامل کیے بغیر کھل جاتی ہے۔ جو کنکشن بلاک نہیں ہیں وہ جوں کے توں گزر جاتے ہیں، اس لیے رفتار وہی رہتی ہے۔</string>
-    <string name="routeChosenSites">وہ سائٹس جو آپ ٹور سے بھیجتے ہیں</string>
+    <string name="routeChosenSites">وہ سائٹس جو آپ Tor سے بھیجتے ہیں</string>
     <string name="routeConnected">منسلک</string>
     <string name="routeDirect">براہِ راست</string>
     <string name="routeEditServer">ترتیبات میں بدلیں</string>
@@ -334,12 +351,12 @@
     <string name="routeStep">مرحلہ {n}</string>
     <string name="routeTechnique">براہِ راست · کسی تکنیک سے</string>
     <string name="routeTechniqueNamed">براہِ راست · {technique}</string>
-    <string name="routeTor">ٹور کے ذریعے</string>
-    <string name="routeTorSettings">ٹور کی ترتیبات</string>
-    <string name="routeTorTitle">ٹور، آخری راستہ</string>
+    <string name="routeTor">‏Tor کے ذریعے</string>
+    <string name="routeTorSettings">‏Tor کی ترتیبات</string>
+    <string name="routeTorTitle">‏Tor، آخری راستہ</string>
     <string name="routeUnavailable">اس کمپیوٹر پر دستیاب نہیں</string>
     <string name="routeWhenNeeded">تیار، صرف ضرورت پر</string>
-    <string name="routesDesc">‏Shroudly ہر سائٹ کو پہلے براہِ راست، آپ کے اپنے پتے سے کھولتا ہے۔ اگر کوئی تکنیک کام نہ کرے تو ٹور آخری راستہ ہے۔ جو کام کرے وہ یاد رکھا جاتا ہے۔</string>
+    <string name="routesDesc">‏Shroudly ہر سائٹ کو پہلے براہِ راست، آپ کے اپنے پتے سے کھولتا ہے۔ اگر کوئی تکنیک کام نہ کرے تو Tor آخری راستہ ہے۔ جو کام کرے وہ یاد رکھا جاتا ہے۔</string>
     <string name="routesDescOwn">آپ کا اپنا سرور سیٹ ہے، اس لیے ہر سائٹ اسی سے گزرتی ہے۔</string>
     <string name="searchApps">ایپس تلاش کریں</string>
     <string name="shareApp">‏Shroudly شیئر کریں</string>
@@ -357,7 +374,7 @@
     <string name="sitesOpenFrom">سائٹس یہاں سے کھلتی ہیں</string>
     <string name="sitesSearch">سائٹس تلاش کریں</string>
     <string name="sitesSeeIp">وہ پتہ جو سائٹس دیکھتی ہیں</string>
-    <string name="sitesTor">ٹور</string>
+    <string name="sitesTor">Tor</string>
     <string name="snowflake">سنسر والے ملکوں کے لوگوں کی مدد کریں</string>
     <string name="snowflakeDevice">اس ڈیوائس کے ذریعے مدد کریں</string>
     <string name="snowflakeWhenAndroid">‏Shroudly اس وقت مدد کرتا ہے جب تحفظ آن ہو اور فون Wi-Fi پر چارج ہو رہا ہو، اس لیے نہ بیٹری خرچ ہوتی ہے نہ موبائل ڈیٹا۔ جب تک آپ اسے آن نہ کریں، بند رہتا ہے۔</string>
@@ -390,6 +407,7 @@
     <string name="tabSharing">سرور اور شیئرنگ</string>
     <string name="tagline">غیر مرئی۔ ناقابلِ تسخیر۔</string>
     <string name="techniqueLabel">تکنیک</string>
+    <string name="test">جانچیں</string>
     <string name="testing">جانچ ہو رہی ہے…</string>
     <string name="theme">تھیم</string>
     <string name="themeDark">گہری</string>
@@ -441,7 +459,7 @@
     <string name="upload">اپ لوڈ</string>
     <string name="uptime">چلنے کا دورانیہ</string>
     <string name="versionLabel">ورژن {version}</string>
-    <string name="whatsNewAndroid">جب کوئی سائٹ نہیں کھلتی تو Shroudly اب وجہ بتاتا ہے، اگر معلوم ہو: آپ کے ملک میں کب سے بند ہے، یا سب کے لیے خراب ہے۔\nاگر آپ کے ملک میں انٹرنیٹ کاٹا جا رہا ہو تو Shroudly بتاتا ہے اور Tor آن کرنے کا مشورہ دیتا ہے جب تک وہ شروع ہو سکتا ہے۔\nاگر فون بیٹری بچانے کے لیے بار بار Shroudly بند کرتا ہے تو ایپ اب ہر برانڈ پر دکھاتی ہے کہ اسے کیسے روکیں۔\nاطلاعات اور اپ ڈیٹ کے خانوں کی نئی شکل ہے جو باقی ایپ سے میل کھاتی ہے۔</string>
+    <string name="whatsNewAndroid">جو چیز سائٹ کھولتی ہے وہ اب ہر نیٹ ورک کے لیے الگ یاد رہتی ہے: گھر، دفتر اور موبائل انٹرنیٹ کے درمیان سائٹس فوراً کھلتی ہیں۔\nمیرا کنکشن جانچیں (ترتیبات): ایک کلک بتاتا ہے کہ مسئلہ وائی فائی، لائن، وائس کالز یا بلاک شدہ سائٹس کا ہے۔\nکوئی چیز کیوں نہیں کھلتی، یہ اب ٹیلیگرام جیسی ایپس کے لیے بھی بتایا جاتا ہے، صرف ویب سائٹس کے لیے نہیں۔\nچھوٹے فونز پر تحفظ والے صفحے کے نیچے کی تحریر اب ٹیب بار سے نہیں ٹکراتی۔\nآپ کے اپنے Tor برجز کا اب ایک سوئچ ہے: بند کریں تو Tor اپنے معمول کے برج استعمال کرتا ہے، کچھ حذف کیے بغیر۔</string>
     <string name="whatsNewOk">سمجھ گیا</string>
     <string name="whatsNewTitle">‏{version} میں نیا کیا ہے</string>
     <string name="whyBlocked">‏{host} آپ کے ملک میں بند ہے۔</string>

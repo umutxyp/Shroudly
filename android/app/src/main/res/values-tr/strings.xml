@@ -61,7 +61,7 @@
     <string name="androidNoInternet">Shroudly bu ağda internete ulaşamadığı için koruma durdu, bu yüzden uygulamaların şu anda doğrudan bağlanıyor. Yeniden denemek için Shroudly\'yi aç.</string>
     <string name="androidNoInternetHere">Shroudly bu ağda internete ulaşamadığı için koruma durdu, bu yüzden uygulamaların şu anda doğrudan bağlanıyor.</string>
     <string name="androidNoNetwork">Ağ yok: Shroudly açık ve Wi-Fi ya da mobil veriyi bekliyor.</string>
-    <string name="androidNotificationsOff">Bildirimler kapalı, bu yüzden koruma durduğunda ya da geri gelmesi için bir dokunuş gerektiğinde Shroudly size haber veremez.</string>
+    <string name="androidNotificationsOff">Bildirimler kapalı, bu yüzden koruma durduğunda ya da geri gelmesi için bir dokunuş gerektiğinde Shroudly sana haber veremez.</string>
     <string name="androidOffHint">Engellenen siteleri ve uygulamaları açmak için Başlat\'a dokun.</string>
     <string name="androidOtherVpn">Başka bir VPN açık. Android aynı anda yalnızca bir VPN\'e izin verdiği için Shroudly\'yi açmak onun bağlantısını keser. Onu korumak için Yalnızca proxy\'yi kullan.</string>
     <string name="androidPrivacyPolicy">Gizlilik politikası</string>
@@ -94,7 +94,7 @@
     <string name="androidTileAddDesc">Ekranın üstündeki paneldeki bir Shroudly karosu, korumayı tek dokunuşla açıp kapatır.</string>
     <string name="androidTileAdded">Shroudly karosu Hızlı Ayarlar\'da.</string>
     <string name="androidTileHowTo">Ekranın üstündeki paneli sonuna kadar aşağı çek, kaleme (düzenle) dokun ve Shroudly karosunu diğerlerinin arasına sürükle.</string>
-    <string name="androidUnknownSources">Android\'in güncellemeleri yükleyebilmesi için Shroudly\'nin uygulama yüklemesine izin vermen gerekiyor. Sonraki ekranda \"Bu kaynaktan izin ver\" seçeneğini aç, sonra buraya dön.</string>
+    <string name="androidUnknownSources">Android\'in güncellemeleri yükleyebilmesi için Shroudly\'nin uygulama yüklemesine izin vermen gerekiyor. Sonraki ekranda “Bu kaynaktan izin ver” seçeneğini aç, sonra buraya dön.</string>
     <string name="androidUpdateImportant">Sürüm {version} önemli bir güncelleme</string>
     <string name="androidUpdateInstallTap">Yüklemek için dokun.</string>
     <string name="androidUpdateNotSigned">İndirilen güncelleme Shroudly\'nin bu kopyası gibi imzalanmamış, bu yüzden yüklenmedi.</string>
@@ -203,8 +203,24 @@
     <string name="lastResortOwnServer">Kendi sunucun ayarlıyken kullanılmaz: her site o sunucudan geçer.</string>
     <string name="lastResortReady">Başka yolla açılmayan siteler Tor ağı üzerinden açılıyor</string>
     <string name="lastResortStarting" formatted="false">Başka yolla açılmayan siteler için Tor ağına bağlanılıyor… %{progress}</string>
+    <string name="lineBadLine">Modemde sorun yok, ama internet hattı yavaş ya da veri kaybediyor. Modemi yeniden başlat; düzelmezse internet sağlayıcını ara.</string>
+    <string name="lineBadModem">Sorun bu cihazla modem arasında. Modeme yaklaş ya da modemi yeniden başlat.</string>
+    <string name="lineBadNet">İnternet hattın şu anda yavaş ya da veri kaybediyor.</string>
+    <string name="lineBadVoice">Bu ağ, sesli aramaların ve birçok oyunun kullandığı UDP\'yi engelliyor. Siteler çalışır.</string>
+    <string name="lineBlocked">burada engelli</string>
+    <string name="lineCheck">Bağlantımı kontrol et</string>
+    <string name="lineCheckDesc">Sorunun nerede olduğunu bulur: Wi-Fi\'de mi, internet hattında mı, sesli aramalarda mı, engelli sitelerde mi. On saniye kadar sürer.</string>
+    <string name="lineDown">açılmıyor</string>
+    <string name="lineGood">Bağlantında bir sorun yok.</string>
+    <string name="lineHelped">burada engelli, Shroudly ile açılıyor</string>
+    <string name="lineLost" formatted="false">%{n} kayıp</string>
+    <string name="lineModem">Modem</string>
+    <string name="lineNet">İnternet</string>
+    <string name="lineNoAnswer">yanıt yok</string>
+    <string name="lineOpen">açılıyor</string>
+    <string name="lineVoice">Sesli arama (UDP)</string>
     <string name="linkReleases">Sürüm notları</string>
-    <string name="linkSourceCode">GitHub’daki kaynak kodu</string>
+    <string name="linkSourceCode">GitHub\'daki kaynak kodu</string>
     <string name="linkWebsite">Codeshare web sitesi</string>
     <string name="liteOfferCard">Bu ağda hiçbir teknik {host} için işe yaramıyor: ağ onu ya da adreslerini tamamen engelliyor. Bu, Shroudly\'nin Tor\'suz hafif (lite) sürümü; tam sürüm böyle siteleri ve uygulamaları Tor ağı üzerinden açar (daha yavaş). Bunun üzerine kurulur, ayarların kalır.</string>
     <string name="liteOfferGet">Tam sürümü al</string>
@@ -247,6 +263,7 @@
     <string name="navStats">İstatistikler</string>
     <string name="netMobile">Mobil veri</string>
     <string name="netWired">Kablolu</string>
+    <string name="noInternetBody">Bu ağda şu anda internet yok. Geri geldiğinde Shroudly kendiliğinden devam eder.</string>
     <string name="noLogs">Henüz kayıt yok</string>
     <string name="notProtected">Korunmuyor</string>
     <string name="noticeClose">Kapat</string>
@@ -292,7 +309,7 @@
     <string name="reopenAppsHint">Önceden açık olan uygulamalar: biri bağlanmazsa onu kapatıp bir kez yeniden aç.</string>
     <string name="reportAgree">Bu raporu uygulamanın kayıtlarıyla göndermeyi ve gizlilik politikasını kabul ediyorum.</string>
     <string name="reportBadContact">Okuduğun bir e-posta adresi yaz. Geçici veya uydurma adresler ve Telegram kullanıcı adları kabul edilmiyor.</string>
-    <string name="reportBadSite">Çalışmayan siteyi ya da uygulamayı adıyla veya adresiyle yaz (\"VPN\", \"internet\" ya da \"hepsi\" değil).</string>
+    <string name="reportBadSite">Çalışmayan siteyi ya da uygulamayı adıyla veya adresiyle yaz (“VPN”, “internet” ya da “hepsi” değil).</string>
     <string name="reportBadWhat">Ne olduğunu birkaç cümleyle, kendi sözlerinle anlat.</string>
     <string name="reportContact">Yanıt için e-posta adresin</string>
     <string name="reportCopied">Kopyalandı</string>
@@ -322,7 +339,7 @@
     <string name="routeEditServer">Ayarlar\'da değiştir</string>
     <string name="routeEverySite">Her site bundan geçer</string>
     <string name="routeListed">Yalnızca listedeki siteler</string>
-    <string name="routeListedDesc">Yalnızca aşağıdaki siteler Shroudly üzerinden geçer; diğer her şey doğrudan bağlanır ve operatörünün DNS’ini kullanır. Mümkün olan en küçük müdahaleyi istiyorsan bunu seç.</string>
+    <string name="routeListedDesc">Yalnızca aşağıdaki siteler Shroudly üzerinden geçer; diğer her şey doğrudan bağlanır ve operatörünün DNS\'ini kullanır. Mümkün olan en küçük müdahaleyi istiyorsan bunu seç.</string>
     <string name="routeNotBlocked">Engelsiz</string>
     <string name="routeNotSet">Eklenmedi</string>
     <string name="routeNotUsed">Kendi sunucun ayarlıyken kullanılmaz</string>
@@ -345,9 +362,9 @@
     <string name="shareApp">Shroudly\'yi paylaş</string>
     <string name="shareAppText">Engelli siteleri ve uygulamaları açmak için Android\'e Shroudly {version}. Kurmak için bu dosyayı aç; telefon sorarsa bu kaynaktan uygulama yüklemeye izin ver.</string>
     <string name="shareOnlineCount">Canlı sayıma beni de kat</string>
-    <string name="shareOnlineCountDesc">Her açılışta değişen rastgele bir numara gönderir; uygulama böylece kaç kopyanın çalıştığını gösterebilir. Yalnızca koruma açıkken gönderilir, yani diğer trafiğinle aynı korumalı yoldan gider. Ağının Shroudly’den hiçbir şey görmesini istemiyorsan kapat. Bununla birlikte bulunduğun ülke de gider; sunucu buna Cloudflare\'in bağlantı için gördüğü şehri ekler. İkisi de yalnızca sen sayıldığın sürece bellekte tutulur ve haritada yalnızca her şehirde kaç uygulamanın açık olduğu görünür.</string>
+    <string name="shareOnlineCountDesc">Her açılışta değişen rastgele bir numara gönderir; uygulama böylece kaç kopyanın çalıştığını gösterebilir. Yalnızca koruma açıkken gönderilir, yani diğer trafiğinle aynı korumalı yoldan gider. Ağının Shroudly\'den hiçbir şey görmesini istemiyorsan kapat. Bununla birlikte bulunduğun ülke de gider; sunucu buna Cloudflare\'in bağlantı için gördüğü şehri ekler. İkisi de yalnızca sen sayıldığın sürece bellekte tutulur ve haritada yalnızca her şehirde kaç uygulamanın açık olduğu görünür.</string>
     <string name="showNotifications">Bildirimleri göster</string>
-    <string name="siteListHint">Her satıra bir alan adı. Alt alan adları otomatik dahildir (discord.com, cdn.discord.com’u da kapsar).</string>
+    <string name="siteListHint">Her satıra bir alan adı. Alt alan adları otomatik dahildir (discord.com, cdn.discord.com\'u da kapsar).</string>
     <string name="siteListLabel">Shroudly üzerinden geçecek siteler</string>
     <string name="siteOpenNow">şu an açık</string>
     <string name="sitesAll">Tümü</string>
@@ -390,6 +407,7 @@
     <string name="tabSharing">Sunucu ve paylaşım</string>
     <string name="tagline">Görünmez. Durdurulamaz.</string>
     <string name="techniqueLabel">Teknik</string>
+    <string name="test">Test et</string>
     <string name="testing">Test ediliyor…</string>
     <string name="theme">Tema</string>
     <string name="themeDark">Koyu</string>
@@ -441,7 +459,7 @@
     <string name="upload">Yükleme</string>
     <string name="uptime">Çalışma süresi</string>
     <string name="versionLabel">Sürüm {version}</string>
-    <string name="whatsNewAndroid">Bir site açılmıyorsa Shroudly biliniyorsa nedenini de söylüyor: ülkende ne zamandır engelli ya da site herkeste mi çökmüş.\nÜlkende internet kesiliyorsa Shroudly bunu söylüyor ve hâlâ başlayabiliyorken Tor\'u açmanı öneriyor.\nTelefonun pil için Shroudly\'yi sürekli kapatıyorsa uygulama artık her markada bunu nasıl önleyeceğini gösteriyor.\nUyarılar ve güncelleme kutuları yenilendi; artık uygulamanın geri kalanıyla aynı görünüyor.</string>
+    <string name="whatsNewAndroid">Bir siteyi neyin açtığı artık her ağ için ayrı hatırlanıyor: ev, iş ve mobil internet arasında geçince siteler hemen açılır.\nBağlantımı kontrol et (Ayarlar): tek basışta sorunun Wi-Fi\'de mi, internet hattında mı, sesli aramalarda mı yoksa engelli sitelerde mi olduğunu söyler.\nBir şeyin neden açılmadığı artık yalnızca siteler için değil, Telegram gibi uygulamalar için de söyleniyor.\nKüçük telefonlarda Koruma sayfasının altındaki yazı artık sekme çubuğuyla üst üste binmiyor.\nKendi Tor köprülerinin artık bir anahtarı var: kapatınca Tor her zamanki köprülerini kullanır, hiçbirini silmen gerekmez.</string>
     <string name="whatsNewOk">Tamam</string>
     <string name="whatsNewTitle">{version} sürümünde yenilikler</string>
     <string name="whyBlocked">{host} ülkende engelli.</string>

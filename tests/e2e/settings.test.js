@@ -165,9 +165,9 @@ async function shot(locator, name) {
   try {
     // The tabs: each with its own sections, none of the others'.
     const TABS = {
-      general: [t.settingsStartup, t.appearance, t.settingsUpdates, t.testSite],
+      general: [t.settingsStartup, t.appearance, t.settingsUpdates, t.lineCheck, t.testSite],
       connection: [t.dpiBypassTechniques, t.routing, t.adBlockSection],
-      sharing: [t.ownServer, t.share, t.snowflake],
+      sharing: [t.ownServer, t.home, t.share, t.snowflake],
       app: [t.appSection, t.appearanceMore],
     };
     const heads = async () => page.locator('section h2, section h3').allInnerTexts();
@@ -183,7 +183,39 @@ async function shot(locator, name) {
     await page.locator(`[data-tour="nav-settings"][aria-label="${t.navSettings}"]`).click();
     ok((await page.locator('[data-settings-tab="general"]').getAttribute('aria-selected')) === 'true' && await page.getByText(t.testSite, { exact: true }).first().isVisible(),
       'Settings opens on its first tab, where the tour points at the site test');
+    // "Check my connection": one button, the verdict, and each part measured.
+    {
+      const line = page.locator('[data-line-check]');
+      await line.getByRole('button', { name: t.test, exact: true }).click();
+      ok(!!(await until(() => line.getByText(t.lineGood).isVisible(), 20000)), 'Check my connection: the verdict in one sentence');
+      const rows = (await line.locator('li').allInnerTexts()).map((x) => x.replace(/\s+/g, ' '));
+      ok(rows.length === 8 && rows[0].includes('2 ms') && rows[1].includes('31 ms') && rows[3].includes('35 ms') && rows[4].includes('Discord') && rows[4].includes(t.lineHelped) && rows[6].includes(t.lineOpen) && !rows[6].includes(t.lineHelped), `and what was measured (${rows.join(' | ')})`);
+      await line.scrollIntoViewIfNeeded();
+      await shot(line, 'line-check');
+    }
     await openMore(page, t);
+    // "Consoles and TVs": on, this computer's address, a device's question
+    // answered; off, nothing listens.
+    {
+      const home = page.locator('[data-home-devices]');
+      await home.getByRole('switch').click();
+      ok(!!(await until(async () => (await home.locator('input[readonly]').inputValue().catch(() => '')) === '127.0.0.1', 20000)), "Consoles and TVs: on, with this computer's address to write as DNS");
+      const answered = (ms = 12000) => new Promise((resolve) => {
+        const s = require('dgram').createSocket('udp4');
+        const end = (v) => { clearTimeout(tm); s.close(); resolve(v); };
+        const tm = setTimeout(() => end(false), ms);
+        s.once('message', (m) => end(m.readUInt16BE(0) === 0x1234 && (m[2] & 0x80) === 0x80));
+        s.on('error', () => end(false));
+        const q = Buffer.from('123401000001000000000000096c6f63616c686f73740000010001', 'hex');
+        s.send(q, 20053, '127.0.0.1');
+      });
+      ok(await answered(), 'a device that asks is answered');
+      ok(!!(await until(() => home.getByText(t.homeDevice, { exact: true }).isVisible(), 10000)), 'and shown as connected');
+      await home.scrollIntoViewIfNeeded();
+      await shot(home, 'home-devices');
+      await home.getByRole('switch').click();
+      ok(!!(await until(async () => !(await home.locator('input[readonly]').isVisible()), 10000)) && !(await answered(2500)), 'off: nothing answers any more');
+    }
     const own = section(page, t.ownServer);
     const input = own.locator('input');
     const use = own.getByRole('button', { name: t.dnsServerUse, exact: true });

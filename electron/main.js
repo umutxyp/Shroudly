@@ -14,7 +14,7 @@ if (process.argv.some((a) => typeof a === 'string' && a.startsWith('--open-link=
   return;
 }
 
-const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, nativeTheme, shell, Notification, powerMonitor, dialog, session, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, nativeTheme, shell, Notification, powerMonitor, powerSaveBlocker, dialog, session, clipboard } = require('electron');
 const path = require('path');
 const url = require('url');
 const fs = require('fs');
@@ -26,6 +26,10 @@ const EngineManager = require('./engine-manager');
 const CustomDnsLib = require('./custom-dns');
 const OwnServer = require('./own-server');
 const { Share } = require('./share');
+const { HomeDevices } = require('./home-devices');
+const HomeSetup = require('./home-setup');
+const LineCheck = require('./line-check');
+const { gatewayNow } = require('./net-memory');
 const Snowflake = require('./snowflake');
 const WhatsNew = require('./whats-new');
 const HelperServer = require('./helper-server');
@@ -242,6 +246,9 @@ let siteList = null;
 let siteWhy = null;
 // "Share my connection" (share.js).
 let share = null;
+// Consoles and TVs through this computer (home-devices.js).
+let homeDevices = null;
+let homeAwake = null;
 let snowflake = null;
 
 const isDev = !app.isPackaged;
@@ -843,7 +850,8 @@ function startQuickUpdate() {
   if (!q || !app.isPackaged || quick) return;
   const { QuickUpdate, wanted } = require('./quick-update');
   quick = new QuickUpdate({
-    data: q.data, app: q.app, current: q.n, log: addLog, get: netGet,
+    data: q.data, app: q.app, current: q.n, log: addLog,
+    get: (url, o) => netGet(url, { ...o, timeout: 30 * 60 * 1000, stallMs: 45 * 1000 }),
     auto: () => store.get('autoUpdate', true) !== false,
     want: () => wanted(remoteSettings()),
     mayRestart: () => updater.quietNow(),
@@ -923,17 +931,24 @@ function startRemoteConfig() {
 
 /* A body fetched with Chromium's network stack (the system's proxy, which
  * is the engine while protection is on). opts: method, body (sent as JSON),
- * timeout, max (characters). */
-function netGet(url, { timeout = 20000, method = 'GET', body = null, max = 2 << 20 } = {}) {
+ * timeout, max (characters).
+ * stallMs: for a big file, given up when nothing arrives for that long, and
+ * not because all of it takes long (a quick update had three minutes for its
+ * 8 MB: too short below about 45 KB/s, on the lines that need it most; the
+ * same fault as #209's in Tor's download). timeout then ends a trickle. */
+function netGet(url, { timeout = 20000, stallMs = 0, method = 'GET', body = null, max = 2 << 20 } = {}) {
   return new Promise((resolve, reject) => {
     const req = require('electron').net.request({ url, method, redirect: 'follow' });
     let done = false;
-    const end = (e, v) => { if (done) return; done = true; clearTimeout(timer); if (e) { try { req.abort(); } catch {} reject(e); } else resolve(v); };
+    let stall = null;
+    const end = (e, v) => { if (done) return; done = true; clearTimeout(timer); clearTimeout(stall); if (e) { try { req.abort(); } catch {} reject(e); } else resolve(v); };
     const timer = setTimeout(() => end(new Error('timed out')), timeout);
+    const alive = () => { if (!stallMs || done) return; clearTimeout(stall); stall = setTimeout(() => end(new Error('the download stalled')), stallMs); };
+    alive();
     req.on('response', (res) => {
       if (res.statusCode !== 200) { end(new Error(`HTTP ${res.statusCode}`)); return; }
       let text = '';
-      res.on('data', (d) => { text += d; if (text.length > max) end(new Error('too large')); });
+      res.on('data', (d) => { alive(); text += d; if (text.length > max) end(new Error('too large')); });
       res.on('end', () => end(null, text));
       res.on('error', end);
     });
@@ -2069,6 +2084,30 @@ app.whenReady().then(async () => {
     ...(process.env.SHROUDLY_E2E === '1' ? { bindHost: '127.0.0.1', lan: () => ['127.0.0.1'], own: () => [], upnp: { map: async () => ({ ok: false, why: 'not asked in tests' }), unmap: async () => {} } } : {}),
   });
   if (store.get('shareOn') === true) share.start().catch((e) => addLog('warning', `Sharing this connection could not start: ${e.message}`));
+  // Consoles and TVs (home-devices.js): this computer answers the devices at
+  // home that cannot run Shroudly. On again at start when it was left on.
+  const live = () => (engine && engine.isActive() ? engine : null);
+  homeDevices = new HomeDevices({
+    log: addLog, socksPort: () => (live() ? engine.port : null), connect: DiscordRelay.socksConnect,
+    resolve: (q) => (live() && engine.doh && engine.dohPort ? engine.doh.resolve(q) : null),
+    sites: () => (engine ? engine._settings().siteList : []),
+    // Straight to the addresses the device has just been given, and through
+    // Shroudly: what the network's own DNS says of the name is no matter.
+    blocked: async (host, addrs) => {
+      const r = await BlockCheck.check(host, { socksPort: live() ? engine.port : null, connect: DiscordRelay.socksConnect, resolve: async () => addrs });
+      return r.unknown ? null : r.blocked;
+    },
+    prepare: ({ ask }) => HomeSetup.prepare({ ask, log: addLog }),
+    busy: (on) => {
+      if (homeAwake !== null) { powerSaveBlocker.stop(homeAwake); homeAwake = null; }
+      if (on) homeAwake = powerSaveBlocker.start('prevent-app-suspension');
+    },
+    onChange: () => toWindow('dpi:home-devices', homeDevices ? homeDevices.status() : null),
+    // The end-to-end test: on this computer only, on ports anyone may use,
+    // and the system asked nothing.
+    ...(process.env.SHROUDLY_E2E === '1' ? { bind: '127.0.0.1', ports: { dns: 20053, tls: 20443, http: 20080 }, prepare: async () => 'ok', home: async () => ({ address: '127.0.0.1', netmask: '255.0.0.0' }), allow: () => true, busy: () => {} } : {}),
+  });
+  if (store.get('homeDevicesOn') === true) homeDevices.start().catch((e) => addLog('warning', `Consoles and TVs: could not start (${e.message})`));
   // "Help people in censored countries" (snowflake.js): a Snowflake proxy for
   // Tor, on again at start when the user left it on.
   let snowflakeTest = null;
@@ -2095,6 +2134,7 @@ app.whenReady().then(async () => {
   discordRelay = new DiscordRelay(addLog, () => (engine && engine.isActive() ? engine.port : null));
   discordRelay.waitForEngine = waitForEngine;
   discordRelay.engineDue = engineComing;
+  discordRelay.enginePort = () => (engine ? engine.port : 0);
   discordRelay.logGate = logGate;
   // Proxy only left on or off with the settings file changed under Shroudly:
   // the modes follow it before any of them comes up (proxy-only.js).
@@ -2113,7 +2153,7 @@ app.whenReady().then(async () => {
   createAutopilot();
   createStoreApps();
   // The end-to-end tests look inside (tests/e2e): never in a normal run.
-  if (process.env.SHROUDLY_E2E === '1') global.shroudlyE2E = { engine, appProxy, discordRelay, autopilot, wake, store, addLog, require, trayCopyLogs: () => trayCopyLogs(tr()), saveLogs, share, snowflake };
+  if (process.env.SHROUDLY_E2E === '1') global.shroudlyE2E = { engine, appProxy, discordRelay, autopilot, wake, store, addLog, require, trayCopyLogs: () => trayCopyLogs(tr()), saveLogs, share, snowflake, homeDevices };
 
   updater = new Updater({
     log: addLog,
@@ -2335,7 +2375,14 @@ app.on('window-all-closed', () => { /* keep running in tray */ });
  * by itself at the next login, so a Discord that starts then does not race it.
  * Without that, a Discord opened next time would wait on "Checking for
  * updates" for a Shroudly that is not coming: the line goes, as on a quit. */
-function discordLineOutlivesSession() { return store.get('autoStart', false) === true && !windowsStartupOff(); }
+function discordLineOutlivesSession() { return store.get('autoStart', false) === true && !windowsStartupOff() && stillInstalled(); }
+
+/* Uninstalled while it runs (a Linux package removed, the app put in the
+ * macOS trash, an AppImage deleted): nothing of it comes back at the next
+ * login, so nothing may be left for it. */
+function stillInstalled() {
+  try { return fs.existsSync(process.env.APPIMAGE || process.execPath); } catch { return true; }
+}
 
 function restoreForSessionEnd() {
   keepDiscordLine = discordLineOutlivesSession();
@@ -2419,6 +2466,7 @@ app.on('before-quit', (e) => {
   if (appProxy) appProxy.stop();
   // The router's way in for the share is taken away (upnp.js).
   if (share && share.on) share.stop().catch(() => {});
+  if (homeDevices && homeDevices.on) homeDevices.stop().catch(() => {});
   if (snowflake && snowflake.on) snowflake.stop().catch(() => {});
   if (presence && !presence.stopped) presence.leave();
   try { updater && updater.installOnQuit(); } catch {}
@@ -2619,6 +2667,8 @@ ipcMain.handle('dpi:status', () => ({
   // ...or only the country's own network answers: a shutdown of the rest of
   // the world (national-net.js), which no app gets past.
   nationalOnly: !!(engine && engine.isActive() && engine.advice && engine.advice.offline && engine.advice.nationalOnly),
+  // The network waits for the user to sign in (portal.js): what to open.
+  portal: (engine && engine.isActive() && engine.advice && engine.advice.portal) || null,
   // The last way out (tor-route.js): { state, progress, used } while it
   // runs or has failed, else null.
   lastResort: (engine && engine.isActive() && engine.tor && engine.tor.status().state !== 'off') ? engine.tor.status() : null,
@@ -2811,6 +2861,13 @@ const discordState = { needsRestart: false, needsPermission: false, locked: fals
 // when it was found, 0 when there is none (DiscordApp.watchSince).
 let discordStartCheckAt = 0;
 
+/* Shroudly's own ports a Discord can be connected to: the engine, the
+ * updater's relay, and the program proxy of Games and apps mode (a Flatpak
+ * Discord on KDE, one started with HTTPS_PROXY). */
+function discordPorts() {
+  return [engine && engine.isActive() ? engine.port : null, discordRelay && discordRelay.port, appProxy && appProxy.running ? appProxy.port : null].filter(Boolean);
+}
+
 function sendDiscordState() {
   toWindow('discord:state', discordState);
 }
@@ -2820,14 +2877,24 @@ function sendDiscordState() {
 function patchDiscordSync(url, files) {
   const changed = []; const denied = []; const failed = []; let foreign = false;
   for (const v of DiscordApp.installed()) {
-    const file = (files && files[v.id]) || DiscordApp.settingsFile(v);
-    try {
-      const r = DiscordApp.patchSync(file, url);
-      if (r === 'changed') changed.push(v);
-      if (r === 'foreign') foreign = true;
-    } catch (e) {
-      if (e.code === 'EPERM' || e.code === 'EACCES') denied.push(v);
-      else failed.push({ v, file, message: e.message });
+    // (More than one file on Linux: the launcher's own beside Discord's.)
+    for (const file of (files && files[v.id]) ? [files[v.id]] : DiscordApp.settingsFiles(v)) {
+      try {
+        const r = DiscordApp.patchSync(file, url);
+        if (r === 'changed' && !changed.includes(v)) changed.push(v);
+        if (r === 'foreign') foreign = true;
+      } catch (e) {
+        if (e.code === 'EPERM' || e.code === 'EACCES') { if (!denied.includes(v)) denied.push(v); }
+        else failed.push({ v, file, message: e.message });
+      }
+    }
+  }
+  // Linux: the menu entry of a Discord that has still to download itself.
+  if (process.platform === 'linux') {
+    const proxy = url && !proxyOnly() && engine && engine.isActive() ? `http://127.0.0.1:${engine.port}` : null;
+    // (Every build, installed or not: one uninstalled meanwhile leaves none.)
+    for (const v of DiscordApp.variants()) {
+      try { if (v.native) DiscordApp.firstEntrySync(v, proxy); } catch {}
     }
   }
   noteDiscordLine(files);
@@ -2838,7 +2905,8 @@ function patchDiscordSync(url, files) {
  * login should Shroudly end without taking it out (discord-line.js). */
 function noteDiscordLine(files) {
   try {
-    const carrying = DiscordApp.installed().map((v) => (files && files[v.id]) || DiscordApp.settingsFile(v)).filter((f) => DiscordApp.hasOursIn(f));
+    const carrying = DiscordApp.installed().flatMap((v) => ((files && files[v.id]) ? [files[v.id]] : DiscordApp.settingsFiles(v)))
+      .concat(DiscordApp.variants().filter((v) => v.native).map((v) => DiscordApp.entryFile(v))).filter((f) => DiscordApp.hasOursIn(f));
     const file = discordLineFile();
     if (DiscordLine.note(file, carrying, SystemProxy._owner()) && watchdogOpts) Watchdog.watch(watchdogOpts, 'discord', file);
   } catch {}
@@ -2899,7 +2967,8 @@ async function applyDiscordMode(on, { interactive = true } = {}) {
     // (the read-only attribute, or a security product guarding the folder —
     // Windows' Controlled folder access). The retry button can then do the
     // right thing.
-    const stillOpen = await DiscordApp.anyRunning().catch(() => false);
+    // (Linux never holds a file back because a program has it open.)
+    const stillOpen = process.platform !== 'linux' && await DiscordApp.anyRunning().catch(() => false);
     discordState.lockedReason = stillOpen ? 'running' : 'protected';
     addLog('warning', stillOpen
       ? `Discord app: Discord is still running, so its settings file (${r.denied.map((v) => v.id).join(', ')}) is held open and cannot be changed. Quit Discord completely — from the system tray too (its icon near the clock → Quit Discord) — then try again.`
@@ -2911,7 +2980,7 @@ async function applyDiscordMode(on, { interactive = true } = {}) {
   // What to do by hand, in which file: add our line when turning on, take
   // it out when turning off (it said "add" with an empty address then).
   discordState.editFailed = r.failed.length
-    ? { on: !!url, line: `"${DiscordApp.KEY}": "${url || ''}"`, key: DiscordApp.KEY, files: r.failed.map((f) => f.file) }
+    ? { on: !!url, ...DiscordApp.lineFor(r.failed[0].file, url), files: [r.failed[0].file] }
     : null;
   discordState.pendingOn = (r.denied.length || r.failed.length) ? on : null;
   if (r.denied.length || r.failed.length) {
@@ -3639,6 +3708,17 @@ setInterval(() => {
   networkPrint = now;
 }, 30000).unref();
 
+/* Another network may wait for a sign-in (a hotel's Wi-Fi), and its page is
+ * wanted at once, not after the two looks above: a change of address is
+ * enough to ask (portal.js), and asking changes nothing by itself. */
+let portalPrint = networkPrint;
+setInterval(() => {
+  const look = networkFingerprint();
+  if (look === portalPrint) return;
+  portalPrint = look;
+  if (look && engine && engine.isActive()) engine.portal.check();
+}, 5000).unref();
+
 /* A Discord that was open when its mode came on reads the line only when it
  * starts. One past its updater works through the system proxy and is left
  * alone (a call must not be cut); one that holds no connection to Shroudly at
@@ -3669,7 +3749,7 @@ async function watchDiscord() {
   if (discordRelay && discordRelay.lastOkAt > since) { done(); return; }
   discordBusy = true;
   try {
-    const ports = [engine.port, discordRelay && discordRelay.port].filter(Boolean);
+    const ports = discordPorts();
     let still = false;
     for (const v of DiscordApp.installed()) {
       const pids = await DiscordApp.pids(v);
@@ -3686,7 +3766,7 @@ async function watchDiscord() {
       // call in it would drop): restarted once the user is out of it.
       if (await userBusy.fullScreen()) { still = true; continue; }
       discordRestarted.set(v.id, Date.now());
-      if (await DiscordApp.restart(v)) {
+      if (await DiscordApp.restart(v, null, undefined, discordFirstProxy(v))) {
         addLog('success', `Autopilot: ${v.app}${DiscordApp.client(v) === 'phoenix' ? ' (Phoenix)' : ''} did not get through Shroudly; restarted it`);
         autoTell('autoDiscordRestarted');
         engine.checkProxySoon();
@@ -3696,6 +3776,47 @@ async function watchDiscord() {
   } finally { discordBusy = false; }
 }
 setInterval(() => { watchDiscord().catch(() => {}); }, 20000).unref();
+
+/* Linux: the proxy for a Discord that has still to download itself
+ * (DiscordApp.firstStartStuck), or null. */
+function discordFirstProxy(v) {
+  return process.platform === 'linux' && engine && engine.isActive()
+    && DiscordApp.firstStartStuck(v, { running: DiscordApp.linuxPids(v, { launcherOnly: true }).length > 0 })
+    ? `http://127.0.0.1:${engine.port}` : null;
+}
+
+/* Linux: what a package installs is only Discord's launcher, which downloads
+ * the rest at the first start. Where this network blocks that, one launcher
+ * waits without a window and another (RPM Fusion's) closes at once: whoever
+ * clicked Discord sees nothing at all. That start is made again through
+ * Shroudly, within seconds, once in ten minutes; a Discord that is already
+ * there is not touched here. */
+async function watchDiscordFirstStart() {
+  if (discordBusy || store.get('discordMode') !== true || proxyOnly()) return;
+  if (!engine || !engine.isActive() || !autopilot || !autopilot.isBlocked('discord')) return;
+  discordBusy = true;
+  try {
+    for (const v of DiscordApp.installed()) {
+      if (!v.native || Date.now() - (discordRestarted.get(v.id) || 0) < DISCORD_RESTART_EVERY_MS) continue;
+      const pids = await DiscordApp.pids(v);
+      const proxy = discordFirstProxy(v);
+      if (!proxy) continue;
+      if (pids.length) {
+        // On its way through the relay or the engine, or only just started.
+        if (await ProcNet.connectsTo(pids, discordPorts())) continue;
+        const at = await DiscordApp.startedAt(v).catch(() => null);
+        if (at !== null && Date.now() - at < 6000) continue;
+      }
+      if (await userBusy.fullScreen() || !(await autopilot.stillBlocked('discord'))) continue;
+      discordRestarted.set(v.id, Date.now());
+      if (await DiscordApp.restart(v, null, undefined, proxy)) {
+        addLog('success', `Autopilot: ${v.app} could not download itself on this network; started it again through Shroudly`);
+        autoTell('autoDiscordRestarted');
+      }
+    }
+  } finally { discordBusy = false; }
+}
+if (process.platform === 'linux') setInterval(() => { watchDiscordFirstStart().catch(() => {}); }, 4000).unref();
 
 /* Discord sent by another tool to a proxy on this computer where nothing
  * runs any more (Discord Drover's drover.ini, a --proxy-server launch
@@ -3774,7 +3895,7 @@ async function checkDiscordProxies() {
   // it reaches nothing anywhere.
   if (discordBusy || !engine || !engine.isActive() || proxyOnly()) return;
   if (engine.proxyStatus && engine.proxyStatus.ok === false) return;
-  const ports = [engine.port, discordRelay && discordRelay.port].filter(Boolean);
+  const ports = discordPorts();
   discordBusy = true;
   try {
     for (const v of DiscordApp.installed()) {
@@ -4318,6 +4439,49 @@ ipcMain.handle('share:set', async (e, on) => {
 ipcMain.handle('share:status', () => (share ? share.status() : { on: false }));
 ipcMain.handle('share:newLink', () => (share ? share.newLink() : { on: false }));
 
+/* Settings, "Consoles and TVs" (home-devices.js): on or off, kept for the
+ * next start; which devices are there. Turned on here, the system may ask
+ * for permission once; turned off, what Linux was told is taken back. */
+ipcMain.handle('home:set', async (e, on) => {
+  if (!homeDevices) return { on: false };
+  store.set('homeDevicesOn', on === true);
+  // "Allow", on a Mac that keeps the answers back: its own switch for that.
+  const st = homeDevices.status();
+  if (on === true && process.platform === 'darwin' && st.address && st.problem && st.problem.why === 'needed') {
+    shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork').catch(() => {});
+    return st;
+  }
+  if (on === true) return homeDevices.start({ ask: true });
+  await homeDevices.stop();
+  if (process.env.SHROUDLY_E2E !== '1') HomeSetup.undo().then((r) => { if (r !== 'ok') addLog('info', 'Consoles and TVs: what this system was told for it could not be taken back (no permission); turning it on and off again asks once more'); }).catch(() => {});
+  return homeDevices.status();
+});
+/* Settings, "Check my connection" (line-check.js): one look at a time. What
+ * it finds blocked, the autopilot acts on at once. */
+let lineCheck = null;
+ipcMain.handle('line:check', () => {
+  if (lineCheck) return lineCheck;
+  const on = !!(engine && engine.isActive());
+  lineCheck = LineCheck.check({
+    gateway: async () => { const g = await gatewayNow(); return (g && g.ip) || ''; },
+    blocked: checkBlocked,
+    dns: async () => {
+      if (!on || !engine.doh || !engine.dohPort) return undefined;
+      const t0 = Date.now();
+      await engine.doh.resolve(require('./doh-forwarder').buildQuery(`${Math.random().toString(36).slice(2, 10)}.cloudflare.com`, 1));
+      return Date.now() - t0;
+    },
+    // The end-to-end test looks at the screen, not at the test machine's line.
+    ...(process.env.SHROUDLY_E2E === '1' ? { gateway: async () => '192.168.1.1', blocked: async (h) => ({ blocked: h === 'discord.com' }), dns: async () => 24, pingTo: async (ip) => ({ ms: ip === '192.168.1.1' ? 2 : 31, jitter: 3, loss: 0 }), stun: async () => 35 } : {}),
+  }).then((r) => {
+    addLog('info', `Connection check: ${r.verdict} (modem ${r.modem ? `${r.modem.ms} ms, ${r.modem.loss}% lost` : 'no answer'}; internet ${r.net ? `${r.net.ms} ms, varies by ${r.net.jitter} ms, ${r.net.loss}% lost` : 'no answer'}; encrypted DNS ${typeof r.dns === 'number' ? `${r.dns} ms` : r.dns === null ? 'no answer' : 'off'}; UDP ${r.voice === null ? 'no answer' : `${r.voice} ms`}; ${r.services.map((s) => `${s.id} ${s.state}`).join(', ')})`);
+    if (on && autopilot && r.services.some((s) => s.state === 'helped')) autopilot.survey().catch(() => {});
+    return r;
+  }).finally(() => { lineCheck = null; });
+  return lineCheck;
+});
+ipcMain.handle('home:status', () => (homeDevices ? homeDevices.status() : { on: false }));
+
 /* Where Tor itself is blocked (national-net.js TOR_BLOCKED): helping others
  * is not offered, and a proxy left on is not run. */
 function helpHidden() {
@@ -4665,7 +4829,7 @@ ipcMain.handle('app:repair', () => Repair.repair({
     if (code === 'files_missing') for (const f of advanced._files()) list.push({ name: path.basename(f), path: f });
     return list;
   },
-  forgetLearned: () => { store.delete('learnedTechniques'); store.delete('learnedRawTechniques'); store.delete('avoidTechniques'); store.delete('avoidTechniques2'); },
+  forgetLearned: () => { store.delete('learnedTechniques'); store.delete('learnedRawTechniques'); store.delete('networkTechniques'); store.delete('avoidTechniques'); store.delete('avoidTechniques2'); },
   engineOn: () => !!(engine && engine.isActive()),
   restartEngine: async () => {
     if (engine.doh && engine.doh.networkChanged) engine.doh.networkChanged();
@@ -4724,7 +4888,7 @@ let reportSending = false;
 async function reportApps() {
   const out = {};
   const work = (async () => {
-    const ports = [engine && engine.isActive() ? engine.port : null, discordRelay && discordRelay.port].filter(Boolean);
+    const ports = discordPorts();
     for (const v of DiscordApp.installed()) {
       const pids = await DiscordApp.pids(v).catch(() => []);
       const row = { running: pids.length > 0 };
@@ -4771,7 +4935,7 @@ function reportSituation() {
       blocked: engineBlocked(),
       notRouting: (() => { try { return notRouting(); } catch { return null; } })(),
       proxy: engine && engine.proxyStatus ? engine.proxyStatus.code || null : null,
-      offline: !!a.offline, ownProxy: !!a.ownProxy, nationalOnly: !!a.nationalOnly,
+      offline: !!a.offline, ownProxy: !!a.ownProxy, nationalOnly: !!a.nationalOnly, signIn: !!a.portal,
       ownServerDown: a.ownServerDown ? String(a.ownServerDown.why || 'yes') : null,
       ownServerExitCountry: a.ownServerExit ? a.ownServerExit.loc || null : null,
       lastResort: tor,

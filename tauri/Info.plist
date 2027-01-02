@@ -13,5 +13,10 @@
 	     (2.6.97-2.7.18). The window's process enters the Dock by itself. -->
 	<key>LSUIElement</key>
 	<true/>
+	<!-- macOS 15 and later ask before a program answers a device of the local
+	     network (electron/home-devices.js) or pings the router (line-check.js):
+	     what that question says. Each language's own: scripts/tauri-stage.js. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Lets the consoles and TVs at home use Shroudly, and checks the connection to your modem.</string>
 </dict>
 </plist>

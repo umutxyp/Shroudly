@@ -5,7 +5,7 @@
     <string name="active">Aktiv</string>
     <string name="adBlock">Reklamları və izləyiciləri blokla</string>
     <string name="adBlockAllow">Heç vaxt bloklanmayan saytlar</string>
-    <string name="adBlockAllowDesc">Sayt işləmirsə, domenini bura yaz, hər sətirdə bir: o və altındakı bütün adlar heç vaxt bloklanmır.</string>
+    <string name="adBlockAllowDesc">Sayt işləmirsə, domenini bura yazın, hər sətirdə bir: o və altındakı bütün adlar heç vaxt bloklanmır.</string>
     <string name="adBlockDesc">Açıq reklam və izləyici siyahısındakı adlar heç bir tətbiqdə cavab almır. Siyahı Shroudly vasitəsilə yüklənir və həftədə bir yenilənir.</string>
     <string name="adsBlocked">Bloklanan reklamlar</string>
     <string name="androidAccentSwatch">Vurğu rəngi {n}/{total}</string>
@@ -25,8 +25,8 @@
     <string name="androidAutomationBattery">Batareya ayarları</string>
     <string name="androidAutomationNotStarted">Qoruma açılmadı</string>
     <string name="androidAutomationSection">Avtomatlaşdırma</string>
-    <string name="androidAutomationTapBattery">Avtomatlaşdırma tətbiqi qorumanı açmaq istədi, amma Android başqa tətbiqlərin Shroudly-ni başlatmasına yalnız onun batareya istifadəsi məhdudlaşdırılmayanda icazə verir. İndi açmaq üçün toxun.</string>
-    <string name="androidAutomationTapVpn">Avtomatlaşdırma tətbiqi qorumanı açmaq istədi, amma VPN-ə hələ icazə verilməyib. İcazə verib qorumanı açmaq üçün toxun.</string>
+    <string name="androidAutomationTapBattery">Avtomatlaşdırma tətbiqi qorumanı açmaq istədi, amma Android başqa tətbiqlərin Shroudly-ni başlatmasına yalnız onun batareya istifadəsi məhdudlaşdırılmayanda icazə verir. İndi açmaq üçün toxunun.</string>
+    <string name="androidAutomationTapVpn">Avtomatlaşdırma tətbiqi qorumanı açmaq istədi, amma VPN-ə hələ icazə verilməyib. İcazə verib qorumanı açmaq üçün toxunun.</string>
     <string name="androidBack">Geri</string>
     <string name="androidBatteryHint">Batareya ayarları Shroudly-ni arxa planda dayandırıb bağlantınızı kəsə bilər. Ona batareya məhdudiyyətləri olmadan işləməyə icazə verin.</string>
     <string name="androidBatterySettings">Batareya ayarları</string>
@@ -38,7 +38,7 @@
     <string name="androidHideExplanation">İzahları gizlət</string>
     <string name="androidIpv6Off">IPv6-nı söndür</string>
     <string name="androidIpv6OffDesc">Tətbiqlər və Shroudly yalnız IPv4 istifadə edir, tətbiqlər IPv6 olmadığını gözləmədən dərhal bilir. IPv6-sı xarab və ya yavaş olan şəbəkələr üçün.</string>
-    <string name="androidKeepOnOffer">Telefonun Shroudly-ni bağladı. Qorumanı yenidən açmaq üçün toxun.</string>
+    <string name="androidKeepOnOffer">Telefonunuz Shroudly-ni bağladı. Qorumanı yenidən açmaq üçün toxunun.</string>
     <string name="androidLockdownOffline">İnternet yoxdur: Shroudly hazırda bu şəbəkədə qoşula bilmir və Android VPN olmadan bağlantıları bloklamaq üçün ayarlanıb. Shroudly cəhd etməyə davam edir.</string>
     <string name="androidLockdownStop">Android VPN olmadan bağlantıları bloklamaq üçün ayarlanıb, ona görə Shroudly söndürülü olanda tətbiqlərin interneti olmur.</string>
     <string name="androidMakerHuawei">Ayarlar → Batareya → Tətbiq başlatma → Shroudly: «Avtomatik idarə et»-i söndürün və üç açarı da açıq saxlayın.</string>
@@ -67,7 +67,7 @@
     <string name="androidPrivacyPolicy">Məxfilik siyasəti</string>
     <string name="androidProtectionLost">Qoruma xəta səbəbindən dayandı, ona görə tətbiqləriniz indi birbaşa qoşulur. Yenidən başlatmaq üçün Shroudly-ni açın.</string>
     <string name="androidProtectionLostHere">Qoruma xəta səbəbindən dayandı, ona görə tətbiqləriniz indi birbaşa qoşulur.</string>
-    <string name="androidProxyIdleVpn">«Yalnız proksi» açıqdır: Shroudly-dən yalnız 127.0.0.1:{port} istifadə etmək üçün qurulmuş tətbiqlər keçir, ona görə YouTube və digər tətbiqlər onsuz kimi açılır. Bütün tətbiqləri Shroudly-dən keçirmək üçün VPN rejimindən istifadə et; Android onda digər VPN tətbiqini söndürür. (Və ya Wi-Fi şəbəkəsinin proksisini 127.0.0.1, port {port} et.)</string>
+    <string name="androidProxyIdleVpn">«Yalnız proksi» açıqdır: Shroudly-dən yalnız 127.0.0.1:{port} istifadə etmək üçün qurulmuş tətbiqlər keçir, ona görə YouTube və digər tətbiqlər onsuz kimi açılır. Bütün tətbiqləri Shroudly-dən keçirmək üçün VPN rejimindən istifadə edin; Android onda digər VPN tətbiqini söndürür. (Və ya Wi-Fi şəbəkəsinin proksisini 127.0.0.1, port {port} edin.)</string>
     <string name="androidProxyOnlyLost">Yalnız proksi xəta səbəbindən dayandı, ona görə Shroudly-dən istifadə etmək üçün ayarlanmış tətbiqlər qoşula bilmir. Yenidən başlatmaq üçün Shroudly-ni açın.</string>
     <string name="androidProxyOnlyLostHere">Yalnız proksi xəta səbəbindən dayandı, ona görə Shroudly-dən istifadə etmək üçün ayarlanmış tətbiqlər qoşula bilmir.</string>
     <string name="androidProxyOnlyMoved">{taken} portunu başqa tətbiq (məsələn, v2rayNG) istifadə edir, ona görə Shroudly 127.0.0.1:{port} ünvanındadır. Proksinizi {port} portuna təyin edin.</string>
@@ -93,12 +93,12 @@
     <string name="androidTileAdd">Sürətli Ayarlar plitəsi</string>
     <string name="androidTileAddDesc">Ekranın yuxarısındakı paneldə Shroudly plitəsi qorumanı bir toxunuşla açıb-bağlayır.</string>
     <string name="androidTileAdded">Shroudly plitəsi Sürətli Ayarlardadır.</string>
-    <string name="androidTileHowTo">Ekranın yuxarısındakı paneli sona qədər aşağı çək, qələmə (redaktə) toxun və Shroudly plitəsini digərlərinin arasına sürüklə.</string>
+    <string name="androidTileHowTo">Ekranın yuxarısındakı paneli sona qədər aşağı çəkin, qələmə (redaktə) toxunun və Shroudly plitəsini digərlərinin arasına sürükləyin.</string>
     <string name="androidUnknownSources">Yeniləmələri quraşdırmaq üçün Android-ə Shroudly-nin tətbiq quraşdırmasına icazəniz lazımdır. Növbəti ekranda «Bu mənbədən icazə ver» seçimini açın, sonra bura qayıdın.</string>
     <string name="androidUpdateImportant">{version} versiyası vacib yeniləmədir</string>
     <string name="androidUpdateInstallTap">Quraşdırmaq üçün toxunun.</string>
     <string name="androidUpdateNotSigned">Endirilən yeniləmə Shroudly-nin bu nüsxəsi kimi imzalanmayıb, ona görə quraşdırılmadı.</string>
-    <string name="androidUpdateReadyTap">Shroudly-ni yenidən başladıb yeniləməni bitirmək üçün toxun. Qoruma özü yenidən açılacaq.</string>
+    <string name="androidUpdateReadyTap">Shroudly-ni yenidən başladıb yeniləməni bitirmək üçün toxunun. Qoruma özü yenidən açılacaq.</string>
     <string name="androidUpdateTap">Endirib quraşdırmaq üçün toxunun.</string>
     <string name="androidUseProxyOnly">Yalnız proksi istifadə et</string>
     <string name="androidUseVpnMode">VPN rejimindən istifadə et</string>
@@ -131,11 +131,11 @@
     <string name="connsBlock">Blokla</string>
     <string name="connsBlockName">{host} blokla</string>
     <string name="connsBlocked">Bloklandı</string>
-    <string name="connsDesc">Qoruma başlayandan bəri Shroudly-dən keçənlər, saytlara görə. Saytı bloklamaq açıq bağlantılarını kəsir və yenilərini rədd edir; blok siyahın bu cihazda qalır.</string>
-    <string name="connsEmpty">Hələ heç nə yoxdur. Bir sayt aç, burada görünəcək.</string>
+    <string name="connsDesc">Qoruma başlayandan bəri Shroudly-dən keçənlər, saytlara görə. Saytı bloklamaq açıq bağlantılarını kəsir və yenilərini rədd edir; blok siyahınız bu cihazda qalır.</string>
+    <string name="connsEmpty">Hələ heç nə yoxdur. Bir sayt açın, burada görünəcək.</string>
     <string name="connsOpen">{count} açıq</string>
     <string name="connsRefused">{count} dəfə rədd edildi</string>
-    <string name="connsRouteServer">öz serverin</string>
+    <string name="connsRouteServer">öz serveriniz</string>
     <string name="connsRouteTechnique">texnika</string>
     <string name="connsRouteTor">Tor</string>
     <string name="connsSearch">Axtarın və ya bloklamaq üçün sayt yazın</string>
@@ -148,7 +148,7 @@
     <string name="connsTorChosen">Tor ilə göndərilir</string>
     <string name="connsTorDesc">Ölkəni özü bloklayan sayt (olduğunuz yerdə əlçatan olmadığını deyən) Tor ilə açılır: yanındakı Tor ilə düyməsinə basın.</string>
     <string name="connsTorName">{host} saytını Tor ilə göndər</string>
-    <string name="copyLogs">Qeydləri köçür</string>
+    <string name="copyLogs">Qeydləri kopyala</string>
     <string name="dataTransferred">Ötürülən məlumat</string>
     <string name="discordTryAgain">Yenidən cəhd et</string>
     <string name="dnsAroundAndroid">Bu cihazda tətbiqlərin ad sorğularına başqa bir şey cavab verir (Şəxsi DNS və ya DNS tətbiqi), ona görə bloklanmış tətbiqlər açılmaya bilər. Ayarlar → Şəbəkə → Şəxsi DNS bölməsində «Söndürülü» və ya «Avtomatik» seçin, DNS tətbiqlərini bağlayın, sonra Shroudly-ni yenidən başladın.</string>
@@ -198,15 +198,31 @@
     <string name="lastOpenedTitle">{host} açıldı</string>
     <string name="lastResort">Başqa heç nə işləməsə: Tor şəbəkəsi</string>
     <string name="lastResortAsks">Shroudly ilk dəfə istifadə etməzdən əvvəl sizdən soruşur.</string>
-    <string name="lastResortDesc">Heç bir texnikanın aça bilmədiyi sayt Tor üzərindən açılır; Tor-a Snowflake ilə, yəni könüllülərin bağlantıları ilə çatılır (“Senzuralı ölkələrdəki insanlara kömək et”i açan hər kəs də onların arasındadır). Daha yavaşdır və bəzi saytlar Tor-dan gələnlərdən captcha istəyir. Tor yalnız bir sayta lazım olanda başlayır.</string>
+    <string name="lastResortDesc">Heç bir texnikanın aça bilmədiyi sayt Tor üzərindən açılır; Tor-a Snowflake ilə, yəni könüllülərin bağlantıları ilə çatılır («Senzuralı ölkələrdəki insanlara kömək et»i açan hər kəs də onların arasındadır). Daha yavaşdır və bəzi saytlar Tor-dan gələnlərdən captcha istəyir. Tor yalnız bir sayta lazım olanda başlayır.</string>
     <string name="lastResortFailed">Tor şəbəkəsinə qoşulmaq mümkün olmadı; bir sayta lazım olanda yenidən cəhd ediləcək</string>
     <string name="lastResortOwnServer">Öz serveriniz qurulu olanda istifadə olunmur: bütün saytlar o serverdən keçir.</string>
     <string name="lastResortReady">Başqa yolla açılmayan saytlar Tor şəbəkəsi üzərindən açılır</string>
     <string name="lastResortStarting" formatted="false">Başqa yolla açılmayan saytlar üçün Tor şəbəkəsinə qoşulur… {progress}%</string>
+    <string name="lineBadLine">Modem qaydasındadır, amma provayderin xətti yavaşdır və ya məlumat itirir. Modemi yenidən başladın; düzəlməsə, provayderə zəng edin.</string>
+    <string name="lineBadModem">Problem bu cihazla modem arasındadır. Modemə yaxınlaşın və ya onu yenidən başladın.</string>
+    <string name="lineBadNet">İnternet xəttiniz hazırda yavaşdır və ya məlumat itirir.</string>
+    <string name="lineBadVoice">Bu şəbəkə səsli zənglərə və bir çox oyunlara lazım olan UDP-ni bloklayır. Saytlar işləyir.</string>
+    <string name="lineBlocked">burada bloklanıb</string>
+    <string name="lineCheck">Bağlantımı yoxla</string>
+    <string name="lineCheckDesc">Problemin harada olduğunu tapır: Wi-Fi-da, provayderin xəttində, səsli zənglərdə, yoxsa bloklanmış saytlarda. Təxminən on saniyə çəkir.</string>
+    <string name="lineDown">açılmır</string>
+    <string name="lineGood">Bağlantınız qaydasındadır.</string>
+    <string name="lineHelped">burada bloklanıb, Shroudly ilə açılır</string>
+    <string name="lineLost" formatted="false">{n}% itib</string>
+    <string name="lineModem">Modem</string>
+    <string name="lineNet">İnternet</string>
+    <string name="lineNoAnswer">cavab yoxdur</string>
+    <string name="lineOpen">açılır</string>
+    <string name="lineVoice">Səsli zənglər (UDP)</string>
     <string name="linkReleases">Buraxılış qeydləri</string>
     <string name="linkSourceCode">GitHub-da mənbə kodu</string>
     <string name="linkWebsite">Codeshare saytı</string>
-    <string name="liteOfferCard">Bu şəbəkədə heç bir texnika {host} üçün işləmir: şəbəkə onu və ya ünvanlarını tamamilə bloklayır. Bu, Shroudly-nin Tor-suz yüngül (lite) versiyasıdır; tam versiya belə sayt və tətbiqləri Tor şəbəkəsi ilə açır (daha yavaş). Bunun üzərinə quraşdırılır, ayarların qalır.</string>
+    <string name="liteOfferCard">Bu şəbəkədə heç bir texnika {host} üçün işləmir: şəbəkə onu və ya ünvanlarını tamamilə bloklayır. Bu, Shroudly-nin Tor-suz yüngül (lite) versiyasıdır; tam versiya belə sayt və tətbiqləri Tor şəbəkəsi ilə açır (daha yavaş). Bunun üzərinə quraşdırılır, ayarlarınız qalır.</string>
     <string name="liteOfferGet">Tam versiyanı al</string>
     <string name="liteOfferNotice">Bu şəbəkədə heç bir texnika {host} üçün işləmir. Shroudly-nin Tor-lu tam versiyası onu aça bilər. Onu almaq üçün Shroudly-ni açın.</string>
     <string name="liteOfferTitle">{host} burada bloklanmış qalır</string>
@@ -221,7 +237,7 @@
     <string name="logoDays">Xüsusi günlər</string>
     <string name="logoStyles">Üslublar</string>
     <string name="logoSwatch">Loqo {n}/{total}</string>
-    <string name="logsCopied">Köçürüldü</string>
+    <string name="logsCopied">Kopyalandı</string>
     <string name="logsOpened">Açılanlar</string>
     <string name="logsSearch">Qeydlərdə axtarın</string>
     <string name="logsTries">{count} cəhd</string>
@@ -247,6 +263,7 @@
     <string name="navStats">Statistika</string>
     <string name="netMobile">Mobil internet</string>
     <string name="netWired">Kabelli</string>
+    <string name="noInternetBody">Bu şəbəkədə hazırda internet yoxdur. İnternet qayıdanda Shroudly özü davam edəcək.</string>
     <string name="noLogs">Hələ qeyd yoxdur</string>
     <string name="notProtected">Qorunmur</string>
     <string name="noticeClose">Bağla</string>
@@ -263,7 +280,7 @@
     <string name="ownServerErrFormat">Bu, Shroudly-nin istifadə edə biləcəyi link deyil. Belə görünür: socks5://1.2.3.4:1080, http://user:pass@host:3128, ss://…, vless://… və ya trojan://…</string>
     <string name="ownServerErrMethod">Bu Shadowsocks metodu ({method}) dəstəklənmir; chacha20-ietf-poly1305, aes-256-gcm və ya aes-128-gcm istifadə edin.</string>
     <string name="ownServerErrUnsupported">Bu növ link hələ dəstəklənmir ({what}). Shroudly TCP, WebSocket və ya HTTPUpgrade üzərindən, TLS ilə və ya TLS-siz VLESS və Trojan qəbul edir.</string>
-    <string name="ownServerErrUser">İstifadəçi adında “:” və ya “@” ola bilməz.</string>
+    <string name="ownServerErrUser">İstifadəçi adında «:» və ya «@» ola bilməz.</string>
     <string name="ownServerExit">Öz serveriniz üzərindən. Saytların gördüyü ünvan: {ip}</string>
     <string name="ownServerFails">İşləmədi: {why}. İstifadə olunmur; linki yoxlayın və ya yenə də istifadə edin.</string>
     <string name="ownServerInUse">İstifadədədir: {server}</string>
@@ -292,7 +309,7 @@
     <string name="reopenAppsHint">Əvvəlcədən açıq olan tətbiqlər: biri qoşulmasa, onu bağlayıb bir dəfə yenidən açın.</string>
     <string name="reportAgree">Bu hesabatı tətbiqin jurnalı ilə göndərməyə razıyam və məxfilik siyasətini qəbul edirəm.</string>
     <string name="reportBadContact">Oxuduğunuz e-poçt ünvanını yazın. Müvəqqəti və ya uydurma ünvanlar və Telegram adları qəbul edilmir.</string>
-    <string name="reportBadSite">İşləməyən saytı ya tətbiqi adı və ya ünvanı ilə yaz («VPN», «internet» və ya «hamısı» yox).</string>
+    <string name="reportBadSite">İşləməyən saytı ya tətbiqi adı və ya ünvanı ilə yazın («VPN», «internet» və ya «hamısı» yox).</string>
     <string name="reportBadWhat">Nə baş verdiyini bir neçə cümlə ilə, öz sözlərinizlə yazın.</string>
     <string name="reportContact">Cavabımız üçün e-poçt ünvanınız</string>
     <string name="reportCopied">Kopyalandı</string>
@@ -390,6 +407,7 @@
     <string name="tabSharing">Server və paylaşım</string>
     <string name="tagline">Görünməz. Dayandırılmaz.</string>
     <string name="techniqueLabel">Üsul</string>
+    <string name="test">Yoxla</string>
     <string name="testing">Yoxlanılır…</string>
     <string name="theme">Mövzu</string>
     <string name="themeDark">Tünd</string>
@@ -431,17 +449,17 @@
     <string name="updDownload">Endir və quraşdır</string>
     <string name="updDownloading" formatted="false">{version} versiyası endirilir… {percent}%</string>
     <string name="updError">Yeniləmələri yoxlamaq mümkün olmadı. Shroudly sonra yenidən cəhd edəcək.</string>
-    <string name="updInstallFailed">Yeniləməni quraşdırmaq mümkün olmadı. Yenidən cəhd et və ya onu endirmə səhifəsindən al.</string>
+    <string name="updInstallFailed">Yeniləməni quraşdırmaq mümkün olmadı. Yenidən cəhd edin və ya onu endirmə səhifəsindən alın.</string>
     <string name="updLater">Sonra</string>
     <string name="updOpenDownload">Endirmə səhifəsini aç</string>
     <string name="updReady">{version} versiyası quraşdırılmağa hazırdır</string>
     <string name="updRestartNow">İndi yenidən başlat</string>
     <string name="updTryAgain">Yenidən cəhd et</string>
-    <string name="updateRequired">Shroudly-nin bu versiyası artıq istifadə oluna bilmir. Davam etmək üçün {version} versiyasına yenilə. Ayarların olduğu kimi qalır.</string>
+    <string name="updateRequired">Shroudly-nin bu versiyası artıq istifadə oluna bilmir. Davam etmək üçün {version} versiyasına yeniləyin. Ayarlarınız olduğu kimi qalır.</string>
     <string name="upload">Göndərmə</string>
     <string name="uptime">İş müddəti</string>
     <string name="versionLabel">Versiya {version}</string>
-    <string name="whatsNewAndroid">Sayt açılmayanda Shroudly indi, bilinirsə, səbəbini deyir: ölkənizdə nə vaxtdan bloklanıb və ya hamıda işləmir.\nÖlkənizdə internet kəsilirsə, Shroudly bunu deyir və hələ başlaya bilərkən Tor-u açmağı təklif edir.\nTelefonunuz batareyaya görə Shroudly-ni tez-tez bağlayırsa, tətbiq indi hər markada bunun qarşısını necə almağı göstərir.\nBildirişlər və yeniləmə qutuları yeni görünüşdədir və tətbiqin qalan hissəsinə uyğundur.</string>
+    <string name="whatsNewAndroid">Saytı nəyin açdığı indi hər şəbəkə üçün ayrıca yadda saxlanılır: ev, iş və mobil internet arasında keçəndə saytlar dərhal açılır.\nBağlantımı yoxla (Ayarlar): bir kliklə problemin Wi-Fi-da, xətdə, səsli zənglərdə, yoxsa bloklanmış saytlarda olduğunu deyir.\nNəyinsə niyə açılmadığı indi yalnız saytlar üçün yox, Telegram kimi tətbiqlər üçün də deyilir.\nKiçik telefonlarda Qoruma səhifəsinin altındakı yazı artıq tab panelinin üstünə düşmür.\nÖz Tor körpülərinizin indi açarı var: söndürün, Tor adi körpülərindən istifadə etsin, heç nə silmək lazım deyil.</string>
     <string name="whatsNewOk">Aydındır</string>
     <string name="whatsNewTitle">{version} versiyasında yeniliklər</string>
     <string name="whyBlocked">{host} ölkənizdə bloklanıb.</string>

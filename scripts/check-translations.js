@@ -152,6 +152,9 @@ const SAME_AS_ENGLISH = {
   // "Logo" is the word in these languages too; French writes "Styles" as English does.
   logoChoice: 'de fr id ku ms tr vi',
   logoStyles: 'fr',
+  // "Internet" and "modem" are the words there too.
+  lineNet: 'de es fr id ms pt tk uz vi',
+  lineModem: 'az ku tr',
   // A network port is a "port" in these too.
   proxyPort: 'az de fr id ku ms tk tr uz',
   // French "Sections", Portuguese "sites": the same words.

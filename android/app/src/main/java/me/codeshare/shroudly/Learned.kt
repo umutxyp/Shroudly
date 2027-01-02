@@ -44,6 +44,8 @@ class Learned(text: String?, private val max: Int = MAX) {
         for ((h, s, t) in keep) entries[h] = s to t
     }
 
+    val isEmpty: Boolean get() = entries.isEmpty()
+
     /* The technique learned for a name, or for a name it is under. */
     fun techniqueFor(host: String, now: Long): String {
         var h = host.lowercase()

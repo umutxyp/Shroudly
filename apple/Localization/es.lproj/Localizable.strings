@@ -80,7 +80,7 @@
 "followDesc" = "Noticias sobre bloqueos, nuevas versiones y formas de pasar, antes que nadie. Seguir y compartir es como Shroudly llega a quien lo necesita, y no cuesta nada.";
 "followDeveloper" = "Umut Bayraktar, el desarrollador de Shroudly";
 "followTitle" = "Sigue a Shroudly";
-"followTv" = "Ábrelos en tu teléfono o computadora:";
+"followTv" = "Ábrelos en tu teléfono u ordenador:";
 "footerProduct" = "Un producto de {brand}";
 "glassSurface" = "Cristal líquido";
 "glassSurfaceDesc" = "Tarjetas, botones y la barra de pestañas de cristal transparente con un fino borde iluminado, como en los dispositivos de Apple. El texto mantiene sus colores, así que nada se vuelve más difícil de leer.";
@@ -96,7 +96,7 @@
 "lastOpenedTitle" = "{host} abierto";
 "lastResort" = "Cuando nada más funciona: la red Tor";
 "lastResortAsks" = "Shroudly te pregunta antes de usarla por primera vez.";
-"lastResortDesc" = "Un sitio que ninguna técnica abre pasa por Tor, al que se llega a través de Snowflake: las conexiones de voluntarios, entre ellos todos los que activaron «Ayudar a personas en países censurados». Es más lento y algunos sitios piden un captcha a quienes llegan por Tor. Tor solo se inicia cuando un sitio lo necesita.";
+"lastResortDesc" = "Un sitio que ninguna técnica abre pasa por Tor, al que se llega a través de Snowflake: las conexiones de voluntarios, entre ellos todos los que activaron «Ayudar a personas en países con censura». Es más lento y algunos sitios piden un captcha a quienes llegan por Tor. Tor solo se inicia cuando un sitio lo necesita.";
 "lastResortFailed" = "No se pudo llegar a la red Tor; se intentará de nuevo cuando un sitio lo necesite";
 "lastResortOwnServer" = "No se usa mientras tengas tu propio servidor: ese servidor lleva todos los sitios.";
 "lastResortReady" = "Los sitios que nada más abrió pasan por la red Tor";
@@ -312,8 +312,8 @@
 "upload" = "Subida";
 "uptime" = "Tiempo activo";
 "versionLabel" = "Versión {version}";
-"whatsNewApple" = "Si un sitio no se abre, Shroudly ahora dice por qué, si se sabe: bloqueado en tu país y desde cuándo, o caído para todos.\nLos avisos y los cuadros de actualización tienen un aspecto nuevo, a juego con el resto de la app.";
-"whatsNewMac" = "Si un sitio no se abre, Shroudly ahora dice por qué, si se sabe: bloqueado en tu país y desde cuándo, o caído para todos.\nSi están cortando internet en tu país, Shroudly te lo dice y propone activar Tor mientras aún pueda iniciarse.\nLos avisos y los cuadros de actualización tienen un aspecto nuevo, a juego con el resto de la app.";
+"whatsNewApple" = "Lo que abre un sitio se recuerda ahora para cada red: entre casa, el trabajo y el móvil, los sitios se abren al momento.";
+"whatsNewMac" = "Lo que abre un sitio se recuerda ahora para cada red: entre casa, el trabajo y el móvil, los sitios se abren al momento.\nEl motivo por el que algo no se abre ahora también se dice para apps como Telegram, no solo para sitios web.";
 "whatsNewOk" = "Entendido";
 "whatsNewTitle" = "Novedades de la {version}";
 "whyBlocked" = "{host} está bloqueado en tu país.";

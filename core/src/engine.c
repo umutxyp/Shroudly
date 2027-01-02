@@ -7836,6 +7836,7 @@ static void engine_forget(void) {
   memset(g_kin, 0, sizeof(g_kin));
   memset(g_kinr, 0, sizeof(g_kinr));
   mutex_unlock(&g_kin_mx);
+  doh_portal(0, NULL); /* an earlier run's sign-in page (the app says so again) */
   doh_clear_cache();   /* the answers, and which resolvers were found dead */
 }
 

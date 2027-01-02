@@ -143,6 +143,15 @@ function socksConnect(socksPort, host, port, { publicOnly = false, from = null }
 
 const HOP = ['connection', 'keep-alive', 'proxy-connection', 'proxy-authorization', 'te', 'trailer', 'transfer-encoding', 'upgrade'];
 
+function pacFor(port) {
+  if (!port) return 'function FindProxyForURL(url, host) { return "DIRECT"; }\n';
+  return `function FindProxyForURL(url, host) {
+  if (isPlainHostName(host) || host === "127.0.0.1" || host === "[::1]") return "DIRECT";
+  return "PROXY 127.0.0.1:${port}; DIRECT";
+}
+`;
+}
+
 class DiscordRelay {
   /* getSocksPort(): the engine's port while protection is on, else null. */
   constructor(log, getSocksPort) {
@@ -152,6 +161,8 @@ class DiscordRelay {
     this.waitForEngine = null;
     // (): the engine is still on its way after that wait (main.js).
     this.engineDue = () => false;
+    // (): the engine's port while it is off, for the proxy list (main.js).
+    this.enginePort = () => 0;
     this.server = null;
     this.port = 0;
     this.requests = 0;
@@ -255,6 +266,19 @@ class DiscordRelay {
     const self = `127.0.0.1:${this.port}`;
     const hostHdr = String(req.headers.host || '').toLowerCase();
     if (hostHdr !== self && hostHdr !== `localhost:${this.port}`) { res.writeHead(403).end(); return; }
+
+    // A Flatpak Discord's proxy list (discord-app.js). The engine's port even
+    // while protection is off: nothing answers there then, and Discord goes
+    // on to the next, straight out; it asks for the list only once.
+    if (req.url === '/proxy.pac' && (req.method === 'GET' || req.method === 'HEAD')) {
+      let p = 0;
+      try { p = Number(this.getSocksPort() || this.enginePort()) || 0; } catch {}
+      const body = pacFor(p);
+      this.lastOkAt = Date.now();
+      res.writeHead(200, { 'Content-Type': 'application/x-ns-proxy-autoconfig', 'Content-Length': Buffer.byteLength(body), 'Cache-Control': 'no-store' });
+      res.end(req.method === 'HEAD' ? undefined : body);
+      return;
+    }
 
     let host = UPSTREAM_DEFAULT;
     let path = req.url || '/';

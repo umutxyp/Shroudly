@@ -107,7 +107,10 @@ final class OwnServerDnsTests: XCTestCase {
         let d = DohForwarder(log: { _ in }, defaults: defaults())
         d.throughEngine(true, DohForwarder.EnginePath(port: standIn.port, user: "0123456789abcdef", pass: "fedcba98765432100123456789abcdef"))
         let q = Dns.query("example.com", type: 1, id: 9)
-        let a = await d.resolve(q)
+        // The real resolvers over the test machine's line: asked again, as a
+        // system does, when none answers within a question's few seconds.
+        var a = await d.resolve(q)
+        for _ in 0..<2 where a == Dns.noRouteReply(q) { a = await d.resolve(q) }
         XCTAssertNotEqual(a, Dns.noRouteReply(q), "answered through the engine (\(standIn.targets))")
         XCTAssertEqual(Array(a.prefix(2)), Array(q.prefix(2)), "the answer to this question")
         let ips = Set(DohForwarder.routes().map { "\($0.ip):443" })

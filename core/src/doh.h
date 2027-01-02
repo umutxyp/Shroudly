@@ -44,6 +44,16 @@ int  doh_strict(void);
  * gives is taken (a known block page still is not). */
 int  doh_local_name(const char *name);
 
+/* A network that waits for the user to sign in (a hotel's, a dormitory's, an
+ * airport's Wi-Fi) answers nothing but its own sign-in page: encrypted DNS
+ * does not get out, and the page's address, often a private one, comes from
+ * that network's DNS alone. on: every name is taken for one only the local
+ * network knows (doh_local_name), or just those named, and the names under
+ * them (names: apart by spaces; the user's own server or nothing, where
+ * everything else must go on through it). Nothing looked up meanwhile is
+ * kept. The app says when (electron/portal.js), and when it is over. */
+void doh_portal(int on, const char *names);
+
 /* Encrypted DNS said lately that this name does not exist (NXDOMAIN). */
 int  doh_no_such_name(const char *name);
 

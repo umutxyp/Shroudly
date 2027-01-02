@@ -203,6 +203,22 @@
     <string name="lastResortOwnServer">Not used while your own server is set: that server carries every site.</string>
     <string name="lastResortReady">Sites nothing else opened go through the Tor network</string>
     <string name="lastResortStarting" formatted="false">Connecting to the Tor network for sites nothing else opens… {progress}%</string>
+    <string name="lineBadLine">Your modem is fine, but the provider\'s line is slow or losing data. Restart the modem; if that does not help, call your provider.</string>
+    <string name="lineBadModem">The trouble is between this device and the modem. Move closer to the modem or restart it.</string>
+    <string name="lineBadNet">Your internet line is slow or losing data right now.</string>
+    <string name="lineBadVoice">This network stops UDP, which voice calls and many games need. Sites work.</string>
+    <string name="lineBlocked">blocked here</string>
+    <string name="lineCheck">Check my connection</string>
+    <string name="lineCheckDesc">Finds where the trouble is: your Wi-Fi, your provider\'s line, voice calls or blocked sites. Takes about ten seconds.</string>
+    <string name="lineDown">does not open</string>
+    <string name="lineGood">Your connection is fine.</string>
+    <string name="lineHelped">blocked here, opens with Shroudly</string>
+    <string name="lineLost" formatted="false">{n}% lost</string>
+    <string name="lineModem">Modem</string>
+    <string name="lineNet">Internet</string>
+    <string name="lineNoAnswer">no answer</string>
+    <string name="lineOpen">opens</string>
+    <string name="lineVoice">Voice calls (UDP)</string>
     <string name="linkReleases">Release notes</string>
     <string name="linkSourceCode">Source code on GitHub</string>
     <string name="linkWebsite">Codeshare website</string>
@@ -247,6 +263,7 @@
     <string name="navStats">Stats</string>
     <string name="netMobile">Mobile data</string>
     <string name="netWired">Wired</string>
+    <string name="noInternetBody">This network has no internet right now. Shroudly carries on by itself when it is back.</string>
     <string name="noLogs">No log entries yet</string>
     <string name="notProtected">Not protected</string>
     <string name="noticeClose">Close</string>
@@ -322,7 +339,7 @@
     <string name="routeEditServer">Change in Settings</string>
     <string name="routeEverySite">Every site goes through it</string>
     <string name="routeListed">Only listed sites</string>
-    <string name="routeListedDesc">Only the sites below go through Shroudly; everything else connects directly and uses your provider’s DNS. Choose this if you want the smallest possible footprint.</string>
+    <string name="routeListedDesc">Only the sites below go through Shroudly; everything else connects directly and uses your provider\'s DNS. Choose this if you want the smallest possible footprint.</string>
     <string name="routeNotBlocked">Not blocked</string>
     <string name="routeNotSet">Not added</string>
     <string name="routeNotUsed">Not used while your own server is set</string>
@@ -390,6 +407,7 @@
     <string name="tabSharing">Server and sharing</string>
     <string name="tagline">Unseen. Unstoppable.</string>
     <string name="techniqueLabel">Technique</string>
+    <string name="test">Test</string>
     <string name="testing">Testing…</string>
     <string name="theme">Theme</string>
     <string name="themeDark">Dark</string>
@@ -430,7 +448,7 @@
     <string name="updChecking">Checking for updates…</string>
     <string name="updDownload">Download and install</string>
     <string name="updDownloading" formatted="false">Downloading version {version}… {percent}%</string>
-    <string name="updError">Couldn’t check for updates. Shroudly will try again later.</string>
+    <string name="updError">Couldn\'t check for updates. Shroudly will try again later.</string>
     <string name="updInstallFailed">The update could not be installed. Try again, or get it from the download page.</string>
     <string name="updLater">Later</string>
     <string name="updOpenDownload">Open download page</string>
@@ -441,7 +459,7 @@
     <string name="upload">Upload</string>
     <string name="uptime">Uptime</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">When a site stays shut, Shroudly now tells you why, if that is known: blocked in your country and since when, or down for everyone.\nIf the internet in your country is being cut, Shroudly tells you and suggests turning on Tor while it can still start.\nIf your phone keeps closing Shroudly to save battery, the app now shows how to stop that, on every brand.\nNotices and update boxes have a new look that matches the rest of the app.</string>
+    <string name="whatsNewAndroid">What opens a site is now remembered for each network: between home, work and mobile internet, sites open at once.\nCheck my connection (Settings): one press says whether the trouble is your Wi-Fi, your provider\'s line, voice calls or blocked sites.\nWhy something does not open is now told for apps like Telegram too, not only for websites.\nOn small phones, the text at the bottom of the Protection page no longer runs into the tab bar.\nYour own Tor bridges now have a switch: turn them off and Tor uses its usual ones, with nothing to delete.</string>
     <string name="whatsNewOk">Got it</string>
     <string name="whatsNewTitle">What\'s new in {version}</string>
     <string name="whyBlocked">{host} is blocked in your country.</string>

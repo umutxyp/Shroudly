@@ -152,6 +152,21 @@ t.ok(Tool.needsVersion(['components/x.js', 'electron/main.js', 'locales/tr.json'
     const g = new Q.QuickUpdate({ data, app: APP, key: KEY, log: (l, m) => said.push(m), want: () => want, get: async () => { throw new Error('asked'); } });
     g.start();
     t.ok(await g.look() === false && said.some((m) => /number 6 was taken back/.test(m)), 'and not fetched again, and the log says why');
+
+    // ── its download on a slow line: as long as something arrives (#209)
+    const main = fs.readFileSync(path.join(ROOT, 'electron', 'main.js'), 'utf8');
+    const net0 = main.indexOf('function netGet(');
+    const { EventEmitter } = require('events');
+    const answer = (send) => {
+      const net = { request: () => { const r = new EventEmitter(); r.abort = () => { r.off = true; }; r.end = () => setImmediate(() => { const res = new EventEmitter(); res.statusCode = 200; r.emit('response', res); send(res); }); return r; } };
+      return new Function('require', `${main.slice(net0, main.indexOf('\n}', net0) + 2)}\nreturn netGet;`)(() => ({ net }));
+    };
+    const drip = (n, ms) => (res) => { let i = 0; const k = setInterval(() => { if (i++ < n) res.emit('data', 'x'); else { clearInterval(k); res.emit('end'); } }, ms); };
+    t.ok(await answer(drip(12, 30))('u', { timeout: 5000, stallMs: 150 }) === 'x'.repeat(12), 'slow but never silent: it arrives, however long it takes');
+    const silent = await answer((res) => res.emit('data', 'x'))('u', { timeout: 5000, stallMs: 100 }).catch((e) => e.message);
+    const trickle = await answer(drip(1000, 20))('u', { timeout: 200, stallMs: 150 }).catch((e) => e.message);
+    t.ok(silent === 'the download stalled' && trickle === 'timed out', 'one that falls silent ends, and so does one without an end');
+    t.ok(/get: \(url, o\) => netGet\(url, \{ \.\.\.o, timeout: 30 \* 60 \* 1000, stallMs:/.test(main), 'quick updates are fetched that way');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   console.log(`quick-update: ${t.count} passed`);
   process.exit(0);

@@ -151,6 +151,19 @@ function productionModules() {
   for (const f of fs.readdirSync(path.join(ROOT, 'public'))) if (/^tray-(on|off)/.test(f)) fs.copyFileSync(path.join(ROOT, 'public', f), path.join(STAGE, f));
   copy(path.join(ROOT, 'logos'), path.join(STAGE, 'logos'));
 
+  // macOS: what its own "find devices on your local network" question says,
+  // in the system's language (tauri/Info.plist has the English).
+  if (PLATFORM === 'darwin') {
+    const LPROJ = { zh: 'zh-Hans', pt: 'pt-BR' };
+    for (const f of fs.readdirSync(path.join(ROOT, 'locales')).filter((n) => n.endsWith('.json'))) {
+      const code = f.slice(0, -5);
+      const dir = path.join(STAGE, `${LPROJ[code] || code}.lproj`);
+      fs.mkdirSync(dir, { recursive: true });
+      const says = JSON.parse(fs.readFileSync(path.join(ROOT, 'locales', f), 'utf8')).macLocalNetworkUsage;
+      fs.writeFileSync(path.join(dir, 'InfoPlist.strings'), `"NSLocalNetworkUsageDescription" = ${JSON.stringify(says)};\n`);
+    }
+  }
+
   const node = await nodeBinary();
   fs.mkdirSync(path.join(STAGE, 'node'), { recursive: true });
   const nodeOut = path.join(STAGE, 'node', NODE_NAME);

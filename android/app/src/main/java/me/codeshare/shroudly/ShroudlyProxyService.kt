@@ -79,6 +79,8 @@ class ShroudlyProxyService : Service() {
     // What worked per site, shared with the VPN mode (the same "engine" prefs).
     private lateinit var learned: Learned
     private lateinit var learnedRaw: Learned
+    // What opened sites on each network (NetLearned).
+    private var netTechniques: NetTechniques? = null
     private val told = HashSet<String>()
     private val adblockCheck = java.util.concurrent.atomic.AtomicReference<java.util.concurrent.CompletableFuture<EngineEvent.AdblockCheck>?>(null)
     private val adblockFetching = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -212,6 +214,7 @@ class ShroudlyProxyService : Service() {
             val prefs = getSharedPreferences("engine", Context.MODE_PRIVATE)
             learned = Learned(Saver.shared.get(prefs, "learned"))
             learnedRaw = Learned(Saver.shared.get(prefs, "learnedRaw"), ShroudlyVpnService.LEARNED_RAW_MAX)
+            netTechniques = NetTechniques(this)
             synchronized(told) { told.clear() }
             workedToday = false
             val d = DohForwarder(::log, prefs.getString("dohRoute", null), awake = { screenOn() }) { id -> prefs.edit().putString("dohRoute", id).apply() }
@@ -297,10 +300,12 @@ class ShroudlyProxyService : Service() {
                 val now = System.currentTimeMillis()
                 // What a server cannot take first: a technique of that kind is then not restored for it.
                 val cmds = Avoids.commands(Saver.shared.get(getSharedPreferences("engine", Context.MODE_PRIVATE), Avoids.KEY), now) +
-                    synchronized(learnedRaw) { learnedRaw.commands(now) } + synchronized(learned) { learned.commands(now) }
+                    synchronized(learnedRaw) { learnedRaw.commands(now) } + synchronized(learned) { learned.commands(now) } +
+                    // This network's own last: a later LEARN of a name replaces the earlier one.
+                    (netTechniques?.on(try { getSystemService(ConnectivityManager::class.java).activeNetwork } catch (_: Exception) { null }) ?: emptyList())
                 if (cmds.isNotEmpty()) {
                     engine?.send(cmds.joinToString("\n"))
-                    log("Techniques remembered for ${cmds.count { it.startsWith("LEARN") }} sites restored")
+                    log("Techniques remembered for ${cmds.filter { it.startsWith("LEARN") }.distinctBy { it.split(' ')[1] }.size} sites restored")
                 }
                 Conns.commands(this).takeIf { it.isNotEmpty() }?.let { engine?.send(it.joinToString("\n")); log(Conns.summary(this)) }
                 // A session that has been up a while has earned a fresh restart budget.
@@ -316,7 +321,7 @@ class ShroudlyProxyService : Service() {
             is EngineEvent.Refused -> if (ev.host.isNotEmpty()) {
                 val now = System.currentTimeMillis()
                 val prefs = getSharedPreferences("engine", Context.MODE_PRIVATE)
-                if (ev.next.isNotEmpty()) synchronized(learned) { learned.remember(ev.host, ev.next, now); Saver.shared.put(prefs, "learned", learned.encode()) }
+                if (ev.next.isNotEmpty()) synchronized(learned) { learned.remember(ev.host, ev.next, now); Saver.shared.put(prefs, "learned", learned.encode()); netTechniques?.remember(ev.host, ev.next) }
                 if (ev.avoid > 0) Saver.shared.put(prefs, Avoids.KEY, Avoids.remember(Saver.shared.get(prefs, Avoids.KEY), ev.host, ev.avoid, now))
                 ShroudlyVpnService.logSite("${ev.host}: the app refused the certificate the server sent after ${ev.strategy}; the next connection uses ${ev.next.ifEmpty { "no technique" }} instead")
             }
@@ -324,6 +329,7 @@ class ShroudlyProxyService : Service() {
             is EngineEvent.Kept -> if (ev.host.isNotEmpty() && !ev.strategy.startsWith("raw-")) synchronized(learned) {
                 learned.remember(ev.host, ev.strategy, System.currentTimeMillis())
                 Saver.shared.put(getSharedPreferences("engine", Context.MODE_PRIVATE), "learned", learned.encode())
+                netTechniques?.remember(ev.host, ev.strategy)
             }
             is EngineEvent.UdpFull -> log(ev.line)
             is EngineEvent.UdpMute -> ShroudlyVpnService.logSite(ev.line)
@@ -384,6 +390,7 @@ class ShroudlyProxyService : Service() {
                     store.remember(ev.host, ev.strategy, System.currentTimeMillis())
                     Saver.shared.put(getSharedPreferences("engine", Context.MODE_PRIVATE), if (raw) "learnedRaw" else "learned", store.encode())
                 }
+                if (!raw) netTechniques?.remember(ev.host, ev.strategy)
                 if (first) ShroudlyVpnService.logSite("${ev.host}: blocked here, opened with ${ev.strategy} (${ev.attempts} tries, ${ev.family}${ev.took})")
             }
             "blocked" -> if (first) ShroudlyVpnService.logSite(when {
@@ -647,6 +654,8 @@ class ShroudlyProxyService : Service() {
         doh?.networkChanged()
         // The technique that opened sites on the old network is not tried first on this one (engine.c, net_best).
         engine?.send("NET-CHANGED")
+        // ...and what opened them when the phone was on this one before is.
+        netTechniques?.on(now)?.takeIf { it.isNotEmpty() }?.let { engine?.send(it.joinToString("\n")); log("Techniques remembered for ${it.size} sites restored") }
         if (!keptGone && old != null && !Handover.endsOld(Handover.look(cm, old), Handover.look(cm, now))) {
             kept += old
             log("The network before (${Net.describe(cm, old)}) still works: apps' connections over it are kept until it goes")
