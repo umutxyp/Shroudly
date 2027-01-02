@@ -13,11 +13,12 @@
  * whole file and looks a name up on the device: which site somebody tried,
  * and where they are, is asked of nobody and leaves no trace.
  *
- *   node scripts/watch/watch.js --out <dir> [--news]
+ *   node scripts/watch/watch.js --out <dir> [--news | --news-daily]
  *
  * <dir> holds the site-list branch's files as they are. --news: ask Exa too
  * (EXA_API_KEY; about a third of a dollar a run, never more than EXA_BUDGET,
- * 1 by default) and rebuild the site list with what it found. Without it only
+ * 1 by default) and rebuild the site list with what it found. --news-daily:
+ * the same once a day has passed since the last time. Without it only
  * the status pages and IODA are asked, which cost nothing.
  *
  * A source that does not answer leaves what it said last time; what it said
@@ -41,6 +42,7 @@ const IODA = 'https://api.ioda.inetintel.cc.gatech.edu/v2/outages/events';
 // A block from the news is asked about again after ASK without a word of it,
 // every ASK_EVERY, and goes when it is lifted or nobody has known for KEEP.news.
 const ASK = 60 * DAY; const ASK_EVERY = 14 * DAY;
+const NEWS_EVERY = 23 * HOUR;
 const KEEP = { measured: 45 * DAY, news: 180 * DAY, down: 3 * HOUR, disrupted: 2 * DAY };
 const AGENT = 'shroudly-watch (+https://github.com/umutxyp/Shroudly)';
 // Our own server's front door turns away any client whose name holds a link.
@@ -95,11 +97,16 @@ function stale(had, now, most = 20) {
   return l.sort((a, b) => b.quiet - a.quiet).slice(0, most).map(({ cc, c, domain }) => ({ cc, c, domain }));
 }
 
-/* news.json with this run's answers in: { v, seen, cc: { tr: { d: { since, last, asked? } } }, net: { ir: { level, at } } }.
+/* Is the news to be read again? GitHub starts its timed jobs hours late or
+ * not at all (2026-12: the Monday list 7 to 16 hours late, 2 of 14 hourly
+ * watches ran), so an hour of the day says nothing; the last reading does. */
+const newsDue = (news, now) => !(now.getTime() - Date.parse(isObj(news) ? news.at : '') < NEWS_EVERY);
+
+/* news.json with this run's answers in: { v, at, seen, cc: { tr: { d: { since, last, asked? } } }, net: { ir: { level, at } } }.
  * What is lifted, or of a kind that is not listed, goes at once. */
 function mergeNews(had, answers, now, seen, checked = {}) {
   const iso = now.toISOString();
-  const out = { v: 1, seen, cc: {}, net: {} };
+  const out = { v: 1, at: iso, seen, cc: {}, net: {} };
   for (const [cc, names] of Object.entries((isObj(had) && had.v === 1 && had.cc) || {})) {
     for (const [d, e] of Object.entries(names)) if (U.isHostname(d) && now.getTime() - Date.parse(e && e.last) < KEEP.news) (out.cc[cc] = out.cc[cc] || {})[d] = { since: e.since, last: e.last, ...(e.asked ? { asked: e.asked } : {}) };
   }
@@ -209,17 +216,41 @@ async function main() {
   let news = readJson(file('news.json'));
   const before = readJson(file('now.json'));
 
-  if (process.argv.includes('--news')) {
-    const key = process.env.EXA_API_KEY;
+  const key = process.env.EXA_API_KEY;
+  let p = null;
+  if (process.argv.includes('--news') || (process.argv.includes('--news-daily') && newsDue(news, now))) {
     if (!key) throw new Error('EXA_API_KEY is not set');
     let live = null;
     try { live = (await getJson(LIVE, fetch, OWN_AGENT)).countries; } catch (e) { console.log(`live total: ${e.message}; the countries of before`); }
-    const p = pick(live, news && news.seen, now);
+    p = pick(live, news && news.seen, now);
+  }
+
+  // Measured first: the news of a whole country's internet is only asked for
+  // where something was.
+  const cut = {}; const held = {};
+  const q = (cc) => `${IODA}?entityType=country&entityCode=${cc.toUpperCase()}&from=${Math.floor(now.getTime() / 1000) - 2 * 86400}&until=${Math.floor(now.getTime() / 1000)}`;
+  const watched = [...new Set([...COUNTRIES.always, ...Object.keys((p && p.seen) || (news && news.seen) || {})])];
+  for (let i = 0; i < watched.length; i += 4) {
+    await Promise.all(watched.slice(i, i + 4).map(async (cc) => {
+      try { const j = await getJson(q(cc)); cut[cc] = isCut(j, now); held[cc] = isHeld(j, now); } catch (e) {
+        console.log(`ioda ${cc}: ${e.message}`);
+        const h = before && before.net && before.net[cc];
+        held[cc] = !!h;   // no answer: as it was
+        if (h && h.level === 'cut') cut[cc] = { since: h.since };
+      }
+    }));
+  }
+
+  if (p) {
     console.log(`countries: ${p.list.map((x) => x.cc).join(' ')}`);
-    const { answers, checked } = await News.read(p.list, { key, now, refuse: refuser(), old: stale(news, now), budget: Number(process.env.EXA_BUDGET) || 1 });
-    if (Object.values(answers).every((a) => a === null)) throw new Error('the search answered for no country; nothing changed');
-    news = mergeNews(news, answers, now, p.seen, checked);
-    put('news.json', news);
+    const had = news;
+    const { answers, checked } = await News.read(p.list, { key, now, refuse: refuser(), held, old: stale(news, now), budget: Number(process.env.EXA_BUDGET) || 1 });
+    if (Object.values(answers).some((a) => a !== null)) news = mergeNews(news, answers, now, p.seen, checked);
+    // By the timer: what is down and cut off is told all the same, and the
+    // news asked for again at the next run.
+    else if (process.argv.includes('--news-daily')) console.log('::warning::The search answered for no country; the news of before stays');
+    else throw new Error('the search answered for no country; nothing changed');
+    if (news !== had) put('news.json', news);
     // The same list with the news' names in; the measured part stays as it is.
     const sites = readJson(file('sites.json'));
     const r = U.build({ now, state: readJson(file('state.json')), previous: sites && sites.domains, categories: new Map(), ooni: {}, news: U.newsNames(news, now) });
@@ -234,19 +265,6 @@ async function main() {
     if (f) down.push({ ...f, since: f.since || (had && had.since) || now.toISOString() });
     else if (f === null && had && now.getTime() - Date.parse(before.generated) < KEEP.down) down.push(had);
   }));
-  const cut = {}; const held = {};
-  const q = (cc) => `${IODA}?entityType=country&entityCode=${cc.toUpperCase()}&from=${Math.floor(now.getTime() / 1000) - 2 * 86400}&until=${Math.floor(now.getTime() / 1000)}`;
-  const watched = [...new Set([...COUNTRIES.always, ...Object.keys((news && news.seen) || {})])];
-  for (let i = 0; i < watched.length; i += 4) {
-    await Promise.all(watched.slice(i, i + 4).map(async (cc) => {
-      try { const j = await getJson(q(cc)); cut[cc] = isCut(j, now); held[cc] = isHeld(j, now); } catch (e) {
-        console.log(`ioda ${cc}: ${e.message}`);
-        const h = before && before.net && before.net[cc];
-        held[cc] = !!h;   // no answer: as it was
-        if (h && h.level === 'cut') cut[cc] = { since: h.since };
-      }
-    }));
-  }
   const next = compose({ now, measured: readJson(file('measured.json')), news, down, cut, held });
   // The same as before but for its date: written again only once a day, so the
   // branch does not grow by a commit an hour that says nothing. With a service
@@ -261,4 +279,4 @@ async function main() {
 
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exit(1); });
 
-module.exports = { pick, refuser, stale, mergeNews, fault, isCut, isHeld, compose, KEEP };
+module.exports = { pick, refuser, stale, newsDue, mergeNews, fault, isCut, isHeld, compose, KEEP };

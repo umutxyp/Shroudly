@@ -125,6 +125,16 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const days = W.compose({ now, measured: null, news: { v: 1, cc: { tr: { 'discord.com': { since: '2024-10-09', last: now.toISOString() }, 'discord.gg': { since: '2025-01-01', last: now.toISOString() } } } }, down: [], cut: {} }).since.tr;
   t.ok(days['discord.gg'] === '2024-10-09' && days['discord.com'] === '2024-10-09' && days['discordapp.com'] === '2024-10-09', 'the day of a block is told by any of the service\'s addresses');
 
+  // ── the news once a day, by its last reading: GitHub's timer is late
+  const at = (h) => ({ v: 1, at: new Date(now - h * 3600000).toISOString() });
+  t.ok(W.newsDue(null, now) && W.newsDue({ v: 1 }, now) && W.newsDue(at(24), now) && !W.newsDue(at(2), now) && !W.newsDue(W.mergeNews(null, {}, now, {}), now), 'the news is read again a day after the last time, whenever the job runs');
+  {
+    const asked = []; const q = async (u, o) => { asked.push(JSON.parse(o.body).query); return { ok: true, json: async () => ans(two, [], 'disrupted') }; };
+    const list = [{ cc: 'ae', c: W_COUNTRIES.names.ae || { en: 'UAE', lang: [] } }];
+    const r = await N.read(list, { key: 'k', now, refuse, held: { ae: false }, fetchFn: q, log: () => {}, wait: 1 });
+    t.ok(r.answers.ae.internet === 'normal' && !asked.some((x) => /shutdown/.test(x)), 'nothing measured in a country: its internet is not asked about');
+  }
+
   // ── which countries, and the money
   const p = W.pick({ TR: 1179, DE: 4, VN: 7, XX: 1 }, { jo: '2026-12-20', eg: '2026-10-01' }, now);
   t.ok(same(p.list.slice(0, 3).map((x) => x.cc), ['tr', 'ir', 'ru']) && p.seen.vn && p.seen.jo && !p.seen.eg && !p.seen.de, 'countries people use Shroudly in, the first three always');
