@@ -34,7 +34,7 @@ const SCHEMA = {
           domain: { type: 'string', description: 'The main address of the blocked service exactly as a page writes it, such as example.com. Empty when no page writes it.' },
           since: { type: 'string', description: 'The day it was blocked, YYYY-MM-DD, or empty.' },
           lifted: { type: 'boolean', description: 'True when the pages say the block has ended.' },
-          kind: { type: 'string', enum: ['gambling', 'adult', 'piracy', 'other'], description: 'gambling: betting or a casino, a mirror or bonus page of one too. adult: pornography. piracy: films, series, music, games or software given away without a licence. Otherwise other.' },
+          kind: { type: 'string', enum: ['gambling', 'adult', 'piracy', 'other'], description: 'What the site itself is for the people who open it, never the reason given for its block: a music service or a film guide blocked "for illegal betting" is other. gambling: a betting site or a casino, a mirror or bonus page of one too. adult: pornography. piracy: a site that gives away films, series, music, games or software without a licence. Otherwise other.' },
         },
       },
     },
@@ -75,9 +75,14 @@ const textOf = (r) => `${r.title || ''}\n${(Array.isArray(r.highlights) ? r.high
 
 /*
  * The blocks that hold, [{ domain, since }], and the ones that are over,
- * lifted: [domain]. Both by the same rule: two publishers' own text. barred:
- * what one answer calls gambling, adult or piracy, which the site list leaves
- * out (policy.json goes by OONI's categories; a name from the news has none).
+ * lifted: [domain]. Both by the same rule: two publishers' own text.
+ * Gambling, adult and piracy are left out of the site list (policy.json goes
+ * by OONI's categories; a name from the news has none, so the answers say the
+ * kind). One answer that says so keeps a new name out; a name already listed
+ * goes only when two answers say so and none says otherwise (barred), and
+ * stays as it is when they do not agree (unsure): Turkey blocks sites "for
+ * illegal betting", and on 2027-01-02 Audiomack, a music service, and
+ * JustWatch, a film guide, were taken for betting sites and left the list.
  *   answers   Exa's answers for one country ({ results, output })
  *   refuse    (domain) => why it may not be listed, or null (policy, shared
  *             infrastructure, a whole registry)
@@ -93,22 +98,25 @@ function verify(answers, { now, refuse, atLeast = 2 }) {
     for (const b of (c && Array.isArray(c.blocks) ? c.blocks : [])) {
       const d = U.normHost(String((b && b.domain) || '').replace(/^https?:\/\//i, '').split(/[/?#:]/)[0]);
       if (!d) continue;
-      const had = said.get(d) || { lifted: false, since: '', kind: '' };
+      const had = said.get(d) || { lifted: false, since: '', kind: '', bad: 0, other: 0 };
       const since = /^\d{4}-\d{2}-\d{2}$/.test(b.since) && Date.parse(b.since) <= now.getTime() ? b.since : '';
       // The earliest day named; lifted once is lifted: not listed from news.
-      said.set(d, { lifted: had.lifted || b.lifted === true, kind: had.kind || (['gambling', 'adult', 'piracy'].includes(b.kind) ? b.kind : ''), since: [had.since, since].filter(Boolean).sort()[0] || '' });
+      const bad = ['gambling', 'adult', 'piracy'].includes(b.kind);
+      said.set(d, { lifted: had.lifted || b.lifted === true, kind: had.kind || (bad ? b.kind : ''), bad: had.bad + (bad ? 1 : 0), other: had.other + (bad ? 0 : 1), since: [had.since, since].filter(Boolean).sort()[0] || '' });
     }
   }
-  const out = []; const dropped = []; const lifted = []; const barred = [];
+  const out = []; const dropped = []; const lifted = []; const barred = []; const unsure = [];
   for (const [domain, b] of said) {
     const why = !U.isHostname(domain) ? 'not a name' : refuse(domain) || b.kind;
-    if (b.kind && U.isHostname(domain)) barred.push(domain);
+    const gone = b.bad > 1 && !b.other;
+    if (gone && U.isHostname(domain)) barred.push(domain);
     const by = new Set([...pages.values()].filter((p) => p.by !== site(domain) && names(p.text, domain)).map((p) => p.by));
+    if (b.kind && !gone && why === b.kind && by.size >= atLeast && !b.lifted) unsure.push(domain);
     if (why || by.size < atLeast) dropped.push({ domain, why: why || `${by.size} publisher(s)` });
     else if (b.lifted) lifted.push(domain);
     else out.push({ domain, since: b.since || now.toISOString().slice(0, 10), by: [...by].sort() });
   }
-  return { blocks: out.sort((a, b) => a.domain.localeCompare(b.domain)), lifted: lifted.sort(), barred: barred.sort(), dropped };
+  return { blocks: out.sort((a, b) => a.domain.localeCompare(b.domain)), lifted: lifted.sort(), barred: barred.sort(), unsure: unsure.sort(), dropped };
 }
 
 /* One address listed from the news long ago, that no page has named since:
@@ -246,7 +254,7 @@ async function read(list, { key, now, refuse, held = null, old = [], budget = 1,
   for (const { cc } of list) {
     if (!got[cc].length) { out[cc] = null; continue; }
     const v = verify(got[cc], { now, refuse });
-    out[cc] = { blocks: v.blocks, lifted: v.lifted, barred: v.barred, internet: net[cc] };
+    out[cc] = { blocks: v.blocks, lifted: v.lifted, barred: v.barred, unsure: v.unsure, internet: net[cc] };
     for (const b of v.blocks) log(`news ${cc}: ${b.domain} since ${b.since} (${b.by.join(', ')})`);
     if (v.lifted.length) log(`news ${cc}: no longer blocked: ${v.lifted.join(', ')}`);
     if (v.dropped.length) log(`news ${cc}: left out ${v.dropped.slice(0, 20).map((d) => `${d.domain} (${d.why})`).join(', ')}`);
