@@ -123,7 +123,9 @@ class SettingsActivity : Activity() {
                 if (on == TorRoute.ownBridgesOn(this@SettingsActivity)) return@setOnCheckedChangeListener
                 getSharedPreferences("settings", MODE_PRIVATE).edit().apply { if (on) remove("torOwnBridgesOff") else putBoolean("torOwnBridgesOff", true) }.apply()
                 ShroudlyVpnService.log(if (on) "Tor: your own bridges turned on, tried first" else "Tor: your own bridges turned off (they stay saved); Tor's usual ones are used")
-                TorRoute.shared(this@SettingsActivity).ownSwitched()
+                // Starting Tor again writes its files: not on the screen's thread.
+                val tor = TorRoute.shared(this@SettingsActivity)
+                Thread({ tor.ownSwitched() }, "tor-own").apply { isDaemon = true }.start()
             }
         }
     }
