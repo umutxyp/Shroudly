@@ -203,6 +203,22 @@
     <string name="lastResortOwnServer">Не используется, пока задан ваш собственный сервер: через него идут все сайты.</string>
     <string name="lastResortReady">Сайты, которые не открылись иначе, идут через сеть Tor</string>
     <string name="lastResortStarting" formatted="false">Подключение к сети Tor для сайтов, которые не открылись иначе… {progress}%</string>
+    <string name="lineBadLine">Роутер в порядке, но линия провайдера медленная или теряет данные. Перезагрузите роутер; если не поможет, позвоните провайдеру.</string>
+    <string name="lineBadModem">Проблема между этим устройством и роутером. Подойдите ближе к роутеру или перезагрузите его.</string>
+    <string name="lineBadNet">Сейчас ваша линия интернета медленная или теряет данные.</string>
+    <string name="lineBadVoice">Эта сеть блокирует UDP, который нужен голосовым звонкам и многим играм. Сайты работают.</string>
+    <string name="lineBlocked">здесь заблокирован</string>
+    <string name="lineCheck">Проверить моё подключение</string>
+    <string name="lineCheckDesc">Находит, где проблема: в Wi-Fi, на линии провайдера, в голосовых звонках или в заблокированных сайтах. Занимает около десяти секунд.</string>
+    <string name="lineDown">не открывается</string>
+    <string name="lineGood">С подключением всё в порядке.</string>
+    <string name="lineHelped">здесь заблокирован, с Shroudly открывается</string>
+    <string name="lineLost" formatted="false">потеряно {n}%</string>
+    <string name="lineModem">Роутер</string>
+    <string name="lineNet">Интернет</string>
+    <string name="lineNoAnswer">нет ответа</string>
+    <string name="lineOpen">открывается</string>
+    <string name="lineVoice">Голосовые звонки (UDP)</string>
     <string name="linkReleases">Примечания к выпуску</string>
     <string name="linkSourceCode">Исходный код на GitHub</string>
     <string name="linkWebsite">Сайт Codeshare</string>
@@ -247,6 +263,7 @@
     <string name="navStats">Статистика</string>
     <string name="netMobile">Мобильные данные</string>
     <string name="netWired">Кабель</string>
+    <string name="noInternetBody">В этой сети сейчас нет интернета. Когда он вернётся, Shroudly продолжит сам.</string>
     <string name="noLogs">Записей в журнале пока нет</string>
     <string name="notProtected">Не защищено</string>
     <string name="noticeClose">Закрыть</string>
@@ -332,7 +349,7 @@
     <string name="routeOwnServer">Свой сервер</string>
     <string name="routeServer">Сервер</string>
     <string name="routeStep">Шаг {n}</string>
-    <string name="routeTechnique">Напрямую · техникой</string>
+    <string name="routeTechnique">Напрямую · с обходом</string>
     <string name="routeTechniqueNamed">Напрямую · {technique}</string>
     <string name="routeTor">Через Tor</string>
     <string name="routeTorSettings">Настройки Tor</string>
@@ -390,6 +407,7 @@
     <string name="tabSharing">Сервер и общий доступ</string>
     <string name="tagline">Невидимый. Неудержимый.</string>
     <string name="techniqueLabel">Техника</string>
+    <string name="test">Проверить</string>
     <string name="testing">Проверка…</string>
     <string name="theme">Тема</string>
     <string name="themeDark">Тёмная</string>
@@ -441,7 +459,7 @@
     <string name="upload">Выгрузка</string>
     <string name="uptime">Время работы</string>
     <string name="versionLabel">Версия {version}</string>
-    <string name="whatsNewAndroid">Почему что-то не открывается, теперь говорится и для приложений вроде Telegram, а не только для сайтов.\nНа маленьких телефонах текст внизу страницы «Защита» больше не заходит на панель вкладок.\nУ своих мостов Tor появился переключатель: выключите их, и Tor возьмёт обычные, удалять ничего не нужно.</string>
+    <string name="whatsNewAndroid">То, что открывает сайт, теперь запоминается для каждой сети: при переходе между домом, работой и мобильным интернетом сайты открываются сразу.\n«Проверить моё подключение» (Настройки): одно нажатие, и видно, в чём дело: в Wi-Fi, линии провайдера, звонках или заблокированных сайтах.\nПочему что-то не открывается, теперь говорится и для приложений вроде Telegram, а не только для сайтов.\nНа маленьких телефонах текст внизу страницы «Защита» больше не заходит на панель вкладок.\nУ своих мостов Tor появился переключатель: выключите их, и Tor возьмёт обычные, удалять ничего не нужно.</string>
     <string name="whatsNewOk">Понятно</string>
     <string name="whatsNewTitle">Что нового в {version}</string>
     <string name="whyBlocked">{host} заблокирован в вашей стране.</string>

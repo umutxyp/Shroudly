@@ -71,13 +71,19 @@ function parseMac(text, ip) {
   return /^(00:){5}00$|^(ff:){5}ff$/.test(mac) ? '' : mac;
 }
 
+/* The way out of this network: { ip ('' when it leads straight to the
+ * adapter), dev }, or null without one. */
+async function gatewayNow({ platform = process.platform, exec = run, env = process.env } = {}) {
+  if (platform === 'win32') return parseGateway(platform, await exec(`${env.SystemRoot || env.windir || 'C:\\Windows'}\\System32\\route.exe`, ['-4', 'print', '0.0.0.0']));
+  if (platform === 'darwin') return parseGateway(platform, await exec('/sbin/route', ['-n', 'get', 'default']));
+  for (const ip of ['/sbin/ip', '/usr/sbin/ip', '/bin/ip']) { const gw = parseGateway(platform, await exec(ip, ['-4', 'route', 'show', 'default'])); if (gw) return gw; }
+  return null;
+}
+
 /* What this network is told by, as text, or '' with no network. */
 async function networkMark({ platform = process.platform, exec = run, env = process.env } = {}) {
   const sys = `${env.SystemRoot || env.windir || 'C:\\Windows'}\\System32\\`;
-  let gw = null;
-  if (platform === 'win32') gw = parseGateway(platform, await exec(`${sys}route.exe`, ['-4', 'print', '0.0.0.0']));
-  else if (platform === 'darwin') gw = parseGateway(platform, await exec('/sbin/route', ['-n', 'get', 'default']));
-  else for (const ip of ['/sbin/ip', '/usr/sbin/ip', '/bin/ip']) { gw = parseGateway(platform, await exec(ip, ['-4', 'route', 'show', 'default'])); if (gw) break; }
+  const gw = await gatewayNow({ platform, exec, env });
   if (!gw) return '';
   if (!gw.ip) return `on ${gw.dev}`;
   let mac = '';
@@ -155,4 +161,4 @@ class NetMemory {
 }
 const now30 = (t) => t - TTL_MS;
 
-module.exports = { NetMemory, networkMark, parseGateway, parseMac, KEY, NETWORKS_MAX, SITES_MAX };
+module.exports = { NetMemory, networkMark, gatewayNow, parseGateway, parseMac, KEY, NETWORKS_MAX, SITES_MAX };

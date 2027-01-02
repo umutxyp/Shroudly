@@ -154,6 +154,9 @@ sh "$(dirname "$0")/ci-helper-test.sh" "$APP/shroudly" --no-sandbox
 
 # Removed: nothing of the kept permission stays (scripts/linux/after-remove.tpl).
 if [ -z "${SHROUDLY_PKG_INSTALLED:-}" ] && [ -d "$KEPT" ]; then
+  # As "Consoles and TVs" leaves it while on (electron/home-setup.js).
+  HOMECONF=/etc/sysctl.d/90-shroudly-home-devices.conf
+  mkdir -p /etc/sysctl.d && printf '# was 1024\nnet.ipv4.ip_unprivileged_port_start = 53\n' > "$HOMECONF"
   case "$PKG" in
     *.deb)    DEBIAN_FRONTEND=noninteractive apt-get remove -y "$(dpkg -S "$APP/shroudly" | cut -d: -f1)" >/dev/null ;;
     *.rpm)    if command -v zypper >/dev/null; then zypper --non-interactive rm "$(rpm -qf "$APP/shroudly")" >/dev/null; else dnf remove -y "$(rpm -qf "$APP/shroudly")" >/dev/null; fi ;;
@@ -162,6 +165,7 @@ if [ -z "${SHROUDLY_PKG_INSTALLED:-}" ] && [ -d "$KEPT" ]; then
   [ ! -e "$APP/shroudly" ] || fail "the package was not removed"
   [ ! -e "$KEPT" ] || fail "removed, yet $KEPT stays"
   ls /etc/polkit-1/rules.d/49-shroudly-advanced-* /etc/polkit-1/localauthority/50-local.d/shroudly-advanced-* 2>/dev/null && fail "removed, yet a polkit rule of Shroudly's stays"
+  [ ! -e "$HOMECONF" ] || fail "removed, yet $HOMECONF stays"
   echo "ok  removed: the kept permission went with it"
 fi
 

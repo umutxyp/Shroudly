@@ -37,5 +37,15 @@ case "$1" in
       /etc/polkit-1/localauthority/50-local.d/shroudly-advanced-*.pkla \
       /usr/share/polkit-1/actions/me.codeshare.shroudly.advanced-kept.policy
     rm -rf /var/lib/shroudly-advanced /run/shroudly-advanced
+    # "Consoles and TVs" (electron/home-setup.js, LINUX_UNDO): the ports it
+    # opened, and who may listen on them, as they were before.
+    home=/etc/sysctl.d/90-shroudly-home-devices.conf
+    if [ -f "$home" ]; then
+      for p in $(sed -n "s/^# firewalld //p" "$home"); do firewall-cmd -q --permanent --remove-port="$p" || true; firewall-cmd -q --remove-port="$p" || true; done 2>/dev/null
+      for p in $(sed -n "s/^# ufw //p" "$home"); do ufw delete allow "$p" >/dev/null 2>&1 || true; done
+      was=$(sed -n "s/^# was \([0-9][0-9]*\)$/\1/p" "$home")
+      rm -f "$home"
+      sysctl -q -w "net.ipv4.ip_unprivileged_port_start=${was:-1024}" >/dev/null 2>&1 || true
+    fi
     ;;
 esac

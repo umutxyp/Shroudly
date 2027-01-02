@@ -14,7 +14,7 @@ if (process.argv.some((a) => typeof a === 'string' && a.startsWith('--open-link=
   return;
 }
 
-const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, nativeTheme, shell, Notification, powerMonitor, dialog, session, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, Tray, Menu, nativeImage, nativeTheme, shell, Notification, powerMonitor, powerSaveBlocker, dialog, session, clipboard } = require('electron');
 const path = require('path');
 const url = require('url');
 const fs = require('fs');
@@ -26,6 +26,10 @@ const EngineManager = require('./engine-manager');
 const CustomDnsLib = require('./custom-dns');
 const OwnServer = require('./own-server');
 const { Share } = require('./share');
+const { HomeDevices } = require('./home-devices');
+const HomeSetup = require('./home-setup');
+const LineCheck = require('./line-check');
+const { gatewayNow } = require('./net-memory');
 const Snowflake = require('./snowflake');
 const WhatsNew = require('./whats-new');
 const HelperServer = require('./helper-server');
@@ -242,6 +246,9 @@ let siteList = null;
 let siteWhy = null;
 // "Share my connection" (share.js).
 let share = null;
+// Consoles and TVs through this computer (home-devices.js).
+let homeDevices = null;
+let homeAwake = null;
 let snowflake = null;
 
 const isDev = !app.isPackaged;
@@ -2077,6 +2084,30 @@ app.whenReady().then(async () => {
     ...(process.env.SHROUDLY_E2E === '1' ? { bindHost: '127.0.0.1', lan: () => ['127.0.0.1'], own: () => [], upnp: { map: async () => ({ ok: false, why: 'not asked in tests' }), unmap: async () => {} } } : {}),
   });
   if (store.get('shareOn') === true) share.start().catch((e) => addLog('warning', `Sharing this connection could not start: ${e.message}`));
+  // Consoles and TVs (home-devices.js): this computer answers the devices at
+  // home that cannot run Shroudly. On again at start when it was left on.
+  const live = () => (engine && engine.isActive() ? engine : null);
+  homeDevices = new HomeDevices({
+    log: addLog, socksPort: () => (live() ? engine.port : null), connect: DiscordRelay.socksConnect,
+    resolve: (q) => (live() && engine.doh && engine.dohPort ? engine.doh.resolve(q) : null),
+    sites: () => (engine ? engine._settings().siteList : []),
+    // Straight to the addresses the device has just been given, and through
+    // Shroudly: what the network's own DNS says of the name is no matter.
+    blocked: async (host, addrs) => {
+      const r = await BlockCheck.check(host, { socksPort: live() ? engine.port : null, connect: DiscordRelay.socksConnect, resolve: async () => addrs });
+      return r.unknown ? null : r.blocked;
+    },
+    prepare: ({ ask }) => HomeSetup.prepare({ ask, log: addLog }),
+    busy: (on) => {
+      if (homeAwake !== null) { powerSaveBlocker.stop(homeAwake); homeAwake = null; }
+      if (on) homeAwake = powerSaveBlocker.start('prevent-app-suspension');
+    },
+    onChange: () => toWindow('dpi:home-devices', homeDevices ? homeDevices.status() : null),
+    // The end-to-end test: on this computer only, on ports anyone may use,
+    // and the system asked nothing.
+    ...(process.env.SHROUDLY_E2E === '1' ? { bind: '127.0.0.1', ports: { dns: 20053, tls: 20443, http: 20080 }, prepare: async () => 'ok', home: async () => ({ address: '127.0.0.1', netmask: '255.0.0.0' }), allow: () => true, busy: () => {} } : {}),
+  });
+  if (store.get('homeDevicesOn') === true) homeDevices.start().catch((e) => addLog('warning', `Consoles and TVs: could not start (${e.message})`));
   // "Help people in censored countries" (snowflake.js): a Snowflake proxy for
   // Tor, on again at start when the user left it on.
   let snowflakeTest = null;
@@ -2122,7 +2153,7 @@ app.whenReady().then(async () => {
   createAutopilot();
   createStoreApps();
   // The end-to-end tests look inside (tests/e2e): never in a normal run.
-  if (process.env.SHROUDLY_E2E === '1') global.shroudlyE2E = { engine, appProxy, discordRelay, autopilot, wake, store, addLog, require, trayCopyLogs: () => trayCopyLogs(tr()), saveLogs, share, snowflake };
+  if (process.env.SHROUDLY_E2E === '1') global.shroudlyE2E = { engine, appProxy, discordRelay, autopilot, wake, store, addLog, require, trayCopyLogs: () => trayCopyLogs(tr()), saveLogs, share, snowflake, homeDevices };
 
   updater = new Updater({
     log: addLog,
@@ -2435,6 +2466,7 @@ app.on('before-quit', (e) => {
   if (appProxy) appProxy.stop();
   // The router's way in for the share is taken away (upnp.js).
   if (share && share.on) share.stop().catch(() => {});
+  if (homeDevices && homeDevices.on) homeDevices.stop().catch(() => {});
   if (snowflake && snowflake.on) snowflake.stop().catch(() => {});
   if (presence && !presence.stopped) presence.leave();
   try { updater && updater.installOnQuit(); } catch {}
@@ -4406,6 +4438,49 @@ ipcMain.handle('share:set', async (e, on) => {
 });
 ipcMain.handle('share:status', () => (share ? share.status() : { on: false }));
 ipcMain.handle('share:newLink', () => (share ? share.newLink() : { on: false }));
+
+/* Settings, "Consoles and TVs" (home-devices.js): on or off, kept for the
+ * next start; which devices are there. Turned on here, the system may ask
+ * for permission once; turned off, what Linux was told is taken back. */
+ipcMain.handle('home:set', async (e, on) => {
+  if (!homeDevices) return { on: false };
+  store.set('homeDevicesOn', on === true);
+  // "Allow", on a Mac that keeps the answers back: its own switch for that.
+  const st = homeDevices.status();
+  if (on === true && process.platform === 'darwin' && st.address && st.problem && st.problem.why === 'needed') {
+    shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork').catch(() => {});
+    return st;
+  }
+  if (on === true) return homeDevices.start({ ask: true });
+  await homeDevices.stop();
+  if (process.env.SHROUDLY_E2E !== '1') HomeSetup.undo().then((r) => { if (r !== 'ok') addLog('info', 'Consoles and TVs: what this system was told for it could not be taken back (no permission); turning it on and off again asks once more'); }).catch(() => {});
+  return homeDevices.status();
+});
+/* Settings, "Check my connection" (line-check.js): one look at a time. What
+ * it finds blocked, the autopilot acts on at once. */
+let lineCheck = null;
+ipcMain.handle('line:check', () => {
+  if (lineCheck) return lineCheck;
+  const on = !!(engine && engine.isActive());
+  lineCheck = LineCheck.check({
+    gateway: async () => { const g = await gatewayNow(); return (g && g.ip) || ''; },
+    blocked: checkBlocked,
+    dns: async () => {
+      if (!on || !engine.doh || !engine.dohPort) return undefined;
+      const t0 = Date.now();
+      await engine.doh.resolve(require('./doh-forwarder').buildQuery(`${Math.random().toString(36).slice(2, 10)}.cloudflare.com`, 1));
+      return Date.now() - t0;
+    },
+    // The end-to-end test looks at the screen, not at the test machine's line.
+    ...(process.env.SHROUDLY_E2E === '1' ? { gateway: async () => '192.168.1.1', blocked: async (h) => ({ blocked: h === 'discord.com' }), dns: async () => 24, pingTo: async (ip) => ({ ms: ip === '192.168.1.1' ? 2 : 31, jitter: 3, loss: 0 }), stun: async () => 35 } : {}),
+  }).then((r) => {
+    addLog('info', `Connection check: ${r.verdict} (modem ${r.modem ? `${r.modem.ms} ms, ${r.modem.loss}% lost` : 'no answer'}; internet ${r.net ? `${r.net.ms} ms, varies by ${r.net.jitter} ms, ${r.net.loss}% lost` : 'no answer'}; encrypted DNS ${typeof r.dns === 'number' ? `${r.dns} ms` : r.dns === null ? 'no answer' : 'off'}; UDP ${r.voice === null ? 'no answer' : `${r.voice} ms`}; ${r.services.map((s) => `${s.id} ${s.state}`).join(', ')})`);
+    if (on && autopilot && r.services.some((s) => s.state === 'helped')) autopilot.survey().catch(() => {});
+    return r;
+  }).finally(() => { lineCheck = null; });
+  return lineCheck;
+});
+ipcMain.handle('home:status', () => (homeDevices ? homeDevices.status() : { on: false }));
 
 /* Where Tor itself is blocked (national-net.js TOR_BLOCKED): helping others
  * is not offered, and a proxy left on is not run. */

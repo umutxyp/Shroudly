@@ -55,6 +55,9 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
      * counted from the Connections list (openedFrom). */
     private var openedWith = [String: String]()
     private var lastOpened: [String: Any]?
+    // What opened sites, kept across restarts and for each network.
+    private let netLearned = NetLearned()
+    private var learnedSave: DispatchWorkItem?
     private var historyTick = 0
     // The rank of what torAsk names (TorNotice.label).
     private var torAskRank = -1
@@ -108,6 +111,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     private var v6 = false
     /* The network underneath now (its interface's name), as the path monitor last said. */
     private var underlying: String?
+    private var underlyingMark = ""   // NetLearned.mark of it
     private var engineRestarts = 0
     /* The oldest STATS not answered yet: when (the clock, for comparing with
      * the engine's output) and how long the device had been awake then
@@ -232,6 +236,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         stopping = true
         if let e = engine { SiteHistory.shared.sample(e.lastConns.compactMap(ConnRow.init)) }
         SiteHistory.shared.save()
+        learnedSave?.cancel(); learnedSave = nil
+        netLearned.save()
         openedHosts = []
         openedWith = [:]
         lastOpened = nil
@@ -363,8 +369,10 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                     self.openedWith[host] = strategy
                     self.lastOpened = ["host": host, "strategy": strategy, "ms": ms, "at": Date().timeIntervalSince1970]
                     SiteHistory.shared.opened(host: host, technique: strategy, attempts: attempts)
+                    self.learned(host, strategy)
                 }
             }
+            e.onLearned = { [weak self] host, strategy in self?.queue.async { self?.learned(host, strategy) } }
             // The last way out (TorRoute), unless turned off or the user's own
             // server carries everything; Tor itself starts when first needed.
             var fallbackPath: String?
@@ -433,6 +441,10 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                 if let a = auth { doh?.engineUp(DohForwarder.EnginePath(port: p, user: a.user, pass: a.pass)) }
                 e.onAdblockCheck = { [weak self] ok, why in self?.queue.async { self?.adblockChecked(ok, why) } }
                 queue.async { [weak self] in
+                    if let self {
+                        let known = self.netLearned.commands()
+                        if !known.isEmpty { self.engine?.send(known.joined(separator: "\n")); self.log("Techniques remembered for \(Set(known.map { $0.split(separator: " ")[1] }).count) sites restored") }
+                    }
                     self?.applyBlocks()
                     self?.applyAdblock(fetchAfter: 8)
                     self?.pinger.sync(share: OnlineCount.enabled(), on: true)
@@ -729,12 +741,23 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         // engine no longer tries first what opened sites on the old one
         // (engine.c, net_best), and Tor connects again over the new one
         // (TorRoute.networkChanged), as on the desktop and Android.
-        if path.status == .satisfied, let now = path.availableInterfaces.first?.name, now != underlying {
+        // The network is told by its router too: from one Wi-Fi to another the
+        // interface stays the same.
+        let mark = NetLearned.mark(path)
+        let moved = !mark.isEmpty && mark != underlyingMark
+        if moved {
+            let first = underlyingMark.isEmpty
+            underlyingMark = mark
+            netLearned.on(mark)
+            if first, !stopping { giveLearned() }
+        }
+        if path.status == .satisfied, let now = path.availableInterfaces.first?.name, now != underlying || (moved && underlying != nil) {
             let was = underlying
             underlying = now
             if let was, !stopping {
                 log("Network underneath: \(now) (was \(was))")
                 engine?.send("NET-CHANGED")
+                giveLearned()
                 torRoute.networkChanged()
             }
         }
@@ -744,6 +767,23 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         let work = DispatchWorkItem { [weak self] in self?.ipv6Changed(want) }
         pathChange = work
         queue.asyncAfter(deadline: .now() + 3, execute: work)
+    }
+
+    /* What opened sites on this network before, over the last one's. */
+    private func giveLearned() {
+        let known = netLearned.commands(moved: true)
+        guard !known.isEmpty, let engine else { return }
+        engine.send(known.joined(separator: "\n"))
+        log("Techniques remembered for \(known.count) sites restored")
+    }
+
+    /* On the queue. "": it opens with nothing known any more. */
+    private func learned(_ host: String, _ strategy: String) {
+        if strategy.isEmpty { netLearned.forget(host) } else { netLearned.remember(host, strategy) }
+        guard learnedSave == nil else { return }
+        let w = DispatchWorkItem { [weak self] in self?.learnedSave = nil; self?.netLearned.save() }
+        learnedSave = w
+        queue.asyncAfter(deadline: .now() + 10, execute: w)
     }
 
     private func ipv6Changed(_ want: Bool) {

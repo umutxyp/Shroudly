@@ -296,7 +296,7 @@
 "torBridgeScanNone" = "Keine Brücke hat in deinem Netz geantwortet. Tor probiert sie trotzdem zusammen mit seinen eigenen.";
 "torBridgeScanStop" = "Stopp";
 "torBridgeScanning" = "Wird geprüft: {done} von {total}";
-"torBridgeStore" = "Brückenspeicher";
+"torBridgeStore" = "Bridge-Speicher";
 "torBridgeStoreDesc" = "Hunderte frische Tor-Brücken, alle 24 Stunden erneuert. Tor probiert einige davon zusammen mit seinen eigenen.";
 "torBridgeStoreFailed" = "Neue Brücken konnten nicht geladen werden; die letzten bleiben erhalten.";
 "torBridgeStoreNever" = "Noch nicht geladen · wird alle 24 Stunden geladen, solange dies an ist";
@@ -312,8 +312,8 @@
 "upload" = "Gesendet";
 "uptime" = "Laufzeit";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "";
-"whatsNewMac" = "Warum etwas nicht aufgeht, steht jetzt auch bei Apps wie Telegram, nicht nur bei Webseiten.";
+"whatsNewApple" = "Was eine Seite öffnet, merkt sich Shroudly jetzt für jedes Netz: Zwischen Zuhause, Arbeit und Mobilfunk öffnen Seiten sofort.";
+"whatsNewMac" = "Was eine Seite öffnet, merkt sich Shroudly jetzt für jedes Netz: Zwischen Zuhause, Arbeit und Mobilfunk öffnen Seiten sofort.\nWarum etwas nicht aufgeht, steht jetzt auch bei Apps wie Telegram, nicht nur bei Webseiten.";
 "whatsNewOk" = "Verstanden";
 "whatsNewTitle" = "Neu in {version}";
 "whyBlocked" = "{host} ist in deinem Land gesperrt.";

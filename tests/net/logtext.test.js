@@ -28,6 +28,13 @@ for (const f of fs.readdirSync(path.join(ROOT, 'locales')).filter((x) => x.endsW
 const { localizeLog } = load('components/logText.js');
 
 const LINES = [
+  // Consoles and TVs, and a network that waits for a sign-in.
+  'Consoles and TVs: on, at 192.168.1.20',
+  'Consoles and TVs: off',
+  'Consoles and TVs: a device is connected',
+  "Consoles and TVs: this computer's address is now 192.168.1.21 (it was 192.168.1.20); the devices' DNS has to be set to it",
+  'This network waits for a sign-in (login.hotel.example): Shroudly steps aside for its page and carries on by itself once it lets this computer out',
+  'The network lets this computer out: Shroudly carries on',
   // Lines that stayed English in the Logs tab (UXD-17), and start at
   // sign-in that the system refused (UXD-M6).
   'Autopilot: the network changed; services will be checked again',

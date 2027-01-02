@@ -137,7 +137,7 @@
     <string name="connsRefused">رُفض {count} مرة</string>
     <string name="connsRouteServer">خادمك الخاص</string>
     <string name="connsRouteTechnique">تقنية</string>
-    <string name="connsRouteTor">تور</string>
+    <string name="connsRouteTor">Tor</string>
     <string name="connsSearch">ابحث أو اكتب موقعًا لحظره</string>
     <string name="connsSystem">يستخدمه Shroudly</string>
     <string name="connsTitle">الاتصالات حسب الموقع</string>
@@ -196,13 +196,29 @@
     <string name="language">اللغة</string>
     <string name="languageSystem">لغة النظام</string>
     <string name="lastOpenedTitle">فُتح {host}</string>
-    <string name="lastResort">عندما لا ينجح شيء آخر: شبكة تور</string>
+    <string name="lastResort">عندما لا ينجح شيء آخر: شبكة Tor</string>
     <string name="lastResortAsks">يسألك Shroudly قبل استخدامها لأول مرة.</string>
-    <string name="lastResortDesc">الموقع الذي لا تفتحه أي تقنية يمرّ عبر تور، ويُوصَل إلى تور عبر سنوفليك: اتصالات متطوعين، ومنهم كل من فعّل «مساعدة الناس في البلدان الخاضعة للرقابة». أبطأ، وبعض المواقع تطلب من القادمين عبر تور اختبار كابتشا. لا يبدأ تور إلا عندما يحتاجه موقع.</string>
-    <string name="lastResortFailed">تعذّر الوصول إلى شبكة تور؛ ستُعاد المحاولة عندما يحتاجها موقع</string>
+    <string name="lastResortDesc">الموقع الذي لا تفتحه أي تقنية يمرّ عبر Tor، ويُوصَل إلى Tor عبر سنوفليك: اتصالات متطوعين، ومنهم كل من فعّل «مساعدة الناس في البلدان الخاضعة للرقابة». أبطأ، وبعض المواقع تطلب من القادمين عبر Tor اختبار كابتشا. لا يبدأ Tor إلا عندما يحتاجه موقع.</string>
+    <string name="lastResortFailed">تعذّر الوصول إلى شبكة Tor؛ ستُعاد المحاولة عندما يحتاجها موقع</string>
     <string name="lastResortOwnServer">لا يُستخدم ما دام خادمك الخاص مضبوطًا: ذلك الخادم يحمل كل المواقع.</string>
-    <string name="lastResortReady">المواقع التي لم يفتحها شيء آخر تمرّ عبر شبكة تور</string>
-    <string name="lastResortStarting" formatted="false">جارٍ الاتصال بشبكة تور للمواقع التي لا يفتحها شيء آخر… ‎{progress}%</string>
+    <string name="lastResortReady">المواقع التي لم يفتحها شيء آخر تمرّ عبر شبكة Tor</string>
+    <string name="lastResortStarting" formatted="false">جارٍ الاتصال بشبكة Tor للمواقع التي لا يفتحها شيء آخر… ‎{progress}%</string>
+    <string name="lineBadLine">الراوتر سليم، لكن خط مزوّد الخدمة بطيء أو يفقد البيانات. أعد تشغيل الراوتر، وإن لم يتحسن الأمر فاتصل بمزوّد الخدمة.</string>
+    <string name="lineBadModem">المشكلة بين هذا الجهاز والراوتر. اقترب من الراوتر أو أعد تشغيله.</string>
+    <string name="lineBadNet">خط الإنترنت لديك بطيء أو يفقد البيانات الآن.</string>
+    <string name="lineBadVoice">تحجب هذه الشبكة UDP الذي تحتاج إليه المكالمات الصوتية وكثير من الألعاب. أما المواقع فتعمل.</string>
+    <string name="lineBlocked">محجوب هنا</string>
+    <string name="lineCheck">فحص اتصالي</string>
+    <string name="lineCheckDesc">يعرف أين تكمن المشكلة: في الواي فاي أو خط مزوّد الخدمة أو المكالمات الصوتية أو المواقع المحجوبة. يستغرق نحو عشر ثوانٍ.</string>
+    <string name="lineDown">لا يفتح</string>
+    <string name="lineGood">اتصالك سليم.</string>
+    <string name="lineHelped">محجوب هنا، ويفتح مع Shroudly</string>
+    <string name="lineLost" formatted="false">ضاع {n}%</string>
+    <string name="lineModem">الراوتر</string>
+    <string name="lineNet">الإنترنت</string>
+    <string name="lineNoAnswer">لا رد</string>
+    <string name="lineOpen">يفتح</string>
+    <string name="lineVoice">المكالمات الصوتية (UDP)</string>
     <string name="linkReleases">ملاحظات الإصدار</string>
     <string name="linkSourceCode">الشيفرة المصدرية على GitHub</string>
     <string name="linkWebsite">موقع Codeshare</string>
@@ -231,9 +247,9 @@
     <string name="mapAriaWorld">خريطة العالم</string>
     <string name="modeAds">الإعلانات</string>
     <string name="modeOffAds">تم إيقاف حظر الإعلانات</string>
-    <string name="modeOffTor">تم إيقاف تور</string>
+    <string name="modeOffTor">تم إيقاف Tor</string>
     <string name="modeOnAds">تم تشغيل حظر الإعلانات\nتُحظر الإعلانات وأدوات التتبع في كل التطبيقات، لا في المتصفح وحده.</string>
-    <string name="modeOnTor">تم تشغيل تور\nيُستخدم فقط للمواقع التي لا تفتحها أي طريقة أخرى، وهو أبطأ من الطرق الأخرى.</string>
+    <string name="modeOnTor">تم تشغيل Tor\nيُستخدم فقط للمواقع التي لا تفتحها أي طريقة أخرى، وهو أبطأ من الطرق الأخرى.</string>
     <string name="modeWaits">يبدأ العمل عندما تبدأ الحماية.</string>
     <string name="nationalOnlyBody">الاتصال ببقية العالم مقطوع؛ ولا تزال مواقع داخل البلد تفتح. لا يستطيع أي تطبيق أو VPN تجاوز ذلك. سيتابع Shroudly من تلقاء نفسه عند عودته.</string>
     <string name="nationalOnlyHelp">ما الذي قد يساعد بعد</string>
@@ -247,6 +263,7 @@
     <string name="navStats">إحصاءات</string>
     <string name="netMobile">بيانات الجوال</string>
     <string name="netWired">سلكية</string>
+    <string name="noInternetBody">لا يتوفر إنترنت على هذه الشبكة الآن. سيتابع Shroudly من تلقاء نفسه عند عودته.</string>
     <string name="noLogs">لا توجد إدخالات في السجل بعد</string>
     <string name="notProtected">غير محمي</string>
     <string name="noticeClose">إغلاق</string>
@@ -316,7 +333,7 @@
     <string name="reportWhatHint">80 حرفًا على الأقل وبكلماتك: ما الذي لا يعمل، وأين، وماذا كنت تفعل حين حدث ذلك.</string>
     <string name="routeAddServer">إضافة خادم</string>
     <string name="routeAllDesc">كل المواقع تمر عبر Shroudly وتستخدم نظام DNS المشفَّر الخاص به، فيفتح الموقع المحجوب دون أن تضيف اسمه مسبقًا. أما الاتصالات غير المحجوبة فتمر كما هي دون أي تعديل، لذا تبقى سرعتك كما هي.</string>
-    <string name="routeChosenSites">المواقع التي ترسلها عبر تور</string>
+    <string name="routeChosenSites">المواقع التي ترسلها عبر Tor</string>
     <string name="routeConnected">متصل</string>
     <string name="routeDirect">مباشر</string>
     <string name="routeEditServer">تغيير في الإعدادات</string>
@@ -334,9 +351,9 @@
     <string name="routeStep">الخطوة {n}</string>
     <string name="routeTechnique">مباشر · بتقنية</string>
     <string name="routeTechniqueNamed">مباشر · {technique}</string>
-    <string name="routeTor">عبر تور</string>
-    <string name="routeTorSettings">إعدادات تور</string>
-    <string name="routeTorTitle">تور، المخرج الأخير</string>
+    <string name="routeTor">عبر Tor</string>
+    <string name="routeTorSettings">إعدادات Tor</string>
+    <string name="routeTorTitle">‏Tor، المخرج الأخير</string>
     <string name="routeUnavailable">غير متاح على هذا الحاسوب</string>
     <string name="routeWhenNeeded">جاهز، عند الحاجة فقط</string>
     <string name="routesDesc">يفتح Shroudly كل موقع مباشرةً أولًا، من عنوانك أنت. إن لم تنجح أي تقنية، فتور هو المخرج الأخير. ويُحفظ ما ينجح.</string>
@@ -351,13 +368,13 @@
     <string name="siteListLabel">المواقع التي تمر عبر Shroudly</string>
     <string name="siteOpenNow">مفتوح الآن</string>
     <string name="sitesAll">الكل</string>
-    <string name="sitesBypassed">المفتوحة من الحجب</string>
+    <string name="sitesBypassed">رُفع حجبها</string>
     <string name="sitesConnections">الاتصالات</string>
     <string name="sitesNoneMatch">لا يوجد موقع مطابق.</string>
     <string name="sitesOpenFrom">تُفتح المواقع من هنا</string>
     <string name="sitesSearch">ابحث عن موقع</string>
     <string name="sitesSeeIp">العنوان الذي تراه المواقع</string>
-    <string name="sitesTor">تور</string>
+    <string name="sitesTor">Tor</string>
     <string name="snowflake">مساعدة الناس في البلدان الخاضعة للرقابة</string>
     <string name="snowflakeDevice">المساعدة عبر هذا الجهاز</string>
     <string name="snowflakeWhenAndroid">يساعد Shroudly ما دامت الحماية مفعّلة والهاتف يُشحن على شبكة Wi-Fi، فلا يستهلك البطارية ولا بيانات الجوال. يبقى متوقفًا حتى تشغّله.</string>
@@ -390,6 +407,7 @@
     <string name="tabSharing">الخادم والمشاركة</string>
     <string name="tagline">غير مرئي. لا يُقهر.</string>
     <string name="techniqueLabel">التقنية</string>
+    <string name="test">اختبار</string>
     <string name="testing">جارٍ الاختبار…</string>
     <string name="theme">المظهر</string>
     <string name="themeDark">داكن</string>
@@ -441,7 +459,7 @@
     <string name="upload">الرفع</string>
     <string name="uptime">مدة التشغيل</string>
     <string name="versionLabel">الإصدار {version}</string>
-    <string name="whatsNewAndroid">سبب عدم فتح شيء ما يُذكر الآن للتطبيقات مثل تيليجرام أيضًا، وليس للمواقع فقط.\nعلى الهواتف الصغيرة، لم يعد النص أسفل صفحة الحماية يتداخل مع شريط التبويبات.\nصار لجسور Tor الخاصة بك مفتاح: أوقفه فيستخدم Tor جسوره المعتادة دون أن تحذف شيئًا.</string>
+    <string name="whatsNewAndroid">ما يفتح موقعًا صار يُحفظ لكل شبكة على حدة: بين البيت والعمل وبيانات الهاتف تفتح المواقع فورًا.\nفحص اتصالي (الإعدادات): نقرة واحدة تخبرك إن كانت المشكلة في الواي فاي أو الخط أو المكالمات الصوتية أو المواقع المحجوبة.\nسبب عدم فتح شيء ما يُذكر الآن للتطبيقات مثل تيليجرام أيضًا، وليس للمواقع فقط.\nعلى الهواتف الصغيرة، لم يعد النص أسفل صفحة الحماية يتداخل مع شريط التبويبات.\nصار لجسور Tor الخاصة بك مفتاح: أوقفه فيستخدم Tor جسوره المعتادة دون أن تحذف شيئًا.</string>
     <string name="whatsNewOk">حسنًا</string>
     <string name="whatsNewTitle">الجديد في {version}</string>
     <string name="whyBlocked">‏{host} محجوب في بلدك.</string>

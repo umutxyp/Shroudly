@@ -96,7 +96,7 @@
 "lastOpenedTitle" = "{host} を開きました";
 "lastResort" = "ほかに何も効かないとき: Tor ネットワーク";
 "lastResortAsks" = "初めて使う前に Shroudly が確認します。";
-"lastResortDesc" = "どの手法でも開けないサイトは Tor を通ります。Tor には Snowflake、つまりボランティアの接続を通じてつながります(「検閲されている国の人を助ける」をオンにした人たちもその一部です)。速度は遅く、Tor から来た訪問者に CAPTCHA を求めるサイトもあります。Tor はサイトが必要としたときだけ起動します。";
+"lastResortDesc" = "どの手法でも開けないサイトは Tor を通ります。Tor には Snowflake、つまりボランティアの接続を通じてつながります(「検閲のある国の人々を助ける」をオンにした人たちもその一部です)。速度は遅く、Tor から来た訪問者に CAPTCHA を求めるサイトもあります。Tor はサイトが必要としたときだけ起動します。";
 "lastResortFailed" = "Tor ネットワークに接続できませんでした。サイトが必要としたときに再試行します";
 "lastResortOwnServer" = "自分のサーバーを設定している間は使いません。すべてのサイトがそのサーバーを通ります。";
 "lastResortReady" = "ほかの方法で開かなかったサイトは Tor ネットワークを通っています";
@@ -188,7 +188,7 @@
 "recentSites" = "最近のサイト";
 "rememberedDesc" = "保護を始めてから開いたサイトと、それぞれが通った方法。";
 "rememberedEmpty" = "まだ Shroudly が必要だったサイトはありません。サイトを開くとここに表示されます。";
-"rememberedTitle" = "方法別のサイト";
+"rememberedTitle" = "経路別のサイト";
 "reopenAppsHint" = "すでに開いていたアプリ：つながらないものがあれば、一度閉じて開き直してください。";
 "reportAgree" = "アプリのログと一緒にこのレポートを送ることに同意し、プライバシーポリシーに同意します。";
 "reportBadContact" = "ふだん読んでいるメールアドレスを入力してください。使い捨てや架空のアドレス、Telegram の名前は受け付けません。";
@@ -230,7 +230,7 @@
 "routeOwnServer" = "自分のサーバー";
 "routeServer" = "サーバー";
 "routeStep" = "ステップ {n}";
-"routeTechnique" = "直接 · 技術を使用";
+"routeTechnique" = "直接 · 手法を使用";
 "routeTor" = "Tor 経由";
 "routeTorTitle" = "Tor、最後の手段";
 "routeWhenNeeded" = "準備完了、必要なときだけ";
@@ -256,7 +256,7 @@
 "snowflakeHow" = "仕組み：相手は Tor ネットワークの Snowflake を通って来るため、開いた内容はあなたではなく Tor のサーバーから出ていきます。";
 "snowflakeStarting" = "起動中…";
 "snowflakeUnreachable" = "このネットワークからは今は誰も助けられません：入口がふさがれています。Shroudly は試し続けます。";
-"snowflakeWaiting" = "準備完了：助けを待つ人を待っています";
+"snowflakeWaiting" = "準備完了：助けが必要な人を待っています";
 "snowflakeWhenApple" = "Shroudly は iPhone と iPad では開いている間、Mac では起動している間だけ手伝います。オンにするまではオフです。";
 "start" = "保護を開始";
 "startFailed" = "保護を開始できませんでした";
@@ -281,7 +281,7 @@
 "tabGeneral" = "一般";
 "tabSharing" = "サーバーと共有";
 "tagline" = "見えない。止められない。";
-"techniqueLabel" = "技術";
+"techniqueLabel" = "手法";
 "theme" = "テーマ";
 "themeDark" = "ダーク";
 "themeLight" = "ライト";
@@ -312,8 +312,8 @@
 "upload" = "アップロード";
 "uptime" = "稼働時間";
 "versionLabel" = "バージョン {version}";
-"whatsNewApple" = "";
-"whatsNewMac" = "開かない理由を、ウェブサイトだけでなく Telegram のようなアプリについても知らせます。";
+"whatsNewApple" = "サイトを開けた方法をネットワークごとに覚えるようになりました。家、職場、モバイル回線を行き来しても、サイトはすぐ開きます。";
+"whatsNewMac" = "サイトを開けた方法をネットワークごとに覚えるようになりました。家、職場、モバイル回線を行き来しても、サイトはすぐ開きます。\n開かない理由を、ウェブサイトだけでなく Telegram のようなアプリについても知らせます。";
 "whatsNewOk" = "OK";
 "whatsNewTitle" = "{version} の新機能";
 "whyBlocked" = "{host} はお住まいの国でブロックされています。";

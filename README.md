@@ -382,6 +382,43 @@ The script is [`scripts/router/install.sh`](scripts/router/install.sh); each
 change is tested on a real packet path (a device, a router with NAT running
 the engine, a censor past it: [`tests/lab/router-lab.sh`](tests/lab/router-lab.sh)).
 
+## Consoles and TVs, through your computer
+
+Since **2.7.28**, a device that cannot run Shroudly can use the one on your
+computer. Nothing is installed on the device or on the modem, and no
+certificate is added anywhere:
+
+1. On the computer: **Settings → Server and sharing → Consoles and TVs**, turn
+   it on. The address to write is shown there. Linux asks for your password
+   once (ports below 1024 and the firewall), Windows may ask once to let
+   Shroudly through its firewall, and macOS 15 and newer asks to let it
+   answer devices on your network.
+2. On the device: its network settings, DNS on manual, that address in both
+   boxes. Leave everything else on automatic.
+
+The device appears under the switch as soon as it asks for its first name.
+
+**How it works.** The computer answers the device's DNS questions from
+encrypted DNS. A name this network blocks is answered with the computer's own
+address, so that connection comes to Shroudly, which reads the site's name from
+its first message and passes it on through the engine, byte for byte; nothing
+is decrypted. Every other name gets its real address, so games, voice and
+video go straight out at the line's full speed. Which names are blocked is
+found by itself: from the site list, from what the engine learned on this
+network, and by trying a new name once.
+
+**What it does not do.** It helps where a site is blocked by its name or by
+false DNS answers. It does not change what leaves the device directly (a
+game's own UDP traffic, a server blocked by its address). While the computer
+or Shroudly is off, the device has no DNS: put it back on automatic. Only
+devices on your own network are answered, and only names that were sent here are
+passed on, so it is no open proxy. A router build does the same for the whole
+house without a computer left on ([On a router](#on-a-router)).
+
+It was built and tested with stand-ins for these devices on Windows, macOS and
+Linux, not yet with every console and TV. If yours does not get through, tell
+us which one with *Something not working?*.
+
 ## Advanced mode (stateful DPI)
 
 Iran's and China's DPI reassemble the whole TCP stream before inspecting it, so
@@ -847,10 +884,10 @@ directly. That list maintains itself:
 - **Android** — one small APK for every phone: a local VPN that sends every app through the same engine, UDP (games, voice) and apps' own DNS included, with a Quick Settings tile and Always-on VPN ([details](#android)).
 - **Android TV and Google TV** — the same APK in the TV's row of apps, used with the remote; every app on the TV (YouTube, browsers, streaming apps) goes through it ([details](#android-tv-and-google-tv)).
 - **No admin rights, no driver** in the default mode — it runs as a normal program.
-- **Learns what works** — tests each blocked site and remembers the technique that opens it; switches technique by itself if a network starts cutting a site.
+- **Learns what works** — tests each blocked site and remembers the technique that opens it; switches technique by itself if a network starts cutting a site. From 2.7.28 each network has a memory of its own, on every device: coming back home, to work or to mobile internet, the sites you use open at once instead of being searched again.
 - **Encrypted DNS** — on by default, over routes that are hard to block, refusing known forged answers.
 - **Autopilot** — notices what is in the way and fixes it by itself: turns on the mode an app needs where its service is blocked, restarts a program stuck around Shroudly, turns on Advanced mode when a site needs it; then says what it did, in one line ([details](#autopilot)).
-- **Discord app mode** — lets the Discord app (every build) update and open through Shroudly on Windows and macOS ([details](#discord-app-mode)).
+- **Discord app mode** — lets the Discord app (every build) update and open through Shroudly on Windows, macOS and Linux ([details](#discord-app-mode)).
 - **Games and apps mode** — Roblox, Roblox Studio, League of Legends, VALORANT, their installers and other programs that ignore the system proxy go through Shroudly too, on Windows and macOS; turned on by itself where Roblox or Riot Games is blocked ([details](#games-and-apps-mode-roblox)).
 - **Advanced mode** — packet-level desync for networks that follow whole connections, on Windows and Linux. On Windows it repairs a driver another program left behind, or a folder Windows cannot load the driver from, by itself.
 - **Your own server** — every site through a server you name, as a `socks5://`, `http://`, Shadowsocks `ss://`, VLESS `vless://` or Trojan `trojan://` link (VLESS and Trojan over TCP, a WebSocket or HTTPUpgrade, with TLS or without; not REALITY, gRPC or XHTTP): tested before it is used, and the window says so if it stops working; while it works, the main window says which address sites see ([#66](https://github.com/umutxyp/Shroudly/issues/66)), and DNS goes through it too, so nothing leaks to your provider or the resolvers ([#67](https://github.com/umutxyp/Shroudly/issues/67)). For a shutdown, when a server inside the country still reaches the world; on the desktop, Android, iPhone and iPad.
@@ -860,6 +897,9 @@ directly. That list maintains itself:
 - **Tor, only as the very last way, and only if you say yes** — a site that every technique failed to open can go through the Tor network (via Snowflake). Tor is much slower, so Shroudly asks first: a notification (a message on the screen on Android TV) and a card in the app with **Use Tor** and **No**, never a window of its own; the answer is kept and Settings changes it. Once allowed, a site reaches Tor in about 18 seconds instead of 45, and its other names (images, API) sooner still ([#77](https://github.com/umutxyp/Shroudly/issues/77)). Shroudly tells you when a site opened only through Tor, in words for the device (slower; videos on a TV may load slowly); when Advanced mode comes on, those sites try it first. Where Snowflake and Tor's usual bridges are blocked, bridges you have (from bridges.torproject.org, the Telegram bot @GetBridgesBot or a friend) can be pasted under *Your own bridges*, and Tor tries them first (from 2.7.28 a switch turns them off without deleting them); *Apps always through Tor* sends a chosen app through Tor as a whole: well-known ones by their sites, and from 2.7.23 any app or program on the device (Android 10 or newer, Windows, macOS and Linux; not on iPhone, iPad, Apple TV or the Mac App Store app, where the system does not say whose connection it is). Calls and games of a chosen app keep going the usual way, since Tor carries no UDP.
 - **Oblivious DNS (ODoH)** — as your DNS server on the desktop: each question goes encrypted through a relay, so no single server knows both who you are and what you look up.
 - **On a router** — one line on OpenWrt, Keenetic, ASUS Merlin or a Linux gateway such as a Raspberry Pi, and every device on the network gets past the blocks with nothing installed on it ([details](#on-a-router)).
+- **Consoles and TVs, through your computer** (from 2.7.28; off until you turn it on, Settings → *Server and sharing*) — for a PlayStation, Xbox, Switch or smart TV, which cannot run Shroudly: write this computer's address as the device's DNS, and nothing is installed on it ([details](#consoles-and-tvs-through-your-computer)).
+- **Check my connection** (from 2.7.28, Settings) — one press, about ten seconds: whether the trouble is between you and your modem, on your provider's line, in voice calls (UDP), or with sites blocked on this network. Measured without Shroudly in between, so a weak Wi-Fi is not looked for in it. Windows, macOS, Linux and Android.
+- **Steps aside for a Wi-Fi's sign-in page** (from 2.7.28, Windows, macOS and Linux) — a hotel's, a dormitory's or an airport's network answers nothing until its page is filled in. Shroudly notices it, lets that page open and offers it in the window, and carries on by itself once you are signed in. With your own server set, only the sign-in page's own names step aside.
 - **Says what is in the way on phones** — a DNS profile or app (AdGuard, NextDNS, 1.1.1.1, Android's Private DNS) that answers apps' lookups before Shroudly is noticed and named, with where to turn it off; right after a start it reminds that an app already open may need to be reopened once.
 - **Its own lists where GitHub is blocked** — the site list and the ad list come through a CDN front (another site on GitHub's CDN) when GitHub does not answer.
 - **iPhone, iPad, Mac and Apple TV** — the same engine as a VPN on the device: live stats, ad blocking, a DNS server and a server of your own, widgets and Control Center ([details](#iphone-ipad-mac-and-apple-tv)).
@@ -1366,6 +1406,24 @@ Shroudly does not collect personal data; the only personal data that ever reache
   protection is on, and then at most once a minute: a TLS handshake (on
   Android, an HTTPS `HEAD` request) with a few large sites hosted inside their
   own countries, to tell a national shutdown from no internet at all.
+- **Is this a Wi-Fi with a sign-in page?** (from 2.7.28, on the desktop),
+  only while protection is on and nothing outside proves itself with its
+  certificate: the small page your system itself keeps for this question is
+  asked, without encryption as the system does it
+  (`www.msftconnecttest.com`, `captive.apple.com` or
+  `connectivitycheck.gstatic.com`). Nothing about you is in the request.
+- **Check my connection** (from 2.7.28, on the desktop and Android), only when
+  you press it: a few pings to your modem and to `1.1.1.1` and `8.8.8.8`, one
+  question to the encrypted DNS resolvers (desktop, for a made-up name) and one
+  to public STUN servers (Cloudflare, Google, Nextcloud), and a TLS handshake with `discord.com`,
+  `www.roblox.com`, `www.youtube.com` and `www.instagram.com`, directly and,
+  where that fails, through Shroudly. The result is shown to you and sent to
+  nobody.
+- **Consoles and TVs**, only while you have it on (desktop): the devices' DNS
+  questions go to the encrypted DNS resolvers above, and a name asked for the
+  first time is tried once (a TLS handshake) to see whether it is blocked
+  here. What the devices open is not written down; the window lists the
+  devices from memory.
 - **Your own server**, only if you set one (Settings, *Your own server*):
   every site goes through it, so it sees which sites you open (not what you
   read on them, which stays encrypted). So do the DNS questions (since
@@ -1464,7 +1522,11 @@ with its reference number.
 
 Which technique opened which blocked site is remembered on this computer
 only (in Shroudly's settings file, for 30 days at most), so the next start
-does not have to search again. Nothing of it is sent anywhere.
+does not have to search again. From 2.7.28 it is kept for each network apart,
+on phones too. A network is told by its router (on a phone also by the mobile
+operator, where the system says it without a permission), and only a hash of
+that, salted on the device, is kept: no network's name or address. Nothing of
+it is sent anywhere.
 
 **On Android** the app is a local VPN (Android's VpnService): the tunnel ends
 in the app's own engine on the phone, and no traffic goes through a server of

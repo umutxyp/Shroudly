@@ -53,6 +53,9 @@ final class Engine {
     /* A blocked site opened (bypass): its name, the technique, the tries
      * and the ms it took (-1 when not said). */
     var onOpened: ((String, String, Int, Int) -> Void)?
+    /* What opens a name from here on: the technique; "" when nothing is
+     * known any more (kept, refused). */
+    var onLearned: ((String, String) -> Void)?
     /* What the engine's own threads write and the tunnel reads: under the
      * lock on both sides (two threads at one String or dictionary at once end
      * the tunnel). */
@@ -270,6 +273,14 @@ final class Engine {
             // it went out anew from another port (core/src/engine.c, udp_ask).
             let host = obj["host"] as? String ?? "?", port = (obj["port"] as? NSNumber)?.intValue ?? 0
             logSite("UDP to \(host.contains(":") ? "[\(host)]" : host):\(port): answered once asked again from a new port (a game, a call); this network's next ones start that way")
+        case "kept":
+            // What opened a name opened it again: its age starts over.
+            if let host = obj["host"] as? String, let s = obj["strategy"] as? String { onLearned?(host, s) }
+        case "refused":
+            // An app turned down what a technique made: another one is used
+            // for the name from here on (none: nothing is known of it).
+            logSite("engine: \(line)")
+            if let host = obj["host"] as? String, !host.isEmpty { onLearned?(host, obj["next"] as? String ?? "") }
         case "cut_addr":
             // For Advanced mode on the desktop (the server of a connection cut
             // after its handshake); there is none here, and the cut itself

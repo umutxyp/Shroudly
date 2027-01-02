@@ -109,6 +109,9 @@ contextBridge.exposeInMainWorld('electron', {
   setShare: (on) => ipcRenderer.invoke('share:set', on),
   getShareStatus: () => ipcRenderer.invoke('share:status'),
   newShareLink: () => ipcRenderer.invoke('share:newLink'),
+  setHomeDevices: (on) => ipcRenderer.invoke('home:set', on),
+  getHomeDevices: () => ipcRenderer.invoke('home:status'),
+  checkLine: () => ipcRenderer.invoke('line:check'),
   setSnowflake: (on) => ipcRenderer.invoke('snowflake:set', on),
   getSnowflakeStatus: () => ipcRenderer.invoke('snowflake:status'),
 

@@ -94,6 +94,20 @@ fn run(app: &AppHandle, bridge: &Arc<Bridge>, op: &str, m: &Value) -> Result<Val
         "app.focus" => { crate::winhost::focus(m); Ok(Value::Null) }
         "app.locales" => Ok(json!(sys_locale::get_locales().collect::<Vec<_>>())),
         "app.idle" => Ok(json!(user_idle::UserIdle::get_time().map(|t| t.as_seconds()).unwrap_or(0))),
+        // The computer stays awake while something at home uses it
+        // (shim/electron.js, powerSaveBlocker). Windows keeps this for the
+        // thread that asked, so the one that is always there asks.
+        "app.awake" => {
+            #[cfg(windows)]
+            {
+                let on = b(m, "on").unwrap_or(false);
+                let _ = app.run_on_main_thread(move || unsafe {
+                    use windows_sys::Win32::System::Power::*;
+                    SetThreadExecutionState(if on { ES_CONTINUOUS | ES_SYSTEM_REQUIRED } else { ES_CONTINUOUS });
+                });
+            }
+            Ok(Value::Null)
+        }
         "app.theme" => Ok(json!({ "dark": dark() })),
 
         // ── windows: each in a process of its own (winhost.rs) ───────────
@@ -187,7 +201,9 @@ fn run(app: &AppHandle, bridge: &Arc<Bridge>, op: &str, m: &Value) -> Result<Val
         }
         "shell.open" => {
             let url = s(m, "url").ok_or("no url")?;
-            if !(url.starts_with("https://") || url.starts_with("http://") || url.starts_with("mailto:")) { return Err("not a web address".into()); }
+            // Or one page of macOS' own settings (home:set, main.js).
+            let mac = cfg!(target_os = "macos") && url == "x-apple.systempreferences:com.apple.preference.security?Privacy_LocalNetwork";
+            if !(mac || url.starts_with("https://") || url.starts_with("http://") || url.starts_with("mailto:")) { return Err("not a web address".into()); }
             open::that_detached(url).map_err(|e| e.to_string())?;
             Ok(Value::Null)
         }

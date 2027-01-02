@@ -220,7 +220,7 @@
 "routeDirect" = "Direct";
 "routeEverySite" = "Every site goes through it";
 "routeListed" = "Only listed sites";
-"routeListedDesc" = "Only the sites below go through Shroudly; everything else connects directly and uses your provider’s DNS. Choose this if you want the smallest possible footprint.";
+"routeListedDesc" = "Only the sites below go through Shroudly; everything else connects directly and uses your provider's DNS. Choose this if you want the smallest possible footprint.";
 "routeNotBlocked" = "Not blocked";
 "routeNotSet" = "Not added";
 "routeNotUsed" = "Not used while your own server is set";
@@ -312,8 +312,8 @@
 "upload" = "Upload";
 "uptime" = "Uptime";
 "versionLabel" = "Version {version}";
-"whatsNewApple" = "";
-"whatsNewMac" = "Why something does not open is now told for apps like Telegram too, not only for websites.";
+"whatsNewApple" = "What opens a site is now remembered for each network: between home, work and mobile internet, sites open at once.";
+"whatsNewMac" = "What opens a site is now remembered for each network: between home, work and mobile internet, sites open at once.\nWhy something does not open is now told for apps like Telegram too, not only for websites.";
 "whatsNewOk" = "Got it";
 "whatsNewTitle" = "What's new in {version}";
 "whyBlocked" = "{host} is blocked in your country.";

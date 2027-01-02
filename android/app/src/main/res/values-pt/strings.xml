@@ -31,7 +31,7 @@
     <string name="androidBatteryHint">As configurações de bateria podem parar o Shroudly em segundo plano e cortar sua conexão. Deixe-o funcionar sem restrições de bateria.</string>
     <string name="androidBatterySettings">Configurações de bateria</string>
     <string name="androidBatterySteps">Na próxima tela, abra Bateria (Uso da bateria pelo app em alguns telefones) e escolha Sem restrições.</string>
-    <string name="androidBypassOff">A estratégia de contorno está desligada nos Ajustes: só o DNS é criptografado.</string>
+    <string name="androidBypassOff">A estratégia de evasão está desligada nos Ajustes: só o DNS é criptografado.</string>
     <string name="androidContinue">Continuar</string>
     <string name="androidDetails">Detalhes</string>
     <string name="androidDownloadApk">Baixar a atualização</string>
@@ -94,7 +94,7 @@
     <string name="androidTileAddDesc">Um bloco do Shroudly no painel do topo da tela liga e desliga a proteção com um toque.</string>
     <string name="androidTileAdded">O bloco do Shroudly está nas Configurações rápidas.</string>
     <string name="androidTileHowTo">Puxe o painel do topo da tela até o fim, toque no lápis (editar) e arraste o bloco do Shroudly para junto dos outros.</string>
-    <string name="androidUnknownSources">Para instalar atualizações, o Android precisa da sua permissão para o Shroudly instalar apps. Na próxima tela, ative \"Permitir desta fonte\" e depois volte aqui.</string>
+    <string name="androidUnknownSources">Para instalar atualizações, o Android precisa da sua permissão para o Shroudly instalar apps. Na próxima tela, ative “Permitir desta fonte” e depois volte aqui.</string>
     <string name="androidUpdateImportant">A versão {version} é uma atualização importante</string>
     <string name="androidUpdateInstallTap">Toque para instalar.</string>
     <string name="androidUpdateNotSigned">A atualização baixada não está assinada como esta cópia do Shroudly, então não foi instalada.</string>
@@ -198,11 +198,27 @@
     <string name="lastOpenedTitle">{host} aberto</string>
     <string name="lastResort">Quando nada mais funciona: a rede Tor</string>
     <string name="lastResortAsks">O Shroudly pergunta antes de usá-la pela primeira vez.</string>
-    <string name="lastResortDesc">Um site que nenhuma técnica abre passa pelo Tor, alcançado pelo Snowflake: as conexões de voluntários, entre eles todos que ativaram “Ajudar pessoas em países censurados”. É mais lento, e alguns sites pedem captcha a quem chega pelo Tor. O Tor só inicia quando um site precisa dele.</string>
+    <string name="lastResortDesc">Um site que nenhuma técnica abre passa pelo Tor, alcançado pelo Snowflake: as conexões de voluntários, entre eles todos que ativaram “Ajudar pessoas em países com censura”. É mais lento, e alguns sites pedem captcha a quem chega pelo Tor. O Tor só inicia quando um site precisa dele.</string>
     <string name="lastResortFailed">Não foi possível alcançar a rede Tor; nova tentativa quando um site precisar</string>
     <string name="lastResortOwnServer">Não é usado enquanto o seu próprio servidor estiver definido: esse servidor leva todos os sites.</string>
     <string name="lastResortReady">Os sites que nada mais abriu passam pela rede Tor</string>
     <string name="lastResortStarting" formatted="false">Conectando à rede Tor para os sites que nada mais abre… {progress}%</string>
+    <string name="lineBadLine">O roteador está bem, mas a linha da operadora está lenta ou perdendo dados. Reinicie o roteador; se não resolver, ligue para a operadora.</string>
+    <string name="lineBadModem">O problema está entre este dispositivo e o roteador. Chegue mais perto do roteador ou reinicie-o.</string>
+    <string name="lineBadNet">Sua linha de internet está lenta ou perdendo dados agora.</string>
+    <string name="lineBadVoice">Esta rede bloqueia UDP, de que as chamadas de voz e muitos jogos precisam. Os sites funcionam.</string>
+    <string name="lineBlocked">bloqueado aqui</string>
+    <string name="lineCheck">Verificar minha conexão</string>
+    <string name="lineCheckDesc">Descobre onde está o problema: no Wi-Fi, na linha da operadora, nas chamadas de voz ou nos sites bloqueados. Leva cerca de dez segundos.</string>
+    <string name="lineDown">não abre</string>
+    <string name="lineGood">Sua conexão está boa.</string>
+    <string name="lineHelped">bloqueado aqui, abre com o Shroudly</string>
+    <string name="lineLost" formatted="false">{n}% perdido</string>
+    <string name="lineModem">Roteador</string>
+    <string name="lineNet">Internet</string>
+    <string name="lineNoAnswer">sem resposta</string>
+    <string name="lineOpen">abre</string>
+    <string name="lineVoice">Chamadas de voz (UDP)</string>
     <string name="linkReleases">Notas da versão</string>
     <string name="linkSourceCode">Código-fonte no GitHub</string>
     <string name="linkWebsite">Site da Codeshare</string>
@@ -247,6 +263,7 @@
     <string name="navStats">Estatísticas</string>
     <string name="netMobile">Dados móveis</string>
     <string name="netWired">Cabo</string>
+    <string name="noInternetBody">Esta rede está sem internet agora. O Shroudly continua sozinho quando ela voltar.</string>
     <string name="noLogs">Ainda não há entradas de registro</string>
     <string name="notProtected">Sem proteção</string>
     <string name="noticeClose">Fechar</string>
@@ -292,7 +309,7 @@
     <string name="reopenAppsHint">Apps que já estavam abertos: se um não conectar, feche e abra de novo uma vez.</string>
     <string name="reportAgree">Concordo em enviar este relatório com o registro do app e aceito a política de privacidade.</string>
     <string name="reportBadContact">Digite um e-mail que você lê. Endereços temporários ou inventados e nomes do Telegram não são aceitos.</string>
-    <string name="reportBadSite">Escreva o site ou app que não funciona, pelo nome ou endereço (não «VPN», «internet» ou «tudo»).</string>
+    <string name="reportBadSite">Escreva o site ou app que não funciona, pelo nome ou endereço (não “VPN”, “internet” ou “tudo”).</string>
     <string name="reportBadWhat">Conte com suas palavras, em algumas frases, o que aconteceu.</string>
     <string name="reportContact">Seu e-mail, para a nossa resposta</string>
     <string name="reportCopied">Copiado</string>
@@ -319,7 +336,7 @@
     <string name="routeChosenSites">Sites que você envia pelo Tor</string>
     <string name="routeConnected">Conectado</string>
     <string name="routeDirect">Direto</string>
-    <string name="routeEditServer">Alterar nas Configurações</string>
+    <string name="routeEditServer">Alterar nos Ajustes</string>
     <string name="routeEverySite">Todo site passa por ele</string>
     <string name="routeListed">Apenas sites da lista</string>
     <string name="routeListedDesc">Apenas os sites abaixo passam pelo Shroudly; o resto conecta diretamente e usa o DNS do seu provedor. Escolha isto se quiser a menor interferência possível.</string>
@@ -335,7 +352,7 @@
     <string name="routeTechnique">Direto · com uma técnica</string>
     <string name="routeTechniqueNamed">Direto · {technique}</string>
     <string name="routeTor">Pelo Tor</string>
-    <string name="routeTorSettings">Configurações do Tor</string>
+    <string name="routeTorSettings">Ajustes do Tor</string>
     <string name="routeTorTitle">Tor, a última saída</string>
     <string name="routeUnavailable">Não disponível neste computador</string>
     <string name="routeWhenNeeded">Pronto, só quando precisar</string>
@@ -390,6 +407,7 @@
     <string name="tabSharing">Servidor e compartilhamento</string>
     <string name="tagline">Invisível. Imparável.</string>
     <string name="techniqueLabel">Técnica</string>
+    <string name="test">Testar</string>
     <string name="testing">Testando…</string>
     <string name="theme">Tema</string>
     <string name="themeDark">Escuro</string>
@@ -437,17 +455,17 @@
     <string name="updReady">A versão {version} está pronta para ser instalada</string>
     <string name="updRestartNow">Reiniciar agora</string>
     <string name="updTryAgain">Tentar de novo</string>
-    <string name="updateRequired">Esta versão do Shroudly já não pode ser usada. Para continuar, atualize para a versão {version}. As suas definições mantêm-se.</string>
+    <string name="updateRequired">Esta versão do Shroudly não pode mais ser usada. Para continuar, atualize para a versão {version}. Seus ajustes continuam como estão.</string>
     <string name="upload">Enviado</string>
     <string name="uptime">Tempo ativo</string>
     <string name="versionLabel">Versão {version}</string>
-    <string name="whatsNewAndroid">O motivo de algo não abrir agora também aparece para apps como o Telegram, não só para sites.\nEm celulares pequenos, o texto no fim da página Proteção não invade mais a barra de abas.\nSuas próprias pontes Tor agora têm um botão: desligue e o Tor usa as de sempre, sem apagar nada.</string>
+    <string name="whatsNewAndroid">O que abre um site agora é lembrado para cada rede: entre casa, trabalho e internet móvel, os sites abrem na hora.\nVerificar minha conexão (Ajustes): um clique mostra se o problema é o Wi-Fi, a linha, as chamadas de voz ou sites bloqueados.\nO motivo de algo não abrir agora também aparece para apps como o Telegram, não só para sites.\nEm celulares pequenos, o texto no fim da página Proteção não invade mais a barra de abas.\nSuas próprias pontes Tor agora têm um botão: desligue e o Tor usa as de sempre, sem apagar nada.</string>
     <string name="whatsNewOk">Entendi</string>
     <string name="whatsNewTitle">Novidades da {version}</string>
     <string name="whyBlocked">{host} está bloqueado no seu país.</string>
     <string name="whyBlockedSince">{host} está bloqueado no seu país desde {date}.</string>
     <string name="whyDown">{host} informa uma falha própria neste momento. Se não abrir, não é a sua conexão: tente de novo mais tarde.</string>
-    <string name="whyNet">A internet no seu país está sendo cortada ou limitada agora. Ative já a última saída (Tor) nas Configurações: mais tarde talvez ela não consiga mais iniciar.</string>
+    <string name="whyNet">A internet no seu país está sendo cortada ou limitada agora. Ative já a última saída (Tor) nos Ajustes: mais tarde talvez ela não consiga mais iniciar.</string>
     <string name="youAreIn">Você está aqui</string>
     <string name="yourOwnIp">Seu próprio endereço</string>
 </resources>

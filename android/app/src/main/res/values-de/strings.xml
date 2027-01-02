@@ -31,7 +31,7 @@
     <string name="androidBatteryHint">Akku-Einstellungen können Shroudly im Hintergrund beenden und damit deine Verbindung unterbrechen. Erlaube Shroudly, ohne Akku-Einschränkungen zu laufen.</string>
     <string name="androidBatterySettings">Akku-Einstellungen</string>
     <string name="androidBatterySteps">Öffne auf dem nächsten Bildschirm „Akku“ (auf manchen Telefonen „Akkunutzung der App“) und wähle „Nicht eingeschränkt“.</string>
-    <string name="androidBypassOff">Die Umgehungsstrategie ist in den Optionen aus: Nur DNS wird verschlüsselt.</string>
+    <string name="androidBypassOff">Die Umgehungsstrategie ist in den Einstellungen aus: Nur DNS wird verschlüsselt.</string>
     <string name="androidContinue">Weiter</string>
     <string name="androidDetails">Details</string>
     <string name="androidDownloadApk">Update herunterladen</string>
@@ -203,6 +203,22 @@
     <string name="lastResortOwnServer">Nicht genutzt, solange dein eigener Server eingestellt ist: Er trägt jede Seite.</string>
     <string name="lastResortReady">Seiten, die sonst nicht aufgingen, laufen über das Tor-Netzwerk</string>
     <string name="lastResortStarting" formatted="false">Verbindung zum Tor-Netzwerk für Seiten, die sonst nicht aufgehen… {progress} %</string>
+    <string name="lineBadLine">Der Router ist in Ordnung, aber die Leitung des Anbieters ist langsam oder verliert Daten. Starte den Router neu; hilft das nicht, ruf deinen Anbieter an.</string>
+    <string name="lineBadModem">Das Problem liegt zwischen diesem Gerät und dem Router. Geh näher an den Router oder starte ihn neu.</string>
+    <string name="lineBadNet">Deine Internetleitung ist gerade langsam oder verliert Daten.</string>
+    <string name="lineBadVoice">Dieses Netz blockiert UDP, das Sprachanrufe und viele Spiele brauchen. Webseiten funktionieren.</string>
+    <string name="lineBlocked">hier gesperrt</string>
+    <string name="lineCheck">Meine Verbindung prüfen</string>
+    <string name="lineCheckDesc">Findet heraus, wo es hakt: am WLAN, an der Leitung deines Anbieters, bei Sprachanrufen oder an gesperrten Seiten. Dauert etwa zehn Sekunden.</string>
+    <string name="lineDown">öffnet nicht</string>
+    <string name="lineGood">Deine Verbindung ist in Ordnung.</string>
+    <string name="lineHelped">hier gesperrt, öffnet mit Shroudly</string>
+    <string name="lineLost" formatted="false">{n} % verloren</string>
+    <string name="lineModem">Router</string>
+    <string name="lineNet">Internet</string>
+    <string name="lineNoAnswer">keine Antwort</string>
+    <string name="lineOpen">öffnet</string>
+    <string name="lineVoice">Sprachanrufe (UDP)</string>
     <string name="linkReleases">Versionshinweise</string>
     <string name="linkSourceCode">Quellcode auf GitHub</string>
     <string name="linkWebsite">Codeshare-Website</string>
@@ -247,6 +263,7 @@
     <string name="navStats">Statistik</string>
     <string name="netMobile">Mobile Daten</string>
     <string name="netWired">Kabel</string>
+    <string name="noInternetBody">Dieses Netz hat gerade kein Internet. Shroudly macht von selbst weiter, sobald es wieder da ist.</string>
     <string name="noLogs">Noch keine Protokolleinträge</string>
     <string name="notProtected">Nicht geschützt</string>
     <string name="noticeClose">Schließen</string>
@@ -390,6 +407,7 @@
     <string name="tabSharing">Server und Teilen</string>
     <string name="tagline">Unsichtbar. Unaufhaltsam.</string>
     <string name="techniqueLabel">Technik</string>
+    <string name="test">Testen</string>
     <string name="testing">Wird getestet…</string>
     <string name="theme">Design</string>
     <string name="themeDark">Dunkel</string>
@@ -409,7 +427,7 @@
     <string name="torBridgeScanNone">Keine Brücke hat in deinem Netz geantwortet. Tor probiert sie trotzdem zusammen mit seinen eigenen.</string>
     <string name="torBridgeScanStop">Stopp</string>
     <string name="torBridgeScanning">Wird geprüft: {done} von {total}</string>
-    <string name="torBridgeStore">Brückenspeicher</string>
+    <string name="torBridgeStore">Bridge-Speicher</string>
     <string name="torBridgeStoreDesc">Hunderte frische Tor-Brücken, alle 24 Stunden erneuert. Tor probiert einige davon zusammen mit seinen eigenen.</string>
     <string name="torBridgeStoreFailed">Neue Brücken konnten nicht geladen werden; die letzten bleiben erhalten.</string>
     <string name="torBridgeStoreNever">Noch nicht geladen · wird alle 24 Stunden geladen, solange dies an ist</string>
@@ -441,7 +459,7 @@
     <string name="upload">Gesendet</string>
     <string name="uptime">Laufzeit</string>
     <string name="versionLabel">Version {version}</string>
-    <string name="whatsNewAndroid">Warum etwas nicht aufgeht, steht jetzt auch bei Apps wie Telegram, nicht nur bei Webseiten.\nAuf kleinen Handys läuft der Text unten auf der Seite „Schutz“ nicht mehr in die Tab-Leiste.\nIhre eigenen Tor-Bridges haben jetzt einen Schalter: Aus, und Tor nimmt seine üblichen, ohne dass Sie etwas löschen.</string>
+    <string name="whatsNewAndroid">Was eine Seite öffnet, merkt sich Shroudly jetzt für jedes Netz: Zwischen Zuhause, Arbeit und Mobilfunk öffnen Seiten sofort.\nMeine Verbindung prüfen (Einstellungen): Ein Klick zeigt, ob es am WLAN, an der Leitung, an Sprachanrufen oder an gesperrten Seiten liegt.\nWarum etwas nicht aufgeht, steht jetzt auch bei Apps wie Telegram, nicht nur bei Webseiten.\nAuf kleinen Handys läuft der Text unten auf der Seite „Schutz“ nicht mehr in die Tab-Leiste.\nDeine eigenen Tor-Bridges haben jetzt einen Schalter: Aus, und Tor nimmt seine üblichen, ohne dass du etwas löschen musst.</string>
     <string name="whatsNewOk">Verstanden</string>
     <string name="whatsNewTitle">Neu in {version}</string>
     <string name="whyBlocked">{host} ist in deinem Land gesperrt.</string>

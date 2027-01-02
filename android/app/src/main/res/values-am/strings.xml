@@ -131,16 +131,16 @@
     <string name="connsBlock">አግድ</string>
     <string name="connsBlockName">{host}ን አግድ</string>
     <string name="connsBlocked">ታግዷል</string>
-    <string name="connsDesc">ጥበቃው ከጀመረ ጀምሮ በShroudly ያለፈው፣ በድረ ገጽ። አንድን ድረ ገጽ ማገድ ግንኙነቶቹን ያቋርጣል አዳዲሶቹንም ይከለክላል፤ የእገዳ ዝርዝርዎ በዚህ መሣሪያ ላይ ይቆያል።</string>
-    <string name="connsEmpty">ገና ምንም የለም። ድረ ገጽ ይክፈቱ እዚህ ይታያል።</string>
+    <string name="connsDesc">ጥበቃው ከጀመረ ጀምሮ በShroudly ያለፈው፣ በድረ-ገጽ። አንድን ድረ-ገጽ ማገድ ግንኙነቶቹን ያቋርጣል አዳዲሶቹንም ይከለክላል፤ የእገዳ ዝርዝርዎ በዚህ መሣሪያ ላይ ይቆያል።</string>
+    <string name="connsEmpty">ገና ምንም የለም። ድረ-ገጽ ይክፈቱ እዚህ ይታያል።</string>
     <string name="connsOpen">{count} ክፍት</string>
     <string name="connsRefused">{count} ጊዜ ተከልክሏል</string>
     <string name="connsRouteServer">የራስዎ አገልጋይ</string>
     <string name="connsRouteTechnique">ዘዴ</string>
     <string name="connsRouteTor">Tor</string>
-    <string name="connsSearch">ይፈልጉ ወይም ለማገድ ድረ ገጽ ይጻፉ</string>
+    <string name="connsSearch">ይፈልጉ ወይም ለማገድ ድረ-ገጽ ይጻፉ</string>
     <string name="connsSystem">Shroudly ይጠቀማል</string>
-    <string name="connsTitle">በድረ ገጽ የተከፋፈሉ ግንኙነቶች</string>
+    <string name="connsTitle">በድረ-ገጽ የተከፋፈሉ ግንኙነቶች</string>
     <string name="connsTor">በTor በኩል</string>
     <string name="connsTorApps">ሁልጊዜ በTor የሚያልፉ መተግበሪያዎች</string>
     <string name="connsTorAppsDesc">የተመረጠ መተግበሪያ ታግዶም ባይታገድም ሙሉ በሙሉ በTor ያልፋል፤ ቀርፋፋ ነው፣ አገልጋዮቹም ከእርስዎ አድራሻ ይልቅ የTor አድራሻ ያያሉ። መምረጥ Torን መፍቀድ ነው።</string>
@@ -198,11 +198,27 @@
     <string name="lastOpenedTitle">{host} ተከፍቷል</string>
     <string name="lastResort">ሌላ ምንም ካልሰራ፦ የTor አውታረ መረብ</string>
     <string name="lastResortAsks">Shroudly ለመጀመሪያ ጊዜ ከመጠቀሙ በፊት ይጠይቅዎታል።</string>
-    <string name="lastResortDesc">ምንም ዘዴ ሊከፍተው ያልቻለ ድር ጣቢያ በTor በኩል ይከፈታል፤ ወደ Tor የሚደረሰው በSnowflake፣ ማለትም በበጎ ፈቃደኞች ግንኙነቶች ነው (“ሳንሱር በሚደረግባቸው አገሮች ያሉ ሰዎችን እርዳ”ን ያበሩ ሁሉ ከነሱ መካከል ናቸው)። ቀርፋፋ ነው፤ አንዳንድ ጣቢያዎችም ከTor ለሚመጡ ጎብኚዎች captcha ይጠይቃሉ። Tor የሚጀምረው አንድ ጣቢያ ሲፈልገው ብቻ ነው።</string>
+    <string name="lastResortDesc">ምንም ዘዴ ሊከፍተው ያልቻለ ድር ጣቢያ በTor በኩል ይከፈታል፤ ወደ Tor የሚደረሰው በSnowflake፣ ማለትም በበጎ ፈቃደኞች ግንኙነቶች ነው («ሳንሱር ባለባቸው አገሮች ያሉ ሰዎችን እርዳ»ን ያበሩ ሁሉ ከነሱ መካከል ናቸው)። ቀርፋፋ ነው፤ አንዳንድ ጣቢያዎችም ከTor ለሚመጡ ጎብኚዎች captcha ይጠይቃሉ። Tor የሚጀምረው አንድ ጣቢያ ሲፈልገው ብቻ ነው።</string>
     <string name="lastResortFailed">ወደ Tor አውታረ መረብ መድረስ አልተቻለም፤ አንድ ጣቢያ ሲፈልገው እንደገና ይሞከራል</string>
     <string name="lastResortOwnServer">የራስዎ አገልጋይ ተቀናብሮ እያለ ጥቅም ላይ አይውልም፤ ሁሉም ጣቢያዎች በዚያ አገልጋይ ያልፋሉ።</string>
     <string name="lastResortReady">በሌላ መንገድ ያልተከፈቱ ጣቢያዎች በTor አውታረ መረብ በኩል እያለፉ ነው</string>
     <string name="lastResortStarting" formatted="false">በሌላ መንገድ ለማይከፈቱ ጣቢያዎች ከTor አውታረ መረብ ጋር በመገናኘት ላይ… {progress}%</string>
+    <string name="lineBadLine">ራውተሩ ጥሩ ነው፣ ግን የአቅራቢው መስመር ዘገምተኛ ነው ወይም ውሂብ ያጠፋል። ራውተሩን እንደገና ያስጀምሩ፤ ካልረዳ ለአቅራቢዎ ይደውሉ።</string>
+    <string name="lineBadModem">ችግሩ በዚህ መሣሪያና በራውተሩ መካከል ነው። ወደ ራውተሩ ይቅረቡ ወይም እንደገና ያስጀምሩት።</string>
+    <string name="lineBadNet">የኢንተርኔት መስመርዎ አሁን ዘገምተኛ ነው ወይም ውሂብ ያጠፋል።</string>
+    <string name="lineBadVoice">ይህ አውታረ መረብ የድምፅ ጥሪዎችና ብዙ ጨዋታዎች የሚፈልጉትን UDP ያግዳል። ድረ-ገጾች ይሠራሉ።</string>
+    <string name="lineBlocked">እዚህ ታግዷል</string>
+    <string name="lineCheck">ግንኙነቴን አረጋግጥ</string>
+    <string name="lineCheckDesc">ችግሩ የት እንዳለ ያገኛል፦ በWi-Fi፣ በአቅራቢው መስመር፣ በድምፅ ጥሪዎች ወይም በታገዱ ድረ-ገጾች። አስር ሰከንድ ያህል ይወስዳል።</string>
+    <string name="lineDown">አይከፈትም</string>
+    <string name="lineGood">ግንኙነትዎ ጥሩ ነው።</string>
+    <string name="lineHelped">እዚህ ታግዷል፣ በShroudly ይከፈታል</string>
+    <string name="lineLost" formatted="false">{n}% ጠፍቷል</string>
+    <string name="lineModem">ራውተር</string>
+    <string name="lineNet">ኢንተርኔት</string>
+    <string name="lineNoAnswer">መልስ የለም</string>
+    <string name="lineOpen">ይከፈታል</string>
+    <string name="lineVoice">የድምፅ ጥሪዎች (UDP)</string>
     <string name="linkReleases">የልቀት ማስታወሻዎች</string>
     <string name="linkSourceCode">የምንጭ ኮድ በGitHub ላይ</string>
     <string name="linkWebsite">የCodeshare ድረ-ገጽ</string>
@@ -247,6 +263,7 @@
     <string name="navStats">ስታቲስቲክስ</string>
     <string name="netMobile">የሞባይል ዳታ</string>
     <string name="netWired">ባለገመድ</string>
+    <string name="noInternetBody">ይህ አውታረ መረብ አሁን ኢንተርኔት የለውም። ሲመለስ Shroudly በራሱ ይቀጥላል።</string>
     <string name="noLogs">እስካሁን የመዝገብ ግቤቶች የሉም</string>
     <string name="notProtected">አልተጠበቀም</string>
     <string name="noticeClose">ዝጋ</string>
@@ -263,7 +280,7 @@
     <string name="ownServerErrFormat">Shroudly ሊጠቀምበት የሚችል ማገናኛ አይደለም። እንዲህ ይመስላል፦ socks5://1.2.3.4:1080፣ http://user:pass@host:3128፣ ss://…፣ vless://… ወይም trojan://…</string>
     <string name="ownServerErrMethod">ይህ የShadowsocks ዘዴ ({method}) አይደገፍም፤ chacha20-ietf-poly1305፣ aes-256-gcm ወይም aes-128-gcm ይጠቀሙ።</string>
     <string name="ownServerErrUnsupported">ይህ ዓይነት ማገናኛ ገና አይደገፍም ({what})። Shroudly በTCP፣ WebSocket ወይም HTTPUpgrade ላይ፣ ከTLS ጋር ወይም ያለ እሱ VLESS እና Trojanን ይቀበላል።</string>
-    <string name="ownServerErrUser">የተጠቃሚ ስም “:” ወይም “@” ሊይዝ አይችልም።</string>
+    <string name="ownServerErrUser">የተጠቃሚ ስም «:» ወይም «@» ሊይዝ አይችልም።</string>
     <string name="ownServerExit">በራስዎ አገልጋይ በኩል። ድረ-ገጾች የሚያዩት አድራሻ፦ {ip}</string>
     <string name="ownServerFails">አልሠራም፦ {why}። ጥቅም ላይ አይደለም፤ ማገናኛውን ያረጋግጡ፣ ወይም ቢሆንም ይጠቀሙበት።</string>
     <string name="ownServerInUse">ጥቅም ላይ ነው፦ {server}</string>
@@ -298,7 +315,7 @@
     <string name="reportCopied">ተቀድቷል</string>
     <string name="reportCopy">ቅዳ</string>
     <string name="reportFailed">መላክ አልተቻለም። ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ፣ ወይም ይጻፉልን።</string>
-    <string name="reportIntro">የማይከፈት ድረ ገጽ ወይም መተግበሪያ፣ ወይም የማይሰራ ሌላ ነገር ካለ ይንገሩን። Shroudly እስካሁን የማይደግፈው ከሆነ እንጨምረዋለን፤ ስህተት ከሆነ እናስተካክለዋለን።</string>
+    <string name="reportIntro">የማይከፈት ድረ-ገጽ ወይም መተግበሪያ፣ ወይም የማይሰራ ሌላ ነገር ካለ ይንገሩን። Shroudly እስካሁን የማይደግፈው ከሆነ እንጨምረዋለን፤ ስህተት ከሆነ እናስተካክለዋለን።</string>
     <string name="reportLink">የማይሰራ ነገር አለ?</string>
     <string name="reportNotTried">መጀመሪያ ጥበቃውን ያብሩ እና ያንን ጣቢያ ወይም መተግበሪያ Shroudly በርቶ ይክፈቱ። አሁንም ካልሰራ፣ ያኔ ሪፖርቱን ይላኩ፦ መዝገቡ የሆነውን ያሳያል።</string>
     <string name="reportPast">የላኳቸው ሪፖርቶች</string>
@@ -390,6 +407,7 @@
     <string name="tabSharing">አገልጋይና ማጋራት</string>
     <string name="tagline">የማይታይ። የማይቆም።</string>
     <string name="techniqueLabel">ዘዴ</string>
+    <string name="test">ይሞክሩ</string>
     <string name="testing">በመሞከር ላይ…</string>
     <string name="theme">ገጽታ</string>
     <string name="themeDark">ጨለማ</string>
@@ -441,7 +459,7 @@
     <string name="upload">መስቀል</string>
     <string name="uptime">የሰራበት ጊዜ</string>
     <string name="versionLabel">ስሪት {version}</string>
-    <string name="whatsNewAndroid">አንድ ነገር ለምን እንደማይከፈት አሁን ለድረ-ገጾች ብቻ ሳይሆን እንደ Telegram ላሉ መተግበሪያዎችም ይነገራል።\nበትናንሽ ስልኮች ላይ በጥበቃ ገጽ ግርጌ ያለው ጽሑፍ ከትር አሞሌው ጋር አይደራረብም።\nየራስዎ የTor ድልድዮች አሁን ማብሪያ አላቸው፦ ሲያጠፏቸው Tor የተለመዱትን ይጠቀማል፣ ምንም መሰረዝ አያስፈልግም።</string>
+    <string name="whatsNewAndroid">ድረ-ገጽ የሚከፍተው ዘዴ አሁን ለእያንዳንዱ አውታረ መረብ ለየብቻ ይታወሳል፦ በቤት፣ በሥራና በሞባይል ኢንተርኔት መካከል ድረ-ገጾች ወዲያውኑ ይከፈታሉ።\nግንኙነቴን አረጋግጥ (ቅንብሮች)፦ አንድ ጠቅታ ችግሩ Wi-Fi፣ መስመር፣ የድምፅ ጥሪ ወይም የታገዱ ድረ-ገጾች መሆኑን ይነግራል።\nአንድ ነገር ለምን እንደማይከፈት አሁን ለድረ-ገጾች ብቻ ሳይሆን እንደ Telegram ላሉ መተግበሪያዎችም ይነገራል።\nበትናንሽ ስልኮች ላይ በጥበቃ ገጽ ግርጌ ያለው ጽሑፍ ከትር አሞሌው ጋር አይደራረብም።\nየራስዎ የTor ድልድዮች አሁን ማብሪያ አላቸው፦ ሲያጠፏቸው Tor የተለመዱትን ይጠቀማል፣ ምንም መሰረዝ አያስፈልግም።</string>
     <string name="whatsNewOk">ገባኝ</string>
     <string name="whatsNewTitle">በ{version} ውስጥ አዲስ ነገሮች</string>
     <string name="whyBlocked">{host} በአገርዎ ታግዷል።</string>

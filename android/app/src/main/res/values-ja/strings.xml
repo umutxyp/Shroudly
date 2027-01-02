@@ -31,7 +31,7 @@
     <string name="androidBatteryHint">バッテリー設定によって Shroudly がバックグラウンドで停止され、接続が切れることがあります。バッテリーの制限なしで動作できるようにしてください。</string>
     <string name="androidBatterySettings">バッテリー設定</string>
     <string name="androidBatterySteps">次の画面で［バッテリー］（機種によっては［アプリのバッテリー使用量］）を開き、［制限なし］を選んでください。</string>
-    <string name="androidBypassOff">設定で回避方法がオフになっています。暗号化されるのは DNS だけです。</string>
+    <string name="androidBypassOff">設定でバイパス方式がオフになっています。暗号化されるのは DNS だけです。</string>
     <string name="androidContinue">続ける</string>
     <string name="androidDetails">詳細</string>
     <string name="androidDownloadApk">アップデートをダウンロード</string>
@@ -198,11 +198,27 @@
     <string name="lastOpenedTitle">{host} を開きました</string>
     <string name="lastResort">ほかに何も効かないとき: Tor ネットワーク</string>
     <string name="lastResortAsks">初めて使う前に Shroudly が確認します。</string>
-    <string name="lastResortDesc">どの手法でも開けないサイトは Tor を通ります。Tor には Snowflake、つまりボランティアの接続を通じてつながります(「検閲されている国の人を助ける」をオンにした人たちもその一部です)。速度は遅く、Tor から来た訪問者に CAPTCHA を求めるサイトもあります。Tor はサイトが必要としたときだけ起動します。</string>
+    <string name="lastResortDesc">どの手法でも開けないサイトは Tor を通ります。Tor には Snowflake、つまりボランティアの接続を通じてつながります(「検閲のある国の人々を助ける」をオンにした人たちもその一部です)。速度は遅く、Tor から来た訪問者に CAPTCHA を求めるサイトもあります。Tor はサイトが必要としたときだけ起動します。</string>
     <string name="lastResortFailed">Tor ネットワークに接続できませんでした。サイトが必要としたときに再試行します</string>
     <string name="lastResortOwnServer">自分のサーバーを設定している間は使いません。すべてのサイトがそのサーバーを通ります。</string>
     <string name="lastResortReady">ほかの方法で開かなかったサイトは Tor ネットワークを通っています</string>
     <string name="lastResortStarting" formatted="false">ほかの方法で開かないサイトのために Tor ネットワークに接続中… {progress}%</string>
+    <string name="lineBadLine">ルーターは正常ですが、プロバイダーの回線が遅いか、データが失われています。ルーターを再起動し、改善しなければプロバイダーに連絡してください。</string>
+    <string name="lineBadModem">問題はこのデバイスとルーターの間にあります。ルーターに近づくか、ルーターを再起動してください。</string>
+    <string name="lineBadNet">現在、インターネット回線が遅いか、データが失われています。</string>
+    <string name="lineBadVoice">このネットワークは、音声通話や多くのゲームに必要な UDP をブロックしています。サイトは使えます。</string>
+    <string name="lineBlocked">ここではブロック</string>
+    <string name="lineCheck">接続をチェック</string>
+    <string name="lineCheckDesc">問題の場所を見つけます。Wi-Fi、プロバイダーの回線、音声通話、ブロックされたサイトのどれかが分かります。約 10 秒かかります。</string>
+    <string name="lineDown">開きません</string>
+    <string name="lineGood">接続に問題はありません。</string>
+    <string name="lineHelped">ここではブロック、Shroudly で開きます</string>
+    <string name="lineLost" formatted="false">{n}% 損失</string>
+    <string name="lineModem">ルーター</string>
+    <string name="lineNet">インターネット</string>
+    <string name="lineNoAnswer">応答なし</string>
+    <string name="lineOpen">開きます</string>
+    <string name="lineVoice">音声通話（UDP）</string>
     <string name="linkReleases">リリースノート</string>
     <string name="linkSourceCode">GitHub のソースコード</string>
     <string name="linkWebsite">Codeshare のウェブサイト</string>
@@ -247,6 +263,7 @@
     <string name="navStats">統計</string>
     <string name="netMobile">モバイルデータ</string>
     <string name="netWired">有線</string>
+    <string name="noInternetBody">このネットワークは現在インターネットにつながっていません。戻れば Shroudly は自動で続けます。</string>
     <string name="noLogs">ログはまだありません</string>
     <string name="notProtected">保護されていません</string>
     <string name="noticeClose">閉じる</string>
@@ -288,7 +305,7 @@
     <string name="recentSites">最近のサイト</string>
     <string name="rememberedDesc">保護を始めてから開いたサイトと、それぞれが通った方法。</string>
     <string name="rememberedEmpty">まだ Shroudly が必要だったサイトはありません。サイトを開くとここに表示されます。</string>
-    <string name="rememberedTitle">方法別のサイト</string>
+    <string name="rememberedTitle">経路別のサイト</string>
     <string name="reopenAppsHint">すでに開いていたアプリ：つながらないものがあれば、一度閉じて開き直してください。</string>
     <string name="reportAgree">アプリのログと一緒にこのレポートを送ることに同意し、プライバシーポリシーに同意します。</string>
     <string name="reportBadContact">ふだん読んでいるメールアドレスを入力してください。使い捨てや架空のアドレス、Telegram の名前は受け付けません。</string>
@@ -332,7 +349,7 @@
     <string name="routeOwnServer">自分のサーバー</string>
     <string name="routeServer">サーバー</string>
     <string name="routeStep">ステップ {n}</string>
-    <string name="routeTechnique">直接 · 技術を使用</string>
+    <string name="routeTechnique">直接 · 手法を使用</string>
     <string name="routeTechniqueNamed">直接 · {technique}</string>
     <string name="routeTor">Tor 経由</string>
     <string name="routeTorSettings">Tor の設定</string>
@@ -389,7 +406,8 @@
     <string name="tabGeneral">一般</string>
     <string name="tabSharing">サーバーと共有</string>
     <string name="tagline">見えない。止められない。</string>
-    <string name="techniqueLabel">技術</string>
+    <string name="techniqueLabel">手法</string>
+    <string name="test">テスト</string>
     <string name="testing">テスト中…</string>
     <string name="theme">テーマ</string>
     <string name="themeDark">ダーク</string>
@@ -441,7 +459,7 @@
     <string name="upload">アップロード</string>
     <string name="uptime">稼働時間</string>
     <string name="versionLabel">バージョン {version}</string>
-    <string name="whatsNewAndroid">開かない理由を、ウェブサイトだけでなく Telegram のようなアプリについても知らせます。\n小さいスマホで、「保護」ページの下の文字がタブバーと重ならなくなりました。\n自分の Tor ブリッジにスイッチがつきました。オフにすると Tor はいつものブリッジを使い、何も削除せずにすみます。</string>
+    <string name="whatsNewAndroid">サイトを開けた方法をネットワークごとに覚えるようになりました。家、職場、モバイル回線を行き来しても、サイトはすぐ開きます。\n接続をチェック（設定）：ワンクリックで、問題が Wi-Fi、回線、音声通話、ブロックされたサイトのどれかが分かります。\n開かない理由を、ウェブサイトだけでなく Telegram のようなアプリについても知らせます。\n小さいスマホで、「保護」ページの下の文字がタブバーと重ならなくなりました。\n自分の Tor ブリッジにスイッチがつきました。オフにすると Tor はいつものブリッジを使い、何も削除せずにすみます。</string>
     <string name="whatsNewOk">OK</string>
     <string name="whatsNewTitle">{version} の新機能</string>
     <string name="whyBlocked">{host} はお住まいの国でブロックされています。</string>

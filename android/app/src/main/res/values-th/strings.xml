@@ -31,7 +31,7 @@
     <string name="androidBatteryHint">การตั้งค่าแบตเตอรี่อาจหยุด Shroudly ที่ทำงานเบื้องหลังและทำให้การเชื่อมต่อของคุณขาด อนุญาตให้ Shroudly ทำงานโดยไม่มีข้อจำกัดด้านแบตเตอรี่</string>
     <string name="androidBatterySettings">การตั้งค่าแบตเตอรี่</string>
     <string name="androidBatterySteps">ในหน้าจอถัดไป เปิดแบตเตอรี่ (การใช้แบตเตอรี่ของแอปในโทรศัพท์บางรุ่น) แล้วเลือกไม่จำกัด</string>
-    <string name="androidBypassOff">กลยุทธ์บายพาสปิดอยู่ในการตั้งค่า: เข้ารหัสเฉพาะ DNS</string>
+    <string name="androidBypassOff">กลยุทธ์การเลี่ยงปิดอยู่ในการตั้งค่า: เข้ารหัสเฉพาะ DNS</string>
     <string name="androidContinue">ดำเนินการต่อ</string>
     <string name="androidDetails">รายละเอียด</string>
     <string name="androidDownloadApk">ดาวน์โหลดอัปเดต</string>
@@ -41,9 +41,9 @@
     <string name="androidKeepOnOffer">โทรศัพท์ของคุณปิด Shroudly แตะเพื่อเปิดการป้องกันอีกครั้ง</string>
     <string name="androidLockdownOffline">ไม่มีอินเทอร์เน็ต: ขณะนี้ Shroudly เชื่อมต่อบนเครือข่ายนี้ไม่ได้ และ Android ถูกตั้งค่าให้บล็อกการเชื่อมต่อที่ไม่ผ่าน VPN Shroudly กำลังพยายามต่อไป</string>
     <string name="androidLockdownStop">Android ตั้งค่าให้บล็อกการเชื่อมต่อที่ไม่ผ่าน VPN ระหว่างที่ Shroudly ปิดอยู่ แอปจึงไม่มีอินเทอร์เน็ต</string>
-    <string name="androidMakerHuawei">การตั้งค่า → แบตเตอรี่ → การเปิดแอป → Shroudly: ปิด «จัดการอัตโนมัติ» และเปิดสวิตช์ทั้งสามไว้</string>
+    <string name="androidMakerHuawei">การตั้งค่า → แบตเตอรี่ → การเปิดแอป → Shroudly: ปิด “จัดการอัตโนมัติ” และเปิดสวิตช์ทั้งสามไว้</string>
     <string name="androidMakerKills">Android อนุญาตให้ Shroudly ทำงาน แต่ตัวจัดการแบตเตอรี่ของโทรศัพท์เครื่องนี้ยังปิดมันขณะที่กำลังปกป้องคุณ เกมและสายโทรจึงหลุด อนุญาตที่นั่นด้วย:</string>
-    <string name="androidMakerOppo">การตั้งค่า → แบตเตอรี่ → Shroudly (หรือ แอป → Shroudly → แบตเตอรี่): เปิด «อนุญาตกิจกรรมเบื้องหลัง» และ «อนุญาตเริ่มอัตโนมัติ»</string>
+    <string name="androidMakerOppo">การตั้งค่า → แบตเตอรี่ → Shroudly (หรือ แอป → Shroudly → แบตเตอรี่): เปิด “อนุญาตกิจกรรมเบื้องหลัง” และ “อนุญาตเริ่มอัตโนมัติ”</string>
     <string name="androidMakerOther">ในการตั้งค่าแบตเตอรี่และแอปของโทรศัพท์ ให้ Shroudly เริ่มเองและทำงานเบื้องหลังได้ และล็อกไว้ในรายการแอปล่าสุด</string>
     <string name="androidMakerSamsung">การตั้งค่า → แบตเตอรี่ → ขีดจำกัดการใช้งานเบื้องหลัง → แอปที่ไม่เข้าสู่โหมดสลีปเลย → เพิ่ม Shroudly</string>
     <string name="androidMakerVivo">การตั้งค่า → แบตเตอรี่ → การใช้พลังงานเบื้องหลัง (การใช้พลังงานเบื้องหลังสูง) → Shroudly → อนุญาต; การตั้งค่า → แอป → เริ่มอัตโนมัติ → เปิด Shroudly; และล็อก Shroudly ในรายการแอปล่าสุด</string>
@@ -94,7 +94,7 @@
     <string name="androidTileAddDesc">ไทล์ Shroudly ในแผงด้านบนของหน้าจอเปิดและปิดการป้องกันได้ในแตะเดียว</string>
     <string name="androidTileAdded">ไทล์ Shroudly อยู่ในการตั้งค่าด่วนแล้ว</string>
     <string name="androidTileHowTo">ดึงแผงด้านบนของหน้าจอลงจนสุด แตะรูปดินสอ (แก้ไข) แล้วลากไทล์ Shroudly ไปไว้ระหว่างไทล์อื่น</string>
-    <string name="androidUnknownSources">หากต้องการติดตั้งอัปเดต Android ต้องได้รับอนุญาตจากคุณให้ Shroudly ติดตั้งแอปได้ ในหน้าจอถัดไป ให้เปิด \"อนุญาตจากแหล่งที่มานี้\" แล้วกลับมาที่นี่</string>
+    <string name="androidUnknownSources">หากต้องการติดตั้งอัปเดต Android ต้องได้รับอนุญาตจากคุณให้ Shroudly ติดตั้งแอปได้ ในหน้าจอถัดไป ให้เปิด “อนุญาตจากแหล่งที่มานี้” แล้วกลับมาที่นี่</string>
     <string name="androidUpdateImportant">เวอร์ชัน {version} เป็นอัปเดตสำคัญ</string>
     <string name="androidUpdateInstallTap">แตะเพื่อติดตั้ง</string>
     <string name="androidUpdateNotSigned">อัปเดตที่ดาวน์โหลดมาไม่ได้ลงนามแบบเดียวกับ Shroudly ชุดนี้ จึงไม่ได้ติดตั้ง</string>
@@ -102,7 +102,7 @@
     <string name="androidUpdateTap">แตะเพื่อดาวน์โหลดและติดตั้ง</string>
     <string name="androidUseProxyOnly">ใช้พร็อกซีเท่านั้น</string>
     <string name="androidUseVpnMode">ใช้โหมด VPN</string>
-    <string name="androidVpnBindRefused">Android ไม่ได้เริ่ม VPN ของ Shroudly รีสตาร์ทโทรศัพท์แล้วลองอีกครั้ง บน Xiaomi, Redmi และ POCO ให้เปิด «เริ่มอัตโนมัติ» สำหรับ Shroudly ด้วย (การตั้งค่า → แอป → Shroudly)</string>
+    <string name="androidVpnBindRefused">Android ไม่ได้เริ่ม VPN ของ Shroudly รีสตาร์ทโทรศัพท์แล้วลองอีกครั้ง บน Xiaomi, Redmi และ POCO ให้เปิด “เริ่มอัตโนมัติ” สำหรับ Shroudly ด้วย (การตั้งค่า → แอป → Shroudly)</string>
     <string name="androidVpnBlocked">Android ไม่ได้ขอสิทธิ์ VPN: มีแอป VPN อื่นตั้งเป็น VPN แบบเปิดตลอดเวลา หรือโทรศัพท์นี้ไม่อนุญาตให้เปลี่ยน VPN ปิดเปิดตลอดเวลาของแอปนั้นในการตั้งค่า VPN ของ Android หรือใช้พร็อกซีเท่านั้น ซึ่งจะคง VPN อื่นไว้</string>
     <string name="androidVpnDenied">Shroudly ต้องได้รับสิทธิ์ VPN เพื่อส่งผ่านการเชื่อมต่อของแอปต่างๆ ของคุณ</string>
     <string name="androidVpnDeniedHere">Shroudly ต้องได้รับสิทธิ์ VPN เพื่อส่งผ่านการเชื่อมต่อของแอปต่างๆ ของคุณ แตะ “เริ่ม” แล้วเลือกตกลงเมื่อ Android ถาม</string>
@@ -198,11 +198,27 @@
     <string name="lastOpenedTitle">เปิด {host} แล้ว</string>
     <string name="lastResort">เมื่อวิธีอื่นใช้ไม่ได้: เครือข่าย Tor</string>
     <string name="lastResortAsks">Shroudly จะถามคุณก่อนใช้ครั้งแรก</string>
-    <string name="lastResortDesc">เว็บไซต์ที่ไม่มีเทคนิคใดเปิดได้จะผ่าน Tor ซึ่งเข้าถึงผ่าน Snowflake: การเชื่อมต่อของอาสาสมัคร รวมถึงทุกคนที่เปิด “ช่วยผู้คนในประเทศที่ถูกเซ็นเซอร์” ช้ากว่า และบางเว็บไซต์ขอแคปต์ชาจากผู้ที่มาจาก Tor โดย Tor จะเริ่มทำงานเมื่อมีเว็บไซต์ต้องการเท่านั้น</string>
+    <string name="lastResortDesc">เว็บไซต์ที่ไม่มีเทคนิคใดเปิดได้จะผ่าน Tor ซึ่งเข้าถึงผ่าน Snowflake: การเชื่อมต่อของอาสาสมัคร รวมถึงทุกคนที่เปิด “ช่วยผู้คนในประเทศที่มีการเซ็นเซอร์” ช้ากว่า และบางเว็บไซต์ขอแคปต์ชาจากผู้ที่มาจาก Tor โดย Tor จะเริ่มทำงานเมื่อมีเว็บไซต์ต้องการเท่านั้น</string>
     <string name="lastResortFailed">เข้าถึงเครือข่าย Tor ไม่ได้ จะลองใหม่เมื่อมีเว็บไซต์ต้องการ</string>
     <string name="lastResortOwnServer">ไม่ใช้ขณะที่ตั้งเซิร์ฟเวอร์ของคุณเองไว้: เซิร์ฟเวอร์นั้นพาทุกเว็บไซต์ไป</string>
     <string name="lastResortReady">เว็บไซต์ที่เปิดด้วยวิธีอื่นไม่ได้กำลังผ่านเครือข่าย Tor</string>
     <string name="lastResortStarting" formatted="false">กำลังเชื่อมต่อเครือข่าย Tor สำหรับเว็บไซต์ที่เปิดด้วยวิธีอื่นไม่ได้… {progress}%</string>
+    <string name="lineBadLine">เราเตอร์ปกติดี แต่สายของผู้ให้บริการช้าหรือทำข้อมูลสูญหาย ลองรีสตาร์ตเราเตอร์ ถ้าไม่ดีขึ้นให้ติดต่อผู้ให้บริการ</string>
+    <string name="lineBadModem">ปัญหาอยู่ระหว่างอุปกรณ์นี้กับเราเตอร์ ลองเข้าใกล้เราเตอร์หรือรีสตาร์ตเราเตอร์</string>
+    <string name="lineBadNet">สายอินเทอร์เน็ตของคุณช้าหรือทำข้อมูลสูญหายอยู่ในขณะนี้</string>
+    <string name="lineBadVoice">เครือข่ายนี้บล็อก UDP ซึ่งการโทรด้วยเสียงและเกมจำนวนมากต้องใช้ แต่เว็บไซต์ใช้งานได้</string>
+    <string name="lineBlocked">ถูกบล็อกที่นี่</string>
+    <string name="lineCheck">ตรวจสอบการเชื่อมต่อของฉัน</string>
+    <string name="lineCheckDesc">หาว่าปัญหาอยู่ที่ไหน: Wi-Fi, สายของผู้ให้บริการ, การโทรด้วยเสียง หรือเว็บไซต์ที่ถูกบล็อก ใช้เวลาประมาณสิบวินาที</string>
+    <string name="lineDown">เปิดไม่ได้</string>
+    <string name="lineGood">การเชื่อมต่อของคุณปกติดี</string>
+    <string name="lineHelped">ถูกบล็อกที่นี่ เปิดได้ด้วย Shroudly</string>
+    <string name="lineLost" formatted="false">สูญหาย {n}%</string>
+    <string name="lineModem">เราเตอร์</string>
+    <string name="lineNet">อินเทอร์เน็ต</string>
+    <string name="lineNoAnswer">ไม่มีการตอบกลับ</string>
+    <string name="lineOpen">เปิดได้</string>
+    <string name="lineVoice">การโทรด้วยเสียง (UDP)</string>
     <string name="linkReleases">บันทึกประจำรุ่น</string>
     <string name="linkSourceCode">ซอร์สโค้ดบน GitHub</string>
     <string name="linkWebsite">เว็บไซต์ Codeshare</string>
@@ -247,6 +263,7 @@
     <string name="navStats">สถิติ</string>
     <string name="netMobile">อินเทอร์เน็ตมือถือ</string>
     <string name="netWired">แบบใช้สาย</string>
+    <string name="noInternetBody">เครือข่ายนี้ไม่มีอินเทอร์เน็ตในขณะนี้ Shroudly จะทำงานต่อเองเมื่ออินเทอร์เน็ตกลับมา</string>
     <string name="noLogs">ยังไม่มีรายการบันทึก</string>
     <string name="notProtected">ไม่ได้รับการป้องกัน</string>
     <string name="noticeClose">ปิด</string>
@@ -292,7 +309,7 @@
     <string name="reopenAppsHint">แอปที่เปิดไว้ก่อนแล้ว: ถ้าแอปใดเชื่อมต่อไม่ได้ ให้ปิดแล้วเปิดใหม่หนึ่งครั้ง</string>
     <string name="reportAgree">ฉันยินยอมส่งรายงานนี้พร้อมบันทึกของแอป และยอมรับนโยบายความเป็นส่วนตัว</string>
     <string name="reportBadContact">กรอกอีเมลที่คุณอ่านจริง ไม่รับอีเมลชั่วคราว อีเมลที่แต่งขึ้น หรือชื่อ Telegram</string>
-    <string name="reportBadSite">เขียนชื่อหรือที่อยู่ของเว็บไซต์หรือแอปที่ใช้ไม่ได้ (ไม่ใช่ «VPN», «อินเทอร์เน็ต» หรือ «ทั้งหมด»)</string>
+    <string name="reportBadSite">เขียนชื่อหรือที่อยู่ของเว็บไซต์หรือแอปที่ใช้ไม่ได้ (ไม่ใช่ “VPN”, “อินเทอร์เน็ต” หรือ “ทั้งหมด”)</string>
     <string name="reportBadWhat">เล่าด้วยคำพูดของคุณเองสักสองสามประโยคว่าเกิดอะไรขึ้น</string>
     <string name="reportContact">อีเมลของคุณ สำหรับคำตอบจากเรา</string>
     <string name="reportCopied">คัดลอกแล้ว</string>
@@ -390,6 +407,7 @@
     <string name="tabSharing">เซิร์ฟเวอร์และการแชร์</string>
     <string name="tagline">มองไม่เห็น ไม่มีใครหยุดได้</string>
     <string name="techniqueLabel">เทคนิค</string>
+    <string name="test">ทดสอบ</string>
     <string name="testing">กำลังทดสอบ…</string>
     <string name="theme">ธีม</string>
     <string name="themeDark">มืด</string>
@@ -441,7 +459,7 @@
     <string name="upload">อัปโหลด</string>
     <string name="uptime">เวลาทำงาน</string>
     <string name="versionLabel">เวอร์ชัน {version}</string>
-    <string name="whatsNewAndroid">ตอนนี้บอกสาเหตุที่เปิดไม่ได้สำหรับแอปอย่าง Telegram ด้วย ไม่ใช่แค่เว็บไซต์\nบนโทรศัพท์จอเล็ก ข้อความด้านล่างของหน้าการป้องกันไม่ทับแถบแท็บอีกต่อไป\nบริดจ์ Tor ของคุณเองมีสวิตช์แล้ว: ปิดแล้ว Tor จะใช้บริดจ์ปกติ โดยไม่ต้องลบอะไร</string>
+    <string name="whatsNewAndroid">วิธีที่เปิดเว็บไซต์ได้จะถูกจำแยกตามแต่ละเครือข่าย เมื่อสลับระหว่างบ้าน ที่ทำงาน และเน็ตมือถือ เว็บไซต์จึงเปิดได้ทันที\nตรวจสอบการเชื่อมต่อของฉัน (การตั้งค่า): คลิกเดียวรู้ว่าปัญหาอยู่ที่ Wi-Fi สายอินเทอร์เน็ต การโทรด้วยเสียง หรือเว็บไซต์ที่ถูกบล็อก\nตอนนี้บอกสาเหตุที่เปิดไม่ได้สำหรับแอปอย่าง Telegram ด้วย ไม่ใช่แค่เว็บไซต์\nบนโทรศัพท์จอเล็ก ข้อความด้านล่างของหน้าการป้องกันไม่ทับแถบแท็บอีกต่อไป\nบริดจ์ Tor ของคุณเองมีสวิตช์แล้ว: ปิดแล้ว Tor จะใช้บริดจ์ปกติ โดยไม่ต้องลบอะไร</string>
     <string name="whatsNewOk">เข้าใจแล้ว</string>
     <string name="whatsNewTitle">มีอะไรใหม่ใน {version}</string>
     <string name="whyBlocked">{host} ถูกบล็อกในประเทศของคุณ</string>

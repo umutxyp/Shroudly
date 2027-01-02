@@ -37,7 +37,7 @@ const RESET_KEYS = [
   'shareOnlineCount', 'autoUpdate', 'fakeTtl', 'advancedQuicBlock', 'advancedUdpFake', 'advancedTlsRec', 'advancedAtLaunch', 'advancedAtLaunchByHand', 'preferIpv6',
   'userBlocked',
   // Server and sharing, and Tor
-  'ownServer', 'ownServers', 'shareOn', 'share', 'snowflakeOn', 'snowflakeNat',
+  'ownServer', 'ownServers', 'shareOn', 'share', 'homeDevicesOn', 'snowflakeOn', 'snowflakeNat',
   'torLastResort', 'torApproved', 'torAskRest', 'torApps', 'torPrograms', 'torSites', 'torOwnBridges', 'torOwnBridgesOff',
   // what the autopilot respects: a switch turned off by hand, a prompt declined
   'discordModeOffAt', 'appModeOffAt', 'advancedModeOffAt', 'advancedDeclinedAt', 'storeAppsModeOffAt',

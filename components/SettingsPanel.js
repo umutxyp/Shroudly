@@ -535,6 +535,168 @@ function ShareConnection({ onChange }) {
   );
 }
 
+/* "Consoles and TVs" (electron/home-devices.js): off until turned on. On:
+ * the one address to write in the device, where that is on each of them, and
+ * the devices that are here. What stands in the way is one sentence; what
+ * the system wants allowed is one button. */
+// The menus as the devices' own English screens name them.
+const HOME_MENUS = [
+  ['PlayStation 5', 'Settings › Network › Settings › Set Up Internet Connection › (≡) Advanced Settings › DNS Settings'],
+  ['PlayStation 4', 'Settings › Network › Set Up Internet Connection › Custom › DNS Settings'],
+  ['Xbox', 'Settings › General › Network settings › Advanced settings › DNS settings'],
+  ['Nintendo Switch', 'System Settings › Internet › Internet Settings › Change Settings › DNS Settings'],
+  ['Samsung TV', 'Settings › General › Network › Network Status › IP Settings › DNS Setting'],
+  ['LG TV', 'Settings › Network › Advanced Settings › Edit'],
+  ['Android TV', 'Settings › Network & Internet › IP settings › Static › DNS 1, DNS 2'],
+];
+const HOME_PROBLEMS = { network: 'homeNoNetwork', port: 'homePort', declined: 'homeNeeds', needed: 'homeNeeds', denied: 'homeNeeds' };
+
+function HomeDevices({ onChange }) {
+  const { t } = useLanguage();
+  const [st, setSt] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    const load = () => window.electron?.getHomeDevices?.().then((s) => { if (alive && s) setSt(s); }).catch(() => {});
+    load();
+    const iv = setInterval(load, 3000);
+    return () => { alive = false; clearInterval(iv); };
+  }, []);
+  const set = async (on) => {
+    setBusy(true);
+    try { const s = await window.electron.setHomeDevices(on); setSt(s); onChange(!!(s && s.on)); } catch {}
+    setBusy(false);
+  };
+  const copy = async () => {
+    let ok = false;
+    try { ok = !!(await window.electron?.copyText?.(st.address)); } catch {}
+    if (ok) { setCopied(true); setTimeout(() => setCopied(false), 2000); }
+  };
+  const on = !!(st && st.on);
+  const problem = on && !busy ? st.problem : null;
+  const key = problem && (HOME_PROBLEMS[problem.why] || 'homeFailed');
+  const here = on && st.address ? st.devices.filter((d) => d.here) : [];
+  return (
+    <div data-home-devices>
+      <p className="mb-1 text-[12.5px] leading-snug" style={{ color: 'var(--text-dim)' }}>{t('homeDesc')}</p>
+      <Toggle label={t('homeOn')} checked={on} disabled={busy || !st} onChange={set} />
+      {problem && (
+        <div className="mb-2 mt-1">
+          <p className="flex items-start gap-1.5 text-[12px] leading-snug" style={{ color: 'var(--warn)' }}>
+            <AlertTriangleIcon className="mt-[1px] h-3.5 w-3.5 shrink-0" />
+            <span className="min-w-0">{t(key, { port: problem.port })}</span>
+          </p>
+          {key === 'homeNeeds' && (
+            <button type="button" onClick={() => set(true)} className="btn btn-primary mt-2 rounded-[var(--radius-sm)] px-3.5 py-2 text-[13px] font-semibold">{t('homeAllow')}</button>
+          )}
+        </div>
+      )}
+      {on && st.address && (
+        <div className="mb-2 mt-1 flex flex-col gap-3" aria-live="polite">
+          <div>
+            <p className="text-[12.5px] font-medium leading-snug" style={{ color: 'var(--text)' }}>{t('homeAddress')}</p>
+            <div className="mt-1 flex gap-2">
+              <input readOnly value={st.address} dir="ltr" aria-label={t('homeAddress')} onFocus={(e) => e.target.select()}
+                     className="field mono min-w-0 flex-1 px-3 py-2 text-[15px] font-semibold" style={{ textAlign: 'start' }} />
+              <button type="button" onClick={copy} className="btn btn-ghost flex-[0_0_auto] rounded-[var(--radius-sm)] px-3 py-1.5 text-[12.5px] font-semibold">
+                {copied ? t('supportCopied') : t('supportCopy')}
+              </button>
+            </div>
+            <p className="mt-1.5 text-[12.5px] leading-snug" style={{ color: 'var(--text-dim)' }}>{t('homeHow')}</p>
+          </div>
+          <details className="group">
+            <summary className="cursor-pointer text-[12.5px] font-semibold leading-snug" style={{ color: 'var(--accent)' }}>{t('homeWhere')}</summary>
+            <ul className="mt-2 flex flex-col gap-2">
+              {HOME_MENUS.map(([name, way]) => (
+                <li key={name} dir="ltr" className="text-[12px] leading-snug">
+                  <span className="font-semibold" style={{ color: 'var(--text)' }}>{name}</span>
+                  <span className="block wrap-anywhere" style={{ color: 'var(--text-faint)' }}>{way}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+          {here.length === 0
+            ? <p className="text-[12.5px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('homeNone')}</p>
+            : (
+              <ul className="flex flex-col gap-1.5">
+                {here.map((d) => (
+                  <li key={d.address} className="flex items-center gap-2 text-[13px] leading-snug">
+                    <CheckCircleIcon className="h-4 w-4 shrink-0" style={{ color: 'var(--ok)' }} />
+                    <span className="min-w-0 flex-1 font-medium" style={{ color: 'var(--text)' }}>{d.kind ? <bdi>{d.kind}</bdi> : t('homeDevice')}</span>
+                    <span className="mono text-[12px]" dir="ltr" style={{ color: 'var(--text-faint)' }}>{d.address}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          {!st.protected && (
+            <p className="flex items-start gap-1.5 text-[12px] leading-snug" style={{ color: 'var(--warn)' }}>
+              <AlertTriangleIcon className="mt-[1px] h-3.5 w-3.5 shrink-0" />
+              <span className="min-w-0">{t('homeUnprotected')}</span>
+            </p>
+          )}
+          <p className="text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('homeWarn')}</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* "Check my connection" (electron/line-check.js): one button, then where the
+ * trouble is in one sentence, and what was measured under it. */
+const LINE_SAYS = { good: 'lineGood', modem: 'lineBadModem', line: 'lineBadLine', voice: 'lineBadVoice', offline: 'noInternetBody' };
+const LINE_SITES = { discord: 'Discord', roblox: 'Roblox', youtube: 'YouTube', instagram: 'Instagram' };
+const LINE_STATES = { open: ['lineOpen', 'ok'], helped: ['lineHelped', 'ok'], blocked: ['lineBlocked', 'warn'], down: ['lineDown', 'warn'] };
+
+function LineCheck() {
+  const { t } = useLanguage();
+  const [r, setR] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true);
+    try { setR((await window.electron?.checkLine?.()) || null); } catch { setR(null); }
+    setBusy(false);
+  };
+  const time = (x) => (x ? [`${x.ms} ms`, x.jitter >= 1 ? `±${Math.round(x.jitter)}` : null, x.loss ? t('lineLost', { n: x.loss }) : null].filter(Boolean).join(' · ') : t('lineNoAnswer'));
+  const one = (ms) => (typeof ms === 'number' ? `${ms} ms` : t('lineNoAnswer'));
+  const rows = !r || r.verdict === 'offline' ? [] : [
+    ...(r.modem ? [[t('lineModem'), time(r.modem), r.verdict === 'modem' ? 'warn' : 'ok']] : []),
+    [t('lineNet'), time(r.net), r.verdict === 'line' ? 'warn' : 'ok'],
+    ...(r.dns === undefined ? [] : [[t('lineDns'), one(r.dns), r.dns === null ? 'warn' : 'ok']]),
+    [t('lineVoice'), one(r.voice), r.voice === null ? 'warn' : 'ok'],
+    ...r.services.filter((s) => LINE_STATES[s.state]).map((s) => [LINE_SITES[s.id], t(LINE_STATES[s.state][0]), LINE_STATES[s.state][1]]),
+  ];
+  const fine = r && r.verdict === 'good';
+  return (
+    <div className="py-1.5" data-line-check>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p className="min-w-[180px] flex-1 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('lineCheckDesc')}</p>
+        <button type="button" onClick={run} disabled={busy} className="btn btn-primary flex-[0_0_auto] rounded-[var(--radius-sm)] px-4 py-2.5 text-[14px] font-semibold">
+          {busy && <SpinnerIcon className="spin h-4 w-4" />}
+          <span>{busy ? t('testing') : t('test')}</span>
+        </button>
+      </div>
+      {r && !busy && (
+        <div className="mt-3 flex flex-col gap-2.5" aria-live="polite">
+          <Notice tone={fine ? 'ok' : 'warn'} Icon={fine ? CheckCircleIcon : AlertTriangleIcon}>
+            <p style={{ color: fine ? 'var(--ok)' : 'var(--text-dim)' }}>{t(r.verdict === 'line' && !r.modem ? 'lineBadNet' : LINE_SAYS[r.verdict])}</p>
+          </Notice>
+          {rows.length > 0 && (
+            <ul className="flex flex-col">
+              {rows.map(([name, value, tone]) => (
+                <li key={name} className="flex items-baseline justify-between gap-3 border-b py-1.5 text-[13px] leading-snug last:border-b-0" style={{ borderColor: 'var(--line)' }}>
+                  <span style={{ color: 'var(--text-dim)' }}>{name}</span>
+                  <span className="min-w-0 text-end font-medium" style={{ color: tone === 'ok' ? 'var(--text)' : 'var(--warn)' }}><bdi>{value}</bdi></span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* "Help people in censored countries" (electron/snowflake.js): a Snowflake
  * proxy for Tor, off until turned on; how many are helped now and since. */
 function SnowflakeHelp({ onChange }) {
@@ -1199,6 +1361,10 @@ export default function SettingsPanel({ active = false, version = '', initialTab
         )}
         {reportOpen && <ReportDialog onClose={() => setReportOpen(false)} />}
 
+        <Section title={t('lineCheck')}>
+          <LineCheck />
+        </Section>
+
         {/* Test a site */}
         <Section title={t('testSite')}>
           <p className="mb-3 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('testSiteDesc')}</p>
@@ -1603,6 +1769,9 @@ export default function SettingsPanel({ active = false, version = '', initialTab
             }}
           />
         </Section>
+        <Section title={t('home')}>
+          <HomeDevices onChange={(on) => setSettings((p) => ({ ...p, homeDevicesOn: on }))} />
+        </Section>
         <Section title={t('share')}>
           <ShareConnection onChange={(on) => setSettings((p) => ({ ...p, shareOn: on }))} />
         </Section>
@@ -1635,8 +1804,8 @@ export default function SettingsPanel({ active = false, version = '', initialTab
           </div>
           {/* Repair: Shroudly's files checked, what it learned forgotten, its
               network settings set again (issue #46). */}
-          <div className="mt-3 flex items-center justify-between gap-3">
-            <p className="m-0 min-w-0 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('repairAppDesc')}</p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <p className="m-0 min-w-[150px] flex-1 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('repairAppDesc')}</p>
             <button type="button" disabled={repairState === 'busy'}
                     onClick={async () => {
                       setRepairState('busy');
@@ -1659,8 +1828,8 @@ export default function SettingsPanel({ active = false, version = '', initialTab
           )}
           {/* Every setting back to how a new install has it; the modes turned
               off properly first, then the app starts again. */}
-          <div className="mt-3 flex items-center justify-between gap-3">
-            <p className="m-0 min-w-0 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('resetSettingsDesc')}</p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <p className="m-0 min-w-[150px] flex-1 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('resetSettingsDesc')}</p>
             <button type="button"
                     onClick={() => {
                       if (!window.confirm(t('resetSettingsConfirm'))) return;
@@ -1676,8 +1845,8 @@ export default function SettingsPanel({ active = false, version = '', initialTab
           <DataFolder t={t} />
           {/* Quitting is otherwise only in the tray menu, which some desktops
               (stock GNOME) never show. Quitting restores every setting. */}
-          <div className="mt-3 flex items-center justify-between gap-3">
-            <p className="m-0 min-w-0 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('quitAppDesc')}</p>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <p className="m-0 min-w-[150px] flex-1 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('quitAppDesc')}</p>
             <button type="button" onClick={() => window.electron?.quitApp?.()}
                     className="btn btn-ghost shrink-0 rounded-[8px] px-3 py-1.5 text-[12.5px] font-semibold">{t('quitApp')}</button>
           </div>

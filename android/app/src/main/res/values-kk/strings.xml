@@ -136,7 +136,7 @@
     <string name="connsOpen">{count} ашық</string>
     <string name="connsRefused">{count} рет қабылданбады</string>
     <string name="connsRouteServer">өз серверіңіз</string>
-    <string name="connsRouteTechnique">әдіс</string>
+    <string name="connsRouteTechnique">тәсіл</string>
     <string name="connsRouteTor">Tor</string>
     <string name="connsSearch">Іздеу немесе бұғаттау үшін сайт жазыңыз</string>
     <string name="connsSystem">Shroudly пайдаланады</string>
@@ -198,11 +198,27 @@
     <string name="lastOpenedTitle">{host} ашылды</string>
     <string name="lastResort">Басқа ештеңе көмектеспесе: Tor желісі</string>
     <string name="lastResortAsks">Shroudly оны алғаш қолданар алдында сізден сұрайды.</string>
-    <string name="lastResortDesc">Ешбір әдіс аша алмаған сайт Tor арқылы ашылады, ал Tor-ға Snowflake арқылы, яғни еріктілердің қосылымдары арқылы жетеді (олардың арасында «Цензура бар елдердегі адамдарға көмектесу» функциясын қосқандардың бәрі бар). Баяуырақ, кейбір сайттар Tor-дан келгендерден капча сұрайды. Tor тек сайтқа керек болғанда іске қосылады.</string>
+    <string name="lastResortDesc">Ешбір әдіс аша алмаған сайт Tor арқылы ашылады, ал Tor-ға Snowflake арқылы, яғни еріктілердің қосылымдары арқылы жетеді (олардың арасында «Цензурасы бар елдердегі адамдарға көмектесу» функциясын қосқандардың бәрі бар). Баяуырақ, кейбір сайттар Tor-дан келгендерден капча сұрайды. Tor тек сайтқа керек болғанда іске қосылады.</string>
     <string name="lastResortFailed">Tor желісіне қосылу мүмкін болмады; сайтқа керек болғанда қайта байқап көреді</string>
     <string name="lastResortOwnServer">Өз серверіңіз орнатылып тұрғанда қолданылмайды: барлық сайт сол сервер арқылы өтеді.</string>
     <string name="lastResortReady">Басқаша ашылмаған сайттар Tor желісі арқылы өтеді</string>
     <string name="lastResortStarting" formatted="false">Басқаша ашылмайтын сайттар үшін Tor желісіне қосылуда… {progress}%</string>
+    <string name="lineBadLine">Роутер жақсы, бірақ провайдердің желісі баяу немесе деректерді жоғалтады. Роутерді қайта қосыңыз; көмектеспесе, провайдерге қоңырау шалыңыз.</string>
+    <string name="lineBadModem">Мәселе осы құрылғы мен роутердің арасында. Роутерге жақындаңыз немесе оны қайта қосыңыз.</string>
+    <string name="lineBadNet">Интернет желіңіз қазір баяу немесе деректерді жоғалтып тұр.</string>
+    <string name="lineBadVoice">Бұл желі дауыстық қоңыраулар мен көптеген ойындарға керек UDP-ді бұғаттайды. Сайттар жұмыс істейді.</string>
+    <string name="lineBlocked">мұнда бұғатталған</string>
+    <string name="lineCheck">Қосылымымды тексеру</string>
+    <string name="lineCheckDesc">Мәселе қайда екенін табады: Wi-Fi-да ма, провайдер желісінде ме, дауыстық қоңырауларда ма, әлде бұғатталған сайттарда ма. Шамамен он секунд алады.</string>
+    <string name="lineDown">ашылмайды</string>
+    <string name="lineGood">Қосылымыңыз жақсы.</string>
+    <string name="lineHelped">мұнда бұғатталған, Shroudly арқылы ашылады</string>
+    <string name="lineLost" formatted="false">{n}% жоғалды</string>
+    <string name="lineModem">Роутер</string>
+    <string name="lineNet">Интернет</string>
+    <string name="lineNoAnswer">жауап жоқ</string>
+    <string name="lineOpen">ашылады</string>
+    <string name="lineVoice">Дауыстық қоңыраулар (UDP)</string>
     <string name="linkReleases">Нұсқа өзгерістері</string>
     <string name="linkSourceCode">GitHub-тағы бастапқы код</string>
     <string name="linkWebsite">Codeshare сайты</string>
@@ -247,6 +263,7 @@
     <string name="navStats">Статистика</string>
     <string name="netMobile">Мобильді дерек</string>
     <string name="netWired">Сымды</string>
+    <string name="noInternetBody">Бұл желіде қазір интернет жоқ. Ол қайтқанда Shroudly өздігінен жалғастырады.</string>
     <string name="noLogs">Журналда әзірге жазба жоқ</string>
     <string name="notProtected">Қорғалмаған</string>
     <string name="noticeClose">Жабу</string>
@@ -332,7 +349,7 @@
     <string name="routeOwnServer">Өз серверіңіз</string>
     <string name="routeServer">Сервер</string>
     <string name="routeStep">{n}-қадам</string>
-    <string name="routeTechnique">Тікелей · техникамен</string>
+    <string name="routeTechnique">Тікелей · тәсілмен</string>
     <string name="routeTechniqueNamed">Тікелей · {technique}</string>
     <string name="routeTor">Tor арқылы</string>
     <string name="routeTorSettings">Tor баптаулары</string>
@@ -389,7 +406,8 @@
     <string name="tabGeneral">Жалпы</string>
     <string name="tabSharing">Сервер және бөлісу</string>
     <string name="tagline">Көрінбес. Тоқтатылмас.</string>
-    <string name="techniqueLabel">Техника</string>
+    <string name="techniqueLabel">Тәсіл</string>
+    <string name="test">Тексеру</string>
     <string name="testing">Тексерілуде…</string>
     <string name="theme">Тақырып</string>
     <string name="themeDark">Күңгірт</string>
@@ -441,7 +459,7 @@
     <string name="upload">Жүктеп салу</string>
     <string name="uptime">Жұмыс уақыты</string>
     <string name="versionLabel">Нұсқа {version}</string>
-    <string name="whatsNewAndroid">Бір нәрсенің неге ашылмайтыны енді тек сайттар үшін емес, Telegram сияқты қолданбалар үшін де айтылады.\nШағын телефондарда «Қорғаныс» бетінің төменгі жазуы енді қойындылар жолағына түспейді.\nӨз Tor көпірлеріңіздің енді қосқышы бар: өшірсеңіз, Tor әдеттегілерін пайдаланады, ештеңе жоюдың қажеті жоқ.</string>
+    <string name="whatsNewAndroid">Сайтты не ашатыны енді әр желі үшін бөлек есте сақталады: үй, жұмыс және мобильді интернет арасында сайттар бірден ашылады.\nҚосылымымды тексеру (Баптаулар): бір басумен мәселе Wi-Fi-да, желіде, қоңырауларда әлде бұғатталған сайттарда екенін айтады.\nБір нәрсенің неге ашылмайтыны енді тек сайттар үшін емес, Telegram сияқты қолданбалар үшін де айтылады.\nШағын телефондарда «Қорғаныс» бетінің төменгі жазуы енді қойындылар жолағына түспейді.\nӨз Tor көпірлеріңіздің енді қосқышы бар: өшірсеңіз, Tor әдеттегілерін пайдаланады, ештеңе жоюдың қажеті жоқ.</string>
     <string name="whatsNewOk">Түсінікті</string>
     <string name="whatsNewTitle">{version} нұсқасындағы жаңалықтар</string>
     <string name="whyBlocked">{host} еліңізде бұғатталған.</string>

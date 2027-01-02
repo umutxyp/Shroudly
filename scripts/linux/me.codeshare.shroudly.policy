@@ -12,7 +12,7 @@
     <description xml:lang="ar">تشغيل الوضع المتقدم في Shroudly</description>
     <description xml:lang="az">Shroudly-nin Təkmil rejimini aç</description>
     <description xml:lang="be">Уключыць пашыраны рэжым Shroudly</description>
-    <description xml:lang="bn">Shroudly-এর উন্নত মোড চালু করুন</description>
+    <description xml:lang="bn">Shroudly-র উন্নত মোড চালু করুন</description>
     <description xml:lang="de">Den Erweiterten Modus von Shroudly einschalten</description>
     <description xml:lang="es">Activar el Modo Avanzado de Shroudly</description>
     <description xml:lang="fa">روشن کردن حالت پیشرفتهٔ Shroudly</description>
@@ -26,7 +26,7 @@
     <description xml:lang="ky">Shroudly'дин кеңейтилген режимин күйгүзүү</description>
     <description xml:lang="ms">Hidupkan Mod Lanjutan Shroudly</description>
     <description xml:lang="my">Shroudly ၏ အဆင့်မြင့်မုဒ်ကို ဖွင့်ရန်</description>
-    <description xml:lang="ps">د Shroudly پرمختللی حالت روښانه کړئ</description>
+    <description xml:lang="ps">د Shroudly پرمختللی حالت چالان کړئ</description>
     <description xml:lang="pt">Ativar o Modo Avançado do Shroudly</description>
     <description xml:lang="ru">Включить расширенный режим Shroudly</description>
     <description xml:lang="tg">Фаъол кардани реҷаи пешрафтаи Shroudly</description>
@@ -43,7 +43,7 @@
     <message xml:lang="ar">يحتاج Shroudly إلى إذن المسؤول لتشغيل الوضع المتقدم.</message>
     <message xml:lang="az">Shroudly-yə Təkmil rejimi açmaq üçün administrator icazəsi lazımdır.</message>
     <message xml:lang="be">Shroudly патрэбны дазвол адміністратара, каб уключыць пашыраны рэжым.</message>
-    <message xml:lang="bn">উন্নত মোড চালু করতে Shroudly-এর অ্যাডমিনিস্ট্রেটরের অনুমতি প্রয়োজন।</message>
+    <message xml:lang="bn">উন্নত মোড চালু করতে Shroudly-র অ্যাডমিনিস্ট্রেটরের অনুমতি প্রয়োজন।</message>
     <message xml:lang="de">Shroudly braucht Administratorrechte, um den Erweiterten Modus einzuschalten.</message>
     <message xml:lang="es">Shroudly necesita permiso de administrador para activar el Modo Avanzado.</message>
     <message xml:lang="fa">Shroudly برای روشن کردن حالت پیشرفته به اجازهٔ مدیر سیستم نیاز دارد.</message>
@@ -57,7 +57,7 @@
     <message xml:lang="ky">Кеңейтилген режимди күйгүзүү үчүн Shroudly'ге администратордун уруксаты керек.</message>
     <message xml:lang="ms">Shroudly memerlukan kebenaran pentadbir untuk menghidupkan Mod Lanjutan.</message>
     <message xml:lang="my">အဆင့်မြင့်မုဒ်ကို ဖွင့်ရန် Shroudly သည် စီမံခန့်ခွဲသူ၏ ခွင့်ပြုချက် လိုအပ်သည်။</message>
-    <message xml:lang="ps">Shroudly د پرمختللي حالت د روښانه کولو لپاره د مدیر اجازې ته اړتیا لري.</message>
+    <message xml:lang="ps">Shroudly د پرمختللي حالت د چالان کولو لپاره د مدیر اجازې ته اړتیا لري.</message>
     <message xml:lang="pt">O Shroudly precisa de permissão de administrador para ativar o Modo Avançado.</message>
     <message xml:lang="ru">Shroudly нужно разрешение администратора, чтобы включить расширенный режим.</message>
     <message xml:lang="tg">Shroudly барои фаъол кардани реҷаи пешрафта иҷозати маъмурро лозим дорад.</message>
@@ -82,7 +82,7 @@
     <description xml:lang="ar">تشغيل الوضع المتقدم في Shroudly</description>
     <description xml:lang="az">Shroudly-nin Təkmil rejimini aç</description>
     <description xml:lang="be">Уключыць пашыраны рэжым Shroudly</description>
-    <description xml:lang="bn">Shroudly-এর উন্নত মোড চালু করুন</description>
+    <description xml:lang="bn">Shroudly-র উন্নত মোড চালু করুন</description>
     <description xml:lang="de">Den Erweiterten Modus von Shroudly einschalten</description>
     <description xml:lang="es">Activar el Modo Avanzado de Shroudly</description>
     <description xml:lang="fa">روشن کردن حالت پیشرفتهٔ Shroudly</description>
@@ -96,7 +96,7 @@
     <description xml:lang="ky">Shroudly'дин кеңейтилген режимин күйгүзүү</description>
     <description xml:lang="ms">Hidupkan Mod Lanjutan Shroudly</description>
     <description xml:lang="my">Shroudly ၏ အဆင့်မြင့်မုဒ်ကို ဖွင့်ရန်</description>
-    <description xml:lang="ps">د Shroudly پرمختللی حالت روښانه کړئ</description>
+    <description xml:lang="ps">د Shroudly پرمختللی حالت چالان کړئ</description>
     <description xml:lang="pt">Ativar o Modo Avançado do Shroudly</description>
     <description xml:lang="ru">Включить расширенный режим Shroudly</description>
     <description xml:lang="tg">Фаъол кардани реҷаи пешрафтаи Shroudly</description>
@@ -113,7 +113,7 @@
     <message xml:lang="ar">يحتاج Shroudly إلى إذن المسؤول لتشغيل الوضع المتقدم.</message>
     <message xml:lang="az">Shroudly-yə Təkmil rejimi açmaq üçün administrator icazəsi lazımdır.</message>
     <message xml:lang="be">Shroudly патрэбны дазвол адміністратара, каб уключыць пашыраны рэжым.</message>
-    <message xml:lang="bn">উন্নত মোড চালু করতে Shroudly-এর অ্যাডমিনিস্ট্রেটরের অনুমতি প্রয়োজন।</message>
+    <message xml:lang="bn">উন্নত মোড চালু করতে Shroudly-র অ্যাডমিনিস্ট্রেটরের অনুমতি প্রয়োজন।</message>
     <message xml:lang="de">Shroudly braucht Administratorrechte, um den Erweiterten Modus einzuschalten.</message>
     <message xml:lang="es">Shroudly necesita permiso de administrador para activar el Modo Avanzado.</message>
     <message xml:lang="fa">Shroudly برای روشن کردن حالت پیشرفته به اجازهٔ مدیر سیستم نیاز دارد.</message>
@@ -127,7 +127,7 @@
     <message xml:lang="ky">Кеңейтилген режимди күйгүзүү үчүн Shroudly'ге администратордун уруксаты керек.</message>
     <message xml:lang="ms">Shroudly memerlukan kebenaran pentadbir untuk menghidupkan Mod Lanjutan.</message>
     <message xml:lang="my">အဆင့်မြင့်မုဒ်ကို ဖွင့်ရန် Shroudly သည် စီမံခန့်ခွဲသူ၏ ခွင့်ပြုချက် လိုအပ်သည်။</message>
-    <message xml:lang="ps">Shroudly د پرمختللي حالت د روښانه کولو لپاره د مدیر اجازې ته اړتیا لري.</message>
+    <message xml:lang="ps">Shroudly د پرمختللي حالت د چالان کولو لپاره د مدیر اجازې ته اړتیا لري.</message>
     <message xml:lang="pt">O Shroudly precisa de permissão de administrador para ativar o Modo Avançado.</message>
     <message xml:lang="ru">Shroudly нужно разрешение администратора, чтобы включить расширенный режим.</message>
     <message xml:lang="tg">Shroudly барои фаъол кардани реҷаи пешрафта иҷозати маъмурро лозим дорад.</message>

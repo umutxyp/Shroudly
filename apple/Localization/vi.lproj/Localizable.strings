@@ -188,11 +188,11 @@
 "recentSites" = "Trang gần đây";
 "rememberedDesc" = "Các trang đã mở từ khi bảo vệ bắt đầu, và cách mỗi trang đi qua.";
 "rememberedEmpty" = "Chưa có trang nào cần Shroudly. Hãy mở một trang, nó sẽ hiện ở đây.";
-"rememberedTitle" = "Trang theo cách";
+"rememberedTitle" = "Trang theo đường đi";
 "reopenAppsHint" = "Ứng dụng đã mở từ trước: nếu một ứng dụng không kết nối được, hãy đóng rồi mở lại một lần.";
 "reportAgree" = "Tôi đồng ý gửi báo cáo này kèm nhật ký của ứng dụng và chấp nhận chính sách quyền riêng tư.";
 "reportBadContact" = "Hãy nhập một email bạn thường đọc. Không chấp nhận địa chỉ tạm thời, địa chỉ bịa hay tên Telegram.";
-"reportBadSite" = "Ghi trang hoặc ứng dụng không hoạt động, bằng tên hoặc địa chỉ (không phải «VPN», «internet» hay «tất cả»).";
+"reportBadSite" = "Ghi trang hoặc ứng dụng không hoạt động, bằng tên hoặc địa chỉ (không phải “VPN”, “internet” hay “tất cả”).";
 "reportBadWhat" = "Hãy kể lại bằng lời của bạn, trong vài câu, chuyện gì đã xảy ra.";
 "reportContact" = "Email của bạn, để chúng tôi trả lời";
 "reportCopied" = "Đã sao chép";
@@ -312,8 +312,8 @@
 "upload" = "Tải lên";
 "uptime" = "Thời gian chạy";
 "versionLabel" = "Phiên bản {version}";
-"whatsNewApple" = "";
-"whatsNewMac" = "Lý do một thứ không mở được giờ cũng được cho biết với các ứng dụng như Telegram, không chỉ với trang web.";
+"whatsNewApple" = "Cách mở được một trang giờ được nhớ riêng cho từng mạng: giữa nhà, nơi làm việc và mạng di động, các trang mở ngay.";
+"whatsNewMac" = "Cách mở được một trang giờ được nhớ riêng cho từng mạng: giữa nhà, nơi làm việc và mạng di động, các trang mở ngay.\nLý do một thứ không mở được giờ cũng được cho biết với các ứng dụng như Telegram, không chỉ với trang web.";
 "whatsNewOk" = "Đã hiểu";
 "whatsNewTitle" = "Có gì mới trong {version}";
 "whyBlocked" = "{host} bị chặn ở nước bạn.";

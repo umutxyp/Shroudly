@@ -727,7 +727,31 @@ function start() {
 const crashReporter = { start() {}, getLastCrashReport: () => null, getUploadedReports: () => [] };
 const protocol = { registerSchemesAsPrivileged() {}, handle() {}, registerFileProtocol() {} };
 const systemPreferences = { getUserDefault: () => null, isDarkMode: () => nativeTheme.shouldUseDarkColors, getAccentColor: () => '0a84ffff', on() {}, subscribeNotification: () => 0 };
-const powerSaveBlocker = { start: () => 0, stop() {}, isStarted: () => false };
+/* The computer is kept from going to sleep by itself (its screen is not):
+ * by the shell on Windows, by the system's own tool elsewhere, which ends
+ * with Shroudly however that ends (caffeinate watches it; the other's input
+ * closes). */
+let keeper = null;
+const keepers = new Set();
+const AWAKE = {
+  darwin: ['/usr/bin/caffeinate', ['-i', '-w', String(process.pid)]],
+  linux: ['systemd-inhibit', ['--what=sleep:idle', '--who=Shroudly', '--why=Devices at home use this computer', 'cat']],
+};
+function keepAwake(on) {
+  if (process.platform === 'win32') { link.tell('app.awake', { on }); return; }
+  if (!on) { if (keeper) { try { keeper.stdin.end(); keeper.kill(); } catch {} keeper = null; } return; }
+  const how = AWAKE[process.platform];
+  if (!how || keeper) return;
+  keeper = require('child_process').spawn(how[0], how[1], { stdio: ['pipe', 'ignore', 'ignore'] });
+  keeper.once('error', () => { keeper = null; });
+  keeper.stdin.on('error', () => {});
+  keeper.unref();
+}
+const powerSaveBlocker = {
+  start() { const id = (keepers.size ? Math.max(...keepers) : 0) + 1; keepers.add(id); if (keepers.size === 1) keepAwake(true); return id; },
+  stop(id) { if (keepers.delete(id) && !keepers.size) keepAwake(false); },
+  isStarted: (id) => keepers.has(id),
+};
 const autoUpdater = new EventEmitter();
 Object.assign(autoUpdater, { setFeedURL() {}, checkForUpdates() {}, quitAndInstall() {}, getFeedURL: () => '' });
 

@@ -40,16 +40,16 @@
 "connsBlock" = "አግድ";
 "connsBlockName" = "{host}ን አግድ";
 "connsBlocked" = "ታግዷል";
-"connsDesc" = "ጥበቃው ከጀመረ ጀምሮ በShroudly ያለፈው፣ በድረ ገጽ። አንድን ድረ ገጽ ማገድ ግንኙነቶቹን ያቋርጣል አዳዲሶቹንም ይከለክላል፤ የእገዳ ዝርዝርዎ በዚህ መሣሪያ ላይ ይቆያል።";
-"connsEmpty" = "ገና ምንም የለም። ድረ ገጽ ይክፈቱ እዚህ ይታያል።";
+"connsDesc" = "ጥበቃው ከጀመረ ጀምሮ በShroudly ያለፈው፣ በድረ-ገጽ። አንድን ድረ-ገጽ ማገድ ግንኙነቶቹን ያቋርጣል አዳዲሶቹንም ይከለክላል፤ የእገዳ ዝርዝርዎ በዚህ መሣሪያ ላይ ይቆያል።";
+"connsEmpty" = "ገና ምንም የለም። ድረ-ገጽ ይክፈቱ እዚህ ይታያል።";
 "connsOpen" = "{count} ክፍት";
 "connsRefused" = "{count} ጊዜ ተከልክሏል";
 "connsRouteServer" = "የራስዎ አገልጋይ";
 "connsRouteTechnique" = "ዘዴ";
 "connsRouteTor" = "Tor";
-"connsSearch" = "ይፈልጉ ወይም ለማገድ ድረ ገጽ ይጻፉ";
+"connsSearch" = "ይፈልጉ ወይም ለማገድ ድረ-ገጽ ይጻፉ";
 "connsSystem" = "Shroudly ይጠቀማል";
-"connsTitle" = "በድረ ገጽ የተከፋፈሉ ግንኙነቶች";
+"connsTitle" = "በድረ-ገጽ የተከፋፈሉ ግንኙነቶች";
 "connsTor" = "በTor በኩል";
 "connsTorApps" = "ሁልጊዜ በTor የሚያልፉ መተግበሪያዎች";
 "connsTorAppsDesc" = "የተመረጠ መተግበሪያ ታግዶም ባይታገድም ሙሉ በሙሉ በTor ያልፋል፤ ቀርፋፋ ነው፣ አገልጋዮቹም ከእርስዎ አድራሻ ይልቅ የTor አድራሻ ያያሉ። መምረጥ Torን መፍቀድ ነው።";
@@ -96,7 +96,7 @@
 "lastOpenedTitle" = "{host} ተከፍቷል";
 "lastResort" = "ሌላ ምንም ካልሰራ፦ የTor አውታረ መረብ";
 "lastResortAsks" = "Shroudly ለመጀመሪያ ጊዜ ከመጠቀሙ በፊት ይጠይቅዎታል።";
-"lastResortDesc" = "ምንም ዘዴ ሊከፍተው ያልቻለ ድር ጣቢያ በTor በኩል ይከፈታል፤ ወደ Tor የሚደረሰው በSnowflake፣ ማለትም በበጎ ፈቃደኞች ግንኙነቶች ነው (“ሳንሱር በሚደረግባቸው አገሮች ያሉ ሰዎችን እርዳ”ን ያበሩ ሁሉ ከነሱ መካከል ናቸው)። ቀርፋፋ ነው፤ አንዳንድ ጣቢያዎችም ከTor ለሚመጡ ጎብኚዎች captcha ይጠይቃሉ። Tor የሚጀምረው አንድ ጣቢያ ሲፈልገው ብቻ ነው።";
+"lastResortDesc" = "ምንም ዘዴ ሊከፍተው ያልቻለ ድር ጣቢያ በTor በኩል ይከፈታል፤ ወደ Tor የሚደረሰው በSnowflake፣ ማለትም በበጎ ፈቃደኞች ግንኙነቶች ነው («ሳንሱር ባለባቸው አገሮች ያሉ ሰዎችን እርዳ»ን ያበሩ ሁሉ ከነሱ መካከል ናቸው)። ቀርፋፋ ነው፤ አንዳንድ ጣቢያዎችም ከTor ለሚመጡ ጎብኚዎች captcha ይጠይቃሉ። Tor የሚጀምረው አንድ ጣቢያ ሲፈልገው ብቻ ነው።";
 "lastResortFailed" = "ወደ Tor አውታረ መረብ መድረስ አልተቻለም፤ አንድ ጣቢያ ሲፈልገው እንደገና ይሞከራል";
 "lastResortOwnServer" = "የራስዎ አገልጋይ ተቀናብሮ እያለ ጥቅም ላይ አይውልም፤ ሁሉም ጣቢያዎች በዚያ አገልጋይ ያልፋሉ።";
 "lastResortReady" = "በሌላ መንገድ ያልተከፈቱ ጣቢያዎች በTor አውታረ መረብ በኩል እያለፉ ነው";
@@ -166,7 +166,7 @@
 "ownServerErrFormat" = "Shroudly ሊጠቀምበት የሚችል ማገናኛ አይደለም። እንዲህ ይመስላል፦ socks5://1.2.3.4:1080፣ http://user:pass@host:3128፣ ss://…፣ vless://… ወይም trojan://…";
 "ownServerErrMethod" = "ይህ የShadowsocks ዘዴ ({method}) አይደገፍም፤ chacha20-ietf-poly1305፣ aes-256-gcm ወይም aes-128-gcm ይጠቀሙ።";
 "ownServerErrUnsupported" = "ይህ ዓይነት ማገናኛ ገና አይደገፍም ({what})። Shroudly በTCP፣ WebSocket ወይም HTTPUpgrade ላይ፣ ከTLS ጋር ወይም ያለ እሱ VLESS እና Trojanን ይቀበላል።";
-"ownServerErrUser" = "የተጠቃሚ ስም “:” ወይም “@” ሊይዝ አይችልም።";
+"ownServerErrUser" = "የተጠቃሚ ስም «:» ወይም «@» ሊይዝ አይችልም።";
 "ownServerExit" = "በራስዎ አገልጋይ በኩል። ድረ-ገጾች የሚያዩት አድራሻ፦ {ip}";
 "ownServerInUse" = "ጥቅም ላይ ነው፦ {server}";
 "ownServerOff" = "መጠቀም አቁም";
@@ -198,7 +198,7 @@
 "reportCopied" = "ተቀድቷል";
 "reportCopy" = "ቅዳ";
 "reportFailed" = "መላክ አልተቻለም። ግንኙነትዎን አረጋግጠው እንደገና ይሞክሩ፣ ወይም ይጻፉልን።";
-"reportIntro" = "የማይከፈት ድረ ገጽ ወይም መተግበሪያ፣ ወይም የማይሰራ ሌላ ነገር ካለ ይንገሩን። Shroudly እስካሁን የማይደግፈው ከሆነ እንጨምረዋለን፤ ስህተት ከሆነ እናስተካክለዋለን።";
+"reportIntro" = "የማይከፈት ድረ-ገጽ ወይም መተግበሪያ፣ ወይም የማይሰራ ሌላ ነገር ካለ ይንገሩን። Shroudly እስካሁን የማይደግፈው ከሆነ እንጨምረዋለን፤ ስህተት ከሆነ እናስተካክለዋለን።";
 "reportLink" = "የማይሰራ ነገር አለ?";
 "reportNotTried" = "መጀመሪያ ጥበቃውን ያብሩ እና ያንን ጣቢያ ወይም መተግበሪያ Shroudly በርቶ ይክፈቱ። አሁንም ካልሰራ፣ ያኔ ሪፖርቱን ይላኩ፦ መዝገቡ የሆነውን ያሳያል።";
 "reportPast" = "የላኳቸው ሪፖርቶች";
@@ -256,7 +256,7 @@
 "snowflakeHow" = "እንዴት እንደሚሰራ፦ በTor አውታረ መረብ Snowflake በኩል ይመጣሉ፤ ስለዚህ የሚከፍቱት ነገር ከእርስዎ ሳይሆን ከTor አገልጋዮች ይወጣል።";
 "snowflakeStarting" = "በመጀመር ላይ…";
 "snowflakeUnreachable" = "አሁን ከዚህ አውታረ መረብ ማንንም መርዳት አይቻልም፦ የመግቢያ መንገዱን ይዘጋል። Shroudly መሞከሩን ይቀጥላል።";
-"snowflakeWaiting" = "ዝግጁ፦ የሚረዳ ሰው በመጠበቅ ላይ";
+"snowflakeWaiting" = "ዝግጁ፦ እርዳታ የሚፈልግ ሰው በመጠበቅ ላይ";
 "snowflakeWhenApple" = "Shroudly በiPhone እና iPad ላይ ክፍት እስከሆነ ድረስ፣ በMac ላይም እስከሚሠራ ድረስ ይረዳል። እስኪያበሩት ድረስ ጠፍቷል።";
 "start" = "ጥበቃ ይጀምሩ";
 "startFailed" = "ጥበቃን መጀመር አልተቻለም";
@@ -312,8 +312,8 @@
 "upload" = "መስቀል";
 "uptime" = "የሰራበት ጊዜ";
 "versionLabel" = "ስሪት {version}";
-"whatsNewApple" = "";
-"whatsNewMac" = "አንድ ነገር ለምን እንደማይከፈት አሁን ለድረ-ገጾች ብቻ ሳይሆን እንደ Telegram ላሉ መተግበሪያዎችም ይነገራል።";
+"whatsNewApple" = "ድረ-ገጽ የሚከፍተው ዘዴ አሁን ለእያንዳንዱ አውታረ መረብ ለየብቻ ይታወሳል፦ በቤት፣ በሥራና በሞባይል ኢንተርኔት መካከል ድረ-ገጾች ወዲያውኑ ይከፈታሉ።";
+"whatsNewMac" = "ድረ-ገጽ የሚከፍተው ዘዴ አሁን ለእያንዳንዱ አውታረ መረብ ለየብቻ ይታወሳል፦ በቤት፣ በሥራና በሞባይል ኢንተርኔት መካከል ድረ-ገጾች ወዲያውኑ ይከፈታሉ።\nአንድ ነገር ለምን እንደማይከፈት አሁን ለድረ-ገጾች ብቻ ሳይሆን እንደ Telegram ላሉ መተግበሪያዎችም ይነገራል።";
 "whatsNewOk" = "ገባኝ";
 "whatsNewTitle" = "በ{version} ውስጥ አዲስ ነገሮች";
 "whyBlocked" = "{host} በአገርዎ ታግዷል።";
