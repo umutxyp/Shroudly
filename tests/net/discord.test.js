@@ -170,6 +170,9 @@ function get(url, o = {}) {
     const of = (id, o = {}) => DA.linuxPids(vs.find((v) => v.id === id), { proc, uid, fsx, ...o }).join();
     t.ok(of('stable') === '10,11' && of('ptb') === '12' && of('flatpak') === '13,16' && of('snap') === '14' && of('canary') === '',
       `Linux: each build's own processes, its launcher among them (${['stable', 'ptb', 'flatpak', 'snap'].map((i) => `${i} ${of(i)}`).join('; ')})`);
+    add(17, 'Discord', '/home/u/.config/discord/app-1.0.177/Discord');
+    for (const n of ['10', '11', '17']) fs.writeFileSync(path.join(proc, n, 'cmdline'), n === '17' ? '/proc/self/exe\0--type=utility\0--utility-sub-type=network\0' : 'Discord\0--url\0');
+    t.ok(of('stable', { mainOnly: true }) === '10,11' && of('stable') === '10,11,17', 'the program itself, without its helpers: what is asked to quit');
     t.ok(of('stable', { launcherOnly: true }) === '11' && of('flatpak', { launcherOnly: true }) === '', 'and its launcher alone');
     t.ok(of('stable', { uid: uid + 1 }) === '', "another user's Discord is not this one's");
     t.ok(DA.linuxStarter({ ...stable, bin: 'no-such-program-shroudly' }, [10, 11], { proc, fsx }).cmd === '/usr/share/discord/updater_bootstrap'

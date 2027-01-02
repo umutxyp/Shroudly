@@ -407,7 +407,7 @@ async function pids(v) {
  * name, and its folder's name says whose it is (discord-ptb, DiscordPTB);
  * one that says nothing is the stable build's. */
 const BOOTSTRAP = 'updater_bootstr';
-function linuxPids(v, { proc = '/proc', uid = process.getuid ? process.getuid() : null, fsx = fs, launcherOnly = false } = {}) {
+function linuxPids(v, { proc = '/proc', uid = process.getuid ? process.getuid() : null, fsx = fs, launcherOnly = false, mainOnly = false } = {}) {
   let names = [];
   try { names = fsx.readdirSync(proc).filter((n) => /^\d+$/.test(n)); } catch { return []; }
   const out = [];
@@ -424,6 +424,8 @@ function linuxPids(v, { proc = '/proc', uid = process.getuid ? process.getuid() 
         : exe.startsWith('/snap/') || /snap\.discord/.test(group) ? 'snap' : 'native';
       if (kind !== (v.native ? 'native' : v.flatpak ? 'flatpak' : v.id)) continue;
       if (comm === BOOTSTRAP && bootstrapBuild(exe) !== v.dir) continue;
+      // Chromium's helpers (drawing, network, pages) say what they are.
+      if (mainOnly && /(^|\0)--type=/.test(fsx.readFileSync(path.join(proc, n, 'cmdline'), 'utf8'))) continue;
       out.push(Number(n));
     } catch {}   // gone meanwhile
   }
@@ -715,10 +717,16 @@ async function restart(v, between = null, wait = LAUNCH_WAIT_MS, proxy = null) {
   const mine = linuxPids(v);
   const start = linuxStarter(v, mine);
   if (!start) return false;
-  // (A Flatpak is ended by Flatpak: its wrapper and helpers go with it.)
-  const end = v.flatpak ? () => run('flatpak', ['kill', v.flatpak]) : async (sig) => { for (const p of linuxPids(v)) { try { process.kill(p, sig); } catch {} } };
-  await end('SIGTERM');
-  if (!(await waitGone(v, 5000))) { await end('SIGKILL'); await waitGone(v, 3000); }
+  // Asked to quit, as its own menu does: only the program itself, since one
+  // whose helpers are ended under it crashes. A Flatpak's the same way:
+  // "flatpak kill" ended nothing where it was measured, and the new one then
+  // handed over to the old and closed.
+  const end = (sig, list) => { for (const p of list) { try { process.kill(p, sig); } catch {} } };
+  end('SIGTERM', linuxPids(v, { mainOnly: true }));
+  if (!(await waitGone(v, 5000))) {
+    end('SIGKILL', linuxPids(v));
+    if (!(await waitGone(v, 3000))) return false;
+  }
   await gap();
   return detached(start.cmd, start.args, { env: linuxEnv(process.env, proxy), cwd: os.homedir() });
 }
