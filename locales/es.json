@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "Donde Snowflake y los puentes habituales de Tor están bloqueados, pega los puentes que obtuviste de bridges.torproject.org, del bot de Telegram @GetBridgesBot o de un amigo, uno por línea (obfs4, webtunnel, snowflake, meek). Tor los prueba primero.",
   "torOwnBridgesSaved": "Puentes guardados: {count}. Tor los prueba primero la próxima vez.",
   "torOwnBridgesDropped": "Líneas descartadas (no son puentes): {count}",
+  "torOwnBridgesUse": "Usar tus propios puentes",
+  "torOwnBridgesUseDesc": "Si lo desactivas, siguen guardados y Tor usa sus puentes habituales.",
   "torBridgeStore": "Almacén de puentes",
   "torBridgeStoreDesc": "Cientos de puentes de Tor nuevos, renovados cada 24 horas. Tor prueba algunos junto con los suyos.",
   "torBridgeStoreUpdate": "Actualizar",

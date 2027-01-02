@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "Snowflake we Tor-yň adaty köprüleri bökdelen bolsa, bridges.torproject.org saýtyndan, Telegram-daky @GetBridgesBot botundan ýa-da dostuňyzdan alan köprüleriňizi her setire birden goýuň (obfs4, webtunnel, snowflake, meek). Tor ilki olary synap görýär.",
   "torOwnBridgesSaved": "Saklanan köprüler: {count}. Indiki gezek Tor ilki olary synaýar.",
   "torOwnBridgesDropped": "Alynmadyk setirler (köpri däl): {count}",
+  "torOwnBridgesUse": "Öz köprüleriňizi ulanyň",
+  "torOwnBridgesUseDesc": "Öçürilen bolsa, olar saklanyp galýar, Tor bolsa adaty köprülerini ulanýar.",
   "torBridgeStore": "Köpri ammary",
   "torBridgeStoreDesc": "Her 24 sagatda täzelenýän ýüzlerçe täze Tor köprüsi. Tor öz köprüleri bilen bilelikde olaryň birnäçesini hem synap görýär.",
   "torBridgeStoreUpdate": "Täzele",

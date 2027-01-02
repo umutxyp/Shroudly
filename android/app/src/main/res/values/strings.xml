@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">Where Snowflake and Tor\'s usual bridges are blocked, paste bridges you got from bridges.torproject.org, the Telegram bot @GetBridgesBot or a friend, one per line (obfs4, webtunnel, snowflake, meek). Tor tries them first.</string>
     <string name="torOwnBridgesDropped">Lines left out (not a bridge): {count}</string>
     <string name="torOwnBridgesSaved">Bridges kept: {count}. Tor tries them first the next time it is needed.</string>
+    <string name="torOwnBridgesUse">Use your own bridges</string>
+    <string name="torOwnBridgesUseDesc">Off: they stay saved, and Tor uses its usual bridges.</string>
     <string name="torUsedPhone">{host} opened only through the Tor network, Shroudly\'s last way out: nothing else got through on this network. It is slower, and some sites ask for a captcha; your other apps and sites go as before.</string>
     <string name="torUsedTv">{host} opened only through the Tor network, Shroudly\'s last way out. Videos from it can load slowly or in lower quality; your other apps go as before.</string>
     <string name="totalCount">Total: {count}</string>

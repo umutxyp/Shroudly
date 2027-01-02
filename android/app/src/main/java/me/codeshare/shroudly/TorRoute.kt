@@ -151,6 +151,11 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
         }
         fun ownBridges(ctx: Context): List<String> =
             parseOwnBridges(ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).getString("torOwnBridges", "") ?: "").first
+        /* Their switch: off, they stay saved and Tor's usual ones are used. */
+        fun ownBridgesOn(ctx: Context): Boolean =
+            !ctx.getSharedPreferences("settings", Context.MODE_PRIVATE).getBoolean("torOwnBridgesOff", false)
+        /* Those Tor is started with. */
+        private fun ownBridgesUsed(ctx: Context): List<String> = if (ownBridgesOn(ctx)) ownBridges(ctx) else emptyList()
 
         fun torrc(port: Int, dataDir: String, lyrebird: String, bridges: Map<String, List<String>>, stage: String, ownerPid: Int, pins: Map<String, String> = emptyMap(), own: List<String> = emptyList()): String {
             // vanilla: plain bridges (address, port, key) from the bridge store.
@@ -276,7 +281,7 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
         }
         remoteOffSaid = false
         if (state == "failed" && System.currentTimeMillis() - failedAt < RETRY_MS) return@synchronized
-        val own = ownBridges(ctx)
+        val own = ownBridgesUsed(ctx)
         val first = if (own.isNotEmpty()) "own" else if (countryWorked && country != null) "country" else "snowflake"
         val theirs = if (first == "own") mapOf("webtunnel" to own.filter { it.startsWith("webtunnel ") }) else mergeBridges(country, emptyMap())
         if ((first == "country" || first == "own") && unpinned(theirs).isNotEmpty()) {
@@ -293,7 +298,7 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
         val base = if (s == "country") mergeBridges(country, bundled) else bundled
         // Bridges the remote settings name come first (RemoteConfig).
         val known = mergeBridges(RemoteConfig.torBridges(RemoteConfig.settings(ctx)), base)
-        val own = if (s == "own") ownBridges(ctx) else emptyList()
+        val own = if (s == "own") ownBridgesUsed(ctx) else emptyList()
         stage = if (s == "own" && own.isEmpty()) "snowflake" else s
         // The bridge store's (BridgeStore), fresh every day, before all of
         // them; picked once and kept until the store changes, so the names
@@ -489,6 +494,19 @@ class TorRoute(private val ctx: Context, private val log: (String) -> Unit, priv
 
     fun ownChanged() = synchronized(lock) {
         if (state == "failed") { state = "off"; failedAt = 0L; onChange() }
+    }
+
+    /* As the desktop's ownSwitched(): a Tor that runs the other way starts
+     * again with what was just chosen. */
+    fun ownSwitched() = synchronized(lock) {
+        ownChanged()
+        val own = ownBridgesUsed(ctx).isNotEmpty()
+        if (proc == null || (state != "ready" && state != "starting") || (stage == "own") == own) return@synchronized
+        log(if (own) "The last way out: Tor starts again with your own bridges" else "The last way out: Tor starts again with its usual bridges, not your own")
+        kill()
+        state = "off"; progress = 0
+        onChange()
+        need()
     }
 
     /* With protection: Tor too. The port is kept for the next start. */

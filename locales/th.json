@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "ในที่ที่ Snowflake และบริดจ์ปกติของ Tor ถูกบล็อก ให้วางบริดจ์ที่ได้จาก bridges.torproject.org บอท Telegram @GetBridgesBot หรือจากเพื่อน บรรทัดละหนึ่งรายการ (obfs4, webtunnel, snowflake, meek) Tor จะลองใช้ก่อน",
   "torOwnBridgesSaved": "บันทึกบริดจ์แล้ว: {count} ครั้งหน้า Tor จะลองใช้ก่อน",
   "torOwnBridgesDropped": "บรรทัดที่ข้าม (ไม่ใช่บริดจ์): {count}",
+  "torOwnBridgesUse": "ใช้บริดจ์ของคุณเอง",
+  "torOwnBridgesUseDesc": "เมื่อปิด บริดจ์ยังถูกบันทึกไว้ และ Tor จะใช้บริดจ์ปกติของมัน",
   "torBridgeStore": "คลังบริดจ์",
   "torBridgeStoreDesc": "บริดจ์ Tor ใหม่หลายร้อยตัว ต่ออายุทุก 24 ชั่วโมง Tor จะลองใช้บางตัวร่วมกับบริดจ์ของตัวเอง",
   "torBridgeStoreUpdate": "อัปเดต",

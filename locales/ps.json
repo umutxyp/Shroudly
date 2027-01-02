@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "چېرې چې Snowflake او د Tor عادي پلونه بند وي، هغه پلونه چې مو له bridges.torproject.org، د ټیلیګرام بوټ ‎@GetBridgesBot یا له یوه ملګري اخیستي، په هره کرښه کې یو، دلته ولګوئ (obfs4، webtunnel، snowflake، meek). Tor لومړی دوی ازمیي.",
   "torOwnBridgesSaved": "خوندي شوي پلونه: {count}. بله ځل به Tor لومړی دوی وازمیي.",
   "torOwnBridgesDropped": "پرېښودل شوې کرښې (پل نه دي): {count}",
+  "torOwnBridgesUse": "خپل پلونه وکاروئ",
+  "torOwnBridgesUseDesc": "که بند وي، پلونه خوندي پاتې کېږي او Tor خپل معمول پلونه کاروي.",
   "torBridgeStore": "د پلونو زېرمه",
   "torBridgeStoreDesc": "په سلګونو تازه Tor پلونه چې هر ۲۴ ساعته نوي کېږي. Tor له خپلو پلونو سره یو څو یې هم ازمايي.",
   "torBridgeStoreUpdate": "تازه کول",

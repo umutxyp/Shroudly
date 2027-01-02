@@ -632,14 +632,15 @@ function TorPrepare({ t }) {
 
 /* One's own Tor bridges (issue #128): pasted as they come, one per line;
  * the main process keeps what is a bridge (tor-route.js parseOwnBridges)
- * and says what it left out. Saved when the box is left. */
-function TorOwnBridges({ t, value, onSaved }) {
+ * and says what it left out. Saved when the box is left. Their switch, shown
+ * once there are some: off, they stay saved and Tor's usual ones are used. */
+function TorOwnBridges({ t, value, off, onSaved, onSwitch }) {
   const [text, setText] = useState(null);
   const [note, setNote] = useState(null);
   const lines = Array.isArray(value) ? value : [];
   const id = 'tor-own-bridges';
   return (
-    <div className="pb-3">
+    <div className="py-3">
       <label htmlFor={id} className="mb-1 block text-[12.5px] font-medium" style={{ color: 'var(--text)' }}>{t('torOwnBridges')}</label>
       <p className="mb-1.5 text-[12px] leading-snug" style={{ color: 'var(--text-faint)' }}>{t('torOwnBridgesDesc')}</p>
       <textarea
@@ -659,7 +660,10 @@ function TorOwnBridges({ t, value, onSaved }) {
         className="mono w-full resize-y rounded-[var(--radius-sm)] p-2.5 text-[12px] leading-relaxed outline-none"
         style={{ background: 'var(--surface-2)', border: '1px solid var(--line)', color: 'var(--text)' }}
       />
-      {note && note.kept > 0 && (
+      {lines.length > 0 && (
+        <Toggle label={t('torOwnBridgesUse')} desc={t('torOwnBridgesUseDesc')} checked={!off} onChange={(v) => onSwitch(!v)} />
+      )}
+      {note && note.kept > 0 && !off && (
         <p className="mt-1.5 text-[12px] leading-snug" style={{ color: 'var(--text-dim)' }}>{t('torOwnBridgesSaved', { count: note.kept })}</p>
       )}
       {note && note.dropped > 0 && (
@@ -1458,8 +1462,9 @@ export default function SettingsPanel({ active = false, version = '', initialTab
               <TorBridgeStore t={t} language={language} />
             )}
             {settings.torLastResort === true && !settings.ownServer && typeof window !== 'undefined' && window.electron?.prepareTor && (
-              <TorOwnBridges t={t} value={settings.torOwnBridges}
-                             onSaved={(v) => setSettings((p) => ({ ...p, torOwnBridges: v.length ? v : undefined }))} />
+              <TorOwnBridges t={t} value={settings.torOwnBridges} off={settings.torOwnBridgesOff === true}
+                             onSwitch={(v) => save('torOwnBridgesOff', v)}
+                             onSaved={(v) => setSettings((p) => ({ ...p, torOwnBridges: v.length ? v : undefined, ...(v.length ? {} : { torOwnBridgesOff: undefined }) }))} />
             )}
           </div>
 

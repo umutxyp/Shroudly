@@ -46,7 +46,6 @@ class FollowActivity : Activity() {
             Link("YouTube", "@umutxyp", "https://youtube.com/@umutxyp"),
             Link("TikTok", "@umutxyp", "https://tiktok.com/@umutxyp"),
             Link("X", "@devbayraktar", "https://x.com/devbayraktar"),
-            Link("Telegram", "@umutxyp", "https://t.me/umutxyp"),
             Link("GitHub", "umutxyp", "https://github.com/umutxyp"),
             Link("LinkedIn", "umutxyp", "https://linkedin.com/in/umutxyp"),
             Link("Facebook", "umutxyp", "https://facebook.com/umutxyp"),

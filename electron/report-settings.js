@@ -23,6 +23,7 @@ const DEFAULTS = {
   adBlock: false,
   torLastResort: false,
   torApproved: false,
+  torOwnBridgesOff: false,
   discordMode: false,
   appMode: false,
   storeAppsMode: false,

@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "جایی که Snowflake و پل‌های معمول Tor مسدودند، پل‌هایی را که از bridges.torproject.org، ربات تلگرام ‎@GetBridgesBot یا یک دوست گرفته‌اید، هر کدام در یک خط بچسبانید (obfs4، webtunnel، snowflake، meek). Tor اول آن‌ها را امتحان می‌کند.",
   "torOwnBridgesSaved": "پل‌های ذخیره‌شده: {count}. Tor دفعهٔ بعد اول این‌ها را امتحان می‌کند.",
   "torOwnBridgesDropped": "خط‌های کنارگذاشته (پل نیستند): {count}",
+  "torOwnBridgesUse": "استفاده از پل‌های خودتان",
+  "torOwnBridgesUseDesc": "اگر خاموش باشد، پل‌ها ذخیره می‌مانند و Tor از پل‌های همیشگی خودش استفاده می‌کند.",
   "torBridgeStore": "انبار پل‌ها",
   "torBridgeStoreDesc": "صدها پل تازهٔ Tor که هر ۲۴ ساعت نو می‌شوند. Tor چندتا از آن‌ها را همراه پل‌های خودش امتحان می‌کند.",
   "torBridgeStoreUpdate": "به‌روزرسانی",

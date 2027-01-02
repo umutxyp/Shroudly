@@ -420,6 +420,8 @@
     <string name="torOwnBridgesDesc">جہاں Snowflake اور Tor کے عام برج بند ہوں، وہاں bridges.torproject.org، ٹیلیگرام بوٹ ‎@GetBridgesBot یا کسی دوست سے ملے برج، ہر سطر میں ایک، چسپاں کریں (obfs4، webtunnel، snowflake، meek)۔ Tor پہلے انہیں آزماتا ہے۔</string>
     <string name="torOwnBridgesDropped">چھوڑی گئی سطریں (برج نہیں): {count}</string>
     <string name="torOwnBridgesSaved">محفوظ برج: {count}۔ اگلی بار Tor پہلے انہیں آزمائے گا۔</string>
+    <string name="torOwnBridgesUse">اپنے برج استعمال کریں</string>
+    <string name="torOwnBridgesUseDesc">بند ہو تو یہ محفوظ رہتے ہیں، اور Tor اپنے معمول کے برج استعمال کرتا ہے۔</string>
     <string name="torUsedPhone">‏{host} صرف Tor نیٹ ورک کے ذریعے کھلا، جو Shroudly کا آخری راستہ ہے: اس نیٹ ورک پر اور کچھ کام نہیں آیا۔ یہ سست ہے اور کچھ سائٹس کیپچا مانگتی ہیں؛ آپ کی باقی ایپس اور سائٹس پہلے کی طرح چلتی ہیں۔</string>
     <string name="torUsedTv">‏{host} صرف Tor نیٹ ورک کے ذریعے کھلا، جو Shroudly کا آخری راستہ ہے۔ اس کی ویڈیوز آہستہ یا کم معیار میں لوڈ ہو سکتی ہیں؛ آپ کی باقی ایپس پہلے کی طرح چلتی ہیں۔</string>
     <string name="totalCount">کل: {count}</string>

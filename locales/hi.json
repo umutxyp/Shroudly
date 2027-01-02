@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "जहाँ Snowflake और Tor के सामान्य ब्रिज रुके हों, वहाँ bridges.torproject.org, टेलीग्राम बॉट @GetBridgesBot या किसी दोस्त से मिले ब्रिज हर लाइन में एक चिपकाएँ (obfs4, webtunnel, snowflake, meek)। Tor पहले इन्हें आज़माता है।",
   "torOwnBridgesSaved": "सहेजे गए ब्रिज: {count}. अगली बार Tor पहले इन्हें आज़माएगा।",
   "torOwnBridgesDropped": "छोड़ी गई लाइनें (ब्रिज नहीं): {count}",
+  "torOwnBridgesUse": "अपने ब्रिज इस्तेमाल करें",
+  "torOwnBridgesUseDesc": "बंद होने पर वे सहेजे रहते हैं, और Tor अपने सामान्य ब्रिज इस्तेमाल करता है।",
   "torBridgeStore": "ब्रिज भंडार",
   "torBridgeStoreDesc": "सैकड़ों ताज़ा Tor ब्रिज, हर 24 घंटे में नए। Tor अपने ब्रिज के साथ इनमें से कुछ भी आज़माता है।",
   "torBridgeStoreUpdate": "अपडेट करें",

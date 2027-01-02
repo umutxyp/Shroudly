@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "Snowflake və Tor-un adi körpüləri bloklanıbsa, bridges.torproject.org saytından, Telegram-dakı @GetBridgesBot botundan və ya dostunuzdan aldığınız körpüləri hər sətirə bir dənə yapışdırın (obfs4, webtunnel, snowflake, meek). Tor əvvəlcə onları yoxlayır.",
   "torOwnBridgesSaved": "Saxlanan körpülər: {count}. Növbəti dəfə Tor əvvəlcə onları yoxlayacaq.",
   "torOwnBridgesDropped": "Götürülməyən sətirlər (körpü deyil): {count}",
+  "torOwnBridgesUse": "Öz körpülərinizi istifadə edin",
+  "torOwnBridgesUseDesc": "Söndürəndə onlar saxlanılır, Tor isə adi körpülərindən istifadə edir.",
   "torBridgeStore": "Körpü anbarı",
   "torBridgeStoreDesc": "Hər 24 saatdan bir yenilənən yüzlərlə təzə Tor körpüsü. Tor öz körpüləri ilə birlikdə bunlardan bir neçəsini də yoxlayır.",
   "torBridgeStoreUpdate": "Yenilə",

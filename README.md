@@ -34,7 +34,7 @@
 
   ▶ **[Watch the video: unblock Discord, YouTube and Telegram without a VPN (6 min)](https://youtu.be/MP0l_vBUirE)**
 
-  ★ **[Follow Shroudly](#follow-shroudly)**: [Instagram](https://instagram.com/umutxyp) · [YouTube](https://youtube.com/@umutxyp) · [TikTok](https://tiktok.com/@umutxyp) · [X](https://x.com/devbayraktar) · [Telegram](https://t.me/umutxyp) · [Discord](https://discord.gg/BhdgVfsFVC)
+  ★ **[Follow Shroudly](#follow-shroudly)**: [Instagram](https://instagram.com/umutxyp) · [YouTube](https://youtube.com/@umutxyp) · [TikTok](https://tiktok.com/@umutxyp) · [X](https://x.com/devbayraktar) · [Discord](https://discord.gg/BhdgVfsFVC)
 
   ♥ **[Support Shroudly](#support-shroudly)**: PayPal
 </div>
@@ -1390,7 +1390,7 @@ Shroudly does not collect personal data; the only personal data that ever reache
   on your network, or a site or app you chose to send through Tor: Shroudly
   starts the Tor Project's own Tor, which reaches the Tor network through
   Snowflake, through Tor's bridges or through bridges you pasted under
-  *Your own bridges*. For an app you chose (from 2.7.23, not on Apple's
+  *Your own bridges* (while their switch is on). For an app you chose (from 2.7.23, not on Apple's
   stores), the system is asked on the device which app a connection belongs
   to, only while an app is chosen or that list is on the screen; the answer
   is neither kept nor sent. As always with Tor, the site sees a Tor exit's address,
@@ -1557,7 +1557,7 @@ entitled to.
 
 News about blocks, new versions and ways through, first. Following and sharing is how Shroudly reaches the people who need it, and it costs nothing. The app has the same links in its own **Follow** tab, on computers, phones, tablets and TVs.
 
-- **Umut Bayraktar**, Shroudly's developer, where news, new versions and urgent notices are posted first: [Instagram](https://instagram.com/umutxyp) · [YouTube](https://youtube.com/@umutxyp) · [TikTok](https://tiktok.com/@umutxyp) · [X](https://x.com/devbayraktar) · [Telegram](https://t.me/umutxyp) · [GitHub](https://github.com/umutxyp) · [LinkedIn](https://linkedin.com/in/umutxyp) · [Facebook](https://facebook.com/umutxyp)
+- **Umut Bayraktar**, Shroudly's developer, where news, new versions and urgent notices are posted first: [Instagram](https://instagram.com/umutxyp) · [YouTube](https://youtube.com/@umutxyp) · [TikTok](https://tiktok.com/@umutxyp) · [X](https://x.com/devbayraktar) · [GitHub](https://github.com/umutxyp) · [LinkedIn](https://linkedin.com/in/umutxyp) · [Facebook](https://facebook.com/umutxyp)
 - **Codeshare**, who make Shroudly: [Instagram](https://instagram.com/codeshareme) · [X](https://x.com/codeshareme) · [Discord](https://discord.gg/BhdgVfsFVC) · [LinkedIn](https://www.linkedin.com/company/codeshareme) · [Facebook](https://www.facebook.com/codeshareme) · [GitHub](https://github.com/codeshareme) · [codeshare.me](https://codeshare.me)
 
 ## Support Shroudly

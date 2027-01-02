@@ -1056,6 +1056,8 @@
   "torOwnBridgesDesc": "Snowflake жана Tor'дун кадимки көпүрөлөрү бөгөттөлсө, bridges.torproject.org сайтынан, Telegram'дагы @GetBridgesBot ботунан же досуңуздан алган көпүрөлөрдү ар бир сапка бирден коюңуз (obfs4, webtunnel, snowflake, meek). Tor адегенде ошолорду сынайт.",
   "torOwnBridgesSaved": "Сакталган көпүрөлөр: {count}. Кийинки жолу Tor адегенде ошолорду сынайт.",
   "torOwnBridgesDropped": "Алынбаган саптар (көпүрө эмес): {count}",
+  "torOwnBridgesUse": "Өз көпүрөлөрүңүздү колдонуу",
+  "torOwnBridgesUseDesc": "Өчүк болсо, алар сакталып калат, Tor болсо кадимки көпүрөлөрүн колдонот.",
   "torBridgeStore": "Көпүрөлөр кампасы",
   "torBridgeStoreDesc": "Ар 24 саатта жаңыланган жүздөгөн жаңы Tor көпүрөсү. Tor өз көпүрөлөрү менен бирге алардын бир нечесин да сынайт.",
   "torBridgeStoreUpdate": "Жаңылоо",
