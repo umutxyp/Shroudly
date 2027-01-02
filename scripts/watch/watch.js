@@ -43,6 +43,8 @@ const IODA = 'https://api.ioda.inetintel.cc.gatech.edu/v2/outages/events';
 const ASK = 60 * DAY; const ASK_EVERY = 14 * DAY;
 const KEEP = { measured: 45 * DAY, news: 180 * DAY, down: 3 * HOUR, disrupted: 2 * DAY };
 const AGENT = 'shroudly-watch (+https://github.com/umutxyp/Shroudly)';
+// Our own server's front door turns away any client whose name holds a link.
+const OWN_AGENT = 'shroudly-watch';
 
 const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
@@ -53,8 +55,8 @@ const isObj = (o) => !!o && typeof o === 'object' && !Array.isArray(o);
  * X's in Turkey's measurements told everybody there that X was blocked. */
 const whole = (d) => [d, ...(Object.hasOwn(SERVICES, d) ? SERVICES[d] : [])];
 
-async function getJson(url, fetchFn = fetch) {
-  const r = await fetchFn(url, { signal: AbortSignal.timeout(25000), headers: { 'user-agent': AGENT, accept: 'application/json' } });
+async function getJson(url, fetchFn = fetch, agent = AGENT) {
+  const r = await fetchFn(url, { signal: AbortSignal.timeout(25000), headers: { 'user-agent': agent, accept: 'application/json' } });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }
@@ -110,7 +112,7 @@ function mergeNews(had, answers, now, seen, checked = {}) {
     }
     for (const d of a.lifted || []) if (out.cc[cc]) delete out.cc[cc][d];
     // since: the first day of it, so people are told of one trouble once.
-    if (a.internet === 'normal') delete out.net[cc]; else out.net[cc] = { level: a.internet, since: (out.net[cc] && out.net[cc].since) || iso, at: iso };
+    if (a.internet === 'normal') delete out.net[cc]; else if (a.internet) out.net[cc] = { level: a.internet, since: (out.net[cc] && out.net[cc].since) || iso, at: iso };
   }
   for (const [cc, names] of Object.entries(checked)) {
     for (const [d, st] of Object.entries(names)) {
@@ -196,7 +198,7 @@ async function main() {
     const key = process.env.EXA_API_KEY;
     if (!key) throw new Error('EXA_API_KEY is not set');
     let live = null;
-    try { live = (await getJson(LIVE)).countries; } catch (e) { console.log(`live total: ${e.message}; the countries of before`); }
+    try { live = (await getJson(LIVE, fetch, OWN_AGENT)).countries; } catch (e) { console.log(`live total: ${e.message}; the countries of before`); }
     const p = pick(live, news && news.seen, now);
     console.log(`countries: ${p.list.map((x) => x.cc).join(' ')}`);
     const { answers, checked } = await News.read(p.list, { key, now, refuse: refuser(), old: stale(news, now), budget: Number(process.env.EXA_BUDGET) || 1 });

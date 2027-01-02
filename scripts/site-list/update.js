@@ -136,6 +136,15 @@ function isBlocked(r, rule) {
   return measured >= rule.minMeasured && (r.anomaly_count || 0) / measured >= rule.minAnomalyRate;
 }
 
+/* Blocked on most of the country's networks, as far as it was measured. One
+ * provider's block page is enough to list a name, but not to tell everybody
+ * there that it is blocked: on 2027-01-01 Digg was "blocked in Turkey" by one
+ * network of sixteen, Reddit in Indonesia by 3 answers in 100. */
+function isWide(r, rule) {
+  const measured = (r.measurement_count || 0) - (r.failure_count || 0);
+  return measured > 0 && ((r.confirmed_count || 0) + (r.anomaly_count || 0)) / measured >= rule.minShare;
+}
+
 /* Measured enough, and open: no block confirmed in the whole window, and
  * hardly an odd answer. Between this and isBlocked lies "not sure". */
 function isOpen(r, rule) {
@@ -195,7 +204,8 @@ function build({ now, state, previous, categories, ooni, news = [], policy = POL
         if (was && was.cc.includes(cc) && isOpen(agg, policy.blocked)) { was.cc = was.cc.filter((c) => c !== cc); if (!was.cc.length) opened.push(h); }
         continue;
       }
-      if (underAny(h, fam)) { measured[cc].push(h); continue; }
+      const wide = isWide(agg, policy.blocked);
+      if (underAny(h, fam)) { if (wide) measured[cc].push(h); continue; }
       const cats = categories.get(h);
       if (!cats || ![...cats].some((c) => allowed.has(c)) || [...cats].some((c) => disallowed.has(c))) continue;
       const e = next.domains[h] || { first: iso, cc: [] };
@@ -203,7 +213,7 @@ function build({ now, state, previous, categories, ooni, news = [], policy = POL
       if (!e.cc.includes(cc)) e.cc = [...e.cc, cc].sort();
       next.domains[h] = e;
       seen.add(h);
-      measured[cc].push(h);
+      if (wide) measured[cc].push(h);
     }
   }
 
@@ -241,9 +251,10 @@ function build({ now, state, previous, categories, ooni, news = [], policy = POL
     added: domains.filter((d) => !prev.has(d)),
     removed: [...prev].filter((d) => !all.has(d)),
     measuredNow: seen.size,
-    // People are told "blocked in your country" from this: only where a block
-    // page was seen, or the site is open to some other country (a site that
-    // fails everywhere is dead, not blocked).
+    // People are told "blocked in your country" from this: only what most
+    // measurements there found blocked (isWide), and where a block page was
+    // seen or the site is open to some other country (a site that fails
+    // everywhere is dead, not blocked).
     measured: Object.fromEntries(Object.entries(measured).map(([cc, l]) => [cc, l.filter((h) => sure.has(`${cc} ${h}`) || up.has(h)).sort()])),
   };
 }
