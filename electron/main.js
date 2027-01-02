@@ -843,7 +843,8 @@ function startQuickUpdate() {
   if (!q || !app.isPackaged || quick) return;
   const { QuickUpdate, wanted } = require('./quick-update');
   quick = new QuickUpdate({
-    data: q.data, app: q.app, current: q.n, log: addLog, get: netGet,
+    data: q.data, app: q.app, current: q.n, log: addLog,
+    get: (url, o) => netGet(url, { ...o, timeout: 30 * 60 * 1000, stallMs: 45 * 1000 }),
     auto: () => store.get('autoUpdate', true) !== false,
     want: () => wanted(remoteSettings()),
     mayRestart: () => updater.quietNow(),
@@ -923,17 +924,24 @@ function startRemoteConfig() {
 
 /* A body fetched with Chromium's network stack (the system's proxy, which
  * is the engine while protection is on). opts: method, body (sent as JSON),
- * timeout, max (characters). */
-function netGet(url, { timeout = 20000, method = 'GET', body = null, max = 2 << 20 } = {}) {
+ * timeout, max (characters).
+ * stallMs: for a big file, given up when nothing arrives for that long, and
+ * not because all of it takes long (a quick update had three minutes for its
+ * 8 MB: too short below about 45 KB/s, on the lines that need it most; the
+ * same fault as #209's in Tor's download). timeout then ends a trickle. */
+function netGet(url, { timeout = 20000, stallMs = 0, method = 'GET', body = null, max = 2 << 20 } = {}) {
   return new Promise((resolve, reject) => {
     const req = require('electron').net.request({ url, method, redirect: 'follow' });
     let done = false;
-    const end = (e, v) => { if (done) return; done = true; clearTimeout(timer); if (e) { try { req.abort(); } catch {} reject(e); } else resolve(v); };
+    let stall = null;
+    const end = (e, v) => { if (done) return; done = true; clearTimeout(timer); clearTimeout(stall); if (e) { try { req.abort(); } catch {} reject(e); } else resolve(v); };
     const timer = setTimeout(() => end(new Error('timed out')), timeout);
+    const alive = () => { if (!stallMs || done) return; clearTimeout(stall); stall = setTimeout(() => end(new Error('the download stalled')), stallMs); };
+    alive();
     req.on('response', (res) => {
       if (res.statusCode !== 200) { end(new Error(`HTTP ${res.statusCode}`)); return; }
       let text = '';
-      res.on('data', (d) => { text += d; if (text.length > max) end(new Error('too large')); });
+      res.on('data', (d) => { alive(); text += d; if (text.length > max) end(new Error('too large')); });
       res.on('end', () => end(null, text));
       res.on('error', end);
     });
