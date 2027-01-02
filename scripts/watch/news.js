@@ -197,7 +197,7 @@ async function search(body, { key, fetchFn = fetch, tries = 3, wait = 4000 }) {
  * are spent. { cc: { blocks, lifted, internet } }; a country no question of which was
  * answered is null: unknown, never "nothing blocked".
  */
-async function read(list, { key, now, refuse, old = [], budget = 1, fetchFn, log = console.log, wait }) {
+async function read(list, { key, now, refuse, held = null, old = [], budget = 1, fetchFn, log = console.log, wait }) {
   const jobs = list.flatMap(({ cc, c }) => questions(cc, c, now).map((body) => ({ cc, body })));
   // old: names to ask about again, [{ cc, c, domain }] -> checked[cc][domain]
   for (const o of old) jobs.push({ cc: o.cc, domain: o.domain, body: again(o.cc, o.c, o.domain, now) });
@@ -226,7 +226,9 @@ async function read(list, { key, now, refuse, old = [], budget = 1, fetchFn, log
   for (const { cc, c } of list) {
     if (!got[cc].length) continue;
     const h = hint(got[cc]);
-    if (h === 'normal') { net[cc] = 'normal'; continue; }
+    // (held: where the internet was measured to falter; elsewhere the word
+    // of pages would not be told anyway, and the question costs money.)
+    if (h === 'normal' || (held && !held[cc])) { net[cc] = 'normal'; continue; }
     net[cc] = null;
     if (stop) continue;
     try {

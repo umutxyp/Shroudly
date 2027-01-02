@@ -340,7 +340,14 @@ async function quickUpdates({ env, ud, holds }) {
     if (WIN) execFileSync('taskkill', ['/F', '/PID', String(app.pid)], { stdio: 'ignore' }); else process.kill(app.pid, 'SIGKILL');
     ok(await until(() => ended, 10000), 'the shell is gone');
     ok(await until(() => hosts.every((p) => !alive(p.pid)), 15000), `the open window's process ended with the shell${hosts.some((p) => alive(p.pid)) ? ` (left: ${hosts.filter((p) => alive(p.pid)).map((p) => p.pid).join(', ')})` : ''}`);
-    ok(await until(() => !alive(node), 15000), 'the Node part ended by itself once the shell was gone');
+    const nodeEnded = await until(() => !alive(node), 15000);
+    // Once it did not (Windows x64, 2027-01-02, the same commit green on the
+    // other six): what it still had running, and whether it was only slow.
+    if (!nodeEnded) {
+      const has = tree(node).filter((p) => p.pid !== node).map((p) => `${path.basename(p.name)} ${p.pid}`);
+      console.log(`  ·   the Node part is still there, with ${has.join(', ') || 'nothing it started'}; ${await until(() => !alive(node), 30000) ? 'it ended later' : 'and still 30 s later'}`);
+    }
+    ok(nodeEnded, 'the Node part ended by itself once the shell was gone');
     await sleep(1000);
     const left = processes().filter((p) => p.pid === node || p.ppid === node);
     ok(left.length === 0, 'nothing it started is left running');
