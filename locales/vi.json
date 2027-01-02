@@ -1015,7 +1015,7 @@
   "helpNudgeThanks": "Cảm ơn bạn: bạn đang giúp đỡ. Để tắt: {path}.",
   "whatsNewTitle": "Có gì mới trong {version}",
   "whatsNewOk": "Đã hiểu",
-  "whatsNewDesktop": "Khi mạng chậm hoặc hay đứt, việc tải Tor giờ tiếp tục từ chỗ dừng thay vì tải lại từ đầu.\nLý do một thứ không mở được giờ cũng được cho biết với các ứng dụng như Telegram, không chỉ với trang web.\nCác bản sửa nhỏ gửi giữa hai phiên bản giờ cũng đến được khi mạng chậm.\nCầu nối Tor của riêng bạn giờ có công tắc: tắt đi là Tor dùng các cầu thường ngày, không phải xóa gì cả.",
+  "whatsNewDesktop": "Khi mạng chậm hoặc hay đứt, việc tải Tor giờ tiếp tục từ chỗ dừng thay vì tải lại từ đầu.\nLý do một thứ không mở được giờ cũng được cho biết với các ứng dụng như Telegram, không chỉ với trang web.\nCác bản sửa nhỏ gửi giữa hai phiên bản giờ cũng đến được khi mạng chậm.\nCầu nối Tor của riêng bạn giờ có công tắc: tắt đi là Tor dùng các cầu thường ngày, không phải xóa gì cả.\nTrên Linux, ứng dụng Discord giờ mở được cả trên mạng chặn nó, ngay từ lần mở đầu tiên.",
   "whatsNewTauri": "",
   "whatsNewAndroid": "Lý do một thứ không mở được giờ cũng được cho biết với các ứng dụng như Telegram, không chỉ với trang web.\nTrên điện thoại nhỏ, chữ ở cuối trang Bảo vệ không còn đè lên thanh thẻ.\nCầu nối Tor của riêng bạn giờ có công tắc: tắt đi là Tor dùng các cầu thường ngày, không phải xóa gì cả.",
   "whatsNewApple": "",

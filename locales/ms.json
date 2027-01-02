@@ -1015,7 +1015,7 @@
   "helpNudgeThanks": "Terima kasih: anda sedang membantu. Untuk mematikannya: {path}.",
   "whatsNewTitle": "Apa yang baharu dalam {version}",
   "whatsNewOk": "Faham",
-  "whatsNewDesktop": "Pada sambungan perlahan atau terputus-putus, muat turun Tor kini bersambung dari tempat ia berhenti, bukan bermula semula.\nSebab sesuatu tidak terbuka kini diberitahu untuk aplikasi seperti Telegram juga, bukan hanya laman web.\nPembetulan kecil yang dihantar antara versi kini turut sampai pada sambungan perlahan.\nJambatan Tor anda sendiri kini ada suis: matikan, dan Tor guna yang biasa tanpa perlu memadam apa-apa.",
+  "whatsNewDesktop": "Pada sambungan perlahan atau terputus-putus, muat turun Tor kini bersambung dari tempat ia berhenti, bukan bermula semula.\nSebab sesuatu tidak terbuka kini diberitahu untuk aplikasi seperti Telegram juga, bukan hanya laman web.\nPembetulan kecil yang dihantar antara versi kini turut sampai pada sambungan perlahan.\nJambatan Tor anda sendiri kini ada suis: matikan, dan Tor guna yang biasa tanpa perlu memadam apa-apa.\nDi Linux, aplikasi Discord kini dibuka pada rangkaian yang menyekatnya, sejak kali pertama dibuka.",
   "whatsNewTauri": "",
   "whatsNewAndroid": "Sebab sesuatu tidak terbuka kini diberitahu untuk aplikasi seperti Telegram juga, bukan hanya laman web.\nPada telefon kecil, teks di bawah halaman Perlindungan tidak lagi bertindih dengan bar tab.\nJambatan Tor anda sendiri kini ada suis: matikan, dan Tor guna yang biasa tanpa perlu memadam apa-apa.",
   "whatsNewApple": "",

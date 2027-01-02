@@ -1015,7 +1015,7 @@
   "helpNudgeThanks": "Thank you: you are helping now. To turn it off: {path}.",
   "whatsNewTitle": "What's new in {version}",
   "whatsNewOk": "Got it",
-  "whatsNewDesktop": "Tor's download now goes on where it stopped on a slow or broken connection, instead of starting over.\nWhy something does not open is now told for apps like Telegram too, not only for websites.\nSmall fixes sent between versions now arrive on slow connections too.\nYour own Tor bridges now have a switch: turn them off and Tor uses its usual ones, with nothing to delete.",
+  "whatsNewDesktop": "Tor's download now goes on where it stopped on a slow or broken connection, instead of starting over.\nWhy something does not open is now told for apps like Telegram too, not only for websites.\nSmall fixes sent between versions now arrive on slow connections too.\nYour own Tor bridges now have a switch: turn them off and Tor uses its usual ones, with nothing to delete.\nOn Linux, the Discord app now opens on networks that block it, from its very first start.",
   "whatsNewTauri": "",
   "whatsNewAndroid": "Why something does not open is now told for apps like Telegram too, not only for websites.\nOn small phones, the text at the bottom of the Protection page no longer runs into the tab bar.\nYour own Tor bridges now have a switch: turn them off and Tor uses its usual ones, with nothing to delete.",
   "whatsNewApple": "",

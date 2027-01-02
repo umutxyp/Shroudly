@@ -111,6 +111,112 @@ function get(url, o = {}) {
   }
   fs.rmSync(dir, { recursive: true, force: true });
 
+  // Linux (measured on Fedora 45, January 2027): the packages install only a
+  // launcher that downloads Discord at its first start and has a settings
+  // file of its own; a Flatpak's Discord takes command line options.
+  {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shroudly-discord-linux-'));
+    const url = DA.endpointUrl(10809);
+    const f = path.join(dir, 'launcher_settings.toml');
+    const read = () => fs.readFileSync(f, 'utf8');
+    t.ok(DA.patchSync(f, url) === 'changed' && read().trim() === `new_update_endpoint = "${url}"` && DA.hasOursIn(f) && DA.patchSync(f, url) === 'unchanged',
+      "launcher_settings.toml: made with the line, and not written twice");
+    t.ok(DA.patchSync(f, null) === 'changed' && !fs.existsSync(f) && DA.patchSync(f, null) === 'unchanged' && !DA.hasOursIn(f), 'a file that held only the line goes with it');
+    for (const [name, text] of [['Unix', '# mine\ndistribution = "app"\n\n[other]\nnew_update_endpoint = "https://theirs/"\n'], ['Windows', '# mine\r\ndistribution = "app"\r\n[t]\r\na = 1\r\n']]) {
+      fs.writeFileSync(f, text);
+      const on = DA.patchSync(f, url); const between = read(); const moved = DA.patchSync(f, DA.endpointUrl(18809));
+      t.ok(on === 'changed' && between.indexOf(url) < between.indexOf('[') && moved === 'changed' && read().includes(':18809/') && !read().includes(':10809/')
+        && DA.patchSync(f, null) === 'changed' && read() === text, `${name} line ends: above the first table, moved with the port, and the file comes back byte for byte`);
+    }
+    for (const own of ['new_update_endpoint = "https://my.mirror/"\n', "new_update_endpoint='https://my.mirror/' # x\n", 'new_update_endpoint = """http://127.0.0.1:1/"""\n']) {
+      fs.writeFileSync(f, own);
+      t.ok(DA.patchSync(f, url) === 'foreign' && DA.patchSync(f, null) === 'foreign' && read() === own && !DA.hasOursIn(f), `the user's own is never touched (${own.trim()})`);
+    }
+    const g = path.join(dir, 'config', 'discord-flags.conf');
+    const gread = () => fs.readFileSync(g, 'utf8');
+    fs.mkdirSync(path.dirname(g));
+    const mine = '# Wayland\n--enable-features=WaylandWindowDecorations\n';
+    fs.writeFileSync(g, mine);
+    t.ok(DA.patchSync(g, url) === 'changed' && gread().startsWith('--proxy-pac-url=http://127.0.0.1:10809/proxy.pac\n') && DA.hasOursIn(g)
+      && DA.patchSync(g, DA.endpointUrl(28809)) === 'changed' && gread().match(/--proxy-pac-url/g).length === 1 && DA.patchSync(g, null) === 'changed' && gread() === mine,
+    "a Flatpak's options: the line added, moved and taken out, the user's own options as they were");
+    fs.writeFileSync(g, '--proxy-server=socks5://10.0.0.2:1080\n');
+    t.ok(DA.patchSync(g, url) === 'foreign' && DA.patchSync(g, null) === 'foreign', 'a proxy of their own there: never touched');
+    t.ok(DA.lineFor(f, url).line === `new_update_endpoint = "${url}"` && DA.lineFor(g, url).line === '--proxy-pac-url=http://127.0.0.1:10809/proxy.pac'
+      && DA.lineFor(path.join(dir, 'settings.json'), url).line === `"NEW_UPDATE_ENDPOINT": "${url}"`, 'what to write by hand, in each file');
+    const vs = DA.variants('linux');
+    const stable = vs.find((v) => v.id === 'stable');
+    t.ok(['discord', 'discordptb', 'discordcanary', 'discorddevelopment'].every((d) => vs.some((v) => v.native && v.dir === d && DA.settingsFiles(v).length === 2))
+      && vs.filter((v) => v.flatpak).every((v) => DA.settingsFiles(v).length === 1 && DA.settingsFiles(v)[0].includes(path.join('.var', 'app', v.flatpak, 'config'))), 'Linux: every build, and the Flatpak, with their own files');
+
+    // Whose process is whose: all of them are called Discord.
+    const proc = path.join(dir, 'proc');
+    const uid = fs.statSync(dir).uid;
+    const exes = {};
+    const add = (pid, comm, exe, cgroup = '0::/user.slice/app-gnome-discord-1.scope\n') => {
+      fs.mkdirSync(path.join(proc, String(pid)), { recursive: true });
+      fs.writeFileSync(path.join(proc, String(pid), 'comm'), `${comm}\n`);
+      fs.writeFileSync(path.join(proc, String(pid), 'cgroup'), cgroup);
+      exes[path.join(proc, String(pid), 'exe')] = exe;
+    };
+    add(10, 'Discord', '/home/u/.config/discord/app-1.0.177/Discord');
+    add(11, 'updater_bootstr', '/usr/share/discord/updater_bootstrap');
+    add(12, 'updater_bootstr', '/opt/discord-ptb/updater_bootstrap');
+    add(13, 'Discord', '/app/discord/Discord');
+    add(14, 'Discord', '/snap/discord/250/usr/share/discord/Discord');
+    add(15, 'bash', '/usr/bin/bash');
+    add(16, 'Discord', '', '0::/user.slice/app-flatpak-com.discordapp.Discord-9.scope\n');
+    const fsx = { ...fs, readlinkSync: (p) => { if (!(p in exes)) throw new Error('no'); return exes[p]; } };
+    const of = (id, o = {}) => DA.linuxPids(vs.find((v) => v.id === id), { proc, uid, fsx, ...o }).join();
+    t.ok(of('stable') === '10,11' && of('ptb') === '12' && of('flatpak') === '13,16' && of('snap') === '14' && of('canary') === '',
+      `Linux: each build's own processes, its launcher among them (${['stable', 'ptb', 'flatpak', 'snap'].map((i) => `${i} ${of(i)}`).join('; ')})`);
+    t.ok(of('stable', { launcherOnly: true }) === '11' && of('flatpak', { launcherOnly: true }) === '', 'and its launcher alone');
+    t.ok(of('stable', { uid: uid + 1 }) === '', "another user's Discord is not this one's");
+    t.ok(DA.linuxStarter({ ...stable, bin: 'no-such-program-shroudly' }, [10, 11], { proc, fsx }).cmd === '/usr/share/discord/updater_bootstrap'
+      && DA.linuxStarter({ ...stable, bin: 'no-such-program-shroudly' }, [10], { proc, fsx }).cmd === '/home/u/.config/discord/app-1.0.177/Discord'
+      && DA.linuxStarter({ ...stable, bin: 'no-such-program-shroudly' }, [], { proc, fsx }) === null, 'one unpacked by hand is started from where it is');
+
+    // The menu entry of a Discord that has still to download itself.
+    {
+      const sys = path.join(dir, 'sys'); const file = path.join(dir, 'home', 'applications', 'discord.desktop');
+      const d = { ...stable, settingsDir: path.join(dir, 'never') };
+      const put = (proxy, o = {}) => DA.firstEntrySync(d, proxy, { file, from: [sys], ...o });
+      t.ok(put('http://127.0.0.1:10808') === 'unchanged' && !fs.existsSync(file), 'no entry of the system: none is made');
+      fs.mkdirSync(sys);
+      fs.writeFileSync(path.join(sys, 'discord.desktop'), '[Desktop Entry]\nName=Discord\nExec=/usr/bin/discord --url -- %u\nIcon=discord\n\n[Desktop Action New]\nExec=/usr/bin/discord --new\n');
+      const made = put('http://127.0.0.1:10808'); const text = fs.readFileSync(file, 'utf8');
+      t.ok(made === 'changed' && put('http://127.0.0.1:10808') === 'unchanged' && DA.hasOursIn(file)
+        && text.match(/^Exec=env HTTPS_PROXY=http:\/\/127\.0\.0\.1:10808 NO_PROXY=\S+ \/usr\/bin\/discord --/gm).length === 2 && /^Icon=discord$/m.test(text), "its menu entry starts it through Shroudly until it has downloaded itself");
+      fs.mkdirSync(path.join(d.settingsDir, 'app-1.0.177'), { recursive: true });
+      fs.writeFileSync(path.join(d.settingsDir, 'app-1.0.177', 'Discord'), '');
+      t.ok(put('http://127.0.0.1:10808') === 'changed' && !fs.existsSync(file), 'once it has, the entry is the system\'s again');
+      fs.rmSync(d.settingsDir, { recursive: true });
+      put('http://127.0.0.1:10808');
+      t.ok(DA.patchSync(file, null) === 'changed' && !fs.existsSync(file), 'taken out by the watchdog and the next login too');
+      fs.writeFileSync(file, '[Desktop Entry]\nExec=discord --mine\n');
+      t.ok(put('http://127.0.0.1:10808') === 'foreign' && put(null) === 'foreign' && DA.patchSync(file, null) === 'foreign' && !DA.hasOursIn(file) && fs.readFileSync(file, 'utf8').includes('--mine'), "an entry of the user's own is never touched");
+    }
+
+    // A first start that got nowhere, and nothing else.
+    const v = { ...stable, settingsDir: path.join(dir, 'discord') };
+    const now = Date.now();
+    t.ok(!DA.firstStartStuck(v, { now }) && DA.firstStartStuck(v, { now, running: true }), 'never started: nothing to do; its launcher running with nothing downloaded: a first start');
+    fs.mkdirSync(v.settingsDir);
+    fs.writeFileSync(path.join(v.settingsDir, 'installer.db'), '');
+    t.ok(DA.firstStartStuck(v, { now: Date.now() }) && !DA.firstStartStuck(v, { now: Date.now() + DA.FIRST_START_MS + 1000 }), "a launcher that closed a moment ago counts, one from before does not");
+    fs.mkdirSync(path.join(v.settingsDir, 'app-1.0.177'));
+    t.ok(DA.firstStartStuck(v, { now: Date.now() }), 'a download cut half-way: still a first start');
+    fs.writeFileSync(path.join(v.settingsDir, 'app-1.0.177', 'Discord'), '');
+    t.ok(!DA.firstStartStuck(v, { now: Date.now(), running: true }) && !DA.firstStartStuck(vs.find((x) => x.id === 'flatpak'), { running: true }), 'a Discord that is there is never started by this, nor a Flatpak');
+
+    const env = DA.linuxEnv({ APPDIR: '/tmp/.mount_Shr1', APPIMAGE: '/home/u/S.AppImage', PATH: '/tmp/.mount_Shr1/usr/bin:/usr/bin', LD_LIBRARY_PATH: '/tmp/.mount_Shr1/usr/lib', XDG_DATA_DIRS: '/tmp/.mount_Shr1/usr/share:/usr/share',
+      GSETTINGS_SCHEMA_DIR: '/tmp/.mount_Shr1/usr/share/glib-2.0/schemas', GDK_BACKEND: 'x11', DISPLAY: ':0', ELECTRON_RUN_AS_NODE: '1' }, 'http://127.0.0.1:10808');
+    t.ok(env.PATH === '/usr/bin' && env.XDG_DATA_DIRS === '/usr/share' && env.DISPLAY === ':0' && env.HTTPS_PROXY === 'http://127.0.0.1:10808'
+      && !['LD_LIBRARY_PATH', 'GSETTINGS_SCHEMA_DIR', 'APPDIR', 'APPIMAGE', 'GDK_BACKEND', 'ELECTRON_RUN_AS_NODE'].some((k) => k in env) && !('HTTPS_PROXY' in DA.linuxEnv({ DISPLAY: ':0' })),
+    "Discord is started with the desktop's environment, not the AppImage's; the proxy only for a first start");
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+
   // The line put back again and again (a program writing the file without
   // it every few minutes): said twice, then nothing, and with no writer
   // named (in 2.6.3's reports it was a second copy of Shroudly, not Discord).
@@ -273,6 +379,19 @@ function get(url, o = {}) {
   }
   engineOn = true;
   t.ok((await get(`${base}/__h/example.com/`)).status === 403, 'other domains refused');
+  {
+    // A Flatpak Discord's proxy list: the engine's port even while it is off
+    // (asked for once; with nothing there Discord goes straight out).
+    const was = engineOn;
+    relay.enginePort = () => P;
+    const ask = async () => String((await get(`${base}/proxy.pac`)).body);
+    engineOn = false; const off = await ask(); engineOn = true; const on = await ask(); engineOn = was;
+    const at = relay.lastOkAt;
+    const find = (pac, host) => new Function('isPlainHostName', `${pac}; return FindProxyForURL('', ${JSON.stringify(host)});`)((h) => !h.includes('.'));
+    t.ok(on === off && find(on, 'discord.com') === `PROXY 127.0.0.1:${P}; DIRECT` && find(on, '127.0.0.1') === 'DIRECT' && find(on, 'localhost') === 'DIRECT' && Date.now() - at < 5000,
+      "a Flatpak's proxy list: through the engine, straight out when it is not there");
+    t.ok((await get(`${base}/proxy.pac`, { headers: { host: `attacker.example:${port}` } })).status === 403, 'and only for this computer');
+  }
   t.ok((await get(`${base}/__h/evildiscord.com/`)).status === 403, 'look-alike domains refused');
   t.ok((await get(`${base}/x`, { method: 'POST' })).status === 403, 'anything but GET/HEAD refused');
   t.ok((await get(`${base}/x`, { headers: { host: `attacker.example:${port}` } })).status === 403, 'foreign Host header refused (DNS rebinding)');

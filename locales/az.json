@@ -1015,7 +1015,7 @@
   "helpNudgeThanks": "Təşəkkürlər: indi kömək edirsiniz. Söndürmək üçün: {path}.",
   "whatsNewTitle": "{version} versiyasında yeniliklər",
   "whatsNewOk": "Aydındır",
-  "whatsNewDesktop": "Yavaş və ya qırılan bağlantıda Tor-un endirilməsi indi yenidən başlamır, qaldığı yerdən davam edir.\nNəyinsə niyə açılmadığı indi yalnız saytlar üçün yox, Telegram kimi tətbiqlər üçün də deyilir.\nVersiyalar arasında göndərilən kiçik düzəlişlər indi yavaş bağlantıda da çatır.\nÖz Tor körpülərinizin indi açarı var: söndürün, Tor adi körpülərindən istifadə etsin, heç nə silmək lazım deyil.",
+  "whatsNewDesktop": "Yavaş və ya qırılan bağlantıda Tor-un endirilməsi indi yenidən başlamır, qaldığı yerdən davam edir.\nNəyinsə niyə açılmadığı indi yalnız saytlar üçün yox, Telegram kimi tətbiqlər üçün də deyilir.\nVersiyalar arasında göndərilən kiçik düzəlişlər indi yavaş bağlantıda da çatır.\nÖz Tor körpülərinizin indi açarı var: söndürün, Tor adi körpülərindən istifadə etsin, heç nə silmək lazım deyil.\nLinux-da Discord tətbiqi indi onu bloklayan şəbəkələrdə də açılır, ilk açılışdan etibarən.",
   "whatsNewTauri": "",
   "whatsNewAndroid": "Nəyinsə niyə açılmadığı indi yalnız saytlar üçün yox, Telegram kimi tətbiqlər üçün də deyilir.\nKiçik telefonlarda Qoruma səhifəsinin altındakı yazı artıq tab panelinin üstünə düşmür.\nÖz Tor körpülərinizin indi açarı var: söndürün, Tor adi körpülərindən istifadə etsin, heç nə silmək lazım deyil.",
   "whatsNewApple": "",

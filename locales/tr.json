@@ -1015,7 +1015,7 @@
   "helpNudgeThanks": "Teşekkürler: şu an yardım ediyorsun. Kapatmak için: {path}.",
   "whatsNewTitle": "{version} sürümünde yenilikler",
   "whatsNewOk": "Tamam",
-  "whatsNewDesktop": "Yavaş ya da kopan bağlantılarda Tor'un indirmesi artık baştan başlamıyor, kaldığı yerden devam ediyor.\nBir şeyin neden açılmadığı artık yalnızca siteler için değil, Telegram gibi uygulamalar için de söyleniyor.\nSürümler arasında gönderilen küçük düzeltmeler artık yavaş bağlantılara da ulaşıyor.\nKendi Tor köprülerinin artık bir anahtarı var: kapatınca Tor her zamanki köprülerini kullanır, hiçbirini silmen gerekmez.",
+  "whatsNewDesktop": "Yavaş ya da kopan bağlantılarda Tor'un indirmesi artık baştan başlamıyor, kaldığı yerden devam ediyor.\nBir şeyin neden açılmadığı artık yalnızca siteler için değil, Telegram gibi uygulamalar için de söyleniyor.\nSürümler arasında gönderilen küçük düzeltmeler artık yavaş bağlantılara da ulaşıyor.\nKendi Tor köprülerinin artık bir anahtarı var: kapatınca Tor her zamanki köprülerini kullanır, hiçbirini silmen gerekmez.\nLinux'ta Discord uygulaması artık onu engelleyen ağlarda da açılıyor, hem de ilk açılıştan itibaren.",
   "whatsNewTauri": "",
   "whatsNewAndroid": "Bir şeyin neden açılmadığı artık yalnızca siteler için değil, Telegram gibi uygulamalar için de söyleniyor.\nKüçük telefonlarda Koruma sayfasının altındaki yazı artık sekme çubuğuyla üst üste binmiyor.\nKendi Tor köprülerinin artık bir anahtarı var: kapatınca Tor her zamanki köprülerini kullanır, hiçbirini silmen gerekmez.",
   "whatsNewApple": "",

@@ -1015,7 +1015,7 @@
   "helpNudgeThanks": "Rahmat: hozir yordam beryapsiz. Oʻchirish uchun: {path}.",
   "whatsNewTitle": "{version} versiyasida yangiliklar",
   "whatsNewOk": "Tushunarli",
-  "whatsNewDesktop": "Sekin yoki uzilib turadigan aloqada Tor yuklanishi endi boshidan boshlanmay, to‘xtagan joyidan davom etadi.\nNimadir nega ochilmasligi endi faqat saytlar uchun emas, Telegram kabi ilovalar uchun ham aytiladi.\nVersiyalar orasida yuboriladigan kichik tuzatishlar endi sekin aloqada ham yetib keladi.\nO'z Tor ko'priklaringizning endi kaliti bor: o'chirsangiz, Tor odatdagilaridan foydalanadi, hech narsani o'chirib tashlash shart emas.",
+  "whatsNewDesktop": "Sekin yoki uzilib turadigan aloqada Tor yuklanishi endi boshidan boshlanmay, to‘xtagan joyidan davom etadi.\nNimadir nega ochilmasligi endi faqat saytlar uchun emas, Telegram kabi ilovalar uchun ham aytiladi.\nVersiyalar orasida yuboriladigan kichik tuzatishlar endi sekin aloqada ham yetib keladi.\nO'z Tor ko'priklaringizning endi kaliti bor: o'chirsangiz, Tor odatdagilaridan foydalanadi, hech narsani o'chirib tashlash shart emas.\nLinuxda Discord ilovasi endi uni bloklaydigan tarmoqlarda ham ochiladi, eng birinchi ochilishidan boshlab.",
   "whatsNewTauri": "",
   "whatsNewAndroid": "Nimadir nega ochilmasligi endi faqat saytlar uchun emas, Telegram kabi ilovalar uchun ham aytiladi.\nKichik telefonlarda Himoya sahifasi pastidagi yozuv endi yorliqlar paneliga tushib qolmaydi.\nO'z Tor ko'priklaringizning endi kaliti bor: o'chirsangiz, Tor odatdagilaridan foydalanadi, hech narsani o'chirib tashlash shart emas.",
   "whatsNewApple": "",

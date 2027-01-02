@@ -540,9 +540,8 @@ server's reply and cut the connection, and nothing done on the client side
 helps, Advanced mode included. That is why Discord can sit on
 *Checking for updates* while discord.com works in the browser.
 
-Discord app mode fixes it on Windows and macOS, without admin rights, for every
-Discord build: Stable, PTB, Canary and Development. (Discord's Linux builds use
-an older updater that does not read this setting.)
+Discord app mode fixes it on Windows, macOS and Linux, without admin rights, for
+every Discord build: Stable, PTB, Canary and Development.
 
 - Shroudly runs a small relay on `127.0.0.1` (port 10809, or the next free
   one). It forwards only `GET`/`HEAD` requests for Discord's own domains, and
@@ -572,6 +571,16 @@ an older updater that does not read this setting.)
   restart opens the one you picked, through Discord's own launcher.
 - On macOS, the system may ask once before Shroudly can change another app's
   files.
+- On Linux (since 2.7.28), the `.deb`, `.rpm` and `.tar.gz` packages hold only a
+  launcher, which downloads Discord the first time you open it. It has a settings
+  file of its own, `~/.config/discord/launcher_settings.toml`, so the line goes
+  there too (`new_update_endpoint`). RPM Fusion's launcher reads no file at all:
+  until Discord has been downloaded, Shroudly puts a copy of its menu entry in
+  `~/.local/share/applications` that starts it through Shroudly, and removes it
+  afterwards. Flatpak's Discord is updated by Flatpak, but on GNOME its sandbox
+  hides the system proxy from it: it gets one option in its
+  `discord-flags.conf` instead (`--proxy-pac-url`). Snap's Discord uses the
+  system proxy only.
 
 If Shroudly is removed on macOS without being quit first (after a crash, say),
 delete that line from Discord's `settings.json` yourself.

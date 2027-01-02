@@ -1015,7 +1015,7 @@
   "helpNudgeThanks": "Terima kasih: Anda sedang membantu. Untuk mematikannya: {path}.",
   "whatsNewTitle": "Yang baru di {version}",
   "whatsNewOk": "Mengerti",
-  "whatsNewDesktop": "Pada koneksi lambat atau terputus-putus, unduhan Tor kini berlanjut dari tempat terakhir berhenti, tidak mengulang dari awal.\nAlasan sesuatu tidak terbuka kini juga diberitahukan untuk aplikasi seperti Telegram, bukan hanya situs web.\nPerbaikan kecil yang dikirim di antara versi kini juga sampai pada koneksi lambat.\nBridge Tor milikmu kini punya sakelar: matikan, dan Tor memakai yang biasa tanpa perlu menghapus apa pun.",
+  "whatsNewDesktop": "Pada koneksi lambat atau terputus-putus, unduhan Tor kini berlanjut dari tempat terakhir berhenti, tidak mengulang dari awal.\nAlasan sesuatu tidak terbuka kini juga diberitahukan untuk aplikasi seperti Telegram, bukan hanya situs web.\nPerbaikan kecil yang dikirim di antara versi kini juga sampai pada koneksi lambat.\nBridge Tor milikmu kini punya sakelar: matikan, dan Tor memakai yang biasa tanpa perlu menghapus apa pun.\nDi Linux, aplikasi Discord kini terbuka di jaringan yang memblokirnya, sejak pertama kali dibuka.",
   "whatsNewTauri": "",
   "whatsNewAndroid": "Alasan sesuatu tidak terbuka kini juga diberitahukan untuk aplikasi seperti Telegram, bukan hanya situs web.\nDi ponsel kecil, teks di bagian bawah halaman Perlindungan tidak lagi bertumpuk dengan bilah tab.\nBridge Tor milikmu kini punya sakelar: matikan, dan Tor memakai yang biasa tanpa perlu menghapus apa pun.",
   "whatsNewApple": "",

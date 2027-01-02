@@ -1015,7 +1015,7 @@
   "helpNudgeThanks": "Gracias: ya estás ayudando. Para desactivarlo: {path}.",
   "whatsNewTitle": "Novedades de la {version}",
   "whatsNewOk": "Entendido",
-  "whatsNewDesktop": "Con una conexión lenta o que se corta, la descarga de Tor ahora sigue donde se quedó, en vez de empezar de nuevo.\nEl motivo por el que algo no se abre ahora también se dice para apps como Telegram, no solo para sitios web.\nLos pequeños arreglos que se envían entre versiones ahora también llegan con conexiones lentas.\nTus propios puentes de Tor ahora tienen un interruptor: apágalos y Tor usa los de siempre, sin borrar nada.",
+  "whatsNewDesktop": "Con una conexión lenta o que se corta, la descarga de Tor ahora sigue donde se quedó, en vez de empezar de nuevo.\nEl motivo por el que algo no se abre ahora también se dice para apps como Telegram, no solo para sitios web.\nLos pequeños arreglos que se envían entre versiones ahora también llegan con conexiones lentas.\nTus propios puentes de Tor ahora tienen un interruptor: apágalos y Tor usa los de siempre, sin borrar nada.\nEn Linux, la aplicación de Discord ahora se abre en redes que la bloquean, desde la primera vez.",
   "whatsNewTauri": "",
   "whatsNewAndroid": "El motivo por el que algo no se abre ahora también se dice para apps como Telegram, no solo para sitios web.\nEn teléfonos pequeños, el texto al final de la página Protección ya no se mete en la barra de pestañas.\nTus propios puentes de Tor ahora tienen un interruptor: apágalos y Tor usa los de siempre, sin borrar nada.",
   "whatsNewApple": "",

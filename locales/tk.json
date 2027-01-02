@@ -1015,7 +1015,7 @@
   "helpNudgeThanks": "Sag boluň: häzir kömek edýärsiňiz. Öçürmek üçin: {path}.",
   "whatsNewTitle": "{version} wersiýasynda täzelikler",
   "whatsNewOk": "Düşnükli",
-  "whatsNewDesktop": "Haýal ýa-da üzülýän baglanyşykda Tor-uň ýüklenmesi indi başyndan başlanman, duran ýerinden dowam edýär.\nBir zadyň näme üçin açylmaýandygy indi diňe saýtlar üçin däl, Telegram ýaly programmalar üçin hem aýdylýar.\nWersiýalaryň arasynda iberilýän kiçi düzedişler indi haýal baglanyşykda hem gelip ýetýär.\nÖz Tor köprüleriňiziň indi açary bar: öçürseňiz, Tor adatylaryny ulanýar, hiç zady pozmak gerek däl.",
+  "whatsNewDesktop": "Haýal ýa-da üzülýän baglanyşykda Tor-uň ýüklenmesi indi başyndan başlanman, duran ýerinden dowam edýär.\nBir zadyň näme üçin açylmaýandygy indi diňe saýtlar üçin däl, Telegram ýaly programmalar üçin hem aýdylýar.\nWersiýalaryň arasynda iberilýän kiçi düzedişler indi haýal baglanyşykda hem gelip ýetýär.\nÖz Tor köprüleriňiziň indi açary bar: öçürseňiz, Tor adatylaryny ulanýar, hiç zady pozmak gerek däl.\nLinux-da Discord programmasy indi ony petikleýän torlarda-da açylýar, ilkinji açylyşyndan başlap.",
   "whatsNewTauri": "",
   "whatsNewAndroid": "Bir zadyň näme üçin açylmaýandygy indi diňe saýtlar üçin däl, Telegram ýaly programmalar üçin hem aýdylýar.\nKiçi telefonlarda Gorag sahypasynyň aşagyndaky ýazgy indi goýmalar zolagynyň üstüne düşmeýär.\nÖz Tor köprüleriňiziň indi açary bar: öçürseňiz, Tor adatylaryny ulanýar, hiç zady pozmak gerek däl.",
   "whatsNewApple": "",

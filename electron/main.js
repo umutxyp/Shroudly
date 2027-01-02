@@ -2103,6 +2103,7 @@ app.whenReady().then(async () => {
   discordRelay = new DiscordRelay(addLog, () => (engine && engine.isActive() ? engine.port : null));
   discordRelay.waitForEngine = waitForEngine;
   discordRelay.engineDue = engineComing;
+  discordRelay.enginePort = () => (engine ? engine.port : 0);
   discordRelay.logGate = logGate;
   // Proxy only left on or off with the settings file changed under Shroudly:
   // the modes follow it before any of them comes up (proxy-only.js).
@@ -2343,7 +2344,14 @@ app.on('window-all-closed', () => { /* keep running in tray */ });
  * by itself at the next login, so a Discord that starts then does not race it.
  * Without that, a Discord opened next time would wait on "Checking for
  * updates" for a Shroudly that is not coming: the line goes, as on a quit. */
-function discordLineOutlivesSession() { return store.get('autoStart', false) === true && !windowsStartupOff(); }
+function discordLineOutlivesSession() { return store.get('autoStart', false) === true && !windowsStartupOff() && stillInstalled(); }
+
+/* Uninstalled while it runs (a Linux package removed, the app put in the
+ * macOS trash, an AppImage deleted): nothing of it comes back at the next
+ * login, so nothing may be left for it. */
+function stillInstalled() {
+  try { return fs.existsSync(process.env.APPIMAGE || process.execPath); } catch { return true; }
+}
 
 function restoreForSessionEnd() {
   keepDiscordLine = discordLineOutlivesSession();
@@ -2819,6 +2827,13 @@ const discordState = { needsRestart: false, needsPermission: false, locked: fals
 // when it was found, 0 when there is none (DiscordApp.watchSince).
 let discordStartCheckAt = 0;
 
+/* Shroudly's own ports a Discord can be connected to: the engine, the
+ * updater's relay, and the program proxy of Games and apps mode (a Flatpak
+ * Discord on KDE, one started with HTTPS_PROXY). */
+function discordPorts() {
+  return [engine && engine.isActive() ? engine.port : null, discordRelay && discordRelay.port, appProxy && appProxy.running ? appProxy.port : null].filter(Boolean);
+}
+
 function sendDiscordState() {
   toWindow('discord:state', discordState);
 }
@@ -2828,14 +2843,24 @@ function sendDiscordState() {
 function patchDiscordSync(url, files) {
   const changed = []; const denied = []; const failed = []; let foreign = false;
   for (const v of DiscordApp.installed()) {
-    const file = (files && files[v.id]) || DiscordApp.settingsFile(v);
-    try {
-      const r = DiscordApp.patchSync(file, url);
-      if (r === 'changed') changed.push(v);
-      if (r === 'foreign') foreign = true;
-    } catch (e) {
-      if (e.code === 'EPERM' || e.code === 'EACCES') denied.push(v);
-      else failed.push({ v, file, message: e.message });
+    // (More than one file on Linux: the launcher's own beside Discord's.)
+    for (const file of (files && files[v.id]) ? [files[v.id]] : DiscordApp.settingsFiles(v)) {
+      try {
+        const r = DiscordApp.patchSync(file, url);
+        if (r === 'changed' && !changed.includes(v)) changed.push(v);
+        if (r === 'foreign') foreign = true;
+      } catch (e) {
+        if (e.code === 'EPERM' || e.code === 'EACCES') { if (!denied.includes(v)) denied.push(v); }
+        else failed.push({ v, file, message: e.message });
+      }
+    }
+  }
+  // Linux: the menu entry of a Discord that has still to download itself.
+  if (process.platform === 'linux') {
+    const proxy = url && !proxyOnly() && engine && engine.isActive() ? `http://127.0.0.1:${engine.port}` : null;
+    // (Every build, installed or not: one uninstalled meanwhile leaves none.)
+    for (const v of DiscordApp.variants()) {
+      try { if (v.native) DiscordApp.firstEntrySync(v, proxy); } catch {}
     }
   }
   noteDiscordLine(files);
@@ -2846,7 +2871,8 @@ function patchDiscordSync(url, files) {
  * login should Shroudly end without taking it out (discord-line.js). */
 function noteDiscordLine(files) {
   try {
-    const carrying = DiscordApp.installed().map((v) => (files && files[v.id]) || DiscordApp.settingsFile(v)).filter((f) => DiscordApp.hasOursIn(f));
+    const carrying = DiscordApp.installed().flatMap((v) => ((files && files[v.id]) ? [files[v.id]] : DiscordApp.settingsFiles(v)))
+      .concat(DiscordApp.variants().filter((v) => v.native).map((v) => DiscordApp.entryFile(v))).filter((f) => DiscordApp.hasOursIn(f));
     const file = discordLineFile();
     if (DiscordLine.note(file, carrying, SystemProxy._owner()) && watchdogOpts) Watchdog.watch(watchdogOpts, 'discord', file);
   } catch {}
@@ -2907,7 +2933,8 @@ async function applyDiscordMode(on, { interactive = true } = {}) {
     // (the read-only attribute, or a security product guarding the folder —
     // Windows' Controlled folder access). The retry button can then do the
     // right thing.
-    const stillOpen = await DiscordApp.anyRunning().catch(() => false);
+    // (Linux never holds a file back because a program has it open.)
+    const stillOpen = process.platform !== 'linux' && await DiscordApp.anyRunning().catch(() => false);
     discordState.lockedReason = stillOpen ? 'running' : 'protected';
     addLog('warning', stillOpen
       ? `Discord app: Discord is still running, so its settings file (${r.denied.map((v) => v.id).join(', ')}) is held open and cannot be changed. Quit Discord completely — from the system tray too (its icon near the clock → Quit Discord) — then try again.`
@@ -2919,7 +2946,7 @@ async function applyDiscordMode(on, { interactive = true } = {}) {
   // What to do by hand, in which file: add our line when turning on, take
   // it out when turning off (it said "add" with an empty address then).
   discordState.editFailed = r.failed.length
-    ? { on: !!url, line: `"${DiscordApp.KEY}": "${url || ''}"`, key: DiscordApp.KEY, files: r.failed.map((f) => f.file) }
+    ? { on: !!url, ...DiscordApp.lineFor(r.failed[0].file, url), files: [r.failed[0].file] }
     : null;
   discordState.pendingOn = (r.denied.length || r.failed.length) ? on : null;
   if (r.denied.length || r.failed.length) {
@@ -3677,7 +3704,7 @@ async function watchDiscord() {
   if (discordRelay && discordRelay.lastOkAt > since) { done(); return; }
   discordBusy = true;
   try {
-    const ports = [engine.port, discordRelay && discordRelay.port].filter(Boolean);
+    const ports = discordPorts();
     let still = false;
     for (const v of DiscordApp.installed()) {
       const pids = await DiscordApp.pids(v);
@@ -3694,7 +3721,7 @@ async function watchDiscord() {
       // call in it would drop): restarted once the user is out of it.
       if (await userBusy.fullScreen()) { still = true; continue; }
       discordRestarted.set(v.id, Date.now());
-      if (await DiscordApp.restart(v)) {
+      if (await DiscordApp.restart(v, null, undefined, discordFirstProxy(v))) {
         addLog('success', `Autopilot: ${v.app}${DiscordApp.client(v) === 'phoenix' ? ' (Phoenix)' : ''} did not get through Shroudly; restarted it`);
         autoTell('autoDiscordRestarted');
         engine.checkProxySoon();
@@ -3704,6 +3731,47 @@ async function watchDiscord() {
   } finally { discordBusy = false; }
 }
 setInterval(() => { watchDiscord().catch(() => {}); }, 20000).unref();
+
+/* Linux: the proxy for a Discord that has still to download itself
+ * (DiscordApp.firstStartStuck), or null. */
+function discordFirstProxy(v) {
+  return process.platform === 'linux' && engine && engine.isActive()
+    && DiscordApp.firstStartStuck(v, { running: DiscordApp.linuxPids(v, { launcherOnly: true }).length > 0 })
+    ? `http://127.0.0.1:${engine.port}` : null;
+}
+
+/* Linux: what a package installs is only Discord's launcher, which downloads
+ * the rest at the first start. Where this network blocks that, one launcher
+ * waits without a window and another (RPM Fusion's) closes at once: whoever
+ * clicked Discord sees nothing at all. That start is made again through
+ * Shroudly, within seconds, once in ten minutes; a Discord that is already
+ * there is not touched here. */
+async function watchDiscordFirstStart() {
+  if (discordBusy || store.get('discordMode') !== true || proxyOnly()) return;
+  if (!engine || !engine.isActive() || !autopilot || !autopilot.isBlocked('discord')) return;
+  discordBusy = true;
+  try {
+    for (const v of DiscordApp.installed()) {
+      if (!v.native || Date.now() - (discordRestarted.get(v.id) || 0) < DISCORD_RESTART_EVERY_MS) continue;
+      const pids = await DiscordApp.pids(v);
+      const proxy = discordFirstProxy(v);
+      if (!proxy) continue;
+      if (pids.length) {
+        // On its way through the relay or the engine, or only just started.
+        if (await ProcNet.connectsTo(pids, discordPorts())) continue;
+        const at = await DiscordApp.startedAt(v).catch(() => null);
+        if (at !== null && Date.now() - at < 6000) continue;
+      }
+      if (await userBusy.fullScreen() || !(await autopilot.stillBlocked('discord'))) continue;
+      discordRestarted.set(v.id, Date.now());
+      if (await DiscordApp.restart(v, null, undefined, proxy)) {
+        addLog('success', `Autopilot: ${v.app} could not download itself on this network; started it again through Shroudly`);
+        autoTell('autoDiscordRestarted');
+      }
+    }
+  } finally { discordBusy = false; }
+}
+if (process.platform === 'linux') setInterval(() => { watchDiscordFirstStart().catch(() => {}); }, 4000).unref();
 
 /* Discord sent by another tool to a proxy on this computer where nothing
  * runs any more (Discord Drover's drover.ini, a --proxy-server launch
@@ -3782,7 +3850,7 @@ async function checkDiscordProxies() {
   // it reaches nothing anywhere.
   if (discordBusy || !engine || !engine.isActive() || proxyOnly()) return;
   if (engine.proxyStatus && engine.proxyStatus.ok === false) return;
-  const ports = [engine.port, discordRelay && discordRelay.port].filter(Boolean);
+  const ports = discordPorts();
   discordBusy = true;
   try {
     for (const v of DiscordApp.installed()) {
@@ -4732,7 +4800,7 @@ let reportSending = false;
 async function reportApps() {
   const out = {};
   const work = (async () => {
-    const ports = [engine && engine.isActive() ? engine.port : null, discordRelay && discordRelay.port].filter(Boolean);
+    const ports = discordPorts();
     for (const v of DiscordApp.installed()) {
       const pids = await DiscordApp.pids(v).catch(() => []);
       const row = { running: pids.length > 0 };
