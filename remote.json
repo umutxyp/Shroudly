@@ -1,10 +1,11 @@
 {
   "v": 1,
-  "serial": 5,
-  "issued": "2027-01-01T12:24:00Z",
+  "serial": 6,
+  "issued": "2027-01-02T09:13:00Z",
   "set": {},
   "rules": [
     { "when": { "platform": ["windows", "macos", "linux"], "appMin": "2.7.0", "appMax": "2.7.21" }, "set": { "updateBelow": "2.7.22" } },
-    { "when": { "platform": ["windows", "macos", "linux"], "appMin": "2.7.26", "appMax": "2.7.26" }, "set": { "quickUpdate": { "n": 2, "sha256": "c02048bdb91318cd8edbb07e4526e5a4e5b925c8856e9b8bfbe9e34e4ba8143d" } } }
+    { "when": { "platform": ["windows", "macos", "linux"], "appMin": "2.7.26", "appMax": "2.7.26" }, "set": { "quickUpdate": { "n": 2, "sha256": "c02048bdb91318cd8edbb07e4526e5a4e5b925c8856e9b8bfbe9e34e4ba8143d" } } },
+    { "when": { "platform": ["windows", "macos", "linux"], "appMin": "2.7.27", "appMax": "2.7.27" }, "set": { "quickUpdate": { "n": 1, "sha256": "ad1bfbcfadf2b6fd0ab389e88cad0b3fffcfcff4a7e7eb08b705f0db98656062" } } }
   ]
 }
