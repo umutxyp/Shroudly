@@ -38,6 +38,12 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   v = N.verify([ans(two, [{ domain: 'https://www.Audiomack.com/home', since: '2030-01-01' }])], { now, refuse });
   t.ok(v.blocks[0].domain === 'audiomack.com' && v.blocks[0].since === '2027-01-01', 'an address is cleaned, a day in the future is not taken');
 
+  // ── kinds the site list leaves out (a casino's bonus page, Ukraine, 2027-01-02)
+  v = N.verify([ans(two, b), ans(two, [{ ...b[0], kind: 'gambling' }])], { now, refuse });
+  t.ok(v.blocks.length === 0 && same(v.barred, ['audiomack.com']) && v.dropped[0].why === 'gambling', 'gambling, adult or piracy, by one answer: not listed');
+  t.ok(!W.mergeNews({ v: 1, cc: { ua: { 'audiomack.com': { since: '2026-12-30', last: now.toISOString() } } } }, { ua: { ...v, internet: null } }, now, {}).cc.ua, '…and what was listed of it goes');
+  t.ok(N.verify([ans(two, [{ ...b[0], kind: 'other' }])], { now, refuse }).blocks.length === 1 && !!refuse('bonus.par1k24.top'), 'any other kind is, and our own rules stay over it');
+
   // ── taken off again
   v = N.verify([ans(two, [{ domain: 'audiomack.com', since: '', lifted: true }])], { now, refuse });
   t.ok(v.blocks.length === 0 && same(v.lifted, ['audiomack.com']), 'two publishers say it is over: lifted');

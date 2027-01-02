@@ -96,7 +96,7 @@ function stale(had, now, most = 20) {
 }
 
 /* news.json with this run's answers in: { v, seen, cc: { tr: { d: { since, last, asked? } } }, net: { ir: { level, at } } }.
- * What is lifted goes at once. */
+ * What is lifted, or of a kind that is not listed, goes at once. */
 function mergeNews(had, answers, now, seen, checked = {}) {
   const iso = now.toISOString();
   const out = { v: 1, seen, cc: {}, net: {} };
@@ -110,7 +110,7 @@ function mergeNews(had, answers, now, seen, checked = {}) {
       const c = (out.cc[cc] = out.cc[cc] || {}); const e = c[b.domain];
       c[b.domain] = { since: e && e.since < b.since ? e.since : b.since, last: iso };
     }
-    for (const d of a.lifted || []) if (out.cc[cc]) delete out.cc[cc][d];
+    for (const d of [...(a.lifted || []), ...(a.barred || [])]) if (out.cc[cc]) delete out.cc[cc][d];
     // since: the first day of it, so people are told of one trouble once.
     if (a.internet === 'normal') delete out.net[cc]; else if (a.internet) out.net[cc] = { level: a.internet, since: (out.net[cc] && out.net[cc].since) || iso, at: iso };
   }
